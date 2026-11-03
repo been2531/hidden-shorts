@@ -1,0 +1,26 @@
+{
+ "id": "hs_001",
+ "brand": "hidden_systems",
+ "status": "DRAFT - not uploaded; needs owner approval of variant + text",
+ "title": "How Your Internet Crosses The Ocean 🤔",
+ "title_alternatives": [
+  "This Cable Brought You This Video 🤔",
+  "Why A Ship Anchor Can Break The Internet 🤔"
+ ],
+ "description": "Over 600 undersea cables, active and planned, carry the internet across the oceans. In the deep sea, one is about as wide as a garden hose.\n150-200 of them break every year, mostly from fishing gear and ship anchors.\nSources: TeleGeography Submarine Cable FAQs (telegeography.com) · ICPC (iscpc.org)\n#shorts #internet #submarinecable #howitworks",
+ "hashtags": ["#shorts", "#internet", "#submarinecable", "#howitworks"],
+ "tags": ["undersea cables", "submarine cable", "how the internet works", "internet cables", "fiber optic cable", "cable ship", "infrastructure", "hidden systems"],
+ "categoryId": "27",
+ "defaultLanguage": "en",
+ "defaultAudioLanguage": "en",
+ "publish_at_kst": "2026-11-05T22:00",
+ "notes": {
+  "shorts_tag": "No #Shorts in the title: YouTube classifies vertical videos <=3 min as Shorts automatically; #shorts kept once in the description hashtags (harmless, counts toward the 3 hashtags shown).",
+  "synthetic": "status.containsSyntheticMedia=true is sent (AI voice + 3D renders).",
+  "sources": "storyboards/hs_001_v3.json sources TG-FAQ (https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions) and ICPC-FAQ (https://iscpc.org/news/media-enquiries/), accessed 2026-11-03"
+ },
+ "variants": {
+  "v3": {"file": "out/hs_001_v3/hs_001_v3.mp4"},
+  "pen": {"file": "out/hs_001_pen/hs_001_pen.mp4"}
+ }
+}
