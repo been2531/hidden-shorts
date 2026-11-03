@@ -1,12 +1,12 @@
 """Hidden Systems YouTube OAuth (channel UCVmFq5azypW651i7pZJdcUg, Google account daily25311@gmail.com) — separate from the shorts-studio token.
-Reuses the existing Desktop OAuth client (client JSON path only; secret never printed).
+Uses its own Desktop OAuth client (GCP project hidden-shorts-513608, owned by the channel account) (client JSON path only; secret never printed).
   python3 tools/youtube_auth.py url        -> writes ~/.hiddensystems/pending.json (PKCE verifier, state) and prints the consent URL
   python3 tools/youtube_auth.py listen     -> loopback listener on 127.0.0.1:8765 (use when signing in from the box's own browser)
   python3 tools/youtube_auth.py exchange "<full redirected URL or code>"  -> saves token (600) + store backup, verifies channel
   python3 tools/youtube_auth.py status     -> what is configured + which channel the token belongs to (no secrets)
 Scopes: youtube.upload + youtube.readonly only. Uploader use: YOUTUBE_CLIENT_SECRETS=<client> YOUTUBE_TOKEN=~/.hiddensystems/youtube_token.json"""
 import base64, hashlib, http.server, json, os, secrets, shutil, sys, time, urllib.parse, urllib.request
-CLIENT = os.environ.get("YOUTUBE_CLIENT_SECRETS", os.path.expanduser("~/.config/shorts-labs/client_secret.json"))
+CLIENT = os.environ.get("YOUTUBE_CLIENT_SECRETS", os.path.expanduser("~/.hiddensystems/client_secret.json"))
 HOME = os.path.expanduser("~/.hiddensystems"); TOKEN = os.path.join(HOME, "youtube_token.json"); PENDING = os.path.join(HOME, "pending.json")
 BACKUP = "/cursor/stores/store-ca49152d-d638-4eb6-a4e0-feb399d3dc80/backups/hiddensystems"
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.readonly"]
@@ -54,7 +54,9 @@ def exchange(arg):
     chans = _channel(j["access_token"])
     tok = {"refresh_token": j["refresh_token"], "scope": j.get("scope"), "savedAt": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
            "refresh_token_expires_in": j.get("refresh_token_expires_in"), "channels": chans}
-    secure_write(TOKEN, tok); os.makedirs(BACKUP, exist_ok=True); b = os.path.join(BACKUP, "youtube_token.json"); shutil.copyfile(TOKEN, b); os.chmod(b, 0o600)
+    secure_write(TOKEN, tok); os.makedirs(BACKUP, exist_ok=True); b = os.path.join(BACKUP, "youtube_token.json"); shutil.copyfile(TOKEN, b)
+    try: os.chmod(b, 0o600)
+    except OSError: pass  # store fs ignores chmod
     os.remove(PENDING)
     print("saved", TOKEN, "(600) + backup", b); print("scope:", tok["scope"]); print("channels on this account:", chans)
     if j.get("refresh_token_expires_in"): print(f"NOTE: refresh token expires in {int(j['refresh_token_expires_in'])//86400} days (OAuth app in Testing mode)")
