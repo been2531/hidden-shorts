@@ -1,0 +1,11 @@
+{
+ "_doc": "Channel profiles for rz_youtube_upload.py and the publish gate. Secrets are NOT here: only paths to the token files.",
+ "globeflip": {"channel_id": "UCnHLNv3MZ3WuPRThbD5q8gA", "title": "GlobeFlip (ex FlipCut)",
+               "token": "~/.config/shorts-labs/youtube_token.json", "client": "~/.config/shorts-labs/client_secret.json",
+               "categoryId": "27", "lang": "en", "hashtags": [4, 5],
+               "pending_comments": "/workspace/next6/pending_comments.json"},
+ "hidden":    {"channel_id": "UCVmFq5azypW651i7pZJdcUg", "title": "Hidden Systems",
+               "token": "~/.hiddensystems/youtube_token.json", "client": "~/.hiddensystems/client_secret.json",
+               "categoryId": "28", "lang": "en", "hashtags": [3, 5],
+               "pending_comments": null}
+}

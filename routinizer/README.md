@@ -99,3 +99,33 @@ outside the gate (gated jobs carry `RZ_GATED=1`, inherited by children). Env ove
 - Any bot's background render: `python3 /home/box/routinizer/rz_loadgate.py run --timeout 7200 -- <render command>`.
   Renders a bot runs while 중현 님 is chatting with it should NOT be prefixed (they are the foreground job the gate yields to).
 - hidden_render_watch.py: blackout windows first, then rz.box_busy(), then `gate.check()`; renders run with `gate.gated_env()`.
+
+# Unified YouTube uploader: `rz_youtube_upload.py` + `channels.json`
+
+Symlinked as `/home/box/routinizer/rz_youtube_upload.py` / `channels.json`. Profiles: `globeflip` (UCnHLNv3MZ3WuPRThbD5q8gA,
+~/.config/shorts-labs), `hidden` (UCVmFq5azypW651i7pZJdcUg, ~/.hiddensystems). Contract and exit codes: see the module docstring.
+
+```bash
+# when 중현 님 picks a topic (one-line reply) - the owning bot runs once:
+rz_youtube_upload.py approve-topic --channel hidden --topic-id hs_008_x --topic "..." --by "중현 님" --msg "<msg id>"
+# after the render's automatic QC passed:
+rz_youtube_upload.py upload --channel hidden --meta publish/hs_008.json --video out/hs_008/hs_008.mp4 --dry-run
+rz_youtube_upload.py upload --channel hidden --meta publish/hs_008.json --video out/hs_008/hs_008.mp4
+rz_youtube_upload.py status --channel hidden
+```
+- Approval: `/home/box/routinizer/approvals/<channel>/<topic_id>.approved.json`; meta.json carries `topic_id`.
+- QC: `qa_pass`/`pass` true and bound to the file (`video_sha256`, or amp `summary.json` whose `mp4` is the file and is newer).
+  GlobeFlip QC scripts should write `<video>.qc.json` = {"pass": true, "video_sha256": "...", "tool": "...", "checks": {...}}.
+- Records: `/home/box/routinizer/uploads/<channel>/<sha256>.json` (claimed -> uploading -> uploaded; failed before the
+  session = retryable, failed mid-upload = `uncertain`, never auto-retried). One upload per video file and per topic.
+- After upload: publish gate queue entry with `channel`; `flipcut_publish_gate.py` authenticates per channel (channels.json),
+  re-checks the token's channel id, and needs youtube/force-ssl scope to schedule/publish (else `scope_missing` alert).
+
+Switching (later step, not done):
+- Hidden: re-auth `~/.hiddensystems` token WITH youtube.force-ssl (current = upload+readonly: upload works, gate can't publish,
+  so the uploader refuses); add `topic_id` + `thumbnail_file` to publish/<id>.json; write the topic approval; then
+  `tools/youtube_upload.py ... --confirm-upload` -> `rz_youtube_upload.py upload --channel hidden --meta publish/<id>.json --video <mp4>`
+  (QC = amp summary.json automatically). hidden_render_watch can call it on `episode_ready`.
+- GlobeFlip: per-episode scripts -> one call per episode (`--channel globeflip --meta <ep>/meta.json --video <ep>/<ep>.mp4`),
+  with `topic_id`, `thumbnail_file` and `publishAt` in meta.json and a `<mp4>.qc.json` from the QC step. Still manual
+  afterwards: captions.insert, playlist add (not in the module yet - add as optional post-steps when switching).
