@@ -102,3 +102,9 @@ Visual JSON: `{"type":"shot","template":"machine_action","params":{"machine":"ca
 | `amp/captions.py` style `keywords` | `"caption_style":"keywords"` + scene `keywords[{text,cue,sub?}]` | keyword-only big captions (built for the short-lived 5-6-line style; NOT the default — owner reverted to hs_003 style) |
 | `visual.key` `style:"plain"`, `size` | `{"text","cue","hold","pos":[540,300],"size":124,"style":"plain"}` (or storyboard `key_style`) | big key text with a paper edge, no box / no underline |
 | `tools/youtube_upload.py` title rule | metadata `title_keywords` | warns unless every keyword is in the first 30 chars; title > 60 chars warns (keyword-first house rule) |
+
+## 2026-11-03 (hs_006 Roadster thrusters)
+- `shotlib/templates/assembly.js`: geo `loft` (smooth car-like body skinned through superellipse sections along X; `zbSide` cuts wheel arches without CSG); `root.rot` keyed root rotation (roll upside down).
+- `tools/obj_roadster.py` -> `shotlib/objects/roadster_thrusters.json` (generic red two-seater, no logo: 2 COPV tanks, valve, 10 nozzles + plumes, 4 suction fans, skirt, wheels, body, canopy, lights, road plank; hover / suction / upside-down roll / rear-thrust launch / hop).
+- `tools/sb_hs006.py` -> `storyboards/hs_006_roadster_thrusters.json` (all figures attributed as Tesla/Musk claims).
+- `tools/preview_obj.py`: quick stills of any assembly object at master times (contact sheet in /workspace).

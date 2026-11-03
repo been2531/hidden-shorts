@@ -207,3 +207,8 @@ Old list (parked):
 - Angle (owner 22:55): crackgate — hook on cracked inner screens, hinge anatomy, slow fold, iFixit-suspected support-bar hot spot, CuriousHagi snapped link; cause stated as suspected/not confirmed. Sources in storyboard + publish/hs_005.json (names only in description).
 - Model Y gigacasting: research notes committed (research/trends/2026-11-03_model_y_gigacast.md), parked, not built. Roadster (#2) / Optimus hand (#3) NOT started — owner reviews hs_005 first.
 - hs_005 NOT uploaded; publish/hs_005.json is a draft.
+
+## 2026-11-04 00:00 KST update
+- hs_005 iPhone Duo Crackgate UPLOADED private + scheduled: S9cHzJWA23I, publishAt 2026-11-04 13:00Z (22:00 KST), cat 28, 20 localizations, synthetic flag sent in insert (verify 'Altered content' in Studio). Thumbnail NOT set (drafts out/thumbs + publish/thumbs/hs_005_v*.jpg; v5 = owner-chosen style; awaiting approval).
+- hs_003 thumbnails: owned by another worker (tools/make_thumbs_v2.py). hs_003 made public by owner in Studio.
+- hs_006 Tesla Roadster thrusters v1 rendered, QA PASS, 43.0 s, NOT uploaded: out/hs_006_roadster_thrusters/hs_006_roadster_thrusters.mp4; title 'Tesla Roadster Thrusters: How It Flies On Air 🤔'.

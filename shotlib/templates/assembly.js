@@ -12,12 +12,13 @@
 //          {type:'helix', r, wire, h, turns}   (spring, base at z=0)
 //          {type:'extrude', shape:[[x,y],...], depth, bevel?} (XY outline extruded along +Z)
 //          {type:'ribbon', h, thick?, keys:[[u,[x0,z0,x1,z1,...]]]} (continuous bendable strip along Y; keyed cross-section)
+//          {type:'loft', secs:[[x,hw,zb,zt,pTop?,pBot?,zbSide?]], ring?, belt?, tub?} (smooth car-like body along X)
 //          {type:'gear', r, teeth, tooth, h}   (spur gear, base at z=0)
 //          {type:'array', count, radius, geo:{...}, rot?}  (copies of geo around Z at radius; each faces outward)
 //   timeline{fly=0.03, overshoot=1.6, float=0.12 (bob amplitude), float_cycles=2 (integer -> loop-safe), pulse=0.04, shake=0}
 //   actions[{parts:[names], move?:[[u,[dx,dy,dz],[rx,ry,rz deg]?],...], alpha?:[[u,a],...], emit?:[[u,k],...], scale?:[[u,[sx,sy,sz]],...], ease?}]
 //   intro{start,end,stagger?} (object starts assembled and bursts apart: hook)  outro{start,end,stagger?} (flies back out)
-//    root{pos,rot_deg,spin_deg[a,b]}  camera{keys:[[u,[pos],[target]]], ease, lens}  lens
+//    root{pos,rot_deg | rot[[u,[rx,ry,rz]]] (keyed),spin_deg[a,b]}  camera{keys:[[u,[pos],[target]]], ease, lens}  lens
 //   root.move[[u,[x,y,z]]], contact_shadow{pos,size,opacity,color}, view_offset (frac, >0 lifts object for captions),
 //   extras[{type:'sheet',size,pos,color,alpha[[u,a]]} | {type:'stroke',pts,r,color,grow[[u,f]],alpha}]
 //   part/sub emit_map (image url -> emissiveMap, e.g. lit wallpaper), env_k (envMapIntensity)
@@ -50,6 +51,7 @@ function geometry(g) {
     return new THREE.ExtrudeGeometry(s, { depth: g.h, bevelEnabled: false, curveSegments: 4 });
   }
   if (t === 'ribbon') return ribbon(g);
+  if (t === 'loft') return loft(g);
   throw new Error('assembly: unknown geo type ' + t);
 }
 // {type:'ribbon', h, thick, keys:[[u,[x0,z0,x1,z1,...]],...]}: ONE continuous bendable strip (e.g. a folding screen) along Y,
@@ -78,6 +80,24 @@ function ribbon(g) {
     x.attributes.position.needsUpdate = true; x.computeVertexNormals(); x.computeBoundingSphere();
   };
   x.userData.ribbon(0); return x;
+}
+// {type:'loft', secs:[[x, hw, zb, zt, pTop?, pBot?, zbSide?],...], ring?, belt?, tub?}: smooth body skinned along X through
+// superellipse cross-sections (half-width hw, bottom zb, top zt; belt line = zb + belt*(zt-zb)); zbSide (optional) raises the
+// bottom of the OUTER part of the section (|y| > tub*hw) -> wheel arches without CSG. Ends capped. (hs_006 car body)
+function loft(g) {
+  const n = g.ring ?? 64, S = g.secs, belt = g.belt ?? 0.45, tub = g.tub ?? 0.62, P = [], idx = [];
+  for (const [x, hw, zb, zt, pt0, pb0, zs] of S) {
+    const pt = pt0 ?? 2.5, pb = pb0 ?? 4, zm = zb + belt * (zt - zb);
+    for (let k = 0; k < n; k++) { const a = 2 * Math.PI * k / n, c = Math.cos(a), s = Math.sin(a);
+      const y = hw * Math.sign(c) * Math.pow(Math.abs(c), 2 / (s >= 0 ? pt : pb));
+      let z = s >= 0 ? zm + (zt - zm) * Math.pow(Math.abs(s), 2 / pt) : zm - (zm - zb) * Math.pow(Math.abs(s), 2 / pb);
+      if (zs !== undefined && zs !== null && s < 0 && Math.abs(y) > tub * hw) z = Math.max(z, Math.min(zs, zm));
+      P.push(x, y, z); } }
+  const m = S.length;
+  for (let i = 0; i < m - 1; i++) for (let k = 0; k < n; k++) { const a = i * n + k, b = i * n + (k + 1) % n, c = a + n, d = b + n; idx.push(a, c, b, b, c, d); }
+  for (const [i, flip] of [[0, 1], [m - 1, 0]]) { let cx = 0, cz = 0; for (let k = 0; k < n; k++) { cz += P[(i * n + k) * 3 + 2] / n; } cx = S[i][0];
+    const ci = P.length / 3; P.push(cx, 0, cz); for (let k = 0; k < n; k++) { const a = i * n + k, b = i * n + (k + 1) % n; flip ? idx.push(ci, a, b) : idx.push(ci, b, a); } }
+  const x = new THREE.BufferGeometry(); x.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); x.setIndex(idx); x.computeVertexNormals(); return x;
 }
 const PENDING = [];
 function material(p, fallback) {
@@ -151,7 +171,7 @@ export async function build(S, p) {
   const order = [...parts].sort((a, b) => a.at - b.at);
   const camBase = new THREE.Vector3();
   return { update(u) {
-    const spin = R.spin_deg ?? [0, 0], rr = R.rot_deg ?? [0, 0, 0];
+    const spin = R.spin_deg ?? [0, 0], rr = R.rot ? K.at(R.rot, u, 'sine') : (R.rot_deg ?? [0, 0, 0]);   // root.rot [[u,[rx,ry,rz]]] keyed (hs_006 roll)
     root.rotation.set(rr[0] * D, rr[1] * D, rr[2] * D + K.at([[0, spin[0]], [1, spin[1]]], u) * D, 'ZYX');
     if (R.move) root.position.set(...K.at(R.move, u));
     if (blob && p.contact_shadow.alpha) { const a = K.at(p.contact_shadow.alpha, u, 'sine'); blob.material.opacity = (p.contact_shadow.opacity ?? 0.35) * a; blob.visible = a > 0.01; }

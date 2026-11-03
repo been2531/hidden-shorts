@@ -1,0 +1,759 @@
+{
+ "id": "hs_006_roadster_thrusters",
+ "brand": "hidden_systems",
+ "lang": "en",
+ "voice": "M1",
+ "speed": 1.15,
+ "status": "v1 draft render (owner t84u 2026-11-03: build trend #2 now, do NOT upload); NOT approved",
+ "title": "Tesla Roadster Thrusters: How It Flies On Air 🤔",
+ "title_keywords": [
+  "Tesla Roadster",
+  "Thrusters"
+ ],
+ "title_alternatives": [
+  "Tesla Roadster Thrusters: Can Air Really Make It Fly? 🤔",
+  "Tesla Roadster Flying: What's Inside? 🤔"
+ ],
+ "title_rule": "keyword-first (owner 2026-11-03 22:52 KST): core search keywords lead, <= ~60 chars",
+ "chrome": false,
+ "xfade": 0.0,
+ "scrim": 0,
+ "caption_style": "premium",
+ "pads": {
+  "lead": 0.1,
+  "gap": 0.14,
+  "tail": 0.12
+ },
+ "qa_shorts": {
+  "onset_max": 0.3,
+  "beat_range": [
+   1.5,
+   4.0
+  ],
+  "loop_max_diff": 14.0
+ },
+ "shot_defaults": {
+  "width": 720,
+  "height": 1280,
+  "fps": 30
+ },
+ "duration_range": [
+  30,
+  46
+ ],
+ "look": "pen",
+ "scrim_color": [
+  247,
+  246,
+  242
+ ],
+ "pen_style": "clean",
+ "frame_blend": false,
+ "encode": {
+  "crf": 17,
+  "preset": "medium"
+ },
+ "format": {
+  "name": "assembly",
+  "object": "shotlib/objects/roadster_thrusters.json",
+  "master_seconds": 44.6,
+  "loop": "'...Tesla's claims.' runs into 'Tesla's new Roadster jumped over cars'; last frame = first frame (hovering car, same camera)",
+  "mechanism": "x-ray suction (fans + air streaks), slow roll to hang under the road, valve feed lines -> rear-thrust launch, hop on the down nozzles"
+ },
+ "style": {
+  "owner_note": "hs_003 default: full script, premium lower-third captions + plain big key labels (no box/underline), slow mechanism holds, no camera shake, photoreal-look hero from frame 0, no Tesla logo"
+ },
+ "sources": [
+  {
+   "id": "VERGE",
+   "url": "https://www.theverge.com/transportation/1012552/tesla-roadster-next-gen-reveal-elon-musk",
+   "accessed": "2026-11-03",
+   "used_for": "event demo (upside-down ramp, flip, flight); fan suction up to 2 g; 0-60 claimed 0.81 s on stage; trims"
+  },
+  {
+   "id": "TECHCRUNCH",
+   "url": "https://techcrunch.com/2026/10/15/tesla-reveals-spacex-powered-roadster-that-flies-and-falls-with-style/",
+   "accessed": "2026-11-03",
+   "used_for": "jumped over Tesla line-up; Lars Moravy: 10 thrusters, 600 L compressed air, rechargeable; COPVs in every usable void; Musk: production 2028"
+  },
+  {
+   "id": "ELECTREK",
+   "url": "https://electrek.co/2026/10/15/an-updated-technical-look-at-teslas-kick-flipping-0-60-in-1s-next-gen-roadster/",
+   "accessed": "2026-11-03",
+   "used_for": "4 rear ports, one downward thruster at each corner, two front for yaw; refill currently 6-7 h (target 30 min); 0.81 s stage timer"
+  },
+  {
+   "id": "CARANDDRIVER",
+   "url": "https://www.caranddriver.com/news/a74165059/tesla-roadster-thrusters-fan-system-explained/",
+   "accessed": "2026-11-03",
+   "used_for": "two COPVs, 600 L, ~250 kg air, replace passenger seat; 10 nozzles; four rear fans; ground sealing; can sit on an upside-down road; up to 2 g at 200 mph"
+  },
+  {
+   "id": "DEALROOM",
+   "url": "https://dealroom.co/news/163149-tesla-unveils-a-flying-spacex-thruster-roadster-targets-production-in-20/",
+   "accessed": "2026-11-03",
+   "used_for": "cold gas = vents high-pressure air, nothing burns; jump over line-up; 2028"
+  }
+ ],
+ "fact_notes": [
+  "Every hardware/performance figure is a Tesla or Musk claim from the 2026-10-15 event; the car has NOT shipped -> narration: 'Tesla says', 'Tesla claims', 'it says', 'stage timer said', 'promised', 'it's all Tesla's claims'.",
+  "Thruster count/placement per Electrek (Rocket trim, 10 nozzles: 4 rear, 4 down at the corners, 2 front); the 600 L / two-tank set-up is the Rocket trim (TechCrunch, Car and Driver).",
+  "2 g is Tesla's figure at high speed (Car and Driver: 'up to 2 g at 200 mph'); upside-down: Car and Driver says the suction can hold it on an upside-down road even at a standstill.",
+  "Refill 'hours' = Electrek: currently six or seven hours (Tesla target 30 min).",
+  "3D car is a GENERIC red two-seater (no Tesla logo, not a replica); plumes / streaks are stylised."
+ ],
+ "scenes": [
+  {
+   "narration": "Tesla's new Roadster jumped over cars on air alone. So what's inside?",
+   "source": "TECHCRUNCH,DEALROOM",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "hero_burst",
+      "template": "assembly",
+      "object": "roadster_thrusters",
+      "seconds": 1.9,
+      "params": {
+       "window": [
+        0.0,
+        0.04484
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "exploded_overview",
+      "template": "assembly",
+      "object": "roadster_thrusters",
+      "seconds": 2.3,
+      "params": {
+       "window": [
+        0.04484,
+        0.09417
+       ]
+      },
+      "fit": true,
+      "cue": "air"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/noise_01.ogg",
+     "at_master": 0.0,
+     "gain_db": -26,
+     "dur": 1.0
+    },
+    {
+     "file": "synth:whoosh_up",
+     "at_master": 1.05,
+     "gain_db": -15,
+     "dur": 0.6
+    }
+   ]
+  },
+  {
+   "narration": "Tesla says two carbon tanks hold about 600 liters of high-pressure air.",
+   "source": "TECHCRUNCH,CARANDDRIVER",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "tanks",
+      "template": "assembly",
+      "object": "roadster_thrusters",
+      "seconds": 2.0,
+      "params": {
+       "window": [
+        0.09417,
+        0.13453
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "tanks_charged",
+      "template": "assembly",
+      "object": "roadster_thrusters",
+      "seconds": 1.8,
+      "params": {
+       "window": [
+        0.13453,
+        0.1704
+       ]
+      },
+      "fit": true,
+      "cue": "about"
+     }
+    ],
+    "key": {
+     "text": "600 L",
+     "cue": "about",
+     "hold": 2.0,
+     "style": "plain",
+     "pos": [
+      540,
+      600
+     ],
+     "size": 124
+    }
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "at_master": 4.7,
+     "gain_db": -20,
+     "dur": 0.2
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "at_master": 5.2,
+     "gain_db": -21,
+     "dur": 0.2
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "at_master": 5.8,
+     "gain_db": -20,
+     "dur": 0.15
+    },
+    {
+     "file": "synth:whoosh_up",
+     "at_master": 6.2,
+     "gain_db": -24,
+     "dur": 0.5
+    }
+   ]
+  },
+  {
+   "narration": "It feeds ten nozzles: four at the back, then four underneath and two up front.",
+   "source": "ELECTREK,CARANDDRIVER",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "nozzles_rear",
+      "template": "assembly",
+      "object": "roadster_thrusters",
+      "seconds": 2.0,
+      "params": {
+       "window": [
+        0.1704,
+        0.21076
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "nozzles_under_front",
+      "template": "assembly",
+      "object": "roadster_thrusters",
+      "seconds": 2.0,
+      "params": {
+       "window": [
+        0.21076,
+        0.27354
+       ]
+      },
+      "fit": true,
+      "cue": "then"
+     }
+    ],
+    "key": {
+     "text": "10 NOZZLES",
+     "cue": "ten",
+     "hold": 1.8,
+     "style": "plain",
+     "pos": [
+      540,
+      300
+     ],
+     "size": 124
+    }
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_01.ogg",
+     "at_master": 8.2,
+     "gain_db": -21,
+     "dur": 0.12
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_01.ogg",
+     "at_master": 8.35,
+     "gain_db": -22,
+     "dur": 0.12
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_01.ogg",
+     "at_master": 8.5,
+     "gain_db": -22,
+     "dur": 0.12
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_01.ogg",
+     "at_master": 8.65,
+     "gain_db": -22,
+     "dur": 0.12
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_03.ogg",
+     "at_master": 9.6,
+     "gain_db": -21,
+     "dur": 0.12
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_03.ogg",
+     "at_master": 9.9,
+     "gain_db": -22,
+     "dur": 0.12
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "at_master": 10.8,
+     "gain_db": -21,
+     "dur": 0.12
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "at_master": 10.95,
+     "gain_db": -22,
+     "dur": 0.12
+    }
+   ]
+  },
+  {
+   "narration": "Under the tail, four fans pull air from under the car.",
+   "source": "CARANDDRIVER",
+   "visual": {
+    "type": "shot",
+    "label": "fans_skirt",
+    "template": "assembly",
+    "object": "roadster_thrusters",
+    "seconds": 3.2,
+    "params": {
+     "window": [
+      0.27354,
+      0.34978
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_01.ogg",
+     "at_master": 12.6,
+     "gain_db": -22,
+     "dur": 0.2
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_01.ogg",
+     "at_master": 13.0,
+     "gain_db": -23,
+     "dur": 0.2
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_04.ogg",
+     "at_master": 14.4,
+     "gain_db": -20,
+     "dur": 0.2
+    }
+   ]
+  },
+  {
+   "narration": "Then the body wraps around it all.",
+   "source": "",
+   "visual": {
+    "type": "shot",
+    "label": "wheels_body",
+    "template": "assembly",
+    "object": "roadster_thrusters",
+    "seconds": 2.4,
+    "params": {
+     "window": [
+      0.34978,
+      0.40807
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "at_master": 15.8,
+     "gain_db": -21,
+     "dur": 0.15
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "at_master": 16.1,
+     "gain_db": -22,
+     "dur": 0.15
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/slam_02.ogg",
+     "at_master": 16.8,
+     "gain_db": -18,
+     "dur": 0.4
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "at_master": 17.7,
+     "gain_db": -18
+    }
+   ]
+  },
+  {
+   "narration": "Now slowly. The fans suck the car down, up to two g's, Tesla claims.",
+   "source": "VERGE,CARANDDRIVER",
+   "beat": "mechanism",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "xray_fans",
+      "template": "assembly",
+      "object": "roadster_thrusters",
+      "seconds": 2.4,
+      "params": {
+       "window": [
+        0.40807,
+        0.4574
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "suction_streaks",
+      "template": "assembly",
+      "object": "roadster_thrusters",
+      "seconds": 2.6,
+      "params": {
+       "window": [
+        0.4574,
+        0.50673
+       ]
+      },
+      "fit": true,
+      "cue": "up"
+     }
+    ],
+    "key": {
+     "text": "2 G",
+     "cue": "two",
+     "hold": 2.0,
+     "style": "plain",
+     "pos": [
+      540,
+      300
+     ],
+     "size": 124
+    }
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/machine_01.ogg",
+     "at_master": 18.9,
+     "gain_db": -24,
+     "dur": 3.4
+    },
+    {
+     "file": "synth:whoosh_up",
+     "at_master": 19.4,
+     "gain_db": -22,
+     "dur": 1.2
+    }
+   ]
+  },
+  {
+   "narration": "Enough, Tesla says, to cling to an upside-down road.",
+   "source": "CARANDDRIVER,VERGE",
+   "beat": "mechanism",
+   "pause_after": 0.6,
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "roll_over_hang",
+      "template": "assembly",
+      "object": "roadster_thrusters",
+      "seconds": 2.2,
+      "params": {
+       "window": [
+        0.50673,
+        0.58744
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "roll_back",
+      "template": "assembly",
+      "object": "roadster_thrusters",
+      "seconds": 1.8,
+      "params": {
+       "window": [
+        0.58744,
+        0.6278
+       ]
+      },
+      "fit": true,
+      "cue": "upside-down"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "at_master": 23.1,
+     "gain_db": -20,
+     "dur": 1.6
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/slam_01.ogg",
+     "at_master": 25.1,
+     "gain_db": -22,
+     "dur": 0.3
+    },
+    {
+     "file": "synth:whoosh_down",
+     "at_master": 26.8,
+     "gain_db": -22,
+     "dur": 1.0
+    }
+   ]
+  },
+  {
+   "narration": "Open the valves, and air blasts out the back, so the car shoots forward.",
+   "source": "ELECTREK,DEALROOM",
+   "beat": "mechanism",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "valve_lines",
+      "template": "assembly",
+      "object": "roadster_thrusters",
+      "seconds": 2.2,
+      "params": {
+       "window": [
+        0.6278,
+        0.66368
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "rear_thrust",
+      "template": "assembly",
+      "object": "roadster_thrusters",
+      "seconds": 2.6,
+      "params": {
+       "window": [
+        0.66368,
+        0.72646
+       ]
+      },
+      "fit": true,
+      "cue": "so"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_02.ogg",
+     "at_master": 28.3,
+     "gain_db": -16
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/noise_02.ogg",
+     "at_master": 29.6,
+     "gain_db": -15,
+     "dur": 2.4
+    },
+    {
+     "file": "synth:whoosh_up",
+     "at_master": 29.7,
+     "gain_db": -16,
+     "dur": 1.4
+    }
+   ]
+  },
+  {
+   "narration": "Tesla's stage timer said zero to sixty in 0.81 seconds.",
+   "source": "VERGE,ELECTREK",
+   "visual": {
+    "type": "shot",
+    "label": "timer_hold",
+    "template": "assembly",
+    "object": "roadster_thrusters",
+    "seconds": 2.8,
+    "params": {
+     "window": [
+      0.72646,
+      0.78475
+     ]
+    },
+    "fit": true,
+    "key": {
+     "text": "0.81 s",
+     "cue": "sixty",
+     "hold": 2.2,
+     "style": "plain",
+     "pos": [
+      540,
+      300
+     ],
+     "size": 124
+    }
+   }
+  },
+  {
+   "narration": "Fire the nozzles underneath, and it hops. Nothing burns.",
+   "source": "DEALROOM,CARANDDRIVER",
+   "beat": "mechanism",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "hop",
+      "template": "assembly",
+      "object": "roadster_thrusters",
+      "seconds": 2.2,
+      "params": {
+       "window": [
+        0.78475,
+        0.83408
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "land",
+      "template": "assembly",
+      "object": "roadster_thrusters",
+      "seconds": 1.8,
+      "params": {
+       "window": [
+        0.83408,
+        0.86547
+       ]
+      },
+      "fit": true,
+      "cue": "hops"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/noise_01.ogg",
+     "at_master": 35.4,
+     "gain_db": -16,
+     "dur": 2.2
+    },
+    {
+     "file": "synth:whoosh_up",
+     "at_master": 35.6,
+     "gain_db": -18,
+     "dur": 1.0
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_04.ogg",
+     "at_master": 37.8,
+     "gain_db": -18,
+     "dur": 0.25
+    }
+   ]
+  },
+  {
+   "narration": "The catch: refills take hours, and production is promised for 2028.",
+   "source": "ELECTREK,TECHCRUNCH",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "catch_xray",
+      "template": "assembly",
+      "object": "roadster_thrusters",
+      "seconds": 1.9,
+      "params": {
+       "window": [
+        0.86547,
+        0.90135
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "catch_hold",
+      "template": "assembly",
+      "object": "roadster_thrusters",
+      "seconds": 1.9,
+      "params": {
+       "window": [
+        0.90135,
+        0.93274
+       ]
+      },
+      "fit": true,
+      "cue": "production"
+     }
+    ],
+    "key": {
+     "text": "2028",
+     "cue": "promised",
+     "hold": 2.0,
+     "style": "plain",
+     "pos": [
+      540,
+      300
+     ],
+     "size": 124
+    }
+   }
+  },
+  {
+   "narration": "Until it ships, it's all Tesla's claims.",
+   "source": "TECHCRUNCH",
+   "visual": {
+    "type": "shot",
+    "label": "loop_hero",
+    "template": "assembly",
+    "object": "roadster_thrusters",
+    "seconds": 2.6,
+    "params": {
+     "window": [
+      0.93274,
+      1.0
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/noise_01.ogg",
+     "at_master": 42.0,
+     "gain_db": -26,
+     "dur": 1.6
+    }
+   ]
+  }
+ ]
+}
