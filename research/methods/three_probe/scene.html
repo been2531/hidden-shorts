@@ -1,0 +1,26 @@
+<html><body style="margin:0"><script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const W=540,H=960;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(W,H); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap;
+r.toneMapping=THREE.ACESFilmicToneMapping; document.body.appendChild(r.domElement);
+const s=new THREE.Scene(); s.background=new THREE.Color(0x0b3a5a); s.fog=new THREE.Fog(0x0b3a5a,8,40);
+const cam=new THREE.PerspectiveCamera(40,W/H,0.1,100);
+s.add(new THREE.HemisphereLight(0x9fd8ff,0x30485a,1.2));
+const sun=new THREE.DirectionalLight(0xfff0d0,2.5); sun.position.set(5,12,4); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); s.add(sun);
+const sand=new THREE.Mesh(new THREE.PlaneGeometry(80,80,120,120),new THREE.MeshStandardMaterial({color:0xd9b77a,roughness:1}));
+const p=sand.geometry.attributes.position; for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*0.7)*0.15+Math.cos(p.getY(i)*0.5)*0.15);
+sand.geometry.computeVertexNormals(); sand.rotation.x=-Math.PI/2; sand.receiveShadow=true; s.add(sand);
+const cable=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([...Array(12)].map((_,i)=>new THREE.Vector3(Math.sin(i*.6)*2,0.25,-i*4+10))),200,0.25,16),new THREE.MeshStandardMaterial({color:0x222222,roughness:.5}));
+cable.castShadow=true; s.add(cable);
+const pulse=new THREE.Mesh(new THREE.SphereGeometry(.3,16,16),new THREE.MeshBasicMaterial({color:0x66ffff})); s.add(pulse);
+const rockG=new THREE.DodecahedronGeometry(0.5,0); const rockM=new THREE.MeshStandardMaterial({color:0x7a6a55,flatShading:true});
+for(let i=0;i<300;i++){const m=new THREE.Mesh(rockG,rockM);m.position.set((Math.random()-.5)*40,0,(Math.random()-.5)*40);m.scale.setScalar(Math.random()*.8+.2);m.castShadow=true;s.add(m);}
+const fishG=new THREE.ConeGeometry(.15,.6,8); const fishM=new THREE.MeshToonMaterial({color:0xffaa33});
+const fish=[...Array(60)].map(()=>{const m=new THREE.Mesh(fishG,fishM);m.rotation.z=Math.PI/2;s.add(m);return m;});
+const curve=cable.geometry.parameters.path;
+window.renderFrame=(f,n)=>{const t=f/n; pulse.position.copy(curve.getPointAt(t)); 
+ fish.forEach((m,i)=>m.position.set(Math.sin(i+t*6)*6,2+Math.sin(i*3)*1.5,Math.cos(i+t*6)*6-5));
+ cam.position.set(1.5-3*t,1.6+0.5*t,12-6*t); cam.lookAt(0,0.3,-2-4*t); r.render(s,cam); return r.domElement.toDataURL('image/jpeg',0.92);};
+window.ready=true;
+</script></body></html>
