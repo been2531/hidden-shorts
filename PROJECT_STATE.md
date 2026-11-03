@@ -18,6 +18,7 @@ Output spec: 9:16, 1080×1920, 30 fps, 45–90 s, for YouTube Shorts / IG Reels 
 - New: `blender/shot_ocean.py` (seabed/dive/anchorA/anchorB/plough/lay/repair), `blender/shot_fiber_macro.py`, globe `palette=bright`, cross-section `style=v2`; `amp` sequence visual (cue-word hard cuts), footage `fit`, zack captions, `amp/sfx.py` (CC0 SFX + own synth), Shorts QA checks; 13 unit tests pass.
 - SFX: 3 OpenGameArt CC0 packs by rubberduck (licence recorded in `assets/sfx/LICENSES.md`) + own synthesized whooshes/ambience. Music bed not used.
 - Final 1080x1920 renders: brief prepared, NOT launched -> `docs/CLOUD_RENDER_BRIEF_hs_001_v2.md` (needs repo access + owner OK).
+- GitHub push BLOCKED (17:07 KST): `gh repo view` → "Could not resolve to a Repository"; `git ls-remote` → "Repository not found."
 - Known issues: preview softness (upscaled 540p, 8 spp); voronoi caustics disabled in anchorB (blew sand white after f45), barely visible elsewhere; xsecB opening frame has cable left of centre; sand puffs read as translucent rocks; TTS timing varies ~0.2 s per run; loop seam diff 7.8-12.4 depending on TTS length.
 
 ## Update 2026-11-03 16:15 KST — Phase 2 benchmark DONE (YouTube Shorts first)
