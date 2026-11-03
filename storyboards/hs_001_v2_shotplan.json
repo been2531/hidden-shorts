@@ -1,0 +1,18 @@
+{
+  "id": "hs_001_v2",
+  "status": "PLAN (Template Z clone) - shots 1,3,4,6,7,8 not built yet; 2 and 5 exist as preview renders (to restyle)",
+  "title": "How Your Internet Crosses The Ocean 🤔",
+  "alt_titles": ["Your Internet Is Under The Ocean 😮", "What Happens When An Undersea Cable Breaks? 😨"],
+  "target_duration_s": [28, 35],
+  "loop": "beat 8 VO ends '...it travels through' -> beat 1 starts '...this cable on the bottom of the ocean'; final frame == first frame composition",
+  "beats": [
+    {"n": 1, "t": [0, 3], "shot": "blender/shot_seabed_pulse.py (TODO)", "vo": "...this cable on the bottom of the ocean. It's how this video reached you.", "sfx": "low underwater rumble + pulse whoosh", "source": "TG-FAQ"},
+    {"n": 2, "t": [3, 7], "shot": "blender/shot_globe_cables.py (exists; speed up, warmer stylized palette)", "vo": "More than six hundred of them, active and planned, wrap the planet.", "sfx": "rising whoosh, pings as routes land", "source": "TG-FAQ"},
+    {"n": 3, "t": [7, 11], "shot": "blender/shot_ship_laying.py (TODO)", "vo": "Ships lay them across thousands of kilometers of sea floor.", "sfx": "ship engine hum, winch clank", "source": "TG-FAQ"},
+    {"n": 4, "t": [11, 14], "shot": "blender/shot_plough_bury.py (TODO)", "vo": "Near the shore, they're buried for protection.", "sfx": "sand scrape", "source": "TG-FAQ"},
+    {"n": 5, "t": [14, 19], "shot": "blender/shot_cable_crosssection.py (exists; 3 faster beats)", "vo": "Out deep it's about as wide as a garden hose. Inside: steel, copper, and hair-thin glass.", "sfx": "metal clicks per layer", "key": "GARDEN-HOSE WIDE", "source": "TG-FAQ"},
+    {"n": 6, "t": [19, 23], "shot": "blender/shot_fiber_macro.py (TODO)", "vo": "Lasers fire light down those fibers, carrying your data.", "sfx": "laser zips", "source": "TG-FAQ"},
+    {"n": 7, "t": [23, 27], "shot": "blender/shot_anchor_snag.py (TODO)", "vo": "But about 150 to 200 times a year, one breaks, mostly from fishing gear and anchors.", "sfx": "chain drag, snap", "source": "ICPC-FAQ"},
+    {"n": 8, "t": [27, 32], "shot": "blender/shot_repair_grapnel.py (TODO) -> dive back to beat-1 framing", "vo": "Traffic reroutes, a repair ship sails out, and the next time you open a video, it travels through", "sfx": "whoosh down", "source": "ICPC-FAQ"}
+  ]
+}

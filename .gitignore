@@ -16,3 +16,4 @@ client_secret*.json
 research/**/*.txt
 assets/images/*.jpg
 *.ogg
+*.vtt

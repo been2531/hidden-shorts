@@ -1,6 +1,6 @@
 # PROJECT_STATE — Autonomous Media Pipeline (AMP)
 
-_Last updated: 2026-11-03 15:50 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
+_Last updated: 2026-11-03 16:15 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
 
 ## Goal
 Autonomous pipeline: discover → research → script → produce → QA → publish → analyse → improve.
@@ -11,6 +11,12 @@ Output spec: 9:16, 1080×1920, 30 fps, 45–90 s, for YouTube Shorts / IG Reels 
 **Visual-first.** Text-on-screen infographics won't be watched. Every scene needs a real visual subject (3D, images, animated graphics); on-screen text = captions + an occasional key number only. Benchmark: Jared Owen / Branch Education / Real Engineering (3D cutaways, isometric, camera moves, exploded views). The infographic scene types (`stats/route/timeline/cause_effect/flow/title`) remain in code but are **not to be used as primary visuals**.
 - fa_001 (I-35W, NTSB) research **PARKED** → `research/fa_001/NOTES.md`. Music bed **PARKED** (CC0 track downloaded, not applied).
 - Style test delivered for approval: `out/style_test/clip/style_test_hs_visual.mp4` + `out/style_test/style_test_contact_sheet_v2.jpg`. **Waiting for the user's look approval before re-rendering hs_001 (55 s).**
+
+## Update 2026-11-03 16:15 KST — Phase 2 benchmark DONE (YouTube Shorts first)
+- User: style test approved as direction ("much better than infographic"); copy formats aggressively (never footage/audio/verbatim text); YouTube Shorts first.
+- `BENCHMARK_DATABASE.md` + `benchmark.json/.csv`: 20 videos / 12 channels, 10 frame-analysed (media deleted). Primary clone format = **Template Z (Zack D. Films stylized 3D inside-world, 25–40 s, sentence loop)**; median 10M views on 400 shorts.
+- Revised plan: `storyboards/hs_001_v2_shotplan.json` (8 beats, ~32 s, loop). Status: PLAN — 5 Blender shots TODO.
+- YouTube API: unverified projects no longer forced private; 100 uploads/day bucket; need our own OAuth client/channel.
 
 ## Current phase
 - PHASE 1 (environment audit): **DONE** — see `ENVIRONMENT_AUDIT.md` (command evidence, §1–§7).
