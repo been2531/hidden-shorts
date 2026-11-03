@@ -1,0 +1,64 @@
+1
+00:00:00,150 --> 00:00:02,410
+On this map, Greenland looks as big
+
+2
+00:00:02,410 --> 00:00:03,377
+as Africa.
+
+3
+00:00:03,557 --> 00:00:06,097
+But the map is lying. The Mercator
+
+4
+00:00:06,097 --> 00:00:08,857
+projection stretches land more and more
+
+5
+00:00:08,857 --> 00:00:10,999
+the closer it gets to the poles.
+
+6
+00:00:11,179 --> 00:00:12,519
+So let's slide Greenland
+
+7
+00:00:12,519 --> 00:00:15,280
+down to the equator, right onto Africa.
+
+8
+00:00:15,460 --> 00:00:19,020
+Watch it shrink. And shrink. And shrink.
+
+9
+00:00:19,020 --> 00:00:21,733
+Until it finally shows its real size.
+
+10
+00:00:21,913 --> 00:00:25,813
+Greenland is about 2.2 million km².
+
+11
+00:00:25,993 --> 00:00:28,459
+Africa is about 30.4 million.
+
+12
+00:00:28,639 --> 00:00:31,759
+That makes Africa about 14× bigger than
+
+13
+00:00:31,759 --> 00:00:32,656
+Greenland.
+
+14
+00:00:32,836 --> 00:00:36,376
+14×. Yet on most world maps,
+
+15
+00:00:36,376 --> 00:00:38,696
+they look almost the same size.
+
+16
+00:00:38,696 --> 00:00:41,070
+So next time you see one, remember:
+
