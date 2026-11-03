@@ -147,14 +147,28 @@ def _abs(base, p, alt=None):
     return a
 
 
-def check_approval(channel, topic_id):
+def topic_of(meta, meta_path):
+    """topic_id: meta.topic_id | meta.id (Hidden hs_NNN) | episode folder name (GlobeFlip <slug>/meta.json)."""
+    if meta.get("topic_id"):
+        return meta["topic_id"]
+    if meta.get("id"):
+        return str(meta["id"])
+    if os.path.basename(meta_path) == "meta.json":
+        return os.path.basename(os.path.dirname(meta_path))
+    return None
+
+
+def check_approval(channel, topic_id, meta=None):
     if not topic_id:
         raise Refuse(2, "meta.json has no topic_id (topic approval required)", key="no_topic_id")
     path = os.path.join(APPROVALS, channel, f"{topic_id}.approved.json")
     try:
         a = json.load(open(path, encoding="utf-8"))
     except (OSError, ValueError):
-        raise Refuse(2, f"no topic approval {path}", key=f"topic:{topic_id}")
+        ev = (meta or {}).get("approved_by") or (meta or {}).get("status") or ""
+        raise Refuse(2, f"TOPIC APPROVAL MISSING for {channel}/{topic_id}: no {path}. A human must confirm 중현 님 picked this topic, then run: "
+                        f"rz_youtube_upload.py approve-topic --channel {channel} --topic-id {topic_id} --topic \"...\" --by \"중현 님\" --msg \"<msg id>\""
+                        + (f" (meta claims: {str(ev)[:120]})" if ev else ""), key=f"topic:{topic_id}")
     if a.get("channel") != channel or a.get("topic_id") != topic_id or not a.get("approved_by") or not a.get("approved_at"):
         raise Refuse(2, f"topic approval {path} incomplete (channel/topic_id/approved_by/approved_at)", key=f"topic:{topic_id}")
     return dict(a, file=path)
@@ -266,7 +280,15 @@ def post_steps(p, meta, meta_dir, meta_path=None):
 
 def validate_extra(p, meta, body, steps):
     warns = []
-    nloc = len(body.get("localizations", {}))
+    locs = body.get("localizations", {})
+    nloc = len(locs)
+    need = int(p.get("min_localizations_required") or 0)
+    en_title = body["snippet"]["title"]
+    copies = sorted(k for k, v in locs.items() if not k.startswith("en") and (v.get("title") == en_title))
+    if need and nloc < need:
+        raise Refuse(2, f"localizations: {nloc} < {need} required real translations (title+description) - wake the owning bot to translate", key="loc")
+    if need and len(copies) > max(2, nloc // 4):
+        raise Refuse(2, f"localizations are English copies, not translations ({len(copies)}: {' '.join(copies[:8])}...) - translate first", key="loc_copies")
     if nloc < int(p.get("min_localizations_warn") or 0):
         warns.append(f"only {nloc} localizations (channel norm >= {p['min_localizations_warn']})")
     for k, v in body.get("localizations", {}).items():
@@ -275,6 +297,8 @@ def validate_extra(p, meta, body, steps):
         if "http" in (v.get("description") or "").lower():
             warns.append(f"localization {k} has a URL")
     if p.get("captions_srt_pattern") and "captions" not in steps and meta.get("captions_srt", "x") is not None:
+        if p.get("captions_required"):
+            raise Refuse(2, "no EN .srt (meta captions_srt or " + p["captions_srt_pattern"] + ") - build it from the render first", key="srt")
         warns.append("no EN .srt found -> captions step skipped (old uploader uploaded one)")
     if p.get("playlistId") and "playlist" not in steps:
         warns.append("playlist disabled by meta (old uploader added every video to " + str(p.get("playlist_title")) + ")")
@@ -391,14 +415,16 @@ def upload(a):
     if not os.path.isfile(video):
         raise Refuse(2, f"video not found: {video}", key="video")
     vsha = sha256(video)
-    topic_id = meta.get("topic_id")
+    topic_id = topic_of(meta, meta_path)
     try:
         prev = existing(a.channel, vsha, topic_id)
         if prev:
             raise Refuse(0 if prev.get("video_id") else 6,
                          f"already {'uploaded as ' + prev['video_id'] if prev.get('video_id') else 'attempted (' + prev.get('state', '?') + ')'}"
                          f" for this video/topic -> not uploading again ({prev.get('video_sha256', '')[:12]}, topic {prev.get('topic_id')})", key=f"dup:{vsha[:16]}")
-        appr = check_approval(a.channel, topic_id)
+        if meta.get("doNotUpload"):
+            raise Refuse(2, "meta.doNotUpload is true: " + str(meta.get("doNotUploadReason", ""))[:150], key=f"dnu:{topic_id}")
+        appr = check_approval(a.channel, topic_id, meta)
         qc = check_qc(video, vsha, meta, meta_dir, a.qc)
         thumb = _abs(meta_dir, meta.get("thumbnail_file"), p.get("repo"))
         if not thumb or not os.path.exists(thumb):

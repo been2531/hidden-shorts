@@ -36,7 +36,9 @@
    "it",
    "pt-BR"
   ],
-  "reference": "upload_one_v14.py / replace_batch4_v14.py (10/29-11/02 episodes, e.g. AVpbw980UGw)"
+  "reference": "upload_one_v14.py / replace_batch4_v14.py (10/29-11/02 episodes, e.g. AVpbw980UGw)",
+  "min_localizations_required": 24,
+  "captions_required": true
  },
  "hidden": {
   "channel_id": "UCVmFq5azypW651i7pZJdcUg",
@@ -76,6 +78,8 @@
    "it"
   ],
   "repo": "/workspace/autonomous-media-pipeline",
-  "reference": "tools/youtube_upload.py build_body (hs_005..hs_008)"
+  "reference": "tools/youtube_upload.py build_body (hs_005..hs_008)",
+  "min_localizations_required": 20,
+  "captions_required": false
  }
 }
