@@ -1,7 +1,7 @@
 {
  "id": "hs_007",
  "brand": "hidden_systems",
- "status": "DRAFT, NOT uploaded, NOT approved (prepared 2026-11-04 KST; upload only after owner OK; thumbnail not set)",
+ "status": "UPLOADED private, publishAt 2026-11-05T13:00:00Z (22:00 KST) - owner approved t105u; thumbnail NOT set",
  "title": "Tesla Optimus Hand: Why Musk Says It's The Hardest Part 🤔",
  "title_keywords": [
   "Tesla Optimus",
@@ -39,8 +39,8 @@
  "defaultAudioLanguage": "en",
  "made_for_kids": false,
  "altered_content": true,
- "publish_at_kst": "2026-11-10T22:00",
- "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst is a PROPOSAL (next Tue slot after hs_006 Sat 11/7) - owner to confirm. No URL in description (house rule). Thumbnail draft out/thumbs/hs_007_v5.jpg - do not set until owner approves.",
+ "publish_at_kst": "2026-11-05T22:00",
+ "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst approved by owner (Thu 11/5 22:00 KST). No URL in description (house rule). Thumbnail draft out/thumbs/hs_007_v5.jpg - do not set until owner approves.",
  "localizations": {
   "ar": {
    "title": "Tesla Optimus اليد: لماذا يقول ماسك إنها الجزء الأصعب؟ 🤔",
@@ -123,5 +123,7 @@
    "description": "Tesla почала раннє виробництво Optimus, але Маск каже, що рука досі найскладніша частина: пальці робота не загоюються.\nПатенти Tesla описують руку з 22 ступенями свободи: приводи розміщені в передпліччі й тягнуть по три тонкі троси на кожен палець. За словами Маска, конструкція вже змінилася.\n3D-анімація — ілюстрація, а не відео Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
   }
  },
- "file": "out/hs_007_optimus_hand/hs_007_optimus_hand.mp4"
+ "file": "out/hs_007_optimus_hand/hs_007_optimus_hand.mp4",
+ "video_id": "yEotzvW2Bcc",
+ "url": "https://youtube.com/shorts/yEotzvW2Bcc"
 }
