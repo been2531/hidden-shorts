@@ -4,7 +4,7 @@
  "lang": "en",
  "voice": "M1",
  "speed": 1.15,
- "status": "v2 trimmed narration (~-14 words, target 38-40 s); NOT uploaded, NOT approved",
+ "status": "v3: car matched to the 2026-10-15 reveal (owner t96u), v2 trimmed narration kept; NOT uploaded, NOT approved",
  "title": "Tesla Roadster Thrusters: How It Flies On Air 🤔",
  "title_keywords": [
   "Tesla Roadster",
@@ -100,7 +100,7 @@
   "Thruster count/placement per Electrek (Rocket trim, 10 nozzles: 4 rear, 4 down at the corners, 2 front); the 600 L / two-tank set-up is the Rocket trim (TechCrunch, Car and Driver).",
   "2 g is Tesla's figure at high speed (Car and Driver: 'up to 2 g at 200 mph'); upside-down: Car and Driver says the suction can hold it on an upside-down road even at a standstill.",
   "Refill 'hours' = Electrek: currently six or seven hours (Tesla target 30 min).",
-  "3D car is a GENERIC red two-seater (no Tesla logo, not a replica); plumes / streaks are stylised."
+  "v3 (owner t96u 2026-11-04): 3D car modelled after the revealed next-gen Roadster (research/roadster_ref/README.md): Ano White wedge, gold-tinted greenhouse, full-width front/rear light bars, black rocker + diffuser with 4 rear ports, pop-up wing, thin-blade wheels. Own 3D model, NO Tesla logo/wordmark, no official footage/photos in the video. Hero = hovering over a generic car line-up (demo kickflip jumped a Tesla line-up). Plumes / streaks are stylised."
  ],
  "scenes": [
   {
