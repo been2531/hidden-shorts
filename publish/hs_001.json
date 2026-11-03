@@ -21,6 +21,7 @@
  },
  "variants": {
   "v3": {"file": "out/hs_001_v3/hs_001_v3.mp4"},
-  "pen": {"file": "out/hs_001_pen/hs_001_pen.mp4"}
+  "pen": {"file": "out/hs_001_pen/hs_001_pen.mp4"},
+  "pen2": {"file": "out/hs_001_pen2/hs_001_pen2.mp4"}
  }
 }

@@ -38,8 +38,89 @@ def _hatch(w, h, sp):
     dots = rng.random((h, w)).astype(np.float32)       # stipple field (static, like printed engraving dots)
     return l1, l2, l3, paper, dots
 
+WC = {"wash": 0.92, "chroma": 0.95, "lift": 0.24, "levels": 5, "pool": 0.35, "line_px": 3, "line_thr": 0.55,
+      "hatch_thr": 0.36, "hatch_ink": 0.30, "spacing": 16, "glow_white": False}
+# "watercolor" (pen look v2): ink-and-watercolour. Limited-palette wash from the 3D colours (Lab, posterised value, softened chroma)
+# multiplied onto paper + edge pooling + static low-frequency paper granulation; bold silhouette ink lines found at half-res
+# (thicker, smoother, less flicker); one sparse hatch layer only in deep shadows, inked in a darker tint of the wash
+# (much weaker shower-door); teal glow kept. Choose with storyboard "pen_style": "watercolor" (default "ink" = v1).
+
+@lru_cache(maxsize=4)
+def _paper_wc(w, h):
+    rng = np.random.default_rng(11)
+    lo = cv2.GaussianBlur(rng.standard_normal((h, w)).astype(np.float32), (0, 0), 22)
+    mid = cv2.GaussianBlur(rng.standard_normal((h, w)).astype(np.float32), (0, 0), 5)
+    lo /= lo.std() + 1e-6; mid /= mid.std() + 1e-6
+    gran = np.clip(1.0 + 0.06 * lo + 0.022 * mid, 0.8, 1.2)     # pigment density modulation (static, low-freq -> cheap bitrate)
+    paper = np.clip(1.0 - 0.012 * mid - 0.012 * lo, 0.95, 1.02)  # paper tone itself: very faint
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    wob = cv2.GaussianBlur(rng.standard_normal((h, w)).astype(np.float32), (0, 0), 8) * 5
+    return gran, paper, xx, yy, wob
+
+def stylize_wc(rgb, out_w=None, out_h=None, p=None):
+    p = {**WC, **(p or {})}
+    W_, H_ = (out_w, out_h) if out_w else (rgb.shape[1], rgb.shape[0])
+    hw, hh = W_ // 2, H_ // 2
+    sm = cv2.resize(rgb, (hw, hh), interpolation=cv2.INTER_AREA)
+    f = sm.astype(np.float32) / 255.0
+    # glow (same detector as v1, at half res)
+    mx = f.max(2); mn = f.min(2); local = cv2.GaussianBlur(mx, (0, 0), 5)
+    cyan = (np.minimum(f[..., 1], f[..., 2]) - f[..., 0])
+    glow = np.clip((mx - 0.78) / 0.15, 0, 1) * np.clip((mx - local - 0.04) / 0.12, 0, 1) * np.clip((cyan + 0.15) / 0.2, 0, 1)
+    glow = np.maximum(glow, np.clip((mx - 0.9) / 0.08, 0, 1) * np.clip((cyan - 0.05) / 0.1, 0, 1))
+    if p["glow_white"]: glow = np.maximum(glow, np.clip((mn - 0.72) / 0.15, 0, 1))
+    # flatten colour regions (watercolour shapes)
+    flat = cv2.bilateralFilter(sm, 9, 50, 7); flat = cv2.bilateralFilter(flat, 9, 40, 7)
+    lab = cv2.cvtColor(flat, cv2.COLOR_RGB2LAB).astype(np.float32)
+    L = lab[..., 0] / 255.0; a = lab[..., 1] - 128; b = lab[..., 2] - 128
+    n = p["levels"]; q = L * (n - 1); fr = q - np.floor(q)
+    Lq = (np.floor(q) + np.clip((fr - 0.5) / 0.25 + 0.5, 0, 1)) / (n - 1)      # soft posterise (steps with smooth edges)
+    Lw = p["lift"] + (1 - p["lift"]) * (0.55 * Lq + 0.45 * L)                    # lifted: darkest wash stays mid-dark
+    lab_w = np.dstack([Lw * 255, a * p["chroma"] + 128, b * p["chroma"] + 128]).astype(np.float32)
+    pig = cv2.cvtColor(np.clip(lab_w, 0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB).astype(np.float32) / 255.0
+    # pigment pooling: darker rims where the wash changes (edge-darkening of real watercolour)
+    pb = cv2.GaussianBlur(pig, (0, 0), 4)
+    rim = np.clip(np.abs(pig - pb).sum(2) * 3.0, 0, 1)[..., None]
+    pig = pig * (1 - p["pool"] * rim)
+    # --- ink: bold silhouettes. Lab colour edges + luminance DoG at half res, thresholded, thickened, anti-aliased
+    g = cv2.GaussianBlur(lab, (0, 0), 1.0)
+    gx = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=3); gy = cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=3)
+    gm = np.sqrt((gx ** 2 + gy ** 2) @ np.array([1.0, 0.8, 0.8], np.float32))
+    e = np.clip((gm / 255.0 - p["line_thr"] * 0.25) / 0.10, 0, 1)
+    Ls = g[..., 0] / 255.0
+    dog = cv2.GaussianBlur(Ls, (0, 0), 0.8) - cv2.GaussianBlur(Ls, (0, 0), 1.6)
+    e = np.maximum(e, np.clip((-dog - 0.012) / 0.02, 0, 1) * 0.8)
+    e = e * (1 - np.clip(glow * 1.5, 0, 1))
+    k = max(2, int(round(p["line_px"])))                       # kernel at half res -> ~2*line_px px lines at 1080
+    sil = np.clip((gm / 255.0 - 0.30) / 0.15, 0, 1)            # strong contrast = object silhouette -> one extra px of weight
+    e = np.maximum(cv2.dilate(e, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))),
+                   cv2.dilate(sil, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k + 2, k + 2))))
+    e = cv2.GaussianBlur(e, (0, 0), 0.8)
+    e = np.clip((e - 0.25) / 0.5, 0, 1)
+    # --- upsample to output
+    up = lambda x: cv2.resize(x, (W_, H_), interpolation=cv2.INTER_CUBIC)
+    pig = np.clip(up(pig), 0, 1); e = np.clip(up(e), 0, 1); glow = np.clip(up(glow), 0, 1); Lf = np.clip(up(L), 0, 1)
+    gran, paper, xx, yy, wob = _paper_wc(W_, H_)
+    paper_rgb = (PAPER / 255.0)[None, None] * paper[..., None]
+    dens = np.clip(p["wash"] * gran, 0, 1.2)[..., None]
+    wash = paper_rgb * (1 - dens * (1 - pig))                                   # multiply-like pigment on paper
+    # --- sparse hatch in deep shadow only, one direction, in a dark tint of the wash (not black)
+    sp = p["spacing"]; ph = np.mod(xx + yy + wob, sp * 1.414); d = np.minimum(ph, sp * 1.414 - ph)
+    line = np.clip(1.0 - (d - 0.7) / 0.9, 0, 1)
+    sh = np.clip((p["hatch_thr"] - Lf) / 0.12, 0, 1)
+    hat = (line * sh * p["hatch_ink"])[..., None]
+    out = wash * (1 - hat) + (wash * 0.35) * hat
+    ink = (INK / 255.0)[None, None]
+    out = out * (1 - e[..., None]) + ink * e[..., None]
+    halo = cv2.GaussianBlur(glow, (0, 0), 9) * 1.4
+    gl_ = np.clip(np.maximum(glow, halo * 0.55), 0, 1)[..., None]
+    out = out * (1 - gl_) + (TEAL / 255.0 * 1.15) * gl_
+    return np.clip(out * 255, 0, 255).astype(np.uint8)
+
 def stylize(rgb, out_w=None, out_h=None, p=None):
-    """rgb uint8 HxWx3 -> pen-look uint8 (out_h x out_w x 3)."""
+    """rgb uint8 HxWx3 -> pen-look uint8 (out_h x out_w x 3). p["style"] == "watercolor" -> v2 ink + wash."""
+    if (p or {}).get("style") == "watercolor":
+        return stylize_wc(rgb, out_w, out_h, {k: v for k, v in p.items() if k != "style"})
     p = {**PARAMS, **(p or {})}
     if out_w and (rgb.shape[1], rgb.shape[0]) != (out_w, out_h):
         rgb = cv2.resize(rgb, (out_w, out_h), interpolation=cv2.INTER_CUBIC)

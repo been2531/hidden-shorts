@@ -62,7 +62,7 @@ def resolve(sb, log=print):
         rep["pen"] = {"shots": 0, "hits": 0, "seconds": 0.0, "frames": 0}
     for owner, slot, v, out, fps, hit in todo:
         if pen_on:   # look "pen": swap rendered frames for pen-ink frames (cached separately; the 3D render cache is reused)
-            pout, phit, pdt = pen.cached(out, CACHE / "pen", OW, OH, params=v.get("pen"))
+            pout, phit, pdt = pen.cached(out, CACHE / "pen", OW, OH, params=({"style": sb["pen_style"]} if sb.get("pen_style") else {}) | (v.get("pen") or {}) or None)
             rep["pen"]["shots"] += 1; rep["pen"]["hits"] += int(phit); rep["pen"]["seconds"] += pdt
             if not phit: rep["pen"]["frames"] += json.loads((pout / "pen.json").read_text())["frames"]
             out = pout

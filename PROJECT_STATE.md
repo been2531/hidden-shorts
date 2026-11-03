@@ -2,7 +2,7 @@
 
 Repo: **github.com/been2531/hidden-shorts** (private; remote `origin`, branch `main`; push with `HIDDEN_SHORTS_GH_TOKEN` via `http.extraheader`, never in URL/config). Local folder stays `/workspace/autonomous-media-pipeline`.
 
-_Last updated: 2026-11-03 20:05 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
+_Last updated: 2026-11-03 20:10 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
 
 ## STANDING RULE — render cost (owner, 2026-11-03 17:17 / 17:25 KST)
 - Visual render budget: **<=10-20 min wall per episode on the box** (nice 19, <=3 cores via `taskset`; yield to Shorts Manager). Never 1-2 h renders.
@@ -28,12 +28,20 @@ Output spec: 9:16, 1080×1920, 30 fps, 45–90 s, for YouTube Shorts / IG Reels 
 - fa_001 (I-35W, NTSB) research **PARKED** → `research/fa_001/NOTES.md`. Music bed **PARKED** (CC0 track downloaded, not applied).
 - Style test delivered for approval: `out/style_test/clip/style_test_hs_visual.mp4` + `out/style_test/style_test_contact_sheet_v2.jpg`. **Waiting for the user's look approval before re-rendering hs_001 (55 s).**
 
+## Update 2026-11-03 20:10 KST — pen look v2 "watercolor" (ink + watercolour wash), hs_001_pen2
+- Owner: pen v1 too colourless; wants it clearer/more polished (could beat 3D: faster + distinctive) and **bold, crisp ink lines + colour wash**.
+- `amp/pen.py` `stylize_wc` (params `WC`): half-res bilateral flattening -> Lab wash (soft 5-level value posterise, lift 0.24, chroma 0.95) multiplied onto paper with static low-freq granulation + pigment pooling at colour edges; **bold ink lines** (Lab colour-edge Sobel + luminance DoG at half res, dilated, extra weight on strong silhouettes, ~6-8 px at 1080); **one sparse 45° hatch layer only in deep shadow (L<0.36), inked in a dark tint of the wash** (shower-door much weaker than v1); teal glow kept. v1 ("ink") unchanged = default.
+- Switch: storyboard `"look":"pen"` + `"pen_style":"watercolor"` (shots.py merges it into the per-shot pen params -> separate cache key). Use `"scrim": 60` with pen2 (150 paper scrim fogged the lower half); captions stay pen style.
+- Stills A (light wash 0.7/chroma 0.65) vs B (0.95/1.0) tried on all 11 shots: B pops far better on a phone; final defaults are B-ish (`out/hs_001_pen2/dev/A.jpg`, `B.jpg`, `C.jpg`, `check.jpg`).
+- Output `out/hs_001_pen2/hs_001_pen2.mp4` (31.5 s, 1080x1920/30, **QA 16/16 PASS**), `hs_001_pen2_contact_sheet.jpg`, `compare_v3_pen1_pen2.jpg` (8.3 lay ship / 10.9 plough / 17.4 xsecB / 28.0 repair ship). **3.4 Mbit/s** (v3 2.7, pen v1 8.0). Timing: **3.0 min cold** (pen filter 143 s for 970 frames, 3 procs, nice 19, ~0.5 s/frame/proc; 3D shots cache hits) / **0.7 min warm**. `publish/hs_001.json` variant `pen2` added; dry-run OK (13.4 MB, CHANNEL CHECK OK). Not uploaded.
+- Weak spots: repair-ship white upper hull vs pale sky still low contrast; navy hull drifts lavender (Lab lift); cross-section inner layers small (copper/fibres readable but fine fibre colours lost in flattening); thin false teal fringes on bright top edges (glow detector); paper granulation is screen-fixed (reads as paper, not as motion artefact); fibre tunnel near pulses = big flat cyan blobs. Status: **IMPLEMENTED (look test v2)**, not owner-reviewed.
+
 ## Update 2026-11-03 20:05 KST — Hidden Systems uploader + hs_001 publish metadata (NOT uploaded)
 - `tools/youtube_upload.py <meta.json> --variant <v> (--dry-run | --confirm-upload) [--publish-at-kst ISO] [--no-schedule]`. Credentials hard-wired to `/home/box/.hiddensystems/` (token + its OAuth client; no override). Refresh → channels.list(mine) must be exactly UCVmFq5azypW651i7pZJdcUg else exit 4. Validates file (ffprobe 1080x1920, h264+audio, <=180 s), metadata (title <=100/warn >70, no <>, tags <=500, <=15 hashtags, categoryId), publishAt (KST→UTC Z, >=30 min ahead). Upload = private + publishAt, selfDeclaredMadeForKids=false, containsSyntheticMedia=true, resumable 8 MiB chunks; record `publish/<id>.<variant>.upload.json` (refuses a second upload). Captions only with youtube.force-ssl → currently SKIPPED; videos.update(status) re-apply also skipped (needs youtube scope).
 - `publish/hs_001.json`: title "How Your Internet Crosses The Ocean 🤔" (kept), 4-line description w/ TeleGeography + ICPC sources, #shorts #internet #submarinecable #howitworks, 8 tags, category 27, publish 2026-11-05 22:00 KST; variants v3 / pen.
 - Dry-run 20:0x KST: v3 OK (10.6 MB) and pen OK (31.5 MB); token refresh OK, CHANNEL CHECK OK. Negative tests: past publishAt → exit 2; wrong expected channel → exit 4.
 - Token refresh-token lifetime was 6 d at save (18:10 KST 11/3) → **re-auth before ~11/9 18:00 KST** (or publish the OAuth app).
-- Upload command (only after owner approval of variant): `nice -n 19 python3 tools/youtube_upload.py publish/hs_001.json --variant <v3|pen> --confirm-upload`
+- Upload command (only after owner approval of variant): `nice -n 19 python3 tools/youtube_upload.py publish/hs_001.json --variant <v3|pen|pen2> --confirm-upload`
 
 ## Update 2026-11-03 19:50 KST — pen-ink look test (brand style) as a one-flag pipeline option
 - Owner asked how the Shorts would look in the channel's pen-line engraving brand style. Built `amp/pen.py` = per-frame numpy/OpenCV post-process (outlines + cross-hatch by tone + stipple + paper grain, ink-dark everything, emissive pulses/routes stay **teal** (30,150,156) on paper (247,246,242)). Switch per episode: `"look":"pen"` + `"caption_style":"pen"` + `"scrim_color":[247,246,242]` in the storyboard; per-shot `visual.pen` overrides (`glow_white:true` for macro_tunnel). Key-number label also switches to paper/ink/teal in pen look.

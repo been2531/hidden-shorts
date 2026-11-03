@@ -1,0 +1,1014 @@
+{
+ "id": "hs_001_pen2",
+ "brand": "hidden_systems",
+ "lang": "en",
+ "voice": "M1",
+ "speed": 1.1,
+ "status": "pen look v2 (ink + watercolour wash, amp/pen.py stylize_wc) of hs_001_v3: same storyboard/audio",
+ "title": "How Your Internet Crosses The Ocean 🤔",
+ "chrome": false,
+ "xfade": 0.0,
+ "scrim": 60,
+ "caption_style": "pen",
+ "pads": {
+  "lead": 0.1,
+  "gap": 0.14,
+  "tail": 0.12
+ },
+ "qa_shorts": {
+  "onset_max": 0.3,
+  "beat_range": [
+   1.5,
+   4.0
+  ],
+  "loop_max_diff": 14.0
+ },
+ "ambience": {
+  "synth": "underwater",
+  "gain_db": -27
+ },
+ "sources": [
+  {
+   "id": "TG-FAQ",
+   "url": "https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions",
+   "accessed": "2026-11-03",
+   "used_for": "600+ active/planned cables; laid by ships; buried near shore; garden-hose diameter in deep water; lasers send light down fibres; lengths up to ~20,000 km"
+  },
+  {
+   "id": "ICPC-FAQ",
+   "url": "https://iscpc.org/news/media-enquiries/",
+   "accessed": "2026-11-03",
+   "used_for": "150-200 faults/year; most from fishing gear and anchors; repair ships"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "this cable on the ocean floor. It brought you this video.",
+   "source": "TG-FAQ",
+   "visual": {
+    "type": "shot",
+    "label": "seabed",
+    "template": "path_follow",
+    "seconds": 3.0,
+    "params": {
+     "camera": "track_low",
+     "world": {
+      "type": "seabed",
+      "seed": 7
+     }
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/sci-fi-sfx/beep_01.ogg",
+     "at": 0.05,
+     "gain_db": -22
+    },
+    {
+     "file": "synth:whoosh_up",
+     "at": 0.0,
+     "dur": 0.5,
+     "gain_db": -20
+    }
+   ]
+  },
+  {
+   "narration": "More than six hundred of them, active and planned, wrap the planet.",
+   "source": "TG-FAQ",
+   "visual": {
+    "type": "shot",
+    "label": "globe",
+    "template": "globe_routes",
+    "seconds": 4.0,
+    "params": {
+     "routes": [
+      [
+       [
+        40.6,
+        -73.9
+       ],
+       [
+        41,
+        -60
+       ],
+       [
+        45,
+        -40
+       ],
+       [
+        49,
+        -20
+       ],
+       [
+        50.8,
+        -4.5
+       ]
+      ],
+      [
+       [
+        36.8,
+        -76.0
+       ],
+       [
+        37,
+        -60
+       ],
+       [
+        40,
+        -40
+       ],
+       [
+        42,
+        -20
+       ],
+       [
+        43.4,
+        -2.9
+       ]
+      ],
+      [
+       [
+        33.9,
+        -118.4
+       ],
+       [
+        30,
+        -140
+       ],
+       [
+        32,
+        -160
+       ],
+       [
+        35,
+        175
+       ],
+       [
+        34.9,
+        139.9
+       ]
+      ],
+      [
+       [
+        47.0,
+        -124.0
+       ],
+       [
+        48,
+        -150
+       ],
+       [
+        46,
+        -175
+       ],
+       [
+        40,
+        160
+       ],
+       [
+        35.5,
+        140.2
+       ]
+      ],
+      [
+       [
+        43.3,
+        5.4
+       ],
+       [
+        37,
+        15
+       ],
+       [
+        33,
+        28
+       ],
+       [
+        31.4,
+        32.3
+       ]
+      ],
+      [
+       [
+        29.9,
+        32.6
+       ],
+       [
+        20,
+        38.5
+       ],
+       [
+        12.5,
+        45
+       ],
+       [
+        10,
+        60
+       ],
+       [
+        6,
+        80
+       ],
+       [
+        3,
+        95
+       ],
+       [
+        1.3,
+        103.8
+       ]
+      ],
+      [
+       [
+        -3.7,
+        -38.5
+       ],
+       [
+        10,
+        -33
+       ],
+       [
+        25,
+        -25
+       ],
+       [
+        37.9,
+        -8.9
+       ]
+      ],
+      [
+       [
+        26.0,
+        -80.0
+       ],
+       [
+        18,
+        -64
+       ],
+       [
+        5,
+        -45
+       ],
+       [
+        -3.7,
+        -38.5
+       ]
+      ],
+      [
+       [
+        1.3,
+        103.8
+       ],
+       [
+        -5,
+        105
+       ],
+       [
+        -15,
+        112
+       ],
+       [
+        -31.9,
+        115.8
+       ]
+      ],
+      [
+       [
+        -33.9,
+        18.4
+       ],
+       [
+        -20,
+        5
+       ],
+       [
+        0,
+        -5
+       ],
+       [
+        5,
+        -4
+       ],
+       [
+        6.4,
+        3.4
+       ]
+      ]
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "at": 0.0,
+     "dur": 0.7,
+     "gain_db": -14
+    },
+    {
+     "file": "assets/sfx/src/sci-fi-sfx/retro_beep_01.ogg",
+     "at": 0.9,
+     "gain_db": -24
+    },
+    {
+     "file": "assets/sfx/src/sci-fi-sfx/retro_beep_02.ogg",
+     "at": 1.7,
+     "gain_db": -24
+    },
+    {
+     "file": "assets/sfx/src/sci-fi-sfx/retro_beep_01.ogg",
+     "at": 2.5,
+     "gain_db": -24
+    }
+   ]
+  },
+  {
+   "narration": "Ships lay them across thousands of kilometers of sea floor.",
+   "source": "TG-FAQ",
+   "visual": {
+    "type": "shot",
+    "label": "lay",
+    "template": "machine_action",
+    "seconds": 3.67,
+    "params": {
+     "machine": "cable_ship"
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "at": 0.0,
+     "dur": 0.5,
+     "gain_db": -16
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/splash_01.ogg",
+     "at": 0.4,
+     "gain_db": -18
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/machine_01.ogg",
+     "at": 1.2,
+     "gain_db": -22
+    }
+   ]
+  },
+  {
+   "narration": "Near the shore, they're buried for protection.",
+   "source": "TG-FAQ",
+   "visual": {
+    "type": "shot",
+    "label": "plough",
+    "template": "machine_action",
+    "seconds": 3.0,
+    "params": {
+     "machine": "plough"
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/sfx_breaking_and_falling/bfh1_rock_falling_03.ogg",
+     "at": 0.3,
+     "gain_db": -20
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/machine_01.ogg",
+     "at": 1.1,
+     "gain_db": -24
+    }
+   ]
+  },
+  {
+   "narration": "Out in the deep, it's about as wide as a garden hose. Inside: steel, copper, and hair-thin glass.",
+   "source": "TG-FAQ",
+   "visual": {
+    "type": "sequence",
+    "key": {
+     "text": "GARDEN-HOSE WIDE",
+     "cue": "garden",
+     "hold": 1.6
+    },
+    "shots": [
+     {
+      "type": "shot",
+      "label": "xsecA",
+      "template": "exploded_view",
+      "seconds": 2.0,
+      "params": {
+       "layers": [
+        {
+         "name": "polyethylene",
+         "radius": 0.52,
+         "color": [
+          0.07,
+          0.08,
+          0.1
+         ],
+         "rough": 0.3
+        },
+        {
+         "name": "steel_wires",
+         "color": [
+          0.6,
+          0.62,
+          0.65
+         ],
+         "metal": 1.0,
+         "rough": 0.28,
+         "ring": {
+          "count": 22,
+          "radius": 0.43,
+          "wire": 0.046
+         }
+        },
+        {
+         "name": "aluminium",
+         "radius": 0.355,
+         "color": [
+          0.85,
+          0.86,
+          0.88
+         ],
+         "metal": 1.0,
+         "rough": 0.18
+        },
+        {
+         "name": "polycarbonate",
+         "radius": 0.33,
+         "color": [
+          0.85,
+          0.8,
+          0.65
+         ],
+         "rough": 0.3
+        },
+        {
+         "name": "copper",
+         "radius": 0.27,
+         "color": [
+          0.95,
+          0.5,
+          0.3
+         ],
+         "metal": 1.0,
+         "rough": 0.22
+        },
+        {
+         "name": "jelly",
+         "radius": 0.17,
+         "color": [
+          1.0,
+          0.75,
+          0.25
+         ],
+         "rough": 0.15
+        }
+       ],
+       "cores": {
+        "count": 8,
+        "radius": 0.028,
+        "ring": 0.085,
+        "glow": 0.35,
+        "colors": [
+         [
+          0.1,
+          0.8,
+          1
+         ],
+         [
+          1,
+          0.3,
+          0.3
+         ],
+         [
+          0.3,
+          1,
+          0.4
+         ],
+         [
+          1,
+          0.85,
+          0.2
+         ],
+         [
+          0.7,
+          0.4,
+          1
+         ],
+         [
+          1,
+          0.5,
+          0.1
+         ],
+         [
+          0.9,
+          0.9,
+          1
+         ],
+         [
+          0.2,
+          0.5,
+          1
+         ]
+        ]
+       },
+       "explode": {
+        "start": 0.4324,
+        "stagger": 0.0405,
+        "move": 0.2703
+       },
+       "reference": {
+        "radius": 0.5,
+        "color": [
+         0.1,
+         0.65,
+         0.15
+        ],
+        "offset_y": 1.35,
+        "visible": [
+         0,
+         0.3986
+        ]
+       },
+       "camera": {
+        "keys": [
+         [
+          0,
+          [
+           -3.0,
+           -4.2,
+           1.6
+          ],
+          [
+           -1.0,
+           0,
+           0.0
+          ]
+         ],
+         [
+          0.3919,
+          [
+           -1.6,
+           -4.0,
+           1.3
+          ],
+          [
+           0.0,
+           0,
+           0.0
+          ]
+         ],
+         [
+          0.4054,
+          [
+           3.6,
+           -4.4,
+           1.1
+          ],
+          [
+           0.35,
+           0,
+           0.2
+          ]
+         ],
+         [
+          1,
+          [
+           7.2,
+           -9.0,
+           3.0
+          ],
+          [
+           1.9,
+           0,
+           1.1
+          ]
+         ]
+        ]
+       },
+       "window": [
+        0,
+        0.3919
+       ],
+       "stage": {
+        "bloom": false
+       },
+       "env": 0.5
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "xsecB",
+      "template": "exploded_view",
+      "seconds": 3.0,
+      "params": {
+       "layers": [
+        {
+         "name": "polyethylene",
+         "radius": 0.52,
+         "color": [
+          0.07,
+          0.08,
+          0.1
+         ],
+         "rough": 0.3
+        },
+        {
+         "name": "steel_wires",
+         "color": [
+          0.6,
+          0.62,
+          0.65
+         ],
+         "metal": 1.0,
+         "rough": 0.28,
+         "ring": {
+          "count": 22,
+          "radius": 0.43,
+          "wire": 0.046
+         }
+        },
+        {
+         "name": "aluminium",
+         "radius": 0.355,
+         "color": [
+          0.85,
+          0.86,
+          0.88
+         ],
+         "metal": 1.0,
+         "rough": 0.18
+        },
+        {
+         "name": "polycarbonate",
+         "radius": 0.33,
+         "color": [
+          0.85,
+          0.8,
+          0.65
+         ],
+         "rough": 0.3
+        },
+        {
+         "name": "copper",
+         "radius": 0.27,
+         "color": [
+          0.95,
+          0.5,
+          0.3
+         ],
+         "metal": 1.0,
+         "rough": 0.22
+        },
+        {
+         "name": "jelly",
+         "radius": 0.17,
+         "color": [
+          1.0,
+          0.75,
+          0.25
+         ],
+         "rough": 0.15
+        }
+       ],
+       "cores": {
+        "count": 8,
+        "radius": 0.028,
+        "ring": 0.085,
+        "glow": 0.35,
+        "colors": [
+         [
+          0.1,
+          0.8,
+          1
+         ],
+         [
+          1,
+          0.3,
+          0.3
+         ],
+         [
+          0.3,
+          1,
+          0.4
+         ],
+         [
+          1,
+          0.85,
+          0.2
+         ],
+         [
+          0.7,
+          0.4,
+          1
+         ],
+         [
+          1,
+          0.5,
+          0.1
+         ],
+         [
+          0.9,
+          0.9,
+          1
+         ],
+         [
+          0.2,
+          0.5,
+          1
+         ]
+        ]
+       },
+       "explode": {
+        "start": 0.4324,
+        "stagger": 0.0405,
+        "move": 0.2703
+       },
+       "reference": {
+        "radius": 0.5,
+        "color": [
+         0.1,
+         0.65,
+         0.15
+        ],
+        "offset_y": 1.35,
+        "visible": [
+         0,
+         0.3986
+        ]
+       },
+       "camera": {
+        "keys": [
+         [
+          0,
+          [
+           -3.0,
+           -4.2,
+           1.6
+          ],
+          [
+           -1.0,
+           0,
+           0.0
+          ]
+         ],
+         [
+          0.3919,
+          [
+           -1.6,
+           -4.0,
+           1.3
+          ],
+          [
+           0.0,
+           0,
+           0.0
+          ]
+         ],
+         [
+          0.4054,
+          [
+           3.6,
+           -4.4,
+           1.1
+          ],
+          [
+           0.35,
+           0,
+           0.2
+          ]
+         ],
+         [
+          1,
+          [
+           7.2,
+           -9.0,
+           3.0
+          ],
+          [
+           1.9,
+           0,
+           1.1
+          ]
+         ]
+        ]
+       },
+       "window": [
+        0.4054,
+        1
+       ],
+       "stage": {
+        "bloom": false
+       },
+       "env": 0.5
+      },
+      "fit": true,
+      "cue": "inside"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "cue": "inside",
+     "dur": 0.4,
+     "gain_db": -16,
+     "center": true
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "cue": "steel",
+     "gain_db": -17
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_07.ogg",
+     "cue": "copper",
+     "gain_db": -19
+    },
+    {
+     "file": "assets/sfx/src/sfx_breaking_and_falling/bfh1_glass_hit_01.ogg",
+     "cue": "glass",
+     "gain_db": -20
+    }
+   ]
+  },
+  {
+   "narration": "Lasers fire pulses of light down those fibers, carrying your data.",
+   "source": "TG-FAQ",
+   "visual": {
+    "type": "shot",
+    "label": "fiber",
+    "template": "macro_tunnel",
+    "seconds": 3.67,
+    "params": {
+     "strands": {
+      "strength": 0.8
+     }
+    },
+    "fit": true,
+    "pen": {
+     "glow_white": true
+    }
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/sci-fi-sfx/retro_laser_01.ogg",
+     "at": 0.05,
+     "gain_db": -18
+    },
+    {
+     "file": "assets/sfx/src/sci-fi-sfx/shoot_01.ogg",
+     "at": 0.9,
+     "gain_db": -21
+    },
+    {
+     "file": "assets/sfx/src/sci-fi-sfx/retro_laser_01.ogg",
+     "at": 1.8,
+     "gain_db": -21
+    },
+    {
+     "file": "assets/sfx/src/sci-fi-sfx/shoot_01.ogg",
+     "at": 2.6,
+     "gain_db": -22
+    }
+   ]
+  },
+  {
+   "narration": "Every year, one hundred fifty to two hundred break. Mostly from fishing gear and ship anchors.",
+   "source": "ICPC-FAQ",
+   "visual": {
+    "type": "sequence",
+    "key": {
+     "text": "150–200 A YEAR",
+     "cue": "hundred",
+     "hold": 1.8
+    },
+    "shots": [
+     {
+      "type": "shot",
+      "label": "anchorA",
+      "template": "machine_action",
+      "seconds": 2.33,
+      "params": {
+       "machine": "anchor_drag",
+       "frames": [
+        1,
+        35
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "anchorB",
+      "template": "machine_action",
+      "seconds": 2.33,
+      "params": {
+       "machine": "anchor_drag",
+       "frames": [
+        36,
+        70
+       ]
+      },
+      "fit": true,
+      "cue": "break"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/sfx_breaking_and_falling/bfh1_metal_falling_02.ogg",
+     "at": 0.2,
+     "gain_db": -20
+    },
+    {
+     "file": "assets/sfx/src/sfx_breaking_and_falling/bfh1_breaking_01.ogg",
+     "cue": "break",
+     "gain_db": -13
+    },
+    {
+     "file": "assets/sfx/src/sfx_breaking_and_falling/bfh1_metal_hit_02.ogg",
+     "cue": "break",
+     "gain_db": -15
+    }
+   ]
+  },
+  {
+   "narration": "Then a repair ship hauls it up and fixes it. So every video you watch travels through",
+   "source": "ICPC-FAQ",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "repair",
+      "template": "machine_action",
+      "seconds": 2.67,
+      "params": {
+       "machine": "repair_ship"
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "dive",
+      "template": "path_follow",
+      "seconds": 2.67,
+      "params": {
+       "camera": "descend_to_track",
+       "world": {
+        "type": "seabed",
+        "seed": 7
+       },
+       "pulse": {
+        "from": -16,
+        "to": 0
+       }
+      },
+      "fit": true,
+      "cue": "so"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/splash_02.ogg",
+     "at": 0.2,
+     "gain_db": -17
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/machine_01.ogg",
+     "at": 0.9,
+     "gain_db": -22
+    },
+    {
+     "file": "synth:whoosh_down",
+     "cue": "so",
+     "dur": 0.8,
+     "gain_db": -14,
+     "center": true
+    }
+   ]
+  }
+ ],
+ "shot_defaults": {
+  "width": 720,
+  "height": 1280,
+  "fps": 30
+ },
+ "duration_range": [
+  25,
+  40
+ ],
+ "look": "pen",
+ "scrim_color": [
+  247,
+  246,
+  242
+ ],
+ "pen_style": "watercolor"
+}
