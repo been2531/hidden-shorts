@@ -1,6 +1,6 @@
 # PROJECT_STATE — Autonomous Media Pipeline (AMP)
 
-_Last updated: 2026-11-03 15:25 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
+_Last updated: 2026-11-03 15:21 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
 
 ## Goal
 Autonomous pipeline: discover → research → script → produce → QA → publish → analyse → improve.
@@ -65,7 +65,7 @@ Orchestrator = system `python3` (`amp/run.py`); heavy deps stay in their own ven
 - Platform accounts for Hidden Systems / Failure Autopsy (YouTube, IG, TikTok, FB) + OAuth app approval → required for Phase 10/11.
 - GitHub remote: none created. Options: (a) new private repo `been2531/autonomous-media-pipeline` — current tokens are fine-grained and repo-scoped, so the user would need to create the repo (or grant a token with that repo) — (b) push as a folder/branch into `shorts-labs` (SHORTS_LABS_GH_TOKEN has push) — mixes projects, not recommended. Awaiting user choice.
 
-## Done this session (15:13–15:25 KST)
+## Done this session (15:13–15:21 KST)
 1. ASR retry + script-spread fallback. 2. Scene types stats/route (HS) and timeline/cause_effect (FA) + 6 new unit tests (10/10). 3. hs_001 undersea-cables storyboard (ICPC + TeleGeography sources), 3 render iterations, final QA pass at 54.67 s.
 
 ## Next task (exact)

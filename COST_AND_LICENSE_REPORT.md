@@ -1,6 +1,6 @@
 # COST_AND_LICENSE_REPORT
 
-_Last updated: 2026-11-03 15:25 KST_. **Spend to date: $0.** No paid API, credits or subscriptions used. No network calls during render (TTS and ASR run locally).
+_Last updated: 2026-11-03 15:21 KST_. **Spend to date: $0.** No paid API, credits or subscriptions used. No network calls during render (TTS and ASR run locally).
 
 ## Components used in renders
 | Component | Version | Licence | Commercial use | Verified how |
