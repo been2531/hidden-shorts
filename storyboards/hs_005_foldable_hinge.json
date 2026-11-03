@@ -1,0 +1,582 @@
+{
+ "id": "hs_005_foldable_hinge",
+ "brand": "hidden_systems",
+ "lang": "en",
+ "voice": "M1",
+ "speed": 1.1,
+ "status": "DRAFT - trend pick 2026-11-03 (foldable iPhone launched 2026-10-23); NOT rendered, NOT approved; object shotlib/objects/foldable_hinge.json + tools/obj_foldable_hinge.py still TODO",
+ "title": "Why The Foldable iPhone's Screen Never Folds Flat 🤔",
+ "title_alternatives": [
+  "What's Inside The Foldable iPhone's Hinge? 🤔",
+  "This Phone Folds, Its Screen Doesn't 🤔"
+ ],
+ "chrome": false,
+ "xfade": 0.0,
+ "scrim": 0,
+ "caption_style": "premium",
+ "pads": {
+  "lead": 0.1,
+  "gap": 0.14,
+  "tail": 0.12
+ },
+ "qa_shorts": {
+  "onset_max": 0.3,
+  "beat_range": [
+   1.5,
+   4.0
+  ],
+  "loop_max_diff": 14.0
+ },
+ "shot_defaults": {
+  "width": 720,
+  "height": 1280,
+  "fps": 30
+ },
+ "duration_range": [
+  30,
+  45
+ ],
+ "look": "pen",
+ "scrim_color": [
+  247,
+  246,
+  242
+ ],
+ "pen_style": "clean",
+ "frame_blend": false,
+ "encode": {
+  "crf": 17,
+  "preset": "medium"
+ },
+ "format": {
+  "name": "assembly",
+  "object": "shotlib/objects/foldable_hinge.json",
+  "master_seconds": 34.0,
+  "scene_windows_s": [
+   [
+    0,
+    2.6
+   ],
+   [
+    2.6,
+    6.4
+   ],
+   [
+    6.4,
+    9.8
+   ],
+   [
+    9.8,
+    13.2
+   ],
+   [
+    13.2,
+    16.6
+   ],
+   [
+    16.6,
+    19.0
+   ],
+   [
+    19.0,
+    21.4
+   ],
+   [
+    21.4,
+    24.6
+   ],
+   [
+    24.6,
+    27.0
+   ],
+   [
+    27.0,
+    30.4
+   ],
+   [
+    30.4,
+    34.0
+   ]
+  ],
+  "loop": "last line 'Now you know why' runs into 'this phone folds flat...'; last frame = first frame (closed phone, same camera)",
+  "mechanism": "first fold cycle slow with holds (cam squeezes spring, holds at ~90 deg, sweep 15-145, magnet snap), then one real-speed open/close"
+ },
+ "object_plan": {
+  "name": "foldable_hinge",
+  "style": "GENERIC foldable phone: plain rounded slab halves, no logo, no camera-bump replica, no Apple marks",
+  "parts": [
+   {
+    "name": "left_half",
+    "geo": "box rounded (7.4 x 0.55 x 15 cm-scale units, half of open phone)",
+    "color": "warm titanium grey"
+   },
+   {
+    "name": "right_half",
+    "geo": "box rounded (mirror)",
+    "color": "warm titanium grey"
+   },
+   {
+    "name": "screen",
+    "geo": "chain of ~14 thin box segments (0.03 thick) driven per segment so the middle forms a teardrop when closed",
+    "color": "ink black glass"
+   },
+   {
+    "name": "link_chain",
+    "geo": "array of 7 short boxes along the spine (watch-band links), each rotates a limited range",
+    "color": "chrome"
+   },
+   {
+    "name": "curved_rails",
+    "geo": "2 extruded arcs (torus segment) under the link chain",
+    "color": "teal"
+   },
+   {
+    "name": "sync_gears",
+    "geo": "row of 4 small gears (gear type) meshing, 2 rows top/bottom",
+    "color": "amber"
+   },
+   {
+    "name": "cam_springs",
+    "geo": "2 helix springs + 2 lathe cams with lobes, top and bottom",
+    "color": "chrome + amber"
+   },
+   {
+    "name": "magnets",
+    "geo": "array of 6 small boxes along each outer edge",
+    "color": "teal accent"
+   },
+   {
+    "name": "pleated_cable",
+    "geo": "zigzag extrude ribbon across the spine gap",
+    "color": "amber/copper"
+   }
+  ],
+  "motion": "fold angle A(t): both halves rotate +-A/2 about the spine (sync gears turn in opposite directions with A), links rotate A/7 each, screen segments follow a teardrop curve computed in the authoring script; cams rotate with A and compress springs (scale z)",
+  "budget": "~9 parts + ~14 screen segments, all primitives: expected render ~4-5 min cold like hs_003 (215 s shots)"
+ },
+ "sources": [
+  {
+   "id": "APPLE-PR",
+   "url": "https://www.apple.com/newsroom/2026/09/apple-unveils-iphone-duo/",
+   "accessed": "2026-11-03",
+   "used_for": "first foldable iPhone; 7.6-in inner / 5.4-in outer display; hinge engineered from more than 100 components; supports display centre; integrated magnet array for closure; available 2026-10-23"
+  },
+  {
+   "id": "IFIXIT",
+   "url": "https://www.ifixit.com/News/119895/iphone-duo-teardown",
+   "accessed": "2026-11-03",
+   "used_for": "waterdrop bend inside hinge (folds flat, screen gently curved); linked joints like a metal watchband; curved guides make joints pivot as if pivot points were inside the screen; sync gears; springs; accordion-pleated cable; one battery charges through the flex cable"
+  },
+  {
+   "id": "HTX-CT",
+   "url": "https://www.iclarified.com/102981/ct-scan-reveals-how-iphone-duos-hinge-works-video",
+   "accessed": "2026-11-03",
+   "used_for": "HTX Studio CT scan: gears transfer rotation so both halves turn the same angle; springs press shaped cams -> friction holds angle; holds 15-145 deg, magnets snap below 15; teardrop space ~3.85 mm wide (narration: 'less than four millimeters')"
+  },
+  {
+   "id": "APPLEINSIDER",
+   "url": "https://appleinsider.com/articles/26/10/22/inside-the-iphone-duos-groundbreaking-hinges-innovations",
+   "accessed": "2026-11-03",
+   "used_for": "second source for 15-145 deg hold, magnets snap shut, six hinge sections, gears keep halves in lockstep"
+  }
+ ],
+ "fact_notes": [
+  "Say 'Apple says ... over a hundred parts' (attributed claim).",
+  "Do NOT claim the cause of screen cracks (iFixit: only theories).",
+  "Teardrop width: HTX measured ~3.85 mm -> 'less than four millimeters'."
+ ],
+ "scenes": [
+  {
+   "narration": "this phone folds flat, but its screen never does.",
+   "source": "APPLE-PR",
+   "visual": {
+    "type": "shot",
+    "label": "hook_snap_burst",
+    "template": "assembly",
+    "object": "foldable_hinge",
+    "seconds": 2.6,
+    "params": {
+     "window": [
+      0.0,
+      0.07647
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "at_master": 0.05,
+     "gain_db": -11
+    },
+    {
+     "file": "synth:whoosh_up",
+     "at_master": 0.4,
+     "dur": 0.6,
+     "gain_db": -15
+    }
+   ]
+  },
+  {
+   "narration": "Inside the hinge, it curls into a teardrop under four millimeters wide.",
+   "source": "HTX-CT",
+   "visual": {
+    "type": "shot",
+    "label": "teardrop_xsection",
+    "template": "assembly",
+    "object": "foldable_hinge",
+    "seconds": 3.8,
+    "params": {
+     "window": [
+      0.07647,
+      0.18824
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "at_master": 3.4,
+     "dur": 0.18,
+     "gain_db": -18
+    }
+   ]
+  },
+  {
+   "narration": "A chain of metal links, like a watch band, shares the bend.",
+   "source": "IFIXIT",
+   "visual": {
+    "type": "shot",
+    "label": "link_chain",
+    "template": "assembly",
+    "object": "foldable_hinge",
+    "seconds": 3.4,
+    "params": {
+     "window": [
+      0.18824,
+      0.28824
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "at_master": 7.2,
+     "dur": 0.18,
+     "gain_db": -18
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "at_master": 8.0,
+     "dur": 0.18,
+     "gain_db": -20
+    }
+   ]
+  },
+  {
+   "narration": "Curved rails make each link pivot inside the screen, so it barely stretches.",
+   "source": "IFIXIT",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "rails_seat",
+      "template": "assembly",
+      "object": "foldable_hinge",
+      "seconds": 1.6,
+      "params": {
+       "window": [
+        0.28824,
+        0.33529
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "virtual_pivot",
+      "template": "assembly",
+      "object": "foldable_hinge",
+      "seconds": 1.8,
+      "params": {
+       "window": [
+        0.33529,
+        0.38824
+       ]
+      },
+      "fit": true,
+      "cue": "inside"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "at_master": 10.4,
+     "dur": 0.18,
+     "gain_db": -18
+    }
+   ]
+  },
+  {
+   "narration": "Rows of gears lock both halves together, so they turn the same angle.",
+   "source": "HTX-CT",
+   "visual": {
+    "type": "shot",
+    "label": "sync_gears",
+    "template": "assembly",
+    "object": "foldable_hinge",
+    "seconds": 3.4,
+    "params": {
+     "window": [
+      0.38824,
+      0.48824
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "at_master": 13.8,
+     "dur": 0.18,
+     "gain_db": -18
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "at_master": 15.2,
+     "dur": 0.18,
+     "gain_db": -24
+    }
+   ]
+  },
+  {
+   "narration": "Here's the clever part. Watch it slowly.",
+   "source": "HTX-CT",
+   "beat": "mechanism",
+   "visual": {
+    "type": "shot",
+    "label": "mech_intro_xray",
+    "template": "assembly",
+    "object": "foldable_hinge",
+    "seconds": 2.4,
+    "params": {
+     "window": [
+      0.48824,
+      0.55882
+     ]
+    },
+    "fit": true
+   }
+  },
+  {
+   "narration": "Springs press on shaped cams. As it folds, the cams squeeze the springs.",
+   "source": "HTX-CT",
+   "beat": "mechanism",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "cam_spring_slow",
+      "template": "assembly",
+      "object": "foldable_hinge",
+      "seconds": 1.2,
+      "params": {
+       "window": [
+        0.55882,
+        0.59412
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "cam_squeeze_hold",
+      "template": "assembly",
+      "object": "foldable_hinge",
+      "seconds": 1.2,
+      "params": {
+       "window": [
+        0.59412,
+        0.62941
+       ]
+      },
+      "fit": true,
+      "cue": "as"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/spring_01.ogg",
+     "at_master": 20.6,
+     "dur": 0.35,
+     "gain_db": -22
+    }
+   ]
+  },
+  {
+   "narration": "That friction holds it from fifteen to a hundred forty five degrees.",
+   "source": "HTX-CT",
+   "beat": "mechanism",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "angle_hold_slow",
+      "template": "assembly",
+      "object": "foldable_hinge",
+      "seconds": 1.6,
+      "params": {
+       "window": [
+        0.62941,
+        0.67647
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "angle_sweep",
+      "template": "assembly",
+      "object": "foldable_hinge",
+      "seconds": 1.6,
+      "params": {
+       "window": [
+        0.67647,
+        0.72353
+       ]
+      },
+      "fit": true,
+      "cue": "fifteen"
+     }
+    ]
+   },
+   "key": {
+    "text": "HOLDS 15°–145°",
+    "cue": "fifteen",
+    "hold": 2.2
+   }
+  },
+  {
+   "narration": "Near the end, magnets snap it shut. Now at real speed.",
+   "source": "APPLE-PR",
+   "beat": "mechanism",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "magnet_snap",
+      "template": "assembly",
+      "object": "foldable_hinge",
+      "seconds": 1.2,
+      "params": {
+       "window": [
+        0.72353,
+        0.75882
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "real_speed_cycle",
+      "template": "assembly",
+      "object": "foldable_hinge",
+      "seconds": 1.2,
+      "params": {
+       "window": [
+        0.75882,
+        0.79412
+       ]
+      },
+      "fit": true,
+      "cue": "now"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "at_master": 25.5,
+     "gain_db": -11
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "at_master": 26.8,
+     "gain_db": -12
+    }
+   ]
+  },
+  {
+   "narration": "A pleated cable crosses the gap to power the other half.",
+   "source": "IFIXIT",
+   "visual": {
+    "type": "shot",
+    "label": "pleated_cable",
+    "template": "assembly",
+    "object": "foldable_hinge",
+    "seconds": 3.4,
+    "params": {
+     "window": [
+      0.79412,
+      0.89412
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "at_master": 27.6,
+     "dur": 0.18,
+     "gain_db": -20
+    }
+   ]
+  },
+  {
+   "narration": "Apple says this hinge has over a hundred parts. Now you know why",
+   "source": "APPLE-PR",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "pull_back",
+      "template": "assembly",
+      "object": "foldable_hinge",
+      "seconds": 1.8,
+      "params": {
+       "window": [
+        0.89412,
+        0.94706
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "loop_back",
+      "template": "assembly",
+      "object": "foldable_hinge",
+      "seconds": 1.8,
+      "params": {
+       "window": [
+        0.94706,
+        1.0
+       ]
+      },
+      "fit": true,
+      "cue": "now"
+     }
+    ]
+   }
+  }
+ ]
+}

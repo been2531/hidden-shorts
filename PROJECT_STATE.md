@@ -192,3 +192,10 @@ Old list (parked):
 - **Upload parity with Shorts Studio** (read-only reference: next6 GlobeFlip uploader + GROWTH_DIRECTION_1020/RUNBOOK): `tools/youtube_upload.py` now also sends optional 20-language `localizations` and enforces description house rules (no URL, Sources line, "Narration: AI voice", 4–5 hashtags); prints the Studio-only checklist. `publish/hs_003.json` (variants v3/v2, publish 2026-11-05 22:00 KST) dry-run OK, channel check OK. **Not uploaded.**
   - Schedule conflict: `publish/hs_001.json` also targets 2026-11-05 22:00 KST.
   - Studio-only (manual): Allow automatic dubbing (channel setting), thumbnail, first comment pin, verify Altered content = Yes.
+
+## Update 2026-11-03 21:53 KST — hs_003 UPLOADED + scheduled
+- hs_003 (click pen, v3 39.5 s) uploaded to Hidden Systems and scheduled: video **p7deZ63Ws3M**, publishes **Thu 2026-11-05 22:00 KST** (private until then). Studio-only checklist (auto-dubbing allow, thumbnail, pin first comment after public, verify Altered content) per publish/hs_003.json notes.
+
+## Update 2026-11-03 22:05 KST — trend scan for next episode (owner pt63u)
+- `research/trends/2026-11-03_trend_scan.md`: top 3 = foldable iPhone hinge (22/25), Tesla Roadster cold-gas thrusters (18), Optimus V3 tendon hand (17); 4680 dropped to 15 (no trend).
+- Pick: **hs_005 foldable iPhone hinge** — DRAFT `storyboards/hs_005_foldable_hinge.json` (11 scenes, 126 words ≈ 39 s, 4 mechanism beats; validates). NOT rendered. TODO before render: `tools/obj_foldable_hinge.py` -> `shotlib/objects/foldable_hinge.json` (plan in the storyboard `object_plan`).
