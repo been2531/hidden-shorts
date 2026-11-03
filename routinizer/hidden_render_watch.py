@@ -30,6 +30,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rz_common as rz  # noqa: E402
+import rz_loadgate as gate  # noqa: E402  shared box load gate (foreground bot work first)
 
 NAME = "hidden_render"
 REPO = os.environ.get("HS_REPO", "/workspace/autonomous-media-pipeline")
@@ -155,7 +156,7 @@ def render(st, item):
     t0 = time.time()
     with open(log_path, "w", encoding="utf-8") as lf:
         try:
-            p = subprocess.run(cmd, cwd=REPO, stdout=lf, stderr=subprocess.STDOUT, timeout=TIMEOUT_S)
+            p = subprocess.run(cmd, cwd=REPO, stdout=lf, stderr=subprocess.STDOUT, timeout=TIMEOUT_S, env=gate.gated_env())
             code = p.returncode
         except subprocess.TimeoutExpired:
             code = "timeout"
@@ -193,6 +194,10 @@ def cycle(st, dry):
     bo = blackout()
     if bo:
         busy, why = True, f"blackout: {bo}"
+    elif not busy:
+        ok, gwhy = gate.check()
+        if not ok:
+            busy, why = True, f"loadgate: {gwhy}"
     item = ready[0]
     if dry:
         rz.log(NAME, f"WOULD RENDER {item['stem']} (sha {item['sha'][:12]}, approved by {item['approval']['approved_by']} at {item['approval']['approved_at']})"

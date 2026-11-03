@@ -72,3 +72,30 @@ Stop with `pkill -f hidden_render_watch.py` / `pkill -f hidden_topics_weekly.py`
 > - topics_ready: open the candidates file and pick 1 Hidden Systems and 1 Failure Autopsy topic. Verify the evidence links, and check fresh events for an official report. Write research notes before writing the storyboard.
 > - watcher_error, or a heartbeat older than 2 hours: tell the owner in one line.
 > After handling each alert, append a line to handled.jsonl. If there is nothing new, end silently.
+
+# Routinizer supervisor (box-wide)
+
+`supervisor.py` + `supervisor_config.json` (symlinked as `/home/box/routinizer/supervisor.py`) keep all 6 nohup watchers
+alive: flipcut_comments, flipcut_weekly_stats, flipcut_status, flipcut_publish_gate (flipcut-archive worktree) and
+hidden_render, hidden_topics (this worktree).
+- Every 60 s, nice 10, single instance (`locks/supervisor.lock`), heartbeat `state/supervisor.heartbeat.json`, log `logs/supervisor.log`.
+- Adopts live processes by unique cmdline (`match`); dry-run/once copies are ignored. Missing -> restart detached + `watcher_restarted` alert.
+- Hung = heartbeat unchanged for `max_awake_hb_age_s` of supervisor-awake time (box freeze/suspend gaps count as <= 2 min)
+  AND no child process (a running render is never killed) -> SIGTERM/SIGKILL + restart.
+- > 3 restarts/hour -> stops restarting that watcher, one `watcher_crashloop` alert.
+- CLI: `supervisor.py --ensure` (start if not running; silent, idempotent), `--status`, `--once`.
+- Boot survival: `~/.bashrc` line 6 (before the interactive guard) runs `supervisor.py --ensure` in the background. Every agent
+  Shell session on this box is initialised from a login+interactive bash snapshot (~/.profile -> ~/.bashrc), so the first agent
+  shell after a box restart brings the supervisor (and it the watchers) back. Limit: nothing runs until some agent opens a shell.
+  Backup of the previous file: `/home/box/routinizer/dryrun/bashrc.bak_20261104`.
+
+# Shared load gate
+
+`rz_loadgate.py` (symlinked as `/home/box/routinizer/rz_loadgate.py`). OK when 1-min load < 0.6*cores (4.8 on 8 cores),
+MemAvailable > 2048 MB, and no ffmpeg/blender/flipcut.py/geo_template/amp.make_episode/shotlib process runs that was launched
+outside the gate (gated jobs carry `RZ_GATED=1`, inherited by children). Env overrides: RZ_GATE_MAX_LOAD, RZ_GATE_MIN_MEM_MB.
+- `rz_loadgate.py check` (exit 0/1), `wait --max-load X --min-mem MB --timeout S` (0 ok / 2 timeout),
+  `run --timeout S -- <cmd>` (wait, then exec under nice 19 with RZ_GATED=1).
+- Any bot's background render: `python3 /home/box/routinizer/rz_loadgate.py run --timeout 7200 -- <render command>`.
+  Renders a bot runs while 중현 님 is chatting with it should NOT be prefixed (they are the foreground job the gate yields to).
+- hidden_render_watch.py: blackout windows first, then rz.box_busy(), then `gate.check()`; renders run with `gate.gated_env()`.

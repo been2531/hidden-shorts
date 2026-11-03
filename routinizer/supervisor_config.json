@@ -1,0 +1,26 @@
+{
+ "_doc": "Routinizer supervisor: one entry per nohup watcher. match = unique substring of the live cmdline (dry-run/once copies are ignored). max_awake_hb_age_s counts only time the supervisor itself was awake (box freeze/suspend gaps excluded).",
+ "root": "/home/box/routinizer",
+ "watchers": [
+  {"name": "flipcut_comments", "cwd": "/home/box/routinizer", "match": "flipcut_comments_watch.py",
+   "argv": ["python3", "-u", "repos/flipcut-archive-routinizer/routinizer/flipcut_comments_watch.py", "--interval", "1800"],
+   "log": "logs/flipcut_comments.log", "heartbeat": "state/flipcut_comments.heartbeat.json", "max_awake_hb_age_s": 5400},
+  {"name": "flipcut_weekly_stats", "cwd": "/home/box/routinizer", "match": "flipcut_weekly_stats.py",
+   "argv": ["python3", "-u", "repos/flipcut-archive-routinizer/routinizer/flipcut_weekly_stats.py", "--interval", "3600"],
+   "log": "logs/flipcut_weekly_stats.log", "heartbeat": "state/flipcut_weekly_stats.heartbeat.json", "max_awake_hb_age_s": 10800},
+  {"name": "flipcut_status", "cwd": "/home/box/routinizer", "match": "flipcut_status_watch.py",
+   "argv": ["python3", "-u", "repos/flipcut-archive-routinizer/routinizer/flipcut_status_watch.py", "--interval", "21600"],
+   "log": "logs/flipcut_status.log", "heartbeat": "state/flipcut_status.heartbeat.json", "max_awake_hb_age_s": 50400},
+  {"name": "flipcut_publish_gate", "cwd": "/home/box/routinizer", "match": "flipcut_publish_gate.py",
+   "argv": ["python3", "-u", "repos/flipcut-archive-routinizer/routinizer/flipcut_publish_gate.py", "--interval", "180"],
+   "log": "logs/flipcut_publish_gate.log", "heartbeat": "state/flipcut_publish_gate.heartbeat.json", "max_awake_hb_age_s": 1800},
+  {"name": "hidden_render", "cwd": "/home/box/routinizer", "match": "hidden_render_watch.py",
+   "argv": ["python3", "-u", "repos/hidden-shorts-routinizer/routinizer/hidden_render_watch.py", "--interval", "600"],
+   "log": "logs/hidden_render.log", "heartbeat": "state/hidden_render.heartbeat.json", "max_awake_hb_age_s": 5400},
+  {"name": "hidden_topics", "cwd": "/home/box/routinizer", "match": "hidden_topics_weekly.py",
+   "argv": ["python3", "-u", "repos/hidden-shorts-routinizer/routinizer/hidden_topics_weekly.py", "--interval", "3600"],
+   "log": "logs/hidden_topics.log", "heartbeat": "state/hidden_topics.heartbeat.json", "max_awake_hb_age_s": 10800}
+ ],
+ "crashloop_max_restarts_per_hour": 3,
+ "interval_s": 60
+}
