@@ -307,7 +307,7 @@ class Renderer:
         # bottom scrim keeps captions legible on bright imagery
         if not hasattr(self, "_scrim"):
             g = Image.new("L", (1, H)); [g.putpixel((0, y), int(self.sb.get("scrim", 170) * max(0, min(1, (y - 1050) / 300)))) for y in range(H)]
-            self._scrim = (Image.new("RGB", (W, H), (0, 0, 0)), g.resize((W, H)))
+            self._scrim = (Image.new("RGB", (W, H), tuple(self.sb.get("scrim_color", (0, 0, 0)))), g.resize((W, H)))   # look "pen": paper-coloured
         im.paste(self._scrim[0], (0, 0), self._scrim[1])
         kv = v.get("key")
         if kv:
@@ -320,8 +320,15 @@ class Renderer:
                 while fs > 40 and F(FONT_TITLE, fs).getlength(txt) > W - 260: fs -= 4   # auto-fit inside safe width
                 f = F(FONT_TITLE, fs); y = 330 - 20 * (1 - p)
                 bb = d.textbbox((W / 2, y), txt, font=f, anchor="mm")
-                d.rounded_rectangle([bb[0] - 34, bb[1] - 22, bb[2] + 34, bb[3] + 22], radius=18, fill=fade(self.c["bg"], 1), outline=fade(self.c["accent"], p), width=4)
-                d.text((W / 2, y), txt, font=f, fill=fade(WHITE, p), anchor="mm")
+                if self.sb.get("look") == "pen":   # paper label, ink text, teal rule (brand pen look)
+                    pp, ink, teal = (247, 246, 242), (28, 30, 34), (30, 150, 156)
+                    mix = lambda c: tuple(int(pp[j] + (c[j] - pp[j]) * p) for j in range(3))
+                    d.rounded_rectangle([bb[0] - 34, bb[1] - 22, bb[2] + 34, bb[3] + 22], radius=6, fill=pp, outline=mix(ink), width=3)
+                    d.line([bb[0] - 10, bb[3] + 10, bb[2] + 10, bb[3] + 10], fill=mix(teal), width=5)
+                    d.text((W / 2, y), txt, font=f, fill=mix(ink), anchor="mm")
+                else:
+                    d.rounded_rectangle([bb[0] - 34, bb[1] - 22, bb[2] + 34, bb[3] + 22], radius=18, fill=fade(self.c["bg"], 1), outline=fade(self.c["accent"], p), width=4)
+                    d.text((W / 2, y), txt, font=f, fill=fade(WHITE, p), anchor="mm")
 
     def scene_frame(self, i, t, T):
         v = self.sb["scenes"][i]["visual"]; a, b = self.win[i]

@@ -48,6 +48,13 @@ All accept `source_label` (rendered small above caption band). Layout contract: 
 | `tools/fetch_asset.py` | `python3 tools/fetch_asset.py polyhaven <id>` / `url <zip|glb> --name --license CC0|CC-BY-4.0|QAL-1.0 --source-page` | asset → `assets/3d/<source>/<name>/` (gitignored) + row in `assets/3d/LICENSES.csv` | stdlib | ran: polyhaven rock_moss_set_01 |
 | `tools/compare_shots.py` | `python3 tools/compare_shots.py out/<id>/render_log.json out.jpg` | v3 cache frames vs Blender v2 (EEVEE if complete else Cycles), 10/50/90 % | Pillow | — |
 
+### Looks (post-process, one storyboard flag)
+| Module | Interface | What | Deps | Used by |
+|---|---|---|---|---|
+| `amp/pen.py` | storyboard `"look":"pen"` (+ `"caption_style":"pen"`, `"scrim_color":[247,246,242]`); per-shot `visual.pen={"glow_white":true,...}`; CLI `python3 -m amp.pen --test in.jpg out.jpg` | brand pen-ink look on any shot frames: XDoG + Lab colour-edge outlines, 3-layer cross-hatch by tone, stipple, paper grain; bright cyan/white emissive pixels kept as teal glow. Cache `cache/pen/<shot>_<ver>_<params>_1080x1920` (3D render cache reused), 3 procs pinned to AMP_CPUS | numpy, OpenCV 5 | hs_001_pen (970 frames 160 s ≈ 0.165 s/frame wall @1080, 3 procs) |
+| `amp/tts.py` cache | automatic | `cache/tts/<sha(text,voice,lang,speed)>.wav` — look variants / re-runs reuse identical audio | — | hs_001_pen |
+| `amp/captions.py` style `pen` | `caption_style:"pen"` | zack chunking, dark ink text (28,30,34) + 9 px paper edge, no shadow | — | hs_001_pen |
+
 ### Shot templates (`shotlib/templates/*.js`, `build(S, params) -> {update(u, t)}`; any template accepts `params.window=[u0,u1]` and `params.stage{...}`)
 | Template | What | Key params | hs_001 uses |
 |---|---|---|---|

@@ -12,9 +12,25 @@ for it in job["items"]:
     tts.save_audio(w, it["out"])
 '''
 
+def _key(text, voice, lang, speed):
+    import hashlib
+    return hashlib.sha1(json.dumps([text, voice, lang, speed, "supertonic-3", 8]).encode()).hexdigest()[:16]
+
 def synthesize(items, voice, lang, speed, workdir):
-    """items: [{"text":..., "out": wav_path}] -> writes wavs."""
+    """items: [{"text":..., "out": wav_path}] -> writes wavs.
+    Cache cache/tts/<key>.wav (text+voice+lang+speed): re-runs / look variants (e.g. look "pen") reuse the exact same audio."""
+    import shutil
+    from .config import ROOT
+    cdir = ROOT / "cache" / "tts"; cdir.mkdir(parents=True, exist_ok=True)
+    miss = []
+    for it in items:
+        c = cdir / f"{_key(it['text'], voice, lang, speed)}.wav"
+        if c.exists(): shutil.copyfile(c, it["out"])
+        else: miss.append({**it, "_cache": str(c)})
+    if not miss: return
+    items = [{"text": m["text"], "out": m["out"]} for m in miss]
     job = workdir / "tts_job.json"; worker = workdir / "tts_worker.py"
     job.write_text(json.dumps({"items": items, "voice": voice, "lang": lang, "speed": speed}))
     worker.write_text(_WORKER)
     subprocess.run(NICE + [SUPERTONIC_PY, str(worker), str(job)], check=True)
+    for m in miss: shutil.copyfile(m["out"], m["_cache"])

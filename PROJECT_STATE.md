@@ -2,7 +2,7 @@
 
 Repo: **github.com/been2531/hidden-shorts** (private; remote `origin`, branch `main`; push with `HIDDEN_SHORTS_GH_TOKEN` via `http.extraheader`, never in URL/config). Local folder stays `/workspace/autonomous-media-pipeline`.
 
-_Last updated: 2026-11-03 17:55 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
+_Last updated: 2026-11-03 19:55 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
 
 ## STANDING RULE — render cost (owner, 2026-11-03 17:17 / 17:25 KST)
 - Visual render budget: **<=10-20 min wall per episode on the box** (nice 19, <=3 cores via `taskset`; yield to Shorts Manager). Never 1-2 h renders.
@@ -27,6 +27,13 @@ Output spec: 9:16, 1080×1920, 30 fps, 45–90 s, for YouTube Shorts / IG Reels 
 **Visual-first.** Text-on-screen infographics won't be watched. Every scene needs a real visual subject (3D, images, animated graphics); on-screen text = captions + an occasional key number only. Benchmark: Jared Owen / Branch Education / Real Engineering (3D cutaways, isometric, camera moves, exploded views). The infographic scene types (`stats/route/timeline/cause_effect/flow/title`) remain in code but are **not to be used as primary visuals**.
 - fa_001 (I-35W, NTSB) research **PARKED** → `research/fa_001/NOTES.md`. Music bed **PARKED** (CC0 track downloaded, not applied).
 - Style test delivered for approval: `out/style_test/clip/style_test_hs_visual.mp4` + `out/style_test/style_test_contact_sheet_v2.jpg`. **Waiting for the user's look approval before re-rendering hs_001 (55 s).**
+
+## Update 2026-11-03 19:50 KST — pen-ink look test (brand style) as a one-flag pipeline option
+- Owner asked how the Shorts would look in the channel's pen-line engraving brand style. Built `amp/pen.py` = per-frame numpy/OpenCV post-process (outlines + cross-hatch by tone + stipple + paper grain, ink-dark everything, emissive pulses/routes stay **teal** (30,150,156) on paper (247,246,242)). Switch per episode: `"look":"pen"` + `"caption_style":"pen"` + `"scrim_color":[247,246,242]` in the storyboard; per-shot `visual.pen` overrides (`glow_white:true` for macro_tunnel). Key-number label also switches to paper/ink/teal in pen look.
+- `storyboards/hs_001_pen.json` = hs_001_v3 + those flags. Output `out/hs_001_pen/hs_001_pen.mp4` (31.5 s, 1080x1920/30, QA 16/16 PASS, loop diff 8.3), `hs_001_pen_contact_sheet.jpg`, `compare_v3_vs_pen.jpg` (1.5 / 19.7 / 22.8 s). Audio byte-identical to v3 (new TTS cache seeded with v3 wavs).
+- Measured (box load ~2.4): **3.4 min cold** (pen filter 160 s for 970 frames at 1080x1920, 3 procs, nice 19; 3D shots were cache hits) / **0.7 min warm**. Cold episode incl. fresh 3D ≈ 4.4 + 2.7 ≈ 7 min — inside the 10-20 min budget.
+- Look notes: works best on seabed/cable, globe, anchors, fibre tunnel (with glow_white); weaker on ship scenes (white hull vs pale sea merge, thin teal fringes on highlights) and cross-sections (layer colours lost → layers read the same). Hatching is screen-space (static) → moving objects slide through the hatch ("shower door"); file is ~8 Mbit/s vs 2.7 for v3 (grain/hatch detail). Status: **IMPLEMENTED (look test)**, not owner-reviewed, not uploaded.
+- Upload readiness (not uploaded): token `/home/box/.hiddensystems/youtube_token.json` refresh OK, channel check OK (UCVmFq5azypW651i7pZJdcUg), scopes upload+readonly. **No uploader in this repo yet**; reusable code: `/workspace/wt-pair1/packages/upload` (TS CLI, `--privacy`, `--publish-at`) and the FlipCut `upload_one_v14.py` pattern (private + status.publishAt) — copy the pattern only, never its tokens. Title exists in storyboard; description/tags/synthetic-media flag draft missing.
 
 ## Update 2026-11-03 17:55 KST — v3 production path: shot-template library + one-command episodes
 - **hs_001_v3** `out/hs_001_v3/hs_001_v3.mp4` (~31.5 s) + `hs_001_v3_contact_sheet.jpg`; side-by-side vs EEVEE v2 (same 11 shots, 10/50/90 %): `out/hs_001_v3/compare_v3_vs_v2.jpg`. QA PASS (all checks). Status: **IMPLEMENTED (preview-grade look, accepted engine)**; not reviewed by owner; not uploaded.

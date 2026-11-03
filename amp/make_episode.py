@@ -17,7 +17,7 @@ def contact_sheet(mp4, spans, out_jpg, cols=6, tw=240):
         p = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.2f}", "-i", str(mp4), "-frames:v", "1", "-vf", f"scale={tw}:{th}", "-f", "image2pipe", "-vcodec", "mjpeg", "-"], capture_output=True)
         if p.stdout:
             import io; im = Image.open(io.BytesIO(p.stdout)); x, y = (i % cols) * tw, (i // cols) * th; sheet.paste(im, (x, y))
-            d.text((x + 6, y + 6), f"{t:.1f}s {lab}", fill=(255, 230, 80), font=f)
+            d.text((x + 6, y + 6), f"{t:.1f}s {lab}", fill=(255, 230, 80), font=f, stroke_width=2, stroke_fill=(0, 0, 0))
     sheet.save(out_jpg, quality=88); return str(out_jpg)
 
 def main():

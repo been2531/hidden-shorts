@@ -24,8 +24,11 @@ def chunk(words, max_words=3, max_chars=20, fits=None):
 
 ZACK = {"size": 92, "margin_v": 700, "outline": 6, "shadow": 4, "upper": False, "max_chars": 16}  # 1-3 words, white bold, black edge + drop shadow, no highlight
 
+# "pen": same chunking/pop as zack, but dark ink text with a thick paper-coloured edge (for look "pen" on off-white paper)
+PEN = {"primary": "&H00221E1C", "outline_c": "&H00F2F6F7", "back": "&H00F2F6F7", "outline": 9, "shadow": 0}
+
 def build_ass(words, out_path, total_dur, style="default"):
-    z = style == "zack"; size = ZACK["size"] if z else SIZE; mv = ZACK["margin_v"] if z else MARGIN_V
+    pen = style == "pen"; z = style in ("zack", "pen"); size = ZACK["size"] if z else SIZE; mv = ZACK["margin_v"] if z else MARGIN_V
     up = (lambda x: x) if z else str.upper
     font = ImageFont.truetype(FONT_BODY, size, index=1)  # KR face in ttc
     overflow, events = [], []
@@ -51,7 +54,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{CAPTION_FONT_NAME},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,{ZACK["outline"] if z else 7},{ZACK["shadow"] if z else 2},2,{MARGIN_X},{MARGIN_X},{mv},1
+Style: Cap,{CAPTION_FONT_NAME},{size},{PEN["primary"] if pen else "&H00FFFFFF"},&H00FFFFFF,{PEN["outline_c"] if pen else "&H00000000"},{PEN["back"] if pen else "&H80000000"},1,0,0,0,100,100,0,0,1,{PEN["outline"] if pen else ZACK["outline"] if z else 7},{PEN["shadow"] if pen else ZACK["shadow"] if z else 2},2,{MARGIN_X},{MARGIN_X},{mv},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

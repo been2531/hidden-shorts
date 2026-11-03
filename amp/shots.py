@@ -55,7 +55,17 @@ def resolve(sb, log=print):
         bad = [l for l in lines if not l.get("summary") and not l.get("ok")]
         if p.returncode or bad: raise RuntimeError(f"shot render failed rc={p.returncode}: {bad or p.stderr[-800:]}")
         rep["runner"] = [l for l in lines if not l.get("summary")]
+    pen_on = sb.get("look") == "pen"
+    if pen_on:
+        from . import pen
+        from .config import W as OW, H as OH
+        rep["pen"] = {"shots": 0, "hits": 0, "seconds": 0.0, "frames": 0}
     for owner, slot, v, out, fps, hit in todo:
+        if pen_on:   # look "pen": swap rendered frames for pen-ink frames (cached separately; the 3D render cache is reused)
+            pout, phit, pdt = pen.cached(out, CACHE / "pen", OW, OH, params=v.get("pen"))
+            rep["pen"]["shots"] += 1; rep["pen"]["hits"] += int(phit); rep["pen"]["seconds"] += pdt
+            if not phit: rep["pen"]["frames"] += json.loads((pout / "pen.json").read_text())["frames"]
+            out = pout
         nv = {"type": "footage", "frames": str(out), "src_fps": fps, "fit": v.get("fit", True), "label": v.get("label", out.name)}
         for k in ("cue", "key", "offset", "speed"):
             if k in v: nv[k] = v[k]
