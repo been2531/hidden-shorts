@@ -1,7 +1,7 @@
 {
  "id": "hs_008",
  "brand": "hidden_systems",
- "status": "DRAFT - NOT uploaded; dry-run OK 2026-11-04 08:14 KST; needs owner approval (target Tue 2026-11-10 22:00 KST); thumbnail NOT set",
+ "status": "UPLOADED private, publishAt 2026-11-10T13:00:00Z (22:00 KST) - owner approved t112u; API-verified 2026-11-04 08:4x KST (channel UCVmFq5azypW651i7pZJdcUg, private, 20 localizations + en); thumbnail NOT set",
  "title": "Undersea Cables: What's Inside The Internet's Lifeline? 🤔",
  "title_keywords": [
   "Undersea Cables"
@@ -126,5 +126,7 @@
  "file": "out/hs_008_undersea_cable/hs_008_undersea_cable.mp4",
  "title_keywords_secondary": [
   "Submarine Cable"
- ]
+ ],
+ "video_id": "V7-KnUtGAa4",
+ "url": "https://youtube.com/shorts/V7-KnUtGAa4"
 }
