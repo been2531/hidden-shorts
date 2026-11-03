@@ -8,6 +8,18 @@ def test_merge_fragments():
     ws = [{"w": "after", "s": 0, "e": 1}, {"w": "check", "s": 1, "e": 2}, {"w": "-in?", "s": 2, "e": 3}]
     m = align.merge_fragments(ws); assert [w["w"] for w in m] == ["after", "check-in?"] and m[1]["e"] == 3
 
+def test_merge_numbers_and_abbrev():
+    toks = ["just", "0", ".37", "%", "of", "U", ".S.", "data."]
+    m = align.merge_fragments([{"w": x, "s": i, "e": i + 1} for i, x in enumerate(toks)])
+    assert [w["w"] for w in m] == ["just", "0.37%", "of", "U.S.", "data."]
+
+def test_only_first_word_event_fades():
+    ws = [{"w": x, "s": i * 0.3, "e": i * 0.3 + 0.3} for i, x in enumerate("one two three".split())]
+    with tempfile.TemporaryDirectory() as d:
+        captions.build_ass(ws, Path(d) / "c.ass", 2.0)
+        ev = [l for l in (Path(d) / "c.ass").read_text().splitlines() if l.startswith("Dialogue")]
+        assert "fad" in ev[0] and not any("fad" in e for e in ev[1:])
+
 def test_chunk_breaks_on_punct_and_len():
     ws = [{"w": x, "s": i, "e": i + 1} for i, x in enumerate("At check-in, it gets a barcode tag.".split())]
     ch = captions.chunk(ws); assert [" ".join(w["w"] for w in c) for c in ch][0] == "At check-in,"
@@ -24,6 +36,67 @@ def test_storyboard_validation():
         try: storyboard.load(p); assert False
         except ValueError as e: assert "brand" in str(e) and "empty narration" in str(e)
     assert storyboard.load("storyboards/smoke_hidden_systems_baggage.json")["voice"] == "M1"
+
+SAMPLE_VISUALS = {
+    "stats": {"type": "stats", "title": "BY THE NUMBERS", "source_label": "test",
+              "items": [{"value": "1,500,000+ km", "label": "of cable in service"}, {"value": "0.37%", "label": "via satellite"}, {"value": "600+", "label": "cables"}]},
+    "route": {"type": "route", "title": "THE ROUTE", "ocean": True,
+              "points": [{"label": "Landing station", "x": 0.02, "y": 0.1}, {"label": "Buried near shore", "x": 0.2, "y": 0.35},
+                         {"label": "Deep sea floor", "x": 0.55, "y": 0.9}, {"label": "Landing station", "x": 0.98, "y": 0.1}]},
+    "timeline": {"type": "timeline", "title": "WHAT HAPPENED",
+                 "events": [{"when": "09:12", "label": "Alarm triggered"}, {"when": "09:20", "label": "Load shifted to backup"},
+                            {"when": "11:05", "label": "Crew arrives on site and isolates the faulty section"}]},
+    "cause_effect": {"type": "cause_effect", "title": "WHY IT FAILED",
+                     "causes": [{"label": "Fishing gear", "share": "most"}, {"label": "Ship anchors"}, {"label": "Natural hazards", "share": "~10%"}],
+                     "effect": {"label": "Cable fault"}},
+}
+
+def _frame(vis, t=6.0):
+    from amp import visuals
+    sb = {"brand": "failure_autopsy" if vis["type"] in ("timeline", "cause_effect") else "hidden_systems",
+          "scenes": [{"narration": "x", "visual": vis}]}
+    r = visuals.Renderer(sb, [[0.0, 8.0]], [])
+    return r, r.scene_frame(0, t, 0.0), r.bg(0.0)
+
+def test_spread_words_fallback():
+    ws = align.spread_words([("Cables break often.", 1.0, 2.0), ("", 3, 4), ("Fix them.", 5.0, 6.0)])
+    assert [w["w"] for w in ws] == ["Cables", "break", "often.", "Fix", "them."]
+    assert ws[0]["s"] == 1.0 and abs(ws[2]["e"] - 2.0) < 1e-3 and ws[3]["s"] == 5.0
+    assert all(w["e"] > w["s"] for w in ws)
+
+def test_count_up():
+    from amp.visuals import count_up
+    assert count_up("0.37%", 0.5) == "0.18%" or count_up("0.37%", 0.5) == "0.19%"
+    assert count_up("1,500,000+ km", 0.5) == "750,000+ km" and count_up("600+", 1.0) == "600+" and count_up("garden hose", 0.3) == "garden hose"
+
+def test_new_types_validate():
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "s.json"
+        p.write_text(json.dumps({"id": "x", "brand": "hidden_systems", "lang": "en",
+                                 "scenes": [{"narration": "a", "visual": v} for v in SAMPLE_VISUALS.values()]}))
+        assert len(storyboard.load(p)["scenes"]) == 4
+        bad = {"type": "cause_effect", "causes": [{"label": "a"}], "effect": {}}
+        p.write_text(json.dumps({"id": "x", "brand": "failure_autopsy", "lang": "en", "scenes": [{"narration": "a", "visual": bad},
+                     {"narration": "b", "visual": {"type": "route", "points": [{"label": "a", "x": 2, "y": 0}, {"label": "b", "x": 0, "y": 0}]}}]}))
+        try: storyboard.load(p); assert False
+        except ValueError as e: assert "effect.label" in str(e) and "x,y in 0..1" in str(e)
+
+def test_new_types_render_and_respect_caption_band():
+    import numpy as np
+    from amp.visuals import CAPTION_TOP
+    sheet = []
+    for name, vis in SAMPLE_VISUALS.items():
+        r, im, bg = _frame(vis)
+        a, b = np.asarray(im).astype(int), np.asarray(bg).astype(int)
+        diff = np.abs(a - b).sum(axis=2)
+        assert diff[400:CAPTION_TOP].mean() > 2, f"{name}: diagram zone empty"
+        assert diff[CAPTION_TOP:1420].max() == 0, f"{name}: drew into caption band"
+        assert r.cues[0] == sorted(r.cues[0]), f"{name}: cues not monotonic"
+        sheet.append(im.resize((360, 640)))
+    out = Path("out/unit"); out.mkdir(parents=True, exist_ok=True)
+    s = __import__("PIL.Image", fromlist=["Image"]).new("RGB", (360 * len(sheet), 640))
+    for k, im in enumerate(sheet): s.paste(im, (360 * k, 0))
+    s.save(out / "scene_types.jpg")
 
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]

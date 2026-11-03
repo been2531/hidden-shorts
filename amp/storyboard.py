@@ -1,7 +1,8 @@
 import json
 from pathlib import Path
 
-VISUAL_TYPES = {"title", "flow"}
+VISUAL_TYPES = {"title", "flow", "stats", "route", "timeline", "cause_effect"}
+REQ = {"flow": ("nodes", 2, 8), "stats": ("items", 1, 3), "route": ("points", 2, 7), "timeline": ("events", 2, 6), "cause_effect": ("causes", 1, 3)}
 
 def load(path):
     sb = json.loads(Path(path).read_text())
@@ -14,7 +15,15 @@ def load(path):
         if not s.get("narration", "").strip(): errs.append(f"scene {i}: empty narration")
         v = s.get("visual", {})
         if v.get("type") not in VISUAL_TYPES: errs.append(f"scene {i}: visual.type must be one of {VISUAL_TYPES}")
-        if v.get("type") == "flow" and len(v.get("nodes", [])) < 2: errs.append(f"scene {i}: flow needs >=2 nodes")
+        if v.get("type") in REQ:
+            key, lo, hi = REQ[v["type"]]; items = v.get(key, [])
+            if not lo <= len(items) <= hi: errs.append(f"scene {i}: {v['type']} needs {lo}-{hi} {key}")
+            if any(not str(x.get("label", "")).strip() for x in items): errs.append(f"scene {i}: every {key[:-1]} needs a label")
+            if v["type"] == "stats" and any(not x.get("value") for x in items): errs.append(f"scene {i}: stats items need value")
+            if v["type"] == "route" and any(not (0 <= x.get("x", -1) <= 1 and 0 <= x.get("y", -1) <= 1) for x in items):
+                errs.append(f"scene {i}: route points need x,y in 0..1")
+            if v["type"] == "cause_effect" and not str(v.get("effect", {}).get("label", "")).strip():
+                errs.append(f"scene {i}: cause_effect needs effect.label")
     if errs: raise ValueError("storyboard invalid: " + "; ".join(errs))
     sb.setdefault("voice", "M1"); sb.setdefault("speed", 1.05)
     return sb

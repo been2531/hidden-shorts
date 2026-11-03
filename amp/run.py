@@ -13,8 +13,11 @@ def main():
     t = time.time(); items = [{"text": s["narration"], "out": str(work / f"vo_{i:02d}.wav")} for i, s in enumerate(sb["scenes"])]
     tts.synthesize(items, sb["voice"], sb["lang"], sb["speed"], work); step("tts", t)
     t = time.time(); windows, total = audio.build_track([x["out"] for x in items], work / "vo.wav"); step("audio_track", t)
-    t = time.time(); words = align.words(work / "vo.wav", work / "words.json", work, sb["lang"]); step("align", t)
-    if not words: raise RuntimeError("ASR returned no words - captions would be empty; refusing to render")
+    spans = audio.build_track.spans
+    t = time.time(); words, wsrc = align.words(work / "vo.wav", work / "words.json", work, sb["lang"],
+        fallback_scenes=[(s["narration"], *spans[i]) for i, s in enumerate(sb["scenes"])]); step("align", t)
+    log["word_timing_source"] = wsrc
+    if not words: raise RuntimeError("no word timings - captions would be empty; refusing to render")
     t = time.time(); cap = captions.build_ass(words, work / "captions.ass", total); step("captions", t)
     t = time.time(); lufs = audio.voice_process(work / "vo.wav", work / "vo_proc.wav"); af = "anull"; step("voice_fx+loudness", t)
     t = time.time(); r = visuals.Renderer(sb, windows, words)

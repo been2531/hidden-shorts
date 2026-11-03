@@ -1,0 +1,226 @@
+{
+  "id": "hs_001_undersea_cables",
+  "brand": "hidden_systems",
+  "lang": "en",
+  "voice": "M1",
+  "speed": 1.1,
+  "title": "Your Internet Is Underwater",
+  "status": "PILOT CANDIDATE - facts sourced (accessed 2026-11-03 KST); not published",
+  "sources": [
+    {
+      "id": "ICPC-FAQ",
+      "type": "industry body (primary)",
+      "title": "ICPC - Media Enquiries & Frequently Asked Questions (updated 20 May 2026)",
+      "url": "https://iscpc.org/news/media-enquiries/",
+      "accessed": "2026-11-03"
+    },
+    {
+      "id": "TG-FAQ",
+      "type": "industry research firm",
+      "title": "TeleGeography - Submarine Cable Frequently Asked Questions",
+      "url": "https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions",
+      "accessed": "2026-11-03"
+    },
+    {
+      "id": "ICPC-ENV-2024",
+      "type": "industry body (primary)",
+      "title": "ICPC - Submarine Cable Protection and the Environment (Oct 2024)",
+      "url": "https://www.iscpc.org/publications/submarine-cable-protection-and-the-environment/ICPC_Public_EU_October_2024.pdf",
+      "accessed": "2026-11-03 (via search excerpt)"
+    }
+  ],
+  "facts": [
+    {
+      "claim": "Submarine cables carry the vast majority of international data traffic",
+      "source": "ICPC-FAQ",
+      "class": "confirmed (industry body)"
+    },
+    {
+      "claim": "About 1.7 million km of submarine telecom cable in 2025 (1 million km in 2014)",
+      "source": "ICPC-FAQ",
+      "class": "confirmed (industry body)",
+      "note": "same page also says ~1.8 million km elsewhere; TeleGeography says >1.5 million km - we say 'over 1.7 million' per ICPC 2025 figure"
+    },
+    {
+      "claim": "Satellites account for just 0.37% of all U.S. international capacity",
+      "source": "TG-FAQ",
+      "class": "official statistic quoted (FCC via TeleGeography)",
+      "note": "U.S.-specific; narration says 'U.S. international capacity'"
+    },
+    {
+      "claim": "Cables are buried under the seabed near shore and laid directly on the ocean floor in the deep sea",
+      "source": "TG-FAQ",
+      "class": "confirmed"
+    },
+    {
+      "claim": "For most of the ocean crossing a cable is about as wide as a garden hose; fibres are roughly the diameter of a human hair",
+      "source": "TG-FAQ",
+      "class": "confirmed"
+    },
+    {
+      "claim": "About 150-200 cable faults per year; 70-80% caused by accidental human activity, mainly fishing and ship anchors",
+      "source": "ICPC-FAQ",
+      "class": "confirmed (industry statistics)"
+    },
+    {
+      "claim": "Shark/fish bites caused zero recorded faults 2007-2014",
+      "source": "TG-FAQ",
+      "class": "confirmed (ICPC data quoted)"
+    },
+    {
+      "claim": "Most damage causes no service disruption because traffic is rerouted; repair ships are strategically located worldwide",
+      "source": "ICPC-FAQ",
+      "class": "confirmed (industry body)"
+    },
+    {
+      "claim": "Nov 2024 Baltic: two cables damaged, no disruption, vessels quickly deployed, both repaired within 2 weeks",
+      "source": "ICPC-FAQ",
+      "class": "confirmed (industry body); cause NOT stated by ICPC - we do not claim one"
+    }
+  ],
+  "scenes": [
+    {
+      "narration": "This video probably crossed an ocean to reach you. Not through space. Along the sea floor.",
+      "visual": {
+        "type": "title",
+        "kicker": "HIDDEN SYSTEMS",
+        "title": "YOUR INTERNET\nIS UNDERWATER"
+      }
+    },
+    {
+      "narration": "Satellites carry just zero point three seven percent of U.S. international capacity. The rest runs through one point seven million kilometers of undersea cable.",
+      "visual": {
+        "type": "stats",
+        "title": "SKY VS SEA",
+        "source_label": "FCC via TeleGeography; ICPC (2025)",
+        "items": [
+          {
+            "value": "0.37%",
+            "label": "of U.S. international capacity goes by satellite",
+            "cue": "satellites"
+          },
+          {
+            "value": "1.7M km",
+            "label": "of undersea telecom cable worldwide (2025)",
+            "cue": "million"
+          }
+        ]
+      }
+    },
+    {
+      "narration": "From a landing station, the cable is buried near shore, then lies on the deep ocean floor, until it climbs ashore on another continent.",
+      "visual": {
+        "type": "route",
+        "title": "THE ROUTE",
+        "ocean": true,
+        "sea_level": 0.16,
+        "source_label": "TeleGeography",
+        "points": [
+          {
+            "label": "Landing station",
+            "x": 0.03,
+            "y": 0.05,
+            "cue": "landing"
+          },
+          {
+            "label": "Buried near shore",
+            "x": 0.2,
+            "y": 0.34,
+            "cue": "buried"
+          },
+          {
+            "label": "Deep ocean floor",
+            "x": 0.55,
+            "y": 0.9,
+            "cue": "deep"
+          },
+          {
+            "label": "Another continent",
+            "x": 0.97,
+            "y": 0.05,
+            "cue": "ashore",
+            "label_pos": "below"
+          }
+        ]
+      }
+    },
+    {
+      "narration": "Out there, it's about as wide as a garden hose. Each glass fiber inside is as thin as a human hair.",
+      "visual": {
+        "type": "stats",
+        "title": "HOW BIG IS IT?",
+        "source_label": "TeleGeography",
+        "items": [
+          {
+            "value": "Garden hose",
+            "label": "width of a deep-sea cable",
+            "cue": "garden"
+          },
+          {
+            "value": "Human hair",
+            "label": "width of each glass fiber inside",
+            "cue": "human"
+          }
+        ]
+      }
+    },
+    {
+      "narration": "And they break. Not because of sharks. Mostly fishing gear and dragged ship anchors. About one hundred fifty to two hundred faults a year.",
+      "visual": {
+        "type": "cause_effect",
+        "title": "WHY CABLES BREAK",
+        "source_label": "ICPC: 70-80% accidental human activity",
+        "causes": [
+          {
+            "label": "Fishing gear",
+            "cue": "fishing"
+          },
+          {
+            "label": "Ship anchors",
+            "cue": "anchors"
+          }
+        ],
+        "effect": {
+          "label": "150-200 faults a year",
+          "cue": "faults"
+        }
+      }
+    },
+    {
+      "narration": "So why don't you notice? In November twenty twenty-four, two Baltic Sea cables were damaged, with no service disruption. Repair ships sailed out, and both were fixed within two weeks.",
+      "visual": {
+        "type": "timeline",
+        "title": "WHY YOU DON'T NOTICE",
+        "source_label": "ICPC",
+        "events": [
+          {
+            "when": "NOV 2024",
+            "label": "Two Baltic Sea cables damaged",
+            "cue": "november"
+          },
+          {
+            "label": "No service disruption",
+            "cue": "disruption"
+          },
+          {
+            "label": "Repair ships deployed",
+            "cue": "repair"
+          },
+          {
+            "when": "< 2 WEEKS",
+            "label": "Both cables repaired",
+            "cue": "fixed"
+          }
+        ]
+      }
+    },
+    {
+      "narration": "Next time something loads instantly, remember: it may have just crossed the ocean floor.",
+      "visual": {
+        "type": "title",
+        "kicker": "HIDDEN SYSTEMS",
+        "title": "THE CLOUD HAS\nA SEA FLOOR"
+      }
+    }
+  ]
+}

@@ -16,16 +16,17 @@ def trim_silence(x, thr=300):
 
 def build_track(scene_wavs, out_wav, lead=0.25, gap=0.45, tail=0.6):
     """Concat scene VO with pads. Returns per-scene (start, end) in seconds = scene time windows."""
-    parts, t, windows = [np.zeros(int(lead * SR), np.int16)], lead, []
+    parts, t, windows, spans = [np.zeros(int(lead * SR), np.int16)], lead, [], []
     for i, w in enumerate(scene_wavs):
         x = trim_silence(read_pcm(w)); start = 0.0 if i == 0 else t - gap / 2
-        parts.append(x); t += len(x) / SR
+        parts.append(x); spans.append([round(t, 3), round(t + len(x) / SR, 3)]); t += len(x) / SR
         pad = tail if i == len(scene_wavs) - 1 else gap
         parts.append(np.zeros(int(pad * SR), np.int16)); end = t + (pad if i == len(scene_wavs) - 1 else pad / 2)
         t += pad; windows.append([round(start, 3), round(end, 3)])
     y = np.concatenate(parts)
     with wave.open(str(out_wav), "wb") as f:
         f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes(y.tobytes())
+    build_track.spans = spans  # speech-only spans per scene (used by align fallback)
     return windows, len(y) / SR
 
 def loudnorm_filter(src, I=-14.0, TP=-1.5, LRA=11):
@@ -43,14 +44,14 @@ def integrated_lufs(path):
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)[-1])
 
 def voice_process(src, dst, target=-14.0, iters=3):
-    """Speech compression -> measured gain -> brick-wall limiter at -1.5 dBFS.
+    """Speech compression -> measured gain -> limiter at -3 dBFS sample peak (headroom for AAC/inter-sample overshoot: -1.5 dBFS gave -0.1 dBTP after AAC on hs_001).
     Iterates gain (max 3x) because the limiter eats a little loudness. Returns final LUFS."""
     tmp = dst.with_name("vo_comp.wav")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-af", VOICE_CHAIN, "-ar", str(SR), str(tmp)], check=True)
     gain = target - integrated_lufs(tmp)
     for _ in range(iters):
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(tmp), "-af",
-                        f"volume={gain:.2f}dB,alimiter=limit=0.84:attack=2:release=60:level=disabled", "-ar", str(SR), str(dst)], check=True)
+                        f"volume={gain:.2f}dB,alimiter=limit=0.71:attack=2:release=60:level=disabled", "-ar", str(SR), str(dst)], check=True)
         got = integrated_lufs(dst)
         if abs(got - target) <= 0.5: break
         gain += target - got

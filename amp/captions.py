@@ -10,10 +10,12 @@ HILITE = "&H0000D7FF&"  # BGR -> amber
 def _t(s):
     s = max(0.0, s); h = int(s // 3600); m = int(s % 3600 // 60); return f"{h}:{m:02d}:{s % 60:05.2f}"
 
-def chunk(words, max_words=3, max_chars=20):
+def chunk(words, max_words=3, max_chars=20, fits=None):
+    """fits(text)->bool: optional real-font width check (used by build_ass) so chunks never overflow."""
     out, cur = [], []
     for w in words:
-        if cur and (len(cur) >= max_words or len(" ".join(x["w"] for x in cur + [w])) > max_chars):
+        nxt = " ".join(x["w"] for x in cur + [w])
+        if cur and (len(cur) >= max_words or len(nxt) > max_chars or (fits and not fits(nxt.upper()))):
             out.append(cur); cur = []
         cur.append(w)
         if re.search(r"[.,!?;:]$", w["w"]): out.append(cur); cur = []
@@ -23,7 +25,7 @@ def chunk(words, max_words=3, max_chars=20):
 def build_ass(words, out_path, total_dur):
     font = ImageFont.truetype(FONT_BODY, SIZE, index=1)  # KR face in ttc
     overflow, events = [], []
-    chunks = chunk(words)
+    chunks = chunk(words, fits=lambda txt: font.getlength(txt) <= W - 2 * MARGIN_X)
     for ci, ch in enumerate(chunks):
         text = " ".join(x["w"] for x in ch).upper()
         width = font.getlength(text)
@@ -33,7 +35,7 @@ def build_ass(words, out_path, total_dur):
             a = ch[0]["s"] if wi == 0 else w["s"]
             b = ch[wi + 1]["s"] if wi + 1 < len(ch) else end_chunk
             parts = [(f"{{\\c{HILITE}}}{x['w'].upper()}{{\\c&H00FFFFFF&}}" if k == wi else x["w"].upper()) for k, x in enumerate(ch)]
-            events.append(f"Dialogue: 0,{_t(a)},{_t(b)},Cap,,0,0,0,,{{\\fad(40,0)}}" + " ".join(parts))
+            events.append(f"Dialogue: 0,{_t(a)},{_t(b)},Cap,,0,0,0,," + ("{\\fad(60,0)}" if wi == 0 else "") + " ".join(parts))
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}

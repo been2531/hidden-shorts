@@ -1,8 +1,12 @@
-"""Procedural scene renderer (Pillow). Scene types:
-  title - kicker + big title, scale-in, growing accent bar, drifting blueprint grid
-  flow  - vertical system diagram; each node revealed on its narration cue word,
-          edges draw in, a 'packet' travels the path, slow camera push-in
-Transitions: short crossfade between scenes. Output: iterator of RGB bytes (W*H*3)."""
+"""Procedural scene renderer (Pillow). Scene types (visual.type):
+  title        - kicker + big title, scale-in, accent bar
+  flow         - vertical system diagram (nodes revealed on cue words), packet on side rail
+  stats        - up to 3 big numbers that count up on cue + labels           (Hidden Systems)
+  route        - cross-section path (e.g. land -> sea floor -> land), drawn on cue, pulse travels (Hidden Systems)
+  timeline     - vertical event timeline, events revealed on cue               (Failure Autopsy)
+  cause_effect - 1-3 cause boxes converge with arrows into an effect box       (Failure Autopsy)
+Every diagram stays inside DIAGRAM zone; captions own the band below (see captions.MARGIN_V).
+Transitions: short crossfade. Output: iterator of RGB bytes (W*H*3)."""
 import math, re
 from PIL import Image, ImageDraw, ImageFont
 from .config import W, H, FPS, FONT_TITLE, FONT_BODY
@@ -10,15 +14,38 @@ from .config import W, H, FPS, FONT_TITLE, FONT_BODY
 BRAND = {"hidden_systems": {"bg": (9, 16, 30), "grid": (22, 38, 62), "accent": (56, 189, 248), "kicker": "HIDDEN SYSTEMS"},
          "failure_autopsy": {"bg": (18, 10, 10), "grid": (48, 26, 24), "accent": (249, 115, 22), "kicker": "FAILURE AUTOPSY"}}
 XF = 0.25  # crossfade seconds
-# Layout zones (px). Captions occupy ~1250-1360 (see captions.MARGIN_V); diagram must end above.
-DIAGRAM_TOP, DIAGRAM_BOTTOM = 470, 1130  # node centres; with 5% push-in + half box the max y stays < 1230
+# Layout zones (px). Captions occupy ~1250-1370; nothing from a diagram may be drawn at y >= CAPTION_TOP.
+DIAGRAM_TOP, DIAGRAM_BOTTOM = 470, 1130
+CAPTION_TOP = 1240
+SOURCE_Y = 1195
+CUE_KEYS = {"flow": "nodes", "stats": "items", "route": "points", "timeline": "events", "cause_effect": "causes"}
+GREY, DIM, WHITE = (150, 165, 185), (20, 28, 44), (255, 255, 255)
 
 def ease(x): x = min(1, max(0, x)); return 1 - (1 - x) ** 3
+def fade(c, k): return tuple(int(v * k) for v in c)
 _fonts = {}
 def F(path, size, idx=0):
-    k = (path, size, idx)
-    if k not in _fonts: _fonts[k] = ImageFont.truetype(path, size, index=idx)
+    k = (path, max(8, int(size)), idx)
+    if k not in _fonts: _fonts[k] = ImageFont.truetype(path, k[1], index=idx)
     return _fonts[k]
+def FB(size): return F(FONT_BODY, size, 1)
+
+def wrap(text, font, width):
+    lines, cur = [], ""
+    for wd in text.split():
+        t = (cur + " " + wd).strip()
+        if font.getlength(t) <= width or not cur: cur = t
+        else: lines.append(cur); cur = wd
+    return lines + ([cur] if cur else [])
+
+def count_up(value, k):
+    """'1.5M+ km' at k=0.5 -> '0.8M+ km'. Non-numeric values returned unchanged."""
+    m = re.match(r"^([^\d]*)([\d][\d,]*\.?\d*)(.*)$", value)
+    if not m or k >= 1: return value
+    pre, num, post = m.groups(); dec = len(num.split(".")[1]) if "." in num else 0
+    x = float(num.replace(",", "")) * k
+    s = f"{x:,.{dec}f}" if "," in num else f"{x:.{dec}f}"
+    return pre + s + post
 
 class Renderer:
     def __init__(self, sb, windows, words):
@@ -30,78 +57,175 @@ class Renderer:
         self.grid = g
         self.cues = [self._cue_times(i, s) for i, s in enumerate(sb["scenes"])]
 
+    # ---- cue timing: each item reveals at the first narration word starting with its cue (fallback: evenly spaced)
     def _cue_times(self, i, s):
-        v = s["visual"]
-        if v["type"] != "flow": return []
+        v = s["visual"]; key = CUE_KEYS.get(v["type"])
+        if not key: return []
+        items = list(v[key]) + ([v["effect"]] if v["type"] == "cause_effect" else [])
         a, b = self.win[i]; ws = [w for w in self.words if a <= w["s"] < b]
-        n = len(v["nodes"]); out = []
-        for k, node in enumerate(v["nodes"]):
-            cue = (node.get("cue") or node["label"]).lower(); t = None
+        n = len(items); out = []
+        for k, it in enumerate(items):
+            cue = re.sub(r"[^a-z0-9가-힣]", "", (it.get("cue") or it["label"]).lower()); t = None
             for w in ws:
-                if re.sub(r"[^a-z0-9가-힣]", "", w["w"].lower()).startswith(cue[:5]) and (not out or w["s"] >= out[-1]):
+                if re.sub(r"[^a-z0-9가-힣]", "", w["w"].lower()).startswith(cue[:6]) and (not out or w["s"] - a >= out[-1]):
                     t = w["s"] - a; break
-            out.append(t if t is not None else (b - a) * 0.75 * k / max(1, n - 1))
+            out.append(t if t is not None else max(out[-1] if out else 0, (b - a) * 0.75 * k / max(1, n - 1)))
         return out
 
     def bg(self, T):
         ox = int(120 + 60 * math.sin(T * 0.25)); oy = int((T * 18) % 240)
         return self.grid.crop((ox, oy, ox + W, oy + H))
 
-    def title(self, im, v, t, dur):
-        d = ImageDraw.Draw(im); acc = self.c["accent"]
-        k = ease(t / 0.6)
-        kick = v.get("kicker", self.c["kicker"]); fk = F(FONT_TITLE, 48)
-        d.text((W / 2, 640 - 30 * (1 - k)), kick, font=fk, fill=tuple(int(c * k) for c in acc), anchor="mm")
-        size = int(118 * (0.85 + 0.15 * k)); ft = F(FONT_TITLE, size)
-        lines = v["title"].split("\n")
+    def header(self, d, v, t):
+        if v.get("title"):
+            d.text((W / 2, 300), v["title"], font=F(FONT_TITLE, 74), fill=fade(WHITE, ease(t / 0.5)), anchor="mm")
+        if v.get("source_label"):
+            d.text((W / 2, SOURCE_Y), "Source: " + v["source_label"], font=FB(30), fill=fade(GREY, ease((t - 0.5) / 0.5)), anchor="mm")
+
+    def title(self, im, v, t, dur, cues):
+        d = ImageDraw.Draw(im); acc = self.c["accent"]; k = ease(t / 0.6)
+        d.text((W / 2, 640 - 30 * (1 - k)), v.get("kicker", self.c["kicker"]), font=F(FONT_TITLE, 48), fill=fade(acc, k), anchor="mm")
+        size = int(118 * (0.85 + 0.15 * k)); ft = F(FONT_TITLE, size); lines = v["title"].split("\n")
         for j, ln in enumerate(lines):
             kk = ease((t - 0.12 * j) / 0.5)
-            d.text((W / 2, 800 + j * int(size * 1.15) + 40 * (1 - kk)), ln, font=ft, fill=tuple(int(255 * kk) for _ in range(3)), anchor="mm")
+            d.text((W / 2, 800 + j * int(size * 1.15) + 40 * (1 - kk)), ln, font=ft, fill=fade(WHITE, kk), anchor="mm")
         bw = int(520 * ease((t - 0.4) / 0.8)); y = 800 + len(lines) * int(size * 1.15) + 10
         d.rectangle([W / 2 - bw / 2, y, W / 2 + bw / 2, y + 10], fill=acc)
+        if v.get("source_label"): self.header(d, {"source_label": v["source_label"]}, t)
 
     def flow(self, im, v, t, dur, cues):
         acc = self.c["accent"]; nodes = v["nodes"]; n = len(nodes)
-        z = 1 + 0.05 * ease(t / max(dur, 0.1))  # camera push-in
-        cx, cy = W / 2, 860
+        z = 1 + 0.05 * ease(t / max(dur, 0.1)); cx, cy = W / 2, 800
         def P(x, y): return (cx + (x - cx) * z, cy + (y - cy) * z)
-        d = ImageDraw.Draw(im)
-        hk = ease(t / 0.5)
-        d.text((W / 2, 300), v.get("title", ""), font=F(FONT_TITLE, 74), fill=tuple(int(255 * hk) for _ in range(3)), anchor="mm")
+        d = ImageDraw.Draw(im); self.header(d, v, t)
         top, bot = DIAGRAM_TOP, DIAGRAM_BOTTOM; step = (bot - top) / max(1, n - 1); bw, bh = 700, min(128, step - 34)
         pts = [(cx, top + k * step) for k in range(n)]
-        for k in range(n - 1):  # edges
+        for k in range(n - 1):
             p = ease((t - cues[k + 1] + 0.35) / 0.35) if t >= cues[k + 1] - 0.35 else 0
             if p > 0:
-                (x0, y0), (x1, y1) = P(*pts[k]), P(*pts[k + 1])
-                y0 += bh / 2 * z; y1 -= bh / 2 * z
+                (x0, y0), (x1, y1) = P(*pts[k]), P(*pts[k + 1]); y0 += bh / 2 * z; y1 -= bh / 2 * z
                 d.line([(x0, y0), (x0, y0 + (y1 - y0) * p)], fill=acc, width=8)
                 if p >= 1: d.polygon([(x1 - 18, y1 - 26), (x1 + 18, y1 - 26), (x1, y1 - 2)], fill=acc)
         last = max(j for j in range(n) if t >= cues[j]) if t >= cues[0] else -1
-        if last >= 1:  # packet travelling the revealed path
+        if last >= 1:
             ph = (t * 0.6) % 1.0; seg = ph * last; k = int(seg); f = seg - k
-            (x0, y0), (x1, y1) = P(*pts[k]), P(*pts[min(k + 1, n - 1)])
-            x0 -= bw / 2 * z + 30; x1 -= bw / 2 * z + 30  # travel on a side rail, not over labels
-            px, py = x0 + (x1 - x0) * f, y0 + (y1 - y0) * f
-            d.line([(x0, P(*pts[0])[1]), (x0, P(*pts[last])[1])], fill=tuple(int(c * 0.5) for c in acc), width=3)
-            d.ellipse([px - 16, py - 16, px + 16, py + 16], fill=(255, 255, 255), outline=acc, width=5)
-        for k, node in enumerate(nodes):  # boxes
+            (x0, y0), (x1, y1) = P(*pts[k]), P(*pts[min(k + 1, n - 1)]); x0 -= bw / 2 * z + 30
+            d.line([(x0, P(*pts[0])[1]), (x0, P(*pts[last])[1])], fill=fade(acc, 0.5), width=3)
+            py = y0 + (y1 - y0) * f; d.ellipse([x0 - 16, py - 16, x0 + 16, py + 16], fill=WHITE, outline=acc, width=5)
+        for k, node in enumerate(nodes):
             p = ease((t - cues[k]) / 0.35)
             if p <= 0: continue
             x, y = P(*pts[k]); s = (0.7 + 0.3 * p) * z
-            box = [x - bw / 2 * s, y - bh / 2 * s, x + bw / 2 * s, y + bh / 2 * s]
-            active = k == max(j for j in range(n) if t >= cues[j])
-            fill = tuple(int(c * 0.22) for c in acc) if active else (20, 28, 44)
-            d.rounded_rectangle(box, radius=int(26 * s), fill=fill, outline=acc if active else (90, 110, 140), width=6)
-            d.text((box[0] + 40 * s, y), f"{k + 1:02d}", font=F(FONT_TITLE, int(40 * s)), fill=acc, anchor="lm")
-            d.text((x + 30 * s, y), node["label"], font=F(FONT_BODY, int(54 * s), 1), fill=(255, 255, 255), anchor="mm")
+            box = [x - bw / 2 * s, y - bh / 2 * s, x + bw / 2 * s, y + bh / 2 * s]; active = k == last
+            d.rounded_rectangle(box, radius=int(26 * s), fill=fade(acc, 0.22) if active else DIM, outline=acc if active else (90, 110, 140), width=6)
+            d.text((box[0] + 40 * s, y), f"{k + 1:02d}", font=F(FONT_TITLE, 40 * s), fill=acc, anchor="lm")
+            d.text((x + 30 * s, y), node["label"], font=FB(54 * s), fill=WHITE, anchor="mm")
+
+    def stats(self, im, v, t, dur, cues):
+        acc = self.c["accent"]; items = v["items"]; n = len(items); d = ImageDraw.Draw(im); self.header(d, v, t)
+        step = (DIAGRAM_BOTTOM - DIAGRAM_TOP + 60) / n; vs = 150 if n <= 2 else 124
+        for k, it in enumerate(items):
+            p = ease((t - cues[k]) / 0.4)
+            if p <= 0: continue
+            y0 = DIAGRAM_TOP - 40 + k * step + 30 * (1 - p)
+            d.rectangle([110, y0 + 10, 122, y0 + step - 50], fill=fade(acc, p))
+            fs = vs
+            while fs > 60 and F(FONT_TITLE, fs).getlength(it["value"]) > W - 220: fs -= 6  # auto-fit final value width
+            d.text((160, y0), count_up(it["value"], ease((t - cues[k]) / 0.9)), font=F(FONT_TITLE, fs), fill=fade(acc, p))
+            fl = FB(46)
+            for j, ln in enumerate(wrap(it["label"], fl, 800)[:2]):
+                d.text((164, y0 + vs * 1.08 + j * 58), ln, font=fl, fill=fade(WHITE, p))
+
+    def route(self, im, v, t, dur, cues):
+        acc = self.c["accent"]; pts_n = v["points"]; n = len(pts_n); d = ImageDraw.Draw(im); self.header(d, v, t)
+        X0, X1, Y0, Y1 = 90, 990, DIAGRAM_TOP + 40, DIAGRAM_BOTTOM - 40
+        pts = [(X0 + p["x"] * (X1 - X0), Y0 + p["y"] * (Y1 - Y0)) for p in pts_n]
+        if v.get("ocean"):
+            sea = Y0 + v.get("sea_level", 0.18) * (Y1 - Y0)
+            d.rectangle([X0, sea, X1, Y1 + 40], fill=(12, 34, 60))
+            wv = [(x, sea + 6 * math.sin(x / 40 + t * 2)) for x in range(X0, X1 + 1, 12)]
+            d.line(wv, fill=(90, 160, 220), width=4)
+            bed = [(X0, pts[0][1] + 14)] + [(x, y + 14) for x, y in pts] + [(X1, pts[-1][1] + 14)]
+            d.polygon(bed + [(X1, Y1 + 40), (X0, Y1 + 40)], fill=(46, 52, 60))
+            for side in (0, -1):  # land masses above sea level at both ends
+                x = pts[side][0]; xe = X0 if side == 0 else X1
+                d.polygon([(xe, sea - 40), (x, sea - 40), (x, pts[side][1] + 14), (xe, pts[side][1] + 14)], fill=(58, 66, 74))
+        # progressive path: segment k drawn as point k+1 reveals
+        drawn = [pts[0]] if t >= cues[0] else []
+        for k in range(n - 1):
+            p = ease((t - cues[k + 1] + 0.6) / 0.6) if t >= cues[k + 1] - 0.6 else 0
+            if p <= 0: break
+            (x0, y0), (x1, y1) = pts[k], pts[k + 1]; drawn.append((x0 + (x1 - x0) * p, y0 + (y1 - y0) * p))
+        if len(drawn) >= 2:
+            d.line(drawn, fill=acc, width=9, joint="curve")
+            L = [math.dist(drawn[j], drawn[j + 1]) for j in range(len(drawn) - 1)]; tot = sum(L); pos = (t * 260) % max(tot, 1)
+            for j, l in enumerate(L):
+                if pos <= l:
+                    f = pos / max(l, 1e-6); px = drawn[j][0] + (drawn[j + 1][0] - drawn[j][0]) * f; py = drawn[j][1] + (drawn[j + 1][1] - drawn[j][1]) * f
+                    d.ellipse([px - 14, py - 14, px + 14, py + 14], fill=WHITE, outline=acc, width=4); break
+                pos -= l
+        fl = FB(40)
+        for k, (x, y) in enumerate(pts):
+            p = ease((t - cues[k]) / 0.35)
+            if p <= 0: continue
+            d.ellipse([x - 14, y - 14, x + 14, y + 14], fill=acc)
+            lines = wrap(pts_n[k]["label"], fl, 300); above = pts_n[k].get("label_pos", "below") == "above"
+            ly = y - 34 - 48 * len(lines) if above else y + 30
+            for j, ln in enumerate(lines):
+                anchor = "lm" if x < 260 else ("rm" if x > 820 else "mm"); lx = x - 10 if anchor == "lm" else (x + 10 if anchor == "rm" else x)
+                pos = (max(X0, lx) if anchor == "lm" else lx, ly + 24 + j * 48)
+                bb = d.textbbox(pos, ln, font=fl, anchor=anchor)
+                d.rectangle([bb[0] - 10, bb[1] - 6, bb[2] + 10, bb[3] + 6], fill=fade(self.c["bg"], 1))
+                d.text(pos, ln, font=fl, fill=fade(WHITE, p), anchor=anchor)
+
+    def timeline(self, im, v, t, dur, cues):
+        acc = self.c["accent"]; ev = v["events"]; n = len(ev); d = ImageDraw.Draw(im); self.header(d, v, t)
+        lx = 190; step = (DIAGRAM_BOTTOM - DIAGRAM_TOP) / max(1, n - 1)
+        last = max(j for j in range(n) if t >= cues[j]) if t >= cues[0] else -1
+        if last >= 0:
+            yend = DIAGRAM_TOP + last * step
+            if last + 1 < n: yend += step * 0.25 * ease((t - cues[last]) / 1.0)
+            d.line([(lx, DIAGRAM_TOP), (lx, yend)], fill=acc, width=6)
+        for k, e in enumerate(ev):
+            p = ease((t - cues[k]) / 0.35)
+            if p <= 0: continue
+            y = DIAGRAM_TOP + k * step; r = 20 if k == last else 14
+            d.ellipse([lx - r, y - r, lx + r, y + r], fill=acc if k == last else self.c["bg"], outline=acc, width=5)
+            x = lx + 60 + 30 * (1 - p)
+            if e.get("when"): d.text((x, y - 34), e["when"], font=F(FONT_TITLE, 36), fill=fade(acc, p), anchor="lm")
+            fl = FB(48 if k == last else 44)
+            for j, ln in enumerate(wrap(e["label"], fl, 760)[:2]):
+                d.text((x, y + 14 + j * 54), ln, font=fl, fill=fade(WHITE if k == last else GREY, p), anchor="lm")
+
+    def cause_effect(self, im, v, t, dur, cues):
+        acc = self.c["accent"]; cs = v["causes"]; n = len(cs); d = ImageDraw.Draw(im); self.header(d, v, t)
+        gap = 30; bw = (W - 180 - gap * (n - 1)) / n; bh = 210; ytop = DIAGRAM_TOP
+        eff_box = [W / 2 - 380, DIAGRAM_BOTTOM - 230, W / 2 + 380, DIAGRAM_BOTTOM - 20]; te = cues[n]
+        pe = ease((t - te) / 0.5)
+        for k, c in enumerate(cs):
+            p = ease((t - cues[k]) / 0.35)
+            if p <= 0: continue
+            x0 = 90 + k * (bw + gap); box = [x0, ytop + 30 * (1 - p), x0 + bw, ytop + bh + 30 * (1 - p)]
+            d.rounded_rectangle(box, radius=22, fill=DIM, outline=fade(acc, p), width=5)
+            fl = FB(44 if n < 3 else 38); ls = wrap(c["label"], fl, bw - 40)[:3]
+            y = (box[1] + box[3]) / 2 - (len(ls) - 1) * 26 - (24 if c.get("share") else 0)
+            for j, ln in enumerate(ls): d.text(((box[0] + box[2]) / 2, y + j * 52), ln, font=fl, fill=fade(WHITE, p), anchor="mm")
+            if c.get("share"): d.text(((box[0] + box[2]) / 2, box[3] - 36), c["share"], font=F(FONT_TITLE, 40), fill=fade(acc, p), anchor="mm")
+            if pe > 0:  # arrow from cause to effect
+                sx, sy = (box[0] + box[2]) / 2, box[3] + 10; ex, ey = W / 2 + (k - (n - 1) / 2) * 140, eff_box[1] - 12
+                d.line([(sx, sy), (sx + (ex - sx) * pe, sy + (ey - sy) * pe)], fill=acc, width=7)
+                if pe >= 1: d.polygon([(ex - 16, ey - 24), (ex + 16, ey - 24), (ex, ey)], fill=acc)
+        if pe > 0:
+            e = v["effect"]; glow = 0.6 + 0.4 * math.sin(t * 4) if pe >= 1 else pe
+            d.rounded_rectangle(eff_box, radius=26, fill=fade(acc, 0.25 * pe), outline=fade(acc, glow), width=8)
+            fl = F(FONT_TITLE, 64); ls = wrap(e["label"], fl, 700)[:2]; yc = (eff_box[1] + eff_box[3]) / 2 - (len(ls) - 1) * 36
+            for j, ln in enumerate(ls): d.text((W / 2, yc + j * 72), ln, font=fl, fill=fade(WHITE, pe), anchor="mm")
+
     def scene_frame(self, i, t, T):
-        s = self.sb["scenes"][i]; v = s["visual"]; a, b = self.win[i]
+        v = self.sb["scenes"][i]["visual"]; a, b = self.win[i]
         im = self.bg(T)
-        if v["type"] == "title": self.title(im, v, t, b - a)
-        else: self.flow(im, v, t, b - a, self.cues[i])
-        # brand bug top-left + progress bar
-        d = ImageDraw.Draw(im); d.text((70, 120), self.c["kicker"], font=F(FONT_TITLE, 34), fill=self.c["accent"])
+        getattr(self, v["type"])(im, v, t, b - a, self.cues[i])
+        ImageDraw.Draw(im).text((70, 120), self.c["kicker"], font=F(FONT_TITLE, 34), fill=self.c["accent"])
         return im
 
     def frames(self, total):
@@ -112,5 +236,5 @@ class Renderer:
             a, b = self.win[i]; im = self.scene_frame(i, T - a, T)
             if i + 1 < len(self.win) and T > b - XF:
                 im = Image.blend(im, self.scene_frame(i + 1, 0.0, T), (T - (b - XF)) / XF)
-            d = ImageDraw.Draw(im); d.rectangle([0, H - 10, int(W * T / total), H], fill=self.c["accent"])
+            ImageDraw.Draw(im).rectangle([0, H - 10, int(W * T / total), H], fill=self.c["accent"])
             yield im.tobytes()
