@@ -2,8 +2,8 @@
 House style = hs_003/hs_007: full ~38-40 s script (measured, tools/tts_measure.py), premium lower-third captions, plain big key
 labels (no box/underline), slow mechanism holds, no camera shake, keyword-first title ending in 🤔, clean crisp 3D on cream.
 Format 분해 후 조립: cable snaps (hook, topical Oct-2026 breaks) -> peel layer by layer (real LW order) -> repeater amplifies
-light (slow) -> copper powers it from shore -> reassemble (+ garden hose for scale) -> cable on the sea floor (hs_001 seabed /
-anchor shots reused). Objects: shotlib/objects/undersea_cable.json, undersea_repeater.json (tools/obj_undersea_cable.py).
+light (slow) -> copper powers it from shore -> reassemble (+ garden hose for scale) -> cable on the sea floor + anchor fault
+(own undersea_seabed object, replaces the hs_001 toy shots). Objects: shotlib/objects/undersea_cable.json, undersea_repeater.json (tools/obj_undersea_cable.py).
 Sources: research/trends/2026-11-04_undersea_cable.md."""
 import json, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -11,15 +11,13 @@ from hs008_common import NAR, ID, VOICE, LANG, SPEED, PADS, windows, ROOT
 B = windows(); T = round(B[-1], 3)
 u = lambda t: round(t / T, 5)
 SFX = "assets/sfx/src/100-CC0-SFX_0/"
-H1 = json.loads((ROOT / "storyboards/hs_001_v3.json").read_text())["scenes"]
-SEABED = dict(H1[0]["visual"]); DIVE = dict(H1[7]["visual"]["shots"][1]); ANCHOR = dict(H1[6]["visual"]["shots"][0])
-for v in (SEABED, DIVE, ANCHOR): v.pop("cue", None)
 def shot(obj, label, a, b, cue=None):
     d = dict(type="shot", label=label, template="assembly", object=obj, seconds=round(b - a, 2), params=dict(window=[u(a), u(b)]), fit=True)
     if cue: d["cue"] = cue
     return d
 C = lambda *a, **k: shot("undersea_cable", *a, **k)
 R = lambda *a, **k: shot("undersea_repeater", *a, **k)
+Sb = lambda *a, **k: shot("undersea_seabed", *a, **k)
 seq = lambda *s: dict(type="sequence", shots=list(s))
 def fx(f, t, g, dur=None, master=True):
     d = dict(file=f if f.startswith("synth:") else SFX + f, gain_db=g); d["at_master" if master else "at"] = t
@@ -28,7 +26,7 @@ def fx(f, t, g, dur=None, master=True):
 PLAIN = dict(style="plain", pos=[540, 290], size=124)
 def visual(i):
     a, b = B[i], B[i + 1]
-    if i == 0: return seq(C("hook_snap", a, a + 2.4), C("cut_face_dark", a + 2.4, b, cue="Traffic"))
+    if i == 0: return seq(C("hook_snap", a, a + 2.4), C("cut_face_dark", a + 2.4, b, cue="Hong"))
     if i == 1: return C("cut_face", a, b)
     if i == 2: return C("peel_pe", a, b)
     if i == 3: return dict(**C("peel_copper", a, b), key=dict(text="15,000 V", cue="fifteen", hold=1.9, **PLAIN))
@@ -37,8 +35,8 @@ def visual(i):
     if i == 6: return seq(R("laser_pump", a, a + 2.4), R("light_out", a + 2.4, b, cue="light"))
     if i == 7: return R("copper_power", a, b)
     if i == 8: return C("reassemble_hose", a, b)
-    if i == 9: return dict(SEABED, label="seabed")
-    return dict(**seq(dict(DIVE, label="dive"), dict(ANCHOR, label="anchor", cue="fishing")), key=dict(text="~200 / YEAR", cue="hundred", hold=1.9, **PLAIN))
+    if i == 9: return Sb("seabed_pulses", a, b)
+    return dict(**seq(Sb("anchor_drag", a, a + 2.0), Sb("anchor_catch", a + 2.0, b, cue="fishing")), key=dict(text="~200 / YEAR", cue="hundred", hold=1.9, **PLAIN))
 S = dict(zip(["hook", "cause", "pe", "cu", "steel", "rep", "amp", "power", "back", "deep", "faults"], B))
 SFXS = {0: [fx("metal_03.ogg", 0.22, -17, 0.25), fx("synth:whoosh_up", 0.25, -16, 0.6), fx("glass_02.ogg", 1.55, -27, 0.3)],
         2: [fx("synth:whoosh_down", S["pe"] + 0.25, -22, 0.9)],
@@ -57,7 +55,7 @@ for i, (n, src, beat, pause) in enumerate(NAR):
     scenes.append(s)
 SRC = json.loads((ROOT / "research/trends/2026-11-04_undersea_cable.sources.json").read_text())
 sb = dict(id=ID, brand="hidden_systems", lang=LANG, voice=VOICE, speed=SPEED,
-  status="pre-production: stills + measured VO only (box rule: no full render on Wed morning); NOT rendered, NOT uploaded; target slot Tue 2026-11-10 22:00 KST (upload needs owner approval)",
+  status="v1 rendered, QA PASS 39.23 s; NOT uploaded; target slot Tue 2026-11-10 22:00 KST (upload needs owner approval)",
   remake_of="hs_001_undersea_cables (owner t111u)",
   title="Undersea Cables: What's Inside The Internet's Lifeline? 🤔", title_keywords=["Undersea Cables", "Submarine Cable"],
   title_alternatives=["Undersea Cables: Why Your Internet Runs On Copper And Glass 🤔", "Undersea Cables: How Light Crosses The Ocean 🤔"],
@@ -66,7 +64,7 @@ sb = dict(id=ID, brand="hidden_systems", lang=LANG, voice=VOICE, speed=SPEED,
   qa_shorts=dict(onset_max=0.3, beat_range=[1.5, 4.0], loop_max_diff=999.0), shot_defaults=dict(width=720, height=1280, fps=30),
   duration_range=[30, 46], look="pen", scrim_color=[247, 246, 242], pen_style="clean", frame_blend=False, encode=dict(crf=17, preset="medium"),
   ambience=dict(synth="underwater", gain_db=-34),
-  format=dict(name="assembly", objects=["shotlib/objects/undersea_cable.json", "shotlib/objects/undersea_repeater.json"], master_seconds=T,
+  format=dict(name="assembly", objects=["shotlib/objects/undersea_cable.json", "shotlib/objects/undersea_repeater.json", "shotlib/objects/undersea_seabed.json"], master_seconds=T,
               loop="none on purpose: owner asked to end on the cable lying across the seabed (loop QA threshold relaxed to 999)",
               mechanism="repeater: pulse dims over distance -> enters housing (x-ray) -> pump laser on, erbium-doped coil glows -> pulse leaves bigger/brighter (held 1.0 s); copper line glows = powered from shore"),
   style=dict(owner_note="clean crisp 3D on cream (pen_style clean = no filter), captions lower third only, plain big keys at top (no box, no underline), no camera shake, slow mechanism holds; hs_001 '150–200 A YEAR' black box removed"),

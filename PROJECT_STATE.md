@@ -2,7 +2,11 @@
 
 Repo: **github.com/been2531/hidden-shorts** (private; remote `origin`, branch `main`; push with `HIDDEN_SHORTS_GH_TOKEN` via `http.extraheader`, never in URL/config). Local folder stays `/workspace/autonomous-media-pipeline`.
 
-_Last updated: 2026-11-04 08:00 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
+_Last updated: 2026-11-04 08:15 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
+
+## Update 2026-11-04 08:15 KST — hs_008 undersea cable v1 RENDERED, QA PASS (NOT uploaded)
+- `out/hs_008_undersea_cable/hs_008_undersea_cable.mp4` 39.23 s, QA 16/16 PASS, contact sheet `..._contact_sheet.jpg`. Ending = own `undersea_seabed` object (cable on sand + anchor fault), hs_001 shots no longer used.
+- `publish/hs_008.json` draft (title "Undersea Cables: What's Inside The Internet's Lifeline? 🤔", 20 loc, cat 28, altered true, publish 2026-11-10 22:00 KST) dry-run OK; thumbnail draft `out/thumbs/hs_008_v5.jpg` (not set). Upload needs owner approval. Token refresh-token lifetime 6 d from 2026-11-04 08:05 KST -> upload (scheduled) before ~11/10 08:00 KST or re-auth.
 
 ## Update 2026-11-04 08:00 KST — hs_008 undersea cable remake: PRE-PRODUCTION done (stills only, NOT rendered, NOT uploaded)
 - Owner t111u approved remaking hs_001. Target Tue 2026-11-10 22:00 KST (upload needs separate approval). Full render deferred (Wed-morning box rule).

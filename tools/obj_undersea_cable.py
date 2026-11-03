@@ -21,12 +21,12 @@ COPPER = dict(color=[0.80, 0.36, 0.16], metal=1.0, rough=0.26)
 STEEL = dict(color=[0.70, 0.72, 0.75], metal=1.0, rough=0.24)
 TUBE = dict(color=[0.82, 0.84, 0.86], metal=1.0, rough=0.18)
 GEL = dict(color=[1.0, 0.72, 0.22], rough=0.12, alpha=0.62)
-FIB = [[0.10, 0.75, 1.0], [1.0, 0.32, 0.30], [0.30, 0.95, 0.42], [1.0, 0.82, 0.20], [0.66, 0.42, 1.0], [1.0, 0.52, 0.12], [0.92, 0.92, 1.0], [0.22, 0.48, 1.0]]
+FIB = [[0.0, 0.50, 1.0], [1.0, 0.10, 0.08], [0.08, 0.80, 0.18], [1.0, 0.66, 0.0], [0.52, 0.16, 1.0], [1.0, 0.36, 0.0], [0.95, 0.95, 0.95], [0.04, 0.26, 1.0]]   # colour-coded (richer v2)
 def tube(ri, ro, z0, z1, b=0.02):   # hollow tube (lathe), slightly bevelled rims so edges catch light
     return dict(type="lathe", pts=[[ri, z0], [ro, z0], [ro, z1 - b], [ro - b, z1], [ri + b, z1], [ri, z1 - b], [ri, z0]], seg=72)
 L0 = -40.0
 def layers(z0, z1, tag=""):
-    fib = [dict(geo=dict(type="cyl", r=0.042, h=z1 - z0 + 0.04, seg=12), pos=[0.155 * __import__("math").cos(k * 0.7854), 0.155 * __import__("math").sin(k * 0.7854), 0], color=c, rough=0.2) for k, c in enumerate(FIB)]
+    fib = [dict(geo=dict(type="cyl", r=0.042, h=z1 - z0 + 0.04, seg=12), pos=[0.155 * __import__("math").cos(k * 0.7854), 0.155 * __import__("math").sin(k * 0.7854), 0], color=c, rough=0.35) for k, c in enumerate(FIB)]
     return dict(
      sheath=dict(geo=tube(0.735, 1.0, z0, z1), **PE),
      copper=dict(geo=tube(0.60, 0.735, z0, z1), **COPPER),
@@ -91,7 +91,7 @@ cable = dict(_doc="deep-sea LW submarine cable segment (generic, no brand); tool
 RX = 0.0; FAR = -46.0
 rot = [0, 90, 0]
 HOUS = dict(type="lathe", pts=[[0.40, -4.6], [0.55, -4.2], [0.95, -3.4], [1.3, -2.9], [1.3, 2.9], [0.95, 3.4], [0.55, 4.2], [0.40, 4.6]], seg=72)
-GREY = dict(color=[0.55, 0.57, 0.61], metal=0.85, rough=0.3)
+GREY = dict(color=[0.42, 0.45, 0.50], metal=0.8, rough=0.32)
 rparts = [
  dict(name="cable", geo=dict(type="cyl", r=0.36, h=140, seg=40), **PE, pos=[-70, 0, 0], rot=rot),
  dict(name="cu_line", geo=dict(type="cyl", r=0.2, h=140, seg=24), **COPPER, pos=[-70, 0, 0], rot=rot),
@@ -101,9 +101,10 @@ rparts = [
  dict(name="housing_far", geo=HOUS, **GREY, side="double", pos=[FAR, 0, 0], rot=rot,
       sub=[dict(geo=HOUS, pos=[0, 0, FAR])]),   # (rotated frame: local +Z = world +X) a third housing further away -> spacing pattern
  dict(name="coil", geo=dict(type="helix", r=0.62, wire=0.065, h=3.4, turns=11), color=[0.86, 0.18, 0.42], rough=0.3, pos=[RX - 1.7, 0, 0], rot=rot),
- dict(name="laser", geo=dict(type="box", size=[1.0, 0.62, 0.42], bevel=0.05), color=[0.20, 0.22, 0.26], metal=0.6, rough=0.35, emit=[1.0, 0.22, 0.12], pos=[RX - 2.35, 0, -0.98],
-      sub=[dict(geo=dict(type="sphere", r=0.11), pos=[0.48, 0, 0.05], color=[1.0, 0.28, 0.18])]),
- dict(name="beam", geo=dict(type="cyl", r=0.06, h=0.75, seg=8), color=[1.0, 0.28, 0.18], pos=[RX - 1.87, 0, -0.95], rot=[0, -38, 0]),
+ dict(name="laser", geo=dict(type="box", size=[1.0, 0.62, 0.42], bevel=0.05), color=[0.20, 0.22, 0.26], metal=0.6, rough=0.35, emit=[1.0, 0.12, 0.04], pos=[RX - 2.25, -0.5, -0.8],
+      sub=[dict(geo=dict(type="sphere", r=0.17), pos=[0.48, 0, 0.05], color=[1.0, 0.18, 0.08])]),
+ dict(name="pump_glow", geo=dict(type="sphere", r=0.5), color=[0.95, 0.04, 0.02], alpha=0.85, pos=[RX - 1.75, -0.5, -0.75]),
+ dict(name="beam", geo=dict(type="cyl", r=0.09, h=0.9, seg=10), color=[1.0, 0.18, 0.06], pos=[RX - 1.75, -0.5, -0.75], rot=[-40, -30, 0]),
  dict(name="pulse", geo=dict(type="sphere", r=0.55), color=[0.0, 0.55, 0.78], rough=0.2, pos=[0, 0, 0]),
  dict(name="halo", geo=dict(type="sphere", r=1.05), color=[0.2, 0.8, 1.0], rough=0.3, alpha=0.3, pos=[0, 0, 0]),
 ]
@@ -120,12 +121,14 @@ ractions = [
  dict(parts=["pulse"], scale=[[0, [1.7, 1.7, 1.7]], [u(R0 + 0.2), [1.7, 1.7, 1.7]], [u(R0 + 4.6), [0.62, 0.62, 0.62]], [u(A0 + 1.2), [0.62, 0.62, 0.62]],
                               [u(A0 + 3.4), [1.3, 1.3, 1.3]], [1, [1.3, 1.3, 1.3]]], ease="sine"),
  dict(parts=["pulse"], emit=[[0, 1.1], [u(R0 + 0.2), 1.1], [u(R0 + 4.6), 0.2], [u(A0 + 1.2), 0.2], [u(A0 + 3.4), 0.95], [1, 0.95]]),
- dict(parts=["housing", "housing_far"], alpha=[[0, 1], [u(XR0), 1], [u(XR1), 0.3], [u(P0 + 0.2), 0.3], [u(P0 + 0.9), 0.5], [1, 0.5]]),
+ dict(parts=["housing", "housing_far"], alpha=[[0, 1], [u(XR0), 1], [u(XR1), 0.46], [u(A0), 0.46], [u(A0 + 0.5), 0.28], [u(P0), 0.28], [u(P0 + 0.4), 0.46], [u(P0 + 0.9), 0.5], [1, 0.5]]),
  dict(parts=["cable"], alpha=[[0, 1], [u(XR0), 1], [u(XR1), 0.32], [1, 0.32]]),
  dict(parts=["cu_line"], alpha=[[0, 1], [u(XR0), 1], [u(XR1), 0.35], [u(P0), 0.35], [u(P0 + 0.4), 1], [1, 1]]),
- dict(parts=["laser", "beam"], emit=[[0, 0], [u(A0 + 0.2), 0], [u(A0 + 0.7), 2.2], [u(A0 + 4.4), 2.2], [u(A0 + 4.9), 0.6], [1, 0.6]]),
+ dict(parts=["laser", "beam"], emit=[[0, 0], [u(A0 + 0.2), 0], [u(A0 + 0.7), 3.0], [u(A0 + 4.4), 3.0], [u(A0 + 4.9), 0.8], [1, 0.8]]),
+ dict(parts=["pump_glow"], emit=[[0, 1.2], [1, 1.2]]),
+ dict(parts=["pump_glow"], alpha=[[0, 0], [u(A0 + 0.2), 0], [u(A0 + 0.7), 0.85], [u(A0 + 4.4), 0.85], [u(A0 + 4.9), 0.12], [u(P0 + 0.3), 0], [1, 0]]),
  dict(parts=["beam"], alpha=[[0, 0], [u(A0 + 0.2), 0], [u(A0 + 0.6), 1], [u(P0), 1], [u(P0 + 0.3), 0], [1, 0]]),
- dict(parts=["coil"], emit=[[0, 0], [u(A0 + 0.5), 0], [u(A0 + 1.1), 0.75], [u(A0 + 3.6), 0.75], [u(A0 + 4.4), 0.2], [1, 0.2]]),
+ dict(parts=["coil"], emit=[[0, 0], [u(A0 + 0.5), 0], [u(A0 + 1.1), 0.95], [u(A0 + 3.6), 0.95], [u(A0 + 4.4), 0.3], [1, 0.3]]),
  dict(parts=["fiber"], emit=[[0, 0.15], [u(A0 + 3.4), 0.15], [u(A0 + 3.7), 0.9], [1, 0.9]]),
  dict(parts=["cu_line"], emit=[[0, 0], [u(P0 + 0.1), 0], [u(P0 + 0.6), 0.55], [1, 0.55]]),
 ]

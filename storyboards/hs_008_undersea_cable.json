@@ -4,7 +4,7 @@
  "lang": "en",
  "voice": "M1",
  "speed": 1.15,
- "status": "pre-production: stills + measured VO only (box rule: no full render on Wed morning); NOT rendered, NOT uploaded; target slot Tue 2026-11-10 22:00 KST (upload needs owner approval)",
+ "status": "v1 rendered, QA PASS 39.23 s; NOT uploaded; target slot Tue 2026-11-10 22:00 KST (upload needs owner approval)",
  "remake_of": "hs_001_undersea_cables (owner t111u)",
  "title": "Undersea Cables: What's Inside The Internet's Lifeline? 🤔",
  "title_keywords": [
@@ -62,7 +62,8 @@
   "name": "assembly",
   "objects": [
    "shotlib/objects/undersea_cable.json",
-   "shotlib/objects/undersea_repeater.json"
+   "shotlib/objects/undersea_repeater.json",
+   "shotlib/objects/undersea_seabed.json"
   ],
   "master_seconds": 39.232,
   "loop": "none on purpose: owner asked to end on the cable lying across the seabed (loop QA threshold relaxed to 999)",
@@ -182,7 +183,7 @@
        ]
       },
       "fit": true,
-      "cue": "Traffic"
+      "cue": "Hong"
      }
     ]
    },
@@ -543,15 +544,15 @@
    "source": "TG_FAQ",
    "visual": {
     "type": "shot",
-    "label": "seabed",
-    "template": "path_follow",
-    "seconds": 3.0,
+    "label": "seabed_pulses",
+    "template": "assembly",
+    "object": "undersea_seabed",
+    "seconds": 2.06,
     "params": {
-     "camera": "track_low",
-     "world": {
-      "type": "seabed",
-      "seed": 7
-     }
+     "window": [
+      0.85186,
+      0.90434
+     ]
     },
     "fit": true
    }
@@ -564,32 +565,28 @@
     "shots": [
      {
       "type": "shot",
-      "label": "dive",
-      "template": "path_follow",
-      "seconds": 2.67,
+      "label": "anchor_drag",
+      "template": "assembly",
+      "object": "undersea_seabed",
+      "seconds": 2.0,
       "params": {
-       "camera": "descend_to_track",
-       "world": {
-        "type": "seabed",
-        "seed": 7
-       },
-       "pulse": {
-        "from": -16,
-        "to": 0
-       }
+       "window": [
+        0.90434,
+        0.95532
+       ]
       },
       "fit": true
      },
      {
       "type": "shot",
-      "label": "anchor",
-      "template": "machine_action",
-      "seconds": 2.33,
+      "label": "anchor_catch",
+      "template": "assembly",
+      "object": "undersea_seabed",
+      "seconds": 1.75,
       "params": {
-       "machine": "anchor_drag",
-       "frames": [
-        1,
-        35
+       "window": [
+        0.95532,
+        0.99999
        ]
       },
       "fit": true,
