@@ -14,6 +14,7 @@
 //          {type:'ribbon', h, thick?, keys:[[u,[x0,z0,x1,z1,...]]]} (continuous bendable strip along Y; keyed cross-section)
 //          {type:'loft', secs:[[x,hw,zb,zt,pTop?,pBot?,zbSide?]], ring?, belt?, tub?} (smooth car-like body along X)
 //          {type:'gear', r, teeth, tooth, h}   (spur gear, base at z=0)
+//          {type:'poly', verts, faces, flat?}  (explicit faceted mesh; flat -> per-face normals)
 //          {type:'array', count, radius, geo:{...}, rot?}  (copies of geo around Z at radius; each faces outward)
 //   timeline{fly=0.03, overshoot=1.6, float=0.12 (bob amplitude), float_cycles=2 (integer -> loop-safe), pulse=0.04, shake=0}
 //   actions[{parts:[names], move?:[[u,[dx,dy,dz],[rx,ry,rz deg]?],...], alpha?:[[u,a],...], emit?:[[u,k],...], scale?:[[u,[sx,sy,sz]],...], ease?}]
@@ -52,6 +53,10 @@ function geometry(g) {
   }
   if (t === 'ribbon') return ribbon(g);
   if (t === 'loft') return loft(g);
+  if (t === 'poly') {   // {type:'poly', verts:[[x,y,z],...], faces:[[a,b,c],...], flat?}: explicit faceted mesh (hard-surface bodies, e.g. Cybertruck)
+    const x = new THREE.BufferGeometry(); x.setAttribute('position', new THREE.Float32BufferAttribute(g.verts.flat(), 3)); x.setIndex(g.faces.flat());
+    if (g.flat) { const y = x.toNonIndexed(); y.computeVertexNormals(); return y; }
+    x.computeVertexNormals(); return x; }
   throw new Error('assembly: unknown geo type ' + t);
 }
 // {type:'ribbon', h, thick, keys:[[u,[x0,z0,x1,z1,...]],...]}: ONE continuous bendable strip (e.g. a folding screen) along Y,

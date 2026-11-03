@@ -203,21 +203,13 @@ M3["extra"] = [dict(geo=dict(type="box", size=[0.30, 0.20, 0.03], bevel=0.01), p
             + [dict(geo=dict(type="box", size=[0.12, 0.34, 0.06], bevel=0.015), pos=[2.30, sy * 0.66, 0.90], rot=[0, 0, sy * -18], **TL) for sy in (-1, 1)]
 add_lineup(0, M3, -2.20)
 add_lineup(1, MY, 0.0)
-# Cybertruck: 5.68 x 2.03 x 1.79 m (body ~1.95 with our wheels), flat stainless panels, one straight roof line apex, light bars
-CTW = 1.0
-CTP = [[-2.8, 0.52], [-2.38, 0.52], [-2.22, 0.98], [-1.38, 0.98], [-1.22, 0.52], [1.22, 0.52], [1.38, 0.98], [2.22, 0.98], [2.38, 0.52], [2.8, 0.52],
-       [2.8, 1.24], [-0.25, 1.95], [-2.8, 1.02]]
-STEEL = dict(color=[0.62, 0.63, 0.64], metal=0.85, rough=0.38, env_k=1.2)
-def on_roof(x, dz):   # point on the roof line (front slope / rear slope) offset by dz
-    return 1.02 + (x + 2.8) * (0.93 / 2.55) + dz if x < -0.25 else 1.95 - (x + 0.25) * (0.71 / 3.05) + dz
-ct_sub = [dict(geo=dict(type="extrude", shape=CTP, depth=2 * CTW, bevel=0.015), pos=[0, CTW, 0], rot=[90, 0, 0], **STEEL),
-          dict(geo=dict(type="extrude", shape=[[-1.45, 1.36], [-0.32, 1.80], [1.05, 1.52], [1.05, 1.32]], depth=2 * CTW + 0.02), pos=[0, CTW + 0.01, 0], rot=[90, 0, 0], **LG),   # side windows
-          dict(geo=dict(type="extrude", shape=[[-1.55, on_roof(-1.55, -0.05)], [-0.32, on_roof(-0.32, -0.05)], [-0.32, on_roof(-0.32, 0.012)], [-1.55, on_roof(-1.55, 0.012)]], depth=1.7), pos=[0, 0.85, 0], rot=[90, 0, 0], **LG),   # windshield
-          dict(geo=dict(type="box", size=[0.02, 1.9, 0.02], bevel=0.006), pos=[-2.81, 0, 1.0], color=[0.95, 0.96, 1.0], emit=[0.9, 0.95, 1.0], rough=0.2),
-          dict(geo=dict(type="box", size=[0.02, 1.9, 0.03], bevel=0.008), pos=[2.81, 0, 1.18], color=[0.8, 0.04, 0.03], emit=[1.0, 0.05, 0.03], rough=0.3)]
-ct_sub += wheels((-1.8, 1.8), 0.42, 0.98, dict(color=[0.08, 0.08, 0.09], metal=0.5, rough=0.4))
-LINEUP.append("lineup2")
-add("lineup2", dict(type="sphere", r=0.001), STEEL, [0.15, 2.45, 0], [0, 0, 0], 0.0, [0, 0, 0], fly=u(0.01), sub=ct_sub)
+# Cybertruck = the reusable asset in tools/obj_cybertruck.py (own geometry, no logo). Lights live in their own part because
+# emission strength is per part in the assembly template.
+import sys as _sys; _sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from obj_cybertruck import ct_subs, STEEL as CT_STEEL, LIT as CT_LIT
+LINEUP += ["lineup2", "lineup2l"]
+add("lineup2", dict(type="sphere", r=0.001), CT_STEEL, [0.15, 2.45, 0], [0, 0, 0], 0.0, [0, 0, 0], fly=u(0.01), sub=ct_subs())
+add("lineup2l", dict(type="sphere", r=0.001), CT_LIT, [0.15, 2.45, 0], [0, 0, 0], 0.0, [0, 0, 0], fly=u(0.01), sub=ct_subs(lit=True))
 # ---------------- actions ----------------
 REAR = [n for n, *_ in NOZZLES if "rear" in n]; UNDER = [n for n, *_ in NOZZLES if "down" in n]; FRONT = [n for n, *_ in NOZZLES if "front" in n]
 P = lambda names: ["plume_" + n[4:] for n in names]
@@ -281,8 +273,8 @@ for k in range(1, 25):
     root_move.append([u(t), [round(LX + DX * (0.5 - 0.5 * math.cos(math.pi * f)), 4), 0, round(HPK * math.sin(math.pi * f) ** 0.6, 4) if k < 24 else 0.0]])
 root_move += [[u(38.58), [LX2, 0, 0]], [u(38.6), [0, 0, 0]], [u(41.9), [0, 0, 0]], [u(43.2), [0, 0, HV]], [1, [0, 0, HV]]]
 # line-up: hero layout (parked side by side under the hovering car) <-> hop layout (a row across the jump), countering the root
-HOPX = {"lineup0": LX - 4.58, "lineup2": LX - 6.66, "lineup1": LX - 8.77}    # Model 3, Cybertruck (tallest, under the peak), Model Y
-HERO_Y = {"lineup0": -2.20, "lineup1": 0.0, "lineup2": 2.45}
+HOPX = {"lineup0": LX - 4.58, "lineup2": LX - 6.66, "lineup2l": LX - 6.66, "lineup1": LX - 8.77}    # Model 3, Cybertruck (tallest, under the peak), Model Y
+HERO_Y = {"lineup0": -2.20, "lineup1": 0.0, "lineup2": 2.45, "lineup2l": 2.45}
 for nm in LINEUP:
     def hop(rx, rz): return [round(HOPX[nm] - rx - 0.15, 4), round(-HERO_Y[nm], 4), round(-rz, 4)]
     R0, R9 = [0, 0, 0], [0, 0, 90]
