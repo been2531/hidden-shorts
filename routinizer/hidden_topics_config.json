@@ -1,0 +1,51 @@
+{
+ "_doc": "Seeds for hidden_topics_weekly.py. wiki = English Wikipedia article titles (pageviews), yt = YouTube search query, dedup = lowercase phrases that mean 'already covered' when found in storyboards/*.json or research/fa_001.",
+ "schedule": {"weekday": 1, "hour": 9},
+ "output_count": 20,
+ "min_failure_autopsy": 6,
+ "youtube_max_searches": 24,
+ "pageview_days": 30,
+ "mostread_days": 7,
+ "failure_keywords": ["collapse", "blackout", "outage", "derailment", "crash", "recall", "explosion", "disaster", "accident", "failure", "sinking", "fire", "leak", "meltdown", "power cut", "collision", "derailed", "flood", "shipwreck", "incident"],
+ "brands": {
+  "hidden_systems": [
+   {"topic": "Undersea internet cables", "wiki": ["Submarine communications cable"], "yt": "how undersea internet cables work", "dedup": ["undersea", "submarine cable", "internet crosses the ocean"]},
+   {"topic": "How the power grid works", "wiki": ["Electrical grid", "Electric power transmission"], "yt": "how the power grid works", "dedup": ["power grid"]},
+   {"topic": "Water treatment plants", "wiki": ["Water treatment", "Water purification"], "yt": "how water treatment plant works", "dedup": ["water treatment"]},
+   {"topic": "Where sewage goes", "wiki": ["Sewage treatment", "Sanitary sewer"], "yt": "where does sewage go", "dedup": ["sewage", "sewer"]},
+   {"topic": "Airport baggage systems", "wiki": ["Baggage handling system"], "yt": "airport baggage system how it works", "dedup": ["baggage"]},
+   {"topic": "Shipping containers & ports", "wiki": ["Intermodal container", "Container port"], "yt": "how container ports work", "dedup": ["shipping container", "container port"]},
+   {"topic": "How GPS works", "wiki": ["Global Positioning System"], "yt": "how gps works", "dedup": ["gps"]},
+   {"topic": "Cell towers", "wiki": ["Cell site", "Cellular network"], "yt": "how cell towers work", "dedup": ["cell tower", "cell site"]},
+   {"topic": "Data centers", "wiki": ["Data center"], "yt": "inside a data center", "dedup": ["data center", "datacenter"]},
+   {"topic": "Elevators", "wiki": ["Elevator"], "yt": "how elevators work", "dedup": ["elevator"]},
+   {"topic": "Traffic lights", "wiki": ["Traffic light", "Traffic signal preemption"], "yt": "how traffic lights work", "dedup": ["traffic light"]},
+   {"topic": "ATMs & card payments", "wiki": ["Automated teller machine", "Payment card"], "yt": "what happens when you tap your card", "dedup": ["atm", "card payment"]},
+   {"topic": "Air traffic control", "wiki": ["Air traffic control"], "yt": "how air traffic control works", "dedup": ["air traffic control"]},
+   {"topic": "Railway signalling", "wiki": ["Railway signalling"], "yt": "how train signals work", "dedup": ["railway signal", "train signal"]},
+   {"topic": "Dams", "wiki": ["Dam", "Hoover Dam"], "yt": "how dams work", "dedup": ["dam "]},
+   {"topic": "Nuclear power plants", "wiki": ["Nuclear power plant"], "yt": "how nuclear power plant works", "dedup": ["nuclear plant", "nuclear power"]},
+   {"topic": "How the subway works", "wiki": ["Rapid transit"], "yt": "how subway works", "dedup": ["subway", "metro system"]},
+   {"topic": "Recycling plants", "wiki": ["Materials recovery facility", "Recycling"], "yt": "inside a recycling plant", "dedup": ["recycling"]}
+  ],
+  "failure_autopsy": [
+   {"topic": "I-35W Mississippi River bridge collapse (NTSB)", "wiki": ["I-35W Mississippi River bridge"], "yt": "I-35W bridge collapse explained", "dedup": ["i-35w"], "official": "https://www.ntsb.gov/investigations/AccidentReports/Reports/HAR0803.pdf"},
+   {"topic": "Francis Scott Key Bridge collapse (NTSB)", "wiki": ["Francis Scott Key Bridge collapse"], "yt": "Baltimore bridge collapse explained", "dedup": ["key bridge", "baltimore bridge"], "official": "https://www.ntsb.gov/investigations/Pages/DCA24MM031.aspx"},
+   {"topic": "Hyatt Regency walkway collapse", "wiki": ["Hyatt Regency walkway collapse"], "yt": "hyatt regency walkway collapse", "dedup": ["hyatt regency"]},
+   {"topic": "Surfside condominium collapse (NIST)", "wiki": ["Surfside condominium collapse"], "yt": "surfside condo collapse explained", "dedup": ["surfside", "champlain towers"], "official": "https://www.nist.gov/disaster-failure-studies/champlain-towers-south-collapse"},
+   {"topic": "Morandi bridge collapse, Genoa", "wiki": ["Ponte Morandi"], "yt": "genoa bridge collapse explained", "dedup": ["morandi", "genoa bridge"]},
+   {"topic": "2003 Northeast blackout", "wiki": ["Northeast blackout of 2003"], "yt": "2003 blackout explained", "dedup": ["2003 blackout", "northeast blackout"]},
+   {"topic": "2025 Iberian Peninsula blackout", "wiki": ["2025 Iberian Peninsula blackout"], "yt": "spain portugal blackout explained", "dedup": ["iberian blackout", "spain blackout"]},
+   {"topic": "2021 Texas power crisis", "wiki": ["2021 Texas power crisis"], "yt": "texas power grid failure explained", "dedup": ["texas power", "ercot"]},
+   {"topic": "CrowdStrike global IT outage (2024)", "wiki": ["2024 CrowdStrike-related IT outages"], "yt": "crowdstrike outage explained", "dedup": ["crowdstrike"]},
+   {"topic": "AWS us-east-1 outage", "wiki": ["Amazon Web Services"], "yt": "aws outage explained", "dedup": ["aws outage", "us-east-1"]},
+   {"topic": "Boeing 737 MAX MCAS crashes", "wiki": ["Boeing 737 MAX groundings", "Maneuvering Characteristics Augmentation System"], "yt": "737 max mcas explained", "dedup": ["737 max", "mcas"]},
+   {"topic": "Alaska Airlines 1282 door plug (NTSB)", "wiki": ["Alaska Airlines Flight 1282"], "yt": "alaska airlines door plug explained", "dedup": ["1282", "door plug"], "official": "https://www.ntsb.gov/investigations/Pages/DCA24MA063.aspx"},
+   {"topic": "East Palestine train derailment (NTSB)", "wiki": ["2023 Ohio train derailment"], "yt": "east palestine derailment explained", "dedup": ["east palestine"]},
+   {"topic": "Lac-Megantic rail disaster (TSB)", "wiki": ["Lac-Mégantic rail disaster"], "yt": "lac megantic disaster explained", "dedup": ["megantic"]},
+   {"topic": "Tacoma Narrows Bridge collapse", "wiki": ["Tacoma Narrows Bridge (1940)"], "yt": "tacoma narrows bridge collapse explained", "dedup": ["tacoma narrows"]},
+   {"topic": "Takata airbag recall", "wiki": ["Takata Corporation"], "yt": "takata airbag recall explained", "dedup": ["takata"]},
+   {"topic": "Samsung Galaxy Note 7 battery recall", "wiki": ["Samsung Galaxy Note 7"], "yt": "galaxy note 7 explosion explained", "dedup": ["note 7"]}
+  ]
+ }
+}

@@ -1,0 +1,74 @@
+# Routinizer watchers for Hidden Systems
+
+Lightweight Python loops that replace polling-style AI routines. They never upload or publish, never message anyone,
+and never print or store secrets. Each loop only writes local files and structured alerts that a short AI routine reads.
+
+Runtime root: `/home/box/routinizer` (`alerts.jsonl`, `handled.jsonl`, `state/`, `locks/`, `logs/`).
+Repo they act on: `HS_REPO` (default `/workspace/autonomous-media-pipeline`).
+
+## hidden_render_watch.py: render approved storyboards
+
+- **Approval sidecar**: put `storyboards/<id>.approved.json` next to `storyboards/<id>.json`:
+  ```json
+  {"approved_by": "Hidden Systems", "approved_at": "2026-11-03T20:00:00+09:00",
+   "storyboard": "<id>.json", "sha256": "<output of: sha256sum storyboards/<id>.json>"}
+  ```
+  If the storyboard changes after approval, the hash stops matching. The watcher then raises `approval_stale` and does not render.
+- **Idempotent**: every run is recorded in `state/hidden_render.json` under its storyboard hash. The run is saved *before* the render starts.
+  - A hash is rendered at most once.
+  - To re-render the same hash, `touch storyboards/<id>.retry`. The marker is removed when the retry starts.
+  - A render killed mid-run is marked `other_fail: interrupted` and is never retried silently.
+- **One render at a time**, oldest `approved_at` first. Each render runs as `nice -n 19 python3 -m amp.make_episode storyboards/<id>.json` (timeout `HS_RENDER_TIMEOUT`, default 3600 s).
+- **Yields to Shorts/FlipCut** (`rz_common.box_busy()`): the cycle is skipped when loadavg is above the core count, or a heavy process is running (flipcut.py, geo_template, blender, ffmpeg, amp.make_episode, ...).
+- **Blackout windows** are set in `hidden_render_config.json`. The default is Mon/Wed/Fri 09:00-11:30 KST, the FlipCut publish window. Edit the JSON to add or change windows (days: 1 = Mon ... 7 = Sun). If the config can't be read, the watcher treats it as a blackout.
+  - A render that starts just before a window can run into it. Renders take about 4 min.
+- **Alerts** (`watcher: "hidden_render"`):
+  - `episode_ready` (exit 0)
+  - `qa_fail` (2)
+  - `bad_storyboard` (10)
+  - `render_fail` (11)
+  - `other_fail` (12, timeout or interrupted)
+  - `bad_approval`, `approval_stale`, `watcher_error`
+- Each render alert carries a compact `report`:
+  - Exit 0/2: `qa_pass`, `qa_failed[]`, `qa_checks` ("x/y pass"), `duration_s`, `wall_min`, `mp4`, `contact_sheet`, `summary_md`, `shots`, and `qa_notes` (LUFS, true peak, VO onset, black segments, silences).
+  - Other failures: `log_tail` (last 20 lines, with secrets redacted).
+  - The full render log is at `/home/box/routinizer/logs/hidden_render/<id>_<hash12>_<YYYYmmdd_HHMM>.log`.
+
+## hidden_topics_weekly.py: weekly topic scout (Mondays from 09:00 KST, once per ISO week)
+
+- **Free sources only**:
+  - Wikipedia pageviews per seed article: 30-day average, plus a last-7-days trend.
+  - Wikipedia "most read" for the last 7 days, filtered by `failure_keywords`. This surfaces fresh Failure Autopsy incidents.
+  - YouTube Data API search, read-only, with `~/.hiddensystems` tokens. Up to `youtube_max_searches` (24) searches at 100 units each, about 2.4k of the 10k daily quota. The score uses median Shorts views.
+    - If the token refresh fails (the app is in Testing mode, so tokens expire after 7 days), YouTube is skipped and the alert says so.
+  - pytrends, used only if it is installed.
+  - `benchmark.json`, matched by keyword overlap, for format fit.
+- **Dedup**: a seed is excluded when any of its `dedup` phrases appears in `storyboards/*.json` (id, title, sources, narration) or `research/fa_*/*.md`.
+- **Output**: `research/topics/candidates_YYYYMMDD.json`, with about 20 ranked candidates (at least 6 Failure Autopsy).
+  - Each candidate has `score`, `score_parts`, `wiki` stats, `youtube` (median views and the top 3 Shorts), `benchmark_matches` and `evidence` links. Fresh events also carry a `caution`.
+  - Alert: `topics_ready` (`watcher: "hidden_topics"`).
+- Seeds, keywords and limits are set in `hidden_topics_config.json`.
+
+## Alert and handled conventions
+- Alerts: one JSON line each in `/home/box/routinizer/alerts.jsonl`, with fields `{at, watcher, kind, key, severity, message, ...extra}`. Alerts are deduped per (kind, key).
+- After the AI routine acts on an alert, it appends `{"at": ..., "watcher": ..., "kind": ..., "key": ..., "by": "Hidden Systems", "action": "..."}` to `/home/box/routinizer/handled.jsonl`.
+- Heartbeats are in `state/<watcher>.heartbeat.json`.
+
+## Start (LIVE), run from /home/box/routinizer
+```bash
+cd /home/box/routinizer && nohup nice -n 10 python3 -u repos/hidden-shorts-routinizer/routinizer/hidden_render_watch.py --interval 600 >> logs/hidden_render.log 2>&1 &
+cd /home/box/routinizer && nohup nice -n 10 python3 -u repos/hidden-shorts-routinizer/routinizer/hidden_topics_weekly.py --interval 3600 >> logs/hidden_topics.log 2>&1 &
+```
+To test without side effects, use `--once --dry-run`. Dry-run writes nothing to `alerts.jsonl` or the repo; the topics file goes to `/home/box/routinizer/dryrun/`.
+Stop with `pkill -f hidden_render_watch.py` / `pkill -f hidden_topics_weekly.py`. A running render is a child process: let it finish.
+
+## Suggested Hidden Systems routine prompt (e.g. daily 20:00 KST, plus Monday 10:00 KST)
+> Read /home/box/routinizer/alerts.jsonl for lines with watcher starting "hidden_" that are not yet in
+> /home/box/routinizer/handled.jsonl (match on watcher+kind+key). Do not render, upload, or start scripts yourself.
+> - episode_ready: review report.contact_sheet and report.qa_notes, then open the mp4. If it is good, queue it for the next Tue/Thu/Sat 22:00 KST post using the normal publish flow.
+> - qa_fail: read report.qa_failed and qa_notes, fix the storyboard, re-approve it with a new sha256 sidecar (the new hash renders automatically).
+> - bad_storyboard / render_fail / other_fail: read report.log_tail (full log path in the alert), fix it, then touch storyboards/<id>.retry, or re-approve if the file changed.
+> - approval_stale / bad_approval: regenerate the sidecar with `sha256sum storyboards/<id>.json`.
+> - topics_ready: open the candidates file and pick 1 Hidden Systems and 1 Failure Autopsy topic. Verify the evidence links, and check fresh events for an official report. Write research notes before writing the storyboard.
+> - watcher_error, or a heartbeat older than 2 hours: tell the owner in one line.
+> After handling each alert, append a line to handled.jsonl. If there is nothing new, end silently.
