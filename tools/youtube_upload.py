@@ -283,6 +283,41 @@ def main():
     return 0
 
 
+RZ_UPLOADER = "/home/box/routinizer/rz_youtube_upload.py"
+
+
+def unified_main():
+    """Upload step -> routinizer unified uploader (2026-11-04, owner pt19u). Same CLI as before; the merged per-variant meta is written to
+    publish/<id>.<variant|main>.unified.json and handed to rz_youtube_upload.py (channel profile "hidden": topic approval, QC pass
+    (out/<id>/summary.json), local thumbnail_file, channel guard, private-first + publish gate, localizations, captions_srt, never twice).
+    Legacy in-file uploader: RZ_LEGACY_UPLOAD=1 (main())."""
+    ap = argparse.ArgumentParser(description="Hidden Systems upload -> rz_youtube_upload.py")
+    ap.add_argument("metadata"); ap.add_argument("--variant"); ap.add_argument("--publish-at-kst"); ap.add_argument("--no-schedule", action="store_true")
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--dry-run", action="store_true"); g.add_argument("--confirm-upload", action="store_true")
+    a = ap.parse_args()
+    m = json.load(open(a.metadata, encoding="utf-8")); mid = m.get("id", os.path.splitext(os.path.basename(a.metadata))[0])
+    variants = m.get("variants", {})
+    if a.variant:
+        if a.variant not in variants: raise Fail(2, f"variant {a.variant!r} not in {sorted(variants)}")
+        m = {**m, **variants[a.variant]}
+    elif variants: raise Fail(2, f"--variant required, one of {sorted(variants)}")
+    m.pop("variants", None)
+    old_rec = os.path.join(os.path.dirname(os.path.abspath(a.metadata)), f"{mid}.{a.variant or 'main'}.upload.json")
+    if os.path.exists(old_rec) and a.confirm_upload: raise Fail(2, f"already uploaded per {old_rec} - refusing to upload twice")
+    m.setdefault("topic_id", mid)
+    if a.publish_at_kst: m["publish_at_kst"] = a.publish_at_kst
+    if a.no_schedule: m.pop("publish_at_kst", None); m.pop("publishAt", None); m["privacyStatus"] = "private"
+    for k in ("file", "thumbnail_file", "captions_srt"):
+        if m.get(k) and not os.path.isabs(m[k]): m[k] = os.path.join(REPO, m[k])
+    um = os.path.join(os.path.dirname(os.path.abspath(a.metadata)), f"{mid}.{a.variant or 'main'}.unified.json")
+    json.dump(m, open(um, "w"), ensure_ascii=False, indent=1)
+    cmd = [sys.executable, RZ_UPLOADER, "upload", "--channel", "hidden", "--meta", um] + (["--video", m["file"]] if m.get("file") else [])
+    if a.dry_run: cmd.append("--dry-run")
+    log("-> unified uploader:", " ".join(cmd[1:]))
+    return subprocess.run(cmd).returncode
+
+
 if __name__ == "__main__":
-    try: sys.exit(main())
+    try: sys.exit(main() if os.environ.get("RZ_LEGACY_UPLOAD") == "1" else unified_main())
     except Fail as e: log("ABORT:", e); sys.exit(e.code)
