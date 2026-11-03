@@ -19,8 +19,8 @@ def _code_version(template):
         if f in seen or not f.exists(): continue
         seen.add(f)
         for m in re.findall(r"from\s+['\"](\.{1,2}/[^'\"]+)['\"]", f.read_text()): stack.append(f.parent / m)
-    h = hashlib.sha1()
-    for f in sorted(seen) + [SHOTLIB / "stage.html", SHOTLIB / "runner.mjs"]: h.update(f.name.encode()); h.update(f.read_bytes())
+    h = hashlib.sha1()   # runner.mjs excluded: it does not change pixels
+    for f in sorted(seen) + [SHOTLIB / "stage.html"]: h.update(f.name.encode()); h.update(f.read_bytes())
     return h.hexdigest()[:10]
 
 def _walk(sb):

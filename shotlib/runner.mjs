@@ -14,18 +14,18 @@ const srv = http.createServer((q, s) => {
   fs.createReadStream(f).on('error', () => { s.statusCode = 404; s.end(); }).pipe(s);
 }).listen(0);
 const port = srv.address().port;
-const browser = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', headless: true,
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', headless: true, protocolTimeout: 900000,   // nice-19 Chrome can stall for minutes when the box is busy
   args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', `--renderer-process-limit=1`] });
 const t00 = Date.now(); let total = 0;
 for (const job of jobs) {
   const pg = await browser.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await pg.setViewport({ width: job.width, height: job.height });
-  await pg.goto(`http://127.0.0.1:${port}/stage.html`); await pg.waitForFunction('window.amp_ready', { timeout: 20000 });
+  await pg.goto(`http://127.0.0.1:${port}/stage.html`, { timeout: 300000 }); await pg.waitForFunction('window.amp_ready', { timeout: 300000 });
   job.frames = Math.max(2, Math.round(job.seconds * job.fps));
   const t0 = Date.now();
   try { await pg.evaluate(j => window.setup(j), job); }
-  catch (e) { console.log(JSON.stringify({ out: job.out, ok: false, error: String(e), errs })); process.exitCode = 3; await pg.close(); continue; }
+  catch (e) { console.log(JSON.stringify({ out: job.out, ok: false, error: String(e), errs })); process.exitCode = 3; await pg.close().catch(() => {}); continue; }
   const tb = Date.now(); fs.mkdirSync(job.out, { recursive: true });
   for (let i = 0; i < job.frames; i++) {
     const d = await pg.evaluate(i => window.frame(i), i);
@@ -35,7 +35,7 @@ for (const job of jobs) {
   const info = { out: job.out, ok: errs.length === 0, template: job.template, frames: job.frames, build_s: (tb - t0) / 1000, render_s: (te - tb) / 1000, s_per_frame: +((te - tb) / 1000 / job.frames).toFixed(3), errs };
   fs.writeFileSync(path.join(job.out, 'shot.json'), JSON.stringify({ job, timing: info }, null, 1));
   console.log(JSON.stringify(info)); if (errs.length) process.exitCode = 3;
-  await pg.close();
+  await pg.close().catch(() => {});
 }
 console.log(JSON.stringify({ summary: true, jobs: jobs.length, frames: total, wall_s: (Date.now() - t00) / 1000 }));
-await browser.close(); srv.close();
+await browser.close().catch(() => {}); srv.close();
