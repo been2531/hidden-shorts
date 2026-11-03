@@ -98,6 +98,26 @@ def test_new_types_render_and_respect_caption_band():
     for k, im in enumerate(sheet): s.paste(im, (360 * k, 0))
     s.save(out / "scene_types.jpg")
 
+def test_footage_and_still_render():
+    import numpy as np
+    from PIL import Image
+    from amp import visuals
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        for k in range(4): Image.new("RGB", (270, 480), (40 * k, 120, 200)).save(d / f"{k:04d}.png")
+        Image.new("RGB", (720, 1280), (220, 180, 120)).save(d / "still.jpg")
+        sb = {"brand": "hidden_systems", "scenes": [
+            {"narration": "a", "visual": {"type": "footage", "frames": str(d), "src_fps": 15, "key": {"text": "KEY 1", "cue": "a"}}},
+            {"narration": "b", "visual": {"type": "still", "image": str(d / "still.jpg"), "zoom": [1.0, 1.2], "pan": [[0.5, 0.5], [0.6, 0.4]]}}]}
+        r = visuals.Renderer(sb, [[0.0, 2.0], [2.0, 4.0]], [{"w": "a", "s": 0.1, "e": 0.3}])
+        f0 = np.asarray(r.scene_frame(0, 0.0, 0.0)).astype(int); f1 = np.asarray(r.scene_frame(0, 0.1, 0.1)).astype(int)
+        assert f0.shape == (1920, 1080, 3)
+        assert abs(f1[100, 540, 0] - f0[100, 540, 0]) > 0, "frame blending/advance not happening"
+        assert f0[1700, 540].sum() < f0[600, 540].sum(), "bottom scrim missing"
+        late = np.asarray(r.scene_frame(0, 5.0, 5.0)).astype(int)  # beyond last frame -> holds last frame
+        assert late[600, 540, 0] == 120 or abs(late[600, 540, 0] - 120) < 3
+        st = np.asarray(r.scene_frame(1, 1.0, 3.0)).astype(int); assert abs(st[600, 540] - np.array([220, 180, 120])).max() < 4
+
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for f in fs: f(); print("PASS", f.__name__)

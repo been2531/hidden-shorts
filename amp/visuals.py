@@ -6,6 +6,9 @@
   timeline     - vertical event timeline, events revealed on cue               (Failure Autopsy)
   cause_effect - 1-3 cause boxes converge with arrows into an effect box       (Failure Autopsy)
 Every diagram stays inside DIAGRAM zone; captions own the band below (see captions.MARGIN_V).
+  footage      - pre-rendered frame sequence (e.g. Blender shots in blender/), frame-blended, cover-fit
+  still        - image (photo / AI still) with Ken Burns zoom + pan
+Any scene may add visual.key = {"text", "cue"?}: one short key number/term (the only on-screen text besides captions).
 Transitions: short crossfade. Output: iterator of RGB bytes (W*H*3)."""
 import math, re
 from PIL import Image, ImageDraw, ImageFont
@@ -18,6 +21,8 @@ XF = 0.25  # crossfade seconds
 DIAGRAM_TOP, DIAGRAM_BOTTOM = 470, 1130
 CAPTION_TOP = 1240
 SOURCE_Y = 1195
+import glob, os
+from functools import lru_cache
 CUE_KEYS = {"flow": "nodes", "stats": "items", "route": "points", "timeline": "events", "cause_effect": "causes"}
 GREY, DIM, WHITE = (150, 165, 185), (20, 28, 44), (255, 255, 255)
 
@@ -56,6 +61,14 @@ class Renderer:
         for y in range(0, H + 240, 60): d.line([(0, y), (W + 240, y)], fill=self.c["grid"], width=1 if y % 240 else 2)
         self.grid = g
         self.cues = [self._cue_times(i, s) for i, s in enumerate(sb["scenes"])]
+        self._key_time = {}
+        for i, s_ in enumerate(sb["scenes"]):
+            kv = s_["visual"].get("key")
+            if kv:
+                a, b = self.win[i]; cue = re.sub(r"[^a-z0-9]", "", (kv.get("cue") or "").lower()); tk = 0.4
+                for w in self.words:
+                    if a <= w["s"] < b and cue and re.sub(r"[^a-z0-9]", "", w["w"].lower()).startswith(cue[:6]): tk = w["s"] - a; break
+                self._key_time[id(kv)] = tk
 
     # ---- cue timing: each item reveals at the first narration word starting with its cue (fallback: evenly spaced)
     def _cue_times(self, i, s):
@@ -220,6 +233,63 @@ class Renderer:
             d.rounded_rectangle(eff_box, radius=26, fill=fade(acc, 0.25 * pe), outline=fade(acc, glow), width=8)
             fl = F(FONT_TITLE, 64); ls = wrap(e["label"], fl, 700)[:2]; yc = (eff_box[1] + eff_box[3]) / 2 - (len(ls) - 1) * 36
             for j, ln in enumerate(ls): d.text((W / 2, yc + j * 72), ln, font=fl, fill=fade(WHITE, pe), anchor="mm")
+
+    # ---- visual-first scene types
+    @staticmethod
+    @lru_cache(maxsize=8)
+    def _load(path):
+        im = Image.open(path).convert("RGB"); iw, ih = im.size; sc_ = max(W / iw, H / ih)
+        im = im.resize((round(iw * sc_), round(ih * sc_)), Image.LANCZOS); x = (im.width - W) // 2; y = (im.height - H) // 2
+        return im.crop((x, y, x + W, y + H))
+
+    def footage(self, im, v, t, dur, cues):
+        files = self._files(v["frames"]); fps = v.get("src_fps", 15)
+        x = max(0.0, (t + v.get("offset", 0.0)) * fps * v.get("speed", 1.0)); k = min(int(x), len(files) - 1); f = x - int(x)
+        fr = self._load(files[k])
+        if k + 1 < len(files) and f > 0.01: fr = Image.blend(fr, self._load(files[k + 1]), f)
+        im.paste(fr, (0, 0)); self._overlays(im, v, t, cues)
+
+    @staticmethod
+    @lru_cache(maxsize=16)
+    def _files(pattern):
+        fs = sorted(glob.glob(os.path.join(pattern, "*.png")) if os.path.isdir(pattern) else glob.glob(pattern))
+        if not fs: raise FileNotFoundError(f"no frames for {pattern}")
+        return tuple(fs)
+
+    @staticmethod
+    @lru_cache(maxsize=4)
+    def _big(path):
+        """Source scaled so it just covers W x H (cover-fit); Ken Burns crops inside it."""
+        src = Image.open(path).convert("RGB"); iw, ih = src.size; k = max(W / iw, H / ih)
+        return src.resize((round(iw * k), round(ih * k)), Image.LANCZOS)
+
+    def still(self, im, v, t, dur, cues):
+        big = self._big(v["image"]); k = ease(t / max(dur, 0.1)) if v.get("ease", True) else min(1, t / max(dur, 0.1))
+        z0, z1 = v.get("zoom", [1.0, 1.15]); (cx0, cy0), (cx1, cy1) = v.get("pan", [[0.5, 0.5], [0.5, 0.5]])
+        z = max(1.0, z0 + (z1 - z0) * k); cx = cx0 + (cx1 - cx0) * k; cy = cy0 + (cy1 - cy0) * k
+        cw, ch = W / z, H / z
+        x0 = min(max(0, cx * big.width - cw / 2), big.width - cw); y0 = min(max(0, cy * big.height - ch / 2), big.height - ch)
+        im.paste(big.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + cw, y0 + ch)), (0, 0)); self._overlays(im, v, t, cues)
+
+    def _overlays(self, im, v, t, cues):
+        # bottom scrim keeps captions legible on bright imagery
+        if not hasattr(self, "_scrim"):
+            g = Image.new("L", (1, H)); [g.putpixel((0, y), int(170 * max(0, min(1, (y - 1050) / 300)))) for y in range(H)]
+            self._scrim = (Image.new("RGB", (W, H), (0, 0, 0)), g.resize((W, H)))
+        im.paste(self._scrim[0], (0, 0), self._scrim[1])
+        kv = v.get("key")
+        if kv:
+            tk = self._key_time.get(id(kv), 0.0) if hasattr(self, "_key_time") else 0.0
+            p = ease((t - tk) / 0.35)
+            hold = kv.get("hold", 3.0)
+            if hold and t > tk + hold: p = min(p, 1 - ease((t - tk - hold) / 0.4))
+            if p > 0:
+                d = ImageDraw.Draw(im); txt = kv["text"]; fs = 96
+                while fs > 40 and F(FONT_TITLE, fs).getlength(txt) > W - 260: fs -= 4   # auto-fit inside safe width
+                f = F(FONT_TITLE, fs); y = 330 - 20 * (1 - p)
+                bb = d.textbbox((W / 2, y), txt, font=f, anchor="mm")
+                d.rounded_rectangle([bb[0] - 34, bb[1] - 22, bb[2] + 34, bb[3] + 22], radius=18, fill=fade(self.c["bg"], 1), outline=fade(self.c["accent"], p), width=4)
+                d.text((W / 2, y), txt, font=f, fill=fade(WHITE, p), anchor="mm")
 
     def scene_frame(self, i, t, T):
         v = self.sb["scenes"][i]["visual"]; a, b = self.win[i]

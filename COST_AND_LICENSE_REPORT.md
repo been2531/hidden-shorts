@@ -1,6 +1,6 @@
 # COST_AND_LICENSE_REPORT
 
-_Last updated: 2026-11-03 15:21 KST_. **Spend to date: $0.** No paid API, credits or subscriptions used. No network calls during render (TTS and ASR run locally).
+_Last updated: 2026-11-03 15:35 KST_. **Spend to date: $0.** No paid API, credits or subscriptions used. No network calls during render (TTS and ASR run locally).
 
 ## Components used in renders
 | Component | Version | Licence | Commercial use | Verified how |
@@ -15,7 +15,20 @@ _Last updated: 2026-11-03 15:21 KST_. **Spend to date: $0.** No paid API, credit
 | Noto Sans CJK KR | Bold | SIL OFL 1.1 | Yes | known licence |
 
 ## Music / SFX
-**None used.** Existing tracks in `/workspace/bgm` and `/workspace/next6/lib*` have unverified licences → not used. Next: source CC0 tracks (licence page URL + download date recorded per file) before adding a BGM bed.
+**Downloaded, not yet applied (music work parked 15:23 KST on user priority change):**
+| File | Title / author | Licence | Source URL | Downloaded | sha256 |
+|---|---|---|---|---|---|
+| `assets/music/insistent_yd_cc0.ogg` (gitignored) | "Insistent: background loop" by **yd** (OpenGameArt, 2012), 128.7 s, Vorbis 44.1 kHz stereo, −19.6 LUFS | **CC0 1.0** (licence field on page links to creativecommons.org/publicdomain/zero/1.0/) | https://opengameart.org/content/insistent-background-loop | 2026-11-03 15:22 KST | c5e0eccb09379301c56e95c6b6586e842be0ef363938b8d1062518280da99cfb |
+Residual risk: CC0 is a waiver by the uploader; OpenGameArt does not verify authorship. Content-ID claims by third parties are possible for any library track — low for a 2012 OGA original, UNVERIFIED.
+Previously: Existing tracks in `/workspace/bgm` and `/workspace/next6/lib*` have unverified licences → not used. Next: source CC0 tracks (licence page URL + download date recorded per file) before adding a BGM bed.
+
+## Visual assets (visual-first style test, 2026-11-03)
+| Asset | Origin | Licence / rights | Notes |
+|---|---|---|---|
+| `assets/textures/ne_110m_land.geojson` | Natural Earth 110m land via github.com/nvkelso/natural-earth-vector | Public domain (Natural Earth terms) | rasterized by `blender/make_earth_texture.py` |
+| Blender shots (`blender/shot_*.py`) | own work, bpy 5.2.3 (Blender GPL applies to the software, not to renders) | ours | |
+| `assets/images/ai_cable_ship_v1.jpg` (gitignored) | GenerateImage tool (shared Grok quota), 720x1280 | AI-generated; illustrative only, not a real identifiable ship | must be labelled as illustration if platform rules require AI disclosure (UNVERIFIED) |
+| NASA Blue Marble texture | attempted, TLS error from box → not used | public domain | — |
 
 ## Content / facts
 - Facts and figures cited from ICPC (iscpc.org) and TeleGeography FAQ; text re-written in our own words, no copied visuals. TeleGeography map images are CC BY-SA 4.0 — **not used** (would force share-alike + attribution).

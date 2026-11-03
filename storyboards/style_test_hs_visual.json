@@ -1,0 +1,82 @@
+{
+  "id": "style_test_hs_visual",
+  "brand": "hidden_systems",
+  "lang": "en",
+  "voice": "M1",
+  "speed": 1.1,
+  "status": "VISUAL STYLE TEST (preview res 3D: 540x960 Cycles, upscaled) - for look approval only",
+  "sources": [
+    {
+      "id": "TG-FAQ",
+      "url": "https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions",
+      "accessed": "2026-11-03"
+    },
+    {
+      "id": "WIKI-SCC",
+      "url": "https://en.wikipedia.org/wiki/Submarine_communications_cable",
+      "accessed": "2026-11-03",
+      "note": "layer order of the illustrative cross-section (secondary source)"
+    }
+  ],
+  "assets": [
+    {
+      "path": "blender/shot_globe_cables.py",
+      "kind": "3D (own work)",
+      "notes": "land shapes from Natural Earth 110m (public domain); routes stylized"
+    },
+    {
+      "path": "assets/images/ai_cable_ship_v1.jpg",
+      "kind": "AI still (GenerateImage, 720x1280)",
+      "notes": "illustrative, not a specific real ship"
+    },
+    {
+      "path": "blender/shot_cable_crosssection.py",
+      "kind": "3D (own work)"
+    }
+  ],
+  "scenes": [
+    {
+      "narration": "This video probably crossed an ocean to reach you.",
+      "visual": {
+        "type": "footage",
+        "frames": "out/style_test/shot_globe",
+        "src_fps": 15,
+        "speed": 1.35
+      }
+    },
+    {
+      "narration": "Not through space, but through cables laid across the sea floor by ships like this.",
+      "visual": {
+        "type": "still",
+        "image": "assets/images/ai_cable_ship_v1.jpg",
+        "zoom": [
+          1.0,
+          1.18
+        ],
+        "pan": [
+          [
+            0.62,
+            0.55
+          ],
+          [
+            0.7,
+            0.62
+          ]
+        ]
+      }
+    },
+    {
+      "narration": "The whole cable is about as wide as a garden hose. Inside, steel, copper and plastic protect glass fibers as thin as a hair.",
+      "visual": {
+        "type": "footage",
+        "frames": "out/style_test/shot_xsec",
+        "src_fps": 15,
+        "key": {
+          "text": "GARDEN-HOSE WIDE",
+          "cue": "garden"
+        },
+        "speed": 0.68
+      }
+    }
+  ]
+}

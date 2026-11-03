@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-VISUAL_TYPES = {"title", "flow", "stats", "route", "timeline", "cause_effect"}
+VISUAL_TYPES = {"title", "flow", "stats", "route", "timeline", "cause_effect", "footage", "still"}
 REQ = {"flow": ("nodes", 2, 8), "stats": ("items", 1, 3), "route": ("points", 2, 7), "timeline": ("events", 2, 6), "cause_effect": ("causes", 1, 3)}
 
 def load(path):
@@ -24,6 +24,10 @@ def load(path):
                 errs.append(f"scene {i}: route points need x,y in 0..1")
             if v["type"] == "cause_effect" and not str(v.get("effect", {}).get("label", "")).strip():
                 errs.append(f"scene {i}: cause_effect needs effect.label")
+    for i, s in enumerate(sb.get("scenes", [])):
+        v = s.get("visual", {})
+        if v.get("type") == "footage" and not v.get("frames"): errs.append(f"scene {i}: footage needs frames (dir or glob)")
+        if v.get("type") == "still" and not v.get("image"): errs.append(f"scene {i}: still needs image")
     if errs: raise ValueError("storyboard invalid: " + "; ".join(errs))
     sb.setdefault("voice", "M1"); sb.setdefault("speed", 1.05)
     return sb

@@ -1,11 +1,16 @@
 # PROJECT_STATE — Autonomous Media Pipeline (AMP)
 
-_Last updated: 2026-11-03 15:21 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
+_Last updated: 2026-11-03 15:50 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
 
 ## Goal
 Autonomous pipeline: discover → research → script → produce → QA → publish → analyse → improve.
 Brands: **Hidden Systems** (how real-world infrastructure works, 2/week) and **Failure Autopsy** (why systems failed, 1/week).
 Output spec: 9:16, 1080×1920, 30 fps, 45–90 s, for YouTube Shorts / IG Reels / TikTok / FB Reels. Free/local first; no paid APIs, purchases, public posting or account-permission changes without explicit approval.
+
+## PRIORITY (user, 2026-11-03 15:22 KST)
+**Visual-first.** Text-on-screen infographics won't be watched. Every scene needs a real visual subject (3D, images, animated graphics); on-screen text = captions + an occasional key number only. Benchmark: Jared Owen / Branch Education / Real Engineering (3D cutaways, isometric, camera moves, exploded views). The infographic scene types (`stats/route/timeline/cause_effect/flow/title`) remain in code but are **not to be used as primary visuals**.
+- fa_001 (I-35W, NTSB) research **PARKED** → `research/fa_001/NOTES.md`. Music bed **PARKED** (CC0 track downloaded, not applied).
+- Style test delivered for approval: `out/style_test/clip/style_test_hs_visual.mp4` + `out/style_test/style_test_contact_sheet_v2.jpg`. **Waiting for the user's look approval before re-rendering hs_001 (55 s).**
 
 ## Current phase
 - PHASE 1 (environment audit): **DONE** — see `ENVIRONMENT_AUDIT.md` (command evidence, §1–§7).
@@ -32,7 +37,10 @@ Earlier: smoke clip `out/smoke_hs_baggage/` (9.7 s, QA pass).
 | Auto QA (`amp/qa.py`): res/aspect/fps/codec/duration/black/loudness/peak/silence/captions | IMPLEMENTED | E2E |
 | Background music / SFX | not implemented — deliberately none until a CC0 source is verified (COST_AND_LICENSE_REPORT) | — |
 | Sources/fact classes stored in storyboard | IMPLEMENTED (manual) | hs_001 `sources` + `facts` |
-| Pilot hs_001 (Hidden Systems) | PARTIALLY IMPLEMENTED: rendered + QA pass; human-level quality review, music, thumbnail, platform metadata pending; not published | TEST_REPORT |
+| Visual-first scene types `footage` (pre-rendered frame sequences) + `still` (Ken Burns) + `key` overlay + caption scrim | IMPLEMENTED | unit test + style test clip |
+| Blender 3D shot scripts (globe+cables, exploded cable) on CPU Cycles | IMPLEMENTED at preview res (540x960, 15 fps rendered) | style test; full-res UNVERIFIED (too heavy for box) |
+| AI still via GenerateImage (1 image used) | IMPLEMENTED (preview quality: 720x1280 source) | style test |
+| Pilot hs_001 (Hidden Systems) — infographic version | PARTIALLY IMPLEMENTED: rendered + QA pass; human-level quality review, music, thumbnail, platform metadata pending; not published | TEST_REPORT |
 | Richer motion graphics (Remotion, 3D bpy) | UNVERIFIED (Remotion not installed; bpy 5.2.3 imports) | audit §2 |
 | Auto-fix + bounded re-render on QA fail | not implemented | — |
 | Topic discovery, research/fact-check, script generation | not implemented | — |
@@ -54,6 +62,9 @@ mp4 ─► qa (ffprobe/blackdetect/ebur128/silencedetect/caption checks) ─► 
 Orchestrator = system `python3` (`amp/run.py`); heavy deps stay in their own venvs (subprocess). Each module has a single function interface; see `MODULE_REGISTRY.md`.
 **Recommended stack:** keep this Python+ffmpeg core for the end-to-end path (fast on CPU: ~1× realtime at 2 threads). Add **Remotion** (reuse shorts-labs `kinetic`) only for scene types Pillow does badly (complex easing/typography/SVG icons), rendered as per-scene clips that the same mux/QA consumes; **bpy** for isometric/exploded 3D shots later, rendered on a cloud agent, not the shared box.
 
+## 3D render budget (measured)
+- Box (shared, CPU-only, 3 threads, nice 19): 4.9–7.8 s per frame at **540x960**, 10 spp. Full 55 s at 30 fps = 1,650 frames → ~2.5–3.5 h at preview res, roughly **4x that (10+ h) at 1080x1920** → **too heavy for the shared box**; final-quality 3D must move to a cloud agent (or a machine with a GPU). Preview style tests (≤15 s, 15 fps rendered + frame blending) are OK on the box.
+
 ## Known issues
 - hs_001 look/feel: functional infographic style, no music/SFX, plain title cards; some 1-word caption chunks ("AS"); "Human hair" stat holds only ~1.4 s; route seabed is a simple V; count-up of "1.7M" reads oddly mid-animation (e.g. "1.5M"). Not yet benchmark-driven.
 - Narration voice is synthetic (Supertonic M1); naturalness not reviewed by a human.
@@ -68,7 +79,9 @@ Orchestrator = system `python3` (`amp/run.py`); heavy deps stay in their own ven
 ## Done this session (15:13–15:21 KST)
 1. ASR retry + script-spread fallback. 2. Scene types stats/route (HS) and timeline/cause_effect (FA) + 6 new unit tests (10/10). 3. hs_001 undersea-cables storyboard (ICPC + TeleGeography sources), 3 render iterations, final QA pass at 54.67 s.
 
-## Next task (exact)
+## Next task (exact) — superseded 15:22 by visual-first priority
+0. **Get look approval** on the style test. Then: (a) more 3D shots for hs_001 (cable ship laying cable / plough burying cable near shore, seabed cutaway, landing station, fault + repair ship grapnel), (b) move full-res 3D rendering to a cloud agent, (c) re-assemble the 55 s hs_001 with footage/still scenes only, (d) music bed (CC0 track ready).
+Old list (parked):
 1. **Failure Autopsy pilot fa_001**: pick a case with an official investigation report (e.g. NTSB/CSB/national board), record sources + fact classes (confirmed / official finding / opinion / unverified), render 45–60 s using `timeline` + `cause_effect`, QA, log.
 2. **Music bed**: find one CC0 ambient track (record licence URL + date), add optional `music` to storyboard with sidechain ducking under VO, keep −14 LUFS; QA.
 3. Quality pass from hs_001 notes (caption chunk min 2 words, stat hold time, count-up format, hook title animation), then Phase 2 benchmark (≥30 channels) to drive the visual upgrade.
