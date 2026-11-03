@@ -178,6 +178,19 @@ def test_storyboard_accepts_shot_and_parallax():
         try: storyboard.load(p); assert False
         except ValueError as e: assert "template" in str(e)
 
+def test_sfx_at_master_maps_through_sequence():
+    from amp import sfx
+    from amp.config import ROOT
+    sc = {"visual": {"type": "sequence", "shots": [
+        {"type": "footage", "_from": {"object": "ballpoint_pen", "window": [0.5, 0.6]}},
+        {"type": "footage", "cue": "turn", "_from": {"object": "ballpoint_pen", "window": [0.6, 0.7]}}]}}
+    words = [{"w": "press", "s": 10.0}, {"w": "turn", "s": 12.0}]
+    T = 33.4
+    t1 = sfx._master_time({"scenes": [sc]}, 0, 10.0, 16.0, words, 0.55 * T, ROOT)
+    t2 = sfx._master_time({"scenes": [sc]}, 0, 10.0, 16.0, words, 0.65 * T, ROOT)
+    assert abs(t1 - (10.0 + 1.95 * 0.5)) < 0.05, t1          # shot 0 spans 10.0 .. 11.95 (cue - 0.05)
+    assert abs(t2 - (11.95 + 4.05 * 0.5)) < 0.05, t2
+
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for f in fs: f(); print("PASS", f.__name__)

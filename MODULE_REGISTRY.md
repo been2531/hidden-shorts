@@ -78,3 +78,15 @@ Visual JSON: `{"type":"shot","template":"machine_action","params":{"machine":"ca
 | storyboard `frame_blend`, `encode` | `"frame_blend": false`, `"encode": {"crf":17, "preset":"medium"}` | nearest-frame time-stretch (no ghosting); encoder quality per episode |
 | assembly `contact_shadow`, `view_offset`, `extras`, `root.move` | object JSON | soft blob shadow (alpha keys), lift object above captions, paper sheet + ink stroke (grow keys), move whole object (writing) |
 | `amp/sfx.py` `at_frac` | scene sfx `{"file":..., "at_frac":0.42}` | SFX at a fraction of the scene window (fit shots: same fraction of the template window) |
+
+## Update 2026-11-03 21:50 KST — mechanism pacing, key auto-placement, upload parity
+| Module | API | Purpose |
+|---|---|---|
+| `amp/run.py` `MECH_SPEED=0.88`, `MECH_PAUSE=0.45` | scene `"beat":"mechanism"` (+ optional `"speed"`, `"pause_after"`; storyboard `"mechanism":{"speed_factor","pause_s"}`) | **template default**: mechanism/principle beats read ~12% slower and hold 0.45 s after the line (that pause belongs to the scene window, so fit shots hold the state on screen) |
+| `amp/tts.py` per-item speed | item `{"text","out","speed"?}` | per-scene speed; cache key uses the item speed |
+| `amp/audio.py build_track(..., extra=[s per scene])` | | extra silence after scene i, counted in scene i's window |
+| `amp/sfx.py` `at_master` | scene sfx `{"file":..., "at_master": 20.6}` | SFX at an object-timeline second (exact click frame), mapped through single fit shots AND sequences (same cue rule as `visuals._shot_starts`) |
+| `amp/visuals.py _place_key` | `visual.key` (optional `"pos":[cx,cy]`) | key label auto-avoids the subject: object mask vs backdrop colour, tries top/upper/mid rows × centre/left/right (side slots wrap to 2 lines) and picks the least overlap; position fixed for the whole hold |
+| `tools/obj_ballpoint_pen.py` `MECH_STROKE/MECH_TURN/MECH_HOLD/REAL_STROKE` | authoring constants | first click cycle in slow motion with a hold on each state (press → cam turns → ledge → hold), second cycle at real speed. Copy for new assembly objects |
+| `tools/youtube_upload.py` | `STUDIO_ONLY`, localizations, house-rule checks | parity with Shorts Studio uploader: category 27, en/en, private+publishAt, not for kids, synthetic, embeddable, public stats, license youtube, optional 20-lang `localizations` (part=snippet,status,localizations), description: no URL, Sources line, `Narration: AI voice`, 4-5 hashtags; prints Studio-only manual steps |
+| `publish/hs_003.json` | variants v3 (new mp4), v2 (dev/hs_003_v2_28s.mp4) | hs_003 upload metadata DRAFT (not uploaded) |

@@ -317,19 +317,52 @@ class Renderer:
             hold = kv.get("hold", 3.0)
             if hold and t > tk + hold: p = min(p, 1 - ease((t - tk - hold) / 0.4))
             if p > 0:
-                d = ImageDraw.Draw(im); txt = kv["text"]; fs = 96
-                while fs > 40 and F(FONT_TITLE, fs).getlength(txt) > W - 260: fs -= 4   # auto-fit inside safe width
-                f = F(FONT_TITLE, fs); y = 330 - 20 * (1 - p)
-                bb = d.textbbox((W / 2, y), txt, font=f, anchor="mm")
+                d = ImageDraw.Draw(im)
+                if not hasattr(self, "_key_place"): self._key_place = {}
+                if id(kv) not in self._key_place: self._key_place[id(kv)] = self._place_key(im, kv)
+                txt, fs, cx, y0 = self._key_place[id(kv)]
+                f = F(FONT_TITLE, fs); y = y0 - 20 * (1 - p)
+                bb = d.multiline_textbbox((cx, y), txt, font=f, anchor="mm", align="center", spacing=8)
                 if self.sb.get("look") == "pen":   # paper label, ink text, teal rule (brand pen look)
                     pp, ink, teal = (247, 246, 242), (28, 30, 34), (30, 150, 156)
                     mix = lambda c: tuple(int(pp[j] + (c[j] - pp[j]) * p) for j in range(3))
                     d.rounded_rectangle([bb[0] - 34, bb[1] - 22, bb[2] + 34, bb[3] + 22], radius=6, fill=pp, outline=mix(ink), width=3)
                     d.line([bb[0] - 10, bb[3] + 10, bb[2] + 10, bb[3] + 10], fill=mix(teal), width=5)
-                    d.text((W / 2, y), txt, font=f, fill=mix(ink), anchor="mm")
+                    d.multiline_text((cx, y), txt, font=f, fill=mix(ink), anchor="mm", align="center", spacing=8)
                 else:
                     d.rounded_rectangle([bb[0] - 34, bb[1] - 22, bb[2] + 34, bb[3] + 22], radius=18, fill=fade(self.c["bg"], 1), outline=fade(self.c["accent"], p), width=4)
-                    d.text((W / 2, y), txt, font=f, fill=fade(WHITE, p), anchor="mm")
+                    d.multiline_text((cx, y), txt, font=f, fill=fade(WHITE, p), anchor="mm", align="center", spacing=8)
+
+    def _place_key(self, im, kv):
+        """Key label placement that avoids the subject: object mask = pixels far from the backdrop colour (median of the
+        frame border); try top/upper/mid rows x centre/left/right (side slots wrap to 2 lines, smaller font) and keep the
+        slot with the least overlap (ties -> preferred top centre). kv["pos"]=[cx, cy] (px) forces a position."""
+        import numpy as np
+        txt = kv["text"]
+        def fit(t, maxw, fs=96):
+            while fs > 40 and max(F(FONT_TITLE, fs).getlength(l) for l in t.split("\n")) > maxw: fs -= 4
+            return fs
+        if kv.get("pos"): return txt, fit(txt, W - 260), kv["pos"][0], kv["pos"][1]
+        a = np.asarray(im.resize((W // 4, H // 4))).astype(np.int16)
+        border = np.concatenate([a[:4].reshape(-1, 3), a[-4:].reshape(-1, 3), a[:, :4].reshape(-1, 3), a[:, -4:].reshape(-1, 3)])
+        bg = np.median(border, 0); mask = (np.abs(a - bg).sum(2) > 40).astype(np.float32)
+        mask = np.maximum(mask, np.roll(mask, 3, 1)); mask = np.maximum(mask, np.roll(mask, -3, 1))   # margin around the object
+        words = txt.split(); half = len(words) // 2
+        two = " ".join(words[:half + (len(words) % 2)]) + "\n" + " ".join(words[half + (len(words) % 2):]) if len(words) > 1 else txt
+        best = None
+        for cy in (330, 520, 760, 1000):
+            for side, t2, maxw in ((0, txt, W - 260), (-1, two, W * 0.36), (1, two, W * 0.36)):
+                fs0 = fit(t2, maxw)
+                for fs in range(fs0, 51, -8) if side else (fs0,):   # side slots shrink until clear of the subject
+                    fnt = F(FONT_TITLE, fs); dr = ImageDraw.Draw(Image.new("L", (1, 1)))
+                    bb = dr.multiline_textbbox((0, cy), t2, font=fnt, anchor="mm", align="center", spacing=8); hw = (bb[2] - bb[0]) / 2 + 34
+                    cx = W / 2 if not side else (70 + hw if side < 0 else W - 70 - hw)   # side slots hug the frame edge (70 px margin)
+                    x0, y0, x1, y1 = [int(v / 4) for v in (cx - hw, bb[1] - 22, cx + hw, bb[3] + 22)]
+                    ov = mask[max(0, y0):y1, max(0, x0):x1].mean() if x1 > x0 and y1 > y0 else 1.0
+                    score = 10 * ov + 0.02 * (cy != 330) + 0.03 * bool(side) + 0.004 * (96 - fs) / 4
+                    if best is None or score < best[0]: best = (score, t2, fs, cx, cy)
+                    if ov == 0: break
+        return best[1], best[2], best[3], best[4]
 
     def scene_frame(self, i, t, T):
         v = self.sb["scenes"][i]["visual"]; a, b = self.win[i]

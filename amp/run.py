@@ -11,6 +11,8 @@ def main():
     out = Path(a.out or f"out/{sb['id']}"); log = produce(a.sb, sb, out, a.min, a.max, verbose=True)
     return 0 if log["qa"]["pass"] else 2
 
+MECH_SPEED, MECH_PAUSE = 0.88, 0.45   # template default: mechanism beats read ~12% slower and hold 0.45 s after the line
+
 def produce(sb_path, sb, out, dmin=45, dmax=90, verbose=False):
     """Deterministic chain: shots(cache) -> TTS -> align -> captions -> voice/sfx mix -> visuals+encode -> QA. Returns log dict."""
     from . import shots
@@ -18,10 +20,18 @@ def produce(sb_path, sb, out, dmin=45, dmax=90, verbose=False):
     log = {"storyboard": str(sb_path), "steps": {}}; t0 = time.time()
     def step(name, t): log["steps"][name] = round(time.time() - t, 2)
     t = time.time(); log["shots"] = shots.resolve(sb); step("shots", t)
-    t = time.time(); items = [{"text": s["narration"], "out": str(work / f"vo_{i:02d}.wav")} for i, s in enumerate(sb["scenes"])]
+    # Mechanism beats (scene "beat": "mechanism") explain the principle: slower read + a held pause after the line, so the
+    # viewer sees each state (press -> cam turns -> locks -> press again -> retracts). Defaults MECH_SPEED / MECH_PAUSE;
+    # storyboard "mechanism": {"speed_factor": .., "pause_s": ..} or per-scene "speed" / "pause_after" override.
+    mech = {"speed_factor": MECH_SPEED, "pause_s": MECH_PAUSE, **sb.get("mechanism", {})}
+    is_mech = [s.get("beat") == "mechanism" for s in sb["scenes"]]
+    t = time.time(); items = [{"text": s["narration"], "out": str(work / f"vo_{i:02d}.wav"),
+                               **({"speed": round(s.get("speed", sb["speed"] * mech["speed_factor"]), 3)} if is_mech[i] or "speed" in s else {})}
+                              for i, s in enumerate(sb["scenes"])]
     tts.synthesize(items, sb["voice"], sb["lang"], sb["speed"], work); step("tts", t)
     pads = sb.get("pads", {})
-    t = time.time(); windows, total = audio.build_track([x["out"] for x in items], work / "vo.wav", **{k: pads[k] for k in ("lead", "gap", "tail") if k in pads}); step("audio_track", t)
+    extra = [s.get("pause_after", mech["pause_s"] if is_mech[i] else 0.0) for i, s in enumerate(sb["scenes"])]
+    t = time.time(); windows, total = audio.build_track([x["out"] for x in items], work / "vo.wav", extra=extra, **{k: pads[k] for k in ("lead", "gap", "tail") if k in pads}); step("audio_track", t)
     spans = audio.build_track.spans
     t = time.time(); words, wsrc = align.words(work / "vo.wav", work / "words.json", work, sb["lang"],
         fallback_scenes=[(s["narration"], *spans[i]) for i, s in enumerate(sb["scenes"])]); step("align", t)

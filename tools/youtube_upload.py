@@ -13,9 +13,18 @@
   Current token = upload+readonly -> captions are SKIPPED (reported, not an error).
 - Record: publish/<id>.<variant>.upload.json (video id, url, publishAt, verify). Never schedules twice: refuses if a record exists.
 Exit: 0 ok · 2 validation failed · 3 token/refresh failed · 4 wrong channel · 5 upload/API error.
+Settings parity with the Shorts Studio (GlobeFlip) uploader (read-only reference, 2026-11-03): category 27, en/en,
+private+publishAt, not-for-kids, synthetic flag, embeddable, publicStatsViewable, license youtube, optional 20-language
+`localizations` (part=snippet,status,localizations), no-URL description with Sources + 'Narration: AI voice' + 4-5 hashtags.
 Pattern reused from wt-pair1/packages/upload (resumable chunks) and GlobeFlip upload_one_v14.py (private+publishAt, synthetic flag)."""
 import argparse, datetime as dt, json, os, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 
+# Settings the Data API cannot set (or this token cannot): done by hand in YouTube Studio, same as Shorts Studio does
+STUDIO_ONLY = ["auto-dubbing: Settings > Channel > Advanced settings > 'Allow automatic dubbing' ON (+ optional 'Review before publishing') - channel-wide, not in the API",
+               "thumbnail / Shorts frame: set in Studio (never thumbnails.set)",
+               "first comment: post + pin after the video is public",
+               "Remixing (Shorts remix) default ON: leave as is - no API field",
+               "Altered/synthetic content: verify 'Yes' in Studio > Details (sent as status.containsSyntheticMedia; token lacks force-ssl for re-apply)"]
 HOME = "/home/box/.hiddensystems"
 TOKEN = os.path.join(HOME, "youtube_token.json")
 CLIENT = os.path.join(HOME, "client_secret.json")
@@ -130,6 +139,21 @@ def validate_meta(m, errors, warns):
         if tl > 500: errors.append(f"tags total {tl} chars > 500")
     hashtags = [w for w in desc.split() if w.startswith("#")]
     if len(hashtags) > 15: errors.append("more than 15 hashtags -> YouTube ignores all of them")
+    # house rules mirrored from the Shorts Studio (GlobeFlip) uploader: no links in the description, 4-5 hashtags,
+    # an "Sources:" line and an explicit "Narration: AI voice" disclosure line
+    if "http" in desc.lower() or "www." in desc.lower(): errors.append("description contains a URL (house rule: source names only)")
+    if not 3 <= len(hashtags) <= 5: warns.append(f"{len(hashtags)} hashtags (house rule 4-5)")
+    if "Sources:" not in desc and "Source:" not in desc: warns.append("description has no 'Sources:' line")
+    if "Narration: AI voice" not in desc: errors.append("description lacks the 'Narration: AI voice' disclosure line")
+    loc = m.get("localizations") or {}
+    if not isinstance(loc, dict): errors.append("localizations must be {lang: {title, description}}")
+    else:
+        for lg, v in loc.items():
+            if not v.get("title") or len(v["title"]) > 100: errors.append(f"localizations.{lg}.title empty or > 100 chars")
+            if len(v.get("description", "").encode()) > 5000: errors.append(f"localizations.{lg}.description > 5000 bytes")
+            if "<" in v.get("title", "") + v.get("description", "") or ">" in v.get("title", "") + v.get("description", ""): errors.append(f"localizations.{lg} contains < or >")
+            if "http" in v.get("description", "").lower(): errors.append(f"localizations.{lg}.description contains a URL")
+        if loc and m.get("defaultLanguage", "en") in loc: errors.append("localizations must not repeat defaultLanguage")
     if str(m.get("categoryId", "")) not in VALID_CATEGORIES: errors.append(f"categoryId {m.get('categoryId')!r} not in {sorted(VALID_CATEGORIES)}")
 
 
@@ -140,13 +164,15 @@ def build_body(m, publish_utc):
     snippet = {"title": m["title"], "description": m.get("description", ""), "tags": m.get("tags", []),
                "categoryId": str(m["categoryId"]), "defaultLanguage": m.get("defaultLanguage", "en"),
                "defaultAudioLanguage": m.get("defaultAudioLanguage", "en")}
-    return {"snippet": snippet, "status": status}
+    body = {"snippet": snippet, "status": status}
+    if m.get("localizations"): body["localizations"] = m["localizations"]   # localized title/description (same set as the auto-dub languages)
+    return body
 
 
 # ---------- upload ----------
 def resumable_insert(at, path, body):
     size = os.path.getsize(path)
-    st, h, r = _http("POST", f"{UPLOAD_API}/videos", {"uploadType": "resumable", "part": "snippet,status"}, body=body,
+    st, h, r = _http("POST", f"{UPLOAD_API}/videos", {"uploadType": "resumable", "part": "snippet,status" + (",localizations" if "localizations" in body else "")}, body=body,
                      headers={"authorization": "Bearer " + at, "x-upload-content-length": str(size), "x-upload-content-type": "video/mp4"})
     loc = {k.lower(): v for k, v in h.items()}.get("location")
     if st != 200 or not loc: raise Fail(5, f"upload init failed: {st} {str(r)[:300]}")
@@ -207,7 +233,12 @@ def main():
     log("video:", os.path.relpath(video, REPO) if video else None, json.dumps(vinfo))
     log("title:", m.get("title"), f"({len(m.get('title', ''))} chars)")
     log("publishAt:", f"{pub_utc} (= {pub_kst})" if pub_utc else "none (stays private)")
+    log("snippet:", json.dumps({k: v for k, v in body["snippet"].items() if k not in ("title", "description")}, ensure_ascii=False))
     log("status:", json.dumps(body["status"]))
+    log("localizations:", f"{len(body.get('localizations', {}))} languages {sorted(body.get('localizations', {}))}" if body.get("localizations") else "none")
+    log("description:", json.dumps(body["snippet"]["description"], ensure_ascii=False))
+    log("first comment:", (json.dumps(m["firstComment"], ensure_ascii=False) + " -> NOT posted by this tool (pin it in Studio after the video is public)") if m.get("firstComment") else "none")
+    log("Studio-only (manual):", "; ".join(STUDIO_ONLY))
     at, scopes, tinfo = access_token()
     log("token: refresh OK | scopes:", [s.rsplit("/", 1)[-1] for s in scopes], "| saved", tinfo["saved_at"],
         f"| refresh-token lifetime at save {tinfo['refresh_token_expires_in_days_at_save']} d" if tinfo["refresh_token_expires_in_days_at_save"] else "")

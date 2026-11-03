@@ -14,14 +14,16 @@ def trim_silence(x, thr=300):
     a = max(0, idx[0] - int(0.03 * SR)); b = min(len(x), idx[-1] + int(0.08 * SR))
     return x[a:b]
 
-def build_track(scene_wavs, out_wav, lead=0.25, gap=0.45, tail=0.6):
-    """Concat scene VO with pads. Returns per-scene (start, end) in seconds = scene time windows."""
+def build_track(scene_wavs, out_wav, lead=0.25, gap=0.45, tail=0.6, extra=None):
+    """Concat scene VO with pads. Returns per-scene (start, end) in seconds = scene time windows.
+    extra[i]: additional silence (s) after scene i that belongs to scene i's window (a visual hold, e.g. mechanism beats)."""
     parts, t, windows, spans = [np.zeros(int(lead * SR), np.int16)], lead, [], []
     for i, w in enumerate(scene_wavs):
         x = trim_silence(read_pcm(w)); start = 0.0 if i == 0 else t - gap / 2
         parts.append(x); spans.append([round(t, 3), round(t + len(x) / SR, 3)]); t += len(x) / SR
-        pad = tail if i == len(scene_wavs) - 1 else gap
-        parts.append(np.zeros(int(pad * SR), np.int16)); end = t + (pad if i == len(scene_wavs) - 1 else pad / 2)
+        ex = float((extra or [0] * len(scene_wavs))[i] or 0)
+        pad = (tail if i == len(scene_wavs) - 1 else gap) + ex
+        parts.append(np.zeros(int(pad * SR), np.int16)); end = t + (pad if i == len(scene_wavs) - 1 else ex + (pad - ex) / 2)
         t += pad; windows.append([round(start, 3), round(end, 3)])
     y = np.concatenate(parts)
     with wave.open(str(out_wav), "wb") as f:

@@ -181,3 +181,14 @@ Old list (parked):
 - Picked **hs_002 Elevators** (why they can't just fall; Otis sources) and **fa_002 Francis Scott Key Bridge** (NTSB MIR-25-40 final report). Toledo 2026 collision skipped: no official report yet.
 - Research: `research/hs_002/NOTES.md`, `research/fa_002/NOTES.md`. DRAFT storyboards: `storyboards/hs_002_elevators.json`, `storyboards/fa_002_key_bridge.json` (validate OK; NOT approved, no sidecar, so the render watcher ignores them).
 - PLACEHOLDER visuals marked `todo`: need new reusable templates `elevator_shaft` and `container_ship` machine + truss-bridge world; Otis 1854 image needs a licensed PD source.
+
+## Update 2026-11-03 21:55 KST — hs_003 v3 (owner pt61u: fix weak spots, Shorts Studio upload parity, slower mechanism)
+- **hs_003 v3** `out/hs_003_ballpoint_pen/hs_003_ballpoint_pen.mp4`: 39.5 s (was 28.6), QA 16/16 pass, −14.5 LUFS, TP −1.5 dB, loop diff 0.21. Cold render 4.3 min (shots 215 s), warm 0.7 min. Contact sheet `..._contact_sheet.jpg`; v2 kept at `out/hs_003_ballpoint_pen/dev/hs_003_v2_28s.mp4`.
+  - Mechanism no longer rushes: first click cycle in slow motion with a hold on every state (press → cam turns → rises → drops onto ledge), push-in on the cam; then "Now at real speed" second cycle in a whole-pen view (tip retracts visibly). Clicks land on the exact visual frame (`sfx at_master`).
+  - **Template default**: scenes tagged `"beat":"mechanism"` read 12% slower + hold 0.45 s (`amp/run.py MECH_SPEED/MECH_PAUSE`); object authoring constants `MECH_STROKE/MECH_TURN/MECH_HOLD/REAL_STROKE`.
+  - Key label "1 PRESS = 2 CLICKS" now auto-avoids the object (`visuals._place_key`), shown on the whole-pen real-speed shot.
+  - Burst: rear/front barrels fly away from the hook camera (no lens pass). Brass deeper/more saturated. Contact shadow smaller/lighter, only in wide shots.
+  - Known: in the whole-pen shot the tip sits just above the caption block (touching on 1–2 frames); SFX still generic CC0; 20 localizations written by the bot (not native-reviewed).
+- **Upload parity with Shorts Studio** (read-only reference: next6 GlobeFlip uploader + GROWTH_DIRECTION_1020/RUNBOOK): `tools/youtube_upload.py` now also sends optional 20-language `localizations` and enforces description house rules (no URL, Sources line, "Narration: AI voice", 4–5 hashtags); prints the Studio-only checklist. `publish/hs_003.json` (variants v3/v2, publish 2026-11-05 22:00 KST) dry-run OK, channel check OK. **Not uploaded.**
+  - Schedule conflict: `publish/hs_001.json` also targets 2026-11-05 22:00 KST.
+  - Studio-only (manual): Allow automatic dubbing (channel setting), thumbnail, first comment pin, verify Altered content = Yes.

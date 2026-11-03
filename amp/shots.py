@@ -71,7 +71,8 @@ def resolve(sb, log=print):
         nv = {"type": "footage", "frames": str(out), "src_fps": fps, "fit": v.get("fit", True), "label": v.get("label", out.name)}
         for k in ("cue", "key", "offset", "speed"):
             if k in v: nv[k] = v[k]
-        nv["_from"] = {"type": v["type"], "template": v.get("template"), "cache": out.name, "hit": bool(hit)}
+        nv["_from"] = {"type": v["type"], "template": v.get("template"), "cache": out.name, "hit": bool(hit),
+                       "object": v.get("object"), "window": (v.get("params") or {}).get("window")}   # kept for sfx at_master mapping
         owner[slot] = nv
         rep["shots"].append({"label": nv["label"], "type": v["type"], "template": v.get("template"), "cache": out.name, "hit": bool(hit)})
         rep["cache_hits" if hit else "rendered"] += 1

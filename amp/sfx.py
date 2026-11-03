@@ -1,6 +1,6 @@
 """SFX / ambience / music bed. Only CC0 files (see assets/sfx/LICENSES.md) or our own synthesis ("synth:*").
 Storyboard:
-  scene["sfx"] = [{"file": "assets/sfx/src/.../x.ogg" | "synth:whoosh_up|whoosh_down|rumble", "at": sec | "at_frac": 0..1 of scene | "cue": word, "gain_db": -12, "dur": 0.6}]
+  scene["sfx"] = [{"file": "assets/sfx/src/.../x.ogg" | "synth:whoosh_up|whoosh_down|rumble", "at": sec | "at_frac": 0..1 of scene | "cue": word | "at_master": object-timeline sec, "gain_db": -12, "dur": 0.6}]
   sb["ambience"] = {"synth": "underwater", "gain_db": -30};  sb["music"] = {"file": ..., "gain_db": -24}
 Builds one float track, then master() mixes it under the processed VO and re-normalises to -14 LUFS."""
 import re, subprocess, wave
@@ -39,6 +39,28 @@ def _cue_time(words, a, b, cue):
         if a <= w["s"] < b and re.sub(r"[^a-z0-9]", "", w["w"].lower()).startswith(c[:6]): return w["s"]
     return a
 
+def _master_time(sb, i, a, b, words, at_master, root):
+    """Map a master-timeline second (assembly object timeline, e.g. the exact frame a cam click happens) to output seconds
+    for scene i: single fit shot -> linear in its window; sequence -> the shot whose window holds it, hard-cut on cue words
+    exactly as visuals.sequence does."""
+    import json as _j
+    v = sb["scenes"][i]["visual"]; shots = v.get("shots") if v.get("type") == "sequence" else [v]
+    meta = lambda x: {**x.get("_from", {}), **{k: x[k] for k in ("object",) if x.get(k)}, **({"window": x["params"]["window"]} if "window" in x.get("params", {}) else {})}
+    obj = next((meta(x)["object"] for x in shots if meta(x).get("object")), None)
+    T = float(_j.loads((root / "shotlib/objects" / f"{obj}.json").read_text()).get("master_seconds", 30.0)) if obj else 30.0
+    x = at_master / T
+    bounds = [a]   # same rule as visuals._shot_starts
+    for k, sh in enumerate(shots[1:], 1):
+        c = re.sub(r"[^a-z0-9]", "", (sh.get("cue") or "").lower()); tc = None
+        for w in words:
+            if a <= w["s"] < b and c and re.sub(r"[^a-z0-9]", "", w["w"].lower()).startswith(c[:6]) and w["s"] > bounds[-1]: tc = w["s"] - 0.05; break
+        bounds.append(tc if tc is not None else a + (b - a) * k / len(shots))
+    bounds.append(b)
+    for j, sh in enumerate(shots):
+        u0, u1 = meta(sh).get("window") or [0, 1]
+        if u0 - 1e-6 <= x <= u1 + 1e-6: return bounds[j] + (bounds[j + 1] - bounds[j]) * (x - u0) / (u1 - u0)
+    return a
+
 def build(sb, windows, words, total, out_wav, root):
     n = int(total * SR) + SR; mix = np.zeros(n, np.float32); log = []
     def put(x, t, gdb, label):
@@ -52,7 +74,8 @@ def build(sb, windows, words, total, out_wav, root):
     for i, s in enumerate(sb["scenes"]):
         a, b = windows[i]
         for k, e in enumerate(s.get("sfx", [])):
-            t = _cue_time(words, a, b, e["cue"]) if "cue" in e else a + (b - a) * float(e["at_frac"]) if "at_frac" in e else a + float(e.get("at", 0.0))   # at_frac: fraction of the scene window (fit shots: = template timeline)
+            t = (_master_time(sb, i, a, b, words, float(e["at_master"]), root) if "at_master" in e else
+                 _cue_time(words, a, b, e["cue"]) if "cue" in e else a + (b - a) * float(e["at_frac"]) if "at_frac" in e else a + float(e.get("at", 0.0)))   # at_frac: fraction of the scene window (fit shots: = template timeline)
             f = e["file"]
             x = synth(f.split(":", 1)[1], e.get("dur", 0.6), seed=i * 10 + k) if f.startswith("synth:") else _load(root / f)
             if "dur" in e and not f.startswith("synth:"): x = x[: int(e["dur"] * SR)]

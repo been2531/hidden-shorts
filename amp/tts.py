@@ -8,7 +8,7 @@ job = json.load(open(sys.argv[1]))
 tts = supertonic.TTS(model="supertonic-3", intra_op_num_threads=2)
 st = tts.get_voice_style(job["voice"])
 for it in job["items"]:
-    w, _ = tts.synthesize(it["text"], voice_style=st, total_steps=8, speed=job["speed"], lang=job["lang"], silence_duration=0.0)
+    w, _ = tts.synthesize(it["text"], voice_style=st, total_steps=8, speed=it.get("speed", job["speed"]), lang=job["lang"], silence_duration=0.0)
     tts.save_audio(w, it["out"])
 '''
 
@@ -24,11 +24,11 @@ def synthesize(items, voice, lang, speed, workdir):
     cdir = ROOT / "cache" / "tts"; cdir.mkdir(parents=True, exist_ok=True)
     miss = []
     for it in items:
-        c = cdir / f"{_key(it['text'], voice, lang, speed)}.wav"
+        c = cdir / f"{_key(it['text'], voice, lang, it.get('speed', speed))}.wav"   # per-item speed (mechanism beats)
         if c.exists(): shutil.copyfile(c, it["out"])
         else: miss.append({**it, "_cache": str(c)})
     if not miss: return
-    items = [{"text": m["text"], "out": m["out"]} for m in miss]
+    items = [{k: m[k] for k in ("text", "out", "speed") if k in m} for m in miss]
     job = workdir / "tts_job.json"; worker = workdir / "tts_worker.py"
     job.write_text(json.dumps({"items": items, "voice": voice, "lang": lang, "speed": speed}))
     worker.write_text(_WORKER)
