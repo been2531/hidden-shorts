@@ -21,7 +21,7 @@ export async function build(S, p) {
   groups.forEach((objs, i) => objs.forEach(o => { o.userData.x0 = o.position.x; o.userData.dx = STEP * i + (i === last && p.cores ? 0.5 : 0); o.userData.s = E.start + i * E.stagger; }));
   let ref = null;
   if (p.reference) { const r = p.reference; ref = K.cylX(root, r.radius, L, 0, K.toon(r.color, { rough: 0.35 }), r.offset_y ?? 1.35, 0, 48); ref.userData.vis = r.visible ?? [0, 1]; }
-  const tilt = p.tilt_deg ?? [-32, -10]; root.rotation.set(0, tilt[0] * Math.PI / 180, tilt[1] * Math.PI / 180, 'XYZ');
+  const tilt = p.tilt_deg ?? [-32, -10]; root.rotation.set(0, tilt[0] * Math.PI / 180, tilt[1] * Math.PI / 180, 'ZYX');   // ZYX == Blender 'XYZ' euler
   const lights = p.lights ?? [[[4, -4, 5], 2.6, [1, 1, 1]], [[-2, 4, 2], 2.0, [0.4, 0.75, 1.0]], [[6, 2, -2], 1.0, [1.0, 0.8, 0.6]]];
   for (const [pos, k, c] of lights) { const l = new THREE.DirectionalLight(K.col(c), k); l.position.set(...pos); S.scene.add(l); }
   const spin = p.spin_deg ?? [0, 40];

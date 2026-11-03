@@ -283,7 +283,7 @@ class Renderer:
     @staticmethod
     @lru_cache(maxsize=16)
     def _files(pattern):
-        fs = sorted(glob.glob(os.path.join(pattern, "*.png")) if os.path.isdir(pattern) else glob.glob(pattern))
+        fs = sorted(glob.glob(os.path.join(pattern, "*.png")) or glob.glob(os.path.join(pattern, "*.jpg"))) if os.path.isdir(pattern) else sorted(glob.glob(pattern))
         if not fs: raise FileNotFoundError(f"no frames for {pattern}")
         return tuple(fs)
 

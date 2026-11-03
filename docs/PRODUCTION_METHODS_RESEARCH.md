@@ -128,3 +128,7 @@ Per-episode flow & budget (31 s, 8–11 beats):
 - Grok Imagine weekly quota and whether `GenerateVideo` output is watermarked — not measured (no video generated in this research; tool rules require an explicit request).
 - No side-by-side of a full shot (three.js vs EEVEE) yet; the probe frames are different scenes.
 - Zack's exact per-short hours/costs are not public; only contractor descriptions.
+
+## 7. Result after building steps 1–3 (2026-11-03 17:55 KST)
+- Bloom (half-res UnrealBloom) measured at 1080x1920: 0.34 s/frame vs 0.24 without (probe scene). Full episode at native 1080: 0.42 s/frame avg → 7.6 min wall. At **720x1280 (no visible difference at 100 % crop): 0.21 s/frame → 4.5 min wall cold, 1.1 min warm (all shots cached)**. Target (≤0.4 s/frame, ≤10–20 min) met.
+- All 11 hs_001 shots rebuilt as parameterised templates; `hs_001_v3.json` contains only template names + params. See PROJECT_STATE (17:55 update) and MODULE_REGISTRY for paths and the honest look comparison.

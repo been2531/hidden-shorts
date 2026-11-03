@@ -8,9 +8,16 @@ from .config import ROOT
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("sb"); ap.add_argument("--out"); ap.add_argument("--min", type=float, default=45); ap.add_argument("--max", type=float, default=90)
     a = ap.parse_args(); sb = storyboard.load(a.sb)
-    out = Path(a.out or f"out/{sb['id']}"); out.mkdir(parents=True, exist_ok=True); work = out / "work"; work.mkdir(exist_ok=True)
-    log = {"storyboard": a.sb, "steps": {}}; t0 = time.time()
+    out = Path(a.out or f"out/{sb['id']}"); log = produce(a.sb, sb, out, a.min, a.max, verbose=True)
+    return 0 if log["qa"]["pass"] else 2
+
+def produce(sb_path, sb, out, dmin=45, dmax=90, verbose=False):
+    """Deterministic chain: shots(cache) -> TTS -> align -> captions -> voice/sfx mix -> visuals+encode -> QA. Returns log dict."""
+    from . import shots
+    out = Path(out); out.mkdir(parents=True, exist_ok=True); work = out / "work"; work.mkdir(exist_ok=True)
+    log = {"storyboard": str(sb_path), "steps": {}}; t0 = time.time()
     def step(name, t): log["steps"][name] = round(time.time() - t, 2)
+    t = time.time(); log["shots"] = shots.resolve(sb); step("shots", t)
     t = time.time(); items = [{"text": s["narration"], "out": str(work / f"vo_{i:02d}.wav")} for i, s in enumerate(sb["scenes"])]
     tts.synthesize(items, sb["voice"], sb["lang"], sb["speed"], work); step("tts", t)
     pads = sb.get("pads", {})
@@ -29,9 +36,10 @@ def main():
         lufs = sfx.master(work / "vo_proc.wav", work / "fx.wav", work / "mix.wav"); final_wav = work / "mix.wav"; step("sfx+master", t)
     t = time.time(); r = visuals.Renderer(sb, windows, words)
     n = render.encode(r.frames(total), final_wav, work / "captions.ass", af, out / f"{sb['id']}.mp4"); step("visuals+encode", t)
-    t = time.time(); rep = qa.run(out / f"{sb['id']}.mp4", (a.min, a.max), caption_report=cap, shorts=sb.get("qa_shorts"), spans=r.shot_spans()); step("qa", t)
-    log.update(windows=windows, total=round(total, 3), frames=n, captions=cap, qa=rep, wall_s=round(time.time() - t0, 2))
-    (out / "render_log.json").write_text(json.dumps(log, indent=2)); print(json.dumps(log, indent=2))
-    return 0 if rep["pass"] else 2
+    t = time.time(); spans = r.shot_spans(); rep = qa.run(out / f"{sb['id']}.mp4", (dmin, dmax), caption_report=cap, shorts=sb.get("qa_shorts"), spans=spans); step("qa", t)
+    log.update(windows=windows, total=round(total, 3), frames=n, captions=cap, qa=rep, spans=spans, wall_s=round(time.time() - t0, 2))
+    (out / "render_log.json").write_text(json.dumps(log, indent=2))
+    if verbose: print(json.dumps(log, indent=2))
+    return log
 
 if __name__ == "__main__": raise SystemExit(main())

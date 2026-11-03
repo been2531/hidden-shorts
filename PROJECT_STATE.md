@@ -1,12 +1,22 @@
 # PROJECT_STATE — Autonomous Media Pipeline (AMP)
 
-_Last updated: 2026-11-03 16:15 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
+Repo: **github.com/been2531/hidden-shorts** (private; remote `origin`, branch `main`; push with `HIDDEN_SHORTS_GH_TOKEN` via `http.extraheader`, never in URL/config). Local folder stays `/workspace/autonomous-media-pipeline`.
 
-## STANDING RULE — render cost (owner, 2026-11-03 17:17 KST)
-- Visual render budget: **<=10-20 min wall per episode on the box** (nice 19, <=3 threads; 2 if other heavy jobs run). Never 1-2 h renders.
-- Always pick the **cheapest/fastest setting whose result looks about the same**: lower samples, fewer real frames (10-15 fps + blend/hold), lower res (540x960 upscaled), simpler materials/effects. If no visible difference -> take the cheaper one.
-- Default engine: **EEVEE 4 spp, 540x960, 15 fps + frame blend** (1.7-2.0 s/frame, looks ~= Cycles 4spp at 5.1 s/frame; Workbench 0.33 s/frame rejected: loses fog/pulses/colour). Comparison: out/look_test/look_comparison.jpg.
-- Next cost cuts to try per episode: 10 fps renders; reuse shot library (seabed/ship/globe/cable scenes) across episodes; still + 2.5D camera moves for static beats.
+_Last updated: 2026-11-03 17:55 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
+
+## STANDING RULE — render cost (owner, 2026-11-03 17:17 / 17:25 KST)
+- Visual render budget: **<=10-20 min wall per episode on the box** (nice 19, <=3 cores via `taskset`; yield to Shorts Manager). Never 1-2 h renders.
+- Always pick the **cheapest/fastest setting whose result looks about the same**. If quality is similar but production is much faster, go that way **and structure the pipeline for it** (owner 17:25 KST).
+- **Default 3D engine (since 17:50 KST): three.js shot templates in headless Chrome (SwiftShader), 720x1280 @ 30 fps, half-res bloom → 1080x1920 encode.** Measured 0.21 s/frame avg (970 frames, 3 cores, busy box) vs EEVEE 4spp 540x960 1.8 s/frame. 720 vs native 1080: no visible difference at 100 % crop, 37 % cheaper. Blender EEVEE is kept only for one-off hero prerenders.
+- Minimise bot/token use: the deterministic chain is ONE command (below); the bot only does judgment steps (topic, script/storyboard JSON, final review, upload approval) and reads `out/<id>/SUMMARY.md`.
+
+## ONE COMMAND per episode (owner 17:26 KST)
+```
+cd /workspace/autonomous-media-pipeline && nice -n 19 python3 -m amp.make_episode storyboards/<id>.json
+```
+validate → shots (`shotlib` templates + cache) + parallax → TTS → word timings → captions → voice FX/SFX mix → visuals+encode → QA → contact sheet → `out/<id>/summary.json` + `SUMMARY.md` + row in `out/episode_timings.csv`. Prints only the summary.
+Exit codes: **0** QA pass · **2** QA fail (video written; failed checks listed) · **10** storyboard invalid · **11** shot/parallax render failed · **12** other error (`out/<id>/error.txt`).
+Bot workflow: write `storyboards/<id>.json` (pick templates + params from MODULE_REGISTRY "Shot templates"; new JS template only if nothing fits) → run the command → read SUMMARY.md + look at the contact sheet → owner review → upload only with approval.
 
 ## Goal
 Autonomous pipeline: discover → research → script → produce → QA → publish → analyse → improve.
@@ -18,10 +28,22 @@ Output spec: 9:16, 1080×1920, 30 fps, 45–90 s, for YouTube Shorts / IG Reels 
 - fa_001 (I-35W, NTSB) research **PARKED** → `research/fa_001/NOTES.md`. Music bed **PARKED** (CC0 track downloaded, not applied).
 - Style test delivered for approval: `out/style_test/clip/style_test_hs_visual.mp4` + `out/style_test/style_test_contact_sheet_v2.jpg`. **Waiting for the user's look approval before re-rendering hs_001 (55 s).**
 
+## Update 2026-11-03 17:55 KST — v3 production path: shot-template library + one-command episodes
+- **hs_001_v3** `out/hs_001_v3/hs_001_v3.mp4` (~31.5 s) + `hs_001_v3_contact_sheet.jpg`; side-by-side vs EEVEE v2 (same 11 shots, 10/50/90 %): `out/hs_001_v3/compare_v3_vs_v2.jpg`. QA PASS (all checks). Status: **IMPLEMENTED (preview-grade look, accepted engine)**; not reviewed by owner; not uploaded.
+- Wall time per episode (measured, `make_episode`, shared box load 5-9): **4.5 min cold** (shots 209 s = 970 frames @ 0.21 s/frame at 720x1280; TTS 6 s; align 5 s; mix 3 s; visuals+encode 42 s; QA 2 s) vs **15.5 min** EEVEE v2. **Warm (all shots cached): 1.1 min.** First 1080-native attempt: 7.6 min (0.42 s/frame). Bloom costs ~+40 % per frame at 1080 (0.34 vs 0.24 s/frame).
+- Shot library `shotlib/` (Z-up, Blender coords ported 1:1): templates `path_follow`, `globe_routes`, `exploded_view`, `macro_tunnel`, `machine_action` (cable_ship / repair_ship / plough / anchor_drag), `prop_turntable` (glTF hero prop). Storyboard `hs_001_v3.json` only selects/parameterises templates — **no per-episode code**.
+- `amp/shots.py` render cache `cache/shots/<template>_<key>` (key = template+params+seconds+size+fps+hash of the template's own imported modules). Cross-episode reuse verified: `hs_demo_parallax` reused hs_001_v3's seabed shot (cache hit) + one parallax beat → 18 s wall.
+- `amp/parallax.py` (Depth-Anything-V2-Small ONNX, CPU 2 threads) wired as visual type `parallax`. `tools/fetch_asset.py` (Poly Haven API / URL + licence ledger `assets/3d/LICENSES.csv`; raw assets gitignored) — fetched `rock_moss_set_01` (CC0), rendered via `prop_turntable` OK (use `stage.bloom=false` there; with bloom it washes out).
+- Honest look comparison v3 vs EEVEE v2: same compositions/camera/colour design; v3 has crisper edges (more real pixels), real cast shadows from props, glow on pulses; v2 softer/brighter ambient light, slightly more saturated sea and fibre colours. v3 differences/known issues: fibre pulses read whiter/less colourful; shallow-water plough scene darker than v2; caustics subtle; xsecB uses no bloom (bloom bloomed the white jacket); globe and ship shots ≈ identical. No motion blur/DOF in either.
+- Next cost cut: `visuals+encode` (Pillow compositing, 42 s) is now the largest fixed step; parallax/AI-still beats and new templates (`object_dive_in`, `xray_cutaway`, `scale_pullback`) next; inauthentic-content QA guardrails (docs/PRODUCTION_METHODS_RESEARCH.md §3).
+
+## Update 2026-11-03 17:49 KST — YouTube upload target changed (owner)
+- Target channel **UCVmFq5azypW651i7pZJdcUg** (https://www.youtube.com/channel/UCVmFq5azypW651i7pZJdcUg), Google account **daily25311@gmail.com** — NOT @hiddensystemsx. `tools/youtube_auth.py` now checks the token's channel id == UCVmFq5azypW651i7pZJdcUg (`status` exits 4 on mismatch). Token path unchanged: `/home/box/.hiddensystems/`. Still BLOCKED on owner consent.
+
 ## Update 2026-11-03 17:35 KST — hs_001 v2 FAST-LOOK build (EEVEE) + YouTube auth prep
 - `out/hs_001_v2_eevee/hs_001_v2_eevee.mp4` (31.3 s) + `contact_sheet_v2.jpg`. Render 870 s (14.5 min, 485 frames, EEVEE 4spp 540x960, avg 1.8 s/frame) + assembly ~60 s => ~15.5 min wall. QA 16/16 (new: captions_cover_narration). Status: PARTIALLY IMPLEMENTED (preview-grade look, accepted engine).
 - Bug fixed: whisper dropped 3/4 of the narration on one run (24/102 words) and QA still passed -> per-scene coverage patch in align + caption coverage QA check.
-- YouTube @hiddensystemsx: auth PREPARED, BLOCKED on owner (add test user + consent). See docs/YOUTUBE_AUTH_hiddensystems.md, tools/youtube_auth.py. Token target /home/box/.hiddensystems/youtube_token.json (600), backup in store backups/hiddensystems. shorts-studio token untouched.
+- YouTube (superseded target @hiddensystemsx; see 17:49 update): auth PREPARED, BLOCKED on owner (add test user + consent). See docs/YOUTUBE_AUTH_hiddensystems.md, tools/youtube_auth.py. Token target /home/box/.hiddensystems/youtube_token.json (600), backup in store backups/hiddensystems. shorts-studio token untouched.
 
 ## Update 2026-11-03 17:08 KST — hs_001 v2 PREVIEW built (Template Z clone)
 - Output: `out/hs_001_v2/hs_001_v2.mp4` (31.1 s, 1080x1920/30fps, upscaled from 540x960@15fps Cycles previews, frame-blended) + `out/hs_001_v2/hs_001_v2_contact_sheet.jpg`. Status: **PARTIALLY IMPLEMENTED (preview quality)**.
@@ -29,7 +51,7 @@ Output spec: 9:16, 1080×1920, 30 fps, 45–90 s, for YouTube Shorts / IG Reels 
 - New: `blender/shot_ocean.py` (seabed/dive/anchorA/anchorB/plough/lay/repair), `blender/shot_fiber_macro.py`, globe `palette=bright`, cross-section `style=v2`; `amp` sequence visual (cue-word hard cuts), footage `fit`, zack captions, `amp/sfx.py` (CC0 SFX + own synth), Shorts QA checks; 13 unit tests pass.
 - SFX: 3 OpenGameArt CC0 packs by rubberduck (licence recorded in `assets/sfx/LICENSES.md`) + own synthesized whooshes/ambience. Music bed not used.
 - Final 1080x1920 renders: brief prepared, NOT launched -> `docs/CLOUD_RENDER_BRIEF_hs_001_v2.md` (needs repo access + owner OK).
-- GitHub push BLOCKED (17:07 KST): `gh repo view` → "Could not resolve to a Repository"; `git ls-remote` → "Repository not found."
+- GitHub push BLOCKED (17:07 KST) — RESOLVED 17:39 KST: repo is `been2531/hidden-shorts` (private).
 - Known issues: preview softness (upscaled 540p, 8 spp); voronoi caustics disabled in anchorB (blew sand white after f45), barely visible elsewhere; xsecB opening frame has cable left of centre; sand puffs read as translucent rocks; TTS timing varies ~0.2 s per run; loop seam diff 7.8-12.4 depending on TTS length.
 
 ## Update 2026-11-03 16:15 KST — Phase 2 benchmark DONE (YouTube Shorts first)
@@ -100,7 +122,7 @@ Orchestrator = system `python3` (`amp/run.py`); heavy deps stay in their own ven
 
 ## Blocked / needs user
 - Platform accounts for Hidden Systems / Failure Autopsy (YouTube, IG, TikTok, FB) + OAuth app approval → required for Phase 10/11.
-- GitHub remote: none created. Options: (a) new private repo `been2531/autonomous-media-pipeline` — current tokens are fine-grained and repo-scoped, so the user would need to create the repo (or grant a token with that repo) — (b) push as a folder/branch into `shorts-labs` (SHORTS_LABS_GH_TOKEN has push) — mixes projects, not recommended. Awaiting user choice.
+- GitHub remote: RESOLVED — `origin` = github.com/been2531/hidden-shorts (private), branch `main`.
 
 ## Done this session (15:13–15:21 KST)
 1. ASR retry + script-spread fallback. 2. Scene types stats/route (HS) and timeline/cause_effect (FA) + 6 new unit tests (10/10). 3. hs_001 undersea-cables storyboard (ICPC + TeleGeography sources), 3 render iterations, final QA pass at 54.67 s.

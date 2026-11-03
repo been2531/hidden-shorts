@@ -33,3 +33,28 @@ All accept `source_label` (rendered small above caption band). Layout contract: 
 | `make_earth_texture.py` | Natural Earth → stylized equirect textures | — | <1 s |
 | `shot_globe_cables.py` | globe turn + push-in, 10 stylized cable routes grow, landing dots | frames, res, samples, step, f0, f1, out, engine | 7.8 s/frame @540x960 10 spp |
 | `shot_cable_crosssection.py` | exploded cable layers telescope out, pull-back + axial spin | same | 4.9 s/frame @540x960 10 spp |
+
+## v3 production path (2026-11-03 KST) — "storyboard picks shots, library renders them"
+| Module | Interface | Input → Output | Deps | Test |
+|---|---|---|---|---|
+| **`amp/make_episode.py`** | CLI `nice -n 19 python3 -m amp.make_episode storyboards/<id>.json [--out --min --max]` | storyboard → mp4 + contact sheet + `summary.json` + `SUMMARY.md` + row in `out/episode_timings.csv`; prints only the summary. **Exit codes: 0 pass · 2 QA fail · 10 storyboard invalid · 11 shot/parallax render failed · 12 other error** (`out/<id>/error.txt`) | all below | E2E hs_001_v3 |
+| `amp/run.py` | `produce(sb_path, sb, out, dmin, dmax) -> log` (CLI unchanged) | now resolves shots first; log has `shots`, `spans` | — | E2E |
+| **`amp/shots.py`** | `resolve(sb) -> report`; CLI `python3 -m amp.shots SB` | `shot`/`parallax` visuals (also inside `sequence`) → cached frame dirs → rewritten as `footage`. Cache key = sha1(template, params, seconds, size, fps, **shotlib code version**) → `cache/shots/<template>_<key>/` (gitignored). All misses render in ONE Chrome via `shotlib/runner.mjs`, `nice 19` + `taskset -c $AMP_CPUS` (default 0-2) | node 24, Chrome 156 | unit (cache hit rewrite, key) |
+| **`amp/parallax.py`** | `render(image, out_dir, W,H,fps,seconds,zoom,pan)`, `render_cached(v, W,H,fps, dir)` | still → Depth-Anything-V2-Small depth (ONNX CPU, 2 threads; auto-download, Apache-2.0) → 2.5D dolly/pan JPEG frames | onnxruntime, opencv | E2E hs_demo_parallax |
+| **`shotlib/runner.mjs`** | `node runner.mjs jobs.json` (jobs = [{template, params, width, height, fps, seconds, out}]) | JPEG frames + `shot.json` timing per job; JSON line per job; exit 3 on page error | puppeteer-core, three r187, SwiftShader | — |
+| `shotlib/core/stage.js` | `makeStage(W,H,{tonemap:'aces'|'agx', exposure, bloom:{strength,radius,threshold,scale}|false, shadows, lens})` | renderer + scene + camera + half-res UnrealBloom | three | — |
+| `shotlib/core/gltf.js` | `loadProp(url, {size})` | glTF (Y-up) → Z-up group, centred, on z=0, shadows on | three GLTFLoader | prop_turntable |
+| `shotlib/core/kit.js` | `rng, toon, glow, pulseMaterial(axis u|v), at/step (keyframes), moveCamera, box, cylX, cylinder, tube(.grow), loadGLTF, sun, studioEnv, seabedWorld, seaSurfaceWorld, dust` | Z-up (Blender coords port 1:1; multi-axis rotations use three 'ZYX' == Blender 'XYZ') | three | — |
+| `tools/fetch_asset.py` | `python3 tools/fetch_asset.py polyhaven <id>` / `url <zip|glb> --name --license CC0|CC-BY-4.0|QAL-1.0 --source-page` | asset → `assets/3d/<source>/<name>/` (gitignored) + row in `assets/3d/LICENSES.csv` | stdlib | ran: polyhaven rock_moss_set_01 |
+| `tools/compare_shots.py` | `python3 tools/compare_shots.py out/<id>/render_log.json out.jpg` | v3 cache frames vs Blender v2 (EEVEE if complete else Cycles), 10/50/90 % | Pillow | — |
+
+### Shot templates (`shotlib/templates/*.js`, `build(S, params) -> {update(u, t)}`; any template accepts `params.window=[u0,u1]` and `params.stage{...}`)
+| Template | What | Key params | hs_001 uses |
+|---|---|---|---|
+| `path_follow` | camera travels along a linear system with flow pulses in a world | `world{type:seabed, shallow, seed, caustics, fog, sun}`, `path{x0,x1,amp,freq,z,radius,color}`, `pulse{color,period,width,strength,from,to}|false`, `camera` preset (`track_low`, `descend_to_track`, `hero_side`) or `{keys:[[u,[pos],[target]]]}`, `lens` | seabed, dive |
+| `globe_routes` | stylized self-lit Earth + growing glowing routes, spin + push-in | `texture`, `coast_texture`, `routes[[[lat,lon]...]]`, `route{color,radius,start,stagger,grow}`, `spin_deg`, `camera`, `lens` | globe |
+| `exploded_view` | concentric layers telescope out of a flush cut; optional scale-reference prop | `layers[{radius,color,metal,rough,ring{count,radius,wire}}]`, `cores{count,radius,ring,colors,glow}`, `explode{start,stagger,move}`, `reference{radius,color,offset_y,visible}`, `tilt_deg`, `spin_deg`, `camera`, `env` | xsecA, xsecB |
+| `macro_tunnel` | macro dolly along a bundle of strands with light pulses | `strands{colors,ring,radius,length,period,strength,travel}`, `dust{count}`, `camera`, `bg` | fiber |
+| `prop_turntable` | hero reveal of one glTF prop (fetched CC0 asset) on a studio floor, orbit + push-in | `model`, `size`, `orbit_deg`, `dist`, `height`, `floor`, `bg`, `env`; use `stage:{bloom:false}` | — (tested with Poly Haven rock_moss_set_01) |
+| `machine_action` | one machine doing one job: `cable_ship`, `repair_ship`, `plough`, `anchor_drag` | `machine`, `frames[f0,f1]` (window of the machine timeline), `hull_color`, `world{}`, `camera` | lay, plough, anchorA/B, repair |
+Visual JSON: `{"type":"shot","template":"machine_action","params":{"machine":"cable_ship"},"seconds":3.67,"label":"lay","cue?":"word","key?":{...}}` · `{"type":"parallax","image":"assets/images/x.jpg","seconds":3,"zoom":0.1,"pan":-0.017,"label":"..."}` · storyboard `shot_defaults{width,height,fps}` (default 1080x1920@30; hs_001_v3 uses 720x1280@30), `duration_range[min,max]`.

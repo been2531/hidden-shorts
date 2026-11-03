@@ -1,4 +1,4 @@
-"""Hidden Systems (@hiddensystemsx) YouTube OAuth — separate from the shorts-studio token.
+"""Hidden Systems YouTube OAuth (channel UCVmFq5azypW651i7pZJdcUg, Google account daily25311@gmail.com) — separate from the shorts-studio token.
 Reuses the existing Desktop OAuth client (client JSON path only; secret never printed).
   python3 tools/youtube_auth.py url        -> writes ~/.hiddensystems/pending.json (PKCE verifier, state) and prints the consent URL
   python3 tools/youtube_auth.py listen     -> loopback listener on 127.0.0.1:8765 (use when signing in from the box's own browser)
@@ -10,7 +10,7 @@ CLIENT = os.environ.get("YOUTUBE_CLIENT_SECRETS", os.path.expanduser("~/.config/
 HOME = os.path.expanduser("~/.hiddensystems"); TOKEN = os.path.join(HOME, "youtube_token.json"); PENDING = os.path.join(HOME, "pending.json")
 BACKUP = "/cursor/stores/store-ca49152d-d638-4eb6-a4e0-feb399d3dc80/backups/hiddensystems"
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.readonly"]
-REDIRECT = "http://127.0.0.1:8765"; EXPECT_HANDLE = "@hiddensystemsx"
+REDIRECT = "http://127.0.0.1:8765"; EXPECT_CHANNEL_ID = "UCVmFq5azypW651i7pZJdcUg"   # upload target (owner, 2026-11-03 17:49 KST)
 
 def client():
     j = json.load(open(CLIENT)); c = j.get("installed") or j.get("web") or j; return c["client_id"], c["client_secret"]
@@ -58,7 +58,14 @@ def exchange(arg):
     os.remove(PENDING)
     print("saved", TOKEN, "(600) + backup", b); print("scope:", tok["scope"]); print("channels on this account:", chans)
     if j.get("refresh_token_expires_in"): print(f"NOTE: refresh token expires in {int(j['refresh_token_expires_in'])//86400} days (OAuth app in Testing mode)")
-    if not any((c.get("handle") or "").lower() == EXPECT_HANDLE for c in chans): print(f"WARNING: no {EXPECT_HANDLE} on this account - wrong Google account/brand account chosen?")
+    check(chans)
+
+def check(chans):
+    """Upload target guard: the token must belong to channel EXPECT_CHANNEL_ID. Returns True/False and prints the verdict."""
+    ok = any(c.get("id") == EXPECT_CHANNEL_ID for c in chans)
+    print(f"CHANNEL CHECK: {'OK' if ok else 'FAIL'} - expected {EXPECT_CHANNEL_ID}, token has {[c.get('id') for c in chans]}"
+          + ("" if ok else " (wrong Google account / brand channel chosen - do not upload)"))
+    return ok
 
 def listen():
     class H(http.server.BaseHTTPRequestHandler):
@@ -76,7 +83,9 @@ def status():
     t = json.load(open(TOKEN)); cid, sec = client()
     j = _post("https://oauth2.googleapis.com/token", {"client_id": cid, "client_secret": sec, "refresh_token": t["refresh_token"], "grant_type": "refresh_token"})
     print("token:", TOKEN, "mode", oct(os.stat(TOKEN).st_mode & 0o777), "| refresh:", "ok" if "access_token" in j else j.get("error"))
-    if "access_token" in j: print("channels:", _channel(j["access_token"]))
+    if "access_token" in j:
+        chans = _channel(j["access_token"]); print("channels:", chans)
+        if not check(chans): sys.exit(4)
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "status"

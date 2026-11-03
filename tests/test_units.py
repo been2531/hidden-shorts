@@ -147,6 +147,37 @@ def test_coverage_patch_fills_dropped_scene():
     out, n = align.coverage_patch(ws, [("a b", 0.0, 1.0), ("c d", 2.0, 2.7)])
     assert n == 1 and [w["w"] for w in out] == ["a", "b", "c", "d"]
 
+def test_shots_cache_hit_rewrites_to_footage():
+    from amp import shots
+    import copy
+    with tempfile.TemporaryDirectory() as d:
+        old = shots.CACHE; shots.CACHE = Path(d)
+        try:
+            v = {"type": "shot", "template": "path_follow", "params": {"camera": "track_low"}, "seconds": 1.0, "label": "sb", "cue": "x"}
+            sb = {"shot_defaults": {"width": 720, "height": 1280, "fps": 30}, "scenes": [{"visual": copy.deepcopy(v)}, {"visual": {"type": "sequence", "shots": [copy.deepcopy(v)]}}]}
+            spec = {"template": "path_follow", "params": v["params"], "seconds": 1.0, "width": 720, "height": 1280, "fps": 30, "version": shots._code_version("path_follow")}
+            out = Path(d) / "shots" / f"path_follow_{shots._key(spec)}"; out.mkdir(parents=True)
+            (out / "shot.json").write_text(json.dumps({"timing": {"ok": True}}))
+            r = shots.resolve(sb)
+            assert r["cache_hits"] == 2 and r["rendered"] == 0
+            a, b = sb["scenes"][0]["visual"], sb["scenes"][1]["visual"]["shots"][0]
+            assert a["type"] == b["type"] == "footage" and a["frames"] == str(out) and a["cue"] == "x" and a["src_fps"] == 30
+        finally: shots.CACHE = old
+
+def test_shot_key_changes_with_params():
+    from amp import shots
+    assert shots._key({"a": 1, "b": 2}) == shots._key({"b": 2, "a": 1}) != shots._key({"a": 1, "b": 3})
+
+def test_storyboard_accepts_shot_and_parallax():
+    sb = {"id": "t", "brand": "hidden_systems", "lang": "en", "scenes": [
+        {"narration": "a", "visual": {"type": "shot", "template": "path_follow"}},
+        {"narration": "b", "visual": {"type": "sequence", "shots": [{"type": "parallax", "image": "x.jpg"}, {"type": "shot", "template": "globe_routes"}]}}]}
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "s.json"; p.write_text(json.dumps(sb)); storyboard.load(p)
+        sb["scenes"][0]["visual"].pop("template"); p.write_text(json.dumps(sb))
+        try: storyboard.load(p); assert False
+        except ValueError as e: assert "template" in str(e)
+
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for f in fs: f(); print("PASS", f.__name__)

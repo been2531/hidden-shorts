@@ -55,7 +55,7 @@ export function moveCamera(S, move, u) {
 // ---------- geometry props ----------
 export function box(parent, size, loc, m, { bevel = 0.06, rot = [0, 0, 0] } = {}) {
   const g = bevel > 0 ? new RoundedBoxGeometry(size[0], size[1], size[2], 2, Math.min(bevel, Math.min(...size) / 2 - 1e-3)) : new THREE.BoxGeometry(...size);
-  const o = new THREE.Mesh(g, m); o.position.set(...loc); o.rotation.set(...rot); o.castShadow = o.receiveShadow = true; parent.add(o); return o;
+  const o = new THREE.Mesh(g, m); o.position.set(...loc); o.rotation.set(rot[0], rot[1], rot[2], 'ZYX'); o.castShadow = o.receiveShadow = true; parent.add(o); return o;   // ZYX == Blender 'XYZ' euler
 }
 export function cylX(parent, r, len, endX, m, y = 0, z = 0, seg = 48) {   // cylinder along +X ending at endX
   const g = new THREE.CylinderGeometry(r, r, len, seg, 1); g.rotateZ(-Math.PI / 2);
@@ -63,7 +63,7 @@ export function cylX(parent, r, len, endX, m, y = 0, z = 0, seg = 48) {   // cyl
 }
 export function cylinder(parent, r, depth, loc, m, rot = [0, 0, 0], seg = 24) {  // Blender-style: axis = local Z
   const g = new THREE.CylinderGeometry(r, r, depth, seg); g.rotateX(Math.PI / 2);
-  const o = new THREE.Mesh(g, m); o.position.set(...loc); o.rotation.set(...rot); o.castShadow = true; parent.add(o); return o;
+  const o = new THREE.Mesh(g, m); o.position.set(...loc); o.rotation.set(rot[0], rot[1], rot[2], 'ZYX'); o.castShadow = true; parent.add(o); return o;
 }
 // tube through points; .grow(frac) reveals it from the start (drawRange)
 export function tube(parent, pts, r, m, { seg = null, radial = 12, closed = false, curve = 'catmullrom' } = {}) {

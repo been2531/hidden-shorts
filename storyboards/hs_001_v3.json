@@ -4,7 +4,7 @@
  "lang": "en",
  "voice": "M1",
  "speed": 1.1,
- "status": "v3: three.js shot templates (shotlib/), native 1080x1920, rendered via amp.shots cache",
+ "status": "v3: three.js shot templates (shotlib/), 720x1280@30 rendered (looked identical to native 1080 at 100% crop, 37% cheaper) -> 1080x1920 encode; amp.shots cache",
  "title": "How Your Internet Crosses The Ocean 🤔",
  "chrome": false,
  "xfade": 0.0,
@@ -592,7 +592,11 @@
        "window": [
         0,
         0.3919
-       ]
+       ],
+       "stage": {
+        "bloom": false
+       },
+       "env": 0.5
       },
       "fit": true
      },
@@ -796,7 +800,11 @@
        "window": [
         0.4054,
         1
-       ]
+       ],
+       "stage": {
+        "bloom": false
+       },
+       "env": 0.5
       },
       "fit": true,
       "cue": "inside"
@@ -836,7 +844,11 @@
     "label": "fiber",
     "template": "macro_tunnel",
     "seconds": 3.67,
-    "params": {},
+    "params": {
+     "strands": {
+      "strength": 0.8
+     }
+    },
     "fit": true
    },
    "sfx": [
@@ -981,8 +993,12 @@
   }
  ],
  "shot_defaults": {
-  "width": 1080,
-  "height": 1920,
+  "width": 720,
+  "height": 1280,
   "fps": 30
- }
+ },
+ "duration_range": [
+  25,
+  40
+ ]
 }

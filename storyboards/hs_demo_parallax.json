@@ -1,0 +1,52 @@
+{
+ "id": "hs_demo_parallax",
+ "brand": "hidden_systems",
+ "lang": "en",
+ "voice": "M1",
+ "speed": 1.1,
+ "status": "smoke test: parallax beat + cross-episode shot cache reuse (seabed shot identical to hs_001_v3 -> cache hit)",
+ "title": "demo",
+ "chrome": false,
+ "xfade": 0.0,
+ "scrim": 70,
+ "caption_style": "zack",
+ "duration_range": [
+  3,
+  20
+ ],
+ "shot_defaults": {
+  "width": 720,
+  "height": 1280,
+  "fps": 30
+ },
+ "scenes": [
+  {
+   "narration": "Cable ships carry thousands of kilometers of cable.",
+   "visual": {
+    "type": "parallax",
+    "image": "assets/images/ai_cable_ship_v1.jpg",
+    "seconds": 3.0,
+    "zoom": 0.1,
+    "pan": -0.017,
+    "label": "ship_parallax"
+   }
+  },
+  {
+   "narration": "Then it rests on the ocean floor.",
+   "visual": {
+    "type": "shot",
+    "label": "seabed",
+    "template": "path_follow",
+    "seconds": 3.0,
+    "params": {
+     "camera": "track_low",
+     "world": {
+      "type": "seabed",
+      "seed": 7
+     }
+    },
+    "fit": true
+   }
+  }
+ ]
+}
