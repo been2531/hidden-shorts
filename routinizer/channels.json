@@ -1,11 +1,81 @@
 {
- "_doc": "Channel profiles for rz_youtube_upload.py and the publish gate. Secrets are NOT here: only paths to the token files.",
- "globeflip": {"channel_id": "UCnHLNv3MZ3WuPRThbD5q8gA", "title": "GlobeFlip (ex FlipCut)",
-               "token": "~/.config/shorts-labs/youtube_token.json", "client": "~/.config/shorts-labs/client_secret.json",
-               "categoryId": "27", "lang": "en", "hashtags": [4, 5],
-               "pending_comments": "/workspace/next6/pending_comments.json"},
- "hidden":    {"channel_id": "UCVmFq5azypW651i7pZJdcUg", "title": "Hidden Systems",
-               "token": "~/.hiddensystems/youtube_token.json", "client": "~/.hiddensystems/client_secret.json",
-               "categoryId": "28", "lang": "en", "hashtags": [3, 5],
-               "pending_comments": null}
+ "_doc": "Channel profiles for rz_youtube_upload.py and the publish gate (token PATHS only, no secrets). Every key under a channel is a default that meta.json can override (same key name; playlistId/captions_srt null in meta = skip that step).",
+ "globeflip": {
+  "channel_id": "UCnHLNv3MZ3WuPRThbD5q8gA",
+  "title": "GlobeFlip (ex FlipCut)",
+  "token": "~/.config/shorts-labs/youtube_token.json",
+  "client": "~/.config/shorts-labs/client_secret.json",
+  "categoryId": "27",
+  "lang": "en",
+  "hashtags": [
+   4,
+   5
+  ],
+  "pending_comments": "/workspace/next6/pending_comments.json",
+  "status_defaults": {
+   "selfDeclaredMadeForKids": false,
+   "containsSyntheticMedia": true,
+   "embeddable": true,
+   "publicStatsViewable": true,
+   "license": "youtube"
+  },
+  "reapply_status_after_insert": true,
+  "playlistId": "PLPieavUuLBEo",
+  "playlist_title": "World Map Stories 🌍",
+  "captions_srt_pattern": "/workspace/next6/eng_test/country/upload/{slug}.en.srt",
+  "caption_name": "English",
+  "min_localizations_warn": 24,
+  "notifySubscribers": null,
+  "auto_dub_languages": [
+   "de-DE",
+   "en",
+   "es-US",
+   "fr-FR",
+   "hi",
+   "id",
+   "it",
+   "pt-BR"
+  ],
+  "reference": "upload_one_v14.py / replace_batch4_v14.py (10/29-11/02 episodes, e.g. AVpbw980UGw)"
+ },
+ "hidden": {
+  "channel_id": "UCVmFq5azypW651i7pZJdcUg",
+  "title": "Hidden Systems",
+  "token": "~/.hiddensystems/youtube_token.json",
+  "client": "~/.hiddensystems/client_secret.json",
+  "categoryId": "28",
+  "lang": "en",
+  "hashtags": [
+   3,
+   5
+  ],
+  "pending_comments": null,
+  "status_defaults": {
+   "selfDeclaredMadeForKids": false,
+   "containsSyntheticMedia": true,
+   "embeddable": true,
+   "publicStatsViewable": true,
+   "license": "youtube"
+  },
+  "reapply_status_after_insert": true,
+  "playlistId": null,
+  "playlist_title": null,
+  "captions_srt_pattern": null,
+  "caption_name": "English",
+  "min_localizations_warn": 20,
+  "notifySubscribers": null,
+  "auto_dub_languages": [
+   "de-DE",
+   "en",
+   "es-US",
+   "fr-FR",
+   "nl-NL",
+   "pt-BR",
+   "hi",
+   "id",
+   "it"
+  ],
+  "repo": "/workspace/autonomous-media-pipeline",
+  "reference": "tools/youtube_upload.py build_body (hs_005..hs_008)"
+ }
 }

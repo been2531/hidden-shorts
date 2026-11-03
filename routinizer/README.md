@@ -129,3 +129,11 @@ Switching (later step, not done):
 - GlobeFlip: per-episode scripts -> one call per episode (`--channel globeflip --meta <ep>/meta.json --video <ep>/<ep>.mp4`),
   with `topic_id`, `thumbnail_file` and `publishAt` in meta.json and a `<mp4>.qc.json` from the QC step. Still manual
   afterwards: captions.insert, playlist add (not in the module yet - add as optional post-steps when switching).
+
+## Settings parity (rz_youtube_upload.py, 2026-11-04)
+The unified uploader reproduces what the old uploaders sent. Defaults are per channel in `channels.json`; the same key in meta.json overrides them, and `null` disables an optional step.
+- insert: snippet (title, description, tags, categoryId, defaultLanguage, defaultAudioLanguage), localizations from meta, status (license youtube, embeddable, publicStatsViewable, selfDeclaredMadeForKids false, containsSyntheticMedia true). Private-first, so no publishAt is sent. notifySubscribers is left at the API default (true), as before.
+- post-steps, in the same order as upload_one_v14: EN captions (`captions_srt` or the channel `captions_srt_pattern`, named "English"), playlist (`playlistId`; GlobeFlip uses PLPieavUuLBEo "World Map Stories 🌍"; Hidden has none), a status re-apply that resends containsSyntheticMedia, and the first comment (GlobeFlip pending_comments queue).
+- `diff --channel C --meta M --video-id LIVE` (read-only) compares the new request, the old script's request and the live video. Expected differences: privacyStatus / publishAt (private-first, then the gate sets them). YouTube's own auto-dub localizations, he→iw and tag reordering are normalized.
+- Not available in the API (Studio only): channel-wide auto-dubbing, the custom thumbnail (publish gate waits for it), pinning the first comment, Shorts remix, and reading back containsSyntheticMedia (videos.list omits it, so it is always sent).
+- `live_settings_probe.py` runs a read-only probe of the last uploads. `test_upload_parity.py` is a fake-API test of upload plus post-steps.

@@ -4,6 +4,7 @@
   rz_youtube_upload.py upload --channel globeflip|hidden --meta META.json --video VIDEO.mp4 [--qc QC.json] [--dry-run]
   rz_youtube_upload.py approve-topic --channel C --topic-id ID --topic "..." --by "중현 님" --msg "<chat msg id / quote>"
   rz_youtube_upload.py status --channel C [--topic-id ID]
+  rz_youtube_upload.py diff --channel C --meta META.json [--video-id LIVE_ID]   (read-only settings-parity check)
 
 Contract (all must hold, else REFUSE + one `upload_refused` alert in /home/box/routinizer/alerts.jsonl):
   1. Topic approval  /home/box/routinizer/approvals/<channel>/<topic_id>.approved.json
@@ -136,8 +137,14 @@ def sha256(path):
     return h.hexdigest()
 
 
-def _abs(base, p):
-    return p if not p or os.path.isabs(p) else os.path.join(base, p)
+def _abs(base, p, alt=None):
+    """relative paths: meta dir first, then the channel repo root (hidden meta uses repo-relative out/...)."""
+    if not p or os.path.isabs(p):
+        return p
+    a = os.path.join(base, p)
+    if not os.path.exists(a) and alt and os.path.exists(os.path.join(alt, p)):
+        return os.path.join(alt, p)
+    return a
 
 
 def check_approval(channel, topic_id):
@@ -190,6 +197,16 @@ def intended(meta):
     return None, pv
 
 
+STATUS_KEYS = ("selfDeclaredMadeForKids", "containsSyntheticMedia", "embeddable", "publicStatsViewable", "license")
+STATUS_FALLBACK = {"selfDeclaredMadeForKids": False, "containsSyntheticMedia": True, "embeddable": True,
+                   "publicStatsViewable": True, "license": "youtube"}
+
+
+def _pick(p, meta, key, default=None):
+    """meta.json overrides the channel profile (an explicit null in meta disables an optional step)."""
+    return meta[key] if key in meta else p.get(key, default)
+
+
 def build_body(p, meta):
     desc = meta.get("description") or ""
     errs = []
@@ -206,12 +223,64 @@ def build_body(p, meta):
     snip = {"title": meta["title"], "description": desc, "tags": meta.get("tags", []),
             "categoryId": str(meta.get("categoryId", p["categoryId"])),
             "defaultLanguage": meta.get("defaultLanguage", p["lang"]), "defaultAudioLanguage": meta.get("defaultAudioLanguage", p["lang"])}
-    body = {"snippet": snip,
-            "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True,
-                       "embeddable": True, "publicStatsViewable": True, "license": "youtube"}}
+    sd = dict(STATUS_FALLBACK, **(p.get("status_defaults") or {}))
+    status = {"privacyStatus": "private"}   # private-first: NO publishAt here; the gate sets it after the thumbnail check
+    for k in STATUS_KEYS:
+        status[k] = meta.get(k, sd[k])
+    if "madeForKids" in meta and "selfDeclaredMadeForKids" not in meta:   # hidden meta uses made_for_kids / madeForKids
+        status["selfDeclaredMadeForKids"] = bool(meta["madeForKids"])
+    if "made_for_kids" in meta and "selfDeclaredMadeForKids" not in meta:
+        status["selfDeclaredMadeForKids"] = bool(meta["made_for_kids"])
+    status["containsSyntheticMedia"] = True   # always (channel rule)
+    body = {"snippet": snip, "status": status}
     if meta.get("localizations"):
         body["localizations"] = meta["localizations"]
     return body
+
+
+def post_steps(p, meta, meta_dir, meta_path=None):
+    """Everything the old uploaders did after videos.insert, resolved per channel profile + meta overrides."""
+    steps = {}
+    nsub = _pick(p, meta, "notifySubscribers")
+    if nsub is not None:
+        steps["notifySubscribers"] = bool(nsub)   # insert query param; absent = API default (true) = old scripts
+    if _pick(p, meta, "reapply_status_after_insert", True):
+        steps["reapply_status"] = True            # old scripts: videos.update(status) re-sends containsSyntheticMedia
+    srt = meta.get("captions_srt") if "captions_srt" in meta else None
+    if srt is None and "captions_srt" not in meta and p.get("captions_srt_pattern"):
+        slug = os.path.basename(meta_dir.rstrip("/"))
+        cand = p["captions_srt_pattern"].format(slug=slug, topic_id=meta.get("topic_id") or slug, id=meta.get("id") or slug)
+        srt = cand if os.path.exists(cand) else None
+    if srt:
+        steps["captions"] = {"file": _abs(meta_dir, srt, p.get("repo")), "snippet": {"language": meta.get("caption_language", meta.get("defaultLanguage", p["lang"])),
+                                                                     "name": meta.get("caption_name", p.get("caption_name", "English")), "isDraft": False}}
+    pl = _pick(p, meta, "playlistId")
+    if pl:
+        steps["playlist"] = {"playlistId": pl}
+        if meta.get("playlistPosition") is not None:
+            steps["playlist"]["position"] = int(meta["playlistPosition"])
+    if p.get("pending_comments") and meta.get("firstComment"):
+        steps["first_comment"] = {"queue": p["pending_comments"], "comment": meta["firstComment"]}
+    return steps
+
+
+def validate_extra(p, meta, body, steps):
+    warns = []
+    nloc = len(body.get("localizations", {}))
+    if nloc < int(p.get("min_localizations_warn") or 0):
+        warns.append(f"only {nloc} localizations (channel norm >= {p['min_localizations_warn']})")
+    for k, v in body.get("localizations", {}).items():
+        if len(v.get("title", "")) > 100 or "<" in v.get("title", "") or ">" in v.get("title", ""):
+            warns.append(f"localization {k} title invalid")
+        if "http" in (v.get("description") or "").lower():
+            warns.append(f"localization {k} has a URL")
+    if p.get("captions_srt_pattern") and "captions" not in steps and meta.get("captions_srt", "x") is not None:
+        warns.append("no EN .srt found -> captions step skipped (old uploader uploaded one)")
+    if p.get("playlistId") and "playlist" not in steps:
+        warns.append("playlist disabled by meta (old uploader added every video to " + str(p.get("playlist_title")) + ")")
+    if "captions" in steps and not os.path.exists(steps["captions"]["file"]):
+        raise Refuse(2, f"captions_srt not found: {steps['captions']['file']}", key="srt")
+    return warns
 
 
 # ---------------- records ----------------
@@ -240,9 +309,16 @@ def save_rec(r):
 
 
 # ---------------- upload ----------------
-def resumable(at, body, video, rec):
+def insert_query(body, steps):
+    q = "?uploadType=resumable&part=" + ",".join(k for k in ("snippet", "status", "localizations") if k in body)
+    if "notifySubscribers" in steps:
+        q += "&notifySubscribers=" + ("true" if steps["notifySubscribers"] else "false")
+    return q
+
+
+def resumable(at, body, video, rec, steps=None):
     size = os.path.getsize(video)
-    st, h, r = http("POST", UP + "?uploadType=resumable&part=" + ",".join(k for k in ("snippet", "status", "localizations") if k in body),
+    st, h, r = http("POST", UP + insert_query(body, steps or {}),
                     body=body, at=at, headers={"X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(size)}, ok=(200,))
     loc = h.get("Location") or h.get("location")
     if st != 200 or not loc:
@@ -267,6 +343,37 @@ def resumable(at, body, video, rec):
     raise Refuse(6, "upload did not finish")
 
 
+def run_post_steps(at, vid, body, steps, rec):
+    """Same order as upload_one_v14: captions, playlist, (first comment queued by caller), status re-apply.
+    Each step is best-effort: a failure is recorded + alerted, never retried blindly (no duplicates)."""
+    out = {}
+    if "captions" in steps:
+        c = steps["captions"]
+        bd = "rzcap" + hashlib.sha1(vid.encode()).hexdigest()[:16]
+        payload = (f"--{bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n".encode()
+                   + json.dumps({"snippet": dict(c["snippet"], videoId=vid)}).encode()
+                   + f"\r\n--{bd}\r\nContent-Type: application/x-subrip\r\n\r\n".encode()
+                   + open(c["file"], "rb").read() + f"\r\n--{bd}--\r\n".encode())
+        st, _, r = http("POST", "https://www.googleapis.com/upload/youtube/v3/captions?uploadType=multipart&part=snippet", raw=payload,
+                        at=at, headers={"Content-Type": f"multipart/related; boundary={bd}"}, tries=1, ok=(200,))
+        out["captions"] = r.get("id") if st == 200 else f"ERROR {st} {str(r)[:150]}"
+    if "playlist" in steps:
+        sn = {"playlistId": steps["playlist"]["playlistId"], "resourceId": {"kind": "youtube#video", "videoId": vid}}
+        if "position" in steps["playlist"]:
+            sn["position"] = steps["playlist"]["position"]
+        st, _, r = http("POST", Y + "/playlistItems?part=snippet", body={"snippet": sn}, at=at, tries=1, ok=(200,))
+        out["playlist"] = r.get("id") if st == 200 else f"ERROR {st} {str(r)[:150]}"
+    if steps.get("reapply_status"):
+        sys.path.insert(0, GATE_LIB)
+        import fc_publish_queue as pq
+        s2 = pq.post_upload_status(dict(body["status"]), vid)   # private / no publishAt while queued; never undoes a gate flip
+        s2["containsSyntheticMedia"] = True
+        st, _, r = http("PUT", Y + "/videos?part=status", body={"id": vid, "status": s2}, at=at, tries=2, ok=(200,))
+        out["reapply_status"] = ("ok synthetic=" + str(r.get("status", {}).get("containsSyntheticMedia"))) if st == 200 else f"ERROR {st} {str(r)[:150]}"
+    rec["post_steps"] = out
+    return out
+
+
 def register_gate(vid, meta_path, meta, channel, pa, pv, thumb, status):
     sys.path.insert(0, GATE_LIB)
     import fc_publish_queue as pq
@@ -280,7 +387,7 @@ def upload(a):
     meta_path = os.path.abspath(a.meta)
     meta_dir = os.path.dirname(meta_path)
     meta = json.load(open(meta_path, encoding="utf-8"))
-    video = os.path.abspath(a.video or _abs(meta_dir, meta.get("file")) or "")
+    video = os.path.abspath(a.video or _abs(meta_dir, meta.get("file"), p.get("repo")) or "")
     if not os.path.isfile(video):
         raise Refuse(2, f"video not found: {video}", key="video")
     vsha = sha256(video)
@@ -293,11 +400,13 @@ def upload(a):
                          f" for this video/topic -> not uploading again ({prev.get('video_sha256', '')[:12]}, topic {prev.get('topic_id')})", key=f"dup:{vsha[:16]}")
         appr = check_approval(a.channel, topic_id)
         qc = check_qc(video, vsha, meta, meta_dir, a.qc)
-        thumb = _abs(meta_dir, meta.get("thumbnail_file"))
+        thumb = _abs(meta_dir, meta.get("thumbnail_file"), p.get("repo"))
         if not thumb or not os.path.exists(thumb):
             raise Refuse(2, f"local thumbnail missing ({thumb}); the publish gate needs it", key=f"thumb:{topic_id}")
         pa, pv = intended(meta)
         body = build_body(p, meta)
+        steps = post_steps(p, meta, meta_dir, meta_path)
+        warns = validate_extra(p, meta, body, steps)
         at, scopes = access_token(p)
         channel_guard(p, at)
         if not any(s in scopes for s in WRITE_SCOPES):
@@ -311,7 +420,8 @@ def upload(a):
         raise
     plan = dict(channel=a.channel, channel_id=p["channel_id"], topic=appr.get("topic"), topic_id=topic_id,
                 approved_by=appr["approved_by"], qc=qc, thumb=thumb, intended_publishAt=pa, intended_privacy=pv,
-                upload_status=body["status"], parts=list(body), localizations=len(body.get("localizations", {})))
+                upload_status=body["status"], parts=list(body), localizations=len(body.get("localizations", {})),
+                post_steps={k: (v if k != "first_comment" else "queued") for k, v in steps.items()}, warnings=warns)
     if a.dry_run:
         print(json.dumps(dict(plan, dry_run=True), ensure_ascii=False, indent=1))
         print("DRY RUN ok (channel verified, approval + QC + thumbnail ok; nothing uploaded)")
@@ -320,7 +430,7 @@ def upload(a):
                claimed_at=rz.iso(), approval=appr["file"], qc=qc, intended_publishAt=pa, intended_privacy=pv)
     save_rec(rec)
     try:
-        v = resumable(at, body, video, rec)
+        v = resumable(at, body, video, rec, steps)
     except Refuse as e:
         rec.update(state="failed" if rec["state"] == "claimed" else "uncertain", error=str(e)[:300]); save_rec(rec)
         if rec["state"] == "failed":
@@ -339,7 +449,16 @@ def upload(a):
         rec["gate"] = f"REGISTER FAILED {type(ex).__name__}: {str(ex)[:150]}"
         rz.alert(st, "gate_register_failed", vid, f"{vid} is private and NOT in the publish queue: {rec['gate']}", severity="error",
                  repeat_hours=24 * 365); st.save()
-    if p.get("pending_comments") and meta.get("firstComment"):
+    try:
+        ps = run_post_steps(at, vid, body, steps, rec)
+    except Refuse as e:
+        ps = {"error": str(e)[:200]}
+        rec["post_steps"] = ps
+    bad = {k: v for k, v in ps.items() if not v or str(v).startswith("ERROR") or k == "error"}
+    if bad:
+        rz.alert(st, "upload_poststep_failed", f"{a.channel}:{vid}", f"{vid} uploaded but post-steps failed: {json.dumps(bad)[:300]}",
+                 severity="warn", repeat_hours=24 * 365); st.save()
+    if "first_comment" in steps:
         import fcntl
         with open(os.path.join(ROOT, "locks", "pending_comments.write.lock"), "a+") as lk:
             fcntl.flock(lk, fcntl.LOCK_EX)
@@ -353,8 +472,141 @@ def upload(a):
         rec["first_comment"] = "queued"
     save_rec(rec)
     print(json.dumps(dict(video_id=vid, url=rec["url"], state="uploaded private", gate=rec["gate"], intended_publishAt=pa,
-                          intended_privacy=pv), ensure_ascii=False))
+                          intended_privacy=pv, post_steps=rec.get("post_steps"), warnings=warns), ensure_ascii=False))
     return 0
+
+
+# ---------------- diff: new request vs old uploader vs live reference (read-only) ----------------
+OLD_GLOBEFLIP_PLAYLIST = "PLPieavUuLBEo"
+LANG_ALIAS = {"iw": "he"}
+
+
+def old_requests(channel, p, meta, meta_dir, pa):
+    """What the pre-routinizer uploader sent for this meta (models taken line-by-line from the scripts)."""
+    if channel == "hidden":
+        sys.path.insert(0, os.path.join(p.get("repo", "/workspace/autonomous-media-pipeline"), "tools"))
+        import youtube_upload as old  # tools/youtube_upload.py, imported (not copied), so drift shows up here
+        body = old.build_body(meta, pa)
+        steps = {"reapply_status": True}
+        if meta.get("captions_srt"):
+            steps["captions"] = {"file": _abs(meta_dir, meta["captions_srt"], p.get("repo")),
+                                 "snippet": {"language": meta.get("defaultLanguage", "en"), "name": "English", "isDraft": False}}
+        return "tools/youtube_upload.py build_body()", body, steps
+    # globeflip: country/upload/upload_one_v14.py (also replace_batch4_v14 / upload_batch4)
+    slug = os.path.basename(meta_dir.rstrip("/"))
+    body = {"snippet": {"title": meta["title"], "description": meta["description"], "tags": meta["tags"], "categoryId": "27",
+                        "defaultLanguage": "en", "defaultAudioLanguage": "en"},
+            "status": {"privacyStatus": "private", "publishAt": pa, "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True,
+                       "embeddable": True, "publicStatsViewable": True, "license": "youtube"},
+            "localizations": meta.get("localizations", {})}
+    steps = {"reapply_status": True, "playlist": {"playlistId": meta.get("playlistId") or OLD_GLOBEFLIP_PLAYLIST}}
+    srt = f"/workspace/next6/eng_test/country/upload/{slug}.en.srt"
+    if os.path.exists(srt):
+        steps["captions"] = {"file": srt, "snippet": {"language": "en", "name": "English", "isDraft": False}}
+    if meta.get("firstComment"):
+        steps["first_comment"] = {"queue": p.get("pending_comments"), "comment": meta["firstComment"]}
+    return "country/upload/upload_one_v14.py", body, steps
+
+
+def live_reference(p, at, vid):
+    def get(path, **q):
+        st, _, r = http("GET", Y + path + "?" + urllib.parse.urlencode(q), at=at, ok=(200,))
+        if st != 200:
+            raise Refuse(5, f"GET {path} HTTP {st}")
+        return r
+    items = get("/videos", part="snippet,status,localizations,recordingDetails", id=vid).get("items", [])
+    if not items:
+        raise Refuse(2, f"reference video {vid} not found on this channel")
+    v = items[0]
+    caps = [c["snippet"] for c in get("/captions", part="snippet", videoId=vid).get("items", []) if c["snippet"].get("trackKind") != "asr"]
+    pls = []
+    for pl in get("/playlists", part="snippet", mine="true", maxResults=50).get("items", []):
+        if get("/playlistItems", part="id", playlistId=pl["id"], videoId=vid).get("items"):
+            pls.append(pl["id"])
+    comment = None
+    if v["status"].get("privacyStatus") == "public":
+        st, _, r = http("GET", Y + "/commentThreads?" + urllib.parse.urlencode(dict(part="snippet", videoId=vid, maxResults=100)), at=at, ok=(200,))
+        for t in r.get("items", []) if st == 200 else []:
+            tl = t["snippet"]["topLevelComment"]["snippet"]
+            if tl.get("authorChannelId", {}).get("value") == p["channel_id"]:
+                comment = tl.get("textOriginal")
+    return v, caps, pls, comment
+
+
+def _norm_caption(steps):
+    c = steps.get("captions")
+    return None if not c else {k: c["snippet"][k] for k in ("language", "name")}
+
+
+def diff(a):
+    p = profile(a.channel)
+    meta_path = os.path.abspath(a.meta)
+    meta_dir = os.path.dirname(meta_path)
+    meta = json.load(open(meta_path, encoding="utf-8"))
+    pa, pv = intended(meta) if (meta.get("publishAt") or meta.get("publish_at_kst") or meta.get("privacyStatus")) else (None, None)
+    new = build_body(p, meta)
+    nsteps = post_steps(p, meta, meta_dir, meta_path)
+    old_name, old, osteps = old_requests(a.channel, p, meta, meta_dir, pa)
+    live, lcaps, lpls, lcomment = (None, [], [], None)
+    if a.video_id:
+        at, _ = access_token(p)
+        channel_guard(p, at)
+        live, lcaps, lpls, lcomment = live_reference(p, at, a.video_id)
+    auto = set(p.get("auto_dub_languages") or [])
+    rows, flagged = [], 0
+
+    def row(field, n, o, lv, intended_diff=None, live_na=False, live_ok=None):
+        nonlocal flagged
+        eq_old = n == o
+        eq_live = True if (live is None or live_na) else (live_ok if live_ok is not None else n == lv)
+        if intended_diff:
+            tag = "INTENDED (" + intended_diff + ")"
+        elif eq_old and eq_live:
+            tag = "same"
+        else:
+            tag = "DIFF " + ("old " if not eq_old else "") + ("live" if not eq_live else "")
+            flagged += 1
+        sh = lambda x: (json.dumps(x, ensure_ascii=False)[:70] if not isinstance(x, str) else x.replace("\n", " ")[:70])
+        rows.append((field, tag, sh(n), sh(o), "n/a (API write-only)" if live_na else ("-" if live is None else sh(lv))))
+
+    for k in ("title", "description", "categoryId", "defaultLanguage", "defaultAudioLanguage"):
+        row("snippet." + k, new["snippet"].get(k), old["snippet"].get(k), (live or {}).get("snippet", {}).get(k))
+    lt = (live or {}).get("snippet", {}).get("tags", [])
+    row("snippet.tags (YouTube reorders)", new["snippet"].get("tags"), old["snippet"].get("tags"), lt,
+        live_ok=sorted(new["snippet"].get("tags", [])) == sorted(lt))
+    ls = (live or {}).get("status", {})
+    row("status.privacyStatus", new["status"]["privacyStatus"], old["status"]["privacyStatus"], ls.get("privacyStatus"),
+        intended_diff=f"private-first; gate sets {'private+publishAt' if pa else (pv or 'the intended state')} after thumbnail check")
+    row("status.publishAt", new["status"].get("publishAt"), old["status"].get("publishAt"), ls.get("publishAt"),
+        intended_diff=f"deferred to gate: {pa or 'n/a'}")
+    for k in ("selfDeclaredMadeForKids", "embeddable", "publicStatsViewable", "license"):
+        row("status." + k, new["status"].get(k), old["status"].get(k), ls.get(k))
+    row("status.containsSyntheticMedia", new["status"].get("containsSyntheticMedia"), old["status"].get("containsSyntheticMedia"), None, live_na=True)
+    nl, ol = new.get("localizations", {}), old.get("localizations", {})
+    ll = {LANG_ALIAS.get(k, k): v for k, v in ((live or {}).get("localizations", {})).items()}   # YouTube stores he as iw
+    extra_live = sorted(set(ll) - set(nl))
+    row("localizations (keys)", sorted(nl), sorted(ol), sorted(ll),
+        live_ok=(set(nl) <= set(ll) and set(extra_live) <= auto))
+    row("localizations (title+desc)", len(nl), len(ol), len(ll),
+        live_ok=all(ll.get(k, {}).get("title") == v.get("title") and (ll.get(k, {}).get("description") or "") == (v.get("description") or "")
+                    for k, v in nl.items()))
+    row("notifySubscribers", nsteps.get("notifySubscribers", "default(true)"), osteps.get("notifySubscribers", "default(true)"), None, live_na=True)
+    row("post: status re-apply (synthetic)", bool(nsteps.get("reapply_status")), bool(osteps.get("reapply_status")), None, live_na=True)
+    row("post: captions", _norm_caption(nsteps), _norm_caption(osteps),
+        [{k: c[k] for k in ("language", "name")} for c in lcaps], live_ok=(_norm_caption(nsteps) in [{k: c[k] for k in ("language", "name")} for c in lcaps]) if nsteps.get("captions") else not lcaps)
+    npl = nsteps.get("playlist", {}).get("playlistId"); opl = osteps.get("playlist", {}).get("playlistId")
+    row("post: playlist", npl, opl, lpls, live_ok=(npl in lpls) if npl else not lpls)
+    nc = nsteps.get("first_comment", {}).get("comment"); oc = osteps.get("first_comment", {}).get("comment")
+    row("post: first comment", nc, oc, lcomment, live_na=(live is not None and live["status"].get("privacyStatus") != "public"),
+        live_ok=(lcomment == nc) if nc else True)
+    print(f"diff {a.channel} {meta_path}\n  old = {old_name}\n  live = {a.video_id or '-'}" +
+          (f" (live-only localizations = YouTube auto-dub: {extra_live})" if extra_live else ""))
+    w = [max(len(r[i]) for r in rows) for i in range(2)]
+    print(f"  {'field'.ljust(w[0])}  {'result'.ljust(w[1])}  new | old | live")
+    for r in rows:
+        print(f"  {r[0].ljust(w[0])}  {r[1].ljust(w[1])}  {r[2]} | {r[3]} | {r[4]}")
+    print(f"  => {'CLEAN (only intended private-first / deferred publishAt)' if not flagged else str(flagged) + ' field(s) differ'}")
+    return 0 if not flagged else 1
 
 
 def approve_topic(a):
@@ -387,9 +639,11 @@ def main():
     t = sub.add_parser("approve-topic"); t.add_argument("--channel", required=True); t.add_argument("--topic-id", required=True)
     t.add_argument("--topic", required=True); t.add_argument("--by", required=True); t.add_argument("--msg", required=True)
     s = sub.add_parser("status"); s.add_argument("--channel", required=True); s.add_argument("--topic-id")
+    d = sub.add_parser("diff"); d.add_argument("--channel", required=True); d.add_argument("--meta", required=True)
+    d.add_argument("--video-id", help="live reference video (read-only videos/captions/playlistItems/commentThreads.list)")
     a = ap.parse_args()
     try:
-        sys.exit({"upload": upload, "approve-topic": approve_topic, "status": status}[a.cmd](a))
+        sys.exit({"upload": upload, "approve-topic": approve_topic, "status": status, "diff": diff}[a.cmd](a))
     except Refuse as e:
         print(("OK (nothing to do): " if e.code == 0 else "REFUSED: ") + str(e), file=sys.stderr)
         sys.exit(e.code)
