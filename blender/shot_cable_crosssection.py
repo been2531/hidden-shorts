@@ -49,7 +49,7 @@ cam, tgt = camera(sc, (6.0, -7.0, 2.6), (1.3, 0, 1.0), lens=40)
 if V2:
     key(cam, "location", 1, (-3.0, -4.2, 1.6)); key(tgt, "location", 1, (-1.0, 0, 0.0))      # A: hose-sized cable, slow slide
     key(cam, "location", 30, (-1.6, -4.0, 1.3)); key(tgt, "location", 30, (0.0, 0, 0.0))
-    key(cam, "location", 31, (3.6, -4.4, 1.1)); key(tgt, "location", 31, (-0.1, 0, 0.0))      # B: hero 3/4 on the cut face, pull back
+    key(cam, "location", 31, (3.6, -4.4, 1.1)); key(tgt, "location", 31, (0.35, 0, 0.2))      # B: hero 3/4 on the cut face, pull back
     key(cam, "location", 75, (7.2, -9.0, 3.0)); key(tgt, "location", 75, (1.9, 0, 1.1))
     # scale reference for "about as wide as a garden hose": a green garden hose beside the cable, shot A only
     bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.5, depth=L, location=(-L / 2, 1.35, 0), rotation=(0, math.pi / 2, 0)); hose = bpy.context.object

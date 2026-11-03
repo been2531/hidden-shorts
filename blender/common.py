@@ -15,10 +15,11 @@ def reset(res=(540, 960), fps=30, samples=16, threads=3):
     return sc
 
 def world_color(sc, rgb, strength=1.0):
-    bg = sc.world.node_tree.nodes["Background"]; bg.inputs[0].default_value = (*rgb, 1); bg.inputs[1].default_value = strength
+    bg = sc.world.node_tree.nodes["Background"]; bg.inputs[0].default_value = (*rgb, 1); bg.inputs[1].default_value = strength; sc.world.color = rgb
 
 def mat(name, base=(0.8, 0.8, 0.8), metal=0.0, rough=0.5, emit=None, emit_strength=0.0, alpha=1.0, transmission=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True
+    m.diffuse_color = (*(emit if (emit and emit_strength > 1.0) else base), 1)   # used by the Workbench engine (flat/toon fast path)
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*base, 1); b.inputs["Metallic"].default_value = metal; b.inputs["Roughness"].default_value = rough
     if emit: b.inputs["Emission Color"].default_value = (*emit, 1); b.inputs["Emission Strength"].default_value = emit_strength
@@ -61,7 +62,19 @@ def args():
 
 # ---- v2 "Zack-style" stylized helpers -------------------------------------------------------
 def fast(sc, bounces=3):
-    """Cheap preview light paths: stylized scenes need few bounces."""
+    """Cheap preview light paths: stylized scenes need few bounces.
+    CLI engine=workbench|eevee switches to the raster engines (flat/toon look, no fog nodes)."""
+    eng = args().get("engine", "cycles")
+    if eng == "workbench":
+        sc.render.engine = "BLENDER_WORKBENCH"; sh = sc.display.shading
+        sh.light = "STUDIO"; sh.color_type = "MATERIAL"; sh.show_shadows = True; sh.shadow_intensity = 0.35
+        sh.show_cavity = True; sh.cavity_type = "WORLD"; sh.show_object_outline = True; sh.object_outline_color = (0.02, 0.02, 0.04)
+        sc.display.render_aa = args().get("aa", "8")
+        if sc.world: sc.world.color = sc.world.node_tree.nodes["Background"].inputs[0].default_value[:3] if sc.world.use_nodes else sc.world.color
+    elif eng == "eevee":
+        sc.render.engine = "BLENDER_EEVEE"
+        try: sc.eevee.taa_render_samples = int(args().get("samples", 8))
+        except Exception: pass
     c = sc.cycles; c.max_bounces = bounces; c.diffuse_bounces = 2; c.glossy_bounces = 1; c.transmission_bounces = 2
     c.transparent_max_bounces = 4; c.volume_bounces = 0; c.caustics_reflective = False; c.caustics_refractive = False
     c.use_adaptive_sampling = True; c.adaptive_threshold = 0.05

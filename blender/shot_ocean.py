@@ -118,7 +118,7 @@ elif MODE in ("anchorA", "anchorB"):
     key(an, "location", 1, (0.4, -7.5, 0)); key(an, "location", 38, (0.4, -0.3, 0)); key(an, "location", 48, (0.4, 0.8, 0)); key(an, "location", 70, (0.4, 1.7, 0))
     # sand cloud + spark
     puff = toon("puff", (0.95, 0.85, 0.65), rough=1.0); puff.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.45
-    for j in range(6 if MODE == "anchorA" else 0):   # anchorB: puffs would sit in front of the close camera (blew out the sand)
+    for j in range(0):   # sand puffs removed: read as translucent rocks (anchorA) / blocked the close camera (anchorB)
         bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.35, location=(random.uniform(-1, 1.6), -3.2 - j * 0.6, 0.3)); p = bpy.context.object; p.data.materials.append(puff); p.parent = an
         p.scale = (1, 1, 1); p.keyframe_insert("scale", frame=1 + j * 3); p.scale = (2.2, 2.2, 1.6); p.keyframe_insert("scale", frame=30 + j * 3)
     spark_m = mat("spark", base=(1, 1, 1), emit=(1.0, 0.75, 0.3), emit_strength=14)
