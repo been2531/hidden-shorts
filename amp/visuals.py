@@ -249,7 +249,8 @@ class Renderer:
         spd = (len(files) - 1) / fps / max(dur, 0.1) if v.get("fit") else v.get("speed", 1.0)   # fit: shot spans exactly the beat
         x = max(0.0, (t + v.get("offset", 0.0)) * fps * spd); k = min(int(x), len(files) - 1); f = x - int(x)
         fr = self._load(files[k])
-        if k + 1 < len(files) and f > 0.01: fr = Image.blend(fr, self._load(files[k + 1]), f)
+        if self.sb.get("frame_blend", True) and k + 1 < len(files) and f > 0.01: fr = Image.blend(fr, self._load(files[k + 1]), f)
+        elif f > 0.5 and k + 1 < len(files): fr = self._load(files[k + 1])   # frame_blend false: nearest frame (crisp, no ghosting)
         im.paste(fr, (0, 0))
         if not nested: self._overlays(im, v, t, cues)
 

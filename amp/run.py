@@ -35,7 +35,7 @@ def produce(sb_path, sb, out, dmin=45, dmax=90, verbose=False):
         t = time.time(); log["sfx"] = sfx.build(sb, windows, words, total, work / "fx.wav", ROOT)
         lufs = sfx.master(work / "vo_proc.wav", work / "fx.wav", work / "mix.wav"); final_wav = work / "mix.wav"; step("sfx+master", t)
     t = time.time(); r = visuals.Renderer(sb, windows, words)
-    n = render.encode(r.frames(total), final_wav, work / "captions.ass", af, out / f"{sb['id']}.mp4"); step("visuals+encode", t)
+    n = render.encode(r.frames(total), final_wav, work / "captions.ass", af, out / f"{sb['id']}.mp4", **sb.get("encode", {})); step("visuals+encode", t)
     t = time.time(); spans = r.shot_spans(); rep = qa.run(out / f"{sb['id']}.mp4", (dmin, dmax), caption_report=cap, shorts=sb.get("qa_shorts"), spans=spans); step("qa", t)
     log.update(windows=windows, total=round(total, 3), frames=n, captions=cap, qa=rep, spans=spans, wall_s=round(time.time() - t0, 2))
     (out / "render_log.json").write_text(json.dumps(log, indent=2))

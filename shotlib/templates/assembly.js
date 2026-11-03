@@ -17,6 +17,8 @@
 //   actions[{parts:[names], move?:[[u,[dx,dy,dz],[rx,ry,rz deg]?],...], alpha?:[[u,a],...], emit?:[[u,k],...], scale?:[[u,[sx,sy,sz]],...], ease?}]
 //   intro{start,end,stagger?} (object starts assembled and bursts apart: hook)  outro{start,end,stagger?} (flies back out)
 //    root{pos,rot_deg,spin_deg[a,b]}  camera{keys:[[u,[pos],[target]]], ease, lens}  lens
+//   root.move[[u,[x,y,z]]], contact_shadow{pos,size,opacity,color}, view_offset (frac, >0 lifts object for captions),
+//   extras[{type:'sheet',size,pos,color,alpha[[u,a]]} | {type:'stroke',pts,r,color,grow[[u,f]],alpha}]
 //   bg, env, floor{z,color}|false, lights[[[x,y,z],k,[r,g,b]],...]
 import * as THREE from 'three';
 import * as K from '../core/kit.js';
@@ -92,11 +94,32 @@ export async function build(S, p) {
   const byName = Object.fromEntries(parts.map(q => [q.ps.name, q]));
   const acts = (p.actions || []).map(a => ({ ...a, tgt: (a.parts || []).map(n => { if (!byName[n]) throw new Error('assembly: action part ' + n); return byName[n]; }) }));
   const O = p.outro, I = p.intro, cam = p.camera; S.setLens(p.lens ?? 40);
+  // soft contact shadow (world floor, radial-gradient blob) - premium product-shot grounding
+  let blob = null;
+  if (p.contact_shadow) { const c = p.contact_shadow, cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
+    const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.45, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    const m = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), color: K.col(c.color ?? [0.12, 0.10, 0.08]), transparent: true, opacity: c.opacity ?? 0.35, depthWrite: false, toneMapped: false });
+    blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); blob.scale.set(...(c.size ?? [3, 3]), 1); blob.position.set(...(c.pos ?? [0, 0, -2])); blob.renderOrder = -1; S.scene.add(blob); }
+  // extras: paper sheet + ink stroke (the "it writes" payoff), keyed alpha/grow
+  const extras = (p.extras || []).map(x => {
+    if (x.type === 'sheet') { const m = K.toon(x.color ?? [0.97, 0.96, 0.93], { rough: 0.9 }); m.transparent = true;
+      const o = new THREE.Mesh(new THREE.BoxGeometry(...(x.size ?? [6, 4, 0.02])), m); o.position.set(...(x.pos ?? [0, 0, -0.22])); o.receiveShadow = true; S.scene.add(o); return { x, o, m }; }
+    if (x.type === 'stroke') { const m = K.toon(x.color ?? [0.05, 0.12, 0.55], { rough: 0.5 }); m.transparent = true;
+      const o = K.tube(S.scene, x.pts, x.r ?? 0.03, m, { seg: x.seg ?? 200, radial: 6 }); o.castShadow = false; return { x, o, m }; }
+    throw new Error('assembly: unknown extra ' + x.type);
+  });
+  if (p.view_offset) S.camera.setViewOffset(S.W, S.H, 0, S.H * p.view_offset, S.W, S.H);   // >0: object sits higher (room for captions)
+
   const order = [...parts].sort((a, b) => a.at - b.at);
   const camBase = new THREE.Vector3();
   return { update(u) {
     const spin = R.spin_deg ?? [0, 0], rr = R.rot_deg ?? [0, 0, 0];
     root.rotation.set(rr[0] * D, rr[1] * D, rr[2] * D + K.at([[0, spin[0]], [1, spin[1]]], u) * D, 'ZYX');
+    if (R.move) root.position.set(...K.at(R.move, u));
+    if (blob && p.contact_shadow.alpha) { const a = K.at(p.contact_shadow.alpha, u, 'sine'); blob.material.opacity = (p.contact_shadow.opacity ?? 0.35) * a; blob.visible = a > 0.01; }
+    for (const e of extras) { const a = e.x.alpha ? K.at(e.x.alpha, u, 'sine') : 1; e.m.opacity = a; e.o.visible = a > 0.01; e.m.depthWrite = a > 0.98;
+      if (e.x.grow) e.o.grow(0, K.at(e.x.grow, u)); }
     let shake = 0;
     order.forEach((q, idx) => {
       const s0 = q.at - q.fly, k = clamp01((u - s0) / q.fly);

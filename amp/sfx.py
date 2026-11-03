@@ -70,7 +70,7 @@ def master(vo_wav, fx_wav, dst, target=-14.0, iters=3):
                     "[0:a][1:a]amix=inputs=2:duration=first:normalize=0", "-ar", str(SR), str(tmp)], check=True)
     gain = target - integrated_lufs(tmp)
     for _ in range(iters):
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(tmp), "-af", f"volume={gain:.2f}dB,alimiter=limit=0.71:attack=2:release=60:level=disabled",
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(tmp), "-af", f"volume={gain:.2f}dB,alimiter=limit=0.71:attack=0.5:release=60:level=disabled",
                         "-ar", str(SR), str(dst)], check=True)
         got = integrated_lufs(dst)
         if abs(got - target) <= 0.5: break

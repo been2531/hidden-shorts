@@ -73,4 +73,8 @@ Visual JSON: `{"type":"shot","template":"machine_action","params":{"machine":"ca
 | `shotlib/objects/*.json` | shot `{"type":"shot","template":"assembly","object":"ballpoint_pen","params":{"window":[u0,u1]},"seconds":s,"fit":true}` | reusable object = parts + actions + camera on one master timeline (`master_seconds`); `amp/shots.py` merges object JSON under inline params (cache key includes the merged params) |
 | `tools/obj_ballpoint_pen.py` | `python3 tools/obj_ballpoint_pen.py` | authoring script for ballpoint_pen.json (times in seconds -> u); copy it for new objects |
 | `amp/align.py` `snap_to_script(ws, scenes)` | automatic inside `words()` (source tag `+script(N fixed)`) | captions/cues use the script tokens, timed by difflib-matched ASR words; unmatched tokens spread between neighbours |
+| `amp/pen.py` styles `clean` / `outline` | storyboard `"look":"pen","pen_style":"clean"` (assembly default) | clean = crisp 3D + unsharp + fine grain + vignette (no wash); outline = + 2 px Canny ink lines; ~0.015 s/frame |
+| `amp/captions.py` style `premium` | `"caption_style":"premium"` | phrase chunks, <=2 balanced lines, Pretendard ExtraBold 66, ink + thin paper edge, bottom at 82 % (MarginV 345) |
+| storyboard `frame_blend`, `encode` | `"frame_blend": false`, `"encode": {"crf":17, "preset":"medium"}` | nearest-frame time-stretch (no ghosting); encoder quality per episode |
+| assembly `contact_shadow`, `view_offset`, `extras`, `root.move` | object JSON | soft blob shadow (alpha keys), lift object above captions, paper sheet + ink stroke (grow keys), move whole object (writing) |
 | `amp/sfx.py` `at_frac` | scene sfx `{"file":..., "at_frac":0.42}` | SFX at a fraction of the scene window (fit shots: same fraction of the template window) |

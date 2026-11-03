@@ -2,7 +2,7 @@
 
 Repo: **github.com/been2531/hidden-shorts** (private; remote `origin`, branch `main`; push with `HIDDEN_SHORTS_GH_TOKEN` via `http.extraheader`, never in URL/config). Local folder stays `/workspace/autonomous-media-pipeline`.
 
-_Last updated: 2026-11-03 20:58 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
+_Last updated: 2026-11-03 21:25 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
 
 ## STANDING RULE — render cost (owner, 2026-11-03 17:17 / 17:25 KST)
 - Visual render budget: **<=10-20 min wall per episode on the box** (nice 19, <=3 cores via `taskset`; yield to Shorts Manager). Never 1-2 h renders.
@@ -27,6 +27,15 @@ Output spec: 9:16, 1080×1920, 30 fps, 45–90 s, for YouTube Shorts / IG Reels 
 **Visual-first.** Text-on-screen infographics won't be watched. Every scene needs a real visual subject (3D, images, animated graphics); on-screen text = captions + an occasional key number only. Benchmark: Jared Owen / Branch Education / Real Engineering (3D cutaways, isometric, camera moves, exploded views). The infographic scene types (`stats/route/timeline/cause_effect/flow/title`) remain in code but are **not to be used as primary visuals**.
 - fa_001 (I-35W, NTSB) research **PARKED** → `research/fa_001/NOTES.md`. Music bed **PARKED** (CC0 track downloaded, not applied).
 - Style test delivered for approval: `out/style_test/clip/style_test_hs_visual.mp4` + `out/style_test/style_test_contact_sheet_v2.jpg`. **Waiting for the user's look approval before re-rendering hs_001 (55 s).**
+
+## Update 2026-11-03 21:25 KST — assembly look = PREMIUM CLEAN 3D (owner feedback: background weird, captions block the object, washed-out/blurry, not premium)
+- 3-way test on 6 frames (`out/hs_003_ballpoint_pen/compare_3way_options.jpg`): A clean crisp 3D / B + thin ink outline / C watercolor. B's Canny lines were uneven (one side of the brass tip only, outlines around speculars) -> not clearly better -> **A chosen = assembly default**.
+- `amp/pen.py` new styles (additive; v1 "ink" + v2 "watercolor" unchanged): **`pen_style:"clean"`** = 3D untouched (720->1080 bicubic + light unsharp 0.35, very fine static grain 1.2 %, soft vignette 10 %); `"outline"` = same + 2 px Canny ink lines. Cost 13 s for 900 frames (watercolor was 157 s). Note: pen.py VERSION hash changed -> hs_001 pen caches re-filter on next run; branch wip/pen3-water touches the same file (merge carefully).
+- Template/object: warm cream backdrop (bg linear [0.90,0.865,0.80]), soft radial **contact shadow** (only in wide shots, alpha keys), `view_offset` 0.12 (object sits higher, clear of captions), restrained palette (teal + brass/amber + ink-blue + chrome), hook = tight on the button + click, then burst (no title card), last frame == first frame (loop diff 0.21), hard camera cut at the cam->tip shot boundary, **"it writes" payoff** (paper sheet + growing ink stroke, `extras` + `root.move`).
+- Captions: new **`caption_style:"premium"`** (`amp/captions.py`): phrase-aware chunks (clause punctuation, no chunk ending on a function word), <=2 balanced lines (font-measured), Pretendard ExtraBold 66 px ink text + thin paper edge, bottom at ~82 % (MarginV 345 px). Storyboard `"scrim":0`.
+- Sharpness: `"frame_blend": false` (nearest frame instead of blending neighbours when a fit shot is time-stretched — blending ghosted motion), `"encode":{"crf":17,"preset":"medium"}` (was crf 20 veryfast; now 3.8 Mbit/s vs 1.7). Master limiter attack 2 -> 0.5 ms (click transients overshot true peak).
+- Output `out/hs_003_ballpoint_pen/hs_003_ballpoint_pen.mp4` (28.6 s, **QA 16/16 PASS**, -14.6 LUFS, TP -1.3), contact sheet `hs_003_ballpoint_pen_contact_sheet.jpg`, before/after `compare_before_after.jpg` (old v1 kept at `dev/before_v1.mp4`). **3.9 min cold** (3D 900 frames 0.175 s/frame on a box at load 7-9 with FlipCut; filter 13 s; encode 25 s) / 0.5 min warm.
+- Weak spots: key label "1 PRESS = 2 CLICKS" box overlaps the pen in the writing shot (visuals key position is fixed at the top); brass still reads pale (ACES); burst at 0.6 s has the rear barrel very close to the lens for a few frames; contact shadow blob sits behind captions in two wide frames; SFX still generic CC0.
 
 ## Update 2026-11-03 20:58 KST — MAIN FORMAT "assembly" (disassembled -> assembles -> works) + hs_003 click pen test
 - Owner decision 20:22 KST: Hidden Systems main format = finished object + its sound -> bursts apart -> parts snap back in real build order -> mechanism works; pen watercolor look; mix hype (Tesla etc.) with everyday objects.

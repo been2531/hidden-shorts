@@ -27,7 +27,73 @@ ZACK = {"size": 92, "margin_v": 700, "outline": 6, "shadow": 4, "upper": False, 
 # "pen": same chunking/pop as zack, but dark ink text with a thick paper-coloured edge (for look "pen" on off-white paper)
 PEN = {"primary": "&H00221E1C", "outline_c": "&H00F2F6F7", "back": "&H00F2F6F7", "outline": 9, "shadow": 0}
 
+# "premium" (assembly default since 2026-11-03 21:15 KST): phrase-aware chunks (clause boundaries, never end a chunk on a
+# function word), <= 2 balanced lines, Pretendard ExtraBold ink text with a thin paper edge, fixed size, lower third
+# (bottom of text at ~82 % of frame height, 345 px above the bottom = clear of Shorts UI), gentle fade/scale-in.
+PREMIUM = {"font": "Pretendard ExtraBold", "size": 66, "margin_v": 345, "line_chars": 22, "chunk_chars": 44, "max_px": 820, "outline": 3,
+           "primary": "&H00221E1C", "outline_c": "&H00EAF0F3"}
+_FUNC = set("a an the of to in on at by for and or but so with into onto from that this it its is as".split())
+
+def phrase_chunks(words, chunk_chars=44):
+    """Split at clause punctuation first; long clauses are cut into balanced pieces at word gaps whose left word is not a
+    function word (no 'two clicks every' / 'of the' fragments)."""
+    clauses, cur = [], []
+    for w in words:
+        cur.append(w)
+        if re.search(r"[.,!?;:]$", w["w"]): clauses.append(cur); cur = []
+    if cur: clauses.append(cur)
+    out = []
+    for c in clauses:
+        n = len(" ".join(x["w"] for x in c))
+        k = max(1, -(-n // chunk_chars))
+        while k > 1:
+            target = n / k; acc, best, bi = 0, 1e9, None
+            for i, w in enumerate(c[:-1]):
+                acc += len(w["w"]) + 1
+                bad = re.sub(r"[^a-z]", "", w["w"].lower()) in _FUNC
+                score = abs(acc - target) + (12 if bad else 0) + (8 if i == 0 or i == len(c) - 2 else 0)
+                if score < best: best, bi = score, i
+            out.append(c[:bi + 1]); c = c[bi + 1:]; n = len(" ".join(x["w"] for x in c)); k -= 1
+        out.append(c)
+    return out
+
+def two_lines(text, line_chars=22, fits=None):
+    if (fits(text) if fits else len(text) <= line_chars): return text
+    ws = text.split(); best, bi = 1e9, 1
+    for i in range(1, len(ws)):
+        a, b = " ".join(ws[:i]), " ".join(ws[i:]); sc = max(len(a), len(b)) + (6 if ws[i - 1].lower().strip(",.") in _FUNC else 0)
+        if sc < best: best, bi = sc, i
+    return " ".join(ws[:bi]) + "\\N" + " ".join(ws[bi:])
+
+def _build_premium(words, out_path, total_dur):
+    P = PREMIUM; from .config import FONT_TITLE
+    font = ImageFont.truetype(FONT_TITLE, P["size"]); events, overflow = [], []
+    chunks = phrase_chunks(words, P["chunk_chars"])
+    for ci, ch in enumerate(chunks):
+        text = two_lines(" ".join(x["w"] for x in ch), P["line_chars"], fits=lambda t: font.getlength(t) <= P["max_px"])
+        for line in text.split("\\N"):
+            if font.getlength(line) > W - 2 * MARGIN_X: overflow.append({"text": line, "px": round(font.getlength(line))})
+        end = min(ch[-1]["e"] + 0.25, chunks[ci + 1][0]["s"] if ci + 1 < len(chunks) else total_dur)
+        events.append(f"Dialogue: 0,{_t(ch[0]['s'])},{_t(end)},Cap,,0,0,0,,{{\\fad(70,50)\\fscx96\\fscy96\\t(0,120,\\fscx100\\fscy100)}}" + text)
+    head = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {W}
+PlayResY: {H}
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,{P["font"]},{P["size"]},{P["primary"]},&H00FFFFFF,{P["outline_c"]},&H00000000,0,0,0,0,100,100,0.5,0,1,{P["outline"]},0,2,{MARGIN_X},{MARGIN_X},{P["margin_v"]},1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    out_path.write_text(head + "\n".join(events) + "\n")
+    return {"events": len(events), "chunks": len(chunks), "overflow": overflow, "style": "premium"}
+
 def build_ass(words, out_path, total_dur, style="default"):
+    if style == "premium": return _build_premium(words, out_path, total_dur)
     pen = style == "pen"; z = style in ("zack", "pen"); size = ZACK["size"] if z else SIZE; mv = ZACK["margin_v"] if z else MARGIN_V
     up = (lambda x: x) if z else str.upper
     font = ImageFont.truetype(FONT_BODY, size, index=1)  # KR face in ttc

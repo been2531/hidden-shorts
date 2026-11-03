@@ -4,12 +4,12 @@
  "lang": "en",
  "voice": "M1",
  "speed": 1.1,
- "status": "assembly format ep1 (disassembled -> assembles -> works), pen watercolor look; NOT owner-reviewed, NOT uploaded",
+ "status": "assembly ep1 premium pass v2 (clean crisp 3D, cream backdrop + vignette, contact shadow, lower-third premium captions, writes-on-paper payoff); NOT owner-reviewed, NOT uploaded",
  "title": "What's Inside A Clicky Pen? 🤔",
  "chrome": false,
  "xfade": 0.0,
- "scrim": 60,
- "caption_style": "pen",
+ "scrim": 0,
+ "caption_style": "premium",
  "pads": {
   "lead": 0.1,
   "gap": 0.14,
@@ -38,7 +38,7 @@
   246,
   242
  ],
- "pen_style": "watercolor",
+ "pen_style": "clean",
  "format": {
   "name": "assembly",
   "object": "shotlib/objects/ballpoint_pen.json",
@@ -133,7 +133,7 @@
     {
      "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
      "at_frac": 0.0231,
-     "gain_db": -6
+     "gain_db": -11
     },
     {
      "file": "synth:whoosh_up",
@@ -310,37 +310,62 @@
     {
      "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
      "at_frac": 0.5375,
-     "gain_db": -8
+     "gain_db": -12
     }
    ]
   },
   {
-   "narration": "Let go, and it drops onto a ledge that holds the tip out. Click.",
+   "narration": "Let go, and it drops onto a ledge that holds the tip out, ready to write. Click.",
    "source": "PARKER-PAT",
    "visual": {
-    "type": "shot",
-    "label": "lock_out",
-    "template": "assembly",
-    "object": "ballpoint_pen",
-    "seconds": 3.0,
-    "params": {
-     "window": [
-      0.68,
-      0.78
-     ]
-    },
-    "fit": true,
+    "type": "sequence",
     "key": {
      "text": "1 PRESS = 2 CLICKS",
      "cue": "click",
      "hold": 1.6
-    }
+    },
+    "shots": [
+     {
+      "type": "shot",
+      "label": "lock_out",
+      "template": "assembly",
+      "object": "ballpoint_pen",
+      "seconds": 0.9,
+      "params": {
+       "window": [
+        0.68,
+        0.71
+       ]
+      },
+      "fit": true,
+      "key": {
+       "text": "1 PRESS = 2 CLICKS",
+       "cue": "click",
+       "hold": 1.6
+      }
+     },
+     {
+      "type": "shot",
+      "label": "writes",
+      "template": "assembly",
+      "object": "ballpoint_pen",
+      "seconds": 2.1,
+      "params": {
+       "window": [
+        0.71,
+        0.78
+       ]
+      },
+      "fit": true,
+      "cue": "holds"
+     }
+    ]
    },
    "sfx": [
     {
      "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
      "at_frac": 0.15,
-     "gain_db": -7
+     "gain_db": -11
     }
    ]
   },
@@ -385,14 +410,19 @@
     {
      "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
      "at_frac": 0.1288,
-     "gain_db": -8
+     "gain_db": -12
     },
     {
      "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
      "at_frac": 0.3258,
-     "gain_db": -6
+     "gain_db": -11
     }
    ]
   }
- ]
+ ],
+ "frame_blend": false,
+ "encode": {
+  "crf": 17,
+  "preset": "medium"
+ }
 }

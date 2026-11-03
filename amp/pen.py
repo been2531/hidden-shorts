@@ -117,8 +117,41 @@ def stylize_wc(rgb, out_w=None, out_h=None, p=None):
     out = out * (1 - gl_) + (TEAL / 255.0 * 1.15) * gl_
     return np.clip(out * 255, 0, 255).astype(np.uint8)
 
+OUT = {"line_lo": 60, "line_hi": 140, "line_px": 2, "ink": 0.82, "sharpen": 0.35, "grain": 0.012, "vignette": 0.10, "blur": 3}
+# "outline" (assembly default since 2026-11-03 21:10 KST, owner: premium = crisp clean 3D): keeps the 3D render's shading,
+# contrast and saturation untouched; adds only thin consistent ink contour lines (Canny on a bilateral-smoothed copy, 2 px),
+# a light unsharp mask after the 720->1080 upscale, very fine static paper grain and a soft vignette. No wash, no blur.
+
+@lru_cache(maxsize=2)
+def _paper_fine(w, h, grain, vig):
+    rng = np.random.default_rng(5)
+    g = cv2.GaussianBlur(rng.standard_normal((h, w)).astype(np.float32), (0, 0), 0.7); g /= g.std() + 1e-6
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); r2 = ((xx - w / 2) / (w * 0.62)) ** 2 + ((yy - h * 0.45) / (h * 0.62)) ** 2
+    return ((1.0 + grain * g) * (1.0 - vig * np.clip(r2, 0, 1.6) ** 1.3))[..., None]
+
+def stylize_outline(rgb, out_w=None, out_h=None, p=None):
+    p = {**OUT, **(p or {})}
+    W_, H_ = (out_w, out_h) if out_w else (rgb.shape[1], rgb.shape[0])
+    src = rgb if (rgb.shape[1], rgb.shape[0]) == (W_, H_) else cv2.resize(rgb, (W_, H_), interpolation=cv2.INTER_CUBIC)
+    f = src.astype(np.float32)
+    if p["sharpen"] > 0: f = f + p["sharpen"] * (f - cv2.GaussianBlur(f, (0, 0), 1.4))
+    if p["line_px"] > 0:
+        sm = cv2.bilateralFilter(rgb, 7, 40, 5)                               # edges at render res (stable, cheap)
+        e = cv2.Canny(cv2.GaussianBlur(sm, (0, 0), 0.8), p["line_lo"], p["line_hi"], L2gradient=True).astype(np.float32) / 255.0
+        e = cv2.resize(e, (W_, H_), interpolation=cv2.INTER_LINEAR)
+        k = max(1, int(round(p["line_px"])))
+        e = cv2.dilate(e, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k + 1, k + 1)))
+        e = np.clip(cv2.GaussianBlur(e, (0, 0), 0.7) * 1.6, 0, 1)[..., None] * p["ink"]
+        f = f * (1 - e) + INK[None, None] * e
+    f = f * _paper_fine(W_, H_, p["grain"], p["vignette"])
+    return np.clip(f, 0, 255).astype(np.uint8)
+
 def stylize(rgb, out_w=None, out_h=None, p=None):
     """rgb uint8 HxWx3 -> pen-look uint8 (out_h x out_w x 3). p["style"] == "watercolor" -> v2 ink + wash."""
+    if (p or {}).get("style") in ("outline", "clean"):   # clean = same pipeline, no ink lines
+        q = {k: v for k, v in p.items() if k != "style"}
+        if p["style"] == "clean": q["line_px"] = 0
+        return stylize_outline(rgb, out_w, out_h, q)
     if (p or {}).get("style") == "watercolor":
         return stylize_wc(rgb, out_w, out_h, {k: v for k, v in p.items() if k != "style"})
     p = {**PARAMS, **(p or {})}
