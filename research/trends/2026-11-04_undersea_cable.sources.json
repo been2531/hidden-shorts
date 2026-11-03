@@ -1,0 +1,24 @@
+{
+ "sources": [
+  {"id": "SCS_TPE", "url": "https://submarinecablestatus.com/incidents/2026-10-trans-pacific-express-tpe-cable-system-12", "accessed": "2026-11-04", "used_for": "TPE cable break ~1.6 km off Tamsui (Shalun), Taiwan, 3 Oct 2026, per Taiwan Ministry of Digital Affairs; traffic rerouted (Chunghwa Telecom); cause not established; ETR 30 Nov 2026"},
+  {"id": "SCS_SJC2", "url": "https://submarinecablestatus.com/incidents/2026-10-southeast-asia-japan-cable-2-sjc2-13", "accessed": "2026-11-04", "used_for": "SJC2 cut ~109 km from Chung Hom Kok, Hong Kong, 16 Oct 2026, per Taiwan MODA; rerouted over APG/APCN-2; cause not established; ETR 30 Dec 2026"},
+  {"id": "PLDT", "url": "https://main.pldt.com/article/pldt-cable-cut-advisory-oct-2-2026", "accessed": "2026-11-04", "used_for": "background only (not narrated): Philippines-Singapore cable cut 2 Oct 2026, rerouted, normal by 4 Oct; break location not disclosed"},
+  {"id": "GMA_DICT", "url": "https://www.gmanetwork.com/news/scitech/technology/1004568/slow-intermittent-internet-in-ph-on-friday-oct-10-2026-linked-to-submarine-cable-outage/story/", "accessed": "2026-11-04", "used_for": "background only (not narrated): DICT Sec. Aguda - sabotage one scenario, 'too early to say'; ~300 Gbps lost"},
+  {"id": "ISCPC_HB", "url": "https://www.iscpc.org/documents/?id=2115", "accessed": "2026-11-04", "used_for": "Routledge Handbook ch. (ICPC-hosted): deep-water cable inside->out = hair-like fibres in gel(thixotropic)-filled steel tube, steel wire strands for strength, copper conductor carrying power, polyethylene insulating sheath; 17-22 mm ~ garden hose; repeaters at intervals approaching 100 km, powered via the copper; erbium-doped fibres energised by lasers amplify the light"},
+  {"id": "KISORCA", "url": "https://kis-orca.org/subsea-cables/design/", "accessed": "2026-11-04", "used_for": "same layer order; repeaters every 50-80 km; erbium-doped fibre energised by lasers boosts the signal; fibres much thinner than a human hair"},
+  {"id": "PHOTONICA", "url": "https://www.photonica.io/glossary/submarine-cable", "accessed": "2026-11-04", "used_for": "repeaters typically 50-100 km apart; DC power fed from landing stations through the copper conductor, ~1 A, up to ~15 kV on the longest systems; sea return"},
+  {"id": "HACKADAY", "url": "https://hackaday.com/2023/08/08/under-the-sea-optical-repeaters-for-submarine-cables/", "accessed": "2026-11-04", "used_for": "power typically 10-15 kV, 1-2 A, repeaters in series; EDFA = pump laser (980/1480 nm) excites erbium, 1550 nm signal amplified"},
+  {"id": "OALC4", "url": "https://www.ic72.com/pdf_file/o/611053.pdf", "accessed": "2026-11-04", "used_for": "Alcatel OALC4 LW cable: fibres in a 2.3 mm steel tube with jelly, steel wire vault, welded copper tube, HDPE insulation, 17 mm"},
+  {"id": "ATLANTIC_TPE", "url": "https://atlantic-cable.com/Cables/2008TPE/index.htm", "accessed": "2026-11-04", "used_for": "Tyco LW: gel-filled loose tube, 24 stranded steel wires, welded copper, PE jacket; colour-coded fibres (look reference for the model)"},
+  {"id": "TG_FAQ", "url": "https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions", "accessed": "2026-11-04", "used_for": "garden-hose width; fibres ~ human hair; deep-sea cables lie on the ocean floor (buried near shore); ~200 faults/year (ICPC data); fishing vessels + dragging anchors = two-thirds of faults; sabotage exceedingly rare"}
+ ],
+ "fact_notes": [
+  "Hook names only the two breaks whose locations a regulator published (Taiwan MODA): TPE off Tamsui (3 Oct) and SJC2 ~109 km from Hong Kong (16 Oct). Both: cause not established -> narration 'The causes? Not established.' No sabotage claim is made.",
+  "'Traffic had to be rerouted': MODA lists alternative routes for both; Chunghwa Telecom confirmed rerouting (TPE).",
+  "Layer order follows the real deep-water lightweight design (ISCPC handbook / OALC4 / Tyco LW): polyethylene -> copper -> steel wires -> gel-filled tube -> fibres. (The owner's example order listed steel before copper; outer steel ARMOUR exists only on shallow-water cables, so the deep cable is modelled.)",
+  "'Up to fifteen thousand volts' = upper bound on the longest systems (Photonica ~15 kV; Hackaday 10-15 kV).",
+  "'Every fifty to a hundred kilometers' = typical repeater spacing (Photonica 50-100 km; KIS-ORCA 50-80 km; ISCPC 'approaching 100 km').",
+  "'About two hundred faults a year, mostly fishing gear and anchors' = TeleGeography citing ICPC (~200/yr; two-thirds fishing + anchors).",
+  "3D: own procedural generic cable + repeater (no brand, no official imagery); proportions enlarged for readability (real fibre ~0.25 mm in a ~2.3 mm tube inside a 17-22 mm cable); repeater interior illustrative (one coil + one pump laser shown; real repeaters hold one amplifier pair per fibre pair)."
+ ]
+}

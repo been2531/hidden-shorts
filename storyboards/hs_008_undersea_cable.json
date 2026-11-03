@@ -1,0 +1,613 @@
+{
+ "id": "hs_008_undersea_cable",
+ "brand": "hidden_systems",
+ "lang": "en",
+ "voice": "M1",
+ "speed": 1.15,
+ "status": "pre-production: stills + measured VO only (box rule: no full render on Wed morning); NOT rendered, NOT uploaded; target slot Tue 2026-11-10 22:00 KST (upload needs owner approval)",
+ "remake_of": "hs_001_undersea_cables (owner t111u)",
+ "title": "Undersea Cables: What's Inside The Internet's Lifeline? 🤔",
+ "title_keywords": [
+  "Undersea Cables",
+  "Submarine Cable"
+ ],
+ "title_alternatives": [
+  "Undersea Cables: Why Your Internet Runs On Copper And Glass 🤔",
+  "Undersea Cables: How Light Crosses The Ocean 🤔"
+ ],
+ "title_rule": "keyword-first (owner 2026-11-03 22:52 KST): core search keyword leads, <= ~60 chars, ends with 🤔",
+ "chrome": false,
+ "xfade": 0.0,
+ "scrim": 0,
+ "caption_style": "premium",
+ "pads": {
+  "lead": 0.1,
+  "gap": 0.08,
+  "tail": 0.12
+ },
+ "qa_shorts": {
+  "onset_max": 0.3,
+  "beat_range": [
+   1.5,
+   4.0
+  ],
+  "loop_max_diff": 999.0
+ },
+ "shot_defaults": {
+  "width": 720,
+  "height": 1280,
+  "fps": 30
+ },
+ "duration_range": [
+  30,
+  46
+ ],
+ "look": "pen",
+ "scrim_color": [
+  247,
+  246,
+  242
+ ],
+ "pen_style": "clean",
+ "frame_blend": false,
+ "encode": {
+  "crf": 17,
+  "preset": "medium"
+ },
+ "ambience": {
+  "synth": "underwater",
+  "gain_db": -34
+ },
+ "format": {
+  "name": "assembly",
+  "objects": [
+   "shotlib/objects/undersea_cable.json",
+   "shotlib/objects/undersea_repeater.json"
+  ],
+  "master_seconds": 39.232,
+  "loop": "none on purpose: owner asked to end on the cable lying across the seabed (loop QA threshold relaxed to 999)",
+  "mechanism": "repeater: pulse dims over distance -> enters housing (x-ray) -> pump laser on, erbium-doped coil glows -> pulse leaves bigger/brighter (held 1.0 s); copper line glows = powered from shore"
+ },
+ "style": {
+  "owner_note": "clean crisp 3D on cream (pen_style clean = no filter), captions lower third only, plain big keys at top (no box, no underline), no camera shake, slow mechanism holds; hs_001 '150–200 A YEAR' black box removed"
+ },
+ "sources": [
+  {
+   "id": "SCS_TPE",
+   "url": "https://submarinecablestatus.com/incidents/2026-10-trans-pacific-express-tpe-cable-system-12",
+   "accessed": "2026-11-04",
+   "used_for": "TPE cable break ~1.6 km off Tamsui (Shalun), Taiwan, 3 Oct 2026, per Taiwan Ministry of Digital Affairs; traffic rerouted (Chunghwa Telecom); cause not established; ETR 30 Nov 2026"
+  },
+  {
+   "id": "SCS_SJC2",
+   "url": "https://submarinecablestatus.com/incidents/2026-10-southeast-asia-japan-cable-2-sjc2-13",
+   "accessed": "2026-11-04",
+   "used_for": "SJC2 cut ~109 km from Chung Hom Kok, Hong Kong, 16 Oct 2026, per Taiwan MODA; rerouted over APG/APCN-2; cause not established; ETR 30 Dec 2026"
+  },
+  {
+   "id": "PLDT",
+   "url": "https://main.pldt.com/article/pldt-cable-cut-advisory-oct-2-2026",
+   "accessed": "2026-11-04",
+   "used_for": "background only (not narrated): Philippines-Singapore cable cut 2 Oct 2026, rerouted, normal by 4 Oct; break location not disclosed"
+  },
+  {
+   "id": "GMA_DICT",
+   "url": "https://www.gmanetwork.com/news/scitech/technology/1004568/slow-intermittent-internet-in-ph-on-friday-oct-10-2026-linked-to-submarine-cable-outage/story/",
+   "accessed": "2026-11-04",
+   "used_for": "background only (not narrated): DICT Sec. Aguda - sabotage one scenario, 'too early to say'; ~300 Gbps lost"
+  },
+  {
+   "id": "ISCPC_HB",
+   "url": "https://www.iscpc.org/documents/?id=2115",
+   "accessed": "2026-11-04",
+   "used_for": "Routledge Handbook ch. (ICPC-hosted): deep-water cable inside->out = hair-like fibres in gel(thixotropic)-filled steel tube, steel wire strands for strength, copper conductor carrying power, polyethylene insulating sheath; 17-22 mm ~ garden hose; repeaters at intervals approaching 100 km, powered via the copper; erbium-doped fibres energised by lasers amplify the light"
+  },
+  {
+   "id": "KISORCA",
+   "url": "https://kis-orca.org/subsea-cables/design/",
+   "accessed": "2026-11-04",
+   "used_for": "same layer order; repeaters every 50-80 km; erbium-doped fibre energised by lasers boosts the signal; fibres much thinner than a human hair"
+  },
+  {
+   "id": "PHOTONICA",
+   "url": "https://www.photonica.io/glossary/submarine-cable",
+   "accessed": "2026-11-04",
+   "used_for": "repeaters typically 50-100 km apart; DC power fed from landing stations through the copper conductor, ~1 A, up to ~15 kV on the longest systems; sea return"
+  },
+  {
+   "id": "HACKADAY",
+   "url": "https://hackaday.com/2023/08/08/under-the-sea-optical-repeaters-for-submarine-cables/",
+   "accessed": "2026-11-04",
+   "used_for": "power typically 10-15 kV, 1-2 A, repeaters in series; EDFA = pump laser (980/1480 nm) excites erbium, 1550 nm signal amplified"
+  },
+  {
+   "id": "OALC4",
+   "url": "https://www.ic72.com/pdf_file/o/611053.pdf",
+   "accessed": "2026-11-04",
+   "used_for": "Alcatel OALC4 LW cable: fibres in a 2.3 mm steel tube with jelly, steel wire vault, welded copper tube, HDPE insulation, 17 mm"
+  },
+  {
+   "id": "ATLANTIC_TPE",
+   "url": "https://atlantic-cable.com/Cables/2008TPE/index.htm",
+   "accessed": "2026-11-04",
+   "used_for": "Tyco LW: gel-filled loose tube, 24 stranded steel wires, welded copper, PE jacket; colour-coded fibres (look reference for the model)"
+  },
+  {
+   "id": "TG_FAQ",
+   "url": "https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions",
+   "accessed": "2026-11-04",
+   "used_for": "garden-hose width; fibres ~ human hair; deep-sea cables lie on the ocean floor (buried near shore); ~200 faults/year (ICPC data); fishing vessels + dragging anchors = two-thirds of faults; sabotage exceedingly rare"
+  }
+ ],
+ "fact_notes": [
+  "Hook names only the two breaks whose locations a regulator published (Taiwan MODA): TPE off Tamsui (3 Oct) and SJC2 ~109 km from Hong Kong (16 Oct). Both: cause not established -> narration 'The causes? Not established.' No sabotage claim is made.",
+  "'Traffic had to be rerouted': MODA lists alternative routes for both; Chunghwa Telecom confirmed rerouting (TPE).",
+  "Layer order follows the real deep-water lightweight design (ISCPC handbook / OALC4 / Tyco LW): polyethylene -> copper -> steel wires -> gel-filled tube -> fibres. (The owner's example order listed steel before copper; outer steel ARMOUR exists only on shallow-water cables, so the deep cable is modelled.)",
+  "'Up to fifteen thousand volts' = upper bound on the longest systems (Photonica ~15 kV; Hackaday 10-15 kV).",
+  "'Every fifty to a hundred kilometers' = typical repeater spacing (Photonica 50-100 km; KIS-ORCA 50-80 km; ISCPC 'approaching 100 km').",
+  "'About two hundred faults a year, mostly fishing gear and anchors' = TeleGeography citing ICPC (~200/yr; two-thirds fishing + anchors).",
+  "3D: own procedural generic cable + repeater (no brand, no official imagery); proportions enlarged for readability (real fibre ~0.25 mm in a ~2.3 mm tube inside a 17-22 mm cable); repeater interior illustrative (one coil + one pump laser shown; real repeaters hold one amplifier pair per fibre pair)."
+ ],
+ "scenes": [
+  {
+   "narration": "In October, undersea cables broke off Taiwan and Hong Kong. Traffic had to be rerouted.",
+   "source": "SCS_TPE,SCS_SJC2",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "hook_snap",
+      "template": "assembly",
+      "object": "undersea_cable",
+      "seconds": 2.4,
+      "params": {
+       "window": [
+        0.0,
+        0.06117
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "cut_face_dark",
+      "template": "assembly",
+      "object": "undersea_cable",
+      "seconds": 2.52,
+      "params": {
+       "window": [
+        0.06117,
+        0.12546
+       ]
+      },
+      "fit": true,
+      "cue": "Traffic"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "gain_db": -17,
+     "at_master": 0.22,
+     "dur": 0.25
+    },
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -16,
+     "at_master": 0.25,
+     "dur": 0.6
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/glass_02.ogg",
+     "gain_db": -27,
+     "at_master": 1.55,
+     "dur": 0.3
+    }
+   ]
+  },
+  {
+   "narration": "The causes? Not established. So what's inside one?",
+   "source": "SCS_TPE,SCS_SJC2",
+   "visual": {
+    "type": "shot",
+    "label": "cut_face",
+    "template": "assembly",
+    "object": "undersea_cable",
+    "seconds": 2.76,
+    "params": {
+     "window": [
+      0.12546,
+      0.19573
+     ]
+    },
+    "fit": true
+   }
+  },
+  {
+   "narration": "First, polyethylene insulates it from the sea.",
+   "source": "ISCPC_HB,KISORCA",
+   "visual": {
+    "type": "shot",
+    "label": "peel_pe",
+    "template": "assembly",
+    "object": "undersea_cable",
+    "seconds": 2.14,
+    "params": {
+     "window": [
+      0.19573,
+      0.25036
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -22,
+     "at_master": 7.929,
+     "dur": 0.9
+    }
+   ]
+  },
+  {
+   "narration": "Then copper, carrying power. Up to fifteen thousand volts.",
+   "source": "ISCPC_HB,PHOTONICA,HACKADAY",
+   "visual": {
+    "type": "shot",
+    "label": "peel_copper",
+    "template": "assembly",
+    "object": "undersea_cable",
+    "seconds": 3.25,
+    "params": {
+     "window": [
+      0.25036,
+      0.3331
+     ]
+    },
+    "fit": true,
+    "key": {
+     "text": "15,000 V",
+     "cue": "fifteen",
+     "hold": 1.9,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 124
+    }
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -23,
+     "at_master": 10.072,
+     "dur": 0.8
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/machine_02.ogg",
+     "gain_db": -30,
+     "at_master": 11.222,
+     "dur": 1.4
+    }
+   ]
+  },
+  {
+   "narration": "Steel wires for strength. At the core, a gel-filled tube holds fibers thin as a hair.",
+   "source": "ISCPC_HB,OALC4,TG_FAQ",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "peel_steel",
+      "template": "assembly",
+      "object": "undersea_cable",
+      "seconds": 1.9,
+      "params": {
+       "window": [
+        0.3331,
+        0.38153
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "core_fibers",
+      "template": "assembly",
+      "object": "undersea_cable",
+      "seconds": 2.76,
+      "params": {
+       "window": [
+        0.38153,
+        0.45198
+       ]
+      },
+      "fit": true,
+      "cue": "core"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -23,
+     "at_master": 13.218,
+     "dur": 0.8
+    },
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -25,
+     "at_master": 15.017999999999999,
+     "dur": 0.7
+    }
+   ]
+  },
+  {
+   "narration": "Now slowly. Light fades. So every fifty to a hundred kilometers, a repeater boosts it.",
+   "source": "KISORCA,PHOTONICA,ISCPC_HB",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "light_fades",
+      "template": "assembly",
+      "object": "undersea_repeater",
+      "seconds": 3.0,
+      "params": {
+       "window": [
+        0.45198,
+        0.52845
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "to_repeater",
+      "template": "assembly",
+      "object": "undersea_repeater",
+      "seconds": 3.07,
+      "params": {
+       "window": [
+        0.52845,
+        0.6066
+       ]
+      },
+      "fit": true,
+      "cue": "every"
+     }
+    ],
+    "key": {
+     "text": "50–100 KM",
+     "cue": "fifty",
+     "hold": 2.2,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 124
+    }
+   },
+   "beat": "mechanism",
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -25,
+     "at_master": 21.332,
+     "dur": 0.9
+    }
+   ]
+  },
+  {
+   "narration": "Lasers energize erbium-doped fiber, and the light leaves stronger.",
+   "source": "ISCPC_HB,KISORCA,HACKADAY",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "laser_pump",
+      "template": "assembly",
+      "object": "undersea_repeater",
+      "seconds": 2.4,
+      "params": {
+       "window": [
+        0.6066,
+        0.66777
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "light_out",
+      "template": "assembly",
+      "object": "undersea_repeater",
+      "seconds": 2.56,
+      "params": {
+       "window": [
+        0.66777,
+        0.73305
+       ]
+      },
+      "fit": true,
+      "cue": "light"
+     }
+    ]
+   },
+   "beat": "mechanism",
+   "pause_after": 1.0,
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -22,
+     "at_master": 23.997999999999998
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/machine_01.ogg",
+     "gain_db": -27,
+     "at_master": 24.398,
+     "dur": 3.0
+    },
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -22,
+     "at_master": 27.098,
+     "dur": 0.7
+    }
+   ]
+  },
+  {
+   "narration": "That copper powers it, all the way from shore.",
+   "source": "ISCPC_HB,PHOTONICA",
+   "visual": {
+    "type": "shot",
+    "label": "copper_power",
+    "template": "assembly",
+    "object": "undersea_repeater",
+    "seconds": 2.16,
+    "params": {
+     "window": [
+      0.73305,
+      0.78816
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/machine_03.ogg",
+     "gain_db": -29,
+     "at_master": 28.859,
+     "dur": 1.6
+    }
+   ]
+  },
+  {
+   "narration": "Put it back together: as wide as a garden hose.",
+   "source": "TG_FAQ,ISCPC_HB",
+   "visual": {
+    "type": "shot",
+    "label": "reassemble_hose",
+    "template": "assembly",
+    "object": "undersea_cable",
+    "seconds": 2.5,
+    "params": {
+     "window": [
+      0.78816,
+      0.85186
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -21,
+     "at_master": 31.221,
+     "dur": 0.12
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -21,
+     "at_master": 31.471,
+     "dur": 0.12
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -21,
+     "at_master": 31.721,
+     "dur": 0.12
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -21,
+     "at_master": 31.971,
+     "dur": 0.12
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/plop_01.ogg",
+     "gain_db": -26,
+     "at_master": 32.371
+    }
+   ]
+  },
+  {
+   "narration": "In the deep, it lies right on the sea floor.",
+   "source": "TG_FAQ",
+   "visual": {
+    "type": "shot",
+    "label": "seabed",
+    "template": "path_follow",
+    "seconds": 3.0,
+    "params": {
+     "camera": "track_low",
+     "world": {
+      "type": "seabed",
+      "seed": 7
+     }
+    },
+    "fit": true
+   }
+  },
+  {
+   "narration": "About two hundred faults a year, mostly from fishing gear and anchors.",
+   "source": "TG_FAQ",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "dive",
+      "template": "path_follow",
+      "seconds": 2.67,
+      "params": {
+       "camera": "descend_to_track",
+       "world": {
+        "type": "seabed",
+        "seed": 7
+       },
+       "pulse": {
+        "from": -16,
+        "to": 0
+       }
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "anchor",
+      "template": "machine_action",
+      "seconds": 2.33,
+      "params": {
+       "machine": "anchor_drag",
+       "frames": [
+        1,
+        35
+       ]
+      },
+      "fit": true,
+      "cue": "fishing"
+     }
+    ],
+    "key": {
+     "text": "~200 / YEAR",
+     "cue": "hundred",
+     "hold": 1.9,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 124
+    }
+   }
+  }
+ ]
+}

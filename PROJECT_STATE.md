@@ -2,7 +2,13 @@
 
 Repo: **github.com/been2531/hidden-shorts** (private; remote `origin`, branch `main`; push with `HIDDEN_SHORTS_GH_TOKEN` via `http.extraheader`, never in URL/config). Local folder stays `/workspace/autonomous-media-pipeline`.
 
-_Last updated: 2026-11-03 21:25 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
+_Last updated: 2026-11-04 08:00 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
+
+## Update 2026-11-04 08:00 KST — hs_008 undersea cable remake: PRE-PRODUCTION done (stills only, NOT rendered, NOT uploaded)
+- Owner t111u approved remaking hs_001. Target Tue 2026-11-10 22:00 KST (upload needs separate approval). Full render deferred (Wed-morning box rule).
+- New reusable objects `shotlib/objects/undersea_cable.json` (deep-sea LW cable, real layer order PE→copper→steel wires→gel tube→fibres; snap/peel/reassemble timeline) + `undersea_repeater.json` (EDFA: pulse fades, pump laser + erbium coil, pulse leaves stronger; copper powered from shore) — builder `tools/obj_undersea_cable.py`.
+- `tools/tts_measure.py` = TTS-only length check (same pads/mechanism speed as make_episode) → `cache/tts_measure_<id>/windows.json`; `tools/hs008_common.py` (narration), `tools/sb_hs008.py` (storyboard), `tools/stills_hs008.py` (look-lock stills + contact sheet, out/ local).
+- VO measured 39.23 s / 120 words. Research + sources + checklist: `research/trends/2026-11-04_undersea_cable.md` (+ `.sources.json`).
 
 ## STANDING RULE — render cost (owner, 2026-11-03 17:17 / 17:25 KST)
 - Visual render budget: **<=10-20 min wall per episode on the box** (nice 19, <=3 cores via `taskset`; yield to Shorts Manager). Never 1-2 h renders.
