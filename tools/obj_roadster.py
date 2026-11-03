@@ -22,7 +22,7 @@ FAN = dict(color=[0.04, 0.42, 0.45], metal=0.4, rough=0.35)
 RUB = dict(color=[0.05, 0.05, 0.055], rough=0.8)
 PLUME = dict(color=[0.70, 0.88, 1.0], emit=[0.6, 0.85, 1.0], rough=1.0, side="double", alpha=0.42, emitStrength=0.6)
 STREAK = [0.05, 0.55, 0.62]
-XF, XR, TRK, RW = -1.36, 1.26, 0.76, 0.355       # front / rear axle x, wheel centre |y|, wheel radius
+XF, XR, TRK, RW = -1.34, 1.45, 0.76, 0.35   # v4: axles measured off the press side view (cd_15)       # front / rear axle x, wheel centre |y|, wheel radius
 
 # ---------------- body loft: sections [x, hw, zb, zt, pTop, pBot, zbSide] ----------------
 def lerp(pts, x):
@@ -30,9 +30,11 @@ def lerp(pts, x):
         if a <= x <= b: f = (x - a) / (b - a); f = f * f * (3 - 2 * f); return va + (vb - va) * f
     return pts[0][1] if x < pts[0][0] else pts[-1][1]
 # wedge: thin low nose -> straight rising hood line -> high flat Kamm tail (vertical cut, the end cap)
-TOP = [(-2.16, 0.38), (-2.08, 0.44), (-1.8, 0.51), (-1.36, 0.60), (-1.0, 0.65), (-0.5, 0.69), (0.5, 0.73), (1.26, 0.79), (1.8, 0.85), (2.1, 0.88), (2.16, 0.87)]
-HW = [(-2.16, 0.66), (-2.08, 0.84), (-1.8, 0.95), (-1.36, 0.99), (-0.6, 0.965), (0.3, 0.955), (1.26, 1.0), (1.9, 0.985), (2.16, 0.95)]
-BOT = [(-2.16, 0.27), (-2.04, 0.16), (2.0, 0.16), (2.16, 0.22)]
+# v4 profile measured off cd_15 (side view): thin wedge nose (face 0.22-0.44), fender 0.72 over the front axle,
+# belt rising 0.76 -> 0.90 to a high vertical Kamm tail
+TOP = [(-2.16, 0.40), (-2.10, 0.47), (-1.8, 0.60), (-1.34, 0.70), (-1.0, 0.745), (0.0, 0.78), (1.0, 0.84), (1.6, 0.88), (2.1, 0.905), (2.16, 0.90)]
+HW = [(-2.16, 0.74), (-2.08, 0.88), (-1.8, 0.95), (-1.34, 0.99), (-0.6, 0.965), (0.4, 0.955), (1.45, 1.0), (1.95, 0.985), (2.16, 0.95)]
+BOT = [(-2.16, 0.25), (-2.05, 0.14), (2.0, 0.14), (2.16, 0.20)]
 def lin(pts, x):   # v3: linear + smoothing (smoothstep per segment gave a wavy roofline)
     for (a, va), (b, vb) in zip(pts, pts[1:]):
         if a <= x <= b: return va + (vb - va) * (x - a) / (b - a)
@@ -46,12 +48,32 @@ def arch(x):
     return None
 secs = []
 xs = [-2.16 + 4.32 * k / 120 for k in range(121)]
-for x in xs: secs.append([round(x, 4), round(sm(HW, x), 4), round(lerp(BOT, x), 4), round(sm(TOP, x), 4), 5.5, 6.0, arch(x)])   # boxier, crisper sections
+for x in xs: secs.append([round(x, 4), round(sm(HW, x), 4), round(lerp(BOT, x), 4), round(sm(TOP, x), 4), round(2.6 + 2.9 * min(1, max(0, (x + 2.16) / 0.7)), 3), 6.0, arch(x)])   # chamfered nose corners -> crisp flat sides   # boxier, crisper sections
 # long greenhouse: windshield starts just behind the front wheel, peaks mid-cabin, tapers (top view = teardrop) to just before the tail
-CTOP = [(-1.28, 0.60), (-0.85, 0.80), (-0.4, 0.97), (0.1, 1.09), (0.6, 1.12), (1.1, 1.07), (1.55, 0.99), (1.92, 0.90)]
-CHW = [(-1.28, 0.66), (-0.7, 0.80), (0.2, 0.81), (0.9, 0.72), (1.5, 0.52), (1.92, 0.28)]
-csecs = [[round(x, 4), round(sm(CHW, x, 0.3), 4), 0.58, round(sm(CTOP, x, 0.3), 4), 4.0, 4.0, None] for x in [-1.28 + 3.20 * k / 76 for k in range(77)]]
-
+# v4 greenhouse = gold glass shell + body-coloured frame bands (A-pillar/roof rail line, B-pillar, rear buttress)
+CTOP = [(-1.24, 0.74), (-0.75, 0.92), (-0.25, 1.06), (0.25, 1.10), (0.7, 1.09), (1.1, 1.045), (1.6, 0.96), (1.95, 0.915)]
+CHW = [(-1.24, 0.80), (-0.5, 0.80), (0.3, 0.77), (1.0, 0.66), (1.6, 0.46), (1.95, 0.22)]
+CZB, CBELT, CPT = 0.58, 0.2, 4.0
+cxs = [-1.24 + 3.19 * k / 90 for k in range(91)]
+csecs = [[round(x, 4), round(sm(CHW, x, 0.3), 4), CZB, round(sm(CTOP, x, 0.3), 4), CPT, 4.0, None] for x in cxs]
+def half_w(hw, zb, zt, belt, pt, pb, z):   # half-width of a loft section at height z (superellipse inverse)
+    zm = zb + belt * (zt - zb)
+    if z >= zt or z <= zb: return 0.0
+    if z >= zm: s_ = ((z - zm) / (zt - zm)) ** (pt / 2); return hw * max(0.0, 1 - s_ * s_) ** (1 / pt)
+    s_ = ((zm - z) / (zm - zb)) ** (pb / 2); return hw * max(0.0, 1 - s_ * s_) ** (1 / pb)
+def cab_w(x, z): return half_w(sm(CHW, x, 0.3), CZB, sm(CTOP, x, 0.3), CBELT, CPT, 4.0, z)
+RAIL = 0.075   # roof rail sits this far below the cabin crown -> along the windshield it reads as the A-pillar line
+def band(xs, zfun, wfun, th):   # thin plate whose outer rim stands 6 mm proud of a surface -> a crisp line
+    return [[round(x, 4), round(wfun(x, zfun(x)) + 0.006, 4), round(zfun(x) - th, 4), round(zfun(x) + th, 4), 8.0, 8.0, None] for x in xs]
+rail = band([x for x in cxs if x < 1.9], lambda x: sm(CTOP, x, 0.3) - RAIL, cab_w, 0.011)
+def slab(x0, x1, n=8):   # body-coloured slice from the belt up to the rail (B-pillar / buttress); top hidden under the crown
+    out = []
+    for k in range(n + 1):
+        x = x0 + (x1 - x0) * k / n; zt = sm(CTOP, x, 0.3) - RAIL
+        out.append([round(x, 4), round(max(cab_w(x, z) for z in [CZB + 0.02 + (zt - CZB - 0.02) * j / 12 for j in range(13)]) + 0.006, 4), CZB + 0.02, round(zt, 4), 8.0, 8.0, None])
+    return out
+bpil = slab(0.50, 0.58, 3)
+butt = slab(1.08, 1.92, 14)
 # ---------------- timeline ----------------
 AT = dict(tank_a=4.7, tank_b=5.2, valve=5.8, rear=8.2, under=9.6, front=10.8, fans=12.6, skirt=14.4, wheels=15.8, body=16.8, canopy=17.3, lights=17.7)
 FLY = u(0.7)
@@ -110,40 +132,92 @@ for i, (x, s) in enumerate(((XF, -1), (XF, 1), (XR, -1), (XR, 1))):
              dict(geo=dict(type="array", count=6, radius=0.135, phase=8, geo=dict(type="box", size=[0.235, 0.032, 0.026])), pos=[0, 0, 0.278], color=[0.74, 0.75, 0.77], metal=1.0, rough=0.2),
              dict(geo=dict(type="cyl", r=0.045, h=0.03), pos=[0, 0, 0.28], color=[0.10, 0.10, 0.11], metal=0.8, rough=0.3)])
 BLK = dict(color=[0.035, 0.036, 0.04], metal=0.3, rough=0.45)
-body_sub = [dict(geo=dict(type="box", size=[1.86, 0.05, 0.17], bevel=0.02), pos=[-0.05, s * 0.972, 0.265], **BLK) for s in (-1, 1)]      # black rocker band
-body_sub += [dict(geo=dict(type="box", size=[0.17, 0.05, 0.035], bevel=0.012), pos=[-0.86, s * 0.985, 0.60], rot=[0, 0, s * 8], **BLK) for s in (-1, 1)]   # camera winglet
-body_sub += [dict(geo=dict(type="box", size=[0.06, 1.28, 0.07], bevel=0.02), pos=[-2.13, 0, 0.235], **BLK)]                         # front lower lip / intake
+def body_w(x, z): return half_w(sm(HW, x), lerp(BOT, x), sm(TOP, x), 0.40, 2.6 + 2.9 * min(1, max(0, (x + 2.16) / 0.7)), 6.0, z)
+def crease_z(x): zb, zt = lerp(BOT, x), sm(TOP, x); zm = zb + 0.40 * (zt - zb); return zm + 0.55 * (zt - zm)
+crease = band([-1.98 + 4.12 * k / 80 for k in range(81)], crease_z, body_w, 0.006)
+ROCK = [[XF + 0.40, 0.13], [XR - 0.40, 0.13], [XR - 0.42, 0.40], [XF + 0.42, 0.25]]   # black lower band, tapers up to the rear
+body_sub = [dict(geo=dict(type="extrude", shape=ROCK, depth=0.035), pos=[0, 1.0 if s > 0 else -0.965, 0], rot=[90, 0, 0], **BLK) for s in (-1, 1)]   # black rocker wedge
+body_sub += [dict(geo=dict(type="loft", secs=crease, ring=48, belt=0.5), pos=[0, 0, 0], color=[0.70, 0.705, 0.70], metal=0.15, rough=0.35)]   # single side crease line
+body_sub += [dict(geo=dict(type="box", size=[0.17, 0.05, 0.035], bevel=0.012), pos=[-0.80, s * 0.975, 0.56], rot=[0, 0, s * 8], **BLK) for s in (-1, 1)]   # camera winglet
+body_sub += [dict(geo=dict(type="box", size=[0.06, 1.28, 0.07], bevel=0.02), pos=[-2.13, 0, 0.20], **BLK)]                         # front lower lip / intake
 body_sub += [dict(geo=dict(type="box", size=[0.05, 1.74, 0.34], bevel=0.02), pos=[2.155, 0, 0.36], **BLK)]                          # rear diffuser panel (4 ports sit in it)
 body_sub += [dict(geo=dict(type="box", size=[0.20, 1.86, 0.025], bevel=0.01), pos=[2.02, 0, 1.06], rot=[0, -6, 0], **BLK)]          # pop-up rear wing (demo car)
 body_sub += [dict(geo=dict(type="box", size=[0.06, 0.03, 0.20], bevel=0.008), pos=[1.98, s * 0.42, 0.96], **BLK) for s in (-1, 1)]
 body_sub += [dict(geo=dict(type="box", size=[0.24, 0.02, 0.12], bevel=0.008), pos=[2.03, s * 0.93, 1.03], **BLK) for s in (-1, 1)]   # wing end plates
 add("body", dict(type="loft", secs=secs, ring=72, belt=0.40, tub=0.60), {**PAINT, "side": "double"}, [0, 0, 0], [0, 0, 0], AT["body"], [0, 1.5, 6.0], fly=u(0.8), sub=body_sub)
-add("canopy", dict(type="loft", secs=csecs, ring=56, belt=0.2), {**GLASS, "side": "double"}, [0, 0, 0], [0, 0, 0], AT["canopy"], [0, 1.2, 5.0], fly=u(0.6))
+add("canopy", dict(type="loft", secs=csecs, ring=64, belt=CBELT), {**GLASS, "side": "double"}, [0, 0, 0], [0, 0, 0], AT["canopy"], [0, 1.2, 5.0], fly=u(0.6),
+    sub=[dict(geo=dict(type="loft", secs=sec, ring=48, belt=0.5), pos=[0, 0, 0], **PAINT) for sec in (rail, bpil, butt)])
 LIT = dict(color=[0.95, 0.96, 1.0], emit=[0.95, 0.97, 1.0], rough=0.2, emitStrength=1.4)
 add("lights", dict(type="sphere", r=0.001), LIT, [0, 0, 0], [0, 0, 0], AT["lights"], [0, 0, 5.5], fly=u(0.4),
-    sub=[dict(geo=dict(type="box", size=[0.03, 1.40, 0.055], bevel=0.01), pos=[-2.152, 0, 0.325], color=[0.03, 0.03, 0.035], rough=0.3),   # dark slot
-         dict(geo=dict(type="box", size=[0.03, 1.36, 0.018], bevel=0.008), pos=[-2.168, 0, 0.33], **LIT)]                     # full-width front light bar (hidden headlights)
-       + [dict(geo=dict(type="box", size=[0.22, 0.02, 0.02], bevel=0.008), pos=[-2.07, s * 0.74, 0.345], rot=[0, -10, s * -38], **LIT) for s in (-1, 1)]   # bar wraps the corners
+    sub=[dict(geo=dict(type="box", size=[0.025, 1.32, 0.040], bevel=0.008), pos=[-2.158, 0, 0.372], color=[0.03, 0.03, 0.035], rough=0.3),   # dark slot
+         dict(geo=dict(type="box", size=[0.02, 1.26, 0.009], bevel=0.004), pos=[-2.168, 0, 0.372], **LIT)]                     # thin full-width front light bar (hidden headlights)
        + [dict(geo=dict(type="box", size=[0.03, 1.80, 0.03], bevel=0.01), pos=[2.165, 0, 0.86], color=[0.8, 0.04, 0.03], emit=[1.0, 0.05, 0.03], rough=0.3)])   # full-width red tail bar
 # road plank (S7: suction / upside down). Lives in root so it stays with the car; ground plane z = 0 = roll axis height
 add("road", dict(type="box", size=[7.0, 2.8, 0.03]), dict(color=[0.25, 0.255, 0.27], rough=0.9), [0, 0, -0.015], [0, 0, 0], 0.0, [0, 0, 0], fly=u(0.01))
 parts[-1]["sub"] = [dict(geo=dict(type="box", size=[0.6, 0.08, 0.034]), pos=[x, 0, 0.001], color=[0.95, 0.93, 0.85], rough=0.6) for x in (-2.8, -1.6, -0.4, 0.8, 2.0, 3.2)]
 
-# line-up of cars under the hovering hero (the demo 'kickflip' jumped a line-up of Tesla models). Generic sedans, no brand.
-# Root-space parts countered by -root z so they stay on the ground; only visible in the hero / loop frames.
-HV = 1.62   # hero hover height (car bottom ~1.8 m clears the ~1.38 m roofs)
-SED_TOP = [(-2.2, 0.58), (-1.9, 0.68), (-1.0, 0.75), (1.2, 0.79), (2.0, 0.78), (2.2, 0.66)]
-SED_HW = [(-2.2, 0.62), (-1.9, 0.76), (0, 0.80), (1.9, 0.78), (2.2, 0.66)]
-sed = [[round(x, 3), round(lerp(SED_HW, x), 3), 0.20, round(lerp(SED_TOP, x), 3), 2.6, 5.0, None] for x in [-2.2 + 4.4 * k / 40 for k in range(41)]]
-SED_C = [(-0.95, 0.70), (-0.35, 1.18), (0.45, 1.27), (1.35, 1.08), (1.85, 0.76)]
-sedc = [[round(x, 3), round(0.66 - 0.12 * abs(x - 0.4) / 1.4, 3), 0.70, round(lerp(SED_C, x), 3), 2.2, 4.0, None] for x in [-0.9 + 2.75 * k / 30 for k in range(31)]]
+# line-up = the demo 'kickflip' line-up (Model 3 blue, Model Y red, Cybertruck stainless): own simplified 3D, no logos.
+# Root-space parts; actions counter the root so they stay put in the world. Hero/loop: parked side by side (seen in
+# profile, the Roadster hovers over the Model Y). Hop (S10): turned 90 deg into a row the Roadster jumps over.
+HV = 1.78   # hero hover height (Roadster bottom ~1.92 m clears the 1.62 m Model Y)
+def car_loft(L, TOPp, HWp, zb, axles, wr, pt=3.6, n=56):
+    def ar(x):
+        for xw in axles:
+            d = abs(x - xw); R = wr + 0.05
+            if d < R: return round(wr - 0.03 + math.sqrt(R * R - d * d), 4)
+        return None
+    return [[round(x, 4), round(sm(HWp, x, 0.2), 4), zb, round(sm(TOPp, x, 0.2), 4), pt, 5.0, ar(x)] for x in [-L + 2 * L * k / n for k in range(n + 1)]]
+def cab_loft(x0, x1, TOPp, HWp, zb, pt=3.0, n=30):
+    return [[round(x, 4), round(sm(HWp, x, 0.25), 4), zb, round(sm(TOPp, x, 0.25), 4), pt, 4.0, None] for x in [x0 + (x1 - x0) * k / n for k in range(n + 1)]]
+LG = dict(color=[0.05, 0.06, 0.075], metal=0.6, rough=0.08, env_k=2.2, side="double")   # dark tinted glass
+def wheels(axles, wr, y, rim):
+    out = []
+    for wx in axles:
+        for sy in (-1, 1):
+            out.append(dict(geo=dict(type="cyl", r=wr, h=0.24, seg=40), pos=[wx, sy * (y - 0.20), wr], rot=[-90 * sy, 0, 0], **TIRE))
+            out.append(dict(geo=dict(type="cyl", r=wr * 0.66, h=0.02, seg=40), pos=[wx, sy * (y + 0.04), wr], rot=[-90 * sy, 0, 0], **rim))
+    return out
+RIMD = dict(color=[0.22, 0.23, 0.25], metal=0.9, rough=0.3)
+# Model 3 (2024 'Highland' proportions): 4.72 x 1.85 x 1.44 m, low rounded nose, fastback glass roof
+M3 = dict(body=car_loft(2.36, [(-2.36, 0.56), (-2.2, 0.70), (-1.6, 0.80), (-1.0, 0.86), (0.4, 0.93), (1.8, 0.99), (2.3, 0.95), (2.36, 0.80)],
+                        [(-2.36, 0.66), (-2.15, 0.86), (-1.4, 0.925), (1.4, 0.925), (2.2, 0.86), (2.36, 0.76)], 0.17, (-1.44, 1.44), 0.34),
+          cab=cab_loft(-1.12, 1.9, [(-1.12, 0.84), (-0.4, 1.34), (0.3, 1.44), (1.1, 1.34), (1.9, 0.98)], [(-1.12, 0.76), (0.3, 0.74), (1.9, 0.56)], 0.80),
+          axles=(-1.44, 1.44), wr=0.34, w=0.925, col=[0.05, 0.13, 0.42])
+# Model Y (2025 'Juniper'): 4.79 x 1.92 x 1.62 m, taller crossover, hatch, full-width rear light bar
+MY = dict(body=car_loft(2.39, [(-2.39, 0.62), (-2.2, 0.78), (-1.6, 0.90), (-1.0, 0.96), (0.4, 1.04), (1.8, 1.10), (2.3, 1.07), (2.39, 0.90)],
+                        [(-2.39, 0.70), (-2.15, 0.90), (-1.4, 0.96), (1.4, 0.96), (2.2, 0.90), (2.39, 0.80)], 0.19, (-1.45, 1.45), 0.36),
+          cab=cab_loft(-1.05, 2.25, [(-1.05, 0.93), (-0.3, 1.50), (0.4, 1.62), (1.3, 1.57), (2.0, 1.32), (2.25, 1.12)], [(-1.05, 0.78), (0.4, 0.78), (2.25, 0.62)], 0.90),
+          axles=(-1.45, 1.45), wr=0.36, w=0.96, col=[0.62, 0.035, 0.035])
 LINEUP = []
-for i, (y, col) in enumerate(((-2.05, [0.07, 0.16, 0.45]), (0.0, [0.62, 0.05, 0.05]), (2.05, [0.74, 0.63, 0.42]))):   # parked side by side, seen in profile (like the demo line-up)
-    LINEUP.append(f"lineup{i}")
-    lp = dict(color=col, metal=0.5, rough=0.26, env_k=1.3, side="double")
-    add(f"lineup{i}", dict(type="loft", secs=sed, ring=40, belt=0.5), lp, [0.15, y, 0], [0, 0, 0], 0.0, [0, 0, 0], fly=u(0.01),
-        sub=[dict(geo=dict(type="loft", secs=sedc, ring=40, belt=0.2), pos=[0, 0, 0], color=[0.09, 0.11, 0.14], metal=0.6, rough=0.08, env_k=2.0, side="double")]
-           + [dict(geo=dict(type="cyl", r=0.31, h=0.20, seg=32), pos=[wx, sy * 0.60, 0.31], rot=[-90 * sy, 0, 0], **TIRE) for wx in (-1.35, 1.35) for sy in (-1, 1)])
+def add_lineup(i, spec, y):
+    nm = f"lineup{i}"; LINEUP.append(nm)
+    lp = dict(color=spec["col"], metal=0.55, rough=0.22, env_k=1.4, side="double")
+    sub = [dict(geo=dict(type="loft", secs=spec["cab"], ring=48, belt=0.28), pos=[0, 0, 0], **LG)] + wheels(spec["axles"], spec["wr"], spec["w"], RIMD)
+    sub += spec.get("extra", [])
+    add(nm, dict(type="loft", secs=spec["body"], ring=48, belt=0.5), lp, [0.15, y, 0], [0, 0, 0], 0.0, [0, 0, 0], fly=u(0.01), sub=sub)
+MY["extra"] = [dict(geo=dict(type="box", size=[0.02, 1.5, 0.03], bevel=0.008), pos=[2.385, 0, 0.98], color=[0.8, 0.04, 0.03], emit=[1.0, 0.05, 0.03], rough=0.3),
+               dict(geo=dict(type="box", size=[0.02, 1.3, 0.02], bevel=0.006), pos=[-2.37, 0, 0.74], color=[0.95, 0.96, 1.0], rough=0.2)]
+HL = dict(color=[0.95, 0.96, 1.0], emit=[0.9, 0.95, 1.0], rough=0.2)
+TL = dict(color=[0.75, 0.04, 0.03], emit=[1.0, 0.05, 0.03], rough=0.3)
+M3["extra"] = [dict(geo=dict(type="box", size=[0.30, 0.20, 0.03], bevel=0.01), pos=[-2.20, sy * 0.66, 0.70], rot=[0, -14, sy * 28], **HL) for sy in (-1, 1)] \
+            + [dict(geo=dict(type="box", size=[0.12, 0.34, 0.06], bevel=0.015), pos=[2.30, sy * 0.66, 0.90], rot=[0, 0, sy * -18], **TL) for sy in (-1, 1)]
+add_lineup(0, M3, -2.20)
+add_lineup(1, MY, 0.0)
+# Cybertruck: 5.68 x 2.03 x 1.79 m (body ~1.95 with our wheels), flat stainless panels, one straight roof line apex, light bars
+CTW = 1.0
+CTP = [[-2.8, 0.52], [-2.38, 0.52], [-2.22, 0.98], [-1.38, 0.98], [-1.22, 0.52], [1.22, 0.52], [1.38, 0.98], [2.22, 0.98], [2.38, 0.52], [2.8, 0.52],
+       [2.8, 1.24], [-0.25, 1.95], [-2.8, 1.02]]
+STEEL = dict(color=[0.62, 0.63, 0.64], metal=0.85, rough=0.38, env_k=1.2)
+def on_roof(x, dz):   # point on the roof line (front slope / rear slope) offset by dz
+    return 1.02 + (x + 2.8) * (0.93 / 2.55) + dz if x < -0.25 else 1.95 - (x + 0.25) * (0.71 / 3.05) + dz
+ct_sub = [dict(geo=dict(type="extrude", shape=CTP, depth=2 * CTW, bevel=0.015), pos=[0, CTW, 0], rot=[90, 0, 0], **STEEL),
+          dict(geo=dict(type="extrude", shape=[[-1.45, 1.36], [-0.32, 1.80], [1.05, 1.52], [1.05, 1.32]], depth=2 * CTW + 0.02), pos=[0, CTW + 0.01, 0], rot=[90, 0, 0], **LG),   # side windows
+          dict(geo=dict(type="extrude", shape=[[-1.55, on_roof(-1.55, -0.05)], [-0.32, on_roof(-0.32, -0.05)], [-0.32, on_roof(-0.32, 0.012)], [-1.55, on_roof(-1.55, 0.012)]], depth=1.7), pos=[0, 0.85, 0], rot=[90, 0, 0], **LG),   # windshield
+          dict(geo=dict(type="box", size=[0.02, 1.9, 0.02], bevel=0.006), pos=[-2.81, 0, 1.0], color=[0.95, 0.96, 1.0], emit=[0.9, 0.95, 1.0], rough=0.2),
+          dict(geo=dict(type="box", size=[0.02, 1.9, 0.03], bevel=0.008), pos=[2.81, 0, 1.18], color=[0.8, 0.04, 0.03], emit=[1.0, 0.05, 0.03], rough=0.3)]
+ct_sub += wheels((-1.8, 1.8), 0.42, 0.98, dict(color=[0.08, 0.08, 0.09], metal=0.5, rough=0.4))
+LINEUP.append("lineup2")
+add("lineup2", dict(type="sphere", r=0.001), STEEL, [0.15, 2.45, 0], [0, 0, 0], 0.0, [0, 0, 0], fly=u(0.01), sub=ct_sub)
 # ---------------- actions ----------------
 REAR = [n for n, *_ in NOZZLES if "rear" in n]; UNDER = [n for n, *_ in NOZZLES if "down" in n]; FRONT = [n for n, *_ in NOZZLES if "front" in n]
 P = lambda names: ["plume_" + n[4:] for n in names]
@@ -170,10 +244,11 @@ actions.append(dict(parts=["lights"], alpha=[[0, 1], [u(18.3), 1], [u(18.8), 0.3
 # v2 framing fix: in the close-ups (tanks -> nozzles -> fans) the still-exploded wheels / body / canopy / lights floated at the
 # top edge of frame. Lift them well out of shot while the camera swings in, and drop them back to their exploded pose
 # during the next camera move, before each one flies in (wheels seat from 15.1 s, body from 16.0 s).
+# v4: the two front nozzles' exploded pose floated as a tiny grey speck at the top of the tanks/rear-nozzle close-ups;
+# lift them out of shot there too and bring them back during the swing to the underside view (they seat at 10.8 s)
+actions.append(dict(parts=FRONT, move=[[0, [0, 0, 0]], [u(4.0), [0, 0, 0]], [u(4.5), [0, 0, 8.0]], [u(9.2), [0, 0, 8.0]], [u(9.6), [0, 0, 0]], [1, [0, 0, 0]]]))
 actions.append(dict(parts=WHEELS, move=[[0, [0, 0, 0]], [u(4.0), [0, 0, 0]], [u(4.5), [0, 0, 7.0]], [u(11.9), [0, 0, 7.0]], [u(12.4), [0, 0, 0]], [1, [0, 0, 0]]]))
 actions.append(dict(parts=["body", "canopy", "lights"], move=[[0, [0, 0, 0]], [u(4.0), [0, 0, 0]], [u(4.5), [0, 0, 9.0]], [u(15.2), [0, 0, 9.0]], [u(15.6), [0, 0, 0]], [1, [0, 0, 0]]]))
-actions.append(dict(parts=LINEUP, alpha=[[0, 1], [u(1.0), 1], [u(1.3), 0], [u(43.0), 0], [u(43.35), 1], [1, 1]]))
-actions.append(dict(parts=LINEUP, move=[[0, [0, 0, -HV]], [u(1.0), [0, 0, -HV]], [u(2.6), [0, 0, 0]], [u(41.9), [0, 0, 0]], [u(43.5), [0, 0, -HV]], [1, [0, 0, -HV]]], ease="linear"))
 actions.append(dict(parts=["road"], alpha=[[0, 0], [u(18.2), 0], [u(18.6), 1], [u(23.0), 1], [u(23.25), 0], [u(25.0), 0], [u(25.3), 1], [u(26.5), 1], [u(26.75), 0], [u(27.7), 0], [u(27.95), 1], [u(28.1), 1], [u(28.4), 0], [1, 0]]))
 # fans spin (rot about their own z): slow during build, spin up in S7, stop in S9; rotation keys accumulate
 fk, ang, last = [[0, [0, 0, 0], [0, 0, 0]]], 0.0, 0.0
@@ -199,9 +274,23 @@ root_move = [[0, [0, 0, HV]], [u(1.0), [0, 0, HV]], [u(2.6), [0, 0, 0]], [u(19.6
 for k in range(1, 24):
     t = 29.7 + 2.3 * k / 23; f = k / 23; root_move.append([u(t), [round(LX * f * f * (3 - 2 * f), 4), 0, 0]])
 root_move += [[u(35.6), [LX, 0, 0]]]
-for k in range(1, 21):
-    t = 35.6 + 2.2 * k / 20; f = k / 20; root_move.append([u(t), [LX, 0, round(1.15 * math.sin(math.pi * f) ** 0.8, 4)]])
-root_move += [[u(38.58), [LX, 0, 0]], [u(38.6), [0, 0, 0]], [u(41.9), [0, 0, 0]], [u(43.5), [0, 0, HV]], [1, [0, 0, HV]]]
+# v4 hop = the kickflip jump: forward over the 3-car row (sine progress = same ease as the camera keys), peak 2.5 m
+DX, HPK = -12.6, 2.5; LX2 = LX + DX
+for k in range(1, 25):
+    t = 35.6 + 2.2 * k / 24; f = k / 24
+    root_move.append([u(t), [round(LX + DX * (0.5 - 0.5 * math.cos(math.pi * f)), 4), 0, round(HPK * math.sin(math.pi * f) ** 0.6, 4) if k < 24 else 0.0]])
+root_move += [[u(38.58), [LX2, 0, 0]], [u(38.6), [0, 0, 0]], [u(41.9), [0, 0, 0]], [u(43.2), [0, 0, HV]], [1, [0, 0, HV]]]
+# line-up: hero layout (parked side by side under the hovering car) <-> hop layout (a row across the jump), countering the root
+HOPX = {"lineup0": LX - 4.58, "lineup2": LX - 6.66, "lineup1": LX - 8.77}    # Model 3, Cybertruck (tallest, under the peak), Model Y
+HERO_Y = {"lineup0": -2.20, "lineup1": 0.0, "lineup2": 2.45}
+for nm in LINEUP:
+    def hop(rx, rz): return [round(HOPX[nm] - rx - 0.15, 4), round(-HERO_Y[nm], 4), round(-rz, 4)]
+    R0, R9 = [0, 0, 0], [0, 0, 90]
+    mv = [[0, [0, 0, -HV], R0], [u(1.0), [0, 0, -HV], R0], [u(2.6), [0, 0, 0], R0], [u(34.8), hop(LX, 0), R9]]
+    mv += [[k[0], hop(k[1][0], k[1][2]), R9] for k in root_move if u(35.6) <= k[0] <= u(37.81)]
+    mv += [[u(38.58), hop(LX2, 0), R9], [u(41.9), [0, 0, 0], R0], [u(43.2), [0, 0, -HV], R0], [1, [0, 0, -HV], R0]]
+    actions.append(dict(parts=[nm], move=mv, ease="linear"))
+actions.append(dict(parts=LINEUP, alpha=[[0, 1], [u(0.9), 1], [u(1.2), 0], [u(34.9), 0], [u(35.2), 1], [u(38.56), 1], [u(38.6), 0], [u(43.15), 0], [u(43.5), 1], [1, 1]]))
 root_rot = [[0, [0, 0, 0]], [u(23.0), [0, 0, 0]], [u(25.2), [180, 0, 0]], [u(26.7), [180, 0, 0]], [u(27.8), [360, 0, 0]], [1, [360, 0, 0]]]
 # ---------------- extras: air streaks (suction) + feed lines (valve -> rear nozzles); world space, root at origin then ----------------
 def path(pts, n=30):
@@ -239,13 +328,14 @@ SIDE = [[0.4, -8.4, 1.2], [0.2, 0, 0.35]]
 ROLL = [[-8.6, -3.6, 0.4], [0, 0, -0.1]]
 ROLL2 = [[-8.0, -3.4, -1.0], [0, 0, -0.5]]
 XR3 = [[-3.6, -6.0, 3.4], [0.6, 0, 0.45]]
+HOPC = [[-0.6, -12.6, 2.1], [-0.6, 0, 1.75]]   # hop: pulled back to hold car + line-up, tracks the jump
 def shift(c, dx, dz=0): return [[c[0][0] + dx, c[0][1], c[0][2] + dz], [c[1][0] + dx, c[1][1], c[1][2] + dz]]
 cam = [[0, *H0], [u(1.0), *H0], [u(2.4), *EX], [u(4.0), *EX], [u(4.6), *TANK], [u(7.4), [-2.0, -4.2, 2.9], [0.3, 0.0, 0.5]],
        [u(7.8), *NOZR], [u(9.2), *NOZR], [u(9.6), *NOZU], [u(10.6), *NOZU], [u(11.0), [-4.6, -4.4, 1.0], [-1.2, 0, 0.35]], [u(12.0), [-4.4, -4.2, 1.0], [-1.2, 0, 0.35]],
        [u(12.4), *FANV], [u(15.2), [3.4, -2.9, -1.6], [1.4, 0, 0.2]], [u(15.6), *BODY], [u(18.0), [-5.8, -6.9, 2.1], [0.1, 0, 0.6]],
        [u(18.4), *SIDE], [u(22.4), [0.4, -7.6, 1.0], [0.4, 0, 0.3]], [u(22.7), *ROLL], [u(25.2), *ROLL2], [u(26.6), *ROLL2], [u(27.8), *ROLL], [u(28.1), *XR3],
-       [u(29.7), *XR3], [u(32.0), *shift(SIDE, LX + 0.6)], [u(32.3), *shift(SIDE, LX + 0.6)], [u(35.0), *shift(SIDE, LX, 0.05)], [u(35.4), *shift([[0.4, -9.6, 1.6], [0.2, 0, 0.7]], LX)],
-       [u(37.9), *shift([[0.4, -9.8, 1.6], [0.2, 0, 0.6]], LX)], [u(38.6), *XR3], [u(41.4), [-3.9, -6.3, 3.5], [0.6, 0, 0.45]], [u(43.6), *H0], [1, *H0]]
+       [u(29.7), *XR3], [u(32.0), *shift(SIDE, LX + 0.6)], [u(32.3), *shift(SIDE, LX + 0.6)], [u(35.0), *shift(SIDE, LX, 0.05)], [u(35.4), *shift(HOPC, LX)], [u(35.6), *shift(HOPC, LX)],
+       [u(37.8), *shift(HOPC, LX2)], [u(38.58), *shift(HOPC, LX2)], [u(38.6), *XR3], [u(41.4), [-3.9, -6.3, 3.5], [0.6, 0, 0.45]], [u(43.6), *H0], [1, *H0]]
 ZOOM = 0.8   # framing: all camera keys pulled toward their targets (car fills the 9:16 width)
 cam = [[k[0], [round(k[2][j] + (k[1][j] - k[2][j]) * ZOOM, 3) for j in range(3)], k[2]] for k in cam]
 SEATS = sorted(set(round(v, 2) for v in AT.values()))

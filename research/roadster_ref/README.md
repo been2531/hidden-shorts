@@ -49,3 +49,10 @@ White satin wedge body, gold glass teardrop greenhouse, full-width front bar in 
 black rocker + side winglet, black diffuser with 4 round ports (= our 4 rear nozzles), raised black wing, 6-blade
 silver/dark wheels. Hero = hovering over a 3-car generic line-up with downward plumes (kickflip demo), on our cream set.
 Not copied: logo/wordmark, plate text, night stage, real Tesla models in the line-up.
+
+## v4 (2026-11-04, owner "조금 더 손보자")
+Profile re-measured off cd_15 (axles -1.34 / +1.45 m, wedge nose face 0.25-0.40 m, belt 0.75 -> 0.90, crown 1.10, Kamm tail 0.90).
+Greenhouse split: gold glass shell + body-colour bands (A-pillar / roof-rail line, B-pillar at x 0.5, rear buttress), one side
+crease, black rocker wedge rising to the rear, thinner front light bar in a dark slot, chamfered nose corners.
+Line-up: simplified Model 3 (blue), Model Y (red, rear light bar), Cybertruck (stainless, light bars) - own geometry, no logos;
+the hop is now a forward jump over that row (kickflip), landing then cutting to the x-ray (loop unchanged).
