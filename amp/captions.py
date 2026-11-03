@@ -92,7 +92,56 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     out_path.write_text(head + "\n".join(events) + "\n")
     return {"events": len(events), "chunks": len(chunks), "overflow": overflow, "style": "premium"}
 
-def build_ass(words, out_path, total_dur, style="default"):
+# "keywords" (owner 2026-11-03 22:01 KST: visuals first, captions = only key words / numbers, large): one short keyword
+# card per idea (scene "keywords": [{"text": "TEARDROP", "cue": "teardrop", "sub"?: "< 4 mm"}]), shown from its cue word
+# to the next keyword (or scene end), big Pretendard ExtraBold ink + optional smaller second line, same lower-third band.
+KEYWORDS = {"font": "Pretendard ExtraBold", "size": 118, "sub_size": 64, "margin_v": 330, "max_px": 900, "outline": 4,
+            "primary": "&H00221E1C", "accent": "&H009C961E", "outline_c": "&H00EAF0F3"}
+
+def keyword_events(sb, windows, words):
+    """[(text, sub, start, end)] from scene keywords + word timings (cue = first word in the scene window starting with it)."""
+    ev = []
+    for i, sc in enumerate(sb["scenes"]):
+        a, b = windows[i]; prev = a - 1e-3
+        for kw in sc.get("keywords", []):
+            c = re.sub(r"[^a-z0-9]", "", (kw.get("cue") or "").lower()); t = None
+            for w in words:
+                if a <= w["s"] < b and w["s"] > prev and (not c or re.sub(r"[^a-z0-9]", "", w["w"].lower()).startswith(c[:6])): t = w["s"]; break
+            t = a + 0.05 if t is None else t; prev = t
+            ev.append([kw["text"], kw.get("sub"), t, b, kw.get("hold")])
+    for k, e in enumerate(ev):
+        nxt = ev[k + 1][2] if k + 1 < len(ev) else e[3]
+        e[3] = min(e[3] if e[4] is None else e[2] + e[4], max(nxt - 0.02, e[2] + 0.6)) if k + 1 < len(ev) else (e[3] if e[4] is None else min(e[3], e[2] + e[4]))
+    return [tuple(e[:4]) for e in ev]
+
+def _build_keywords(events_in, out_path, total_dur):
+    P = KEYWORDS; from .config import FONT_TITLE
+    font = ImageFont.truetype(FONT_TITLE, P["size"]); events, overflow = [], []
+    for text, sub, s, e in events_in:
+        fs = P["size"]
+        while fs > 70 and ImageFont.truetype(FONT_TITLE, fs).getlength(text) > P["max_px"]: fs -= 4
+        if ImageFont.truetype(FONT_TITLE, fs).getlength(text) > W - 2 * MARGIN_X: overflow.append({"text": text, "px": round(font.getlength(text))})
+        body = f"{{\\fs{fs}}}" + text + (f"\\N{{\\fs{P['sub_size']}\\c{P['accent']}}}" + sub if sub else "")
+        events.append(f"Dialogue: 0,{_t(s)},{_t(min(e, total_dur))},Key,,0,0,0,,{{\\fad(90,80)\\fscx92\\fscy92\\t(0,140,\\fscx100\\fscy100)}}" + body)
+    head = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {W}
+PlayResY: {H}
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Key,{P["font"]},{P["size"]},{P["primary"]},&H00FFFFFF,{P["outline_c"]},&H00000000,0,0,0,0,100,100,1,0,1,{P["outline"]},0,2,{MARGIN_X},{MARGIN_X},{P["margin_v"]},1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    out_path.write_text(head + "\n".join(events) + "\n")
+    return {"events": len(events), "chunks": len(events), "overflow": overflow, "style": "keywords"}
+
+def build_ass(words, out_path, total_dur, style="default", keywords=None):
+    if style == "keywords": return _build_keywords(keywords or [], out_path, total_dur)
     if style == "premium": return _build_premium(words, out_path, total_dur)
     pen = style == "pen"; z = style in ("zack", "pen"); size = ZACK["size"] if z else SIZE; mv = ZACK["margin_v"] if z else MARGIN_V
     up = (lambda x: x) if z else str.upper

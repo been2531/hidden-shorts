@@ -90,3 +90,15 @@ Visual JSON: `{"type":"shot","template":"machine_action","params":{"machine":"ca
 | `tools/obj_ballpoint_pen.py` `MECH_STROKE/MECH_TURN/MECH_HOLD/REAL_STROKE` | authoring constants | first click cycle in slow motion with a hold on each state (press → cam turns → ledge → hold), second cycle at real speed. Copy for new assembly objects |
 | `tools/youtube_upload.py` | `STUDIO_ONLY`, localizations, house-rule checks | parity with Shorts Studio uploader: category 27, en/en, private+publishAt, not for kids, synthetic, embeddable, public stats, license youtube, optional 20-lang `localizations` (part=snippet,status,localizations), description: no URL, Sources line, `Narration: AI voice`, 4-5 hashtags; prints Studio-only manual steps |
 | `publish/hs_003.json` | variants v3 (new mp4), v2 (dev/hs_003_v2_28s.mp4) | hs_003 upload metadata DRAFT (not uploaded) |
+
+## Update 2026-11-03 23:05 KST — hs_005 foldable hinge (iPhone Duo crackgate)
+| Module | API | Purpose |
+|---|---|---|
+| assembly geo `ribbon` | `{type:"ribbon", h, thick, keys:[[u,[x0,z0,x1,z1,...]]]}` | ONE continuous bendable strip along Y (folding screen, flex cable); keyed cross-section interpolated per frame (no seams, unlike box segments) |
+| assembly `emit_map`, `env_k` (part/sub) | `"emit_map": "/project/assets/textures/..png"` | emissive texture (lit wallpaper) whose brightness = the part's `emit` keys; per-material env-map strength (hero "photoreal" look). Textures awaited before frame 0 |
+| assembly `near`; stage `logdepth` | object `near: 0.8`, `stage: {logdepth: true}` | depth precision for thin layered parts under SwiftShader (fixes dotted z-fighting lines) |
+| `tools/obj_foldable_hinge.py` | `python3 tools/obj_foldable_hinge.py` | generic foldable (no logo): teardrop bend solver, links, gears/cams/springs, pleated cable, support bar, camera bump, hero pose, crack stroke; T=38.4 s |
+| `tools/sb_hs005.py` | `python3 tools/sb_hs005.py` | writes storyboards/hs_005_foldable_hinge.json (windows from the object timeline) |
+| `amp/captions.py` style `keywords` | `"caption_style":"keywords"` + scene `keywords[{text,cue,sub?}]` | keyword-only big captions (built for the short-lived 5-6-line style; NOT the default — owner reverted to hs_003 style) |
+| `visual.key` `style:"plain"`, `size` | `{"text","cue","hold","pos":[540,300],"size":124,"style":"plain"}` (or storyboard `key_style`) | big key text with a paper edge, no box / no underline |
+| `tools/youtube_upload.py` title rule | metadata `title_keywords` | warns unless every keyword is in the first 30 chars; title > 60 chars warns (keyword-first house rule) |

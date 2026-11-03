@@ -11,6 +11,7 @@
 //          {type:'box', size:[x,y,z], bevel?}  {type:'sphere', r}  {type:'torus', r, tube}  (torus in XY plane)
 //          {type:'helix', r, wire, h, turns}   (spring, base at z=0)
 //          {type:'extrude', shape:[[x,y],...], depth, bevel?} (XY outline extruded along +Z)
+//          {type:'ribbon', h, thick?, keys:[[u,[x0,z0,x1,z1,...]]]} (continuous bendable strip along Y; keyed cross-section)
 //          {type:'gear', r, teeth, tooth, h}   (spur gear, base at z=0)
 //          {type:'array', count, radius, geo:{...}, rot?}  (copies of geo around Z at radius; each faces outward)
 //   timeline{fly=0.03, overshoot=1.6, float=0.12 (bob amplitude), float_cycles=2 (integer -> loop-safe), pulse=0.04, shake=0}
@@ -19,7 +20,8 @@
 //    root{pos,rot_deg,spin_deg[a,b]}  camera{keys:[[u,[pos],[target]]], ease, lens}  lens
 //   root.move[[u,[x,y,z]]], contact_shadow{pos,size,opacity,color}, view_offset (frac, >0 lifts object for captions),
 //   extras[{type:'sheet',size,pos,color,alpha[[u,a]]} | {type:'stroke',pts,r,color,grow[[u,f]],alpha}]
-//   bg, env, floor{z,color}|false, lights[[[x,y,z],k,[r,g,b]],...]
+//   part/sub emit_map (image url -> emissiveMap, e.g. lit wallpaper), env_k (envMapIntensity)
+//   near (camera near plane; raise for thin layered parts), bg, env, floor{z,color}|false, lights[[[x,y,z],k,[r,g,b]],...]
 import * as THREE from 'three';
 import * as K from '../core/kit.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -47,14 +49,46 @@ function geometry(g) {
     s.closePath(); if (g.hole) { const h = new THREE.Path(); h.absarc(0, 0, g.hole, 0, 2 * Math.PI, true); s.holes.push(h); }
     return new THREE.ExtrudeGeometry(s, { depth: g.h, bevelEnabled: false, curveSegments: 4 });
   }
+  if (t === 'ribbon') return ribbon(g);
   throw new Error('assembly: unknown geo type ' + t);
 }
+// {type:'ribbon', h, thick, keys:[[u,[x0,z0,x1,z1,...]],...]}: ONE continuous bendable strip (e.g. a folding screen) along Y,
+// cross-section = keyed polyline (its top surface, in the XZ plane) linearly interpolated per frame; thickness goes to the back.
+function ribbon(g) {
+  const N = g.keys[0][1].length / 2, hy = g.h / 2, th = g.thick ?? 0.03, x = new THREE.BufferGeometry();
+  const pos = new Float32Array(N * 8 * 3), idx = [];
+  for (let i = 0; i < N - 1; i++) for (const [s, flip] of [[0, 0], [1, 1], [2, 1], [3, 0]]) {   // top, bottom, end y-, end y+
+    const a = s * 2 * N + i * 2, b = a + 1, c = a + 2, d = a + 3;    // pairs: (y-,y+) for top/bottom, (top,bottom) for ends
+    flip ? idx.push(a, c, b, b, c, d) : idx.push(a, b, c, b, d, c); }
+  x.setIndex(idx); x.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const cur = new Float32Array(N * 2);
+  x.userData.ribbon = (u) => {
+    const K = g.keys; let k = 0; while (k < K.length - 2 && u > K[k + 1][0]) k++;
+    const [ua, pa] = K[k], [ub, pb] = K[Math.min(k + 1, K.length - 1)], f = ub > ua ? Math.max(0, Math.min(1, (u - ua) / (ub - ua))) : 0;
+    for (let j = 0; j < N * 2; j++) cur[j] = pa[j] + (pb[j] - pa[j]) * f;
+    for (let i = 0; i < N; i++) {
+      const i0 = Math.max(0, i - 1), i1 = Math.min(N - 1, i + 1); let tx = cur[i1 * 2] - cur[i0 * 2], tz = cur[i1 * 2 + 1] - cur[i0 * 2 + 1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
+      const px = cur[i * 2], pz = cur[i * 2 + 1], bx = px + tz * th, bz = pz - tx * th;      // back side = -normal, normal = (-tz, tx)
+      const put = (v, X, Y, Z) => { pos[v * 3] = X; pos[v * 3 + 1] = Y; pos[v * 3 + 2] = Z; };
+      put(0 * 2 * N + i * 2, px, -hy, pz); put(0 * 2 * N + i * 2 + 1, px, hy, pz);
+      put(1 * 2 * N + i * 2, bx, -hy, bz); put(1 * 2 * N + i * 2 + 1, bx, hy, bz);
+      put(2 * 2 * N + i * 2, px, -hy, pz); put(2 * 2 * N + i * 2 + 1, bx, -hy, bz);
+      put(3 * 2 * N + i * 2, px, hy, pz); put(3 * 2 * N + i * 2 + 1, bx, hy, bz);
+    }
+    x.attributes.position.needsUpdate = true; x.computeVertexNormals(); x.computeBoundingSphere();
+  };
+  x.userData.ribbon(0); return x;
+}
+const PENDING = [];
 function material(p, fallback) {
   const c = p.color ?? fallback.color ?? [0.7, 0.7, 0.7], a = p.alpha ?? fallback.alpha ?? 1;
   const m = K.toon(c, { metal: p.metal ?? fallback.metal ?? 0, rough: p.rough ?? fallback.rough ?? 0.4, emit: p.emit ?? fallback.emit, emitStrength: p.emitStrength ?? fallback.emitStrength ?? 0,
     side: (p.side ?? fallback.side) === 'double' ? THREE.DoubleSide : THREE.FrontSide });
   m.transparent = true; m.opacity = a; m.depthWrite = a > 0.98;
   if (!m.emissive || (p.emit ?? fallback.emit) === undefined) m.emissive = K.col(c);   // lets actions "highlight" any part
+  if (p.emit_map) {   // emit_map: image (e.g. a lit phone wallpaper) used as emissiveMap; brightness = the part's emit keys
+    PENDING.push(new THREE.TextureLoader().loadAsync(p.emit_map).then(t => { t.colorSpace = THREE.SRGBColorSpace; m.emissiveMap = t; m.emissive = new THREE.Color(1, 1, 1); m.needsUpdate = true; })); }
+  if (p.env_k !== undefined) m.envMapIntensity = p.env_k;
   return m;
 }
 function mesh(spec, mat) {
@@ -94,6 +128,7 @@ export async function build(S, p) {
   const byName = Object.fromEntries(parts.map(q => [q.ps.name, q]));
   const acts = (p.actions || []).map(a => ({ ...a, tgt: (a.parts || []).map(n => { if (!byName[n]) throw new Error('assembly: action part ' + n); return byName[n]; }) }));
   const O = p.outro, I = p.intro, cam = p.camera; S.setLens(p.lens ?? 40);
+  if (p.near) { S.camera.near = p.near; S.camera.updateProjectionMatrix(); }   // thin layered parts: more depth precision (SwiftShader)
   // soft contact shadow (world floor, radial-gradient blob) - premium product-shot grounding
   let blob = null;
   if (p.contact_shadow) { const c = p.contact_shadow, cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
@@ -111,6 +146,8 @@ export async function build(S, p) {
   });
   if (p.view_offset) S.camera.setViewOffset(S.W, S.H, 0, S.H * p.view_offset, S.W, S.H);   // >0: object sits higher (room for captions)
 
+  await Promise.all(PENDING.splice(0));
+  const ribbons = []; root.traverse(o => { if (o.geometry && o.geometry.userData.ribbon) ribbons.push(o.geometry.userData.ribbon); });
   const order = [...parts].sort((a, b) => a.at - b.at);
   const camBase = new THREE.Vector3();
   return { update(u) {
@@ -147,6 +184,7 @@ export async function build(S, p) {
       if (pk > 0 && pk < 1.5) shake = Math.max(shake, (1 - pk / 1.5));
       q.mats.forEach((m, j) => { const a = alpha === null ? q.alpha0[j] : Math.min(q.alpha0[j], alpha); m.opacity = a; m.depthWrite = a > 0.98; m.emissiveIntensity = emit ?? (q.ps.emitStrength ?? 0); });
     });
+    for (const r of ribbons) r(u);
     K.moveCamera(S, cam, u);
     if (T.shake && shake > 0) { camBase.copy(S.camera.position); const a = T.shake * shake; S.camera.position.set(camBase.x + a * Math.sin(u * 4000), camBase.y, camBase.z + a * Math.cos(u * 5100)); }
   } };

@@ -323,7 +323,11 @@ class Renderer:
                 txt, fs, cx, y0 = self._key_place[id(kv)]
                 f = F(FONT_TITLE, fs); y = y0 - 20 * (1 - p)
                 bb = d.multiline_textbbox((cx, y), txt, font=f, anchor="mm", align="center", spacing=8)
-                if self.sb.get("look") == "pen":   # paper label, ink text, teal rule (brand pen look)
+                if kv.get("style", self.sb.get("key_style")) == "plain":   # big ink text with a paper edge: no box, no rule (owner 2026-11-03)
+                    pp, ink = (247, 246, 242), (28, 30, 34)
+                    d.multiline_text((cx, y), txt, font=f, fill=tuple(int(pp[j] + (ink[j] - pp[j]) * p) for j in range(3)), anchor="mm", align="center", spacing=8,
+                                     stroke_width=max(2, fs // 18), stroke_fill=pp)
+                elif self.sb.get("look") == "pen":   # paper label, ink text, teal rule (brand pen look)
                     pp, ink, teal = (247, 246, 242), (28, 30, 34), (30, 150, 156)
                     mix = lambda c: tuple(int(pp[j] + (c[j] - pp[j]) * p) for j in range(3))
                     d.rounded_rectangle([bb[0] - 34, bb[1] - 22, bb[2] + 34, bb[3] + 22], radius=6, fill=pp, outline=mix(ink), width=3)
@@ -342,7 +346,7 @@ class Renderer:
         def fit(t, maxw, fs=96):
             while fs > 40 and max(F(FONT_TITLE, fs).getlength(l) for l in t.split("\n")) > maxw: fs -= 4
             return fs
-        if kv.get("pos"): return txt, fit(txt, W - 260), kv["pos"][0], kv["pos"][1]
+        if kv.get("pos"): return txt, fit(txt, W - 260, kv.get("size", 96)), kv["pos"][0], kv["pos"][1]   # kv["size"]: bigger key numbers
         a = np.asarray(im.resize((W // 4, H // 4))).astype(np.int16)
         border = np.concatenate([a[:4].reshape(-1, 3), a[-4:].reshape(-1, 3), a[:, :4].reshape(-1, 3), a[:, -4:].reshape(-1, 3)])
         bg = np.median(border, 0); mask = (np.abs(a - bg).sum(2) > 40).astype(np.float32)

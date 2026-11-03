@@ -129,7 +129,13 @@ def validate_meta(m, errors, warns):
     title = m.get("title", ""); desc = m.get("description", ""); tags = m.get("tags", [])
     if not title.strip(): errors.append("title empty")
     if len(title) > 100: errors.append(f"title {len(title)} chars > 100 (API limit)")
-    elif len(title) > 70: warns.append(f"title {len(title)} chars > 70 (house rule)")
+    elif len(title) > 60: warns.append(f"title {len(title)} chars > 60 (house rule: keyword-first, <= ~60)")
+    # house rule (owner 2026-11-03 22:52 KST): front-load the core search keywords, e.g. "Foldable iPhone Hinge: Why ... 🤔".
+    # metadata "title_keywords": ["Foldable iPhone", "Hinge"] -> every keyword must sit in the first 30 chars of the title.
+    for kw in m.get("title_keywords", []):
+        p = title.lower().find(kw.lower())
+        if p < 0 or p + len(kw) > 30: warns.append(f"title keyword '{kw}' not in the first 30 chars (house rule: keyword-first)")
+    if not m.get("title_keywords"): warns.append("no title_keywords in metadata (house rule: keyword-first titles)")
     for f, s in (("title", title), ("description", desc)):
         if "<" in s or ">" in s: errors.append(f"{f} contains < or > (rejected by API)")
     if len(desc.encode()) > 5000: errors.append("description > 5000 bytes")

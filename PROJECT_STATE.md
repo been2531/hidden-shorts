@@ -199,3 +199,11 @@ Old list (parked):
 ## Update 2026-11-03 22:05 KST — trend scan for next episode (owner pt63u)
 - `research/trends/2026-11-03_trend_scan.md`: top 3 = foldable iPhone hinge (22/25), Tesla Roadster cold-gas thrusters (18), Optimus V3 tendon hand (17); 4680 dropped to 15 (no trend).
 - Pick: **hs_005 foldable iPhone hinge** — DRAFT `storyboards/hs_005_foldable_hinge.json` (11 scenes, 126 words ≈ 39 s, 4 mechanism beats; validates). NOT rendered. TODO before render: `tools/obj_foldable_hinge.py` -> `shotlib/objects/foldable_hinge.json` (plan in the storyboard `object_plan`).
+
+## Update 2026-11-03 23:05 KST — hs_005 "iPhone Duo Crackgate" (owner steering 22:01 → 22:55)
+- Style rules now: **hs_003 default** (full ~120-word script, ~35-42 s, slow mechanism holds, premium lower-third script captions) + big plain key labels (no box/underline), no camera shake. The 22:01 "5-6 short sentences / keyword-only captions" rule is REVERTED (owner 22:28).
+- **Titles: keyword-first** (core search keywords lead, ≤ ~60 chars), metadata `title_keywords` checked by tools/youtube_upload.py.
+- Product named in narration/title (nominative use); 3D model generic, **no Apple logo**, no Apple photos/footage; opening = photoreal-look 3D hero (lit wallpaper, camera bump) held ~1 s, then burst.
+- Angle (owner 22:55): crackgate — hook on cracked inner screens, hinge anatomy, slow fold, iFixit-suspected support-bar hot spot, CuriousHagi snapped link; cause stated as suspected/not confirmed. Sources in storyboard + publish/hs_005.json (names only in description).
+- Model Y gigacasting: research notes committed (research/trends/2026-11-03_model_y_gigacast.md), parked, not built. Roadster (#2) / Optimus hand (#3) NOT started — owner reviews hs_005 first.
+- hs_005 NOT uploaded; publish/hs_005.json is a draft.

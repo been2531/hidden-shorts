@@ -37,7 +37,8 @@ def produce(sb_path, sb, out, dmin=45, dmax=90, verbose=False):
         fallback_scenes=[(s["narration"], *spans[i]) for i, s in enumerate(sb["scenes"])]); step("align", t)
     log["word_timing_source"] = wsrc
     if not words: raise RuntimeError("no word timings - captions would be empty; refusing to render")
-    t = time.time(); cap = captions.build_ass(words, work / "captions.ass", total, style=sb.get("caption_style", "default"))
+    t = time.time(); cap = captions.build_ass(words, work / "captions.ass", total, style=sb.get("caption_style", "default"),
+                                                   keywords=captions.keyword_events(sb, windows, words) if sb.get("caption_style") == "keywords" else None)
     cap["words"] = len(words); cap["script_words"] = sum(len(s["narration"].split()) for s in sb["scenes"]); step("captions", t)
     t = time.time(); lufs = audio.voice_process(work / "vo.wav", work / "vo_proc.wav"); af = "anull"; step("voice_fx+loudness", t)
     final_wav = work / "vo_proc.wav"

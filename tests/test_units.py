@@ -191,6 +191,20 @@ def test_sfx_at_master_maps_through_sequence():
     assert abs(t1 - (10.0 + 1.95 * 0.5)) < 0.05, t1          # shot 0 spans 10.0 .. 11.95 (cue - 0.05)
     assert abs(t2 - (11.95 + 4.05 * 0.5)) < 0.05, t2
 
+def test_keyword_captions_cue_and_hold():
+    import tempfile
+    from pathlib import Path
+    from amp import captions
+    sb = {"scenes": [{"keywords": [{"text": "FOLDS FLAT", "cue": "folds"}, {"text": "SCREEN? NEVER.", "cue": "screen"}]},
+                     {"keywords": [{"text": "< 4 mm", "cue": "four", "sub": "3.85 mm"}]}]}
+    words = [{"w": "This", "s": 0.1, "e": 0.3}, {"w": "folds", "s": 0.5, "e": 0.8}, {"w": "screen", "s": 1.4, "e": 1.8}, {"w": "four", "s": 3.3, "e": 3.6}]
+    ev = captions.keyword_events(sb, [[0, 2.5], [2.5, 5.0]], words)
+    assert [e[0] for e in ev] == ["FOLDS FLAT", "SCREEN? NEVER.", "< 4 mm"], ev
+    assert abs(ev[0][2] - 0.5) < 1e-6 and ev[0][3] <= ev[1][2] and abs(ev[2][2] - 3.3) < 1e-6 and ev[2][3] == 5.0, ev
+    with tempfile.TemporaryDirectory() as d:
+        r = captions.build_ass(words, Path(d) / "k.ass", 5.0, style="keywords", keywords=ev)
+        assert r["events"] == 3 and not r["overflow"], r
+
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for f in fs: f(); print("PASS", f.__name__)
