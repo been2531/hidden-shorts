@@ -20,7 +20,8 @@ def main():
         fallback_scenes=[(s["narration"], *spans[i]) for i, s in enumerate(sb["scenes"])]); step("align", t)
     log["word_timing_source"] = wsrc
     if not words: raise RuntimeError("no word timings - captions would be empty; refusing to render")
-    t = time.time(); cap = captions.build_ass(words, work / "captions.ass", total, style=sb.get("caption_style", "default")); step("captions", t)
+    t = time.time(); cap = captions.build_ass(words, work / "captions.ass", total, style=sb.get("caption_style", "default"))
+    cap["words"] = len(words); cap["script_words"] = sum(len(s["narration"].split()) for s in sb["scenes"]); step("captions", t)
     t = time.time(); lufs = audio.voice_process(work / "vo.wav", work / "vo_proc.wav"); af = "anull"; step("voice_fx+loudness", t)
     final_wav = work / "vo_proc.wav"
     if any(s.get("sfx") for s in sb["scenes"]) or sb.get("ambience") or sb.get("music"):

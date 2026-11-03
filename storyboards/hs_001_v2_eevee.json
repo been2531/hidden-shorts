@@ -1,0 +1,331 @@
+{
+ "id": "hs_001_v2_eevee",
+ "brand": "hidden_systems",
+ "lang": "en",
+ "voice": "M1",
+ "speed": 1.1,
+ "status": "FAST-LOOK BUILD: EEVEE 4spp 540x960 @15fps (frame-blended, upscaled to 1080x1920 30fps); render budget <=20 min/episode",
+ "title": "How Your Internet Crosses The Ocean 🤔",
+ "chrome": false,
+ "xfade": 0.0,
+ "scrim": 70,
+ "caption_style": "zack",
+ "pads": {
+  "lead": 0.1,
+  "gap": 0.14,
+  "tail": 0.12
+ },
+ "qa_shorts": {
+  "onset_max": 0.3,
+  "beat_range": [
+   1.5,
+   4.0
+  ],
+  "loop_max_diff": 14.0
+ },
+ "ambience": {
+  "synth": "underwater",
+  "gain_db": -27
+ },
+ "sources": [
+  {
+   "id": "TG-FAQ",
+   "url": "https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions",
+   "accessed": "2026-11-03",
+   "used_for": "600+ active/planned cables; laid by ships; buried near shore; garden-hose diameter in deep water; lasers send light down fibres; lengths up to ~20,000 km"
+  },
+  {
+   "id": "ICPC-FAQ",
+   "url": "https://iscpc.org/news/media-enquiries/",
+   "accessed": "2026-11-03",
+   "used_for": "150-200 faults/year; most from fishing gear and anchors; repair ships"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "this cable on the ocean floor. It brought you this video.",
+   "source": "TG-FAQ",
+   "visual": {
+    "type": "footage",
+    "frames": "out/hs_001_v2_eevee/shots/seabed",
+    "src_fps": 15,
+    "fit": true,
+    "label": "seabed"
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/sci-fi-sfx/beep_01.ogg",
+     "at": 0.05,
+     "gain_db": -22
+    },
+    {
+     "file": "synth:whoosh_up",
+     "at": 0.0,
+     "dur": 0.5,
+     "gain_db": -20
+    }
+   ]
+  },
+  {
+   "narration": "More than six hundred of them, active and planned, wrap the planet.",
+   "source": "TG-FAQ",
+   "visual": {
+    "type": "footage",
+    "frames": "out/hs_001_v2_eevee/shots/globe",
+    "src_fps": 15,
+    "fit": true,
+    "label": "globe"
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "at": 0.0,
+     "dur": 0.7,
+     "gain_db": -14
+    },
+    {
+     "file": "assets/sfx/src/sci-fi-sfx/retro_beep_01.ogg",
+     "at": 0.9,
+     "gain_db": -24
+    },
+    {
+     "file": "assets/sfx/src/sci-fi-sfx/retro_beep_02.ogg",
+     "at": 1.7,
+     "gain_db": -24
+    },
+    {
+     "file": "assets/sfx/src/sci-fi-sfx/retro_beep_01.ogg",
+     "at": 2.5,
+     "gain_db": -24
+    }
+   ]
+  },
+  {
+   "narration": "Ships lay them across thousands of kilometers of sea floor.",
+   "source": "TG-FAQ",
+   "visual": {
+    "type": "footage",
+    "frames": "out/hs_001_v2_eevee/shots/lay",
+    "src_fps": 15,
+    "fit": true,
+    "label": "lay"
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "at": 0.0,
+     "dur": 0.5,
+     "gain_db": -16
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/splash_01.ogg",
+     "at": 0.4,
+     "gain_db": -18
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/machine_01.ogg",
+     "at": 1.2,
+     "gain_db": -22
+    }
+   ]
+  },
+  {
+   "narration": "Near the shore, they're buried for protection.",
+   "source": "TG-FAQ",
+   "visual": {
+    "type": "footage",
+    "frames": "out/hs_001_v2_eevee/shots/plough",
+    "src_fps": 15,
+    "fit": true,
+    "label": "plough"
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/sfx_breaking_and_falling/bfh1_rock_falling_03.ogg",
+     "at": 0.3,
+     "gain_db": -20
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/machine_01.ogg",
+     "at": 1.1,
+     "gain_db": -24
+    }
+   ]
+  },
+  {
+   "narration": "Out in the deep, it's about as wide as a garden hose. Inside: steel, copper, and hair-thin glass.",
+   "source": "TG-FAQ",
+   "visual": {
+    "type": "sequence",
+    "key": {
+     "text": "GARDEN-HOSE WIDE",
+     "cue": "garden",
+     "hold": 1.6
+    },
+    "shots": [
+     {
+      "type": "footage",
+      "frames": "out/hs_001_v2_eevee/shots/xsecA",
+      "src_fps": 15,
+      "fit": true,
+      "label": "xsecA"
+     },
+     {
+      "type": "footage",
+      "frames": "out/hs_001_v2_eevee/shots/xsecB",
+      "src_fps": 15,
+      "fit": true,
+      "label": "xsecB",
+      "cue": "inside"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "cue": "inside",
+     "dur": 0.4,
+     "gain_db": -16,
+     "center": true
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "cue": "steel",
+     "gain_db": -17
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_07.ogg",
+     "cue": "copper",
+     "gain_db": -19
+    },
+    {
+     "file": "assets/sfx/src/sfx_breaking_and_falling/bfh1_glass_hit_01.ogg",
+     "cue": "glass",
+     "gain_db": -20
+    }
+   ]
+  },
+  {
+   "narration": "Lasers fire pulses of light down those fibers, carrying your data.",
+   "source": "TG-FAQ",
+   "visual": {
+    "type": "footage",
+    "frames": "out/hs_001_v2_eevee/shots/fiber",
+    "src_fps": 15,
+    "fit": true,
+    "label": "fiber"
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/sci-fi-sfx/retro_laser_01.ogg",
+     "at": 0.05,
+     "gain_db": -18
+    },
+    {
+     "file": "assets/sfx/src/sci-fi-sfx/shoot_01.ogg",
+     "at": 0.9,
+     "gain_db": -21
+    },
+    {
+     "file": "assets/sfx/src/sci-fi-sfx/retro_laser_01.ogg",
+     "at": 1.8,
+     "gain_db": -21
+    },
+    {
+     "file": "assets/sfx/src/sci-fi-sfx/shoot_01.ogg",
+     "at": 2.6,
+     "gain_db": -22
+    }
+   ]
+  },
+  {
+   "narration": "Every year, one hundred fifty to two hundred break. Mostly from fishing gear and ship anchors.",
+   "source": "ICPC-FAQ",
+   "visual": {
+    "type": "sequence",
+    "key": {
+     "text": "150–200 A YEAR",
+     "cue": "hundred",
+     "hold": 1.8
+    },
+    "shots": [
+     {
+      "type": "footage",
+      "frames": "out/hs_001_v2_eevee/shots/anchorA",
+      "src_fps": 15,
+      "fit": true,
+      "label": "anchorA"
+     },
+     {
+      "type": "footage",
+      "frames": "out/hs_001_v2_eevee/shots/anchorB",
+      "src_fps": 15,
+      "fit": true,
+      "label": "anchorB",
+      "cue": "break"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/sfx_breaking_and_falling/bfh1_metal_falling_02.ogg",
+     "at": 0.2,
+     "gain_db": -20
+    },
+    {
+     "file": "assets/sfx/src/sfx_breaking_and_falling/bfh1_breaking_01.ogg",
+     "cue": "break",
+     "gain_db": -13
+    },
+    {
+     "file": "assets/sfx/src/sfx_breaking_and_falling/bfh1_metal_hit_02.ogg",
+     "cue": "break",
+     "gain_db": -15
+    }
+   ]
+  },
+  {
+   "narration": "Then a repair ship hauls it up and fixes it. So every video you watch travels through",
+   "source": "ICPC-FAQ",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "footage",
+      "frames": "out/hs_001_v2_eevee/shots/repair",
+      "src_fps": 15,
+      "fit": true,
+      "label": "repair"
+     },
+     {
+      "type": "footage",
+      "frames": "out/hs_001_v2_eevee/shots/dive",
+      "src_fps": 15,
+      "fit": true,
+      "label": "dive",
+      "cue": "so"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/splash_02.ogg",
+     "at": 0.2,
+     "gain_db": -17
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/machine_01.ogg",
+     "at": 0.9,
+     "gain_db": -22
+    },
+    {
+     "file": "synth:whoosh_down",
+     "cue": "so",
+     "dur": 0.8,
+     "gain_db": -14,
+     "center": true
+    }
+   ]
+  }
+ ]
+}

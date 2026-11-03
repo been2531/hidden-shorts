@@ -27,6 +27,8 @@ def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, short
     if caption_report is not None:
         c["captions_present"] = caption_report["events"] > 0
         c["captions_no_overflow"] = not caption_report["overflow"]
+        if caption_report.get("script_words"):   # whisper once dropped 3/4 of the narration and QA still passed
+            c["captions_cover_narration"] = caption_report["words"] >= 0.75 * caption_report["script_words"]
     extra = {}
     if shorts:   # YouTube-Shorts format checks (benchmark-derived): hook timing, beat pacing, seamless loop
         sd2 = subprocess.run(["ffmpeg", "-i", str(mp4), "-vn", "-af", "silencedetect=n=-35dB:d=0.05", "-f", "null", "-"], capture_output=True, text=True).stderr

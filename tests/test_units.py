@@ -142,6 +142,11 @@ def test_zack_captions_and_sfx_synth():
         assert rep["events"] == rep["chunks"] and "&H0000D7FF&" not in txt and "this cable on" in txt
     x = sfx.synth("whoosh_up", 0.5); assert len(x) == 24000 and abs(x).max() <= 1.0
 
+def test_coverage_patch_fills_dropped_scene():
+    ws = [{"w": "c", "s": 2.1, "e": 2.3}, {"w": "d", "s": 2.4, "e": 2.6}]
+    out, n = align.coverage_patch(ws, [("a b", 0.0, 1.0), ("c d", 2.0, 2.7)])
+    assert n == 1 and [w["w"] for w in out] == ["a", "b", "c", "d"]
+
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for f in fs: f(); print("PASS", f.__name__)

@@ -21,3 +21,7 @@
 - `python3 -m amp.run storyboards/hs_001_v2.json --min 25 --max 40` → PASS 15/15 (incl. new vo_onset_le_0.3s, beats_1.5-4.0s, loop_first_last_match). 31.13 s, -14.5 LUFS, -1.7 dBTP, ASR word timing.
 - First QA attempt crashed (loop-frame seek past video end → empty frame); fixed by decoding the final 0.3 s and keeping the last frame.
 - Frame inspection: contact sheet (12 tiles + last frame) checked; anchorB white-sand bug found in an earlier run → caustics disabled for anchorB, frames 36-70 re-rendered; xsecB re-framed. Unit tests: 13 passed.
+
+## 2026-11-03 17:35 KST — engine look test + hs_001_v2_eevee
+- Seabed shot, 540x960, 3 threads: Cycles 4spp 5.06 s/f, EEVEE 8spp 2.27, EEVEE 4spp 1.70, Workbench 0.33 (rejected: no fog/pulses). out/look_test/look_comparison.jpg + clip_*.mp4.
+- Full EEVEE render 17:14:17-17:28:47 KST = 870 s. Assembly 57-64 s. QA 16/16. First assembly had captions only for the last 7 s (whisper dropped words) - fixed (coverage patch + QA check); 14 unit tests pass.

@@ -1,0 +1,7 @@
+{
+  "name": "amp-shotlib",
+  "private": true,
+  "type": "module",
+  "description": "Parameterized three.js shot templates rendered in headless Chrome (SwiftShader) for AMP",
+  "dependencies": { "three": "0.187.0", "puppeteer-core": "25.16.0" }
+}

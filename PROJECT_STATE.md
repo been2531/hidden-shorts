@@ -2,6 +2,12 @@
 
 _Last updated: 2026-11-03 16:15 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
 
+## STANDING RULE — render cost (owner, 2026-11-03 17:17 KST)
+- Visual render budget: **<=10-20 min wall per episode on the box** (nice 19, <=3 threads; 2 if other heavy jobs run). Never 1-2 h renders.
+- Always pick the **cheapest/fastest setting whose result looks about the same**: lower samples, fewer real frames (10-15 fps + blend/hold), lower res (540x960 upscaled), simpler materials/effects. If no visible difference -> take the cheaper one.
+- Default engine: **EEVEE 4 spp, 540x960, 15 fps + frame blend** (1.7-2.0 s/frame, looks ~= Cycles 4spp at 5.1 s/frame; Workbench 0.33 s/frame rejected: loses fog/pulses/colour). Comparison: out/look_test/look_comparison.jpg.
+- Next cost cuts to try per episode: 10 fps renders; reuse shot library (seabed/ship/globe/cable scenes) across episodes; still + 2.5D camera moves for static beats.
+
 ## Goal
 Autonomous pipeline: discover → research → script → produce → QA → publish → analyse → improve.
 Brands: **Hidden Systems** (how real-world infrastructure works, 2/week) and **Failure Autopsy** (why systems failed, 1/week).
@@ -11,6 +17,11 @@ Output spec: 9:16, 1080×1920, 30 fps, 45–90 s, for YouTube Shorts / IG Reels 
 **Visual-first.** Text-on-screen infographics won't be watched. Every scene needs a real visual subject (3D, images, animated graphics); on-screen text = captions + an occasional key number only. Benchmark: Jared Owen / Branch Education / Real Engineering (3D cutaways, isometric, camera moves, exploded views). The infographic scene types (`stats/route/timeline/cause_effect/flow/title`) remain in code but are **not to be used as primary visuals**.
 - fa_001 (I-35W, NTSB) research **PARKED** → `research/fa_001/NOTES.md`. Music bed **PARKED** (CC0 track downloaded, not applied).
 - Style test delivered for approval: `out/style_test/clip/style_test_hs_visual.mp4` + `out/style_test/style_test_contact_sheet_v2.jpg`. **Waiting for the user's look approval before re-rendering hs_001 (55 s).**
+
+## Update 2026-11-03 17:35 KST — hs_001 v2 FAST-LOOK build (EEVEE) + YouTube auth prep
+- `out/hs_001_v2_eevee/hs_001_v2_eevee.mp4` (31.3 s) + `contact_sheet_v2.jpg`. Render 870 s (14.5 min, 485 frames, EEVEE 4spp 540x960, avg 1.8 s/frame) + assembly ~60 s => ~15.5 min wall. QA 16/16 (new: captions_cover_narration). Status: PARTIALLY IMPLEMENTED (preview-grade look, accepted engine).
+- Bug fixed: whisper dropped 3/4 of the narration on one run (24/102 words) and QA still passed -> per-scene coverage patch in align + caption coverage QA check.
+- YouTube @hiddensystemsx: auth PREPARED, BLOCKED on owner (add test user + consent). See docs/YOUTUBE_AUTH_hiddensystems.md, tools/youtube_auth.py. Token target /home/box/.hiddensystems/youtube_token.json (600), backup in store backups/hiddensystems. shorts-studio token untouched.
 
 ## Update 2026-11-03 17:08 KST — hs_001 v2 PREVIEW built (Template Z clone)
 - Output: `out/hs_001_v2/hs_001_v2.mp4` (31.1 s, 1080x1920/30fps, upscaled from 540x960@15fps Cycles previews, frame-blended) + `out/hs_001_v2/hs_001_v2_contact_sheet.jpg`. Status: **PARTIALLY IMPLEMENTED (preview quality)**.
