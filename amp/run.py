@@ -1,0 +1,27 @@
+"""End-to-end: storyboard JSON -> TTS -> align -> captions -> visuals -> mp4 -> QA.
+Usage: python3 -m amp.run storyboards/x.json [--out DIR] [--min 45 --max 90]"""
+import argparse, json, time
+from pathlib import Path
+from . import storyboard, tts, align, audio, captions, visuals, render, qa
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("sb"); ap.add_argument("--out"); ap.add_argument("--min", type=float, default=45); ap.add_argument("--max", type=float, default=90)
+    a = ap.parse_args(); sb = storyboard.load(a.sb)
+    out = Path(a.out or f"out/{sb['id']}"); out.mkdir(parents=True, exist_ok=True); work = out / "work"; work.mkdir(exist_ok=True)
+    log = {"storyboard": a.sb, "steps": {}}; t0 = time.time()
+    def step(name, t): log["steps"][name] = round(time.time() - t, 2)
+    t = time.time(); items = [{"text": s["narration"], "out": str(work / f"vo_{i:02d}.wav")} for i, s in enumerate(sb["scenes"])]
+    tts.synthesize(items, sb["voice"], sb["lang"], sb["speed"], work); step("tts", t)
+    t = time.time(); windows, total = audio.build_track([x["out"] for x in items], work / "vo.wav"); step("audio_track", t)
+    t = time.time(); words = align.words(work / "vo.wav", work / "words.json", work, sb["lang"]); step("align", t)
+    if not words: raise RuntimeError("ASR returned no words - captions would be empty; refusing to render")
+    t = time.time(); cap = captions.build_ass(words, work / "captions.ass", total); step("captions", t)
+    t = time.time(); lufs = audio.voice_process(work / "vo.wav", work / "vo_proc.wav"); af = "anull"; step("voice_fx+loudness", t)
+    t = time.time(); r = visuals.Renderer(sb, windows, words)
+    n = render.encode(r.frames(total), work / "vo_proc.wav", work / "captions.ass", af, out / f"{sb['id']}.mp4"); step("visuals+encode", t)
+    t = time.time(); rep = qa.run(out / f"{sb['id']}.mp4", (a.min, a.max), caption_report=cap); step("qa", t)
+    log.update(windows=windows, total=round(total, 3), frames=n, captions=cap, qa=rep, wall_s=round(time.time() - t0, 2))
+    (out / "render_log.json").write_text(json.dumps(log, indent=2)); print(json.dumps(log, indent=2))
+    return 0 if rep["pass"] else 2
+
+if __name__ == "__main__": raise SystemExit(main())

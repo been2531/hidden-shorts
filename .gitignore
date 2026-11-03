@@ -1,0 +1,15 @@
+# media outputs (never commit renders/audio)
+*.mp4
+*.wav
+*.mp3
+*.jpg
+*.png
+out/
+node_modules/
+__pycache__/
+.venv*/
+# secrets
+.env
+*.token
+*token*.json
+client_secret*.json

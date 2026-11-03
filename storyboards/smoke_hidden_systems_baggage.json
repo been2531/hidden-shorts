@@ -1,0 +1,16 @@
+{
+  "id": "smoke_hs_baggage",
+  "brand": "hidden_systems",
+  "lang": "en",
+  "voice": "M1",
+  "speed": 1.05,
+  "_note": "PIPELINE SMOKE TEST ONLY - not a pilot, narration not fact-checked for publication.",
+  "scenes": [
+    {"narration": "Where does your suitcase go after check-in?",
+     "visual": {"type": "title", "kicker": "HIDDEN SYSTEMS", "title": "WHERE DOES\nYOUR BAG GO?"}},
+    {"narration": "At check-in, it gets a barcode tag. Scanners read the tag, a sorter routes it, and it rolls out to the right gate.",
+     "visual": {"type": "flow", "title": "THE BAG'S ROUTE",
+       "nodes": [{"label": "Check-in", "cue": "check"}, {"label": "Barcode tag", "cue": "barcode"},
+                 {"label": "Scanner", "cue": "scanners"}, {"label": "Sorter", "cue": "sorter"}, {"label": "Gate", "cue": "gate"}]}}
+  ]
+}

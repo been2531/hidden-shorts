@@ -1,0 +1,14 @@
+# MODULE_REGISTRY
+
+| Module | Interface | Input → Output | Deps | Test |
+|---|---|---|---|---|
+| `amp/config.py` | constants | — | — | — |
+| `amp/storyboard.py` | `load(path) -> dict` (raises ValueError) | storyboard JSON → validated dict | stdlib | `tests/test_units.py` |
+| `amp/tts.py` | `synthesize(items, voice, lang, speed, workdir)` | texts → wav per scene | `/workspace/venv-supertonic` (Supertonic 1.3.1, ONNX) | E2E |
+| `amp/align.py` | `words(wav, out_json, workdir, lang) -> [{w,s,e}]`, `merge_fragments()` | wav → word timings | `/workspace/venv-whisper` (faster-whisper 1.2.1) | unit + E2E |
+| `amp/audio.py` | `build_track(wavs, out) -> (windows, total)`, `voice_process(src, dst) -> lufs`, `loudnorm_filter()` | scene wavs → padded track, −14 LUFS | ffmpeg, numpy | E2E/QA |
+| `amp/captions.py` | `build_ass(words, out, total) -> {events, chunks, overflow}` | words → ASS | Pillow (measure) | unit + E2E |
+| `amp/visuals.py` | `Renderer(sb, windows, words).frames(total)` → RGB bytes | storyboard + timings → frames (`title`, `flow`) | Pillow | frame inspection |
+| `amp/render.py` | `encode(frames, wav, ass, af, out) -> n_frames` | frames+audio+ASS → mp4 | ffmpeg (libx264, aac, libass) | ffprobe |
+| `amp/qa.py` | `run(mp4, dur_range, lufs, caption_report) -> report` | mp4 → checks + pass | ffmpeg/ffprobe | E2E |
+| `amp/run.py` | CLI `python3 -m amp.run SB [--out --min --max]` | storyboard → mp4 + render_log.json; exit 2 on QA fail | all above | E2E |
