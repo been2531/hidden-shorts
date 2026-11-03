@@ -2,7 +2,7 @@
 
 Repo: **github.com/been2531/hidden-shorts** (private; remote `origin`, branch `main`; push with `HIDDEN_SHORTS_GH_TOKEN` via `http.extraheader`, never in URL/config). Local folder stays `/workspace/autonomous-media-pipeline`.
 
-_Last updated: 2026-11-03 20:10 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
+_Last updated: 2026-11-03 20:58 KST (Asia/Seoul) · resume from this file in any new session; re-verify before trusting._
 
 ## STANDING RULE — render cost (owner, 2026-11-03 17:17 / 17:25 KST)
 - Visual render budget: **<=10-20 min wall per episode on the box** (nice 19, <=3 cores via `taskset`; yield to Shorts Manager). Never 1-2 h renders.
@@ -27,6 +27,17 @@ Output spec: 9:16, 1080×1920, 30 fps, 45–90 s, for YouTube Shorts / IG Reels 
 **Visual-first.** Text-on-screen infographics won't be watched. Every scene needs a real visual subject (3D, images, animated graphics); on-screen text = captions + an occasional key number only. Benchmark: Jared Owen / Branch Education / Real Engineering (3D cutaways, isometric, camera moves, exploded views). The infographic scene types (`stats/route/timeline/cause_effect/flow/title`) remain in code but are **not to be used as primary visuals**.
 - fa_001 (I-35W, NTSB) research **PARKED** → `research/fa_001/NOTES.md`. Music bed **PARKED** (CC0 track downloaded, not applied).
 - Style test delivered for approval: `out/style_test/clip/style_test_hs_visual.mp4` + `out/style_test/style_test_contact_sheet_v2.jpg`. **Waiting for the user's look approval before re-rendering hs_001 (55 s).**
+
+## Update 2026-11-03 20:58 KST — MAIN FORMAT "assembly" (disassembled -> assembles -> works) + hs_003 click pen test
+- Owner decision 20:22 KST: Hidden Systems main format = finished object + its sound -> bursts apart -> parts snap back in real build order -> mechanism works; pen watercolor look; mix hype (Tesla etc.) with everyday objects.
+- Research: `research/assembly_format/BENCHMARK.md` + `TOPICS.md` (other worker, techniques/hook/pacing/loop rules) and `research/assembly_topics.md` (15 topics scored: hook, clarity, parts, sources, IP). Raw yt-dlp search metadata `research/assembly/*.jsonl`. Order: click pen (done) -> Tesla 4680 (draft) -> padlock -> Tesla key card -> tape measure -> stapler.
+- New template `shotlib/templates/assembly.js` (see MODULE_REGISTRY): parts = JSON primitives (cyl/lathe/box/sphere/torus/helix/extrude/gear/array + sub-parts), intro burst, per-part seat time with ease-out-back overshoot + scale pulse + camera micro-shake, actions (move/rotate/scale/alpha x-ray/emit highlight keys), outro, camera keys. Objects live in `shotlib/objects/<name>.json`; storyboard shot `"object":"<name>"` + `params.window` slices one master timeline per scene (`amp/shots.py` merges it).
+- `shotlib/objects/ballpoint_pen.json` (generator `tools/obj_ballpoint_pen.py`, master T=30 s): generic click pen, 8 visible parts (tip+ball, refill, spring, clear front barrel, cam, teal rear barrel, clip, button), Parker US2971283A-style cam (45 deg per click event; not stated in VO), 2 press/release cycles, barrels fade to x-ray for the mechanism, last frame = first frame.
+- `storyboards/hs_003_ballpoint_pen.json`: "What's Inside A Clicky Pen? 🤔", 8 scenes / 9 beats, sentence loop ("…So now you know why" -> "this pen makes two clicks every time you press it."), key "1 PRESS = 2 CLICKS", click SFX at 0.06 s, whoosh on burst, dry hit per seated part, switch click per press/release, no music; 5 sources.
+- Output `out/hs_003_ballpoint_pen/hs_003_ballpoint_pen.mp4` (27.7 s, QA 16/16 PASS, loop diff 0.36, -14.6 LUFS) + `hs_003_ballpoint_pen_contact_sheet.jpg` + `dev/review_sheet.jpg` (15 frames). **Wall 6.0 min cold** (3D 900 frames @0.178 s/frame ≈ 170 s + pen filter 157 s, 3 cores nice 19, box load 4-6 with a FlipCut build) / **0.5 min warm**.
+- Pipeline fixes: `amp/align.py` **snap_to_script** — captions now show the script words with ASR timings (ASR had produced "the the the the tips it", "roles"); `amp/sfx.py` `at_frac` (SFX at a fraction of the scene window = template timeline for fit shots).
+- Weak spots: wide/hook frame shows a thin pen small in frame (exploded layout needs the whole 18 cm view); tip close-up still smallish; cam turn is subtle on a phone; no ink-on-paper "it writes" payoff; procedural SFX library is generic (no real pen click recording; CC0 switch_01 stands in). Not owner-reviewed, not uploaded.
+- `storyboards/hs_004_tesla_4680.json`: DRAFT (not rendered), needs `shotlib/objects/battery_4680.json`; sources Tesla Battery Day deck, Verge, Ars, Electrek.
 
 ## Update 2026-11-03 20:10 KST — pen look v2 "watercolor" (ink + watercolour wash), hs_001_pen2
 - Owner: pen v1 too colourless; wants it clearer/more polished (could beat 3D: faster + distinctive) and **bold, crisp ink lines + colour wash**.

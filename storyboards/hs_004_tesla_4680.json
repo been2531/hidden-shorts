@@ -1,0 +1,275 @@
+{
+ "id": "hs_004_tesla_4680",
+ "brand": "hidden_systems",
+ "lang": "en",
+ "voice": "M1",
+ "speed": 1.1,
+ "status": "DRAFT storyboard (not rendered) - needs shotlib/objects/battery_4680.json (7 parts: can, jelly roll, separator/anode/cathode layers, shingled tab ends x2, current-collector plates, top cap w/ vent). Awaiting owner approval.",
+ "title": "Why Tesla Made Its Battery Bigger 🤔",
+ "chrome": false,
+ "xfade": 0.0,
+ "scrim": 60,
+ "caption_style": "pen",
+ "pads": {
+  "lead": 0.1,
+  "gap": 0.14,
+  "tail": 0.12
+ },
+ "qa_shorts": {
+  "onset_max": 0.3,
+  "beat_range": [
+   1.5,
+   4.0
+  ],
+  "loop_max_diff": 14.0
+ },
+ "shot_defaults": {
+  "width": 720,
+  "height": 1280,
+  "fps": 30
+ },
+ "duration_range": [
+  25,
+  40
+ ],
+ "look": "pen",
+ "scrim_color": [
+  247,
+  246,
+  242
+ ],
+ "pen_style": "watercolor",
+ "format": {
+  "name": "assembly",
+  "object": "shotlib/objects/battery_4680.json (TODO)",
+  "master_seconds": 30.0,
+  "scene_windows_s": [
+   [
+    0,
+    2.6
+   ],
+   [
+    2.6,
+    6.0
+   ],
+   [
+    6.0,
+    9.6
+   ],
+   [
+    9.6,
+    13.4
+   ],
+   [
+    13.4,
+    17.4
+   ],
+   [
+    17.4,
+    21.0
+   ],
+   [
+    21.0,
+    25.4
+   ],
+   [
+    25.4,
+    30.0
+   ]
+  ]
+ },
+ "ip_notes": "generic cylinder cell, no Tesla logo/wordmark on screen; Tesla named factually; performance numbers attributed as Tesla's 2020 claims vs its 2170 cell",
+ "sources": [
+  {
+   "id": "TESLA-BD",
+   "url": "https://digitalassets.tesla.com/tesla-contents/image/upload/IR/2020-battery-day-presentation-deck",
+   "accessed": "2026-11-03",
+   "used_for": "46 mm x 80 mm; 5x reduction in electrical path; 5x energy, 6x power, +16% range (company claims)"
+  },
+  {
+   "id": "VERGE",
+   "url": "https://www.theverge.com/2020/9/22/21449238/tesla-electric-car-battery-tabless-cells-day-elon-musk",
+   "accessed": "2026-11-03",
+   "used_for": "laser-patterned foils, shingled spiral, path 250 mm -> 50 mm (Drew Baglino)"
+  },
+  {
+   "id": "ARS",
+   "url": "https://arstechnica.com/cars/2020/09/heres-what-tesla-will-put-in-its-new-batteries/",
+   "accessed": "2026-11-03",
+   "used_for": "bigger roll = longer path to the tab; tabless = contacts along the sheet edges"
+  },
+  {
+   "id": "ELECTREK",
+   "url": "https://electrek.co/2020/09/22/tesla-4680-battery-cell-bigger-power-energy/",
+   "accessed": "2026-11-03",
+   "used_for": "5x energy / 6x power vs previous cells (Tesla claim)"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "this battery got bigger, and somehow more powerful.",
+   "source": "TESLA-BD",
+   "visual": {
+    "type": "shot",
+    "label": "b1",
+    "template": "assembly",
+    "object": "battery_4680",
+    "seconds": 2.6,
+    "params": {
+     "window": [
+      0.0,
+      0.08667
+     ]
+    },
+    "fit": true,
+    "todo": "assembled 4680 next to a smaller 2170 (scale ref, ghosted); clunk SFX; bursts apart"
+   },
+   "sfx": []
+  },
+  {
+   "narration": "It's Tesla's 4680 cell: forty-six millimeters wide, eighty tall.",
+   "source": "TESLA-BD",
+   "visual": {
+    "type": "shot",
+    "label": "b2",
+    "template": "assembly",
+    "object": "battery_4680",
+    "seconds": 3.4,
+    "params": {
+     "window": [
+      0.08667,
+      0.2
+     ]
+    },
+    "fit": true,
+    "todo": "can + caps hover; dimension ticks along can (no text except captions)"
+   },
+   "sfx": []
+  },
+  {
+   "narration": "Inside is one long sandwich of foils, rolled up like a cake.",
+   "source": "ARS",
+   "visual": {
+    "type": "shot",
+    "label": "b3",
+    "template": "assembly",
+    "object": "battery_4680",
+    "seconds": 3.6,
+    "params": {
+     "window": [
+      0.2,
+      0.32
+     ]
+    },
+    "fit": true,
+    "todo": "jelly roll unrolls a little and re-rolls: anode/separator/cathode = 3 coloured layers (lathe rings + 'array' spiral)"
+   },
+   "sfx": []
+  },
+  {
+   "narration": "Older cells drain that roll through one small tab, so electricity runs the long way round.",
+   "source": "ARS",
+   "visual": {
+    "type": "shot",
+    "label": "b4",
+    "template": "assembly",
+    "object": "battery_4680",
+    "seconds": 3.8,
+    "params": {
+     "window": [
+      0.32,
+      0.44667
+     ]
+    },
+    "fit": true,
+    "todo": "x-ray: 2170-style single tab lights up, glow travels the full spiral (aha 1)"
+   },
+   "sfx": []
+  },
+  {
+   "narration": "Tesla laser-cut the foil edges and folded them flat, into dozens of contacts.",
+   "source": "VERGE",
+   "visual": {
+    "type": "shot",
+    "label": "b5",
+    "template": "assembly",
+    "object": "battery_4680",
+    "seconds": 4.0,
+    "params": {
+     "window": [
+      0.44667,
+      0.58
+     ]
+    },
+    "fit": true,
+    "todo": "foil edge petals ('array' of thin boxes) fold flat onto the roll ends -> shingled spiral (aha 2, push-in)"
+   },
+   "sfx": []
+  },
+  {
+   "narration": "That cut the electrical path from two hundred fifty millimeters to fifty.",
+   "source": "VERGE",
+   "visual": {
+    "type": "shot",
+    "label": "b6",
+    "template": "assembly",
+    "object": "battery_4680",
+    "seconds": 3.6,
+    "params": {
+     "window": [
+      0.58,
+      0.7
+     ]
+    },
+    "fit": true,
+    "todo": "short glow paths straight to the end plates; key '250 → 50 mm'",
+    "key": {
+     "text": "250 → 50 mm",
+     "cue": "fifty",
+     "hold": 1.8
+    }
+   },
+   "sfx": []
+  },
+  {
+   "narration": "Tesla said that gives five times the energy and six times the power of its older cell.",
+   "source": "ELECTREK",
+   "visual": {
+    "type": "shot",
+    "label": "b7",
+    "template": "assembly",
+    "object": "battery_4680",
+    "seconds": 4.4,
+    "params": {
+     "window": [
+      0.7,
+      0.84667
+     ]
+    },
+    "fit": true,
+    "todo": "current-collector plates + caps snap on; cell pulses teal"
+   },
+   "sfx": []
+  },
+  {
+   "narration": "Caps on, can sealed, and that's how",
+   "source": "TESLA-BD",
+   "visual": {
+    "type": "shot",
+    "label": "b8",
+    "template": "assembly",
+    "object": "battery_4680",
+    "seconds": 4.6,
+    "params": {
+     "window": [
+      0.84667,
+      1.0
+     ]
+    },
+    "fit": true,
+    "todo": "can slides over, cap seals, camera back to frame 0 (loop)"
+   },
+   "sfx": []
+  }
+ ]
+}

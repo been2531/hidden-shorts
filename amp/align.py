@@ -42,7 +42,46 @@ def coverage_patch(ws, scenes, min_ratio=0.5):
             out = [w for w in out if not (a - 0.2 <= w["s"] <= b + 0.2)] + spread_words([(text, a, b)]); patched += 1
     return sorted(out, key=lambda w: w["s"]), patched
 
-def words(wav, out_json, workdir, lang="en", fallback_scenes=None, retries=1):
+def _norm(t):
+    import re
+    return re.sub(r"[^a-z0-9]", "", t.lower())
+
+def snap_to_script(ws, scenes):
+    """Captions must show the SCRIPT, not ASR guesses ('roles' for 'rolls', dropped words). Per scene: diff-align ASR tokens to
+    script tokens (difflib on normalised text); matched script words take the ASR times, unmatched ones are spread over the gap
+    between their matched neighbours. ASR words outside every scene span are dropped. Returns (words, n_fixed_tokens)."""
+    import difflib
+    out, fixed = [], 0
+    for text, a, b in scenes:
+        toks = text.split(); got = [w for w in ws if a - 0.25 <= w["s"] <= b + 0.25]
+        if not toks: continue
+        if not got: out += spread_words([(text, a, b)]); fixed += len(toks); continue
+        sm = difflib.SequenceMatcher(None, [_norm(t) for t in toks], [_norm(w["w"]) for w in got], autojunk=False)
+        tim = [None] * len(toks)
+        for i, j, n in sm.get_matching_blocks():
+            for k in range(n): tim[i + k] = (got[j + k]["s"], got[j + k]["e"])
+        fixed += sum(t is None for t in tim)
+        i = 0
+        while i < len(toks):
+            if tim[i] is not None: i += 1; continue
+            j = i
+            while j < len(toks) and tim[j] is None: j += 1
+            t0 = tim[i - 1][1] if i > 0 else max(a, got[0]["s"] if j == len(toks) and i == 0 else a)
+            t1 = tim[j][0] if j < len(toks) else max(t0 + 0.05, min(b, got[-1]["e"]))
+            if t1 <= t0: t1 = t0 + 0.05 * (j - i)
+            seg = spread_words([(" ".join(toks[i:j]), t0, t1)])
+            for k, w in enumerate(seg): tim[i + k] = (w["s"], w["e"])
+            i = j
+        out += [{"w": t, "s": round(x[0], 3), "e": round(max(x[1], x[0] + 0.02), 3)} for t, x in zip(toks, tim)]
+    return sorted(out, key=lambda w: w["s"]), fixed
+
+def words(wav, out_json, workdir, lang="en", fallback_scenes=None, retries=1, snap=True):
+    ws, src = _words(wav, out_json, workdir, lang, fallback_scenes, retries)
+    if snap and ws and fallback_scenes:
+        ws, n = snap_to_script(ws, fallback_scenes); out_json.write_text(json.dumps(ws)); src += f"+script({n} fixed)"
+    return ws, src
+
+def _words(wav, out_json, workdir, lang="en", fallback_scenes=None, retries=1):
     """ASR word timings. Empty or badly incomplete result -> retry `retries` times -> per-scene spread_words patch
     (or full fallback). Returns (words, source): "asr", "asr_retry", "asr+spread(N scenes)", "fallback_spread"."""
     best = []

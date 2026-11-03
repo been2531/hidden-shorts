@@ -38,6 +38,8 @@ def resolve(sb, log=print):
     todo = []
     for owner, slot, v in list(_walk(sb)):
         if v.get("type") == "shot":
+            if v.get("object"):   # reusable object/scene JSON (e.g. shotlib/objects/<name>.json for `assembly`); inline params override
+                v["params"] = {**json.loads((SHOTLIB / "objects" / f"{v['object']}.json").read_text()), **v.get("params", {})}
             spec = {"template": v["template"], "params": v.get("params", {}), "seconds": v.get("seconds", 3.0), "width": v.get("width", W), "height": v.get("height", H), "fps": v.get("fps", FPS)}
             spec["version"] = _code_version(v["template"]); out = CACHE / "shots" / f"{v['template']}_{_key(spec)}"
             hit = (out / "shot.json").exists() and json.loads((out / "shot.json").read_text())["timing"].get("ok")

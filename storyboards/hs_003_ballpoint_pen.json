@@ -1,0 +1,398 @@
+{
+ "id": "hs_003_ballpoint_pen",
+ "brand": "hidden_systems",
+ "lang": "en",
+ "voice": "M1",
+ "speed": 1.1,
+ "status": "assembly format ep1 (disassembled -> assembles -> works), pen watercolor look; NOT owner-reviewed, NOT uploaded",
+ "title": "What's Inside A Clicky Pen? 🤔",
+ "chrome": false,
+ "xfade": 0.0,
+ "scrim": 60,
+ "caption_style": "pen",
+ "pads": {
+  "lead": 0.1,
+  "gap": 0.14,
+  "tail": 0.12
+ },
+ "qa_shorts": {
+  "onset_max": 0.3,
+  "beat_range": [
+   1.5,
+   4.0
+  ],
+  "loop_max_diff": 14.0
+ },
+ "shot_defaults": {
+  "width": 720,
+  "height": 1280,
+  "fps": 30
+ },
+ "duration_range": [
+  25,
+  40
+ ],
+ "look": "pen",
+ "scrim_color": [
+  247,
+  246,
+  242
+ ],
+ "pen_style": "watercolor",
+ "format": {
+  "name": "assembly",
+  "object": "shotlib/objects/ballpoint_pen.json",
+  "master_seconds": 30.0,
+  "scene_windows_s": [
+   [
+    0,
+    2.6
+   ],
+   [
+    2.6,
+    6.4
+   ],
+   [
+    6.4,
+    9.6
+   ],
+   [
+    9.6,
+    13.0
+   ],
+   [
+    13.0,
+    16.4
+   ],
+   [
+    16.4,
+    20.4
+   ],
+   [
+    20.4,
+    23.4
+   ],
+   [
+    23.4,
+    30.0
+   ]
+  ],
+  "loop": "last line runs into first; last frame = first frame (assembled pen, same camera)"
+ },
+ "sources": [
+  {
+   "id": "PARKER-PAT",
+   "url": "https://patents.google.com/patent/US2971283A/en",
+   "accessed": "2026-11-03",
+   "used_for": "cam body with slanted (helical) cam surfaces, plunger fingers, fixed stop members; cartridge locked out / released; cam turns each press"
+  },
+  {
+   "id": "ENGINEERGUY",
+   "url": "https://www.youtube.com/watch?v=MhVw-MHGv4s",
+   "accessed": "2026-11-03",
+   "used_for": "one click on press, one on release (two clicks per press, four per out+in cycle); angled-tooth cam (fact check only, no content reused)"
+  },
+  {
+   "id": "BIC-KIT",
+   "url": "https://mediabic.bic.com/image/upload/v1758021347/Press_kit_BIC_Cristal_75_ans_EN_6d77fc7443.pdf",
+   "accessed": "2026-11-03",
+   "used_for": "tungsten-carbide ball 1 mm diameter set in a brass tip (typical medium ballpoint)"
+  },
+  {
+   "id": "MOW",
+   "url": "https://www.museumofwriting.org/exhibits/show/writing-in-the-west/28--early-biro",
+   "accessed": "2026-11-03",
+   "used_for": "ball turns in a socket, picks up viscous ink from the cartridge and rolls it onto paper"
+  },
+  {
+   "id": "PENS-COM",
+   "url": "https://pensblog.service.pens.com/blog/parts-of-a-pen/",
+   "accessed": "2026-11-03",
+   "used_for": "spring at the nose keeps the refill retracted; cam ledges hold the tip out, lowest groove lets the spring retract it"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "this pen makes two clicks every time you press it.",
+   "source": "PARKER-PAT",
+   "visual": {
+    "type": "shot",
+    "label": "hook_burst",
+    "template": "assembly",
+    "object": "ballpoint_pen",
+    "seconds": 2.6,
+    "params": {
+     "window": [
+      0.0,
+      0.08667
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "at_frac": 0.0231,
+     "gain_db": -6
+    },
+    {
+     "file": "synth:whoosh_up",
+     "at_frac": 0.1346,
+     "dur": 0.6,
+     "gain_db": -15
+    }
+   ]
+  },
+  {
+   "narration": "Inside the brass tip sits a metal ball, about one millimeter wide.",
+   "source": "BIC-KIT",
+   "visual": {
+    "type": "shot",
+    "label": "tip",
+    "template": "assembly",
+    "object": "ballpoint_pen",
+    "seconds": 3.8,
+    "params": {
+     "window": [
+      0.08667,
+      0.21333
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "at_frac": 0.0526,
+     "dur": 0.6,
+     "gain_db": -24
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_01.ogg",
+     "at_frac": 0.2579,
+     "dur": 0.18,
+     "gain_db": -18
+    }
+   ]
+  },
+  {
+   "narration": "As it rolls, it pulls thick ink out of the tube behind it.",
+   "source": "MOW",
+   "visual": {
+    "type": "shot",
+    "label": "refill",
+    "template": "assembly",
+    "object": "ballpoint_pen",
+    "seconds": 3.2,
+    "params": {
+     "window": [
+      0.21333,
+      0.32
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "at_frac": 0.1875,
+     "dur": 0.7,
+     "gain_db": -24
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "at_frac": 0.4625,
+     "dur": 0.18,
+     "gain_db": -18
+    }
+   ]
+  },
+  {
+   "narration": "A spring slides on, and the clear barrel holds it in place.",
+   "source": "PENS-COM",
+   "visual": {
+    "type": "shot",
+    "label": "spring_barrel",
+    "template": "assembly",
+    "object": "ballpoint_pen",
+    "seconds": 3.4,
+    "params": {
+     "window": [
+      0.32,
+      0.43333
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/spring_01.ogg",
+     "at_frac": 0.2353,
+     "dur": 0.35,
+     "gain_db": -24
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_03.ogg",
+     "at_frac": 0.2588,
+     "dur": 0.18,
+     "gain_db": -22
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "at_frac": 0.6706,
+     "dur": 0.18,
+     "gain_db": -18
+    }
+   ]
+  },
+  {
+   "narration": "Up top sits a tiny cam with slanted teeth.",
+   "source": "PARKER-PAT",
+   "visual": {
+    "type": "shot",
+    "label": "cam_top",
+    "template": "assembly",
+    "object": "ballpoint_pen",
+    "seconds": 3.4,
+    "params": {
+     "window": [
+      0.43333,
+      0.54667
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_01.ogg",
+     "at_frac": 0.2882,
+     "dur": 0.18,
+     "gain_db": -20
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "at_frac": 0.5824,
+     "dur": 0.18,
+     "gain_db": -18
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "at_frac": 0.8471,
+     "dur": 0.18,
+     "gain_db": -24
+    }
+   ]
+  },
+  {
+   "narration": "Press the button, and those teeth twist the cam. Click.",
+   "source": "PARKER-PAT",
+   "visual": {
+    "type": "shot",
+    "label": "press",
+    "template": "assembly",
+    "object": "ballpoint_pen",
+    "seconds": 4.0,
+    "params": {
+     "window": [
+      0.54667,
+      0.68
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_03.ogg",
+     "at_frac": 0.145,
+     "dur": 0.18,
+     "gain_db": -18
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "at_frac": 0.5375,
+     "gain_db": -8
+    }
+   ]
+  },
+  {
+   "narration": "Let go, and it drops onto a ledge that holds the tip out. Click.",
+   "source": "PARKER-PAT",
+   "visual": {
+    "type": "shot",
+    "label": "lock_out",
+    "template": "assembly",
+    "object": "ballpoint_pen",
+    "seconds": 3.0,
+    "params": {
+     "window": [
+      0.68,
+      0.78
+     ]
+    },
+    "fit": true,
+    "key": {
+     "text": "1 PRESS = 2 CLICKS",
+     "cue": "click",
+     "hold": 1.6
+    }
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "at_frac": 0.15,
+     "gain_db": -7
+    }
+   ]
+  },
+  {
+   "narration": "Press again, the cam turns into a deeper groove, and the spring pushes the tip back in. So now you know why",
+   "source": "PENS-COM",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "retract",
+      "template": "assembly",
+      "object": "ballpoint_pen",
+      "seconds": 3.5,
+      "params": {
+       "window": [
+        0.78,
+        0.89667
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "loop_back",
+      "template": "assembly",
+      "object": "ballpoint_pen",
+      "seconds": 3.1,
+      "params": {
+       "window": [
+        0.89667,
+        1.0
+       ]
+      },
+      "fit": true,
+      "cue": "spring"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "at_frac": 0.1288,
+     "gain_db": -8
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "at_frac": 0.3258,
+     "gain_db": -6
+    }
+   ]
+  }
+ ]
+}

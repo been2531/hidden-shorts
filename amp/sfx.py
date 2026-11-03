@@ -1,6 +1,6 @@
 """SFX / ambience / music bed. Only CC0 files (see assets/sfx/LICENSES.md) or our own synthesis ("synth:*").
 Storyboard:
-  scene["sfx"] = [{"file": "assets/sfx/src/.../x.ogg" | "synth:whoosh_up|whoosh_down|rumble", "at": sec | "cue": word, "gain_db": -12, "dur": 0.6}]
+  scene["sfx"] = [{"file": "assets/sfx/src/.../x.ogg" | "synth:whoosh_up|whoosh_down|rumble", "at": sec | "at_frac": 0..1 of scene | "cue": word, "gain_db": -12, "dur": 0.6}]
   sb["ambience"] = {"synth": "underwater", "gain_db": -30};  sb["music"] = {"file": ..., "gain_db": -24}
 Builds one float track, then master() mixes it under the processed VO and re-normalises to -14 LUFS."""
 import re, subprocess, wave
@@ -52,7 +52,7 @@ def build(sb, windows, words, total, out_wav, root):
     for i, s in enumerate(sb["scenes"]):
         a, b = windows[i]
         for k, e in enumerate(s.get("sfx", [])):
-            t = _cue_time(words, a, b, e["cue"]) if "cue" in e else a + float(e.get("at", 0.0))
+            t = _cue_time(words, a, b, e["cue"]) if "cue" in e else a + (b - a) * float(e["at_frac"]) if "at_frac" in e else a + float(e.get("at", 0.0))   # at_frac: fraction of the scene window (fit shots: = template timeline)
             f = e["file"]
             x = synth(f.split(":", 1)[1], e.get("dur", 0.6), seed=i * 10 + k) if f.startswith("synth:") else _load(root / f)
             if "dur" in e and not f.startswith("synth:"): x = x[: int(e["dur"] * SR)]
