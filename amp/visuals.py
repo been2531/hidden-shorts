@@ -8,6 +8,7 @@
 Every diagram stays inside DIAGRAM zone; captions own the band below (see captions.MARGIN_V).
   footage      - pre-rendered frame sequence (e.g. Blender shots in blender/), frame-blended, cover-fit
   still        - image (photo / AI still) with Ken Burns zoom + pan
+  sequence     - several footage/still shots in one narration scene, hard-cut on cue words ("shots": [{..., "cue": word}])
 Any scene may add visual.key = {"text", "cue"?}: one short key number/term (the only on-screen text besides captions).
 Transitions: short crossfade. Output: iterator of RGB bytes (W*H*3)."""
 import math, re
@@ -73,6 +74,7 @@ class Renderer:
     # ---- cue timing: each item reveals at the first narration word starting with its cue (fallback: evenly spaced)
     def _cue_times(self, i, s):
         v = s["visual"]; key = CUE_KEYS.get(v["type"])
+        if v["type"] == "sequence": return self._shot_starts(i, v)
         if not key: return []
         items = list(v[key]) + ([v["effect"]] if v["type"] == "cause_effect" else [])
         a, b = self.win[i]; ws = [w for w in self.words if a <= w["s"] < b]
@@ -242,12 +244,41 @@ class Renderer:
         im = im.resize((round(iw * sc_), round(ih * sc_)), Image.LANCZOS); x = (im.width - W) // 2; y = (im.height - H) // 2
         return im.crop((x, y, x + W, y + H))
 
-    def footage(self, im, v, t, dur, cues):
+    def footage(self, im, v, t, dur, cues, nested=False):
         files = self._files(v["frames"]); fps = v.get("src_fps", 15)
-        x = max(0.0, (t + v.get("offset", 0.0)) * fps * v.get("speed", 1.0)); k = min(int(x), len(files) - 1); f = x - int(x)
+        spd = (len(files) - 1) / fps / max(dur, 0.1) if v.get("fit") else v.get("speed", 1.0)   # fit: shot spans exactly the beat
+        x = max(0.0, (t + v.get("offset", 0.0)) * fps * spd); k = min(int(x), len(files) - 1); f = x - int(x)
         fr = self._load(files[k])
         if k + 1 < len(files) and f > 0.01: fr = Image.blend(fr, self._load(files[k + 1]), f)
-        im.paste(fr, (0, 0)); self._overlays(im, v, t, cues)
+        im.paste(fr, (0, 0))
+        if not nested: self._overlays(im, v, t, cues)
+
+    # ---- sequence: several shots inside one narration scene, cut on cue words (beat changes every 2-4 s)
+    def _shot_starts(self, i, v):
+        a, b = self.win[i]; ws = [w for w in self.words if a <= w["s"] < b]; n = len(v["shots"]); out = [0.0]
+        for k, sh in enumerate(v["shots"][1:], 1):
+            cue = re.sub(r"[^a-z0-9]", "", (sh.get("cue") or "").lower()); t = None
+            for w in ws:
+                if cue and re.sub(r"[^a-z0-9]", "", w["w"].lower()).startswith(cue[:6]) and w["s"] - a > out[-1]: t = w["s"] - a - 0.05; break
+            out.append(t if t is not None else (b - a) * k / n)
+        return out
+
+    def sequence(self, im, v, t, dur, cues):
+        st = cues; k = max(j for j, x in enumerate(st) if x <= t + 1e-6)
+        end = st[k + 1] if k + 1 < len(st) else dur
+        sh = v["shots"][k]; getattr(self, sh["type"])(im, sh, t - st[k], end - st[k], [], nested=True)
+        self._overlays(im, v, t, cues)
+
+    def shot_spans(self):
+        """Absolute (start, end, label) for every visual beat - used by QA 'beat length' check."""
+        out = []
+        for i, s_ in enumerate(self.sb["scenes"]):
+            a, b = self.win[i]; v = s_["visual"]
+            if v["type"] == "sequence":
+                st = self.cues[i] + [b - a]
+                out += [(round(a + st[k], 3), round(a + st[k + 1], 3), v["shots"][k].get("label", f"s{i}.{k}")) for k in range(len(v["shots"]))]
+            else: out.append((a, b, v.get("label", f"s{i}")))
+        return out
 
     @staticmethod
     @lru_cache(maxsize=16)
@@ -263,18 +294,19 @@ class Renderer:
         src = Image.open(path).convert("RGB"); iw, ih = src.size; k = max(W / iw, H / ih)
         return src.resize((round(iw * k), round(ih * k)), Image.LANCZOS)
 
-    def still(self, im, v, t, dur, cues):
+    def still(self, im, v, t, dur, cues, nested=False):
         big = self._big(v["image"]); k = ease(t / max(dur, 0.1)) if v.get("ease", True) else min(1, t / max(dur, 0.1))
         z0, z1 = v.get("zoom", [1.0, 1.15]); (cx0, cy0), (cx1, cy1) = v.get("pan", [[0.5, 0.5], [0.5, 0.5]])
         z = max(1.0, z0 + (z1 - z0) * k); cx = cx0 + (cx1 - cx0) * k; cy = cy0 + (cy1 - cy0) * k
         cw, ch = W / z, H / z
         x0 = min(max(0, cx * big.width - cw / 2), big.width - cw); y0 = min(max(0, cy * big.height - ch / 2), big.height - ch)
-        im.paste(big.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + cw, y0 + ch)), (0, 0)); self._overlays(im, v, t, cues)
+        im.paste(big.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + cw, y0 + ch)), (0, 0))
+        if not nested: self._overlays(im, v, t, cues)
 
     def _overlays(self, im, v, t, cues):
         # bottom scrim keeps captions legible on bright imagery
         if not hasattr(self, "_scrim"):
-            g = Image.new("L", (1, H)); [g.putpixel((0, y), int(170 * max(0, min(1, (y - 1050) / 300)))) for y in range(H)]
+            g = Image.new("L", (1, H)); [g.putpixel((0, y), int(self.sb.get("scrim", 170) * max(0, min(1, (y - 1050) / 300)))) for y in range(H)]
             self._scrim = (Image.new("RGB", (W, H), (0, 0, 0)), g.resize((W, H)))
         im.paste(self._scrim[0], (0, 0), self._scrim[1])
         kv = v.get("key")
@@ -295,7 +327,7 @@ class Renderer:
         v = self.sb["scenes"][i]["visual"]; a, b = self.win[i]
         im = self.bg(T)
         getattr(self, v["type"])(im, v, t, b - a, self.cues[i])
-        ImageDraw.Draw(im).text((70, 120), self.c["kicker"], font=F(FONT_TITLE, 34), fill=self.c["accent"])
+        if self.sb.get("chrome", True): ImageDraw.Draw(im).text((70, 120), self.c["kicker"], font=F(FONT_TITLE, 34), fill=self.c["accent"])
         return im
 
     def frames(self, total):
@@ -304,7 +336,8 @@ class Renderer:
             T = f / FPS
             i = next((k for k, (a, b) in enumerate(self.win) if a <= T < b), len(self.win) - 1)
             a, b = self.win[i]; im = self.scene_frame(i, T - a, T)
-            if i + 1 < len(self.win) and T > b - XF:
-                im = Image.blend(im, self.scene_frame(i + 1, 0.0, T), (T - (b - XF)) / XF)
-            ImageDraw.Draw(im).rectangle([0, H - 10, int(W * T / total), H], fill=self.c["accent"])
+            xf = self.sb.get("xfade", XF)
+            if xf > 0 and i + 1 < len(self.win) and T > b - xf:
+                im = Image.blend(im, self.scene_frame(i + 1, 0.0, T), (T - (b - xf)) / xf)
+            if self.sb.get("chrome", True): ImageDraw.Draw(im).rectangle([0, H - 10, int(W * T / total), H], fill=self.c["accent"])
             yield im.tobytes()

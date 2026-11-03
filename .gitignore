@@ -17,3 +17,5 @@ research/**/*.txt
 assets/images/*.jpg
 *.ogg
 *.vtt
+*.zip
+assets/sfx/src/

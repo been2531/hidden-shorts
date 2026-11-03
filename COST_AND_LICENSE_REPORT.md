@@ -39,3 +39,7 @@ Previously: Existing tracks in `/workspace/bgm` and `/workspace/next6/lib*` have
 
 ## Pending checks
 - Remotion company licence terms (needed only if we adopt Remotion; may require a paid company licence above a team-size threshold) — UNVERIFIED.
+
+## 2026-11-03 — hs_001 v2 assets
+- SFX: OpenGameArt "100 CC0 SFX", "50 CC0 Sci-Fi SFX", "75 CC0 breaking/falling/hit sfx" (rubberduck) — CC0, verified on page 16:13 KST; sha256 in assets/sfx/LICENSES.md. Own synth whooshes/underwater ambience (amp/sfx.py).
+- All 3D shots own work (procedural Blender); Natural Earth (public domain) for globe. Spend: $0.

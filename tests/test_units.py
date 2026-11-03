@@ -118,6 +118,30 @@ def test_footage_and_still_render():
         assert late[600, 540, 0] == 120 or abs(late[600, 540, 0] - 120) < 3
         st = np.asarray(r.scene_frame(1, 1.0, 3.0)).astype(int); assert abs(st[600, 540] - np.array([220, 180, 120])).max() < 4
 
+def test_sequence_cuts_on_cue_and_fit():
+    import numpy as np
+    from PIL import Image
+    from amp import visuals
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d); (d / "a").mkdir(); (d / "b").mkdir()
+        for k in range(10): Image.new("RGB", (54, 96), (10 * k, 0, 0)).save(d / "a" / f"{k:04d}.png"); Image.new("RGB", (54, 96), (0, 200, 0)).save(d / "b" / f"{k:04d}.png")
+        sb = {"brand": "hidden_systems", "chrome": False, "xfade": 0.0, "scenes": [{"narration": "one two three", "visual": {"type": "sequence", "shots": [
+            {"type": "footage", "frames": str(d / "a"), "fit": True}, {"type": "footage", "frames": str(d / "b"), "fit": True, "cue": "three"}]}}]}
+        words = [{"w": "one", "s": 0.1, "e": 0.4}, {"w": "two", "s": 0.5, "e": 0.8}, {"w": "three", "s": 1.6, "e": 2.0}]
+        r = visuals.Renderer(sb, [[0.0, 3.0]], words)
+        sp = r.shot_spans(); assert len(sp) == 2 and abs(sp[0][1] - 1.55) < 0.01, sp
+        a_end = np.asarray(r.scene_frame(0, 1.5, 1.5)).astype(int)[300, 540]; b = np.asarray(r.scene_frame(0, 1.6, 1.6)).astype(int)[300, 540]
+        assert a_end[0] > 70, "fit should reach the last source frame by the end of the shot"
+        assert b[1] > 150 and b[0] < 10, "hard cut to shot b on cue word"
+
+def test_zack_captions_and_sfx_synth():
+    from amp import captions, sfx
+    with tempfile.TemporaryDirectory() as d:
+        w = [{"w": x, "s": i * 0.3, "e": i * 0.3 + 0.25} for i, x in enumerate("this cable on the ocean floor.".split())]
+        rep = captions.build_ass(w, Path(d) / "c.ass", 3.0, style="zack"); txt = (Path(d) / "c.ass").read_text()
+        assert rep["events"] == rep["chunks"] and "&H0000D7FF&" not in txt and "this cable on" in txt
+    x = sfx.synth("whoosh_up", 0.5); assert len(x) == 24000 and abs(x).max() <= 1.0
+
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for f in fs: f(); print("PASS", f.__name__)

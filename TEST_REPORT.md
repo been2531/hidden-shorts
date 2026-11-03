@@ -16,3 +16,8 @@
 | 11-03 15:39–15:45 | Cross-section shot `blender/shot_cable_crosssection.py` same settings | `... shot_cable_crosssection.py -- frames=150 step=2 samples=10` | 75 frames in 366 s (**4.9 s/frame**) |
 | 11-03 15:46 | Unit tests (11): + footage frame-advance/blend/hold, still Ken Burns, bottom scrim | `python3 tests/test_units.py` | 11/11 PASS |
 | 11-03 15:47 | **Visual style test clip** (globe 3D → AI still Ken Burns → exploded cable 3D, captions + 1 key term) | `nice -n 19 python3 -m amp.run storyboards/style_test_hs_visual.json --out out/style_test/clip --min 10 --max 16` | QA 12/12 PASS: 15.76 s, 1080x1920 30 fps, −14.7 LUFS, −2.3 dBTP, 48 caption events, 0 overflow. Frames inspected: key box first overflowed width → auto-fit + 3 s hold fixed. Known: 3D is 540x960 upscaled (soft), AI still 720x1280 upscaled (soft), fibres overexposed, empty upper half in cross-section framing |
+
+## 2026-11-03 17:08 KST — hs_001_v2 preview
+- `python3 -m amp.run storyboards/hs_001_v2.json --min 25 --max 40` → PASS 15/15 (incl. new vo_onset_le_0.3s, beats_1.5-4.0s, loop_first_last_match). 31.13 s, -14.5 LUFS, -1.7 dBTP, ASR word timing.
+- First QA attempt crashed (loop-frame seek past video end → empty frame); fixed by decoding the final 0.3 s and keeping the last frame.
+- Frame inspection: contact sheet (12 tiles + last frame) checked; anchorB white-sand bug found in an earlier run → caustics disabled for anchorB, frames 36-70 re-rendered; xsecB re-framed. Unit tests: 13 passed.

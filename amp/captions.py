@@ -22,15 +22,21 @@ def chunk(words, max_words=3, max_chars=20, fits=None):
     if cur: out.append(cur)
     return out
 
-def build_ass(words, out_path, total_dur):
-    font = ImageFont.truetype(FONT_BODY, SIZE, index=1)  # KR face in ttc
+ZACK = {"size": 92, "margin_v": 700, "outline": 6, "shadow": 4, "upper": False, "max_chars": 16}  # 1-3 words, white bold, black edge + drop shadow, no highlight
+
+def build_ass(words, out_path, total_dur, style="default"):
+    z = style == "zack"; size = ZACK["size"] if z else SIZE; mv = ZACK["margin_v"] if z else MARGIN_V
+    up = (lambda x: x) if z else str.upper
+    font = ImageFont.truetype(FONT_BODY, size, index=1)  # KR face in ttc
     overflow, events = [], []
-    chunks = chunk(words, fits=lambda txt: font.getlength(txt) <= W - 2 * MARGIN_X)
+    chunks = chunk(words, max_chars=ZACK["max_chars"] if z else 20, fits=lambda txt: font.getlength(txt) <= W - 2 * MARGIN_X)
     for ci, ch in enumerate(chunks):
-        text = " ".join(x["w"] for x in ch).upper()
+        text = up(" ".join(x["w"] for x in ch))
         width = font.getlength(text)
         if width > W - 2 * MARGIN_X: overflow.append({"text": text, "px": round(width)})
         end_chunk = min(ch[-1]["e"] + 0.15, chunks[ci + 1][0]["s"] if ci + 1 < len(chunks) else total_dur)
+        if z:
+            events.append(f"Dialogue: 0,{_t(ch[0]['s'])},{_t(end_chunk)},Cap,,0,0,0,,{{\\fscx92\\fscy92\\t(0,90,\\fscx100\\fscy100)}}" + text); continue
         for wi, w in enumerate(ch):
             a = ch[0]["s"] if wi == 0 else w["s"]
             b = ch[wi + 1]["s"] if wi + 1 < len(ch) else end_chunk
@@ -45,7 +51,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{CAPTION_FONT_NAME},{SIZE},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,7,2,2,{MARGIN_X},{MARGIN_X},{MARGIN_V},1
+Style: Cap,{CAPTION_FONT_NAME},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,{ZACK["outline"] if z else 7},{ZACK["shadow"] if z else 2},2,{MARGIN_X},{MARGIN_X},{mv},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

@@ -2,7 +2,8 @@
 Usage: python3 -m amp.run storyboards/x.json [--out DIR] [--min 45 --max 90]"""
 import argparse, json, time
 from pathlib import Path
-from . import storyboard, tts, align, audio, captions, visuals, render, qa
+from . import storyboard, tts, align, audio, captions, visuals, render, qa, sfx
+from .config import ROOT
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("sb"); ap.add_argument("--out"); ap.add_argument("--min", type=float, default=45); ap.add_argument("--max", type=float, default=90)
@@ -12,17 +13,22 @@ def main():
     def step(name, t): log["steps"][name] = round(time.time() - t, 2)
     t = time.time(); items = [{"text": s["narration"], "out": str(work / f"vo_{i:02d}.wav")} for i, s in enumerate(sb["scenes"])]
     tts.synthesize(items, sb["voice"], sb["lang"], sb["speed"], work); step("tts", t)
-    t = time.time(); windows, total = audio.build_track([x["out"] for x in items], work / "vo.wav"); step("audio_track", t)
+    pads = sb.get("pads", {})
+    t = time.time(); windows, total = audio.build_track([x["out"] for x in items], work / "vo.wav", **{k: pads[k] for k in ("lead", "gap", "tail") if k in pads}); step("audio_track", t)
     spans = audio.build_track.spans
     t = time.time(); words, wsrc = align.words(work / "vo.wav", work / "words.json", work, sb["lang"],
         fallback_scenes=[(s["narration"], *spans[i]) for i, s in enumerate(sb["scenes"])]); step("align", t)
     log["word_timing_source"] = wsrc
     if not words: raise RuntimeError("no word timings - captions would be empty; refusing to render")
-    t = time.time(); cap = captions.build_ass(words, work / "captions.ass", total); step("captions", t)
+    t = time.time(); cap = captions.build_ass(words, work / "captions.ass", total, style=sb.get("caption_style", "default")); step("captions", t)
     t = time.time(); lufs = audio.voice_process(work / "vo.wav", work / "vo_proc.wav"); af = "anull"; step("voice_fx+loudness", t)
+    final_wav = work / "vo_proc.wav"
+    if any(s.get("sfx") for s in sb["scenes"]) or sb.get("ambience") or sb.get("music"):
+        t = time.time(); log["sfx"] = sfx.build(sb, windows, words, total, work / "fx.wav", ROOT)
+        lufs = sfx.master(work / "vo_proc.wav", work / "fx.wav", work / "mix.wav"); final_wav = work / "mix.wav"; step("sfx+master", t)
     t = time.time(); r = visuals.Renderer(sb, windows, words)
-    n = render.encode(r.frames(total), work / "vo_proc.wav", work / "captions.ass", af, out / f"{sb['id']}.mp4"); step("visuals+encode", t)
-    t = time.time(); rep = qa.run(out / f"{sb['id']}.mp4", (a.min, a.max), caption_report=cap); step("qa", t)
+    n = render.encode(r.frames(total), final_wav, work / "captions.ass", af, out / f"{sb['id']}.mp4"); step("visuals+encode", t)
+    t = time.time(); rep = qa.run(out / f"{sb['id']}.mp4", (a.min, a.max), caption_report=cap, shorts=sb.get("qa_shorts"), spans=r.shot_spans()); step("qa", t)
     log.update(windows=windows, total=round(total, 3), frames=n, captions=cap, qa=rep, wall_s=round(time.time() - t0, 2))
     (out / "render_log.json").write_text(json.dumps(log, indent=2)); print(json.dumps(log, indent=2))
     return 0 if rep["pass"] else 2

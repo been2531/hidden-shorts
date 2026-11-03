@@ -11,7 +11,10 @@ if A.get("engine") == "eevee":
     try: sc.eevee.taa_render_samples = int(A.get("samples", 16))
     except Exception as e: print("[amp] eevee samples", e)
 sc.frame_start, sc.frame_end = 1, N
-world_color(sc, (0.003, 0.006, 0.014), 1.0)
+BRIGHT = A.get("palette") == "bright"   # v2 Zack-style: saturated planet, cyan routes, fast growth, 15 fps
+if BRIGHT: sc.render.fps = 15; fast(sc)
+world_color(sc, (0.01, 0.04, 0.13) if BRIGHT else (0.003, 0.006, 0.014), 1.0)
+SFX = "_bright" if BRIGHT else ""
 
 def xyz(lat, lon, r=1.0):
     la, lo = math.radians(lat), math.radians(lon)
@@ -35,22 +38,22 @@ u = M("DIVIDE", M("ADD", lon, math.pi), 2 * math.pi)
 v = M("DIVIDE", M("ADD", M("ARCSINE", sep.outputs["Z"]), math.pi / 2), math.pi)
 uv = nt.nodes.new("ShaderNodeCombineXYZ"); nt.links.new(u, uv.inputs[0]); nt.links.new(v, uv.inputs[1])
 texs = {}
-for name in ("earth_stylized_2048.png", "earth_coast_emission_2048.png"):
+for name in (f"earth_stylized{SFX}_2048.png", f"earth_coast_emission{SFX}_2048.png"):
     tex = nt.nodes.new("ShaderNodeTexImage"); tex.image = bpy.data.images.load(os.path.join(ROOT, "assets/textures", name))
     tex.extension = "EXTEND"; nt.links.new(uv.outputs[0], tex.inputs["Vector"]); texs[name] = tex
-nt.links.new(texs["earth_stylized_2048.png"].outputs["Color"], b.inputs["Base Color"])
+nt.links.new(texs[f"earth_stylized{SFX}_2048.png"].outputs["Color"], b.inputs["Base Color"])
 # self-lit stylized look: emission = land/ocean colour + cyan coastline glow
 mixc = nt.nodes.new("ShaderNodeMix"); mixc.data_type = "RGBA"; mixc.blend_type = "ADD"
-nt.links.new(texs["earth_coast_emission_2048.png"].outputs["Color"], mixc.inputs["Factor"])
-nt.links.new(texs["earth_stylized_2048.png"].outputs["Color"], mixc.inputs[6]); mixc.inputs[7].default_value = (0.1, 0.45, 0.8, 1)
+nt.links.new(texs[f"earth_coast_emission{SFX}_2048.png"].outputs["Color"], mixc.inputs["Factor"])
+nt.links.new(texs[f"earth_stylized{SFX}_2048.png"].outputs["Color"], mixc.inputs[6]); mixc.inputs[7].default_value = (0.9, 1.0, 1.0, 1) if BRIGHT else (0.1, 0.45, 0.8, 1)
 nt.links.new(mixc.outputs[2], b.inputs["Emission Color"])
-b.inputs["Emission Strength"].default_value = 2.2; b.inputs["Roughness"].default_value = 0.6
+b.inputs["Emission Strength"].default_value = 0.55 if BRIGHT else 2.2; b.inputs["Roughness"].default_value = 0.6
 earth.data.materials.append(m)
 # atmosphere rim
 bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=1.035); atm = bpy.context.object; bpy.ops.object.shade_smooth(); atm.parent = root
 ma = bpy.data.materials.new("atm"); ma.use_nodes = True; n2 = ma.node_tree; n2.nodes.clear()
 out = n2.nodes.new("ShaderNodeOutputMaterial"); mix = n2.nodes.new("ShaderNodeMixShader"); lw = n2.nodes.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = 0.25
-tr = n2.nodes.new("ShaderNodeBsdfTransparent"); em = n2.nodes.new("ShaderNodeEmission"); em.inputs[0].default_value = (0.15, 0.55, 1.0, 1); em.inputs[1].default_value = 2.5
+tr = n2.nodes.new("ShaderNodeBsdfTransparent"); em = n2.nodes.new("ShaderNodeEmission"); em.inputs[0].default_value = (0.15, 0.55, 1.0, 1); em.inputs[1].default_value = 1.4 if BRIGHT else 2.5
 pw = n2.nodes.new("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = 4.0
 n2.links.new(lw.outputs["Facing"], pw.inputs[0]); n2.links.new(pw.outputs[0], mix.inputs[0]); n2.links.new(tr.outputs[0], mix.inputs[1]); n2.links.new(em.outputs[0], mix.inputs[2]); n2.links.new(mix.outputs[0], out.inputs[0])
 atm.data.materials.append(ma)
@@ -67,7 +70,7 @@ ROUTES = [  # (lat, lon) ocean waypoints, stylized
     [(1.3, 103.8), (-5, 105), (-15, 112), (-31.9, 115.8)],
     [(-33.9, 18.4), (-20, 5), (0, -5), (5, -4), (6.4, 3.4)],
 ]
-cm = mat("cable", base=(0.1, 0.6, 1), emit=(0.15, 0.7, 1.0), emit_strength=2.6)
+cm = mat("cable", base=(0.0, 0.9, 1), emit=(0.0, 0.95, 1.0), emit_strength=1.6 if BRIGHT else 2.6)
 dot_m = mat("dot", base=(1, 1, 1), emit=(0.8, 0.95, 1.0), emit_strength=8.0)
 for i, wp in enumerate(ROUTES):
     pts = []
@@ -77,18 +80,19 @@ for i, wp in enumerate(ROUTES):
             t = k / 16; v = va.slerp(vb, t) if hasattr(va, "slerp") else (va * (1 - t) + vb * t)
             pts.append(v.normalized() * 1.004)
     pts.append(xyz(*wp[-1], 1.004))
-    cu = bpy.data.curves.new(f"route{i}", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = 0.0045; cu.bevel_resolution = 2
+    cu = bpy.data.curves.new(f"route{i}", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = 0.008 if BRIGHT else 0.0045; cu.bevel_resolution = 2
     sp = cu.splines.new("POLY"); sp.points.add(len(pts) - 1)
     for p, v in zip(sp.points, pts): p.co = (*v, 1)
     ob = bpy.data.objects.new(f"route{i}", cu); sc.collection.objects.link(ob); ob.parent = root; cu.materials.append(cm)
-    s = 8 + i * 6; cu.bevel_factor_end = 0.0; cu.keyframe_insert("bevel_factor_end", frame=s)
-    cu.bevel_factor_end = 1.0; cu.keyframe_insert("bevel_factor_end", frame=s + 45)
+    s, g = (2 + i * 3, 22) if BRIGHT else (8 + i * 6, 45); cu.bevel_factor_end = 0.0; cu.keyframe_insert("bevel_factor_end", frame=s)
+    cu.bevel_factor_end = 1.0; cu.keyframe_insert("bevel_factor_end", frame=s + g)
     for ll in (wp[0], wp[-1]):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.012, location=xyz(*ll, 1.005)); d = bpy.context.object; d.parent = root; d.data.materials.append(dot_m)
 
 key(root, "rotation_euler", 1, math.radians(-50), idx=2); key(root, "rotation_euler", N, math.radians(-22), idx=2)
 cam, tgt = camera(sc, (0, -3.9, 1.45), (0, 0, 0.12), lens=40)
-key(cam, "location", 1, (0, -3.9, 1.45)); key(cam, "location", N, (0, -3.0, 1.0))
+key(cam, "location", 1, (0, -5.2, 1.9) if BRIGHT else (0, -3.9, 1.45)); key(cam, "location", N, (0, -3.0, 1.0))
+if BRIGHT: key(root, "rotation_euler", 1, math.radians(-70), idx=2); key(root, "rotation_euler", N, math.radians(-25), idx=2)
 for o in (root, cam):
     if o.animation_data:
         for fc in o.animation_data.action.fcurves if hasattr(o.animation_data.action, "fcurves") else []:

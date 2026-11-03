@@ -6,7 +6,7 @@ def _probe(p):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(p)], capture_output=True, text=True, check=True)
     return json.loads(r.stdout)
 
-def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None):
+def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, shorts=None, spans=None):
     j = _probe(mp4); v = next(s for s in j["streams"] if s["codec_type"] == "video")
     a = next((s for s in j["streams"] if s["codec_type"] == "audio"), None)
     dur = float(j["format"]["duration"]); num, den = map(int, v["r_frame_rate"].split("/"))
@@ -27,5 +27,26 @@ def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None):
     if caption_report is not None:
         c["captions_present"] = caption_report["events"] > 0
         c["captions_no_overflow"] = not caption_report["overflow"]
-    return {"file": str(mp4), "duration": round(dur, 3), "size_bytes": int(j["format"]["size"]), "integrated_lufs": I,
+    extra = {}
+    if shorts:   # YouTube-Shorts format checks (benchmark-derived): hook timing, beat pacing, seamless loop
+        sd2 = subprocess.run(["ffmpeg", "-i", str(mp4), "-vn", "-af", "silencedetect=n=-35dB:d=0.05", "-f", "null", "-"], capture_output=True, text=True).stderr
+        m0 = re.search(r"silence_start: (-?[\d.]+)\s.*?silence_end: ([\d.]+)", sd2, re.S)
+        onset = float(m0.group(2)) if m0 and float(m0.group(1)) <= 0.01 else 0.0
+        c["vo_onset_le_%.1fs" % shorts.get("onset_max", 0.3)] = onset <= shorts.get("onset_max", 0.3); extra["vo_onset_s"] = round(onset, 3)
+        if spans:
+            lens = [round(b - a, 2) for a, b, _ in spans]; extra["beat_lengths_s"] = lens
+            lo, hi = shorts.get("beat_range", (1.5, 4.0)); c["beats_%.1f-%.1fs" % (lo, hi)] = all(lo - 0.05 <= x <= hi + 0.05 for x in lens)
+        import numpy as np
+        def grab(ts):
+            # ts<0: true last decoded frame (decode the final 0.3 s, keep overwriting one image)
+            import tempfile, os
+            from PIL import Image
+            with tempfile.TemporaryDirectory() as td:
+                fp = os.path.join(td, "f.png")
+                seek = ["-sseof", "-0.3"] if ts < 0 else ["-ss", str(ts)]
+                subprocess.run(["ffmpeg", "-v", "error", "-y", *seek, "-i", str(mp4), "-vf", "scale=270:480", "-update", "1", *([] if ts < 0 else ["-frames:v", "1"]), fp], check=True)
+                return np.asarray(Image.open(fp).convert("RGB")).astype(float)[:260]   # above caption band
+        d = float(np.abs(grab(0.0) - grab(-1)).mean()); extra["loop_first_last_diff"] = round(d, 2)
+        c["loop_first_last_match"] = d <= shorts.get("loop_max_diff", 12.0)
+    return {"file": str(mp4), **extra, "duration": round(dur, 3), "size_bytes": int(j["format"]["size"]), "integrated_lufs": I,
             "true_peak_dbfs": tp, "black_segments": blacks, "silences": sil, "checks": c, "pass": all(c.values())}

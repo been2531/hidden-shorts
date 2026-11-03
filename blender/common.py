@@ -43,6 +43,11 @@ def key(obj, path, frame, value, idx=None):
     obj.keyframe_insert(data_path=path, frame=frame, index=-1 if idx is None else idx)
 
 def render(sc, out_dir, f0, f1, step=1):
+    """tscale=N (CLI arg) stretches time N x via frame remapping: final renders use tscale=2 -> true 30 fps, no frame blending."""
+    ts = int(args().get("tscale", 1))
+    if ts > 1:
+        sc.render.frame_map_old = 100; sc.render.frame_map_new = 100 * ts; sc.render.fps = sc.render.fps * ts
+        f0, f1 = (f0 - 1) * ts + 1, f1 * ts; sc.frame_end = sc.frame_end * ts
     os.makedirs(out_dir, exist_ok=True); t = time.time(); n = 0
     for f in range(f0, f1 + 1, step):
         sc.frame_set(f); sc.render.filepath = os.path.join(out_dir, f"{f:04d}.png")
@@ -53,3 +58,66 @@ def render(sc, out_dir, f0, f1, step=1):
 def args():
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     return dict(x.split("=", 1) for x in a)
+
+# ---- v2 "Zack-style" stylized helpers -------------------------------------------------------
+def fast(sc, bounces=3):
+    """Cheap preview light paths: stylized scenes need few bounces."""
+    c = sc.cycles; c.max_bounces = bounces; c.diffuse_bounces = 2; c.glossy_bounces = 1; c.transmission_bounces = 2
+    c.transparent_max_bounces = 4; c.volume_bounces = 0; c.caustics_reflective = False; c.caustics_refractive = False
+    c.use_adaptive_sampling = True; c.adaptive_threshold = 0.05
+    sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"; sc.view_settings.exposure = -0.2
+
+def toon(name, base, rough=0.55, fog=None, density=0.0, emit=None, emit_strength=0.0, metal=0.0):
+    """Saturated principled + cheap distance fog (mix to fog colour by camera distance) - no volumes."""
+    m = mat(name, base=base, rough=rough, emit=emit, emit_strength=emit_strength, metal=metal)
+    if fog is None or density <= 0: return m
+    nt = m.node_tree; out = nt.nodes["Material Output"]; bsdf = nt.nodes["Principled BSDF"]
+    cd = nt.nodes.new("ShaderNodeCameraData"); e = nt.nodes.new("ShaderNodeMath"); e.operation = "MULTIPLY"; e.inputs[1].default_value = -density
+    nt.links.new(cd.outputs["View Distance"], e.inputs[0]); ex = nt.nodes.new("ShaderNodeMath"); ex.operation = "EXPONENT"; nt.links.new(e.outputs[0], ex.inputs[0])
+    inv = nt.nodes.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1.0; nt.links.new(ex.outputs[0], inv.inputs[1])
+    fe = nt.nodes.new("ShaderNodeEmission"); fe.inputs[0].default_value = (*fog, 1); fe.inputs[1].default_value = 1.0
+    mx = nt.nodes.new("ShaderNodeMixShader"); nt.links.new(inv.outputs[0], mx.inputs[0]); nt.links.new(bsdf.outputs[0], mx.inputs[1]); nt.links.new(fe.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], out.inputs["Surface"]); return m
+
+def pulse_bands(m, color, strength=6.0, axis="X", period=1.6, width=0.18, speed_key=None):
+    """Adds travelling emissive bands along an object axis to material m. Returns the offset Value node (keyframe it)."""
+    nt = m.node_tree; bsdf = nt.nodes["Principled BSDF"]
+    tc = nt.nodes.new("ShaderNodeTexCoord"); sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sep.inputs[0])
+    off = nt.nodes.new("ShaderNodeValue"); off.outputs[0].default_value = 0.0
+    sub = nt.nodes.new("ShaderNodeMath"); sub.operation = "SUBTRACT"; nt.links.new(sep.outputs[axis], sub.inputs[0]); nt.links.new(off.outputs[0], sub.inputs[1])
+    md = nt.nodes.new("ShaderNodeMath"); md.operation = "FLOORED_MODULO"; md.inputs[1].default_value = period; nt.links.new(sub.outputs[0], md.inputs[0])
+    lt = nt.nodes.new("ShaderNodeMath"); lt.operation = "LESS_THAN"; lt.inputs[1].default_value = width; nt.links.new(md.outputs[0], lt.inputs[0])
+    st = nt.nodes.new("ShaderNodeMath"); st.operation = "MULTIPLY"; st.inputs[1].default_value = strength; nt.links.new(lt.outputs[0], st.inputs[0])
+    bsdf.inputs["Emission Color"].default_value = (*color, 1); nt.links.new(st.outputs[0], bsdf.inputs["Emission Strength"])
+    return off, st
+
+def keyval(node_socket_owner, frame, value, socket=None):
+    s = socket if socket is not None else node_socket_owner.outputs[0]
+    s.default_value = value; s.keyframe_insert("default_value", frame=frame)
+
+def linear_all(*objs):
+    for o in objs:
+        ad = getattr(o, "animation_data", None)
+        if not ad or not ad.action: continue
+        fcs = getattr(ad.action, "fcurves", None)
+        if fcs is None:
+            try: fcs = [fc for l in ad.action.layers for s in l.strips for cb in s.channelbags for fc in cb.fcurves]
+            except Exception: fcs = []
+        for fc in fcs:
+            for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
+
+def box(name, size, loc, m, bevel=0.06, parent=None, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot); o = bpy.context.object; o.name = name; o.scale = size
+    if bevel:
+        bm = o.modifiers.new("bev", "BEVEL"); bm.width = bevel; bm.segments = 2; bm.limit_method = "NONE"
+    o.data.materials.append(m)
+    if parent: o.parent = parent
+    return o
+
+def curve_obj(name, pts, radius, m, parent=None, res=2):
+    cu = bpy.data.curves.new(name, "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = radius; cu.bevel_resolution = res; cu.use_fill_caps = True
+    sp = cu.splines.new("POLY"); sp.points.add(len(pts) - 1)
+    for p, v in zip(sp.points, pts): p.co = (*v, 1)
+    ob = bpy.data.objects.new(name, cu); bpy.context.scene.collection.objects.link(ob); cu.materials.append(m)
+    if parent: ob.parent = parent
+    return ob
