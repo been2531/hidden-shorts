@@ -156,3 +156,8 @@ Old list (parked):
 1. **Failure Autopsy pilot fa_001**: pick a case with an official investigation report (e.g. NTSB/CSB/national board), record sources + fact classes (confirmed / official finding / opinion / unverified), render 45–60 s using `timeline` + `cause_effect`, QA, log.
 2. **Music bed**: find one CC0 ambient track (record licence URL + date), add optional `music` to storyboard with sidechain ducking under VO, keep −14 LUFS; QA.
 3. Quality pass from hs_001 notes (caption chunk min 2 words, stat hold time, count-up format, hook title animation), then Phase 2 benchmark (≥30 channels) to drive the visual upgrade.
+
+## Update 2026-11-03 20:10 KST — W45 topic picks (topics_ready alert)
+- Picked **hs_002 Elevators** (why they can't just fall; Otis sources) and **fa_002 Francis Scott Key Bridge** (NTSB MIR-25-40 final report). Toledo 2026 collision skipped: no official report yet.
+- Research: `research/hs_002/NOTES.md`, `research/fa_002/NOTES.md`. DRAFT storyboards: `storyboards/hs_002_elevators.json`, `storyboards/fa_002_key_bridge.json` (validate OK; NOT approved, no sidecar, so the render watcher ignores them).
+- PLACEHOLDER visuals marked `todo`: need new reusable templates `elevator_shaft` and `container_ship` machine + truss-bridge world; Otis 1854 image needs a licensed PD source.

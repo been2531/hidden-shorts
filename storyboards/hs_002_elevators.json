@@ -1,0 +1,363 @@
+{
+ "id": "hs_002_elevators",
+ "status": "DRAFT storyboard — awaiting owner approval; visuals marked todo need new template elevator_shaft (reusable cutaway)",
+ "title": "Why Elevators Can't Just Fall 🤔",
+ "brand": "hidden_systems",
+ "lang": "en",
+ "voice": "M1",
+ "speed": 1.1,
+ "chrome": false,
+ "xfade": 0.0,
+ "scrim": 60,
+ "caption_style": "pen",
+ "pads": {
+  "lead": 0.1,
+  "gap": 0.14,
+  "tail": 0.12
+ },
+ "qa_shorts": {
+  "onset_max": 0.3,
+  "beat_range": [
+   1.5,
+   4.0
+  ],
+  "loop_max_diff": 14.0
+ },
+ "shot_defaults": {
+  "width": 720,
+  "height": 1280,
+  "fps": 30
+ },
+ "duration_range": [
+  25,
+  40
+ ],
+ "look": "pen",
+ "scrim_color": [
+  247,
+  246,
+  242
+ ],
+ "pen_style": "watercolor",
+ "sources": [
+  {
+   "id": "OTIS-SAFETY",
+   "url": "https://www.otis.com/en/us/tools-resources/high-rise-safety-systems",
+   "accessed": "2026-11-03",
+   "used_for": "sheave+ropes to car and counterweight; spring brake held open electrically; governor flyweights; safeties grab rails"
+  },
+  {
+   "id": "OTIS-HIST",
+   "url": "https://www.otis.com/en/us/our-company/history",
+   "accessed": "2026-11-03",
+   "used_for": "1854 Crystal Palace rope-cut demo"
+  },
+  {
+   "id": "EW",
+   "url": "https://elevatorworld.com/article/elisha-otis-improved-elevator/",
+   "accessed": "2026-11-03",
+   "used_for": "contemporary accounts confirm Otis cut the rope while on the platform"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "this elevator still wouldn't fall.",
+   "source": "OTIS-SAFETY",
+   "visual": {
+    "type": "shot",
+    "label": "hook_car",
+    "template": "exploded_view",
+    "seconds": 2.5,
+    "params": {
+     "layers": [
+      {
+       "name": "strands",
+       "color": [
+        0.6,
+        0.62,
+        0.65
+       ],
+       "metal": 1.0,
+       "rough": 0.3,
+       "ring": {
+        "count": 8,
+        "radius": 0.3,
+        "wire": 0.11
+       }
+      },
+      {
+       "name": "core",
+       "radius": 0.16,
+       "color": [
+        0.35,
+        0.3,
+        0.25
+       ],
+       "rough": 0.6
+      }
+     ]
+    },
+    "fit": true,
+    "todo": "NEW elevator_shaft template (cutaway shaft, pen look): camera drop past car, ropes snap"
+   }
+  },
+  {
+   "narration": "The car hangs from steel ropes, looped over a motor-driven wheel at the top.",
+   "source": "OTIS-SAFETY",
+   "visual": {
+    "type": "shot",
+    "label": "rope",
+    "template": "exploded_view",
+    "seconds": 3.5,
+    "params": {
+     "layers": [
+      {
+       "name": "strands",
+       "color": [
+        0.6,
+        0.62,
+        0.65
+       ],
+       "metal": 1.0,
+       "rough": 0.3,
+       "ring": {
+        "count": 8,
+        "radius": 0.3,
+        "wire": 0.11
+       }
+      },
+      {
+       "name": "core",
+       "radius": 0.16,
+       "color": [
+        0.35,
+        0.3,
+        0.25
+       ],
+       "rough": 0.6
+      }
+     ]
+    },
+    "fit": true
+   }
+  },
+  {
+   "narration": "On the other side, a heavy counterweight balances the car.",
+   "source": "OTIS-SAFETY",
+   "visual": {
+    "type": "shot",
+    "label": "counterweight",
+    "template": "exploded_view",
+    "seconds": 3.0,
+    "params": {
+     "layers": [
+      {
+       "name": "strands",
+       "color": [
+        0.6,
+        0.62,
+        0.65
+       ],
+       "metal": 1.0,
+       "rough": 0.3,
+       "ring": {
+        "count": 8,
+        "radius": 0.3,
+        "wire": 0.11
+       }
+      },
+      {
+       "name": "core",
+       "radius": 0.16,
+       "color": [
+        0.35,
+        0.3,
+        0.25
+       ],
+       "rough": 0.6
+      }
+     ]
+    },
+    "fit": true,
+    "todo": "NEW elevator_shaft template (cutaway shaft, pen look): pull-back shows car + counterweight over sheave"
+   }
+  },
+  {
+   "narration": "The brake is held open by electricity. Lose power, and springs slam it shut.",
+   "source": "OTIS-SAFETY",
+   "visual": {
+    "type": "shot",
+    "label": "brake",
+    "template": "exploded_view",
+    "seconds": 3.5,
+    "params": {
+     "layers": [
+      {
+       "name": "strands",
+       "color": [
+        0.6,
+        0.62,
+        0.65
+       ],
+       "metal": 1.0,
+       "rough": 0.3,
+       "ring": {
+        "count": 8,
+        "radius": 0.3,
+        "wire": 0.11
+       }
+      },
+      {
+       "name": "core",
+       "radius": 0.16,
+       "color": [
+        0.35,
+        0.3,
+        0.25
+       ],
+       "rough": 0.6
+      }
+     ]
+    },
+    "fit": true,
+    "todo": "NEW elevator_shaft template (cutaway shaft, pen look): brake shoes on sheave drum close"
+   }
+  },
+  {
+   "narration": "Up top, a governor spins with the car. Too fast, and its weights fly outward.",
+   "source": "OTIS-SAFETY",
+   "visual": {
+    "type": "shot",
+    "label": "governor",
+    "template": "exploded_view",
+    "seconds": 3.5,
+    "params": {
+     "layers": [
+      {
+       "name": "strands",
+       "color": [
+        0.6,
+        0.62,
+        0.65
+       ],
+       "metal": 1.0,
+       "rough": 0.3,
+       "ring": {
+        "count": 8,
+        "radius": 0.3,
+        "wire": 0.11
+       }
+      },
+      {
+       "name": "core",
+       "radius": 0.16,
+       "color": [
+        0.35,
+        0.3,
+        0.25
+       ],
+       "rough": 0.6
+      }
+     ]
+    },
+    "fit": true,
+    "todo": "NEW elevator_shaft template (cutaway shaft, pen look): governor pulley, flyweights swing out"
+   }
+  },
+  {
+   "narration": "That yanks the safeties, which clamp onto the rails and stop the car.",
+   "source": "OTIS-SAFETY",
+   "visual": {
+    "type": "shot",
+    "label": "safeties",
+    "template": "exploded_view",
+    "seconds": 3.0,
+    "params": {
+     "layers": [
+      {
+       "name": "strands",
+       "color": [
+        0.6,
+        0.62,
+        0.65
+       ],
+       "metal": 1.0,
+       "rough": 0.3,
+       "ring": {
+        "count": 8,
+        "radius": 0.3,
+        "wire": 0.11
+       }
+      },
+      {
+       "name": "core",
+       "radius": 0.16,
+       "color": [
+        0.35,
+        0.3,
+        0.25
+       ],
+       "rough": 0.6
+      }
+     ]
+    },
+    "fit": true,
+    "todo": "NEW elevator_shaft template (cutaway shaft, pen look): wedge clamps grab rail, sparks"
+   }
+  },
+  {
+   "narration": "It's the trick Elisha Otis showed in 1854, cutting his own rope in front of a crowd.",
+   "source": "EW",
+   "visual": {
+    "type": "parallax",
+    "image": "assets/images/TODO_otis_1854_pd.jpg",
+    "seconds": 3.5,
+    "zoom": 0.1,
+    "pan": -0.017,
+    "label": "otis1854",
+    "todo": "public-domain 1854 engraving (verify licence, add to ledger) or AI still in pen look"
+   }
+  },
+  {
+   "narration": "That's why, even if every cable snapped,",
+   "source": "OTIS-SAFETY",
+   "visual": {
+    "type": "shot",
+    "label": "loop",
+    "template": "exploded_view",
+    "seconds": 2.0,
+    "params": {
+     "layers": [
+      {
+       "name": "strands",
+       "color": [
+        0.6,
+        0.62,
+        0.65
+       ],
+       "metal": 1.0,
+       "rough": 0.3,
+       "ring": {
+        "count": 8,
+        "radius": 0.3,
+        "wire": 0.11
+       }
+      },
+      {
+       "name": "core",
+       "radius": 0.16,
+       "color": [
+        0.35,
+        0.3,
+        0.25
+       ],
+       "rough": 0.6
+      }
+     ]
+    },
+    "fit": true,
+    "todo": "NEW elevator_shaft template (cutaway shaft, pen look): same frame as hook for loop"
+   }
+  }
+ ]
+}

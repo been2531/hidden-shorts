@@ -1,0 +1,312 @@
+{
+ "id": "fa_002_key_bridge",
+ "status": "DRAFT storyboard — awaiting owner approval; todo visuals need container_ship machine + truss bridge world",
+ "title": "One Loose Wire Took Down This Bridge",
+ "brand": "failure_autopsy",
+ "lang": "en",
+ "voice": "M1",
+ "speed": 1.1,
+ "chrome": false,
+ "xfade": 0.0,
+ "scrim": 60,
+ "caption_style": "pen",
+ "pads": {
+  "lead": 0.1,
+  "gap": 0.14,
+  "tail": 0.12
+ },
+ "qa_shorts": {
+  "onset_max": 0.3,
+  "beat_range": [
+   1.5,
+   4.0
+  ],
+  "loop_max_diff": 14.0
+ },
+ "shot_defaults": {
+  "width": 720,
+  "height": 1280,
+  "fps": 30
+ },
+ "duration_range": [
+  25,
+  40
+ ],
+ "look": "pen",
+ "scrim_color": [
+  247,
+  246,
+  242
+ ],
+ "pen_style": "watercolor",
+ "sources": [
+  {
+   "id": "NTSB-INV",
+   "url": "https://www.ntsb.gov/investigations/Pages/DCA24MM031.aspx",
+   "accessed": "2026-11-03",
+   "used_for": "date/time, 984-ft Dali, Pier 17, six workers died, probable cause, contributing factors"
+  },
+  {
+   "id": "NTSB-NR",
+   "url": "https://www.ntsb.gov/news/press-releases/Pages/NR20251118.aspx",
+   "accessed": "2026-11-03",
+   "used_for": "single loose wire, breaker opened, two blackouts, label band blocked full insertion"
+  },
+  {
+   "id": "NTSB-MIR",
+   "url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/MIR2540.pdf",
+   "accessed": "2026-11-03",
+   "used_for": "label band over ferrule collar; LV blackout lost steering pumps and engine cooling pump"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "one loose wire. That's what brought down this bridge.",
+   "source": "NTSB-NR",
+   "visual": {
+    "type": "shot",
+    "label": "hook_wire",
+    "template": "exploded_view",
+    "seconds": 3.0,
+    "params": {
+     "layers": [
+      {
+       "name": "label_band",
+       "radius": 0.2,
+       "color": [
+        0.95,
+        0.95,
+        0.92
+       ],
+       "rough": 0.5
+      },
+      {
+       "name": "ferrule_collar",
+       "radius": 0.16,
+       "color": [
+        0.15,
+        0.35,
+        0.85
+       ],
+       "rough": 0.4
+      },
+      {
+       "name": "ferrule",
+       "radius": 0.11,
+       "color": [
+        0.8,
+        0.8,
+        0.82
+       ],
+       "metal": 1.0,
+       "rough": 0.25
+      },
+      {
+       "name": "copper",
+       "radius": 0.07,
+       "color": [
+        0.95,
+        0.5,
+        0.3
+       ],
+       "metal": 1.0,
+       "rough": 0.22
+      }
+     ]
+    },
+    "fit": true
+   }
+  },
+  {
+   "narration": "March 2024, 1:29 a.m. The 984-foot ship Dali is leaving Baltimore.",
+   "source": "NTSB-INV",
+   "visual": {
+    "type": "shot",
+    "label": "ship_out",
+    "template": "machine_action",
+    "seconds": 3.5,
+    "params": {
+     "machine": "cable_ship"
+    },
+    "fit": true,
+    "todo": "NEW machine container_ship + truss bridge world (pen look): ship sails toward bridge at night"
+   }
+  },
+  {
+   "narration": "Deep in its switchboard, a label sleeve sat too low on one wire, so it never fully seated.",
+   "source": "NTSB-MIR",
+   "visual": {
+    "type": "shot",
+    "label": "label",
+    "template": "exploded_view",
+    "seconds": 4.0,
+    "params": {
+     "layers": [
+      {
+       "name": "label_band",
+       "radius": 0.2,
+       "color": [
+        0.95,
+        0.95,
+        0.92
+       ],
+       "rough": 0.5
+      },
+      {
+       "name": "ferrule_collar",
+       "radius": 0.16,
+       "color": [
+        0.15,
+        0.35,
+        0.85
+       ],
+       "rough": 0.4
+      },
+      {
+       "name": "ferrule",
+       "radius": 0.11,
+       "color": [
+        0.8,
+        0.8,
+        0.82
+       ],
+       "metal": 1.0,
+       "rough": 0.25
+      },
+      {
+       "name": "copper",
+       "radius": 0.07,
+       "color": [
+        0.95,
+        0.5,
+        0.3
+       ],
+       "metal": 1.0,
+       "rough": 0.22
+      }
+     ]
+    },
+    "fit": true
+   }
+  },
+  {
+   "narration": "The wire came loose. A breaker opened. The ship went dark, with no steering and no engine.",
+   "source": "NTSB-NR",
+   "visual": {
+    "type": "shot",
+    "label": "dark",
+    "template": "macro_tunnel",
+    "seconds": 3.5,
+    "params": {
+     "strands": {
+      "strength": 0.8
+     }
+    },
+    "fit": true,
+    "todo": "pulses die out = power loss; then ship lights off"
+   }
+  },
+  {
+   "narration": "It swung toward the pier holding up the main span, with almost no time to recover.",
+   "source": "NTSB-INV",
+   "visual": {
+    "type": "shot",
+    "label": "swing",
+    "template": "machine_action",
+    "seconds": 3.5,
+    "params": {
+     "machine": "cable_ship"
+    },
+    "fit": true,
+    "todo": "NEW machine container_ship + truss bridge world (pen look): heading swings starboard to Pier 17"
+   }
+  },
+  {
+   "narration": "It hit Pier 17. The bridge collapsed, and six highway workers died.",
+   "source": "NTSB-INV",
+   "visual": {
+    "type": "shot",
+    "label": "collapse",
+    "template": "machine_action",
+    "seconds": 3.5,
+    "params": {
+     "machine": "cable_ship"
+    },
+    "fit": true,
+    "todo": "NEW machine container_ship + truss bridge world (pen look): truss falls (no gore, no real footage)"
+   }
+  },
+  {
+   "narration": "Investigators found the bridge was never assessed for ship strikes, and the workers had no fast warning.",
+   "source": "NTSB-INV",
+   "visual": {
+    "type": "shot",
+    "label": "findings",
+    "template": "machine_action",
+    "seconds": 4.0,
+    "params": {
+     "machine": "cable_ship"
+    },
+    "fit": true,
+    "todo": "NEW machine container_ship + truss bridge world (pen look): empty pier, warning light off"
+   }
+  },
+  {
+   "narration": "All of it started with",
+   "source": "NTSB-NR",
+   "visual": {
+    "type": "shot",
+    "label": "loop",
+    "template": "exploded_view",
+    "seconds": 1.5,
+    "params": {
+     "layers": [
+      {
+       "name": "label_band",
+       "radius": 0.2,
+       "color": [
+        0.95,
+        0.95,
+        0.92
+       ],
+       "rough": 0.5
+      },
+      {
+       "name": "ferrule_collar",
+       "radius": 0.16,
+       "color": [
+        0.15,
+        0.35,
+        0.85
+       ],
+       "rough": 0.4
+      },
+      {
+       "name": "ferrule",
+       "radius": 0.11,
+       "color": [
+        0.8,
+        0.8,
+        0.82
+       ],
+       "metal": 1.0,
+       "rough": 0.25
+      },
+      {
+       "name": "copper",
+       "radius": 0.07,
+       "color": [
+        0.95,
+        0.5,
+        0.3
+       ],
+       "metal": 1.0,
+       "rough": 0.22
+      }
+     ]
+    },
+    "fit": true
+   }
+  }
+ ]
+}
