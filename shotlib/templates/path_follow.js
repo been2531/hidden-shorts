@@ -18,5 +18,5 @@ export async function build(S, p) {
   K.tube(S.scene, pts, P.radius, pm.mat, { seg: 400, radial: 16 });
   const cam = typeof p.camera === 'string' ? PRESETS[p.camera] : (p.camera || PRESETS.track_low);
   S.setLens(p.lens ?? 30);
-  return { update(u, t) { world.update(u); if (pu) pm.set(pu.from + (pu.to - pu.from) * u); K.moveCamera(S, cam, u); } };
+  return { update(u, t) { world.update(u, t); if (pu) pm.set(pu.from + (pu.to - pu.from) * u); K.moveCamera(S, cam, u); } };
 }

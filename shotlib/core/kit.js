@@ -110,6 +110,7 @@ export function seabedWorld(S, o = {}) {
   const shallow = !!o.shallow, r = rng(o.seed ?? 7);
   const FOG = o.fog ?? (shallow ? [0.02, 0.36, 0.46] : [0.0, 0.2, 0.33]);
   S.scene.background = C(FOG); S.scene.fog = new THREE.FogExp2(C(FOG), o.fogDensity ?? (shallow ? 0.035 : 0.045));
+  const dome = o.ink ? skyDome(S, { horizon: FOG, zenith: o.zenith ?? FOG.map((v, i) => Math.min(1, v * 1.9 + [0.05, 0.1, 0.1][i])), nadir: FOG.map(v => v * 0.7), rays: o.rays ?? 0.22, power: 0.8 }) : null;
   S.scene.add(new THREE.HemisphereLight(C([0.55, 0.85, 1.0]), C([0.45, 0.35, 0.25]), o.hemi ?? 0.7));
   sun(S, [0.35, -0.25, 0.9], o.sun ?? 2.4, [1.0, 0.96, 0.85], { extent: 22, target: o.focus ?? [0, 0, 0] });
   const g = new THREE.PlaneGeometry(160, 160, 160, 160); const pa = g.attributes.position;
@@ -131,7 +132,54 @@ export function seabedWorld(S, o = {}) {
     else if (k < 0.75) for (let j = 0; j < 3; j++) { const m = new THREE.Mesh(sph, coralM[i % 3]); m.scale.setScalar(uni(r, 0.15, 0.4)); m.position.set(x + uni(r, -.4, .4), y + uni(r, -.4, .4), uni(r, 0.1, 0.5)); m.castShadow = true; S.scene.add(m); }
     else for (let j = 0; j < 4; j++) { const m = new THREE.Mesh(cone, weedM); m.scale.z = uni(r, 0.8, 2.2); m.position.set(x + uni(r, -.5, .5), y + uni(r, -.5, .5), 0); m.rotation.set(uni(r, -.25, .25), uni(r, -.25, .25), 0); m.castShadow = true; S.scene.add(m); }
   }
-  return { update(u) { ct.offset.set(u * (o.causticDrift ?? 0.25), u * 0.08); } };
+  return { update(u, t = 0) { ct.offset.set(u * (o.causticDrift ?? 0.25), u * 0.08); if (dome) dome.update(t + (o.rayT0 ?? 0)); } };   // rayT0: loop-match a shot's end to another's start
+}
+
+
+// ---------- ink-illustration water (opt-in: world.ink = true; used by the pen look) ----------
+// gradient sky / underwater dome (follows the camera like a real sky, unlike a screen-fixed background) with optional
+// soft light rays from above (underwater). Horizon colour == fog colour so geometry fades into it without a seam.
+export function skyDome(S, { zenith, horizon, nadir = null, rays = 0, rayColor = [0.8, 1.0, 0.95], power = 0.6 } = {}) {
+  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { zen: { value: C(zenith) }, hor: { value: C(horizon) }, nad: { value: C(nadir ?? horizon) }, rays: { value: rays }, rc: { value: C(rayColor) }, t: { value: 0 }, pw: { value: power } },
+    vertexShader: 'varying vec3 vd; void main(){ vd = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `uniform vec3 zen, hor, nad, rc; uniform float rays, t, pw; varying vec3 vd;
+      void main(){ float e = vd.z; vec3 c = e > 0.0 ? mix(hor, zen, pow(clamp(e,0.0,1.0), pw)) : mix(hor, nad, clamp(-e*3.0,0.0,1.0));
+        if (rays > 0.0) { float az = atan(vd.y, vd.x);
+          float r = 0.5 + 0.5*sin(az*23.0 + t*0.35) * sin(az*9.0 - t*0.22 + 1.3); r = smoothstep(0.55, 0.95, r);
+          c += rc * rays * r * smoothstep(-0.05, 0.5, e) * (1.0 - smoothstep(0.75, 1.0, e)); }
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` });
+  const d = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), m); d.frustumCulled = false; d.renderOrder = -1; d.onBeforeRender = (r, sc, cam) => d.position.copy(cam.position);
+  S.scene.add(d); S.scene.background = null;
+  return { update(t) { m.uniforms.t.value = t; } };
+}
+// tileable hand-drawn wave strokes: dark engraving dashes (map, multiplies the sea colour) + white crest/foam ticks (emissiveMap)
+function waveStrokeTextures(seed = 5, size = 512, o = {}) {
+  const r = rng(seed), mk = () => { const cv = document.createElement('canvas'); cv.width = cv.height = size; return cv; };
+  const cm = mk(), gm = cm.getContext('2d'), ce = mk(), ge = ce.getContext('2d');
+  gm.fillStyle = '#fff'; gm.fillRect(0, 0, size, size); ge.fillStyle = '#000'; ge.fillRect(0, 0, size, size);
+  gm.lineCap = ge.lineCap = 'round';
+  const wrap = (g, fn) => { for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) { g.save(); g.translate(ox, oy); fn(g); g.restore(); } };
+  const rows = o.rows ?? 22;
+  for (let k = 0; k < rows; k++) {            // rows of crest strokes (engraving), jittered, varying length
+    const y0 = (k + 0.5) * size / rows; let x = r() * size * 0.3;
+    while (x < size * 1.05) {
+      const L = uni(r, 26, 90), y = y0 + uni(r, -5, 5), a = uni(r, 3, 7), w = uni(r, 1.4, 2.6), dk = Math.round(uni(r, 55, 105));
+      const seg = (g) => { g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + L * 0.3, y - a, x + L * 0.6, y - a, x + L, y + uni(r, -1, 1) * 0); g.stroke(); };
+      gm.strokeStyle = `rgb(${dk},${dk + 25},${dk + 55})`; gm.lineWidth = w; wrap(gm, seg);
+      if (r() < (o.foam ?? 0.22)) {          // a white crest tick sitting on top of the dark stroke
+        const fx = x + L * uni(r, 0.2, 0.5), fl = L * uni(r, 0.25, 0.45), fy = y - a * 0.75 - 2.5;
+        ge.strokeStyle = '#fff'; ge.lineWidth = uni(r, 1.6, 2.6);
+        wrap(ge, (g) => { g.beginPath(); g.moveTo(fx, fy); g.quadraticCurveTo(fx + fl * 0.5, fy - 2.5, fx + fl, fy); g.stroke(); });
+      }
+      x += L + uni(r, 18, 70);
+    }
+  }
+  const T = (cv, srgb) => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  return { map: T(cm, true), emi: T(ce, true) };
 }
 
 // open sea from above: sky colour, gently moving sea surface, sun
@@ -141,8 +189,19 @@ export function seaSurfaceWorld(S, o = {}) {
   S.scene.add(new THREE.HemisphereLight(C([0.7, 0.85, 1.0]), C([0.1, 0.3, 0.6]), 1.0));
   sun(S, [0.5, -0.4, 0.75], o.sun ?? 3.4, [1, 0.95, 0.85], { extent: 14, target: o.focus ?? [0, 0, 0] });
   const n = 120, g = new THREE.PlaneGeometry(220, 220, n, n), pa = g.attributes.position, base = Float32Array.from(pa.array);
-  const sea = new THREE.Mesh(g, toon(o.sea ?? [0.0, 0.25, 0.75], { rough: 0.18 })); sea.receiveShadow = true; S.scene.add(sea);
-  return { update(u, t) { for (let i = 0; i < pa.count; i++) { const x = base[i * 3], y = base[i * 3 + 1]; pa.setZ(i, 0.12 * Math.sin(x * 0.45 + t * 1.6) + 0.08 * Math.cos(y * 0.6 + t * 1.1)); } pa.needsUpdate = true; g.computeVertexNormals(); } };
+  const seaM = toon(o.sea ?? [0.0, 0.25, 0.75], { rough: 0.18 });
+  let wt = null, dome = null;
+  if (o.ink) {   // ink-illustration sea: gradient sky dome, drawn wave strokes + crest ticks that ride on (and drift with) the water
+    const HOR = o.horizon ?? [0.22, 0.47, 0.9];
+    S.scene.fog = new THREE.Fog(C(HOR), 35, 160);
+    dome = skyDome(S, { zenith: o.zenith ?? [0.12, 0.36, 0.85], horizon: HOR, power: 0.45 });
+    wt = waveStrokeTextures(o.seed ?? 5, 512, o.strokes || {}); const rep = 220 / (o.tile ?? 7);
+    for (const t of [wt.map, wt.emi]) { t.repeat.set(rep, rep); t.center.set(0.5, 0.5); t.rotation = (o.waveAngle ?? 0) * Math.PI / 180; }
+    seaM.map = wt.map; seaM.emissive = C([1, 1, 1]); seaM.emissiveMap = wt.emi; seaM.emissiveIntensity = o.foamStrength ?? 0.55; seaM.roughness = o.rough ?? 0.35;
+    seaM.color = C(o.sea ?? [0.0, 0.3, 0.8]);
+  }
+  const sea = new THREE.Mesh(g, seaM); sea.receiveShadow = true; S.scene.add(sea);
+  return { update(u, t) { if (wt) { const d = (o.drift ?? 0.06) * t; for (const x of [wt.map, wt.emi]) x.offset.set(d * 0.3, d); } if (dome) dome.update(t); for (let i = 0; i < pa.count; i++) { const x = base[i * 3], y = base[i * 3 + 1]; pa.setZ(i, 0.12 * Math.sin(x * 0.45 + t * 1.6) + 0.08 * Math.cos(y * 0.6 + t * 1.1)); } pa.needsUpdate = true; g.computeVertexNormals(); } };
 }
 
 // floating motes / plankton / sparkle dust

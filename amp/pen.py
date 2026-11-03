@@ -117,8 +117,125 @@ def stylize_wc(rgb, out_w=None, out_h=None, p=None):
     out = out * (1 - gl_) + (TEAL / 255.0 * 1.15) * gl_
     return np.clip(out * 255, 0, 255).astype(np.uint8)
 
+
+WC3 = {"wash": 0.95, "chroma": 0.92, "lift": 0.2, "levels": 5, "pool": 0.3, "line_px": 3, "line_thr": 0.55,
+       "detail_ink": 0.6, "hatch_thr": 0.3, "hatch_ink": 0.22, "spacing": 16, "glow_white": False, "glow_blob": 0.75, "dilute": 0.35, "glow_cyan": 0.0, "glow_local": 0.045, "glow_core": False}
+# "watercolor3" (pen look v3): v2 + (a) hue-preserving wash (RGB ratio, no Lab blue->lavender drift; navy stays navy),
+# (b) two line weights: bold black only on silhouettes, interior/detail lines (wave strokes, panel lines) in a dark tint of
+# the local wash and thinner, (c) fine static paper tooth instead of the cloudy low-frequency mottle, (d) glow split into thin
+# emissive lines (teal ink + halo) and large near-camera blobs (soft teal wash with an ink rim, size clamped),
+# (e) neutral bright edges no longer glow (no stray teal outlines), (f) bright speculars/foam kept as clean paper white.
+
+@lru_cache(maxsize=4)
+def _paper_wc3(w, h):
+    rng = np.random.default_rng(13)
+    fine = cv2.GaussianBlur(rng.standard_normal((h, w)).astype(np.float32), (0, 0), 1.1)
+    fib = cv2.GaussianBlur(rng.standard_normal((h, w)).astype(np.float32), (0, 0), 3.0)
+    lo = cv2.GaussianBlur(rng.standard_normal((h // 8, w // 8)).astype(np.float32), (0, 0), 6)
+    fine /= fine.std() + 1e-6; fib /= fib.std() + 1e-6; lo /= lo.std() + 1e-6
+    lo = cv2.resize(lo, (w, h), interpolation=cv2.INTER_CUBIC)
+    tooth = 0.6 * fine + 0.4 * fib
+    gran = np.clip(1.0 + 0.022 * tooth + 0.01 * lo, 0.9, 1.1)     # pigment settles in the paper tooth (fine), almost no clouds
+    paper = np.clip(1.0 - 0.008 * tooth, 0.96, 1.02)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    wob = cv2.GaussianBlur(rng.standard_normal((h, w)).astype(np.float32), (0, 0), 8) * 5
+    return gran, paper, xx, yy, wob
+
+def stylize_wc3(rgb, out_w=None, out_h=None, p=None):
+    p = {**WC3, **(p or {})}
+    W_, H_ = (out_w, out_h) if out_w else (rgb.shape[1], rgb.shape[0])
+    hw, hh = W_ // 2, H_ // 2
+    sm = cv2.resize(rgb, (hw, hh), interpolation=cv2.INTER_AREA)
+    f = sm.astype(np.float32) / 255.0
+    mx = f.max(2); mn = f.min(2); local = cv2.GaussianBlur(mx, (0, 0), 5)
+    cyan = (np.minimum(f[..., 1], f[..., 2]) - f[..., 0])
+    lum0 = f @ np.array([0.2126, 0.7152, 0.0722], np.float32); lc = lum0 - cv2.GaussianBlur(lum0, (0, 0), 5)   # luminance local contrast
+    # glow: cyan emissive lines brighter than their surroundings (neutral white edges / bright sky excluded), unless glow_white
+    loc = np.clip((np.maximum(mx - local, lc) - p["glow_local"]) / 0.08, 0, 1)
+    glow = np.clip((mx - 0.72) / 0.15, 0, 1) * loc * np.clip((cyan - p["glow_cyan"]) / 0.12, 0, 1)
+    glow = np.maximum(glow, np.clip((mx - 0.85) / 0.1, 0, 1) * np.clip((cyan - 0.15) / 0.1, 0, 1) * np.clip((lc - 0.02) / 0.05, 0, 1))
+    if p["glow_white"]: glow = np.maximum(glow, np.clip((mn - 0.72) / 0.15, 0, 1))
+    if p["glow_core"]:   # over-exposed white cores of cyan light lines (bloom): white centre, cyan surroundings, thin
+        cyl = cv2.GaussianBlur(cyan, (0, 0), 3)
+        glow = np.maximum(glow, np.clip((mn - 0.7) / 0.1, 0, 1) * np.clip((cyl - 0.06) / 0.08, 0, 1) * np.clip((lc - 0.05) / 0.08, 0, 1))
+    blob = cv2.morphologyEx(glow, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))   # large areas
+    thin = np.clip(glow - blob, 0, 1)
+    # specular / foam: small, near-white, much brighter than surroundings -> clean paper white
+    spec = np.clip((mn - 0.82) / 0.1, 0, 1) * np.clip((mx - local - 0.08) / 0.1, 0, 1) * (1 - glow)
+    flat = cv2.bilateralFilter(sm, 9, 50, 7); flat = cv2.bilateralFilter(flat, 9, 40, 7)
+    lab = cv2.cvtColor(flat, cv2.COLOR_RGB2LAB).astype(np.float32)
+    L = lab[..., 0] / 255.0
+    n = p["levels"]; q = L * (n - 1); fr = q - np.floor(q)
+    Lq = (np.floor(q) + np.clip((fr - 0.5) / 0.25 + 0.5, 0, 1)) / (n - 1)
+    Lw = p["lift"] + (1 - p["lift"]) * (0.55 * Lq + 0.45 * L)
+    ff = flat.astype(np.float32) / 255.0
+    # hue-preserving value change: scale RGB by the luminance ratio, spill overflow into the other channels (stays the same hue family)
+    lum = (0.2126 * ff[..., 0] + 0.7152 * ff[..., 1] + 0.0722 * ff[..., 2])
+    r_ = np.minimum(Lw / np.maximum(lum, 0.02), 1.4)[..., None]
+    pig = np.clip(ff * r_, 0, 1)
+    lp = (0.2126 * pig[..., 0] + 0.7152 * pig[..., 1] + 0.0722 * pig[..., 2])
+    pig = np.clip(pig + np.clip(Lw - lp, 0, 1)[..., None] * 0.85, 0, 1)     # still too dark (black/clipped): lift with neutral grey
+    add = np.clip(ff + (Lw - lum)[..., None], 0, 1)                         # diluted-pigment version (lift with water, less saturated)
+    pig = pig * (1 - p["dilute"]) + add * p["dilute"]
+    gray = pig.mean(2, keepdims=True); pig = np.clip(gray + (pig - gray) * p["chroma"], 0, 1)
+    pb = cv2.GaussianBlur(pig, (0, 0), 4)
+    rim = np.clip(np.abs(pig - pb).sum(2) * 3.0, 0, 1)[..., None]
+    pig = pig * (1 - p["pool"] * rim)
+    # big glow blobs: soft teal wash (gradient from the 3D brightness), not a flat saturated disc
+    tealw = np.array([0.38, 0.8, 0.82], np.float32)[None, None]
+    bl = np.clip(cv2.GaussianBlur(blob, (0, 0), 3), 0, 1)[..., None] * p["glow_blob"]
+    pig = pig * (1 - bl) + (tealw * (0.75 + 0.25 * f.max(2, keepdims=True))) * bl
+    # --- lines
+    g = cv2.GaussianBlur(lab, (0, 0), 1.0)
+    gx = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=3); gy = cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=3)
+    gm = np.sqrt((gx ** 2 + gy ** 2) @ np.array([1.0, 0.8, 0.8], np.float32))
+    Ls = g[..., 0] / 255.0
+    dog = cv2.GaussianBlur(Ls, (0, 0), 0.8) - cv2.GaussianBlur(Ls, (0, 0), 1.6)
+    g2 = cv2.GaussianBlur(lab, (0, 0), 2.2)          # silhouettes = boundaries that survive a wide blur (thin strokes do not)
+    g2x = cv2.Sobel(g2, cv2.CV_32F, 1, 0, ksize=3); g2y = cv2.Sobel(g2, cv2.CV_32F, 0, 1, ksize=3)
+    gm2 = np.sqrt((g2x ** 2 + g2y ** 2) @ np.array([1.0, 0.8, 0.8], np.float32))
+    sil = np.clip((gm2 / 255.0 - 0.17) / 0.10, 0, 1)
+    # detail lines: dark thin strokes (DoG, single line, not both sides) + medium colour edges that also survive the blur
+    det = np.maximum(np.clip((gm / 255.0 - p["line_thr"] * 0.25) / 0.10, 0, 1) * np.clip((gm2 / 255.0 - 0.07) / 0.05, 0, 1),
+                     np.clip((-dog - 0.012) / 0.02, 0, 1) * 0.8)
+    red = np.clip((f[..., 0] - 0.45) / 0.15, 0, 1) * np.clip((f[..., 0] - np.maximum(f[..., 1], f[..., 2]) - 0.12) / 0.12, 0, 1)
+    red = cv2.dilate(red, np.ones((3, 3), np.uint8))       # thin saturated red details (hull stripe) are not inked over
+    sup = (1 - np.clip(thin * 1.5, 0, 1)) * (1 - 0.85 * red)
+    det = det * sup * (1 - spec); sil = sil * sup
+    # blob rim: ink outline around large glow areas
+    rimb = np.clip(cv2.dilate(blob, np.ones((3, 3), np.uint8)) - cv2.erode(blob, np.ones((3, 3), np.uint8)), 0, 1)
+    k = max(2, int(round(p["line_px"])))
+    sil = cv2.dilate(np.maximum(sil, rimb * 0.9), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k + 2, k + 2)))
+    det = cv2.dilate(det, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k - 1, k - 1)))
+    sil = np.clip((cv2.GaussianBlur(sil, (0, 0), 0.8) - 0.25) / 0.5, 0, 1)
+    det = np.clip((cv2.GaussianBlur(det, (0, 0), 0.7) - 0.3) / 0.45, 0, 1)
+    up = lambda x: cv2.resize(x, (W_, H_), interpolation=cv2.INTER_CUBIC)
+    pig = np.clip(up(pig), 0, 1); sil = np.clip(up(sil), 0, 1); det = np.clip(up(det), 0, 1)
+    thin = np.clip(up(thin), 0, 1); spec = np.clip(up(spec), 0, 1); Lf = np.clip(up(L), 0, 1)
+    gran, paper, xx, yy, wob = _paper_wc3(W_, H_)
+    paper_rgb = (PAPER / 255.0)[None, None] * paper[..., None]
+    dens = np.clip(p["wash"] * (gran - 1) * 1.0 + p["wash"], 0, 1.2)[..., None]
+    wash = paper_rgb * (1 - dens * (1 - pig))
+    sp = p["spacing"]; ph = np.mod(xx + yy + wob, sp * 1.414); d = np.minimum(ph, sp * 1.414 - ph)
+    line = np.clip(1.0 - (d - 0.7) / 0.9, 0, 1)
+    sh = np.clip((p["hatch_thr"] - Lf) / 0.12, 0, 1)
+    hat = (line * sh * p["hatch_ink"])[..., None]
+    out = wash * (1 - hat) + (wash * 0.35) * hat
+    sp_ = spec[..., None]; out = out * (1 - sp_) + paper_rgb * sp_
+    dk = (wash * 0.42 + (INK / 255.0)[None, None] * 0.2)          # detail ink: dark tint of the local wash
+    da = (det * p["detail_ink"])[..., None]
+    out = out * (1 - da) + dk * da
+    ink = (INK / 255.0)[None, None]
+    out = out * (1 - sil[..., None]) + ink * sil[..., None]
+    halo = cv2.GaussianBlur(thin, (0, 0), 9) * 1.4
+    gl_ = np.clip(np.maximum(thin, halo * 0.55), 0, 1)[..., None]
+    out = out * (1 - gl_) + (TEAL / 255.0 * 1.15) * gl_
+    return np.clip(out * 255, 0, 255).astype(np.uint8)
+
 def stylize(rgb, out_w=None, out_h=None, p=None):
     """rgb uint8 HxWx3 -> pen-look uint8 (out_h x out_w x 3). p["style"] == "watercolor" -> v2 ink + wash."""
+    if (p or {}).get("style") == "watercolor3":
+        return stylize_wc3(rgb, out_w, out_h, {k: v for k, v in p.items() if k != "style"})
     if (p or {}).get("style") == "watercolor":
         return stylize_wc(rgb, out_w, out_h, {k: v for k, v in p.items() if k != "style"})
     p = {**PARAMS, **(p or {})}

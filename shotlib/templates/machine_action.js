@@ -71,7 +71,7 @@ M.plough = (S, p) => {
   const r = K.rng(p.seed ?? 7), puffM = K.toon([0.98, 0.88, 0.68], { rough: 1, alpha: 0.4 }), puffs = [];
   for (let j = 0; j < 7; j++) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 8), puffM); o.position.set(-1.4 - j * 0.35, K.uni(r, -.5, .5), 0.35); pl.add(o); puffs.push([o, j]); }
   const X0 = -3, X1 = 3, cam = p.camera ?? { keys: [[0, [X0 - 3.5, -6.5, 2.6], [X0 + 0.3, 0, 0.7]], [1, [X1 - 2.0, -5.2, 2.0], [X1 + 0.3, 0, 0.7]]] };
-  return { N, update(f, u) { const k = (f - 1) / (N - 1), x = X0 + (X1 - X0) * k; w.update(u); pl.position.x = x; md.grow(0, (x - 1.3 + 30) / 60);
+  return { N, update(f, u, t) { const k = (f - 1) / (N - 1), x = X0 + (X1 - X0) * k; w.update(u, t); pl.position.x = x; md.grow(0, (x - 1.3 + 30) / 60);
     for (const [o, j] of puffs) { const ph = ((f - 1 - j * 2) % 14 + 14) % 14; o.scale.setScalar(ph < 7 ? 0.6 + 1.3 * ph / 7 : 1.9 - 1.3 * (ph - 7) / 7); }
     K.moveCamera(S, cam, k); } };
 };
@@ -99,8 +99,8 @@ M.anchor_drag = (S, p) => {
   const fl = new THREE.PointLight(K.col([1.0, 0.7, 0.3]), 0, 8); fl.position.set(0, 0.05, 0.8); S.scene.add(fl);
   const camA = { keys: [[1, [9.0, -12.0, 3.2], [0.0, -6.5, 0.6]], [35, [7.5, -6.5, 2.6], [0.0, -1.5, 0.5]], [36, [5.0, -5.2, 2.0], [0.0, -0.4, 0.4]], [70, [4.0, -4.0, 1.6], [0.0, 0.4, 0.4]]] };
   const cam = p.camera ?? camA;   // camera keys here are in machine frames
-  return { N, frameCam: true, update(f, u) {
-    w.update(u);
+  return { N, frameCam: true, update(f, u, t) {
+    w.update(u, t);
     an.position.set(...K.at([[1, [0.4, -7.5, 0]], [38, [0.4, -0.3, 0]], [48, [0.4, 0.8, 0]], [70, [0.4, 1.7, 0]]], f));
     PL.set(28 * (f - 1) / 69); PR.set(K.at([[1, 0], [40, 16]], f)); PR.setStrength(K.at([[40, 1.6], [44, 0]], f));
     const sw = K.at([[40, 0], [48, 2.2]], f) * D; pivL.rotation.z = sw; pivR.rotation.z = -sw;   // snapped ends swing apart
