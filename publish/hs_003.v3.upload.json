@@ -1,0 +1,21 @@
+{
+ "id": "p7deZ63Ws3M",
+ "url": "https://youtube.com/shorts/p7deZ63Ws3M",
+ "studio": "https://studio.youtube.com/video/p7deZ63Ws3M/edit",
+ "file": "/workspace/autonomous-media-pipeline/out/hs_003_ballpoint_pen/hs_003_ballpoint_pen.mp4",
+ "variant": "v3",
+ "title": "What's Inside A Clicky Pen? 🤔",
+ "publishAt": "2026-11-05T13:00:00Z",
+ "publishAt_kst": "2026-11-05 22:00 KST",
+ "uploaded_kst": "2026-11-03T21:52:01+09:00",
+ "channel": "UCVmFq5azypW651i7pZJdcUg",
+ "synthetic_update": "skipped (token is upload+readonly; flag sent in videos.insert body; check Studio > Details > Altered content)",
+ "verify": {
+  "privacy": "private",
+  "publishAt": "2026-11-05T13:00:00Z",
+  "madeForKids": null,
+  "selfDeclaredMadeForKids": false,
+  "title": "What's Inside A Clicky Pen? 🤔",
+  "uploadStatus": "uploaded"
+ }
+}

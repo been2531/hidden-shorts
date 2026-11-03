@@ -1,0 +1,21 @@
+{
+ "id": "S9cHzJWA23I",
+ "url": "https://youtube.com/shorts/S9cHzJWA23I",
+ "studio": "https://studio.youtube.com/video/S9cHzJWA23I/edit",
+ "file": "/workspace/autonomous-media-pipeline/out/hs_005_foldable_hinge/hs_005_foldable_hinge.mp4",
+ "variant": null,
+ "title": "iPhone Duo Crackgate: Is The Hinge Cracking Screens? 🤔",
+ "publishAt": "2026-11-04T13:00:00Z",
+ "publishAt_kst": "2026-11-04 22:00 KST",
+ "uploaded_kst": "2026-11-03T23:25:00+09:00",
+ "channel": "UCVmFq5azypW651i7pZJdcUg",
+ "synthetic_update": "skipped (token is upload+readonly; flag sent in videos.insert body; check Studio > Details > Altered content)",
+ "verify": {
+  "privacy": "private",
+  "publishAt": "2026-11-04T13:00:00Z",
+  "madeForKids": false,
+  "selfDeclaredMadeForKids": false,
+  "title": "iPhone Duo Crackgate: Is The Hinge Cracking Screens? 🤔",
+  "uploadStatus": "uploaded"
+ }
+}
