@@ -4,7 +4,7 @@
  "lang": "en",
  "voice": "M1",
  "speed": 1.15,
- "status": "v1 draft render (owner t84u 2026-11-03: build trend #2 now, do NOT upload); NOT approved",
+ "status": "v2 trimmed narration (~-14 words, target 38-40 s); NOT uploaded, NOT approved",
  "title": "Tesla Roadster Thrusters: How It Flies On Air 🤔",
  "title_keywords": [
   "Tesla Roadster",
@@ -21,7 +21,7 @@
  "caption_style": "premium",
  "pads": {
   "lead": 0.1,
-  "gap": 0.14,
+  "gap": 0.08,
   "tail": 0.12
  },
  "qa_shorts": {
@@ -104,7 +104,7 @@
  ],
  "scenes": [
   {
-   "narration": "Tesla's new Roadster jumped over cars on air alone. So what's inside?",
+   "narration": "Tesla's new Roadster jumped over cars on air alone. What's inside?",
    "source": "TECHCRUNCH,DEALROOM",
    "visual": {
     "type": "sequence",
@@ -136,7 +136,7 @@
        ]
       },
       "fit": true,
-      "cue": "air"
+      "cue": "on"
      }
     ]
    },
@@ -156,7 +156,7 @@
    ]
   },
   {
-   "narration": "Tesla says two carbon tanks hold about 600 liters of high-pressure air.",
+   "narration": "Tesla says two carbon tanks hold about 600 liters of air.",
    "source": "TECHCRUNCH,CARANDDRIVER",
    "visual": {
     "type": "sequence",
@@ -231,7 +231,7 @@
    ]
   },
   {
-   "narration": "It feeds ten nozzles: four at the back, then four underneath and two up front.",
+   "narration": "Ten nozzles: four at the back, then four underneath, two up front.",
    "source": "ELECTREK,CARANDDRIVER",
    "visual": {
     "type": "sequence",
@@ -330,7 +330,7 @@
    ]
   },
   {
-   "narration": "Under the tail, four fans pull air from under the car.",
+   "narration": "Four fans pull air from under the car.",
    "source": "CARANDDRIVER",
    "visual": {
     "type": "shot",
@@ -535,7 +535,7 @@
    ]
   },
   {
-   "narration": "Open the valves, and air blasts out the back, so the car shoots forward.",
+   "narration": "Open the valves: air blasts out the back, and the car shoots forward.",
    "source": "ELECTREK,DEALROOM",
    "beat": "mechanism",
    "visual": {
@@ -568,7 +568,7 @@
        ]
       },
       "fit": true,
-      "cue": "so"
+      "cue": "back"
      }
     ]
    },
@@ -593,7 +593,7 @@
    ]
   },
   {
-   "narration": "Tesla's stage timer said zero to sixty in 0.81 seconds.",
+   "narration": "Tesla's stage timer: zero to sixty in 0.81 seconds.",
    "source": "VERGE,ELECTREK",
    "visual": {
     "type": "shot",
@@ -622,7 +622,7 @@
    }
   },
   {
-   "narration": "Fire the nozzles underneath, and it hops. Nothing burns.",
+   "narration": "Fire the nozzles underneath: it hops. Nothing burns.",
    "source": "DEALROOM,CARANDDRIVER",
    "beat": "mechanism",
    "visual": {
@@ -681,7 +681,7 @@
    ]
   },
   {
-   "narration": "The catch: refills take hours, and production is promised for 2028.",
+   "narration": "The catch: refills take hours. Production is promised for 2028.",
    "source": "ELECTREK,TECHCRUNCH",
    "visual": {
     "type": "sequence",

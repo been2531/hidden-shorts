@@ -130,6 +130,11 @@ actions.append(dict(parts=["valve"], emit=[[0, 0], [u(28.4), 0], [u(28.7), 0.9],
 XRAY = ["body", "canopy"]
 actions.append(dict(parts=XRAY, alpha=[[0, 1], [u(18.3), 1], [u(18.8), 0.16], [u(22.6), 0.16], [u(22.9), 1], [u(28.0), 1], [u(28.3), 0.16], [u(30.6), 0.16], [u(31.4), 1], [u(38.62), 1], [u(38.66), 0.16], [u(41.4), 0.16], [u(41.8), 1], [1, 1]]))
 actions.append(dict(parts=["lights"], alpha=[[0, 1], [u(18.3), 1], [u(18.8), 0.3], [u(22.6), 0.3], [u(22.9), 1], [u(28.0), 1], [u(28.3), 0.3], [u(30.6), 0.3], [u(31.4), 1], [u(38.62), 1], [u(38.66), 0.3], [u(41.4), 0.3], [u(41.8), 1], [1, 1]]))
+# v2 framing fix: in the close-ups (tanks -> nozzles -> fans) the still-exploded wheels / body / canopy / lights floated at the
+# top edge of frame. Lift them well out of shot while the camera swings in, and drop them back to their exploded pose
+# during the next camera move, before each one flies in (wheels seat from 15.1 s, body from 16.0 s).
+actions.append(dict(parts=WHEELS, move=[[0, [0, 0, 0]], [u(4.0), [0, 0, 0]], [u(4.5), [0, 0, 7.0]], [u(11.9), [0, 0, 7.0]], [u(12.4), [0, 0, 0]], [1, [0, 0, 0]]]))
+actions.append(dict(parts=["body", "canopy", "lights"], move=[[0, [0, 0, 0]], [u(4.0), [0, 0, 0]], [u(4.5), [0, 0, 9.0]], [u(15.2), [0, 0, 9.0]], [u(15.6), [0, 0, 0]], [1, [0, 0, 0]]]))
 actions.append(dict(parts=["road"], alpha=[[0, 0], [u(18.2), 0], [u(18.6), 1], [u(23.0), 1], [u(23.25), 0], [u(25.0), 0], [u(25.3), 1], [u(26.5), 1], [u(26.75), 0], [u(27.7), 0], [u(27.95), 1], [u(28.1), 1], [u(28.4), 0], [1, 0]]))
 # fans spin (rot about their own z): slow during build, spin up in S7, stop in S9; rotation keys accumulate
 fk, ang, last = [[0, [0, 0, 0], [0, 0, 0]]], 0.0, 0.0
