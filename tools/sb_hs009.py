@@ -49,9 +49,11 @@ for i, (n, src, beat, pause) in enumerate(NAR):
     if pause is not None: s["pause_after"] = pause
     if SFXS.get(i): s["sfx"] = SFXS[i]
     scenes.append(s)
+import os
+STATUS = os.environ.get("HS009_STATUS")
 SRC = json.loads((ROOT / "research/trends/2026-11-04_cybertruck_teardown.sources.json").read_text())
 sb = dict(id=ID, brand="hidden_systems", lang=LANG, voice=VOICE, speed=SPEED,
-  status="READY - AI stage done 2026-11-04 (narration measured %.2f s, object shotlib/objects/cybertruck_teardown.json, stills locked); render/QA/upload by Routinizer scripts; slot 2026-11-14 22:00 KST (upload needs owner approval)" % T,
+  status=STATUS or "READY - AI stage done 2026-11-04 (narration measured %.2f s, object shotlib/objects/cybertruck_teardown.json, stills locked); render/QA/upload by Routinizer scripts; slot 2026-11-14 22:00 KST (upload needs owner approval)" % T,
   title="Tesla Cybertruck Teardown: What's Under The Steel Skin? 🤔", title_keywords=["Tesla Cybertruck Teardown", "Cybertruck Teardown", "Cybertruck"],
   title_alternatives=["Tesla Cybertruck Teardown: Exoskeleton Or Skeleton? 🤔", "Tesla Cybertruck Teardown: What Holds It Together? 🤔"],
   title_rule="keyword-first (owner 2026-11-03 22:52 KST): core search keyword leads, <= ~60 chars, ends with 🤔",
