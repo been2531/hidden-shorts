@@ -228,18 +228,38 @@
    "narration": "Underneath: a stamped steel cage, and one giant aluminum casting at the back.",
    "source": "TESLA_MY,ARSENAL",
    "visual": {
-    "type": "shot",
-    "label": "steel_cage_rear_casting",
-    "template": "assembly",
-    "object": "model_y",
-    "seconds": 4.31,
-    "params": {
-     "window": [
-      0.15718,
-      0.26432
-     ]
-    },
-    "fit": true
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "steel_cage_rear_casting",
+      "template": "assembly",
+      "object": "model_y",
+      "seconds": 1.59,
+      "params": {
+       "window": [
+        0.15718,
+        0.19672
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "steel_cage_rear_casting_hold",
+      "template": "assembly",
+      "object": "model_y",
+      "seconds": 2.72,
+      "params": {
+       "window": [
+        0.19672,
+        0.26432
+       ]
+      },
+      "fit": true,
+      "cue": "cage"
+     }
+    ]
    },
    "sfx": [
     {
@@ -478,18 +498,38 @@
    "narration": "That helped make Model Y the world's best-selling car of 2023, says JATO.",
    "source": "JATO_2023",
    "visual": {
-    "type": "shot",
-    "label": "exploded_stack",
-    "template": "assembly",
-    "object": "model_y",
-    "seconds": 4.51,
-    "params": {
-     "window": [
-      0.80549,
-      0.91775
-     ]
-    },
-    "fit": true,
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "exploded_stack",
+      "template": "assembly",
+      "object": "model_y",
+      "seconds": 2.18,
+      "params": {
+       "window": [
+        0.80549,
+        0.85976
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "exploded_stack_hold",
+      "template": "assembly",
+      "object": "model_y",
+      "seconds": 2.33,
+      "params": {
+       "window": [
+        0.85976,
+        0.91775
+       ]
+      },
+      "fit": true,
+      "cue": "car"
+     }
+    ],
     "key": {
      "text": "#1 IN 2023",
      "cue": "best",
@@ -515,38 +555,18 @@
    "narration": "Back together: casting, battery, motors, and the body on top.",
    "source": "TESLA_MY",
    "visual": {
-    "type": "sequence",
-    "shots": [
-     {
-      "type": "shot",
-      "label": "reassemble",
-      "template": "assembly",
-      "object": "model_y",
-      "seconds": 2.2,
-      "params": {
-       "window": [
-        0.91775,
-        0.97247
-       ]
-      },
-      "fit": true
-     },
-     {
-      "type": "shot",
-      "label": "back_together_hero",
-      "template": "assembly",
-      "object": "model_y",
-      "seconds": 1.11,
-      "params": {
-       "window": [
-        0.97247,
-        1.0
-       ]
-      },
-      "fit": true,
-      "cue": "body"
-     }
-    ]
+    "type": "shot",
+    "label": "reassemble",
+    "template": "assembly",
+    "object": "model_y",
+    "seconds": 3.31,
+    "params": {
+     "window": [
+      0.91775,
+      1.0
+     ]
+    },
+    "fit": true
    },
    "sfx": [
     {

@@ -67,3 +67,7 @@ sb = dict(id=ID, brand="hidden_systems", lang=LANG, voice=VOICE, speed=SPEED,
   ip_notes="own procedural generic GPU rack (no Nvidia logo, trade dress or text); tray order per Nvidia docs, sizes/cable count/tube routing illustrative; Nvidia and press claims attributed",
   sources=SRC["sources"], fact_notes=SRC["fact_notes"], scenes=scenes)
 p = ROOT / f"storyboards/{ID}.json"; p.write_text(json.dumps(sb, indent=1, ensure_ascii=False)); print(p, sum(len(s["narration"].split()) for s in scenes), "words", T, "s")
+
+# keep every beat inside qa_shorts.beat_range (re-times cuts on narration word starts)
+import subprocess, sys
+subprocess.run([sys.executable, str(ROOT / "tools/fix_beats.py"), str(p)], check=True)

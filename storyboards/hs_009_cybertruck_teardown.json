@@ -267,11 +267,11 @@
       "label": "frame_reveal",
       "template": "assembly",
       "object": "cybertruck_teardown",
-      "seconds": 2.9,
+      "seconds": 3.61,
       "params": {
        "window": [
         0.17577,
-        0.24801
+        0.26579
        ]
       },
       "fit": true
@@ -281,15 +281,15 @@
       "label": "boron_pillars",
       "template": "assembly",
       "object": "cybertruck_teardown",
-      "seconds": 2.89,
+      "seconds": 2.18,
       "params": {
        "window": [
-        0.24801,
+        0.26579,
         0.32002
        ]
       },
       "fit": true,
-      "cue": "boron"
+      "cue": "with"
      }
     ],
     "key": {

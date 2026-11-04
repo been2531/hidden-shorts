@@ -147,11 +147,11 @@
       "label": "hook_hero_fob",
       "template": "assembly",
       "object": "key_fob",
-      "seconds": 1.0,
+      "seconds": 1.63,
       "params": {
        "window": [
         0.0,
-        0.02487
+        0.04054
        ]
       },
       "fit": true
@@ -161,15 +161,15 @@
       "label": "hook_press_ring",
       "template": "assembly",
       "object": "key_fob",
-      "seconds": 2.83,
+      "seconds": 2.2,
       "params": {
        "window": [
-        0.02487,
+        0.04054,
         0.09513
        ]
       },
       "fit": true,
-      "cue": "password"
+      "cue": "every"
      }
     ]
    },
@@ -256,11 +256,11 @@
       "label": "press_counter_up",
       "template": "assembly",
       "object": "key_fob",
-      "seconds": 3.0,
+      "seconds": 3.94,
       "params": {
        "window": [
         0.24657,
-        0.32118
+        0.34446
        ]
       },
       "fit": true
@@ -270,15 +270,15 @@
       "label": "scramble_hop_code",
       "template": "assembly",
       "object": "key_fob",
-      "seconds": 3.58,
+      "seconds": 2.64,
       "params": {
        "window": [
-        0.32118,
+        0.34446,
         0.41017
        ]
       },
       "fit": true,
-      "cue": "scrambles"
+      "cue": "The"
      }
     ]
    },
@@ -355,11 +355,11 @@
       "label": "door_lf_call",
       "template": "assembly",
       "object": "key_fob",
-      "seconds": 3.0,
+      "seconds": 3.84,
       "params": {
        "window": [
         0.5092,
-        0.58381
+        0.60461
        ]
       },
       "fit": true
@@ -369,15 +369,15 @@
       "label": "key_uhf_answer",
       "template": "assembly",
       "object": "key_fob",
-      "seconds": 3.54,
+      "seconds": 2.7,
       "params": {
        "window": [
-        0.58381,
+        0.60461,
         0.67176
        ]
       },
       "fit": true,
-      "cue": "answers"
+      "cue": "and"
      }
     ]
    },
@@ -439,18 +439,38 @@
    "narration": "Dead battery? Touch the key to the start button, and the car powers a tiny chip inside it.",
    "source": "TOYOTA_DEAD,FRANCILLON",
    "visual": {
-    "type": "shot",
-    "label": "dead_battery_start_button",
-    "template": "assembly",
-    "object": "key_fob",
-    "seconds": 4.72,
-    "params": {
-     "window": [
-      0.76582,
-      0.88316
-     ]
-    },
-    "fit": true,
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "dead_battery_start_button",
+      "template": "assembly",
+      "object": "key_fob",
+      "seconds": 2.0,
+      "params": {
+       "window": [
+        0.76582,
+        0.81551
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "dead_battery_start_button_hold",
+      "template": "assembly",
+      "object": "key_fob",
+      "seconds": 2.72,
+      "params": {
+       "window": [
+        0.81551,
+        0.88316
+       ]
+      },
+      "fit": true,
+      "cue": "button"
+     }
+    ],
     "key": {
      "text": "DEAD BATTERY?",
      "cue": "Dead",

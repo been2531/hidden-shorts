@@ -159,11 +159,11 @@
       "label": "hook_hero",
       "template": "assembly",
       "object": "raptor_engine",
-      "seconds": 1.6,
+      "seconds": 2.29,
       "params": {
        "window": [
         0.0,
-        0.03953
+        0.05658
        ]
       },
       "fit": true
@@ -173,30 +173,15 @@
       "label": "hook_pipes_ghost",
       "template": "assembly",
       "object": "raptor_engine",
-      "seconds": 1.9,
+      "seconds": 2.49,
       "params": {
        "window": [
-        0.03953,
-        0.08648
-       ]
-      },
-      "fit": true,
-      "cue": "Older"
-     },
-     {
-      "type": "shot",
-      "label": "hook_pipes_gone",
-      "template": "assembly",
-      "object": "raptor_engine",
-      "seconds": 1.28,
-      "params": {
-       "window": [
-        0.08648,
+        0.05658,
         0.11798
        ]
       },
       "fit": true,
-      "cue": "Where"
+      "cue": "Older"
      }
     ]
    },
@@ -363,18 +348,38 @@
    "narration": "Then all that hot gas pours into the main chamber. Almost nothing is wasted.",
    "source": "WIKI_RAPTOR,BECKER",
    "visual": {
-    "type": "shot",
-    "label": "hot_gas_into_chamber",
-    "template": "assembly",
-    "object": "raptor_engine",
-    "seconds": 4.1,
-    "params": {
-     "window": [
-      0.44106,
-      0.54241
-     ]
-    },
-    "fit": true
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "hot_gas_into_chamber",
+      "template": "assembly",
+      "object": "raptor_engine",
+      "seconds": 1.64,
+      "params": {
+       "window": [
+        0.44106,
+        0.48156
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "hot_gas_into_chamber_hold",
+      "template": "assembly",
+      "object": "raptor_engine",
+      "seconds": 2.46,
+      "params": {
+       "window": [
+        0.48156,
+        0.54241
+       ]
+      },
+      "fit": true,
+      "cue": "main"
+     }
+    ]
    },
    "sfx": [
     {

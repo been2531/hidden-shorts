@@ -121,18 +121,38 @@
    "narration": "Only one key opens this padlock, and the secret is a few tiny heights. So what's inside?",
    "source": "WIKI_PIN,MASTER_3",
    "visual": {
-    "type": "shot",
-    "label": "hook_hero_padlock_and_key",
-    "template": "assembly",
-    "object": "padlock",
-    "seconds": 4.78,
-    "params": {
-     "window": [
-      0.0,
-      0.1216
-     ]
-    },
-    "fit": true
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "hook_hero_padlock_and_key",
+      "template": "assembly",
+      "object": "padlock",
+      "seconds": 2.05,
+      "params": {
+       "window": [
+        0.0,
+        0.05213
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "hook_hero_padlock_and_key_hold",
+      "template": "assembly",
+      "object": "padlock",
+      "seconds": 2.73,
+      "params": {
+       "window": [
+        0.05213,
+        0.1216
+       ]
+      },
+      "fit": true,
+      "cue": "secret"
+     }
+    ]
    },
    "sfx": [
     {
@@ -212,29 +232,44 @@
       "label": "key_pin_driver_spring",
       "template": "assembly",
       "object": "padlock",
-      "seconds": 4.3,
+      "seconds": 3.74,
       "params": {
        "window": [
         0.29682,
-        0.40616
+        0.39184
        ]
       },
       "fit": true
      },
      {
       "type": "shot",
+      "label": "key_pin_driver_spring_hold",
+      "template": "assembly",
+      "object": "padlock",
+      "seconds": 1.74,
+      "params": {
+       "window": [
+        0.39184,
+        0.43609
+       ]
+      },
+      "fit": true,
+      "cue": "spring"
+     },
+     {
+      "type": "shot",
       "label": "drivers_block_shear_line",
       "template": "assembly",
       "object": "padlock",
-      "seconds": 2.96,
+      "seconds": 1.79,
       "params": {
        "window": [
-        0.40616,
+        0.43609,
         0.48155
        ]
       },
       "fit": true,
-      "cue": "block"
+      "cue": "the"
      }
     ]
    },
@@ -319,38 +354,18 @@
    "narration": "A wrong key leaves one pin too high or too low. Stuck.",
    "source": "WIKI_PIN",
    "visual": {
-    "type": "sequence",
-    "shots": [
-     {
-      "type": "shot",
-      "label": "wrong_key_in",
-      "template": "assembly",
-      "object": "padlock",
-      "seconds": 2.0,
-      "params": {
-       "window": [
-        0.60122,
-        0.65207
-       ]
-      },
-      "fit": true
-     },
-     {
-      "type": "shot",
-      "label": "pin_too_high_stuck",
-      "template": "assembly",
-      "object": "padlock",
-      "seconds": 1.04,
-      "params": {
-       "window": [
-        0.65207,
-        0.67854
-       ]
-      },
-      "fit": true,
-      "cue": "Stuck"
-     }
-    ]
+    "type": "shot",
+    "label": "wrong_key_in",
+    "template": "assembly",
+    "object": "padlock",
+    "seconds": 3.04,
+    "params": {
+     "window": [
+      0.60122,
+      0.67854
+     ]
+    },
+    "fit": true
    },
    "sfx": [
     {
@@ -377,11 +392,11 @@
       "label": "plug_and_cam_turn",
       "template": "assembly",
       "object": "padlock",
-      "seconds": 2.6,
+      "seconds": 1.71,
       "params": {
        "window": [
         0.67854,
-        0.74465
+        0.7219
        ]
       },
       "fit": true
@@ -391,15 +406,15 @@
       "label": "balls_slip_shackle_pops",
       "template": "assembly",
       "object": "padlock",
-      "seconds": 2.15,
+      "seconds": 3.04,
       "params": {
        "window": [
-        0.74465,
+        0.7219,
         0.79922
        ]
       },
       "fit": true,
-      "cue": "balls"
+      "cue": "out"
      }
     ]
    },
@@ -423,18 +438,38 @@
    "narration": "The idea is ancient, but Linus Yale Junior patented this flat-key design in 1865.",
    "source": "LEMELSON,YALE_1865",
    "visual": {
-    "type": "shot",
-    "label": "yale_1865_flat_key",
-    "template": "assembly",
-    "object": "padlock",
-    "seconds": 5.3,
-    "params": {
-     "window": [
-      0.79922,
-      0.93404
-     ]
-    },
-    "fit": true
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "yale_1865_flat_key",
+      "template": "assembly",
+      "object": "padlock",
+      "seconds": 2.58,
+      "params": {
+       "window": [
+        0.79922,
+        0.8648
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "yale_1865_flat_key_hold",
+      "template": "assembly",
+      "object": "padlock",
+      "seconds": 2.72,
+      "params": {
+       "window": [
+        0.8648,
+        0.93404
+       ]
+      },
+      "fit": true,
+      "cue": "this"
+     }
+    ]
    },
    "sfx": [
     {

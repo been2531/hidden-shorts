@@ -129,11 +129,11 @@
       "label": "hook_drop",
       "template": "assembly",
       "object": "battery_4680",
-      "seconds": 2.4,
+      "seconds": 2.49,
       "params": {
        "window": [
         0.0,
-        0.05959
+        0.06182
        ]
       },
       "fit": true
@@ -143,15 +143,15 @@
       "label": "hook_hero",
       "template": "assembly",
       "object": "battery_4680",
-      "seconds": 2.1,
+      "seconds": 2.01,
       "params": {
        "window": [
-        0.05959,
+        0.06182,
         0.11185
        ]
       },
       "fit": true,
-      "cue": "answer"
+      "cue": "build"
      }
     ]
    },
@@ -293,11 +293,11 @@
       "label": "single_tab",
       "template": "assembly",
       "object": "battery_4680",
-      "seconds": 3.2,
+      "seconds": 3.87,
       "params": {
        "window": [
         0.369,
-        0.44846
+        0.46504
        ]
       },
       "fit": true
@@ -307,15 +307,15 @@
       "label": "long_path",
       "template": "assembly",
       "object": "battery_4680",
-      "seconds": 3.49,
+      "seconds": 2.83,
       "params": {
        "window": [
-        0.44846,
+        0.46504,
         0.53523
        ]
       },
       "fit": true,
-      "cue": "Current"
+      "cue": "tabs"
      }
     ]
    },
@@ -346,11 +346,11 @@
       "label": "laser_cut",
       "template": "assembly",
       "object": "battery_4680",
-      "seconds": 3.0,
+      "seconds": 2.85,
       "params": {
        "window": [
         0.53523,
-        0.60972
+        0.60607
        ]
       },
       "fit": true
@@ -360,15 +360,15 @@
       "label": "fold_contact",
       "template": "assembly",
       "object": "battery_4680",
-      "seconds": 3.7,
+      "seconds": 3.85,
       "params": {
        "window": [
-        0.60972,
+        0.60607,
         0.70161
        ]
       },
       "fit": true,
-      "cue": "folds"
+      "cue": "them"
      }
     ]
    },

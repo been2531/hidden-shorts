@@ -69,3 +69,7 @@ sb = dict(id=ID, brand="hidden_systems", lang=LANG, voice=VOICE, speed=SPEED,
   ip_notes="own procedural Raptor-3-like engine (public silhouette: dark nozzle, flared skirt + clamp band, ribbed chamber, J duct, side pods, gimbal block); no SpaceX logo/wordmark/serials; no official footage; SpaceX/Musk claims attributed; internals (duct roles, channel routing) illustrative",
   sources=SRC["sources"], fact_notes=SRC["fact_notes"], scenes=scenes)
 p = ROOT / f"storyboards/{ID}.json"; p.write_text(json.dumps(sb, indent=1, ensure_ascii=False)); print(p, sum(len(s["narration"].split()) for s in scenes), "words", T, "s")
+
+# keep every beat inside qa_shorts.beat_range (re-times cuts on narration word starts)
+import subprocess, sys
+subprocess.run([sys.executable, str(ROOT / "tools/fix_beats.py"), str(p)], check=True)

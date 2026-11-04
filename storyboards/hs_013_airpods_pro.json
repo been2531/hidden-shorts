@@ -166,18 +166,38 @@
    "narration": "Open the shell: a coin-shaped battery, a speaker, and a chip, all glued in.",
    "source": "IFIXIT_P3,APPLE_SPECS",
    "visual": {
-    "type": "shot",
-    "label": "shell_open_battery_driver_chip",
-    "template": "assembly",
-    "object": "earbud",
-    "seconds": 4.28,
-    "params": {
-     "window": [
-      0.14402,
-      0.2563
-     ]
-    },
-    "fit": true
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "shell_open_battery_driver_chip",
+      "template": "assembly",
+      "object": "earbud",
+      "seconds": 2.31,
+      "params": {
+       "window": [
+        0.14402,
+        0.20469
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "shell_open_battery_driver_chip_hold",
+      "template": "assembly",
+      "object": "earbud",
+      "seconds": 1.97,
+      "params": {
+       "window": [
+        0.20469,
+        0.2563
+       ]
+      },
+      "fit": true,
+      "cue": "speaker"
+     }
+    ]
    },
    "sfx": [
     {
@@ -199,11 +219,11 @@
       "label": "noise_wave_outer_mic",
       "template": "assembly",
       "object": "earbud",
-      "seconds": 3.2,
+      "seconds": 3.81,
       "params": {
        "window": [
         0.2563,
-        0.34017
+        0.35618
        ]
       },
       "fit": true
@@ -213,30 +233,30 @@
       "label": "chip_flips_wave",
       "template": "assembly",
       "object": "earbud",
-      "seconds": 2.2,
+      "seconds": 2.06,
       "params": {
        "window": [
-        0.34017,
-        0.39782
+        0.35618,
+        0.41017
        ]
       },
       "fit": true,
-      "cue": "flips"
+      "cue": "chip"
      },
      {
       "type": "shot",
       "label": "speaker_plays_antinoise",
       "template": "assembly",
       "object": "earbud",
-      "seconds": 2.12,
+      "seconds": 1.65,
       "params": {
        "window": [
-        0.39782,
+        0.41017,
         0.45349
        ]
       },
       "fit": true,
-      "cue": "speaker"
+      "cue": "and"
      }
     ]
    },
@@ -359,18 +379,38 @@
    "narration": "New in the Pro 3: an infrared sensor that reads your heart rate, right from your ear.",
    "source": "APPLE_NEWS,IFIXIT_P3",
    "visual": {
-    "type": "shot",
-    "label": "heart_rate_infrared",
-    "template": "assembly",
-    "object": "earbud",
-    "seconds": 4.59,
-    "params": {
-     "window": [
-      0.6998,
-      0.82002
-     ]
-    },
-    "fit": true
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "heart_rate_infrared",
+      "template": "assembly",
+      "object": "earbud",
+      "seconds": 2.17,
+      "params": {
+       "window": [
+        0.6998,
+        0.75665
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "heart_rate_infrared_hold",
+      "template": "assembly",
+      "object": "earbud",
+      "seconds": 2.42,
+      "params": {
+       "window": [
+        0.75665,
+        0.82002
+       ]
+      },
+      "fit": true,
+      "cue": "that"
+     }
+    ]
    },
    "sfx": [
     {
@@ -391,18 +431,38 @@
    "narration": "The catch: iFixit scored them zero out of ten for repair. The battery is glued in.",
    "source": "IFIXIT_P3,MACRUMORS",
    "visual": {
-    "type": "shot",
-    "label": "glued_battery_repair_zero",
-    "template": "assembly",
-    "object": "earbud",
-    "seconds": 4.65,
-    "params": {
-     "window": [
-      0.82002,
-      0.94195
-     ]
-    },
-    "fit": true,
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "glued_battery_repair_zero",
+      "template": "assembly",
+      "object": "earbud",
+      "seconds": 1.92,
+      "params": {
+       "window": [
+        0.82002,
+        0.8704
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "glued_battery_repair_zero_hold",
+      "template": "assembly",
+      "object": "earbud",
+      "seconds": 2.73,
+      "params": {
+       "window": [
+        0.8704,
+        0.94195
+       ]
+      },
+      "fit": true,
+      "cue": "out"
+     }
+    ],
     "key": {
      "text": "REPAIR: 0/10",
      "cue": "zero",

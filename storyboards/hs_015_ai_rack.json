@@ -121,18 +121,38 @@
    "narration": "This AI rack draws about 120 kilowatts, so it's cooled by liquid. What's inside?",
    "source": "NV_DGX,REGISTER",
    "visual": {
-    "type": "shot",
-    "label": "hook_hero_rack",
-    "template": "assembly",
-    "object": "ai_rack",
-    "seconds": 4.62,
-    "params": {
-     "window": [
-      0.0,
-      0.1143
-     ]
-    },
-    "fit": true
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "hook_hero_rack",
+      "template": "assembly",
+      "object": "ai_rack",
+      "seconds": 2.31,
+      "params": {
+       "window": [
+        0.0,
+        0.05729
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "hook_hero_rack_hold",
+      "template": "assembly",
+      "object": "ai_rack",
+      "seconds": 2.3,
+      "params": {
+       "window": [
+        0.05729,
+        0.1143
+       ]
+      },
+      "fit": true,
+      "cue": "so"
+     }
+    ]
    },
    "sfx": [
     {
@@ -231,24 +251,39 @@
       "label": "switch_trays_middle",
       "template": "assembly",
       "object": "ai_rack",
-      "seconds": 3.2,
+      "seconds": 3.65,
       "params": {
        "window": [
         0.32481,
-        0.40407
+        0.41531
        ]
       },
       "fit": true
      },
      {
       "type": "shot",
+      "label": "switch_trays_middle_hold",
+      "template": "assembly",
+      "object": "ai_rack",
+      "seconds": 1.63,
+      "params": {
+       "window": [
+        0.41531,
+        0.4558
+       ]
+      },
+      "fit": true,
+      "cue": "them"
+     },
+     {
+      "type": "shot",
       "label": "rear_copper_spine",
       "template": "assembly",
       "object": "ai_rack",
-      "seconds": 4.54,
+      "seconds": 2.45,
       "params": {
        "window": [
-        0.40407,
+        0.4558,
         0.51656
        ]
       },
