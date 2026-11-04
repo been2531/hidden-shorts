@@ -38,7 +38,7 @@
       - 현재 allowlist(11/04 14:26 KST, Hidden Systems 채팅 t132s543 답변): hs_004, hs_009–hs_015의 `out/thumbs/hs_0NN_final.jpg` 8개. 새 썸네일은 중현 님 승인 후에만 추가한다.
   - Studio에 썸네일이 확인되면 `flipcut_publish_gate`(채널 인식)가 publishAt을 적용해 예약/공개한다.
 - **GlobeFlip** (Hidden과 같은 흐름, 11/04부터)
-  - 승인 파일 `approvals/globeflip/<slug>.approved.json` → `rz_ai_queue`가 `ai_queue/shorts_studio.jsonl`에 AI 단계를 묶어 넣는다(script = ggt 스펙 또는 lean 렌더러 스펙, metadata, translations 24, thumbnail v5).
+  - 승인 파일 `approvals/globeflip/<slug>.approved.json` → `rz_ai_queue`가 `ai_queue/shorts_studio.jsonl`에 AI 단계를 묶어 넣는다(script = flipcut ggt 스펙, metadata, translations 24, thumbnail v5). 11/04 승인 5건(중현 님 t819s3388 답변): half-world-population-circle 11/11, countries-one-neighbor 11/13, usa-13-to-50-states 11/16, guess-country-shape 11/18, japan-vs-california 11/20 (모두 10:00 KST). brasilia-capital은 미승인.
   - `globeflip_render_watch`가 flipcut 에피소드만 렌더한다(GlobeFlip 11/04 답변).
     - flipcut: `country/<slug>/ggt/{ep_ggt.py,episode.json,lines.json}` → `venv-map python geo_template/flipcut.py build <slug> --release` (`--sync` 절대 안 씀; STAGING_LOG.json 기록은 허용)
     - lean(`render_*.py`) 에피소드는 자동 렌더하지 않는다. 로그에 skip만 남긴다. 렌더러가 없으면 "no render entrypoint"로 대기.
