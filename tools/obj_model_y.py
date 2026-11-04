@@ -19,7 +19,7 @@ K = Kit(T); P, A, u = K.P, K.A, K.u
 AL = {}
 def AK(names, *pairs):   # merged alpha keys per part (the template uses only the LAST alpha action per part)
     for n in (names if isinstance(names, list) else [names]): AL.setdefault(n, []).extend(pairs)
-PAINT = dict(color=[0.30, 0.315, 0.335], metal=0.85, rough=0.16, env_k=1.6, side="double")      # Quicksilver
+PAINT = dict(color=[0.40, 0.010, 0.014], metal=0.55, rough=0.12, env_k=1.7, side="double")      # Ultra Red (deep glossy metallic red)
 GLASS = dict(color=[0.02, 0.022, 0.028], metal=0.25, rough=0.10, env_k=0.9, side="double")
 BLACK = dict(color=[0.03, 0.032, 0.036], rough=0.45)
 TIRE = dict(color=[0.035, 0.035, 0.04], rough=0.78)
