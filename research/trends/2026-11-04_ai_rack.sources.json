@@ -1,0 +1,21 @@
+{
+ "sources": [
+  {"id": "NV_NVL72", "url": "https://www.nvidia.com/en-us/data-center/gb200-nvl72/", "accessed": "2026-11-04", "used_for": "GB200 NVL72: 36 Grace CPUs + 72 Blackwell GPUs in a rack-scale liquid-cooled design; 72-GPU NVLink domain 'acts as a single, massive GPU' (Nvidia claim); 130 TB/s NVLink; GB300 NVL72 also fully liquid-cooled"},
+  {"id": "NV_DGX", "url": "https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html", "accessed": "2026-11-04", "used_for": "18x 1RU compute trays each with 2 Grace CPUs + 4 Blackwell GPUs; 9x 1RU NVLink switch trays; passive copper cable cartridge backplane; liquid cooling manifolds; rack power approximately 120 kW; 8 power shelves, bus bar"},
+  {"id": "NV_OCP", "url": "https://developer.nvidia.com/blog/nvidia-contributes-nvidia-gb200-nvl72-designs-to-open-compute-project/", "accessed": "2026-11-04", "used_for": "18 compute trays, 9 switch trays, 4 NVLink cartridges with over 5,000 copper cables at the rear; 120 kW cooling capacity via direct liquid cooling; blind-mate liquid cooling manifold + floating blind-mate tray connections (quick disconnects)"},
+  {"id": "REGISTER", "url": "https://www.theregister.com/on-prem/2024/03/21/a-closer-look-at-nvidias-120kw-dgx-gb200-nvl72-rack-system/912087", "accessed": "2026-11-04", "used_for": "120 kW rack; 1.36 t (3,000 lb); 18 1U compute nodes; nine NVLink switches in the middle of the rack; >2 miles of copper; optics retimers/transceivers 'would have added another 20kW' (reported, attributed with 'reportedly'); direct-to-chip cold plates"},
+  {"id": "DCD", "url": "https://www.datacenterdynamics.com/en/news/nvidia-announces-liquid-cooled-gb200-nvl72-system-with-72-blackwell-gpus/", "accessed": "2026-11-04", "used_for": "Nvidia's Ian Buck: fully liquid cooled design, 45 C (113 F) coolant in, 65 C (149 F) out; two miles of NVLink cabling across 5,000 cables"},
+  {"id": "SMC", "url": "https://www.supermicro.com/datasheet/datasheet%5FSuperCluster%5FGB200%5FNVL72.pdf", "accessed": "2026-11-04", "used_for": "integrator view: coolant distribution unit (CDU) in-rack or in-row, cold plates on the superchips, facility water or liquid-to-air options (supports 'to the building's cooling'); rack 2236 x 600 x 1068 mm; operating power 125-135 kW"}
+ ],
+ "fact_notes": [
+  "'draws about 120 kilowatts, so it's cooled by liquid' = NV_DGX (approx 120 kW) + NV_OCP (120 kW cooling via direct liquid cooling). Integrators quote 125-135 kW (SMC) - 'about' covers it. Power shelves themselves are air-cooled (NV_DGX) - not narrated.",
+  "'eighteen compute trays, each with four GPUs and two CPUs' = NV_DGX.",
+  "'seventy-two GPUs. Nvidia says they act like one giant GPU' = NV_NVL72 (attributed).",
+  "'Nine switch trays sit in the middle' = NV_DGX + REGISTER ('smack dab in the middle'). 'over five thousand copper cables link every GPU' = NV_OCP/DCD (all-to-all NVLink domain).",
+  "'Reportedly, optics would add twenty more kilowatts' = REGISTER ('apparently ... would have added another 20kW') - attributed as reported.",
+  "'A cold plate sits on each chip' = direct-to-chip cold plates (REGISTER, SMC). 'Coolant enters near forty-five degrees and leaves near sixty-five Celsius' = DCD (Ian Buck, GTC 2024).",
+  "'Pipes at the back carry the heat out to the building's cooling' = rear manifolds + quick disconnects (NV_OCP) to a CDU / facility loop (SMC). Simplified: on screen the rack loop goes to a generic heat-exchanger box.",
+  "'about three thousand pounds' = REGISTER (1.36 t).",
+  "Visual simplifications: own generic rack (no Nvidia logo/trade dress); tray layout per NV_DGX/REGISTER order (power shelves, compute, switches, compute, power) but U counts, chip sizes, tube routing and cable count drawn (72 strands, not 5,000) are illustrative."
+ ]
+}
