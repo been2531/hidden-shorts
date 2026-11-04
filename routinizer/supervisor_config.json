@@ -167,6 +167,24 @@
    "log": "logs/globeflip_render.log",
    "heartbeat": "state/globeflip_render.heartbeat.json",
    "max_awake_hb_age_s": 5400
+  },
+  {
+   "name": "rz_mail_digest",
+   "cwd": "/home/box/routinizer",
+   "match": "rz_mail_digest.py --interval",
+   "argv": [
+    "nice",
+    "-n",
+    "19",
+    "python3",
+    "-u",
+    "repos/hidden-shorts-routinizer/routinizer/rz_mail_digest.py",
+    "--interval",
+    "300"
+   ],
+   "log": "logs/rz_mail_digest.log",
+   "heartbeat": "state/rz_mail_digest.heartbeat.json",
+   "max_awake_hb_age_s": 1800
   }
  ],
  "crashloop_max_restarts_per_hour": 3,
