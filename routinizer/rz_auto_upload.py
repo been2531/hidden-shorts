@@ -101,6 +101,11 @@ def run_once(st, dry):
         else:
             rz.log(NAME, f"{key}: exit {r.returncode} (rz_youtube_upload alerted): {tail[-300:]}")
         did.append(key)
+    if not dry:  # hidden only: post-processing thumbnail re-set, once per video+sha (GlobeFlip never gets thumbnails.set)
+        r = subprocess.run(["python3", os.path.join(os.path.dirname(os.path.realpath(__file__)), "rz_youtube_upload.py"),
+                            "thumb-reset", "--channel", "hidden"], capture_output=True, text=True, timeout=900)
+        if r.stdout.strip() or r.returncode:
+            rz.log(NAME, "thumb-reset: " + rz.scrub((r.stdout + r.stderr)[-400:]))
     st.save()
     return did
 

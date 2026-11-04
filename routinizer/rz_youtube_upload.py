@@ -8,6 +8,7 @@ in approvals/<channel>/thumbnails.approved.json whose sha256 still matches (see 
   rz_youtube_upload.py status --channel C [--topic-id ID]
   rz_youtube_upload.py diff --channel C --meta META.json [--video-id LIVE_ID]   (read-only settings-parity check)
   rz_youtube_upload.py thumb-backfill --channel hidden [--dry-run]   (allowlisted thumb once for already-uploaded private videos)
+  rz_youtube_upload.py thumb-reset --channel hidden [--dry-run]   (once per video+sha: re-send allowlisted thumb after processing)
   rz_youtube_upload.py thumb-check --channel hidden   (READ-ONLY: live thumbnail vs local hs_NNN thumb by dhash, every upload)
     Note: upload records keep the thumbnail result under "thumbnail_set", not "post_steps" (post_steps = playlist/status/...).
 
@@ -428,6 +429,82 @@ def thumb_backfill(a):
         if not a.dry_run:
             save_rec(r)
         print(r["topic_id"], r["video_id"], json.dumps(res, ensure_ascii=False))
+    return 0
+
+
+
+# ---------------- post-processing thumbnail re-set (hidden allowlist only) ----------------
+RESET_MIN_AGE_S = 600
+MANUAL_RESET_DONE = {"hs_004", "hs_009", "hs_010", "hs_011", "hs_012"}  # re-set by hand 2026-11-04 17:10-17:16 KST (app grid fix)
+
+
+def thumb_reset_due(r, now=None):
+    """-> (due, reason). Exactly once per video+sha, only after a successful first set and >=10 min since upload."""
+    ts = r.get("thumbnail_set") or {}
+    if not str(ts.get("result", "")).startswith("ok") or not ts.get("sha256"):
+        return False, "no successful first set"
+    done = r.get("thumbnail_reset") or {}
+    if done.get("sha256") == ts["sha256"] and done.get("video_id") == r.get("video_id"):
+        return False, "already re-set for this video+sha"
+    up = ts.get("at") or r.get("uploaded_at")
+    try:
+        age = (now or time.time()) - dt.datetime.fromisoformat(up).timestamp()
+    except (TypeError, ValueError):
+        return False, "no upload time"
+    if age < RESET_MIN_AGE_S:
+        return False, "too soon after upload"
+    return True, "due"
+
+
+def processed(item):
+    pd = (item or {}).get("processingDetails", {}).get("processingStatus")
+    us = (item or {}).get("status", {}).get("uploadStatus")
+    return pd == "succeeded" or us == "processed"
+
+
+def thumb_reset(a):
+    """Hidden only: once processing finished, re-send the allowlisted thumbnails.set ONCE per video+sha (first set during
+    processing can stay a video frame in the app's Shorts grid). Same sha256 allowlist rules as apply_thumb."""
+    p = profile(a.channel)
+    if p.get("thumbnail_set") != "allowlist":
+        print("thumb-reset: thumbnail_set disabled for channel"); return 0
+    st = rz.State(NAME + ("_dry" if a.dry_run else ""))
+    d = rec_dir(a.channel); at = None
+    for f in sorted(os.listdir(d)):
+        if not f.endswith(".json"):
+            continue
+        r = json.load(open(os.path.join(d, f), encoding="utf-8"))
+        if not r.get("video_id") or r.get("state") != "uploaded":
+            continue
+        ts = r.get("thumbnail_set") or {}
+        if r.get("topic_id") in MANUAL_RESET_DONE and "thumbnail_reset" not in r and ts.get("sha256"):
+            r["thumbnail_reset"] = dict(result="manual", video_id=r["video_id"], sha256=ts["sha256"],
+                                        at="2026-11-04T17:10/17:16+09:00", note="re-set manually; do not re-send")
+            if not a.dry_run:
+                save_rec(r)
+            continue
+        due, why = thumb_reset_due(r)
+        if not due:
+            continue
+        dec = thumb_decision(p, a.channel, r.get("topic_id"))
+        if dec["action"] != "set" or dec["sha256"] != ts["sha256"]:
+            print(r.get("topic_id"), "skip:", dec.get("reason")); continue
+        if at is None and not a.dry_run:
+            at, _ = access_token(p); channel_guard(p, at)
+        if not a.dry_run:
+            sc, _, v = http("GET", Y + "/videos?part=status,processingDetails&id=" + r["video_id"], at=at, ok=(200,))
+            if sc != 200 or not processed((v.get("items") or [None])[0]):
+                print(r.get("topic_id"), "waiting: still processing"); continue
+            res = set_allowlisted_thumb(at, r["video_id"], dec)
+        else:
+            res = "would re-set"
+        r["thumbnail_reset"] = dict(result=res, video_id=r["video_id"], sha256=dec["sha256"], at=rz.iso())
+        if not a.dry_run:
+            save_rec(r)
+            if not res.startswith("ok"):
+                rz.alert(st, "thumb_reset_failed", f"{a.channel}:{r['video_id']}", f"{r.get('topic_id')} post-processing thumbnails.set {res}; not retried.",
+                         severity="warn", repeat_hours=24 * 365, videoId=r["video_id"]); st.save()
+        print(r.get("topic_id"), r["video_id"], res)
     return 0
 
 
@@ -889,10 +966,11 @@ def main():
     d = sub.add_parser("diff"); d.add_argument("--channel", required=True); d.add_argument("--meta", required=True)
     d.add_argument("--video-id", help="live reference video (read-only videos/captions/playlistItems/commentThreads.list)")
     b = sub.add_parser("thumb-backfill"); b.add_argument("--channel", required=True); b.add_argument("--dry-run", action="store_true")
+    r_ = sub.add_parser("thumb-reset"); r_.add_argument("--channel", required=True); r_.add_argument("--dry-run", action="store_true")
     k = sub.add_parser("thumb-check"); k.add_argument("--channel", required=True)
     a = ap.parse_args()
     try:
-        sys.exit({"upload": upload, "approve-topic": approve_topic, "status": status, "diff": diff, "thumb-backfill": thumb_backfill, "thumb-check": thumb_check}[a.cmd](a))
+        sys.exit({"upload": upload, "approve-topic": approve_topic, "status": status, "diff": diff, "thumb-backfill": thumb_backfill, "thumb-check": thumb_check, "thumb-reset": thumb_reset}[a.cmd](a))
     except Refuse as e:
         print(("OK (nothing to do): " if e.code == 0 else "REFUSED: ") + str(e), file=sys.stderr)
         sys.exit(e.code)

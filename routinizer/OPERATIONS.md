@@ -140,3 +140,8 @@
 - 다음 빈 슬롯: `python3 /home/box/routinizer/rz_cadence.py next --channel C [--exclude-topic T]`, 시간대 사용 현황: `rz_cadence.py hours --channel hidden`
 - 예약된 슬롯 목록: `rz_cadence.py taken --channel C`. 게이트 큐, 업로드 기록, 메타, upload.json, 마지막 라이브 조회 결과를 합쳐서 본다.
 - 게시 시각이 주기에 맞지 않거나 이미 예약된 슬롯/날짜면 업로더와 rz_auto_upload가 알림 1건을 남기고 거부한다. AI 큐 브리핑은 다음 빈 슬롯을 지정한다(봇에게 따로 묻지 않는다).
+
+## 8. Post-processing thumbnail re-set (Hidden only)
+- A thumbnails.set sent right after upload (video still processing) can be accepted by the API yet stay a video frame in the app's Shorts grid.
+- `rz_auto_upload` runs `rz_youtube_upload.py thumb-reset --channel hidden` each pass: once `processingDetails.processingStatus == succeeded` (or `uploadStatus == processed`) and >=10 min after the first set, it re-sends the same allowlisted file ONCE per video+sha (record field `thumbnail_reset`). Same sha256 allowlist rules; failure = one `thumb_reset_failed` alert, no retry.
+- hs_004, hs_009-hs_012 were re-set by hand 2026-11-04 17:10-17:16 KST; they are recorded as `manual` and never re-sent. GlobeFlip (thumbnail_set null) never gets thumbnails.set.
