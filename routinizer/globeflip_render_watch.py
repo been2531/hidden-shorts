@@ -9,23 +9,18 @@ Every --interval s (default 600):
     - the AI step outputs it needs exist (rz_ai_queue.globeflip_status: script present; flipcut also needs meta.json with
       the fields flipcut's meta stage requires, else that stage fails),
     - a known render entrypoint exists (see FAMILY) -- otherwise it is skipped as "no render entrypoint" (idle, no guess),
-    - its input hash (renderer + spec + lines + tts takes) was never run, or is in retry_wait, or <slug>/.render_retry is
+    - its input hash (ggt shim + spec + lines + factcheck + tts takes) was never run, or is in retry_wait, or <slug>/.render_retry is
       newer than the last run.
   Earliest publishAt first, ONE render at a time: shares locks/hidden_render.run.lock with hidden_render_watch, yields to
   rz.box_busy() (any flipcut/geo_template/ffmpeg/blender/amp render), rz_loadgate, and the blackout windows.
 
-FAMILY (what exists on the box today, 11/04):
+RENDERER (GlobeFlip 11/04 answer): only flipcut episodes are rendered automatically.
   flipcut  country/<slug>/ggt/{ep_ggt.py,episode.json,lines.json}
-           -> nice 19 venv-map python geo_template/flipcut.py build <slug>   (never --sync; --release only if config says)
-           QC  = exit 0 AND ggt/qc/flipcut_stages.json written by this run with every stage spec..package ok/cached,
-                 factcheck not a draft WARN, preflight PASS, mix ok (audio + length range) AND country/<slug>/<slug>.mp4
-                 fresh, non-empty, ffprobe duration > 0 with an audio stream.
-  lean     country/<slug>/render_*.py (standalone skia renderer with --preflight/--render/--sheet, e.g. render_map.py,
-           render_realsize.py) + lines.json + episode.json
-           -> [TTS if tts/words.json missing: venv-kokoro takes_nolock.py <ep> <ep>/lines.json]
-              venv-map python render_X.py --preflight  (exit 0 + build/preflight.json ok)  then  --render --sheet
-           QC  = exit 0 AND build/preflight.json from this run ok AND the mp4 (meta.file, else <slug>.mp4) fresh,
-                 non-empty, ffprobe duration in range with audio.
+           -> nice 19 venv-map python geo_template/flipcut.py build <slug> --release   (never --sync)
+           QC  = exit 0 AND ggt/qc/flipcut_stages.json written by this run: NO stage with ok=false, every stage spec..package
+                 ok/cached in this build (incl. flipcut's own qc stage), preflight PASS AND the mp4 the package stage wrote
+                 (read from the package stage note; not a fixed pattern) fresh, non-empty, ffprobe duration in range with audio.
+  lean     country/<slug>/render_*.py episodes are NOT auto-run (skip + log); Shorts Studio renders those by hand.
 Result: episode_ready -> <mp4>.qc.json {qa_pass: true, video_sha256, ...} (rz_youtube_upload finds <video>.qc.json);
         qa_fail -> <mp4>.qc.json qa_pass false (a stale pass can never survive a failed re-render) + ONE alert, no retry;
         render_fail / other_fail -> retried (MAX_ATTEMPTS per input hash, RETRY_DELAY_S apart), ONE alert on the last.
@@ -58,7 +53,7 @@ GL_ERRORS = ("Error creating WebGL context", "WebGL context could not be created
 def cfg():
     c = dict(ep_root=aiq.GF, flipcut="/workspace/next6/eng_test/geo_template/flipcut.py", py_map="/workspace/venv-map/bin/python",
              py_kokoro="/workspace/venv-kokoro/bin/python", takes="/workspace/next6/eng_test/tools/takes_nolock.py",
-             release=False, length_s=[10, 180], blackout_kst=[])
+             release=True, length_s=[10, 180], blackout_kst=[])
     try:
         c.update(json.load(open(CONFIG, encoding="utf-8")))
         c["_ok"] = True
@@ -95,21 +90,17 @@ def lean_script(ep):
 
 
 def family(ep):
-    """('flipcut'|'lean'|None, detail)."""
+    """('flipcut', ggt dir) or (None, skip reason). Lean render_*.py episodes are never auto-run (GlobeFlip 11/04)."""
     g = os.path.join(ep, "ggt")
     if all(os.path.isfile(os.path.join(g, f)) for f in ("ep_ggt.py", "episode.json", "lines.json")):
         return "flipcut", g
-    ls = lean_script(ep)
-    if ls and os.path.isfile(os.path.join(ep, "lines.json")) and os.path.isfile(os.path.join(ep, "episode.json")):
-        return "lean", ls
-    return None, "no render entrypoint (need ggt/{ep_ggt.py,episode.json,lines.json} for flipcut.py build, or render_*.py --preflight/--render + lines.json + episode.json)"
+    if lean_script(ep):
+        return None, f"lean renderer {os.path.basename(lean_script(ep))} is not auto-run (only flipcut.py episodes); render it by hand"
+    return None, "no render entrypoint (need ggt/{ep_ggt.py,episode.json,lines.json} for flipcut.py build)"
 
 
 def input_files(fam, ep, detail):
-    if fam == "flipcut":
-        g = detail
-        return [os.path.join(g, f) for f in ("ep_ggt.py", "episode.json", "lines.json", "FACTCHECK.json", "tts/takes.json")]
-    return [detail] + [os.path.join(ep, f) for f in ("lines.json", "episode.json", "tts/takes.json", "tts/words.json")]
+    return [os.path.join(detail, f) for f in ("ep_ggt.py", "episode.json", "lines.json", "FACTCHECK.json", "tts/takes.json")]
 
 
 def input_hash(fam, ep, detail):
@@ -121,18 +112,17 @@ def input_hash(fam, ep, detail):
     return h.hexdigest()
 
 
-def flipcut_outputs(ep):
-    slug = os.path.basename(ep.rstrip("/"))
-    return [os.path.join(ep, f"{slug}.mp4"), os.path.join(ep, "ggt", f"{slug}.mp4")]   # package copy (root) + mix output (ggt/)
+def stages_path(ep):
+    return os.path.join(ep, "ggt", "qc", "flipcut_stages.json")
 
 
-def target_mp4(fam, ep, meta):
-    """The file the QC record is bound to = the file the uploader will send (meta.file) when it is a render output."""
-    f = (meta or {}).get("file")
-    if fam == "lean" and f:
-        return f
-    outs = flipcut_outputs(ep)
-    return os.path.abspath(f) if f and os.path.abspath(f) in outs else outs[0]
+def package_mp4(ep, stages=None):
+    """The mp4 flipcut's package stage wrote: its note lists paths relative to the episode folder (fc_post.package)."""
+    s = stages if stages is not None else (_j(stages_path(ep)) or {})
+    for tok in str((s.get("package") or {}).get("note") or "").split():
+        if tok.endswith(".mp4"):
+            return os.path.normpath(tok if os.path.isabs(tok) else os.path.join(ep, tok))
+    return None
 
 
 def _blocked(prev, retry, h):
@@ -174,34 +164,22 @@ def candidates(st):
             miss = [k for k in aiq.FC_META_REQ if not (meta or {}).get(k) and (meta or {}).get(k) is not False]
             if miss:
                 skipped.append((tid, f"waiting for AI step ['metadata'] (flipcut meta stage needs {miss})")); continue
-            f = (meta or {}).get("file")
-            if f and os.path.abspath(f) not in flipcut_outputs(ep):
-                skipped.append((tid, f"meta.file {f} is not a flipcut output ({flipcut_outputs(ep)}); fix meta.file")); continue
         h = input_hash(fam, ep, detail)
         retry = os.path.join(ep, ".render_retry")
         why = _blocked(runs.get(h), retry, h)
         if why:
             skipped.append((tid, why)); continue
         ready.append(dict(tid=tid, ep=ep, fam=fam, detail=detail, sha=h, retry=retry if runs.get(h) else None,
-                          mp4=target_mp4(fam, ep, meta), publish_at=str((meta or {}).get("publishAt") or ""),
+                          mp4=package_mp4(ep), publish_at=str((meta or {}).get("publishAt") or ""),
                           approval=dict(approved_by=a["approved_by"], approved_at=a.get("approved_at", ""), file=ap)))
     ready.sort(key=lambda r: (r["publish_at"] or "9999", str(r["approval"]["approved_at"])))
     return ready, skipped
 
 
 def commands(item, c):
-    """[(label, argv, cwd, env_extra)]: only the episode's own existing tools, gated + nice 19."""
-    ep, slug = item["ep"], item["tid"]
-    if item["fam"] == "flipcut":
-        argv = ["nice", "-n", "19", c["py_map"], c["flipcut"], "build", slug] + (["--release"] if c.get("release") else [])
-        return [("flipcut build", argv, os.path.dirname(os.path.dirname(c["flipcut"])), {})]
-    out = []
-    if not os.path.isfile(os.path.join(ep, "tts", "words.json")):
-        out.append(("tts", ["nice", "-n", "19", c["py_kokoro"], c["takes"], ep, os.path.join(ep, "lines.json")], ep, {}))
-    rs = item["detail"]
-    out.append(("preflight", ["nice", "-n", "19", c["py_map"], rs, "--preflight"], ep, {"EP_DIR": ep}))
-    out.append(("render", ["nice", "-n", "19", c["py_map"], rs, "--render", "--sheet"], ep, {"EP_DIR": ep}))
-    return out
+    """[(label, argv, cwd, env_extra)]: the episode's own flipcut pipeline, gated + nice 19. Never --sync."""
+    argv = ["nice", "-n", "19", c["py_map"], c["flipcut"], "build", item["tid"]] + (["--release"] if c.get("release", True) else [])
+    return [("flipcut build", argv, os.path.dirname(os.path.dirname(c["flipcut"])), {})]
 
 
 def probe(mp4):
@@ -230,54 +208,46 @@ def _video_ok(mp4, started_ts, length):
 
 
 def classify(item, code, log_path, started_ts, c=None):
-    """(kind, reason, checks). Never trusts the exit code alone."""
+    """(kind, reason, checks). Never trusts the exit code alone. Sets item['mp4'] to the package stage's mp4 when known."""
     c = c or cfg()
     text = ""
     try:
         text = open(log_path, encoding="utf-8", errors="replace").read()
     except (OSError, TypeError):
         pass
+    s = _j(stages_path(item["ep"])) or {}
+    item["mp4"] = package_mp4(item["ep"], s) or item.get("mp4")   # on failure: the previous package mp4 (its old pass is revoked)
     if code in ("timeout", "interrupted"):
         return "other_fail", f"render {code}", {}
     gl = next((m for m in GL_ERRORS if m in text), None)
-    if item["fam"] == "flipcut":
-        if code != 0:
-            st = next((s for s in CONTENT_STAGES if f"stage {s} failed" in text), None)
-            if st:
-                return ("bad_input" if st in ("spec", "maps", "assets") else "qa_fail"), f"flipcut stage {st} failed (exit {code})", {}
-            return "render_fail", f"exit {code}" + (f"; {gl}" if gl else ""), {}
-        sp = os.path.join(item["ep"], "ggt", "qc", "flipcut_stages.json")
-        try:
-            if os.path.getmtime(sp) < started_ts - 1:
-                return "render_fail", "flipcut_stages.json is stale (not written by this run)", {}
-        except OSError:
-            return "render_fail", "no flipcut_stages.json", {}
-        s = _j(sp) or {}
-        lb = {x.get("stage"): x.get("status") for x in (s.get("_last_build") or {}).get("stages", [])}
-        bad = [k for k in FC_STAGES if lb.get(k) not in ("ok", "cached") or not (s.get(k) or {}).get("ok")]
-        if bad:
-            return "render_fail", f"flipcut stages not ok in this build: {bad}", {}
-        fc = str((s.get("factcheck") or {}).get("note", ""))
-        if fc.startswith("WARN"):
-            return "qa_fail", f"factcheck draft warnings: {fc[:160]}", {}
-        if not str((s.get("preflight") or {}).get("note", "")).startswith("PASS"):
-            return "qa_fail", "preflight not PASS", {}
-        checks = dict(stages={k: lb.get(k) for k in FC_STAGES}, factcheck=fc[:160], preflight=s["preflight"].get("note"))
-    else:
-        if code != 0:
-            pf = _j(os.path.join(item["ep"], "build", "preflight.json")) or {}
-            if f"[preflight] exit {code}" in text and pf.get("ok") is False:
-                return "qa_fail", f"preflight failed: {pf.get('n_errors')} error(s) {str(pf.get('errors'))[:160]}", {}
-            return "render_fail", f"exit {code}" + (f"; {gl}" if gl else ""), {}
-        pp = os.path.join(item["ep"], "build", "preflight.json")
-        pf = _j(pp) or {}
-        if not os.path.exists(pp) or os.path.getmtime(pp) < started_ts - 1:
-            return "render_fail", "build/preflight.json missing or stale", {}
-        if pf.get("ok") is not True:
-            return "qa_fail", f"preflight not ok: {str(pf.get('errors'))[:160]}", {}
-        checks = dict(preflight_ok=True, preflight_warnings=len(pf.get("warnings") or []))
+    if code != 0:
+        st = next((x for x in CONTENT_STAGES + ("qc",) if f"stage {x} failed" in text), None)
+        if st:
+            return ("bad_input" if st in ("spec", "maps", "assets") else "qa_fail"), f"flipcut stage {st} failed (exit {code})", {}
+        return "render_fail", f"exit {code}" + (f"; {gl}" if gl else ""), {}
+    try:
+        if os.path.getmtime(stages_path(item["ep"])) < started_ts - 1:
+            return "render_fail", "flipcut_stages.json is stale (not written by this run)", {}
+    except OSError:
+        return "render_fail", "no flipcut_stages.json", {}
+    failed = sorted(k for k, v in s.items() if not k.startswith("_") and isinstance(v, dict) and v.get("ok") is False)
+    if failed:
+        return "qa_fail", f"flipcut stage(s) failed: {failed}", {}
+    lb = {x.get("stage"): x.get("status") for x in (s.get("_last_build") or {}).get("stages", [])}
+    bad = [k for k in FC_STAGES if lb.get(k) not in ("ok", "cached") or not (s.get(k) or {}).get("ok")]
+    if bad:
+        return "render_fail", f"flipcut stages not ok in this build: {bad}", {}
+    fc = str((s.get("factcheck") or {}).get("note", ""))
+    if fc.startswith("WARN"):
+        return "qa_fail", f"factcheck draft warnings: {fc[:160]}", {}
+    if not str((s.get("preflight") or {}).get("note", "")).startswith("PASS"):
+        return "qa_fail", "preflight not PASS", {}
     if gl:
         return "render_fail", f"WebGL/GPU context error in log ({gl})", {}
+    if not package_mp4(item["ep"], s):
+        return "render_fail", f"package stage wrote no mp4 (note: {str((s.get('package') or {}).get('note'))[:120]})", {}
+    checks = dict(stages={k: lb.get(k) for k in FC_STAGES}, factcheck=fc[:160], preflight=s["preflight"].get("note"),
+                  qc_stage=(s.get("qc") or {}).get("note"), package=(s.get("package") or {}).get("note"))
     k, why, v = _video_ok(item["mp4"], started_ts, c.get("length_s", [10, 180]))
     if k:
         return k, why, dict(checks, **(v or {}))
@@ -346,7 +316,9 @@ def finish(st, item, h, code, log_path, started_ts):
             tail = [rz.scrub(l)[:300] for l in open(log_path, encoding="utf-8", errors="replace").read().splitlines()[-20:]]
         except (OSError, TypeError):
             pass
-    msg = {"episode_ready": f"globeflip/{item['tid']}: QC PASS {checks.get('duration_s')} s -> {item['mp4']} (qc {qc}); auto-upload takes it from here (private-first, Mon/Wed/Fri 10:00 KST gate)",
+    mf = (_j(os.path.join(item["ep"], "meta.json")) or {}).get("file")
+    note = "" if not mf or os.path.abspath(mf) == os.path.abspath(item.get("mp4") or "") else f" NOTE meta.file is {mf}, not the packaged mp4 - the uploader refuses until meta.file points to it"
+    msg = {"episode_ready": f"globeflip/{item['tid']}: QC PASS {checks.get('duration_s')} s -> {item['mp4']} (qc {qc}); auto-upload takes it from here (private-first, Mon/Wed/Fri 10:00 KST gate){note}",
            "qa_fail": f"globeflip/{item['tid']}: QC FAIL - {reason}; video {item['mp4']} (qc {qc}). Fix inputs and they re-render (new input hash)"}.get(
         kind, f"globeflip/{item['tid']}: {kind} after {att} attempt(s) - {reason}; touch {item['ep']}/.render_retry to re-run")
     rz.alert(st, kind if kind != "episode_ready" else "gf_episode_ready", f"globeflip:{item['tid']}:{h[:12]}" + (f":a{att}" if kind != "episode_ready" else ""),
@@ -393,7 +365,7 @@ def cycle(st, dry):
             busy, why = True, f"loadgate: {gwhy}"
     item = ready[0]
     if dry:
-        rz.log(NAME, f"WOULD RENDER {item['tid']} via {item['fam']} ({' && '.join(' '.join(a[1][3:]) for a in commands(item, cfg()))})"
+        rz.log(NAME, f"WOULD RENDER {item['tid']} via {' '.join(commands(item, cfg())[0][1][4:])}"
                      + (f" - box busy now ({why}), would wait" if busy else " now"), f"queue={[r['tid'] for r in ready]}")
         st.heartbeat(result="dry_run", would_render=item["tid"], busy=why if busy else None); return item
     if busy:

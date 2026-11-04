@@ -6,10 +6,10 @@
 cadence keys: days_iso, time_kst (single hour) OR times_kst (hour rotation, any listed hour accepted), one_per_date
 (one video per KST date), rotation_start_kst (bookings from here count toward rotation balance), min_lead_hours.
 Booked slots come from: publish gate queue (intended_publishAt), routinizer upload records, Hidden publish/*.json +
-*.upload.json, GlobeFlip country/*/meta.json + upload.json, and the last live read-back (dryrun/live_settings_*.json)."""
+*.upload.json, topic approvals' planned_slot_kst, GlobeFlip country/*/meta.json + upload.json, and the last live read-back (dryrun/live_settings_*.json)."""
 import argparse, datetime as dt, glob, json, os, sys
 HERE = os.path.dirname(os.path.realpath(__file__))
-ROOT = "/home/box/routinizer"
+ROOT = os.environ.get("ROUTINIZER_HOME", "/home/box/routinizer")
 CHANNELS = os.environ.get("RZ_CHANNELS", os.path.join(HERE, "channels.json"))
 KST = dt.timezone(dt.timedelta(hours=9)); UTC = dt.timezone.utc
 HS = os.environ.get("HS_REPO", "/workspace/autonomous-media-pipeline")
@@ -65,9 +65,19 @@ def retired_wait(ch, when, now=None):
     return (t - (now or dt.datetime.now(UTC))).total_seconds() > lim * 3600
 
 
+def approval_slot(ch, topic):
+    """planned_slot_kst from approvals/<ch>/<topic>.approved.json (owner-approved plan, e.g. GlobeFlip t819s3388), or None."""
+    if not topic:
+        return None
+    a = _j(os.path.join(ROOT, "approvals", ch, f"{topic}.approved.json")) or {}
+    s = a.get("planned_slot_kst") if a.get("approved_by") else None
+    return s if s and "T" in str(s) else None
+
+
 def assigned(ch, topic):
-    """Planned slot from cadence.rotation_assign (KST 'YYYY-MM-DDTHH:MM') -> aware datetime, or None."""
+    """Planned slot: cadence.rotation_assign (KST 'YYYY-MM-DDTHH:MM'), else the topic approval's planned_slot_kst."""
     a = ((cadence(ch) or {}).get("rotation_assign") or {}).get(str(topic or "")) if topic else None
+    a = a or approval_slot(ch, topic)
     return parse(a) if a and "T" in a else None
 
 
@@ -141,6 +151,10 @@ def taken(ch):
             add(m.get("publishAt"), slug, "globeflip meta")
             u = _j(os.path.join(os.path.dirname(p), "upload.json")) or {}
             add(u.get("intended_publishAt") or u.get("publishAt"), slug, "globeflip upload.json")
+    for p in glob.glob(f"{ROOT}/approvals/{ch}/*.approved.json"):   # approved plan slots are booked before any meta exists
+        a = _j(p) or {}
+        if a.get("approved_by") and a.get("planned_slot_kst"):
+            add(a["planned_slot_kst"], a.get("topic_id"), "topic approval planned slot")
     for p in sorted(glob.glob(f"{ROOT}/dryrun/live_settings_*.json"))[-1:]:
         for v in ((_j(p) or {}).get(ch) or {}).get("videos", []):
             add((v.get("status") or {}).get("publishAt"), v.get("id"), "live read-back")

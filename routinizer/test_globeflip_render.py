@@ -4,7 +4,7 @@ import json, os, subprocess, sys, tempfile, time
 T = tempfile.mkdtemp(); os.environ["ROUTINIZER_HOME"] = T; EP_ROOT = T + "/country"; os.environ["GF_EP_ROOT"] = EP_ROOT
 os.environ["GF_RENDER_RETRY_DELAY"] = "0"
 FAKE = T + "/fake_flipcut.py"
-json.dump(dict(ep_root=EP_ROOT, flipcut=T + "/geo_template/flipcut.py", py_map=sys.executable, release=False, length_s=[10, 180], blackout_kst=[]),
+json.dump(dict(ep_root=EP_ROOT, flipcut=T + "/geo_template/flipcut.py", py_map=sys.executable, release=True, length_s=[10, 180], blackout_kst=[]),
           open(T + "/cfg.json", "w"))
 os.environ["GF_RENDER_CONFIG"] = T + "/cfg.json"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -32,29 +32,32 @@ json.dump(meta, open(EP + "/meta.json", "w"))
 r, s = w.candidates(st)
 check("approved + spec + meta -> ready (flipcut)", [x["fam"] for x in r], ["flipcut"])
 item = r[0]
-check("cmd = flipcut.py build <slug>, never --sync", w.commands(item, w.cfg())[0][1][4:], [T + "/geo_template/flipcut.py", "build", slug])
-check("no --release by default", "--release" in w.commands(item, w.cfg())[0][1], False)
+check("cmd = flipcut.py build <slug> --release, never --sync", w.commands(item, w.cfg())[0][1][4:], [T + "/geo_template/flipcut.py", "build", slug, "--release"])
 
 w.probe = lambda mp4: (42.0, ["video", "audio"])
-def fake_build(stage_ok=True, fc_note="12 claims", write_mp4=True, code=0, fail_stage=None):
-    """Emulate flipcut.py build: writes flipcut_stages.json + mp4, exits code."""
-    src = f'''import json,sys,time
+def fake_build(stage_ok=True, fc_note="12 claims", write_mp4=True, code=0, fail_stage=None, out="out/pkg.mp4", extra_fail=None):
+    """Emulate flipcut.py build: writes flipcut_stages.json (package note = mp4 path relative to the episode) + mp4, exits code."""
+    src = f'''import json,os,sys,time
 S={{}}; stages={list(w.FC_STAGES)}+["cleanup"]
-for k in stages: S[k]=dict(key="",ok={stage_ok},note=("PASS" if k=="preflight" else {fc_note!r} if k=="factcheck" else ""))
+for k in stages: S[k]=dict(key="",ok={stage_ok},note=("PASS" if k=="preflight" else {fc_note!r} if k=="factcheck" else {out!r}+" x_qc_12up.jpg" if k=="package" else ""))
+if {extra_fail!r}: S[{extra_fail!r}]=dict(ok=False,note="boom")
 S["_last_build"]=dict(stages=[dict(stage=k,s=0,status="ok") for k in stages])
 json.dump(S,open("{G}/qc/flipcut_stages.json","w"))
-if {write_mp4}: open("{EP}/{slug}.mp4","wb").write(b"v"*100)
+os.makedirs(os.path.dirname("{EP}/"+{out!r}),exist_ok=True)
+if {write_mp4}: open("{EP}/"+{out!r},"wb").write(b"v"*100)
 if {fail_stage!r}: print("stage {fail_stage} failed: x"); sys.exit(1)
 sys.exit({code})'''
     open(T + "/geo_template/flipcut.py", "w").write(src)
 
+PKG = f"{EP}/out/pkg.mp4"
 fake_build()
 check("render -> episode_ready", w.render(st, item), "episode_ready")
-q = json.load(open(f"{EP}/{slug}.mp4.qc.json"))
-check("qc file qa_pass + sha bound", (q["qa_pass"], q["video_sha256"] == w.sha256(f"{EP}/{slug}.mp4")), (True, True))
-check("auto-upload QC gate accepts it", au.qc_pass_globeflip(dict(mp4=f"{EP}/{slug}.mp4")), True)
-open(f"{EP}/{slug}.mp4", "ab").write(b"x")
-check("auto-upload QC gate refuses a changed mp4", au.qc_pass_globeflip(dict(mp4=f"{EP}/{slug}.mp4")), False)
+check("QC bound to the mp4 the package stage wrote (no fixed pattern)", st.data["runs"][item["sha"]]["qc_file"], PKG + ".qc.json")
+q = json.load(open(PKG + ".qc.json"))
+check("qc file qa_pass + sha bound", (q["qa_pass"], q["video_sha256"] == w.sha256(PKG)), (True, True))
+check("auto-upload QC gate accepts it", au.qc_pass_globeflip(dict(mp4=PKG)), True)
+open(PKG, "ab").write(b"x")
+check("auto-upload QC gate refuses a changed mp4", au.qc_pass_globeflip(dict(mp4=PKG)), False)
 r, s = w.candidates(st)
 check("same inputs never re-rendered", r, [])
 
@@ -62,7 +65,7 @@ open(G + "/lines.json", "w").write('{"L01": "new"}')   # edited spec -> new inpu
 r, s = w.candidates(st); item = r[0]
 fake_build(fc_note="WARN draft: 2 issue(s)")
 check("factcheck draft WARN -> qa_fail (no retry)", w.render(st, item), "qa_fail")
-check("qa_fail overwrites qc file with qa_pass false", json.load(open(f"{EP}/{slug}.mp4.qc.json"))["qa_pass"], False)
+check("qa_fail overwrites qc file with qa_pass false", json.load(open(PKG + ".qc.json"))["qa_pass"], False)
 
 open(G + "/lines.json", "w").write('{"L01": "v3"}')
 r, s = w.candidates(st); item = r[0]
@@ -71,11 +74,16 @@ check("crash -> render_fail, retry_wait (attempt 1/3)", (w.render(st, item), st.
 r, s = w.candidates(st)
 check("retry_wait with delay 0 -> ready again", len(r), 1)
 fake_build(code=0, write_mp4=False)
-os.utime(f"{EP}/{slug}.mp4", (time.time() - 3600, time.time() - 3600))
+os.utime(PKG, (time.time() - 3600, time.time() - 3600))
 check("exit 0 but stale mp4 -> render_fail (never trust exit code)", w.render(st, r[0]), "render_fail")
 fake_build(fail_stage="preflight")
 r, s = w.candidates(st)
 check("preflight stage failure -> qa_fail on last attempt", w.render(st, r[0]), "qa_fail")
+
+open(G + "/lines.json", "w").write('{"L01": "v3b"}')
+r, s = w.candidates(st)
+fake_build(extra_fail="cleanup")
+check("ANY failed stage in flipcut_stages.json -> qa_fail", w.render(st, r[0]), "qa_fail")
 
 json.dump(dict(id="VIDEOID"), open(EP + "/upload.json", "w"))
 open(G + "/lines.json", "w").write('{"L01": "v4"}')
@@ -84,12 +92,33 @@ check("already uploaded -> never re-rendered", (r, "already uploaded" in s[0][1]
 os.remove(EP + "/upload.json")
 m2 = dict(meta, file="/elsewhere/x.mp4"); json.dump(m2, open(EP + "/meta.json", "w"))
 r, s = w.candidates(st)
-check("meta.file not a flipcut output -> skipped", (r, "not a flipcut output" in s[0][1]), ([], True))
-
+check("meta.file is not pattern-checked any more", len(r), 1)
 E2 = f"{EP_ROOT}/no-entry"; os.makedirs(E2); open(E2 + "/lines.json", "w").write("{}")
 json.dump(dict(channel="globeflip", topic_id="no-entry", approved_by="x", approved_at=rz.iso()), open(f"{T}/approvals/globeflip/no-entry.approved.json", "w"))
 r, s = w.candidates(st)
 check("no render entrypoint -> idle with reason", any(t == "no-entry" and why.startswith("no render entrypoint") for t, why in s), True)
+
+E3 = f"{EP_ROOT}/lean-ep"; os.makedirs(E3)
+for f in ("lines.json", "episode.json"): open(f"{E3}/{f}", "w").write("{}")
+open(E3 + "/render_x.py", "w").write("# --preflight --render --sheet\n")
+json.dump(dict(channel="globeflip", topic_id="lean-ep", approved_by="x", approved_at=rz.iso()), open(f"{T}/approvals/globeflip/lean-ep.approved.json", "w"))
+r, s = w.candidates(st)
+check("lean render_*.py episode is never auto-run", (any(x["tid"] == "lean-ep" for x in r), any(t == "lean-ep" and "not auto-run" in why for t, why in s)), (False, True))
+
+# no approval file -> auto-upload never even considers a GlobeFlip episode
+for f in os.listdir(T + "/approvals/globeflip"): os.rename(f"{T}/approvals/globeflip/{f}", f"{T}/{f}.unapproved")
+check("auto-upload: no approval file -> no GlobeFlip candidate", [c for c in au.candidates() if c[0] == "globeflip"], [])
+
+# approval planned_slot_kst -> rz_cadence assigns it and books it for everyone else
+import rz_cadence as cad, datetime as dt
+json.dump(dict(channel="globeflip", topic_id="plan-a", approved_by="중현 님", approved_at=rz.iso(), planned_slot_kst="2027-03-01T10:00"),
+          open(f"{T}/approvals/globeflip/plan-a.approved.json", "w"))
+check("assigned() = approval planned slot", cad.assigned("globeflip", "plan-a").strftime("%Y-%m-%dT%H:%M:%SZ"), "2027-03-01T01:00:00Z")
+now = dt.datetime(2027, 2, 26, 9, 0, tzinfo=cad.KST)   # Fri; +48h lead -> first candidate Mon 03-01 10:00
+check("another topic never gets that slot", cad.next_slot("globeflip", "other", now=now).strftime("%Y-%m-%d"), "2027-03-03")
+check("the planned topic itself passes the slot check", cad.check("globeflip", "2027-03-01T01:00:00Z", "plan-a"), None)
+check("another topic on that slot is refused", bool(cad.check("globeflip", "2027-03-01T01:00:00Z", "other")), True)
+os.remove(f"{T}/approvals/globeflip/plan-a.approved.json")
 
 # error alerts mirror
 rz.alert(st, "watcher_error", "t", "boom", severity="error"); rz.alert(st, "x_info", "t", "fine", severity="info")
