@@ -37,13 +37,20 @@
       - 결과는 업로드 기록 `thumbnail_set`에 남는다. 이미 올라간 비공개 영상 보충: `rz_youtube_upload.py thumb-backfill --channel hidden [--dry-run]`(기록당 1회).
       - 현재 allowlist(11/04 14:26 KST, Hidden Systems 채팅 t132s543 답변): hs_004, hs_009–hs_015의 `out/thumbs/hs_0NN_final.jpg` 8개. 새 썸네일은 중현 님 승인 후에만 추가한다.
   - Studio에 썸네일이 확인되면 `flipcut_publish_gate`(채널 인식)가 publishAt을 적용해 예약/공개한다.
-- **GlobeFlip**
-  - 렌더와 QC는 아직 Shorts Studio(flipcut ggt / render 스크립트)가 실행한다.
-  - 메타, 번역, 썸네일, mp4가 있고 `doNotUpload`가 false면 `rz_auto_upload`가 `<ep>/upload_scheduled.py meta.json --go`를 실행한다 → `rz_youtube_upload.py`.
-    - EN srt가 없으면 렌더에서 자동 생성한다(`gen_srt_fc.py` / `rz_srt_from_render.py`).
-    - 업로드 후 자막, 재생목록 PLPieavUuLBEo, 첫 댓글 큐가 처리된다.
-  - 이후 publish gate가 공개한다.
-  - **남은 공백**: GlobeFlip 업로드에는 영상에 묶인 QC 통과 기록(`<mp4>.qc.json` 또는 summary.json)이 필요한데, flipcut 파이프라인은 아직 이를 만들지 않는다. 그래서 지금은 업로드가 거부되고 알림 1건이 생긴다.
+- **GlobeFlip** (Hidden과 같은 흐름, 11/04부터)
+  - 승인 파일 `approvals/globeflip/<slug>.approved.json` → `rz_ai_queue`가 `ai_queue/shorts_studio.jsonl`에 AI 단계를 묶어 넣는다(script = ggt 스펙 또는 lean 렌더러 스펙, metadata, translations 24, thumbnail v5).
+  - `globeflip_render_watch`가 에피소드에 이미 있는 렌더러로 렌더한다(새 렌더러를 만들지 않음).
+    - flipcut: `country/<slug>/ggt/{ep_ggt.py,episode.json,lines.json}` → `venv-map python geo_template/flipcut.py build <slug>` (`--sync` 절대 안 씀, `--release`는 config로만)
+    - lean: `country/<slug>/render_*.py`(+lines.json, episode.json) → (tts/words.json 없으면 `takes_nolock.py`) → `--preflight` → `--render --sheet` (`--thumb` 안 씀)
+    - 렌더러가 없으면 "no render entrypoint"로 건너뛰고 대기만 한다.
+    - QC 판정: 종료 코드만 믿지 않는다. flipcut은 이번 실행이 쓴 `ggt/qc/flipcut_stages.json`의 spec..package 단계가 모두 ok, factcheck가 draft WARN이 아니고, preflight PASS. lean은 이번 실행의 `build/preflight.json` ok. 공통으로 mp4가 이번 실행에서 새로 써졌고, 비어 있지 않고, ffprobe 길이 10–180초, 오디오 스트림 있음.
+    - 통과 시 `<mp4>.qc.json`(qa_pass true, video_sha256)을 쓴다. qa_fail이면 qa_pass false로 덮어쓴다. 재시도/알림 규칙은 Hidden과 같다(입력 해시당 3회, 마지막에 알림 1건). 다시 돌리려면 `country/<slug>/.render_retry`.
+    - 이미 업로드된 에피소드(upload.json에 id)는 렌더하지 않는다. meta.file이 flipcut 출력(`<slug>.mp4` 또는 `ggt/<slug>.mp4`)이 아니면 건너뛴다.
+    - Hidden과 `locks/hidden_render.run.lock`을 공유해 한 번에 렌더 하나만 돈다. load gate, 월/수/금 09:00–11:30 KST 블랙아웃(`globeflip_render_config.json`).
+  - `rz_auto_upload`: AI 산출물 + mp4 + `<mp4>.qc.json` 통과(크기/mtime 일치) + doNotUpload false + 게시 주기 OK면 `<ep>/upload_scheduled.py`(없으면 `globeflip_upload_scheduled.py` 템플릿) `meta.json --go` → `rz_youtube_upload.py`가 sha256까지 다시 확인하고 비공개로 올린다.
+    - 업로드 설정은 기존 그대로(channels.json globeflip: 카테고리 27, en, containsSyntheticMedia true, 재생목록 PLPieavUuLBEo, EN srt, 24개 번역, 첫 댓글은 `/workspace/next6/pending_comments.json`).
+  - 썸네일은 Studio에서 수동 설정(`thumbnail_set` null). 확인되면 publish gate가 월/수/금 10:00 KST에 예약/공개한다.
+  - 경로 확인(11/04): `/workspace/next6`은 지워지지 않았다. `pending_comments.json`(11/03 23:24 갱신), `eng_test/country/upload/*.en.srt` 모두 그대로 있어서 channels.json 경로는 바꾸지 않았다.
 
 ## 2. 봇과 스크립트의 역할
 - **봇** (AI 배치 단계에서만 깨운다)
@@ -60,7 +67,7 @@
 
 | 이름 | 경로 (`/home/box/routinizer/` 기준) | 주기 | 하는 일 |
 |---|---|---|---|
-| supervisor | `supervisor.py` (`--ensure` / `--status` / `--once`) | 60초 | 워처가 없거나 멈추면 재시작. 1시간에 3번 넘게 재시작하면 `watcher_crashloop` 알림 |
+| supervisor | `supervisor.py` (`--ensure` / `--status` / `--once`) | 60초 | 워처가 없거나 멈추면 재시작. 1시간에 3번 넘게 재시작하면 `watcher_crashloop` 알림. 스크립트, 같은 폴더 `rz_*.py`, `<이름>_config.json`, `channels.json`이 프로세스 시작 후 바뀌면 재시작(`watcher_reloaded`, 자식 프로세스가 있으면 끝날 때까지 미룸). supervisor.py가 바뀌면 스스로 re-exec |
 | flipcut_publish_gate | `repos/flipcut-archive-routinizer/routinizer/flipcut_publish_gate.py` | 180초 | 썸네일 확인 후 예약/공개. 플립 시 읽어 온 status 전체에 synthetic=true를 붙여 보냄 |
 | flipcut_comments | 같은 폴더 `flipcut_comments_watch.py` | 30분 | 공개된 영상에 첫 댓글 게시 |
 | flipcut_weekly_stats | 같은 폴더 `flipcut_weekly_stats.py` | 1시간 | 주간 통계 |
@@ -70,6 +77,7 @@
 | rz_ai_queue | `rz_ai_queue.py loop` | 30분 | AI 단계 큐 갱신 (AI 없음, 네트워크 없음) |
 | rz_auto_upload | `rz_auto_upload.py` | 10분 | 조건이 다 갖춰지면 통합 업로더 실행 (게시 주기에 맞지 않거나 이미 예약된 슬롯이면 알림 1건 후 대기) |
 | rz_backup | `rz_backup.py` | 매일 | 코드와 설정을 저장소에 미러링 (시크릿 제외) |
+| globeflip_render | 같은 폴더 `globeflip_render_watch.py` | 10분 | 승인된 GlobeFlip 주제를 기존 렌더러로 렌더하고 `<mp4>.qc.json` 작성 (업로드 없음) |
 | hidden_slot_stats | `repos/hidden-shorts-routinizer/routinizer/hidden_slot_stats.py` | 1시간 | Hidden 시간대 로테이션 영상의 24h/72h 조회수 기록, 시간대 순위 요약 (AI 없음, readonly API) |
 
 - 같이 쓰는 라이브러리:
@@ -79,7 +87,7 @@
 - 설정 파일:
   - `supervisor_config.json`
   - `channels.json`: 채널별 기본값(카테고리, 언어, 재생목록, 자막, 번역 최소 개수, 토큰 *경로*)
-  - `hidden_render_config.json`: 블랙아웃 시간대
+  - `hidden_render_config.json`, `globeflip_render_config.json`: 블랙아웃 시간대, 렌더러 경로
 - 상태와 로그: `state/*.json`, `state/*.heartbeat.json`, `logs/*.log`, 업로드 기록 `uploads/<ch>/<sha>.json`, 게이트 큐 `flipcut/publish_queue.json`
 - 레거시 업로더:
   - GlobeFlip 배치 스크립트 13개와 Hidden 기존 업로더는 `RZ_LEGACY_UPLOAD=1`일 때만 동작한다.
@@ -87,13 +95,14 @@
 
 ## 4. 알림
 - `alerts.jsonl`: `{at, watcher, kind, key, severity, message}`. 같은 (kind, key)는 반복 간격 안에서 한 번만 기록된다. 이메일이나 메시지는 보내지 않는다.
+- severity가 `error`인 알림(`watcher_error`, `watcher_crashloop`, `render_fail`, `qa_fail` 등)은 `state/alerts_for_routinizer.jsonl`에도 한 줄씩 추가된다. Routinizer가 읽을 큐다.
 - `handled.jsonl`: 처리한 알림을 `{kind, key, handled_at, by, note}`로 남긴다(`type`도 허용).
 - 주요 kind:
   - 게이트: `thumb_needed`, `scope_missing`, `flip_uncertain`, `video_missing`
   - 업로드: `upload_refused`(승인/QC/썸네일/번역/srt/doNotUpload), `upload_failed`, `upload_poststep_failed`, `auto_uploaded`
   - 썸네일(Hidden allowlist): `thumb_changed_needs_reapproval`, `thumb_set_failed`, `thumb_set_quota`
-  - 렌더: `episode_ready`, `qa_fail`
-  - 기타: `ai_step_pending`, `watcher_restarted`, `watcher_crashloop`, `backup_secret_skipped`
+  - 렌더: `episode_ready`, `gf_episode_ready`, `qa_fail`, `render_fail`, `bad_input`
+  - 기타: `ai_step_pending`, `watcher_restarted`, `watcher_reloaded`, `watcher_crashloop`, `backup_secret_skipped`
 
 ## 5. 박스 리셋 후 재시작
 - 평소에는 `~/.bashrc` 6번째 줄 훅이 셸을 열 때마다 `supervisor.py --ensure`를 실행하므로 따로 할 일이 없다.

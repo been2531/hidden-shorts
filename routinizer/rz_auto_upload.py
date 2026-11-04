@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Auto-upload watcher (no AI): when an APPROVED topic has every AI artifact (rz_ai_queue needs=[]), a rendered mp4 and
-(Hidden) a QC-pass summary.json, run the channel's upload step once -> rz_youtube_upload.py (private-first; the publish gate
+a QC pass (Hidden: out/<id>/summary.json qa_pass; GlobeFlip: <mp4>.qc.json from globeflip_render_watch), run the channel's upload step once -> rz_youtube_upload.py (private-first; the publish gate
 schedules/publishes after the Studio thumbnail is confirmed). rz_youtube_upload enforces approval/QC/thumbnail/channel/
 localizations/never-twice and raises one alert on refusal; this watcher retries only when meta.json or the mp4 changes.
 
@@ -21,6 +21,20 @@ def qc_pass_hidden(st):
         return bool(s.get("qa_pass")) and os.path.abspath(s.get("mp4", "")) == os.path.abspath(st["mp4"])
     except (OSError, ValueError):
         return False
+
+
+def qc_pass_globeflip(st):
+    """<mp4>.qc.json written by globeflip_render_watch: qa_pass, same path, same size+mtime (uploader re-checks sha256)."""
+    mp4 = st.get("mp4") or ""
+    try:
+        q = json.load(open(mp4 + ".qc.json"))
+        return (q.get("qa_pass") is True and os.path.abspath(q.get("mp4", "")) == os.path.abspath(mp4)
+                and q.get("video_bytes") == os.path.getsize(mp4) and q.get("video_mtime") == int(os.path.getmtime(mp4)))
+    except (OSError, ValueError, TypeError):
+        return False
+
+
+GF_UPLOADER = os.path.join(os.path.dirname(os.path.realpath(__file__)), "globeflip_upload_scheduled.py")
 
 
 def candidates():
@@ -44,8 +58,12 @@ def candidates():
                 out.append((ch, tid, None, "meta.doNotUpload true")); continue
             if up.get("id"):
                 out.append((ch, tid, None, f"already uploaded {up['id']}")); continue
+            if not qc_pass_globeflip(st):
+                out.append((ch, tid, None, "waiting for QC pass (<mp4>.qc.json from globeflip_render_watch)")); continue
             ep = os.path.dirname(st["meta"])
-            cmd = ["python3", f"{ep}/upload_scheduled.py", st["meta"], "--go"]; cwd = ep
+            # per-episode copy if present (older episodes), else the routinizer template (same code, delegates to rz_youtube_upload)
+            up_py = f"{ep}/upload_scheduled.py" if os.path.exists(f"{ep}/upload_scheduled.py") else GF_UPLOADER
+            cmd = ["python3", up_py, st["meta"], "--go"]; cwd = ep
         import rz_cadence
         m = aiq._j(st["meta"]) or {}
         when = m.get("publish_at_kst") or m.get("publishAt")

@@ -13,7 +13,7 @@ ROOT = "/home/box/routinizer"
 CHANNELS = os.environ.get("RZ_CHANNELS", os.path.join(HERE, "channels.json"))
 KST = dt.timezone(dt.timedelta(hours=9)); UTC = dt.timezone.utc
 HS = os.environ.get("HS_REPO", "/workspace/autonomous-media-pipeline")
-GF = "/workspace/next6/eng_test/country"
+GF = os.environ.get("GF_EP_ROOT", "/workspace/next6/eng_test/country")
 
 
 def _j(p):

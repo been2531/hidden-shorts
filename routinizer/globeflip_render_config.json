@@ -1,0 +1,13 @@
+{
+ "_doc": "globeflip_render_watch settings. blackout_kst: never START a render inside these KST windows (ISO weekday 1=Mon). release: pass --release to flipcut.py build (strict factcheck/preflight; it also writes geo_template/STAGING_LOG.json, so OFF until Shorts Studio confirms). Without --release the watcher's QC still fails a build whose factcheck stage only WARNed. thumb: never pass --thumb to lean renderers (GlobeFlip thumbnails are v5 drafts made by Shorts Studio and set in Studio).",
+ "ep_root": "/workspace/next6/eng_test/country",
+ "flipcut": "/workspace/next6/eng_test/geo_template/flipcut.py",
+ "py_map": "/workspace/venv-map/bin/python",
+ "py_kokoro": "/workspace/venv-kokoro/bin/python",
+ "takes": "/workspace/next6/eng_test/tools/takes_nolock.py",
+ "release": false,
+ "length_s": [10, 180],
+ "blackout_kst": [
+  {"name": "FlipCut/GlobeFlip publish window", "days": [1, 3, 5], "start": "09:00", "end": "11:30"}
+ ]
+}

@@ -20,12 +20,15 @@ ROOT = rz.ROOT
 QDIR = os.path.join(ROOT, "ai_queue")
 APPROVALS = os.path.join(ROOT, "approvals")
 HS = os.environ.get("HS_REPO", "/workspace/autonomous-media-pipeline")
-GF = "/workspace/next6/eng_test/country"
+GF = os.environ.get("GF_EP_ROOT", "/workspace/next6/eng_test/country")
 GF_SRT = GF + "/upload"
 BOT = {"hidden": "hidden_systems", "globeflip": "shorts_studio"}
 NLOC = {"hidden": 20, "globeflip": 24}
 GF_LANGS = "ar de de-DE es es-US fr fr-FR hi id it ja ko ms nl pl pt pt-BR ru th tr uk vi zh-Hans zh-Hant".split()
 HS_LANGS = "ar bn de es fr he hi id it ja ko ml nl pa pl pt ru ta te uk".split()
+# fields geo_template/fc_post.py meta stage requires (flipcut.py build fails its meta stage without them)
+FC_META_REQ = ("title", "description", "tags", "categoryId", "defaultLanguage", "defaultAudioLanguage", "containsSyntheticMedia", "playlistId", "firstComment")
+GF_PLAYLIST = "PLPieavUuLBEo"
 KST = dt.timezone(dt.timedelta(hours=9))
 
 
@@ -104,6 +107,8 @@ def globeflip_status(tid):
         need.append("metadata")
     elif slot_problem("globeflip", m.get("publishAt"), tid):
         need.append("metadata"); why["metadata"] = slot_problem("globeflip", m.get("publishAt"), tid)
+    elif os.path.exists(f"{ep}/ggt/ep_ggt.py") and [k for k in FC_META_REQ if not m.get(k) and m.get(k) is not False]:
+        need.append("metadata"); why["metadata"] = "flipcut meta stage needs " + str([k for k in FC_META_REQ if not m.get(k) and m.get(k) is not False])
     ok, n = real_locs(m, NLOC["globeflip"])
     if not ok:
         need.append("translations"); why["translations"] = f"{n}/{NLOC['globeflip']} real localizations"
@@ -184,10 +189,10 @@ SPEC = {
   "thumbnail": "Make the 9:16 thumbnail JPG (e.g. out/thumbs/{tid}_final.jpg, builder like tools/thumb_hs008.py) and set \"thumbnail_file\" in {meta}.",
  },
  "globeflip": {
-  "script": "Write {ep}/lines.json (narration lines) + episode spec as in recent episodes.",
-  "metadata": "Fill {meta}: title (<=100), description (no URL, Sources, 'Narration: AI voice', 4-5 hashtags), tags, categoryId \"27\", publishAt \"{slot}\" (next free Mon/Wed/Fri 10:00 KST cadence slot, UTC - use exactly this), thumbnail_file, firstComment, file (final mp4 path), doNotUpload false when final.",
+  "script": "Write the episode spec ONLY (no render, no TTS run): FlipCut GGT = {ep}/ggt/ep_ggt.py (3-line shim, copy from almost-touch-countdown/ggt) + {ep}/ggt/episode.json + {ep}/ggt/lines.json + {ep}/ggt/FACTCHECK.json (every claim verified with a source); or a lean renderer {ep}/render_<name>.py (--preflight/--render/--sheet) + {ep}/lines.json + {ep}/episode.json as in greenland-real-size. globeflip_render_watch renders it (flipcut.py build, never --sync) and writes the QC file.",
+  "metadata": "Fill {meta}: topic_id \"{tid}\", title (<=100), description (no URL, Sources, 'Narration: AI voice', 4-5 hashtags), tags, categoryId \"27\", defaultLanguage/defaultAudioLanguage \"en\", madeForKids/selfDeclaredMadeForKids false, containsSyntheticMedia true, playlistId \"" + GF_PLAYLIST + "\", privacyStatus \"private\", publishAt \"{slot}\" (next free Mon/Wed/Fri 10:00 KST cadence slot, UTC - use exactly this), thumbnail_file, firstComment, file \"{ep}/{tid}.mp4\" (where the render lands), doNotUpload false when final.",
   "translations": "In {meta} add \"localizations\": 24 REAL translations (title+description) for " + " ".join(GF_LANGS) + " (no English copies).",
-  "thumbnail": "Make thumb/thumb_{tid}.jpg (9:16) and set thumbnail_file in {meta}.",
+  "thumbnail": "Make {ep}/thumb/thumb_{tid}.jpg (9:16, Hidden v5 style via /workspace/autonomous-media-pipeline/tools/make_thumbs_v2.py: cream bg, Anton black keyword + teal hook, one subject) and set thumbnail_file in {meta}. Studio sets it after upload (never thumbnails.set).",
  }}
 
 

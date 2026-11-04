@@ -152,6 +152,21 @@
    "log": "logs/hidden_slot_stats.log",
    "heartbeat": "state/hidden_slot_stats.heartbeat.json",
    "max_awake_hb_age_s": 10800
+  },
+  {
+   "name": "globeflip_render",
+   "cwd": "/home/box/routinizer",
+   "match": "globeflip_render_watch.py",
+   "argv": [
+    "python3",
+    "-u",
+    "repos/hidden-shorts-routinizer/routinizer/globeflip_render_watch.py",
+    "--interval",
+    "600"
+   ],
+   "log": "logs/globeflip_render.log",
+   "heartbeat": "state/globeflip_render.heartbeat.json",
+   "max_awake_hb_age_s": 5400
   }
  ],
  "crashloop_max_restarts_per_hour": 3,
