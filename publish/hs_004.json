@@ -1,7 +1,7 @@
 {
   "id": "hs_004",
   "brand": "hidden_systems",
-  "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-08 22:00 KST as requested (upload needs owner approval); thumbnail_file = draft, do not set until owner approves",
+  "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-12 22:00 KST (Thu) (upload needs owner approval); thumbnail_file = draft, do not set until owner approves",
   "title": "Tesla 4680 Battery: What's Inside The Tabless Cell? 🤔",
   "title_keywords": [
     "Tesla 4680 Battery"
@@ -47,7 +47,7 @@
   "made_for_kids": false,
   "altered_content": true,
   "publish_at_kst": "2026-11-12T22:00",
-  "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-08 22:00 KST requested by Routinizer (note: Sunday, off the Tue/Thu/Sat pattern). Tesla performance figures attributed as claims; 'most of the edge' per Fraunhofer quasi-tabless finding. No URL in description (house rule). Sources: research/trends/2026-11-04_tesla_4680.md. Thumbnail out/thumbs/hs_004_final.jpg - do not set until owner approves (and face verification).",
+  "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-12 22:00 KST (Thu, moved from Sunday 11/8 per Tue/Thu/Sat rule). Tesla performance figures attributed as claims; 'most of the edge' per Fraunhofer quasi-tabless finding. No URL in description (house rule). Sources: research/trends/2026-11-04_tesla_4680.md. Thumbnail out/thumbs/hs_004_final.jpg - do not set until owner approves (and face verification).",
   "localizations": {
     "ar": {
       "title": "بطارية Tesla 4680: ماذا يوجد داخل الخلية بلا ألسنة؟ 🤔",
