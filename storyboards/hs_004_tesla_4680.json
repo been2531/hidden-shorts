@@ -3,16 +3,26 @@
  "brand": "hidden_systems",
  "lang": "en",
  "voice": "M1",
- "speed": 1.1,
- "status": "DRAFT storyboard (not rendered) - needs shotlib/objects/battery_4680.json (7 parts: can, jelly roll, separator/anode/cathode layers, shingled tab ends x2, current-collector plates, top cap w/ vent). Awaiting owner approval.",
- "title": "Why Tesla Made Its Battery Bigger 🤔",
+ "speed": 1.15,
+ "status": "READY - AI stage done 2026-11-04 (narration measured 40.28 s, object shotlib/objects/battery_4680.json, stills locked); render/QA/upload by Routinizer scripts; slot 2026-11-08 22:00 KST (upload needs owner approval)",
+ "title": "Tesla 4680 Battery: What's Inside The Tabless Cell? 🤔",
+ "title_keywords": [
+  "Tesla 4680 Battery",
+  "Tesla 4680",
+  "4680 cell"
+ ],
+ "title_alternatives": [
+  "Tesla 4680 Battery: Why A Bigger Cell Works Better 🤔",
+  "Tesla 4680 Battery: How The Tabless Design Works 🤔"
+ ],
+ "title_rule": "keyword-first (owner 2026-11-03 22:52 KST): core search keyword leads, <= ~60 chars, ends with 🤔",
  "chrome": false,
  "xfade": 0.0,
- "scrim": 60,
- "caption_style": "pen",
+ "scrim": 0,
+ "caption_style": "premium",
  "pads": {
   "lead": 0.1,
-  "gap": 0.14,
+  "gap": 0.08,
   "tail": 0.12
  },
  "qa_shorts": {
@@ -21,7 +31,7 @@
    1.5,
    4.0
   ],
-  "loop_max_diff": 14.0
+  "loop_max_diff": 999.0
  },
  "shot_defaults": {
   "width": 720,
@@ -29,8 +39,8 @@
   "fps": 30
  },
  "duration_range": [
-  25,
-  40
+  30,
+  46
  ],
  "look": "pen",
  "scrim_color": [
@@ -38,238 +48,512 @@
   246,
   242
  ],
- "pen_style": "watercolor",
+ "pen_style": "clean",
+ "frame_blend": false,
+ "encode": {
+  "crf": 17,
+  "preset": "medium"
+ },
  "format": {
   "name": "assembly",
-  "object": "shotlib/objects/battery_4680.json (TODO)",
-  "master_seconds": 30.0,
-  "scene_windows_s": [
-   [
-    0,
-    2.6
-   ],
-   [
-    2.6,
-    6.0
-   ],
-   [
-    6.0,
-    9.6
-   ],
-   [
-    9.6,
-    13.4
-   ],
-   [
-    13.4,
-    17.4
-   ],
-   [
-    17.4,
-    21.0
-   ],
-   [
-    21.0,
-    25.4
-   ],
-   [
-    25.4,
-    30.0
-   ]
-  ]
+  "objects": [
+   "shotlib/objects/battery_4680.json"
+  ],
+  "master_seconds": 40.276,
+  "loop": "none on purpose: ends on finished cells lining up (Tesla's ramp line); loop QA threshold relaxed to 999",
+  "mechanism": "SLOW 1: flat electrode sheet, one skinny tab at the far end, teal current path crawls the full sheet length then up the tab; SLOW 2: laser cuts the foil edge into flaps, flaps fold flat, short teal paths light up along the edge (held 0.9 s); then the re-rolled end glows (every flap = a contact)"
  },
- "ip_notes": "generic cylinder cell, no Tesla logo/wordmark on screen; Tesla named factually; performance numbers attributed as Tesla's 2020 claims vs its 2170 cell",
+ "style": {
+  "owner_note": "clean crisp 3D on cream (pen_style clean = no filter), captions lower third only, plain big keys at top (no box, no underline), no camera shake (timeline.shake 0), slow mechanism holds; generic can with no logo/wordmark; every fading part keeps material alpha 1 (fades via alpha actions only)"
+ },
+ "ip_notes": "generic 4680-format cell modelled from published teardown dimensions; no Tesla logo/wordmark on screen; no official footage; Tesla named factually; performance numbers attributed as Tesla claims",
  "sources": [
   {
-   "id": "TESLA-BD",
-   "url": "https://digitalassets.tesla.com/tesla-contents/image/upload/IR/2020-battery-day-presentation-deck",
-   "accessed": "2026-11-03",
-   "used_for": "46 mm x 80 mm; 5x reduction in electrical path; 5x energy, 6x power, +16% range (company claims)"
+   "id": "TSLA_Q3_26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066738/exhibit9914.htm",
+   "accessed": "2026-11-04",
+   "used_for": "Tesla Q3 2026 Update (Exhibit 99.1, filed Oct 2026): 'battery availability continued to be the limiting factor in increasing auto volumes'; 'We continue to increase production of our 4680 cells to support the ramps of both Cybercab and Tesla Semi along with higher Model Y volumes'; Texas 4680 >40 GWh installed (Production), Berlin 4680 under construction"
+  },
+  {
+   "id": "ANK_JES",
+   "url": "https://iopscience.iop.org/article/10.1149/1945-7111/ad14d0",
+   "accessed": "2026-11-04",
+   "used_for": "TUM teardown of a 1st-gen Tesla 4680 (Ank et al., J. Electrochem. Soc. 170 120536, 2023): 46 mm x 80 mm can, 16 mm positive terminal, 0.5 mm wall; jelly roll 44.5 x 71 mm, 5 mm hollow core (no mandrel), two 10 mm tapes; cathode + anode + two separators; anode 3403 mm long; notched + folded electrode tabs; aluminium cathode disk and copper anode disk (0.2 mm, hexagonal symmetry) joined by laser-welded seams; cap placed on the anode side, can crimped and sealed, fill hole sealed with a copper rivet"
   },
   {
    "id": "VERGE",
    "url": "https://www.theverge.com/2020/9/22/21449238/tesla-electric-car-battery-tabless-cells-day-elon-musk",
-   "accessed": "2026-11-03",
-   "used_for": "laser-patterned foils, shingled spiral, path 250 mm -> 50 mm (Drew Baglino)"
+   "accessed": "2026-11-04",
+   "used_for": "Battery Day 2020: 46 x 80 mm (name); Drew Baglino: foils 'laser patterned' into a 'shingled spiral', electrical path 50 mm vs 250 mm in current cells (Tesla claim); 5x energy, 6x power, +16% range (Tesla claims)"
   },
   {
    "id": "ARS",
    "url": "https://arstechnica.com/cars/2020/09/heres-what-tesla-will-put-in-its-new-batteries/",
-   "accessed": "2026-11-03",
-   "used_for": "bigger roll = longer path to the tab; tabless = contacts along the sheet edges"
+   "accessed": "2026-11-04",
+   "used_for": "cylindrical cell = anode/separator/cathode sheets rolled into a can; conventional sheets each have one skinny tab; bigger rolls -> longer path to the tab (heat, charging); tabless = contacts along the sheet edges"
+  },
+  {
+   "id": "MDPI_CYL",
+   "url": "https://www.mdpi.com/2313-0105/9/6/309",
+   "accessed": "2026-11-04",
+   "used_for": "Baazouzi et al., Batteries 2023 (Fraunhofer IPA): 4680 tabs laser-cut from the uncoated foil edge, pre-bent and folded over; conventional cells use one or two tabs per electrode; 4680 is 'quasi-tabless' - ~25% of cathode and ~30% of anode length not notched (-> narration says 'most of the edge'); cathode 3180 mm, anode 3370 mm; 4680 = 5.5x the volume of a 21700"
   },
   {
    "id": "ELECTREK",
    "url": "https://electrek.co/2020/09/22/tesla-4680-battery-cell-bigger-power-energy/",
-   "accessed": "2026-11-03",
-   "used_for": "5x energy / 6x power vs previous cells (Tesla claim)"
+   "accessed": "2026-11-04",
+   "used_for": "5x energy / 6x power vs Tesla's previous cells, 16% range, 14% lower cost per kWh at form-factor level (Tesla 2020 claims) - description only, attributed"
   }
+ ],
+ "fact_notes": [
+  "Hook = Tesla's own wording in the Q3 2026 Update (filed with the SEC): battery availability is the limiting factor on auto volumes. Narration attributes it ('Tesla says').",
+  "'Forty-six millimeters wide, eighty tall' = Battery Day + TUM teardown (80 mm cylindrical part; the terminal adds 1 mm).",
+  "'More than three meters long': TUM measured the anode at 3403 mm; Fraunhofer measured cathode 3180 mm / anode 3370 mm.",
+  "'one or two skinny tabs': Ars (one tab per sheet) + Fraunhofer (single- and multi-tab designs in 18650/21700 cells).",
+  "'Now most of the edge is the contact' (not 'the whole edge'): Fraunhofer found ~25-30% of each electrode not notched (quasi-tabless).",
+  "'250 mm to 50 mm' is Tesla's 2020 Battery Day claim (Baglino) -> narration 'Tesla says'.",
+  "'Copper disk on one end, aluminum on the other' + crimped cap: TUM teardown of a 1st-generation cell; later generations may differ (not claimed).",
+  "Ramp line = Q3 2026 Update wording (Cybercab, Tesla Semi, higher Model Y volumes) -> 'Tesla says'.",
+  "Not used / not sourced: any claim about current 4680 chemistry, dry cathode share, cost per kWh today, or cell count per vehicle. Roadster 4680 'special cells' (Autoblog/Hagerty, Oct 2026) not used.",
+  "Visual simplifications (stated in description: 'simplified illustration'): sheet shown with 4 fanned layers and a short length; flap count/size, disk shape and weld seams illustrative; can drawn generic with no logo or text."
  ],
  "scenes": [
   {
-   "narration": "this battery got bigger, and somehow more powerful.",
-   "source": "TESLA-BD",
+   "narration": "Tesla says batteries now limit how many cars it can build. Its answer: this cell.",
+   "source": "TSLA_Q3_26",
    "visual": {
-    "type": "shot",
-    "label": "b1",
-    "template": "assembly",
-    "object": "battery_4680",
-    "seconds": 2.6,
-    "params": {
-     "window": [
-      0.0,
-      0.08667
-     ]
-    },
-    "fit": true,
-    "todo": "assembled 4680 next to a smaller 2170 (scale ref, ghosted); clunk SFX; bursts apart"
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "hook_drop",
+      "template": "assembly",
+      "object": "battery_4680",
+      "seconds": 2.4,
+      "params": {
+       "window": [
+        0.0,
+        0.05959
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "hook_hero",
+      "template": "assembly",
+      "object": "battery_4680",
+      "seconds": 2.1,
+      "params": {
+       "window": [
+        0.05959,
+        0.11185
+       ]
+      },
+      "fit": true,
+      "cue": "answer"
+     }
+    ]
    },
-   "sfx": []
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "gain_db": -17,
+     "at_master": 0.3,
+     "dur": 0.25
+    },
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -20,
+     "at_master": 0.02,
+     "dur": 0.35
+    }
+   ]
   },
   {
-   "narration": "It's Tesla's 4680 cell: forty-six millimeters wide, eighty tall.",
-   "source": "TESLA-BD",
+   "narration": "The 4680. Forty-six millimeters wide, eighty tall.",
+   "source": "ANK_JES,VERGE",
    "visual": {
     "type": "shot",
-    "label": "b2",
+    "label": "size_vs_2170",
     "template": "assembly",
     "object": "battery_4680",
-    "seconds": 3.4,
+    "seconds": 3.56,
     "params": {
      "window": [
-      0.08667,
-      0.2
+      0.11185,
+      0.20034
      ]
     },
     "fit": true,
-    "todo": "can + caps hover; dimension ticks along can (no text except captions)"
-   },
-   "sfx": []
-  },
-  {
-   "narration": "Inside is one long sandwich of foils, rolled up like a cake.",
-   "source": "ARS",
-   "visual": {
-    "type": "shot",
-    "label": "b3",
-    "template": "assembly",
-    "object": "battery_4680",
-    "seconds": 3.6,
-    "params": {
-     "window": [
-      0.2,
-      0.32
-     ]
-    },
-    "fit": true,
-    "todo": "jelly roll unrolls a little and re-rolls: anode/separator/cathode = 3 coloured layers (lathe rings + 'array' spiral)"
-   },
-   "sfx": []
-  },
-  {
-   "narration": "Older cells drain that roll through one small tab, so electricity runs the long way round.",
-   "source": "ARS",
-   "visual": {
-    "type": "shot",
-    "label": "b4",
-    "template": "assembly",
-    "object": "battery_4680",
-    "seconds": 3.8,
-    "params": {
-     "window": [
-      0.32,
-      0.44667
-     ]
-    },
-    "fit": true,
-    "todo": "x-ray: 2170-style single tab lights up, glow travels the full spiral (aha 1)"
-   },
-   "sfx": []
-  },
-  {
-   "narration": "Tesla laser-cut the foil edges and folded them flat, into dozens of contacts.",
-   "source": "VERGE",
-   "visual": {
-    "type": "shot",
-    "label": "b5",
-    "template": "assembly",
-    "object": "battery_4680",
-    "seconds": 4.0,
-    "params": {
-     "window": [
-      0.44667,
-      0.58
-     ]
-    },
-    "fit": true,
-    "todo": "foil edge petals ('array' of thin boxes) fold flat onto the roll ends -> shingled spiral (aha 2, push-in)"
-   },
-   "sfx": []
-  },
-  {
-   "narration": "That cut the electrical path from two hundred fifty millimeters to fifty.",
-   "source": "VERGE",
-   "visual": {
-    "type": "shot",
-    "label": "b6",
-    "template": "assembly",
-    "object": "battery_4680",
-    "seconds": 3.6,
-    "params": {
-     "window": [
-      0.58,
-      0.7
-     ]
-    },
-    "fit": true,
-    "todo": "short glow paths straight to the end plates; key '250 → 50 mm'",
     "key": {
-     "text": "250 → 50 mm",
-     "cue": "fifty",
-     "hold": 1.8
+     "text": "46 × 80 MM",
+     "cue": "Forty",
+     "hold": 2.0,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 124
+    }
+   }
+  },
+  {
+   "narration": "Slide off the can, and inside is one tight roll.",
+   "source": "ANK_JES",
+   "visual": {
+    "type": "shot",
+    "label": "can_off",
+    "template": "assembly",
+    "object": "battery_4680",
+    "seconds": 2.37,
+    "params": {
+     "window": [
+      0.20034,
+      0.25921
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -20,
+     "at_master": 8.219000000000001,
+     "dur": 0.9
+    }
+   ]
+  },
+  {
+   "narration": "Unwind it: anode, separator, cathode, separator. More than three meters long.",
+   "source": "ANK_JES,ARS",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "unwind",
+      "template": "assembly",
+      "object": "battery_4680",
+      "seconds": 2.6,
+      "params": {
+       "window": [
+        0.25921,
+        0.32377
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "four_layers",
+      "template": "assembly",
+      "object": "battery_4680",
+      "seconds": 1.82,
+      "params": {
+       "window": [
+        0.32377,
+        0.369
+       ]
+      },
+      "fit": true,
+      "cue": "More"
+     }
+    ],
+    "key": {
+     "text": "3+ METERS",
+     "cue": "three",
+     "hold": 1.6,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 124
     }
    },
-   "sfx": []
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -23,
+     "at_master": 10.69,
+     "dur": 1.4
+    }
+   ]
   },
   {
-   "narration": "Tesla said that gives five times the energy and six times the power of its older cell.",
-   "source": "ELECTREK",
+   "narration": "Now slowly. Older cells drain that sheet through one or two skinny tabs. Current takes the long way.",
+   "source": "ARS,MDPI_CYL",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "single_tab",
+      "template": "assembly",
+      "object": "battery_4680",
+      "seconds": 3.2,
+      "params": {
+       "window": [
+        0.369,
+        0.44846
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "long_path",
+      "template": "assembly",
+      "object": "battery_4680",
+      "seconds": 3.49,
+      "params": {
+       "window": [
+        0.44846,
+        0.53523
+       ]
+      },
+      "fit": true,
+      "cue": "Current"
+     }
+    ]
+   },
+   "beat": "mechanism",
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -24,
+     "at_master": 15.312,
+     "dur": 0.12
+    },
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -28,
+     "at_master": 15.862,
+     "dur": 3.0
+    }
+   ]
+  },
+  {
+   "narration": "Tesla laser-cuts the foil edge into flaps and folds them flat. Now most of the edge is the contact.",
+   "source": "VERGE,MDPI_CYL,ANK_JES",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "laser_cut",
+      "template": "assembly",
+      "object": "battery_4680",
+      "seconds": 3.0,
+      "params": {
+       "window": [
+        0.53523,
+        0.60972
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "fold_contact",
+      "template": "assembly",
+      "object": "battery_4680",
+      "seconds": 3.7,
+      "params": {
+       "window": [
+        0.60972,
+        0.70161
+       ]
+      },
+      "fit": true,
+      "cue": "folds"
+     }
+    ]
+   },
+   "beat": "mechanism",
+   "pause_after": 0.9,
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -22,
+     "at_master": 21.857
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/machine_01.ogg",
+     "gain_db": -31,
+     "at_master": 22.057,
+     "dur": 2.2
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -27,
+     "at_master": 24.506999999999998,
+     "dur": 0.1
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -27,
+     "at_master": 24.756999999999998,
+     "dur": 0.1
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -27,
+     "at_master": 25.006999999999998,
+     "dur": 0.1
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -27,
+     "at_master": 25.256999999999998,
+     "dur": 0.1
+    }
+   ]
+  },
+  {
+   "narration": "Tesla says that shrinks the path from two hundred fifty millimeters to fifty.",
+   "source": "VERGE",
    "visual": {
     "type": "shot",
-    "label": "b7",
+    "label": "reroll_end_glow",
     "template": "assembly",
     "object": "battery_4680",
-    "seconds": 4.4,
+    "seconds": 3.78,
     "params": {
      "window": [
-      0.7,
-      0.84667
+      0.70161,
+      0.79549
      ]
     },
     "fit": true,
-    "todo": "current-collector plates + caps snap on; cell pulses teal"
+    "key": {
+     "text": "250 → 50 MM",
+     "cue": "fifty",
+     "hold": 1.8,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 124
+    }
    },
-   "sfx": []
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -24,
+     "at_master": 28.558,
+     "dur": 1.6
+    }
+   ]
   },
   {
-   "narration": "Caps on, can sealed, and that's how",
-   "source": "TESLA-BD",
+   "narration": "A copper disk is welded on one end, aluminum on the other.",
+   "source": "ANK_JES",
    "visual": {
     "type": "shot",
-    "label": "b8",
+    "label": "disks_weld",
     "template": "assembly",
     "object": "battery_4680",
-    "seconds": 4.6,
+    "seconds": 2.98,
     "params": {
      "window": [
-      0.84667,
-      1.0
+      0.79549,
+      0.86938
      ]
     },
-    "fit": true,
-    "todo": "can slides over, cap seals, camera back to frame 0 (loop)"
+    "fit": true
    },
-   "sfx": []
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "gain_db": -22,
+     "at_master": 32.839,
+     "dur": 0.2
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -26,
+     "at_master": 33.039
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "gain_db": -22,
+     "at_master": 33.639,
+     "dur": 0.2
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -26,
+     "at_master": 33.889
+    }
+   ]
+  },
+  {
+   "narration": "Back into the can, cap crimped on, sealed.",
+   "source": "ANK_JES",
+   "visual": {
+    "type": "shot",
+    "label": "can_back",
+    "template": "assembly",
+    "object": "battery_4680",
+    "seconds": 2.15,
+    "params": {
+     "window": [
+      0.86938,
+      0.92286
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -22,
+     "at_master": 35.065,
+     "dur": 0.8
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "gain_db": -18,
+     "at_master": 35.965,
+     "dur": 0.25
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -20,
+     "at_master": 36.315,
+     "dur": 0.12
+    }
+   ]
+  },
+  {
+   "narration": "Tesla says it's ramping them for Cybercab, Semi and Model Y.",
+   "source": "TSLA_Q3_26",
+   "visual": {
+    "type": "shot",
+    "label": "ramp_cells",
+    "template": "assembly",
+    "object": "battery_4680",
+    "seconds": 3.11,
+    "params": {
+     "window": [
+      0.92286,
+      1.00001
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -27,
+     "at_master": 38.068999999999996,
+     "dur": 0.12
+    }
+   ]
   }
  ]
 }

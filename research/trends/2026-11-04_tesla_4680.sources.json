@@ -1,0 +1,28 @@
+{
+ "sources": [
+  {"id": "TSLA_Q3_26", "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066738/exhibit9914.htm", "accessed": "2026-11-04",
+   "used_for": "Tesla Q3 2026 Update (Exhibit 99.1, filed Oct 2026): 'battery availability continued to be the limiting factor in increasing auto volumes'; 'We continue to increase production of our 4680 cells to support the ramps of both Cybercab and Tesla Semi along with higher Model Y volumes'; Texas 4680 >40 GWh installed (Production), Berlin 4680 under construction"},
+  {"id": "ANK_JES", "url": "https://iopscience.iop.org/article/10.1149/1945-7111/ad14d0", "accessed": "2026-11-04",
+   "used_for": "TUM teardown of a 1st-gen Tesla 4680 (Ank et al., J. Electrochem. Soc. 170 120536, 2023): 46 mm x 80 mm can, 16 mm positive terminal, 0.5 mm wall; jelly roll 44.5 x 71 mm, 5 mm hollow core (no mandrel), two 10 mm tapes; cathode + anode + two separators; anode 3403 mm long; notched + folded electrode tabs; aluminium cathode disk and copper anode disk (0.2 mm, hexagonal symmetry) joined by laser-welded seams; cap placed on the anode side, can crimped and sealed, fill hole sealed with a copper rivet"},
+  {"id": "VERGE", "url": "https://www.theverge.com/2020/9/22/21449238/tesla-electric-car-battery-tabless-cells-day-elon-musk", "accessed": "2026-11-04",
+   "used_for": "Battery Day 2020: 46 x 80 mm (name); Drew Baglino: foils 'laser patterned' into a 'shingled spiral', electrical path 50 mm vs 250 mm in current cells (Tesla claim); 5x energy, 6x power, +16% range (Tesla claims)"},
+  {"id": "ARS", "url": "https://arstechnica.com/cars/2020/09/heres-what-tesla-will-put-in-its-new-batteries/", "accessed": "2026-11-04",
+   "used_for": "cylindrical cell = anode/separator/cathode sheets rolled into a can; conventional sheets each have one skinny tab; bigger rolls -> longer path to the tab (heat, charging); tabless = contacts along the sheet edges"},
+  {"id": "MDPI_CYL", "url": "https://www.mdpi.com/2313-0105/9/6/309", "accessed": "2026-11-04",
+   "used_for": "Baazouzi et al., Batteries 2023 (Fraunhofer IPA): 4680 tabs laser-cut from the uncoated foil edge, pre-bent and folded over; conventional cells use one or two tabs per electrode; 4680 is 'quasi-tabless' - ~25% of cathode and ~30% of anode length not notched (-> narration says 'most of the edge'); cathode 3180 mm, anode 3370 mm; 4680 = 5.5x the volume of a 21700"},
+  {"id": "ELECTREK", "url": "https://electrek.co/2020/09/22/tesla-4680-battery-cell-bigger-power-energy/", "accessed": "2026-11-04",
+   "used_for": "5x energy / 6x power vs Tesla's previous cells, 16% range, 14% lower cost per kWh at form-factor level (Tesla 2020 claims) - description only, attributed"}
+ ],
+ "fact_notes": [
+  "Hook = Tesla's own wording in the Q3 2026 Update (filed with the SEC): battery availability is the limiting factor on auto volumes. Narration attributes it ('Tesla says').",
+  "'Forty-six millimeters wide, eighty tall' = Battery Day + TUM teardown (80 mm cylindrical part; the terminal adds 1 mm).",
+  "'More than three meters long': TUM measured the anode at 3403 mm; Fraunhofer measured cathode 3180 mm / anode 3370 mm.",
+  "'one or two skinny tabs': Ars (one tab per sheet) + Fraunhofer (single- and multi-tab designs in 18650/21700 cells).",
+  "'Now most of the edge is the contact' (not 'the whole edge'): Fraunhofer found ~25-30% of each electrode not notched (quasi-tabless).",
+  "'250 mm to 50 mm' is Tesla's 2020 Battery Day claim (Baglino) -> narration 'Tesla says'.",
+  "'Copper disk on one end, aluminum on the other' + crimped cap: TUM teardown of a 1st-generation cell; later generations may differ (not claimed).",
+  "Ramp line = Q3 2026 Update wording (Cybercab, Tesla Semi, higher Model Y volumes) -> 'Tesla says'.",
+  "Not used / not sourced: any claim about current 4680 chemistry, dry cathode share, cost per kWh today, or cell count per vehicle. Roadster 4680 'special cells' (Autoblog/Hagerty, Oct 2026) not used.",
+  "Visual simplifications (stated in description: 'simplified illustration'): sheet shown with 4 fanned layers and a short length; flap count/size, disk shape and weld seams illustrative; can drawn generic with no logo or text."
+ ]
+}
