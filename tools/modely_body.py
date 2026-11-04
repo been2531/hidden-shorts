@@ -15,7 +15,7 @@ XF, XR = -1.445, 1.445
 WR = 0.356                     # 255/45 R19 -> OD 0.712 m
 TRK = 0.852
 L2 = 2.395
-HS = 0.965                     # slightly lower stance than the photo trace (reads lower + longer, as on the press shots)
+HS = 1.0                       # true photo heights (crossover stance)
 PX = [(48, -L2), (232, XF), (960, XR), (1155, L2)]
 GROUND_PX, ZS = 505, 237.6
 def px2x(p):
@@ -41,14 +41,14 @@ def pchip(pts):
 # side profile (px in the official 1200x628 side photo)
 ztop = pchip(prof([(48, 392), (51, 350), (56, 330), (63, 318), (80, 306), (110, 293), (150, 279), (200, 265), (250, 254), (300, 245), (328, 238),
                    (350, 227), (390, 201), (440, 171), (490, 147), (540, 132), (600, 123), (650, 119), (700, 118), (760, 120), (820, 126), (880, 134),
-                   (940, 146), (1000, 162), (1050, 180), (1095, 197), (1120, 205), (1135, 211), (1145, 222), (1151, 240), (1154, 262), (1155, 290)]))
-zbot = pchip(prof([(48, 396), (51, 428), (58, 444), (72, 452), (110, 461), (160, 465), (300, 466), (900, 466), (1050, 463), (1100, 456), (1130, 446),
-                   (1144, 432), (1151, 416), (1154, 396), (1155, 370)]))
+                   (940, 146), (1000, 162), (1050, 180), (1095, 196), (1122, 204), (1140, 208), (1150, 212), (1155, 220)]))
+zbot = pchip(prof([(48, 396), (51, 428), (58, 442), (72, 450), (110, 457), (160, 460), (300, 461), (900, 461), (1050, 458), (1100, 452), (1125, 444),
+                   (1136, 434), (1141, 415), (1143, 380), (1145, 330), (1147, 282), (1149, 252), (1151, 237), (1153, 229), (1155, 222)]))
 BELT = pchip(prof([(322, 241), (400, 244), (470, 245), (560, 241), (650, 236), (750, 228), (850, 215), (900, 207), (930, 197), (965, 183), (1005, 167), (1030, 160)]))
 X_COWL, X_Q = px2x(326), px2x(1003)
 hw = pchip([(-L2, 0.25), (-2.385, 0.50), (-2.36, 0.66), (-2.32, 0.765), (-2.26, 0.84), (-2.18, 0.89), (-2.05, 0.925), (-1.85, 0.948), (-1.5, 0.957),
-            (-1.0, 0.957), (-0.2, 0.950), (0.8, 0.954), (1.45, 0.962), (1.75, 0.955), (1.95, 0.94), (2.1, 0.91), (2.2, 0.87), (2.28, 0.81), (2.33, 0.74),
-            (2.365, 0.64), (2.385, 0.50), (L2, 0.25)])
+            (-1.0, 0.957), (-0.2, 0.950), (0.8, 0.954), (1.45, 0.962), (1.75, 0.956), (1.95, 0.945), (2.1, 0.928), (2.2, 0.905), (2.28, 0.872), (2.33, 0.835),
+            (2.36, 0.795), (2.38, 0.755), (L2, 0.70)])
 SHL = pchip(prof([(322, 241), (470, 245), (650, 236), (800, 224), (900, 213), (960, 208), (1010, 205), (1060, 205), (1100, 207), (1130, 213), (1150, 225)]))
 def crown(x): return min(0.07, 0.25 * (ztop(x) - zbot(x)))
 def zshoulder(x):
@@ -84,21 +84,22 @@ def full_half(x):
     zcr = zs - min(0.13, 0.28 * (zs - zb))                         # side crease / character line
     zmx = zb + 0.47 * (zcr - zb)                                   # widest point (haunch)
     h = zt - zs; k = min(1.0, h / 0.30)
-    wr = (w - 0.22) + (0.52 - (w - 0.22)) * k                      # roof edge (hood/hatch crown when h is small)
+    wr = (w - 0.22) + (0.60 - (w - 0.22)) * k                      # roof edge (hood/hatch crown when h is small)
     ys = w - 0.105                                                 # shoulder top (side tucks in above the haunch)
-    def gl(f, bow=0.022):                                          # point on the greenhouse side (shoulder -> roof edge), slightly bowed out
+    def gl(f, bow=0.010):                                          # point on the greenhouse side (shoulder -> roof edge), slightly bowed out
         return (ys + (wr - ys) * f + bow * k * math.sin(math.pi * f), zs + (zt - 0.045 * k - zs) * f)
     fw = 0.0 if h < 1e-4 else max(0.0, min(0.92, (zw - zs) / max(1e-4, (zt - 0.045 * k - zs))))
     p8 = gl(fw); p9 = gl(fw + (1 - fw) * 0.5)
-    cp = [(0.0, zb), (0.55 * w, zb), (w - 0.12, zb + 0.006), (w - 0.055, zb + min(0.09, 0.3 * H)), (w, zmx), (w - 0.018, zcr - min(0.035, 0.1 * H)),
+    kb = 0.0 if x < 1.8 else 0.32 * max(0.0, min(1.0, (zb - 0.30) / 0.25))   # tail: curved section bottom -> rear face convex in plan
+    kb = max(0.0, min(kb, 0.30 * (zcr - zb) - 0.02))
+    cp = [(0.0, zb), (0.55 * w, zb + 0.30 * kb), (w - 0.12, zb + 0.006 + 0.85 * kb), (w - 0.055, zb + max(min(0.09, 0.3 * H), 0.95 * kb + 0.03)), (w, max(zmx, zb + 1.05 * kb + 0.06)), (w - 0.018, zcr - min(0.035, 0.1 * H)),
           (w - 0.038, zcr + 0.004), (ys, zs - 0.002), (p8[0], p8[1] + 0.003), p9, (wr, zt - 0.045 * k - 0.004),
           (0.55 * wr, zt - 0.005), (0.0, zt)]
-    pts = catmull(cp, SEG)
     a = arch(x)
     if a is not None:
         lim = zcr - 0.03
-        pts = [(y, max(z, min(a, lim))) if (i <= sum(SEG[:5]) and y > 0.62 and z < a) else (y, z) for i, (y, z) in enumerate(pts)]
-    return pts
+        cp = [(y, max(z, min(a, lim))) if (1 < i <= 4 and z < a) else (y, z) for i, (y, z) in enumerate(cp)]
+    return catmull(cp, SEG)
 def cabin(x): return X_COWL < x < X_Q
 def body_half(x):
     pts = full_half(x)
@@ -138,18 +139,25 @@ def width_at(x, z, fn=None):
     for (y0, z0), (y1, z1) in zip(half, half[1:]):
         if (z0 - z) * (z1 - z) <= 0 and z0 != z1: best = max(best, y0 + (y1 - y0) * (z - z0) / (z1 - z0))
     return best
-def end_contour(z, front=True, n=41, inset=0.004, ymax_frac=0.985):
-    xs = [(-L2 + 0.6 * k / 300) if front else (L2 - 0.6 * k / 300) for k in range(301)]
-    ws = [(x, width_at(x, z)) for x in xs]; wmax = max(w for _, w in ws) * ymax_frac; pts = []
+_SEC = {}
+def _sec(x):
+    k = round(x, 4)
+    if k not in _SEC: _SEC[k] = body_half(k)
+    return _SEC[k]
+def _inside(half, y, z):
+    poly = half + [(0.0, half[-1][1]), (0.0, half[0][1])]; c = False
+    for (y0, z0), (y1, z1) in zip(poly, poly[1:] + poly[:1]):
+        if (z0 > z) != (z1 > z) and y < y0 + (y1 - y0) * (z - z0) / (z1 - z0): c = not c
+    return c
+def end_contour(z, front=True, n=41, inset=0.0, ymax_frac=0.985, depth=0.7):
+    """surface points of the nose (front) / tail (rear) at height z: for each y, the first x (scanning in from the end) inside the body."""
+    st = 0.002; xs = [(-L2 + st * k) if front else (L2 - st * k) for k in range(int(depth / st) + 1)]
+    wmax = max(width_at(x, z) for x in xs[::25]) * ymax_frac; pts = []
     for j in range(n):
-        y = -wmax + 2 * wmax * j / (n - 1); ay = abs(y)
-        if ay <= ws[0][1]:
-            pts.append([round(xs[0] + (-inset if front else inset), 4), round(y, 4), round(z, 4)]); continue
-        for (xa, wa), (xb, wb) in zip(ws, ws[1:]):
-            if wa <= ay <= wb:
-                xx = xa if wb == wa else xa + (xb - xa) * (ay - wa) / (wb - wa)
-                # push along the plan normal of the contour (so the strip sits proud on the rounded corners too)
-                pts.append([round(xx + (-inset if front else inset), 4), round(y, 4), round(z, 4)]); break
+        y = -wmax + 2 * wmax * j / (n - 1)
+        for x in xs:
+            if _inside(_sec(x), abs(y), z):
+                pts.append([round(x + (-inset if front else inset), 4), round(y, 4), round(z, 4)]); break
     return pts
 def proud(pts, d, front):
     """offset contour points outward in plan (normal of the polyline)."""
@@ -160,10 +168,16 @@ def proud(pts, d, front):
         if (nx > 0) == front: nx, ny = -nx, -ny
         out.append([round(p[0] + d * nx, 4), round(p[1] + d * ny, 4), p[2]])
     return out
-def band(z0, z1, front, ymax_frac=0.985, n=61, d=0.006):
-    a = proud(end_contour(z0, front, n, 0, ymax_frac), d, front); b = proud(end_contour(z1, front, n, 0, ymax_frac), d, front)
-    m = min(len(a), len(b)); V = a[:m] + b[:m]; F = []
-    for k in range(m - 1): F += [[k, k + 1, m + k], [k + 1, m + k + 1, m + k]]
+def band(z0, z1, front, ymax_frac=0.985, n=61, d=0.006, rows=None):
+    """strip on the nose/tail surface between heights z0..z1 (several contour rows so it hugs curved faces)."""
+    rows = rows or max(2, int(abs(z1 - z0) / 0.03) + 2)
+    R = []
+    for r in range(rows):
+        z = z0 + (z1 - z0) * r / (rows - 1); R.append(proud(end_contour(z, front, n, 0, ymax_frac), d, front))
+    m = min(len(q) for q in R); V = [p for q in R for p in q[:m]]; F = []
+    for r in range(rows - 1):
+        for k in range(m - 1):
+            a, b = r * m + k, (r + 1) * m + k; F += [[a, a + 1, b], [a + 1, b + 1, b]]
     return dict(type="poly", verts=V, faces=F)
 def glass_mesh():
     xs = [x for x in xs_dense(X_COWL + 0.004, X_Q - 0.004, 120)]
@@ -189,27 +203,14 @@ def build(PAINT, GLASS, BLACK, WHITE_L, RED_L, TIRE, RIM, RIMD):
     for s in (-1, 1):
         pts = [p for p in proud(end_contour(zl, True, 81, 0, 0.955), 0.008, True) if s * p[1] > 0.60]
         sub.append(dict(geo=tube(pts, 0.012, 8), **dict(WHITE_L, emitStrength=3.0)))
-    sub.append(dict(geo=band(0.27, 0.37, True, 0.56, d=0.007), **BLACK))
+    sub.append(dict(geo=band(0.27, 0.37, True, 0.56, d=0.007), side="double", **BLACK))
     # rear: ducktail spoiler lip along the top edge of the tail; full-width light bar on the curve under it; black diffuser
-    zlip = ztop(px2x(1136)) - 0.010
-    lip0 = end_contour(zlip, False, 101, 0, 0.975); lip1 = [[p[0], p[1], round(p[2] + 0.028, 4)] for p in proud(lip0, 0.085, False)]
-    lip2 = [[p[0], p[1], round(p[2] - 0.006, 4)] for p in proud(lip0, 0.075, False)]
-    m = len(lip0); LV = lip0 + lip1 + lip2 + [[p[0], p[1], round(p[2] - 0.05, 4)] for p in lip0]; LF = []
-    for k in range(m - 1):
-        LF += [[k, k + 1, m + k], [k + 1, m + k + 1, m + k]]                       # top surface (body colour)
-        LF += [[m + k, m + k + 1, 2 * m + k], [m + k + 1, 2 * m + k + 1, 2 * m + k]]     # trailing edge
-        LF += [[2 * m + k, 2 * m + k + 1, 3 * m + k], [2 * m + k + 1, 3 * m + k + 1, 3 * m + k]]   # underside back to the face
-    sub.append(dict(geo=dict(type="poly", verts=LV, faces=LF), **PAINT))
-    zr = zlip - 0.075
-    sub.append(dict(geo=band(zr - 0.04, zr + 0.035, False, 0.99, d=0.008), color=[0.02, 0.006, 0.007], metal=0.0, rough=0.55))   # dark lamp band under the lip
-    sub.append(dict(geo=band(zr - 0.012, zr + 0.012, False, 0.97, d=0.014), **dict(RED_L, emitStrength=1.3)))
-    for s in (-1, 1):
-        pts = [p for p in proud(end_contour(zr, False, 121, 0, 0.997), 0.016, False) if s * p[1] > 0.62]
-        sub.append(dict(geo=tube(pts, 0.022, 8), **dict(RED_L, emitStrength=1.3)))
-    sub.append(dict(geo=band(0.36, 0.58, False, 0.86, d=0.008), **BLACK))
-    sub.append(dict(geo=band(0.30, 0.36, False, 0.70, d=0.008), **BLACK))
+    zr = pz(244)                                                   # rear light bar height, on the curve just under the ducktail lip
+    sub.append(dict(geo=band(zr - 0.05, zr + 0.04, False, 0.975, d=0.006), color=[0.02, 0.006, 0.007], metal=0.0, rough=0.55, side="double"))   # dark lamp band
+    sub.append(dict(geo=band(zr - 0.016, zr + 0.016, False, 0.96, d=0.011), side="double", **dict(RED_L, emitStrength=1.8)))
+    sub.append(dict(geo=band(0.22, 0.52, False, 0.90, d=0.010), side="double", **BLACK))
     # side: mirrors, flush handles, door seams, black rockers, arch trims, wheel-well liners, fender camera
-    xm = px2x(430); zm = zbelt(xm) + 0.05
+    xm = px2x(392); zm = zbelt(xm) + 0.075
     for s in (-1, 1):
         wy = hw(xm) - 0.15
         sub += [dict(geo=dict(type="box", size=[0.20, 0.17, 0.10], bevel=0.045), pos=[xm + 0.05, s * (wy + 0.17), zm + 0.02], rot=[0, 0, s * -8], **PAINT),
@@ -232,14 +233,35 @@ def build(PAINT, GLASS, BLACK, WHITE_L, RED_L, TIRE, RIM, RIMD):
         xc = px2x(318); zc = pz(232)
         sub.append(dict(geo=dict(type="box", size=[0.08, 0.02, 0.03], bevel=0.008), pos=[xc, s * (width_at(xc, zc) + 0.002), zc], **BLACK))
     wheels = []
+    def blade(th0, H):
+        V, F = [], []; N = 10
+        for k in range(N + 1):
+            t = k / N; r = 0.052 + 0.188 * t; th = th0 + 0.62 * t; ha = 0.105 - 0.055 * t; z = H + 0.004 + 0.012 * (1 - t) ** 1.5
+            for a in (th - ha, th + ha): V.append([round(r * math.cos(a), 4), round(r * math.sin(a), 4), round(z, 4)])
+        for k in range(N): a = 2 * k; F += [[a, a + 2, a + 1], [a + 1, a + 2, a + 3]]
+        return dict(type="poly", verts=V, faces=F)
+    FACE = dict(color=[0.05, 0.052, 0.056], metal=0.5, rough=0.35)
+    BLADE = dict(color=[0.19, 0.195, 0.205], metal=0.65, rough=0.28)
     for i, (x, s) in enumerate(((XF, -1), (XF, 1), (XR, -1), (XR, 1))):
         H = 0.255
-        rsub = [dict(geo=dict(type="cyl", r=WR * 0.70, h=0.02, seg=64), pos=[0, 0, H - 0.012], color=[0.16, 0.165, 0.17], metal=0.6, rough=0.4),
-                dict(geo=dict(type="torus", r=WR * 0.69, tube=0.016), pos=[0, 0, H - 0.004], **RIM),
-                dict(geo=dict(type="cyl", r=0.045, h=0.03, seg=24), pos=[0, 0, H - 0.002], **RIM)]
-        for k in range(10):
-            a = 2 * math.pi * k / 10
-            rsub.append(dict(geo=dict(type="box", size=[0.042, WR * 0.56, 0.016], bevel=0.008),
-                             pos=[round(0.135 * math.cos(a), 4), round(0.135 * math.sin(a), 4), H + 0.010], rot=[0, 0, round(math.degrees(a) - 90 + 20, 2)], **RIM))
-        wheels.append(((x, s * (TRK - H / 2), WR), (-90 * s, 0, 0), dict(type="cyl", r=WR, h=H, seg=64), rsub))
-    return dict(body=(dict(type="poly", verts=V, faces=F), sub), glass=glass_mesh(), wheels=wheels)
+        rsub = [dict(geo=dict(type="cyl", r=0.242, h=0.02, seg=72), pos=[0, 0, H - 0.016], **FACE),
+                dict(geo=dict(type="torus", r=0.238, tube=0.012), pos=[0, 0, H - 0.004], **BLADE),
+                dict(geo=dict(type="cyl", r=0.05, h=0.026, seg=32), pos=[0, 0, H - 0.008], **BLADE)]
+        rsub += [dict(geo=blade(2 * math.pi * k / 14, H), side="double", **BLADE) for k in range(14)]
+        wheels.append(((x, s * (TRK - H / 2), WR), (-90 * s, 0, 0), dict(type="cyl", r=WR, h=H, seg=72), rsub))
+    return dict(body=(dict(type="poly", verts=V, faces=F), sub), glass=(glass_mesh(), pillars()), wheels=wheels)
+def pillars():
+    """matte black B and C pillars on the glass (window line -> roof edge), both sides; subs of the glass part."""
+    out = []; RS = sum(SEG[:10]); MAT = dict(color=[0.012, 0.012, 0.014], metal=0.0, rough=0.75)
+    for px, wd in ((585, 0.075), (768, 0.06)):
+        xc = px2x(px)
+        for s in (-1, 1):
+            V, F = [], []
+            xs = [xc - wd / 2, xc + wd / 2]
+            for x in xs:
+                pts = offset(full_half(x), 0.008)[GL0:RS + 1]
+                V += [[round(x, 4), round(s * y, 4), round(z, 4)] for y, z in pts]
+            n = len(V) // 2
+            for k in range(n - 1): F += [[k, k + 1, n + k], [k + 1, n + k + 1, n + k]]
+            out.append(dict(geo=dict(type="poly", verts=V, faces=F), side="double", **MAT))
+    return out

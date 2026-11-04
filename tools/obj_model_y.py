@@ -43,7 +43,7 @@ RED_L = dict(color=[0.75, 0.04, 0.03], emit=[1.0, 0.05, 0.03], rough=0.3, emitSt
 import modely_body as MB
 XF, XR, WR, TRK = MB.XF, MB.XR, MB.WR, MB.TRK
 EXT = MB.build(PAINT, GLASS, BLACK, WHITE_L, RED_L, TIRE, RIM, RIMD)
-P("glass", EXT["glass"], GLASS)
+P("glass", EXT["glass"][0], GLASS, sub=EXT["glass"][1])
 P("body", EXT["body"][0], PAINT, sub=EXT["body"][1])
 WHEELS = []
 for i, (pos, rot, geo, sub) in enumerate(EXT["wheels"]):
