@@ -1,0 +1,475 @@
+{
+ "id": "hs_014_padlock",
+ "brand": "hidden_systems",
+ "lang": "en",
+ "voice": "M1",
+ "speed": 1.15,
+ "status": "READY - AI stage done 2026-11-04 (narration measured 39.33 s, object shotlib/objects/padlock.json, stills locked); render/QA/upload by Routinizer scripts; slot 2026-11-26 22:00 KST (owner topic approval pt125u)",
+ "title": "Padlock: How The Right Key Actually Works 🤔",
+ "title_keywords": [
+  "padlock",
+  "pin tumbler lock",
+  "how a lock works"
+ ],
+ "title_alternatives": [
+  "Padlock: What's Inside A Cheap Lock? 🤔",
+  "Pin Tumbler Lock: How A Key Opens It 🤔"
+ ],
+ "title_rule": "keyword-first (owner 2026-11-03 22:52 KST): core search keyword leads, <= ~60 chars, ends with 🤔",
+ "chrome": false,
+ "xfade": 0.0,
+ "scrim": 0,
+ "caption_style": "premium",
+ "pads": {
+  "lead": 0.1,
+  "gap": 0.08,
+  "tail": 0.12
+ },
+ "qa_shorts": {
+  "onset_max": 0.3,
+  "beat_range": [
+   1.5,
+   4.0
+  ],
+  "loop_max_diff": 999.0
+ },
+ "shot_defaults": {
+  "width": 720,
+  "height": 1280,
+  "fps": 30
+ },
+ "duration_range": [
+  30,
+  46
+ ],
+ "look": "pen",
+ "scrim_color": [
+  247,
+  246,
+  242
+ ],
+ "pen_style": "clean",
+ "frame_blend": false,
+ "encode": {
+  "crf": 17,
+  "preset": "medium"
+ },
+ "format": {
+  "name": "assembly",
+  "objects": [
+   "shotlib/objects/padlock.json"
+  ],
+  "master_seconds": 39.327,
+  "loop": "soft: ends on the reassembled padlock + key hero like the opening frame",
+  "mechanism": "SLOW 1 (root turned so the plug lies flat, pins up): key pins, drivers and springs glow in turn, a teal shear line appears and the drivers glow orange across it, the plug jiggles but cannot turn; right key slides in and each split lifts to the shear line; wrong key leaves pin 2 high (red ring); SLOW 2 (upright): the plug and its cam bar turn 90 deg, both steel balls slip inward out of the shackle notches, shackle pops up"
+ },
+ "style": {
+  "owner_note": "clean crisp 3D on cream (pen_style clean = no filter), captions lower third only, plain big keys at top (no box, no underline), no camera shake (timeline.shake 0), slow mechanism holds; own padlock geometry with no logo/text; every fading part keeps material alpha 1 (fades via alpha actions only)"
+ },
+ "ip_notes": "own procedural generic laminated padlock (no brand, logo or text); 4-pin stack layout per a common 4-pin padlock, heights and cam/ball layout illustrative; no lock-picking instructions",
+ "sources": [
+  {
+   "id": "WIKI_PIN",
+   "url": "https://en.wikipedia.org/wiki/Pin_tumbler_lock",
+   "accessed": "2026-11-04",
+   "used_for": "pin tumbler design: plug, key pins + spring-loaded driver pins, pins straddle the shear point with no key; correct key aligns the gaps at the shear point so the plug rotates; wrong key leaves pins misaligned; double-acting (too high or too low blocks) since Stansbury 1805"
+  },
+  {
+   "id": "WIKI_PAD",
+   "url": "https://en.wikipedia.org/wiki/Padlock",
+   "accessed": "2026-11-04",
+   "used_for": "padlock = body + shackle + mechanism; modular cylinder plug turns and lets a 'locking dog' such as ball bearings retract from notches cut in the shackle; laminated padlock = stacked punched plates riveted together (Master Lock, 1920s)"
+  },
+  {
+   "id": "MASTER_3",
+   "url": "https://www.masterlock.com/products/product/3",
+   "accessed": "2026-11-04",
+   "used_for": "reference padlock: Master Lock No. 3 laminated steel body 40 mm wide, 7 mm hardened shackle, dual ball bearing locking, 4-pin W1 cylinder"
+  },
+  {
+   "id": "YALE_1861",
+   "url": "https://patents.google.com/patent/US31278A/en",
+   "accessed": "2026-11-04",
+   "used_for": "Linus Yale Jr. US 31,278 (29 Jan 1861): revolving plug, pistons (key pins) + drivers + helical springs; drivers rest across the plug line and prevent it revolving until the key is inserted"
+  },
+  {
+   "id": "YALE_1865",
+   "url": "https://www.pinandward.com/linus-yale",
+   "accessed": "2026-11-04",
+   "used_for": "Linus Yale Jr. US 48,475 (27 June 1865) cylinder lock; the flat 'feather' key is associated with this 1865 patent (also antique-padlocks.com Yale notes; ASME: 'Yale received patents for this design in 1865')"
+  },
+  {
+   "id": "LEMELSON",
+   "url": "https://lemelson.mit.edu/resources/linus-yale",
+   "accessed": "2026-11-04",
+   "used_for": "pin-tumbler concept used in ancient Egypt ~4,000 years ago (supports 'the idea is ancient'); flat serrated key like those used today"
+  }
+ ],
+ "fact_notes": [
+  "'Only one key opens this padlock' = keyed-different padlock (MASTER_3 'Keyed Different'); 'a few tiny heights' = key cut depths (WIKI_PIN).",
+  "'the body is a stack of steel plates, riveted together' = laminated padlock (WIKI_PAD, MASTER_3).",
+  "'a plug you turn, with four pin stacks' = 4-pin W1 cylinder of the No. 3 (MASTER_3); many locks use 5-6 (WIKI_PIN) - not narrated.",
+  "'key pin, a driver pin, and a spring ... drivers block the gap' = WIKI_PIN, YALE_1861.",
+  "'Each cut lifts its split to exactly the gap: the shear line' = WIKI_PIN ('shear point'/'shear line').",
+  "'A wrong key leaves one pin too high or too low' = double-acting pin tumbler (WIKI_PIN, Stansbury 1805).",
+  "'two steel balls slip out of the shackle's notches' = dual ball bearing locking (MASTER_3) + ball-bearing locking dogs retracting from shackle notches (WIKI_PAD). Simplification: the shackle is spring-loaded and pops up in most padlocks of this kind (estimate for generic lock).",
+  "'The idea is ancient, but Linus Yale Junior patented this flat-key design in 1865' = LEMELSON (ancient Egypt), YALE_1865. Note: Lemelson says 1861 for the cylinder pin-tumbler; the flat key is associated with the 1865 patent; we narrate 1865 for the flat-key design only.",
+  "Visual simplifications: own generic laminated padlock geometry, no brand/logo; pin heights, plate count, ball/cam layout illustrative."
+ ],
+ "scenes": [
+  {
+   "narration": "Only one key opens this padlock, and the secret is a few tiny heights. So what's inside?",
+   "source": "WIKI_PIN,MASTER_3",
+   "visual": {
+    "type": "shot",
+    "label": "hook_hero_padlock_and_key",
+    "template": "assembly",
+    "object": "padlock",
+    "seconds": 4.78,
+    "params": {
+     "window": [
+      0.0,
+      0.1216
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -30,
+     "at_master": 0.4,
+     "dur": 0.6
+    }
+   ]
+  },
+  {
+   "narration": "Peel it apart: the body is a stack of steel plates, riveted together.",
+   "source": "WIKI_PAD,MASTER_3",
+   "visual": {
+    "type": "shot",
+    "label": "plates_fan_apart",
+    "template": "assembly",
+    "object": "padlock",
+    "seconds": 3.66,
+    "params": {
+     "window": [
+      0.1216,
+      0.21459
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "gain_db": -24,
+     "at_master": 5.082,
+     "dur": 0.2
+    },
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -26,
+     "at_master": 7.182,
+     "dur": 0.9
+    }
+   ]
+  },
+  {
+   "narration": "Inside: a plug you turn, with four pin stacks pressing on it.",
+   "source": "MASTER_3,WIKI_PIN",
+   "visual": {
+    "type": "shot",
+    "label": "plug_and_pin_stacks",
+    "template": "assembly",
+    "object": "padlock",
+    "seconds": 3.23,
+    "params": {
+     "window": [
+      0.21459,
+      0.29682
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -26,
+     "at_master": 9.239,
+     "dur": 1.2
+    }
+   ]
+  },
+  {
+   "narration": "Now slowly. Each stack is a key pin, a driver pin, and a spring. With no key, the drivers block the gap.",
+   "source": "WIKI_PIN,YALE_1861",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "key_pin_driver_spring",
+      "template": "assembly",
+      "object": "padlock",
+      "seconds": 4.3,
+      "params": {
+       "window": [
+        0.29682,
+        0.40616
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "drivers_block_shear_line",
+      "template": "assembly",
+      "object": "padlock",
+      "seconds": 2.96,
+      "params": {
+       "window": [
+        0.40616,
+        0.48155
+       ]
+      },
+      "fit": true,
+      "cue": "block"
+     }
+    ]
+   },
+   "beat": "mechanism",
+   "pause_after": 0.4,
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -24,
+     "at_master": 17.573
+    }
+   ]
+  },
+  {
+   "narration": "Slide in the right key. Each cut lifts its split to exactly the gap: the shear line.",
+   "source": "WIKI_PIN",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "right_key_slides_in",
+      "template": "assembly",
+      "object": "padlock",
+      "seconds": 1.7,
+      "params": {
+       "window": [
+        0.48155,
+        0.52478
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "pins_lift_to_shear_line",
+      "template": "assembly",
+      "object": "padlock",
+      "seconds": 3.01,
+      "params": {
+       "window": [
+        0.52478,
+        0.60122
+       ]
+      },
+      "fit": true,
+      "cue": "lifts"
+     }
+    ],
+    "key": {
+     "text": "SHEAR LINE",
+     "cue": "shear",
+     "hold": 1.8,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 124
+    }
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -28,
+     "at_master": 19.238,
+     "dur": 1.0
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -22,
+     "at_master": 20.938
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -24,
+     "at_master": 21.337999999999997
+    }
+   ]
+  },
+  {
+   "narration": "A wrong key leaves one pin too high or too low. Stuck.",
+   "source": "WIKI_PIN",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "wrong_key_in",
+      "template": "assembly",
+      "object": "padlock",
+      "seconds": 2.0,
+      "params": {
+       "window": [
+        0.60122,
+        0.65207
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "pin_too_high_stuck",
+      "template": "assembly",
+      "object": "padlock",
+      "seconds": 1.04,
+      "params": {
+       "window": [
+        0.65207,
+        0.67854
+       ]
+      },
+      "fit": true,
+      "cue": "Stuck"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -22,
+     "at_master": 25.343999999999998
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -26,
+     "at_master": 26.144,
+     "dur": 0.1
+    }
+   ]
+  },
+  {
+   "narration": "Turn it: two steel balls slip out of the shackle's notches, and it pops free.",
+   "source": "WIKI_PAD,MASTER_3",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "plug_and_cam_turn",
+      "template": "assembly",
+      "object": "padlock",
+      "seconds": 2.6,
+      "params": {
+       "window": [
+        0.67854,
+        0.74465
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "balls_slip_shackle_pops",
+      "template": "assembly",
+      "object": "padlock",
+      "seconds": 2.15,
+      "params": {
+       "window": [
+        0.74465,
+        0.79922
+       ]
+      },
+      "fit": true,
+      "cue": "balls"
+     }
+    ]
+   },
+   "beat": "mechanism",
+   "pause_after": 0.4,
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -20,
+     "at_master": 29.285
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "gain_db": -22,
+     "at_master": 30.084999999999997,
+     "dur": 0.2
+    }
+   ]
+  },
+  {
+   "narration": "The idea is ancient, but Linus Yale Junior patented this flat-key design in 1865.",
+   "source": "LEMELSON,YALE_1865",
+   "visual": {
+    "type": "shot",
+    "label": "yale_1865_flat_key",
+    "template": "assembly",
+    "object": "padlock",
+    "seconds": 5.3,
+    "params": {
+     "window": [
+      0.79922,
+      0.93404
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -26,
+     "at_master": 32.031,
+     "dur": 1.2
+    }
+   ]
+  },
+  {
+   "narration": "Back together. The right key is just the right heights.",
+   "source": "WIKI_PIN",
+   "visual": {
+    "type": "shot",
+    "label": "back_together",
+    "template": "assembly",
+    "object": "padlock",
+    "seconds": 2.59,
+    "params": {
+     "window": [
+      0.93404,
+      1.0
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "gain_db": -20,
+     "at_master": 37.833,
+     "dur": 0.2
+    }
+   ]
+  }
+ ]
+}
