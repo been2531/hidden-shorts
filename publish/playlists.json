@@ -3,174 +3,174 @@
   "note": "Series -> playlist map for Hidden Systems. Managed by tools/youtube_playlists.py. Publish JSON may carry \"playlist\": \"<key>\" or [\"<key>\", ...].",
   "series": {
     "tesla": {
-      "title": "Tesla Teardowns: Inside Every Machine 🤔",
-      "description": "Tesla cars, cells and robots taken apart and rebuilt in 3D, one hidden system per Short.",
+      "title": "EV & Robots Teardowns: Inside Every Machine 🤔",
+      "description": "Electric cars, batteries and robots from any maker, taken apart and rebuilt in 3D, one hidden system per Short.",
       "localizations": {
         "ar": [
-          "تفكيك تسلا: داخل كل آلة 🤔",
-          "سيارات وخلايا وروبوتات تسلا تُفكَّك ويُعاد تركيبها بالـ3D، نظام خفي واحد في كل Short."
+          "تفكيك السيارات الكهربائية والروبوتات: داخل كل آلة 🤔",
+          "سيارات كهربائية وبطاريات وروبوتات من أي شركة، تُفكَّك ويُعاد تركيبها بالـ3D، نظام خفي واحد في كل Short."
         ],
         "bn": [
-          "টেসলা টিয়ারডাউন: প্রতিটি মেশিনের ভেতরে 🤔",
-          "টেসলার গাড়ি, সেল আর রোবট 3D-তে খুলে আবার জোড়া লাগানো, প্রতি Short-এ একটি লুকানো সিস্টেম।"
+          "ইভি ও রোবট টিয়ারডাউন: প্রতিটি মেশিনের ভেতরে 🤔",
+          "যেকোনো নির্মাতার বৈদ্যুতিক গাড়ি, ব্যাটারি আর রোবট 3D-তে খুলে আবার জোড়া লাগানো, প্রতি Short-এ একটি লুকানো সিস্টেম।"
         ],
         "de": [
-          "Tesla zerlegt: In jeder Maschine 🤔",
-          "Teslas Autos, Zellen und Roboter in 3D zerlegt und wieder zusammengebaut, ein verborgenes System pro Short."
+          "E-Autos & Roboter zerlegt: In jeder Maschine 🤔",
+          "Elektroautos, Batterien und Roboter von jedem Hersteller, in 3D zerlegt und wieder zusammengebaut, ein verborgenes System pro Short."
         ],
         "es": [
-          "Tesla desmontado: dentro de cada máquina 🤔",
-          "Coches, celdas y robots de Tesla desmontados y rearmados en 3D, un sistema oculto por Short."
+          "Coches eléctricos y robots desmontados: dentro de cada máquina 🤔",
+          "Coches eléctricos, baterías y robots de cualquier marca, desmontados y rearmados en 3D, un sistema oculto por Short."
         ],
         "fr": [
-          "Tesla démonté : à l'intérieur de chaque machine 🤔",
-          "Voitures, cellules et robots Tesla démontés et remontés en 3D, un système caché par Short."
+          "Voitures électriques et robots démontés : à l'intérieur de chaque machine 🤔",
+          "Voitures électriques, batteries et robots de toutes marques, démontés et remontés en 3D, un système caché par Short."
         ],
         "he": [
-          "פירוק טסלה: בתוך כל מכונה 🤔",
-          "מכוניות, תאים ורובוטים של טסלה מפורקים ומורכבים מחדש בתלת־ממד, מערכת נסתרת אחת בכל Short."
+          "פירוק רכבים חשמליים ורובוטים: בתוך כל מכונה 🤔",
+          "רכבים חשמליים, סוללות ורובוטים מכל יצרן, מפורקים ומורכבים מחדש בתלת־ממד, מערכת נסתרת אחת בכל Short."
         ],
         "hi": [
-          "टेस्ला टियरडाउन: हर मशीन के अंदर 🤔",
-          "टेस्ला की कारें, सेल और रोबोट 3D में खोलकर फिर जोड़े गए, हर Short में एक छिपा सिस्टम।"
+          "ईवी और रोबोट टियरडाउन: हर मशीन के अंदर 🤔",
+          "किसी भी कंपनी की इलेक्ट्रिक कारें, बैटरियां और रोबोट 3D में खोलकर फिर जोड़े गए, हर Short में एक छिपा सिस्टम।"
         ],
         "id": [
-          "Bongkar Tesla: Di Dalam Setiap Mesin 🤔",
-          "Mobil, sel baterai, dan robot Tesla dibongkar dan dirakit ulang dalam 3D, satu sistem tersembunyi per Short."
+          "Bongkar Mobil Listrik & Robot: Di Dalam Setiap Mesin 🤔",
+          "Mobil listrik, baterai, dan robot dari produsen mana pun, dibongkar dan dirakit ulang dalam 3D, satu sistem tersembunyi per Short."
         ],
         "it": [
-          "Tesla smontata: dentro ogni macchina 🤔",
-          "Auto, celle e robot Tesla smontati e rimontati in 3D, un sistema nascosto per ogni Short."
+          "Auto elettriche e robot smontati: dentro ogni macchina 🤔",
+          "Auto elettriche, batterie e robot di qualsiasi marca, smontati e rimontati in 3D, un sistema nascosto per ogni Short."
         ],
         "ja": [
-          "テスラ分解：すべてのマシンの内部 🤔",
-          "テスラの車・電池セル・ロボットを3Dで分解して組み立て直す。1本のShortでひとつの隠れた仕組み。"
+          "EV＆ロボット分解：すべてのマシンの内部 🤔",
+          "あらゆるメーカーの電気自動車・バッテリー・ロボットを3Dで分解して組み立て直す。1本のShortでひとつの隠れた仕組み。"
         ],
         "ko": [
-          "테슬라 분해: 모든 기계의 속 🤔",
-          "테슬라의 차, 배터리 셀, 로봇을 3D로 분해하고 다시 조립해요. Short 하나에 숨은 시스템 하나."
+          "전기차·로봇 분해: 모든 기계의 속 🤔",
+          "어느 회사든 전기차, 배터리, 로봇을 3D로 분해하고 다시 조립해요. Short 하나에 숨은 시스템 하나."
         ],
         "ml": [
-          "ടെസ്‌ല ടിയർഡൗൺ: ഓരോ യന്ത്രത്തിന്റെയും ഉള്ളിൽ 🤔",
-          "ടെസ്‌ലയുടെ കാറുകൾ, സെല്ലുകൾ, റോബോട്ടുകൾ 3D-യിൽ അഴിച്ച് വീണ്ടും കൂട്ടിച്ചേർക്കുന്നു, ഓരോ Short-ലും ഒരു മറഞ്ഞ സിസ്റ്റം."
+          "ഇവി, റോബോട്ട് ടിയർഡൗൺ: ഓരോ യന്ത്രത്തിന്റെയും ഉള്ളിൽ 🤔",
+          "ഏത് നിർമ്മാതാവിന്റെയും ഇലക്ട്രിക് കാറുകൾ, ബാറ്ററികൾ, റോബോട്ടുകൾ 3D-യിൽ അഴിച്ച് വീണ്ടും കൂട്ടിച്ചേർക്കുന്നു, ഓരോ Short-ലും ഒരു മറഞ്ഞ സിസ്റ്റം."
         ],
         "nl": [
-          "Tesla uit elkaar: binnen in elke machine 🤔",
-          "Tesla-auto's, -cellen en -robots in 3D uit elkaar gehaald en weer in elkaar gezet, één verborgen systeem per Short."
+          "EV's & robots uit elkaar: binnen in elke machine 🤔",
+          "Elektrische auto's, batterijen en robots van elk merk, in 3D uit elkaar gehaald en weer in elkaar gezet, één verborgen systeem per Short."
         ],
         "pa": [
-          "ਟੈਸਲਾ ਟੀਅਰਡਾਊਨ: ਹਰ ਮਸ਼ੀਨ ਦੇ ਅੰਦਰ 🤔",
-          "ਟੈਸਲਾ ਦੀਆਂ ਕਾਰਾਂ, ਸੈੱਲ ਅਤੇ ਰੋਬੋਟ 3D ਵਿੱਚ ਖੋਲ੍ਹ ਕੇ ਮੁੜ ਜੋੜੇ, ਹਰ Short ਵਿੱਚ ਇੱਕ ਲੁਕਿਆ ਸਿਸਟਮ।"
+          "ਈਵੀ ਅਤੇ ਰੋਬੋਟ ਟੀਅਰਡਾਊਨ: ਹਰ ਮਸ਼ੀਨ ਦੇ ਅੰਦਰ 🤔",
+          "ਕਿਸੇ ਵੀ ਕੰਪਨੀ ਦੀਆਂ ਇਲੈਕਟ੍ਰਿਕ ਕਾਰਾਂ, ਬੈਟਰੀਆਂ ਅਤੇ ਰੋਬੋਟ 3D ਵਿੱਚ ਖੋਲ੍ਹ ਕੇ ਮੁੜ ਜੋੜੇ, ਹਰ Short ਵਿੱਚ ਇੱਕ ਲੁਕਿਆ ਸਿਸਟਮ।"
         ],
         "pl": [
-          "Tesla rozebrana: wnętrze każdej maszyny 🤔",
-          "Auta, ogniwa i roboty Tesli rozebrane i złożone w 3D, jeden ukryty system w każdym Shorcie."
+          "Auta elektryczne i roboty rozebrane: wnętrze każdej maszyny 🤔",
+          "Auta elektryczne, baterie i roboty dowolnego producenta rozebrane i złożone w 3D, jeden ukryty system w każdym Shorcie."
         ],
         "pt": [
-          "Tesla desmontada: por dentro de cada máquina 🤔",
-          "Carros, células e robôs da Tesla desmontados e remontados em 3D, um sistema oculto por Short."
+          "Carros elétricos e robôs desmontados: por dentro de cada máquina 🤔",
+          "Carros elétricos, baterias e robôs de qualquer marca, desmontados e remontados em 3D, um sistema oculto por Short."
         ],
         "ru": [
-          "Разбор Tesla: внутри каждой машины 🤔",
-          "Машины, элементы и роботы Tesla разобраны и собраны в 3D, одна скрытая система в каждом Short."
+          "Разбор электромобилей и роботов: внутри каждой машины 🤔",
+          "Электромобили, батареи и роботы любых производителей, разобранные и собранные в 3D, одна скрытая система в каждом Short."
         ],
         "ta": [
-          "டெஸ்லா பிரிப்பு: ஒவ்வொரு இயந்திரத்தின் உள்ளே 🤔",
-          "டெஸ்லாவின் கார்கள், செல்கள், ரோபோக்கள் 3D-யில் பிரித்து மீண்டும் இணைக்கப்படுகின்றன, ஒவ்வொரு Short-இலும் ஒரு மறைந்த அமைப்பு."
+          "மின்சார வாகனம், ரோபோ பிரிப்பு: ஒவ்வொரு இயந்திரத்தின் உள்ளே 🤔",
+          "எந்த நிறுவனத்தின் மின்சார கார்கள், பேட்டரிகள், ரோபோக்களும் 3D-யில் பிரித்து மீண்டும் இணைக்கப்படுகின்றன, ஒவ்வொரு Short-இலும் ஒரு மறைந்த அமைப்பு."
         ],
         "te": [
-          "టెస్లా టియర్‌డౌన్: ప్రతి యంత్రం లోపల 🤔",
-          "టెస్లా కార్లు, సెల్స్, రోబోట్లు 3Dలో విడదీసి మళ్లీ కూర్చినవి, ప్రతి Shortలో ఒక దాగిన వ్యవస్థ."
+          "ఈవీ & రోబోట్ టియర్‌డౌన్: ప్రతి యంత్రం లోపల 🤔",
+          "ఏ తయారీదారుదైనా ఎలక్ట్రిక్ కార్లు, బ్యాటరీలు, రోబోట్లు 3Dలో విడదీసి మళ్లీ కూర్చినవి, ప్రతి Shortలో ఒక దాగిన వ్యవస్థ."
         ],
         "uk": [
-          "Розбір Tesla: всередині кожної машини 🤔",
-          "Авто, елементи й роботи Tesla розібрані та зібрані в 3D, одна прихована система в кожному Short."
+          "Розбір електромобілів і роботів: всередині кожної машини 🤔",
+          "Електромобілі, батареї та роботи будь-яких виробників, розібрані й зібрані в 3D, одна прихована система в кожному Short."
         ]
       }
     },
     "spacex": {
-      "title": "SpaceX Hardware: How It Really Works 🤔",
-      "description": "Rockets, engines and satellites, taken apart into the few parts that matter.",
+      "title": "Rockets & Space Tech: How It Really Works 🤔",
+      "description": "Rockets, engines and satellites from any company, taken apart into the few parts that matter.",
       "localizations": {
         "ar": [
-          "عتاد سبيس إكس: كيف يعمل حقًا 🤔",
-          "صواريخ ومحركات وأقمار صناعية مفككة إلى الأجزاء القليلة المهمة."
+          "الصواريخ وتقنيات الفضاء: كيف تعمل حقًا 🤔",
+          "صواريخ ومحركات وأقمار صناعية من أي شركة، مفككة إلى الأجزاء القليلة المهمة."
         ],
         "bn": [
-          "স্পেসএক্স হার্ডওয়্যার: আসলে কীভাবে কাজ করে 🤔",
-          "রকেট, ইঞ্জিন আর স্যাটেলাইট, খুলে দেখানো হয়েছে শুধু জরুরি কয়েকটি অংশে।"
+          "রকেট ও মহাকাশ প্রযুক্তি: আসলে কীভাবে কাজ করে 🤔",
+          "যেকোনো কোম্পানির রকেট, ইঞ্জিন আর স্যাটেলাইট, খুলে দেখানো হয়েছে শুধু জরুরি কয়েকটি অংশে।"
         ],
         "de": [
-          "SpaceX-Hardware: Wie sie wirklich funktioniert 🤔",
-          "Raketen, Triebwerke und Satelliten, zerlegt in die wenigen Teile, die zählen."
+          "Raketen & Raumfahrttechnik: Wie sie wirklich funktionieren 🤔",
+          "Raketen, Triebwerke und Satelliten von jedem Unternehmen, zerlegt in die wenigen Teile, die zählen."
         ],
         "es": [
-          "Hardware de SpaceX: cómo funciona de verdad 🤔",
-          "Cohetes, motores y satélites desmontados en las pocas piezas que importan."
+          "Cohetes y tecnología espacial: cómo funcionan de verdad 🤔",
+          "Cohetes, motores y satélites de cualquier empresa, desmontados en las pocas piezas que importan."
         ],
         "fr": [
-          "Matériel SpaceX : comment ça marche vraiment 🤔",
-          "Fusées, moteurs et satellites démontés en quelques pièces essentielles."
+          "Fusées et technologie spatiale : comment ça marche vraiment 🤔",
+          "Fusées, moteurs et satellites de toutes les entreprises, démontés en quelques pièces essentielles."
         ],
         "he": [
-          "החומרה של SpaceX: איך זה באמת עובד 🤔",
-          "רקטות, מנועים ולוויינים מפורקים לחלקים המעטים שחשובים."
+          "רקטות וטכנולוגיית חלל: איך זה באמת עובד 🤔",
+          "רקטות, מנועים ולוויינים מכל חברה, מפורקים לחלקים המעטים שחשובים."
         ],
         "hi": [
-          "स्पेसएक्स हार्डवेयर: असल में कैसे काम करता है 🤔",
-          "रॉकेट, इंजन और सैटेलाइट, उन कुछ हिस्सों में खोले गए जो सच में मायने रखते हैं।"
+          "रॉकेट और अंतरिक्ष तकनीक: असल में कैसे काम करती है 🤔",
+          "किसी भी कंपनी के रॉकेट, इंजन और सैटेलाइट, उन कुछ हिस्सों में खोले गए जो सच में मायने रखते हैं।"
         ],
         "id": [
-          "Perangkat SpaceX: Cara Kerja Sebenarnya 🤔",
-          "Roket, mesin, dan satelit dibongkar menjadi beberapa bagian yang penting."
+          "Roket & Teknologi Antariksa: Cara Kerja Sebenarnya 🤔",
+          "Roket, mesin, dan satelit dari perusahaan mana pun, dibongkar menjadi beberapa bagian yang penting."
         ],
         "it": [
-          "Hardware SpaceX: come funziona davvero 🤔",
-          "Razzi, motori e satelliti smontati nei pochi pezzi che contano."
+          "Razzi e tecnologia spaziale: come funzionano davvero 🤔",
+          "Razzi, motori e satelliti di qualsiasi azienda, smontati nei pochi pezzi che contano."
         ],
         "ja": [
-          "SpaceXハードウェア：本当の仕組み 🤔",
-          "ロケット、エンジン、衛星を、本当に大事な数個の部品に分解。"
+          "ロケット＆宇宙テック：本当の仕組み 🤔",
+          "あらゆる企業のロケット、エンジン、衛星を、本当に大事な数個の部品に分解。"
         ],
         "ko": [
-          "SpaceX 하드웨어: 진짜 작동 원리 🤔",
-          "로켓, 엔진, 위성을 꼭 필요한 몇 개 부품으로 분해해요."
+          "로켓·우주 기술: 진짜 작동 원리 🤔",
+          "어느 회사든 로켓, 엔진, 위성을 꼭 필요한 몇 개 부품으로 분해해요."
         ],
         "ml": [
-          "സ്‌പേസ്‌എക്‌സ് ഹാർഡ്‌വെയർ: യഥാർത്ഥത്തിൽ എങ്ങനെ പ്രവർത്തിക്കുന്നു 🤔",
-          "റോക്കറ്റുകൾ, എഞ്ചിനുകൾ, ഉപഗ്രഹങ്ങൾ — പ്രധാനപ്പെട്ട ചില ഭാഗങ്ങളായി അഴിച്ചെടുത്തത്."
+          "റോക്കറ്റുകളും ബഹിരാകാശ സാങ്കേതികവിദ്യയും: യഥാർത്ഥത്തിൽ എങ്ങനെ പ്രവർത്തിക്കുന്നു 🤔",
+          "ഏത് കമ്പനിയുടെയും റോക്കറ്റുകൾ, എഞ്ചിനുകൾ, ഉപഗ്രഹങ്ങൾ — പ്രധാനപ്പെട്ട ചില ഭാഗങ്ങളായി അഴിച്ചെടുത്തത്."
         ],
         "nl": [
-          "SpaceX-hardware: hoe het echt werkt 🤔",
-          "Raketten, motoren en satellieten, uit elkaar gehaald tot de paar onderdelen die ertoe doen."
+          "Raketten & ruimtetechniek: hoe het echt werkt 🤔",
+          "Raketten, motoren en satellieten van elk bedrijf, uit elkaar gehaald tot de paar onderdelen die ertoe doen."
         ],
         "pa": [
-          "ਸਪੇਸਐਕਸ ਹਾਰਡਵੇਅਰ: ਅਸਲ ਵਿੱਚ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ 🤔",
-          "ਰਾਕੇਟ, ਇੰਜਣ ਅਤੇ ਸੈਟੇਲਾਈਟ, ਉਹਨਾਂ ਕੁਝ ਹਿੱਸਿਆਂ ਵਿੱਚ ਖੋਲ੍ਹੇ ਜੋ ਮਾਇਨੇ ਰੱਖਦੇ ਹਨ।"
+          "ਰਾਕੇਟ ਅਤੇ ਪੁਲਾੜ ਤਕਨੀਕ: ਅਸਲ ਵਿੱਚ ਕਿਵੇਂ ਕੰਮ ਕਰਦੀ ਹੈ 🤔",
+          "ਕਿਸੇ ਵੀ ਕੰਪਨੀ ਦੇ ਰਾਕੇਟ, ਇੰਜਣ ਅਤੇ ਸੈਟੇਲਾਈਟ, ਉਹਨਾਂ ਕੁਝ ਹਿੱਸਿਆਂ ਵਿੱਚ ਖੋਲ੍ਹੇ ਜੋ ਮਾਇਨੇ ਰੱਖਦੇ ਹਨ।"
         ],
         "pl": [
-          "Sprzęt SpaceX: jak naprawdę działa 🤔",
-          "Rakiety, silniki i satelity rozebrane na kilka części, które się liczą."
+          "Rakiety i technika kosmiczna: jak naprawdę działają 🤔",
+          "Rakiety, silniki i satelity dowolnej firmy rozebrane na kilka części, które się liczą."
         ],
         "pt": [
-          "Hardware da SpaceX: como funciona de verdade 🤔",
-          "Foguetes, motores e satélites desmontados nas poucas peças que importam."
+          "Foguetes e tecnologia espacial: como funcionam de verdade 🤔",
+          "Foguetes, motores e satélites de qualquer empresa, desmontados nas poucas peças que importam."
         ],
         "ru": [
-          "Техника SpaceX: как это работает на самом деле 🤔",
-          "Ракеты, двигатели и спутники, разобранные на несколько главных деталей."
+          "Ракеты и космические технологии: как это работает на самом деле 🤔",
+          "Ракеты, двигатели и спутники любых компаний, разобранные на несколько главных деталей."
         ],
         "ta": [
-          "ஸ்பேஸ்எக்ஸ் வன்பொருள்: உண்மையில் எப்படி வேலை செய்கிறது 🤔",
-          "ராக்கெட்டுகள், இயந்திரங்கள், செயற்கைக்கோள்கள் — முக்கியமான சில பாகங்களாகப் பிரிக்கப்பட்டவை."
+          "ராக்கெட்டுகள், விண்வெளி தொழில்நுட்பம்: உண்மையில் எப்படி வேலை செய்கின்றன 🤔",
+          "எந்த நிறுவனத்தின் ராக்கெட்டுகள், இயந்திரங்கள், செயற்கைக்கோள்களும் — முக்கியமான சில பாகங்களாகப் பிரிக்கப்பட்டவை."
         ],
         "te": [
-          "స్పేస్‌ఎక్స్ హార్డ్‌వేర్: నిజంగా ఎలా పనిచేస్తుంది 🤔",
-          "రాకెట్లు, ఇంజిన్లు, ఉపగ్రహాలు — ముఖ్యమైన కొన్ని భాగాలుగా విడదీసినవి."
+          "రాకెట్లు & అంతరిక్ష సాంకేతికత: నిజంగా ఎలా పనిచేస్తాయి 🤔",
+          "ఏ కంపెనీదైనా రాకెట్లు, ఇంజిన్లు, ఉపగ్రహాలు — ముఖ్యమైన కొన్ని భాగాలుగా విడదీసినవి."
         ],
         "uk": [
-          "Техніка SpaceX: як це працює насправді 🤔",
-          "Ракети, двигуни й супутники, розібрані на кілька головних деталей."
+          "Ракети й космічні технології: як це працює насправді 🤔",
+          "Ракети, двигуни й супутники будь-яких компаній, розібрані на кілька головних деталей."
         ]
       }
     },
