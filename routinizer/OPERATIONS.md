@@ -30,6 +30,12 @@
   - 메타, 번역, 썸네일이 갖춰지고 QC가 통과하면 `rz_auto_upload`가 업로드한다.
     - 실행: `tools/youtube_upload.py publish/hs_NNN.json --confirm-upload` → `rz_youtube_upload.py`
     - 비공개로 먼저 올린다.
+    - **승인 썸네일 자동 설정 (Hidden 전용)**: 업로드 직후(아직 비공개, 게이트 등록 전) `thumbnails.set`을 한 번 호출한다.
+      - 조건: `channels.json`의 `thumbnail_set`이 `"allowlist"`(hidden만; globeflip은 null)이고, topic_id가 `approvals/hidden/thumbnails.approved.json`에 있고, 파일의 현재 sha256이 승인 당시 값과 같을 때만.
+      - sha 불일치/파일 없음: 설정하지 않고 `thumb_changed_needs_reapproval` 알림 1건 → 중현 님 재승인 후 allowlist 갱신.
+      - 403/429/기타 오류: 재시도 없이 `thumb_set_failed`/`thumb_set_quota` 알림 1건. 영상은 비공개 유지.
+      - 결과는 업로드 기록 `thumbnail_set`에 남는다. 이미 올라간 비공개 영상 보충: `rz_youtube_upload.py thumb-backfill --channel hidden [--dry-run]`(기록당 1회).
+      - 현재 allowlist(11/04 14:26 KST, Hidden Systems 채팅 t132s543 답변): hs_004, hs_009–hs_015의 `out/thumbs/hs_0NN_final.jpg` 8개. 새 썸네일은 중현 님 승인 후에만 추가한다.
   - Studio에 썸네일이 확인되면 `flipcut_publish_gate`(채널 인식)가 publishAt을 적용해 예약/공개한다.
 - **GlobeFlip**
   - 렌더와 QC는 아직 Shorts Studio(flipcut ggt / render 스크립트)가 실행한다.
@@ -42,10 +48,10 @@
 ## 2. 봇과 스크립트의 역할
 - **봇** (AI 배치 단계에서만 깨운다)
   - Hidden Systems / Shorts Studio: 대본, 오브젝트, 메타, 번역, 썸네일 이미지
-  - Studio 수동 작업: 썸네일 설정, 첫 댓글 고정
+  - Studio 수동 작업: 썸네일 설정(GlobeFlip, 그리고 allowlist에 없는 Hidden 썸네일), 첫 댓글 고정
 - **스크립트**: TTS, 자막/srt, 렌더, QC, 업로드, 예약/공개 게이트, 댓글 게시, 통계, 상태 점검, 백업
 - **금지 사항**
-  - 어떤 경로에서도 `thumbnails.set`을 호출하지 않는다.
+  - `thumbnails.set`은 호출하지 않는다. **유일한 예외**: Hidden 채널, `approvals/hidden/thumbnails.approved.json`에 있고 sha256이 일치하는 파일만(`rz_youtube_upload.py`의 allowlist 경로). 다른 채널/파일/스크립트에서는 금지.
   - xAI API는 쓰지 않는다.
   - 토큰을 출력하거나 커밋하지 않는다.
   - `next6/eng_test/geo_template`은 건드리지 않는다.
@@ -67,7 +73,7 @@
 
 - 같이 쓰는 라이브러리:
   - `rz_loadgate.py`: `check` / `wait` / `run`. 부하가 load1 < 4.8, 여유 메모리 > 2 GB일 때만 무거운 작업을 시작한다.
-  - `rz_youtube_upload.py`: upload / diff / approve-topic / status.
+  - `rz_youtube_upload.py`: upload / diff / approve-topic / status / thumb-backfill.
   - 그 밖에 `channels.json`, `rz_srt_from_render.py`, `rz_common.py`.
 - 설정 파일:
   - `supervisor_config.json`
@@ -84,6 +90,7 @@
 - 주요 kind:
   - 게이트: `thumb_needed`, `scope_missing`, `flip_uncertain`, `video_missing`
   - 업로드: `upload_refused`(승인/QC/썸네일/번역/srt/doNotUpload), `upload_failed`, `upload_poststep_failed`, `auto_uploaded`
+  - 썸네일(Hidden allowlist): `thumb_changed_needs_reapproval`, `thumb_set_failed`, `thumb_set_quota`
   - 렌더: `episode_ready`, `qa_fail`
   - 기타: `ai_step_pending`, `watcher_restarted`, `watcher_crashloop`, `backup_secret_skipped`
 

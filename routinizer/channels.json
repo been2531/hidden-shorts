@@ -1,5 +1,5 @@
 {
- "_doc": "Channel profiles for rz_youtube_upload.py and the publish gate (token PATHS only, no secrets). Every key under a channel is a default that meta.json can override (same key name; playlistId/captions_srt null in meta = skip that step).",
+ "_doc": "Channel profiles for rz_youtube_upload.py and the publish gate (token PATHS only, no secrets). Every key under a channel is a default that meta.json can override (same key name; playlistId/captions_srt null in meta = skip that step). thumbnail_set: \"allowlist\" = after upload (still private) call thumbnails.set ONLY with the owner-approved file in approvals/<channel>/thumbnails.approved.json whose sha256 still matches; null = never (Studio/manual, gate waits).",
  "globeflip": {
   "channel_id": "UCnHLNv3MZ3WuPRThbD5q8gA",
   "title": "GlobeFlip (ex FlipCut)",
@@ -48,7 +48,8 @@
    "time_kst": "10:00",
    "min_lead_hours": 48,
    "_src": "meta approved_by '중현 님 t785u (pre-render + schedule every Mon/Wed/Fri slot)'; FlipCut publish window Mon/Wed/Fri; scheduled 11/06 Fri, 11/09 Mon"
-  }
+  },
+  "thumbnail_set": null
  },
  "hidden": {
   "channel_id": "UCVmFq5azypW651i7pZJdcUg",
@@ -100,6 +101,7 @@
    "time_kst": "22:00",
    "min_lead_hours": 72,
    "_src": "owner: Hidden posts Tue/Thu/Sat 22:00 KST (2026-11-04)"
-  }
+  },
+  "thumbnail_set": "allowlist"
  }
 }

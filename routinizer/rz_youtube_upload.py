@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Unified YouTube uploader for all channels (routinizer-owned, stdlib only, no xAI, never thumbnails.set).
+"""Unified YouTube uploader for all channels (routinizer-owned, stdlib only, no xAI).
+thumbnails.set: ONLY for a channel whose profile has thumbnail_set="allowlist" (hidden) and ONLY for an owner-approved file
+in approvals/<channel>/thumbnails.approved.json whose sha256 still matches (see set_allowlisted_thumb). Never anywhere else.
 
   rz_youtube_upload.py upload --channel globeflip|hidden --meta META.json --video VIDEO.mp4 [--qc QC.json] [--dry-run]
   rz_youtube_upload.py approve-topic --channel C --topic-id ID --topic "..." --by "중현 님" --msg "<chat msg id / quote>"
   rz_youtube_upload.py status --channel C [--topic-id ID]
   rz_youtube_upload.py diff --channel C --meta META.json [--video-id LIVE_ID]   (read-only settings-parity check)
+  rz_youtube_upload.py thumb-backfill --channel hidden [--dry-run]   (allowlisted thumb once for already-uploaded private videos)
 
 Contract (all must hold, else REFUSE + one `upload_refused` alert in /home/box/routinizer/alerts.jsonl):
   1. Topic approval  /home/box/routinizer/approvals/<channel>/<topic_id>.approved.json
@@ -307,6 +310,124 @@ def validate_extra(p, meta, body, steps):
     return warns
 
 
+# ---------------- approved-thumbnail allowlist (hidden only) ----------------
+THUMB_SET_URL = "https://www.googleapis.com/upload/youtube/v3/thumbnails/set"
+
+
+def thumb_allowlist_path(channel):
+    return os.path.join(APPROVALS, channel, "thumbnails.approved.json")
+
+
+def thumb_decision(p, channel, topic_id):
+    """-> dict(action=set|skip|refuse, reason, file, sha256). Pure local check, no network.
+    set    : profile thumbnail_set == "allowlist", topic in the owner allowlist, file exists and sha256 unchanged
+    refuse : allowlisted but the file changed/missing -> needs re-approval (caller alerts thumb_changed_needs_reapproval)
+    skip   : flag off (GlobeFlip) or topic not allowlisted -> Studio/manual path, the gate waits as before"""
+    if p.get("thumbnail_set") != "allowlist":
+        return dict(action="skip", reason="thumbnail_set disabled for channel")
+    try:
+        al = json.load(open(thumb_allowlist_path(channel), encoding="utf-8"))
+    except (OSError, ValueError):
+        return dict(action="skip", reason="no thumbnail allowlist")
+    if al.get("channel") != channel or al.get("channel_id") != p.get("channel_id") or not al.get("approved_by"):
+        return dict(action="skip", reason="allowlist channel/approval mismatch")
+    it = (al.get("items") or {}).get(topic_id)
+    if not it or not it.get("file") or not it.get("sha256"):
+        return dict(action="skip", reason=f"{topic_id} not in thumbnail allowlist")
+    f = it["file"]
+    if not os.path.isfile(f):
+        return dict(action="refuse", reason=f"allowlisted file missing: {f}", file=f, sha256=it["sha256"])
+    cur = sha256(f)
+    if cur != it["sha256"]:
+        return dict(action="refuse", reason=f"file changed since approval (sha {cur[:12]} != approved {it['sha256'][:12]})",
+                    file=f, sha256=it["sha256"], current_sha256=cur)
+    return dict(action="set", reason="allowlisted + sha256 match", file=f, sha256=cur, approved_by=al["approved_by"],
+                source=al.get("source"))
+
+
+def set_allowlisted_thumb(at, vid, dec):
+    """ONE thumbnails.set attempt (no retry loop). Re-verifies sha256 right before sending. -> result string."""
+    if dec.get("action") != "set":
+        return "not set: " + dec.get("reason", "")
+    data = open(dec["file"], "rb").read()
+    if hashlib.sha256(data).hexdigest() != dec["sha256"]:
+        return "not set: file changed during upload"
+    req = urllib.request.Request(THUMB_SET_URL + "?videoId=" + urllib.parse.quote(vid) + "&uploadType=media", data=data, method="POST",
+                                 headers={"Authorization": "Bearer " + at, "Content-Type": "image/jpeg"})
+    try:
+        r = json.loads(urllib.request.urlopen(req, timeout=120).read() or b"{}")
+        return "ok " + ",".join(sorted((r.get("items") or [{}])[0].keys()))
+    except urllib.error.HTTPError as e:
+        try:
+            why = json.loads(e.read()).get("error", {}).get("errors", [{}])[0].get("reason", "")
+        except ValueError:
+            why = ""
+        return f"ERROR {e.code} {why}".strip()
+    except (urllib.error.URLError, OSError) as e:
+        return f"ERROR network {type(e).__name__}"
+
+
+def apply_thumb(st, channel, vid, dec, rec, dry=False):
+    """Set (or refuse) the allowlisted thumbnail for a private video, record it, alert once on problems."""
+    if dec["action"] == "refuse":
+        rec["thumbnail_set"] = dict(result="refused", reason=dec["reason"], at=rz.iso())
+        if not dry:
+            rz.alert(st, "thumb_changed_needs_reapproval", f"{channel}:{rec.get('topic_id')}",
+                     f"{rec.get('topic_id')} ({vid}): {dec['reason']}; NOT set. Owner must re-approve the thumbnail "
+                     f"(update {thumb_allowlist_path(channel)}); the publish gate keeps it private until a thumb matches.",
+                     severity="warn", repeat_hours=24 * 365, videoId=vid, file=dec.get("file")); st.save()
+        return rec["thumbnail_set"]
+    if dec["action"] != "set":
+        rec["thumbnail_set"] = dict(result="skipped", reason=dec["reason"])
+        return rec["thumbnail_set"]
+    if dry:
+        rec["thumbnail_set"] = dict(result="would set", file=dec["file"], sha256=dec["sha256"][:12])
+        return rec["thumbnail_set"]
+    res = set_allowlisted_thumb(rec["_at"], vid, dec)
+    rec["thumbnail_set"] = dict(result=res, file=dec["file"], sha256=dec["sha256"], at=rz.iso(), approved_by=dec.get("approved_by"))
+    if not res.startswith("ok"):
+        code = res.split()[1] if len(res.split()) > 1 else ""
+        kind = "thumb_set_quota" if code == "429" or "quota" in res.lower() or "ratelimit" in res.lower() else "thumb_set_failed"
+        rz.alert(st, kind, f"{channel}:{vid}", f"{rec.get('topic_id')} ({vid}) thumbnails.set {res}; not retried. Video stays private; "
+                 f"the gate publishes once a matching thumb is live (Studio upload of {dec['file']} also works).",
+                 severity="error", repeat_hours=24 * 365, videoId=vid, studio_edit=f"https://studio.youtube.com/video/{vid}/edit"); st.save()
+    return rec["thumbnail_set"]
+
+
+def thumb_backfill(a):
+    """Already-uploaded private videos whose topic is allowlisted and that never got a thumbnail_set attempt: set it ONCE."""
+    st = rz.State(NAME + ("_dry" if a.dry_run else ""))
+    p = profile(a.channel)
+    d = rec_dir(a.channel)
+    todo = []
+    for f in sorted(os.listdir(d)):
+        if not f.endswith(".json"):
+            continue
+        r = json.load(open(os.path.join(d, f), encoding="utf-8"))
+        if r.get("video_id") and r.get("state") == "uploaded" and "thumbnail_set" not in r:
+            dec = thumb_decision(p, a.channel, r.get("topic_id"))
+            if dec["action"] != "skip":
+                todo.append((r, dec))
+    if not todo:
+        print("thumb-backfill: nothing to do"); return 0
+    at = None
+    if not a.dry_run:
+        at, _ = access_token(p); channel_guard(p, at)
+    for r, dec in todo:
+        if not a.dry_run:
+            st_, _, v = http("GET", Y + "/videos?part=status&id=" + r["video_id"], at=at, ok=(200,))
+            s = (v.get("items") or [{}])[0].get("status", {})
+            if st_ != 200 or s.get("privacyStatus") != "private":
+                print(r["topic_id"], r["video_id"], "skip: not private / not found"); continue
+        r["_at"] = at
+        res = apply_thumb(st, a.channel, r["video_id"], dec, r, dry=a.dry_run)
+        r.pop("_at", None)
+        if not a.dry_run:
+            save_rec(r)
+        print(r["topic_id"], r["video_id"], json.dumps(res, ensure_ascii=False))
+    return 0
+
+
 # ---------------- records ----------------
 def rec_dir(channel):
     d = os.path.join(UPLOADS, channel)
@@ -429,6 +550,7 @@ def upload(a):
         thumb = _abs(meta_dir, meta.get("thumbnail_file"), p.get("repo"))
         if not thumb or not os.path.exists(thumb):
             raise Refuse(2, f"local thumbnail missing ({thumb}); the publish gate needs it", key=f"thumb:{topic_id}")
+        tdec = thumb_decision(p, a.channel, topic_id)
         pa, pv = intended(meta)
         import rz_cadence
         bad = rz_cadence.check(a.channel, pa, topic_id) if pa else None
@@ -451,7 +573,8 @@ def upload(a):
     plan = dict(channel=a.channel, channel_id=p["channel_id"], topic=appr.get("topic"), topic_id=topic_id,
                 approved_by=appr["approved_by"], qc=qc, thumb=thumb, intended_publishAt=pa, intended_privacy=pv,
                 upload_status=body["status"], parts=list(body), localizations=len(body.get("localizations", {})),
-                post_steps={k: (v if k != "first_comment" else "queued") for k, v in steps.items()}, warnings=warns)
+                post_steps={k: (v if k != "first_comment" else "queued") for k, v in steps.items()}, warnings=warns,
+                thumbnail_set={k: tdec.get(k) for k in ("action", "reason", "file")})
     if a.dry_run:
         print(json.dumps(dict(plan, dry_run=True), ensure_ascii=False, indent=1))
         print("DRY RUN ok (channel verified, approval + QC + thumbnail ok; nothing uploaded)")
@@ -472,6 +595,21 @@ def upload(a):
     rec.update(state="uploaded", video_id=vid, url=f"https://youtube.com/shorts/{vid}", uploaded_at=rz.iso(),
                uploaded_status=v.get("status", {}).get("privacyStatus"))
     save_rec(rec)
+    if tdec["action"] != "skip":   # hidden allowlist: set the approved thumb while still private, before the gate sees it
+        rec["_at"] = at
+        try:
+            apply_thumb(st, a.channel, vid, tdec, rec)
+        except Exception as ex:  # noqa: BLE001  never let the thumb step stop gate registration
+            rec["thumbnail_set"] = dict(result=f"ERROR {type(ex).__name__}: {str(ex)[:150]}", at=rz.iso())
+            rz.alert(st, "thumb_set_failed", f"{a.channel}:{vid}", f"{vid} thumbnail step crashed: {rec['thumbnail_set']['result']}; not retried",
+                     severity="error", repeat_hours=24 * 365); st.save()
+        finally:
+            rec.pop("_at", None)
+        if str(rec["thumbnail_set"].get("result", "")).startswith("ok"):
+            thumb = tdec["file"]   # the gate must compare against exactly the file that was set
+        save_rec(rec)
+    elif p.get("thumbnail_set") == "allowlist":
+        rec["thumbnail_set"] = dict(result="skipped", reason=tdec["reason"]); save_rec(rec)
     try:
         register_gate(vid, meta_path, meta, a.channel, pa, pv, thumb, rec["uploaded_status"])
         rec["gate"] = "registered"
@@ -501,7 +639,8 @@ def upload(a):
                 rz.atomic_write_json(p["pending_comments"], pc)
         rec["first_comment"] = "queued"
     save_rec(rec)
-    print(json.dumps(dict(video_id=vid, url=rec["url"], state="uploaded private", gate=rec["gate"], intended_publishAt=pa,
+    print(json.dumps(dict(video_id=vid, url=rec["url"], state="uploaded private", gate=rec["gate"], thumbnail_set=rec.get("thumbnail_set"),
+                          intended_publishAt=pa,
                           intended_privacy=pv, post_steps=rec.get("post_steps"), warnings=warns), ensure_ascii=False))
     return 0
 
@@ -671,9 +810,10 @@ def main():
     s = sub.add_parser("status"); s.add_argument("--channel", required=True); s.add_argument("--topic-id")
     d = sub.add_parser("diff"); d.add_argument("--channel", required=True); d.add_argument("--meta", required=True)
     d.add_argument("--video-id", help="live reference video (read-only videos/captions/playlistItems/commentThreads.list)")
+    b = sub.add_parser("thumb-backfill"); b.add_argument("--channel", required=True); b.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     try:
-        sys.exit({"upload": upload, "approve-topic": approve_topic, "status": status, "diff": diff}[a.cmd](a))
+        sys.exit({"upload": upload, "approve-topic": approve_topic, "status": status, "diff": diff, "thumb-backfill": thumb_backfill}[a.cmd](a))
     except Refuse as e:
         print(("OK (nothing to do): " if e.code == 0 else "REFUSED: ") + str(e), file=sys.stderr)
         sys.exit(e.code)

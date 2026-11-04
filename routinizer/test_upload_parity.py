@@ -20,6 +20,7 @@ def fake_http(method, url, body=None, raw=None, headers=None, at=None, tries=4, 
     return 404, {}, {}
 U.http = fake_http
 U.register_gate = lambda *a, **k: calls.append(("GATE", a[0], k))
+import rz_cadence; rz_cadence.check = lambda *a, **k: None   # cadence has its own test; fixture date predates the cadence rule
 P = U.profile("globeflip")
 # sandboxed episode copy (hormuz), pending comments in temp
 src = "/workspace/next6/eng_test/country/hormuz-chokepoint"
@@ -44,6 +45,7 @@ pl = next(c for c in calls if "playlistItems" in c[2]); assert pl[3]["snippet"][
 rs = next(c for c in calls if "/videos?part=status" in c[2]); assert rs[3]["status"]["containsSyntheticMedia"] is True
 assert json.load(open(P["pending_comments"]))[0]["videoId"] == "FAKEVID0001"
 assert not any(c[0] == "ALERT" for c in calls)
+assert "thumbnail_set" not in json.load(open(os.path.join(U.UPLOADS, "globeflip", U.sha256(ep + "/v.mp4") + ".json")))  # globeflip: no thumbnails.set
 order = [c[1] for c in calls if c[0] in ("POST", "PUT")]
 print("rc", rc, "order", order)
 # idempotent: second run refuses
