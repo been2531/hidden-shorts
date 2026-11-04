@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Auto-upload watcher (no AI): when an APPROVED topic has every AI artifact (rz_ai_queue needs=[]), a rendered mp4 and
+(Hidden) a QC-pass summary.json, run the channel's upload step once -> rz_youtube_upload.py (private-first; the publish gate
+schedules/publishes after the Studio thumbnail is confirmed). rz_youtube_upload enforces approval/QC/thumbnail/channel/
+localizations/never-twice and raises one alert on refusal; this watcher retries only when meta.json or the mp4 changes.
+
+  rz_auto_upload.py --once [--dry-run]     # report / do one pass
+  rz_auto_upload.py --interval 600         # supervisor watcher
+"""
+import argparse, json, os, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import rz_common as rz  # noqa: E402
+import rz_ai_queue as aiq  # noqa: E402
+
+NAME = "rz_auto_upload"
+
+
+def qc_pass_hidden(st):
+    try:
+        s = json.load(open(os.path.join(os.path.dirname(st["mp4"]), "summary.json")))
+        return bool(s.get("qa_pass")) and os.path.abspath(s.get("mp4", "")) == os.path.abspath(st["mp4"])
+    except (OSError, ValueError):
+        return False
+
+
+def candidates():
+    out = []
+    for ch, tid, a in aiq.approved_topics():
+        st = aiq.status(ch, tid)
+        if st["needs"]:
+            out.append((ch, tid, None, f"waiting for AI step {st['needs']}")); continue
+        if not st["rendered"]:
+            out.append((ch, tid, None, "waiting for render")); continue
+        if ch == "hidden":
+            if not qc_pass_hidden(st):
+                out.append((ch, tid, None, "waiting for QC pass (out/<id>/summary.json qa_pass)")); continue
+            if os.path.exists(f"{aiq.HS}/publish/{tid}.main.upload.json"):
+                out.append((ch, tid, None, "already uploaded")); continue
+            cmd = ["python3", "tools/youtube_upload.py", f"publish/{tid}.json", "--confirm-upload"]; cwd = aiq.HS
+        else:
+            m = aiq._j(st["meta"]) or {}
+            up = aiq._j(os.path.join(os.path.dirname(st["meta"]), "upload.json")) or {}
+            if m.get("doNotUpload"):
+                out.append((ch, tid, None, "meta.doNotUpload true")); continue
+            if up.get("id"):
+                out.append((ch, tid, None, f"already uploaded {up['id']}")); continue
+            ep = os.path.dirname(st["meta"])
+            cmd = ["python3", f"{ep}/upload_scheduled.py", st["meta"], "--go"]; cwd = ep
+        sig = f"{os.path.getmtime(st['meta']):.0f}:{os.path.getmtime(st['mp4']):.0f}"
+        out.append((ch, tid, dict(cmd=cmd, cwd=cwd, sig=sig), "ready"))
+    return out
+
+
+def run_once(st, dry):
+    did = []
+    for ch, tid, job, why in candidates():
+        key = f"{ch}:{tid}"
+        if not job:
+            rz.log(NAME, f"{key}: {why}"); continue
+        if st.data.setdefault("tried", {}).get(key) == job["sig"]:
+            rz.log(NAME, f"{key}: already tried with these inputs (change meta/mp4 to retry)"); continue
+        if dry:
+            rz.log(NAME, f"{key}: DRY would run {' '.join(job['cmd'])}"); continue
+        rz.log(NAME, f"{key}: uploading via {' '.join(job['cmd'])}")
+        r = subprocess.run(job["cmd"], cwd=job["cwd"], capture_output=True, text=True, timeout=3600)
+        st.data["tried"][key] = job["sig"]
+        tail = rz.scrub((r.stdout + r.stderr)[-600:])
+        if r.returncode == 0:
+            rz.alert(st, "auto_uploaded", key, f"{key} uploaded private via unified uploader; publish gate waits for the Studio thumbnail. {tail[-300:]}",
+                     severity="info", repeat_hours=24 * 365)
+        else:
+            rz.log(NAME, f"{key}: exit {r.returncode} (rz_youtube_upload alerted): {tail[-300:]}")
+        did.append(key)
+    st.save()
+    return did
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--once", action="store_true"); ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--interval", type=int, default=600)
+    a = ap.parse_args()
+    st = rz.State(NAME + ("_dry" if a.dry_run else ""))
+    while True:
+        try:
+            d = run_once(st, a.dry_run); st.heartbeat(result="pass", uploaded=d, dry_run=a.dry_run)
+        except Exception as e:  # noqa: BLE001
+            rz.log(NAME, f"error {type(e).__name__}: {rz.scrub(str(e))[:200]}"); st.heartbeat(result="error")
+        if a.once:
+            return
+        time.sleep(a.interval)
+
+
+if __name__ == "__main__":
+    main()

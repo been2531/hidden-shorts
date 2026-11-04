@@ -3,7 +3,8 @@
 
 Every --interval s (default 600):
   storyboards/<id>.json is rendered only if
-    - storyboards/<id>.approved.json exists with {approved_by, approved_at, storyboard, sha256},
+    - storyboards/<id>.approved.json exists with {approved_by, approved_at, storyboard, sha256}, OR the topic is approved in
+      /home/box/routinizer/approvals/hidden/<hs_NNN>.approved.json and rz_ai_queue says the storyboard is READY + objects exist,
     - sha256 == sha256(storyboards/<id>.json) right now (an edited storyboard needs a fresh approval),
     - that hash was never run before (state/hidden_render.json), unless storyboards/<id>.retry is newer than the last run
       (the marker is consumed when the retry starts).
@@ -31,6 +32,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rz_common as rz  # noqa: E402
 import rz_loadgate as gate  # noqa: E402  shared box load gate (foreground bot work first)
+import rz_ai_queue as aiq  # noqa: E402  AI-step readiness (no AI, no network)
 
 NAME = "hidden_render"
 REPO = os.environ.get("HS_REPO", "/workspace/autonomous-media-pipeline")
@@ -38,6 +40,7 @@ SB_DIR = os.path.join(REPO, "storyboards")
 LOG_DIR = os.path.join(rz.ROOT, "logs", "hidden_render")
 TIMEOUT_S = int(os.environ.get("HS_RENDER_TIMEOUT", 3600))
 REQUIRED = ("approved_by", "approved_at", "storyboard", "sha256")
+TOPIC_APPROVALS = os.path.join(rz.ROOT, "approvals", "hidden")
 CONFIG = os.environ.get("HS_RENDER_CONFIG", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hidden_render_config.json"))
 KIND = {0: "episode_ready", 2: "qa_fail", 10: "bad_storyboard", 11: "render_fail", 12: "other_fail"}
 
@@ -91,6 +94,36 @@ def candidates(st, dry):
                 skipped.append((stem, f"hash {h[:12]} already run (exit {prev.get('exit')}); touch {stem}.retry to re-run"))
                 continue
         ready.append(dict(stem=stem, sb=sb, sha=h, approval=a, retry=retry if prev else None))
+    # topic approvals (owner picked the topic once; pt19u/pt21u): render as soon as the AI step made the storyboard READY
+    # and every referenced shotlib object exists (rz_ai_queue.hidden_status) - no per-storyboard approval needed.
+    have = {r["stem"] for r in ready} | {s for s, _ in skipped}
+    for ap in sorted(glob.glob(os.path.join(TOPIC_APPROVALS, "*.approved.json"))):
+        try:
+            a = json.load(open(ap, encoding="utf-8"))
+        except ValueError:
+            continue
+        tid = a.get("topic_id")
+        if not tid or not a.get("approved_by"):
+            continue
+        hs = aiq.hidden_status(tid)
+        sb = hs.get("storyboard")
+        stem = os.path.basename(sb)[:-5] if sb and sb.endswith(".json") else None
+        if not stem or stem in have or not os.path.isfile(sb):
+            continue
+        if not hs["render_ready"]:
+            skipped.append((stem, f"topic {tid} approved; waiting for AI step {[n for n in hs['needs'] if n in ('script', 'assets')]}"))
+            continue
+        h = sha256(sb)
+        prev = runs.get(h)
+        retry = os.path.join(SB_DIR, stem + ".retry")
+        if prev:
+            if prev.get("status") == "running":
+                skipped.append((stem, "already running/interrupted")); continue
+            if not (os.path.exists(retry) and os.path.getmtime(retry) > prev.get("started_ts", 0)):
+                skipped.append((stem, f"hash {h[:12]} already run (exit {prev.get('exit')}); touch {stem}.retry to re-run")); continue
+        ready.append(dict(stem=stem, sb=sb, sha=h, retry=retry if prev else None,
+                          approval=dict(approved_by=a["approved_by"], approved_at=a.get("approved_at", ""), storyboard=f"{stem}.json", sha256=h,
+                                        via=f"topic approval {ap}")))
     ready.sort(key=lambda r: str(r["approval"]["approved_at"]))
     return ready, skipped
 

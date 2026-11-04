@@ -1,0 +1,106 @@
+# Routinizer 운영 문서
+
+목표: 반복 작업은 스크립트로 처리하고, 봇은 AI만 할 수 있는 단계가 있을 때만 묶어서 한 번 깨운다(토큰 최소화).
+
+## 1. 채널별 전체 흐름
+- 공통: 주제 선택 → AI 배치 단계 → 스크립트(렌더, QC, 업로드, 게이트) → 공개
+- **주제 승인** (중현 님이 한 줄로 답하면 기록)
+  - `python3 /home/box/routinizer/rz_youtube_upload.py approve-topic --channel hidden|globeflip --topic-id ID --topic "..." --by "중현 님" --msg "<메시지 id/인용>"`
+  - 승인 파일: `/home/box/routinizer/approvals/<channel>/<topic_id>.approved.json`. 에이전트의 말은 승인이 아니다.
+  - topic_id는 Hidden은 `hs_NNN`(publish 메타의 id), GlobeFlip은 에피소드 폴더명(`country/<slug>`)을 쓴다.
+- **AI 배치 단계** (봇이 직접 하는 일)
+  - `rz_ai_queue.py`가 30분마다 승인된 주제를 점검하고, 빠진 AI 산출물을 `/home/box/routinizer/ai_queue/<bot>.jsonl`에 넣는다.
+  - AI 단계:
+    - script: 내레이션/스토리보드
+    - assets: Hidden 3D 오브젝트 JSON
+    - metadata: 제목/설명/태그/일정
+    - translations: GlobeFlip 24개, Hidden 20개 실제 번역. 영어 복사본은 거부된다.
+    - thumbnail: 썸네일 이미지
+  - 봇에게 보낼 메시지(한 번): `python3 /home/box/routinizer/rz_ai_queue.py pending --bot hidden_systems|shorts_studio`
+  - 완료 판정: `rz_ai_queue.py status --channel C --topic-id T`에서 needs가 []
+- **Hidden** (스크립트가 자동으로 처리)
+  - 스토리보드 status가 READY이고 오브젝트가 모두 있으면 `hidden_render_watch`가 렌더한다.
+    - load gate 적용, 월/수/금 09:00–11:30 KST 블랙아웃
+    - 결과: `amp.make_episode`, `out/<id>/summary.json`(QC)
+  - 메타, 번역, 썸네일이 갖춰지고 QC가 통과하면 `rz_auto_upload`가 업로드한다.
+    - 실행: `tools/youtube_upload.py publish/hs_NNN.json --confirm-upload` → `rz_youtube_upload.py`
+    - 비공개로 먼저 올린다.
+  - Studio에 썸네일이 확인되면 `flipcut_publish_gate`(채널 인식)가 publishAt을 적용해 예약/공개한다.
+- **GlobeFlip**
+  - 렌더와 QC는 아직 Shorts Studio(flipcut ggt / render 스크립트)가 실행한다.
+  - 메타, 번역, 썸네일, mp4가 있고 `doNotUpload`가 false면 `rz_auto_upload`가 `<ep>/upload_scheduled.py meta.json --go`를 실행한다 → `rz_youtube_upload.py`.
+    - EN srt가 없으면 렌더에서 자동 생성한다(`gen_srt_fc.py` / `rz_srt_from_render.py`).
+    - 업로드 후 자막, 재생목록 PLPieavUuLBEo, 첫 댓글 큐가 처리된다.
+  - 이후 publish gate가 공개한다.
+  - **남은 공백**: GlobeFlip 업로드에는 영상에 묶인 QC 통과 기록(`<mp4>.qc.json` 또는 summary.json)이 필요한데, flipcut 파이프라인은 아직 이를 만들지 않는다. 그래서 지금은 업로드가 거부되고 알림 1건이 생긴다.
+
+## 2. 봇과 스크립트의 역할
+- **봇** (AI 배치 단계에서만 깨운다)
+  - Hidden Systems / Shorts Studio: 대본, 오브젝트, 메타, 번역, 썸네일 이미지
+  - Studio 수동 작업: 썸네일 설정, 첫 댓글 고정
+- **스크립트**: TTS, 자막/srt, 렌더, QC, 업로드, 예약/공개 게이트, 댓글 게시, 통계, 상태 점검, 백업
+- **금지 사항**
+  - 어떤 경로에서도 `thumbnails.set`을 호출하지 않는다.
+  - xAI API는 쓰지 않는다.
+  - 토큰을 출력하거나 커밋하지 않는다.
+  - `next6/eng_test/geo_template`은 건드리지 않는다.
+
+## 3. 워처와 스크립트 (모두 supervisor가 관리)
+
+| 이름 | 경로 (`/home/box/routinizer/` 기준) | 주기 | 하는 일 |
+|---|---|---|---|
+| supervisor | `supervisor.py` (`--ensure` / `--status` / `--once`) | 60초 | 워처가 없거나 멈추면 재시작. 1시간에 3번 넘게 재시작하면 `watcher_crashloop` 알림 |
+| flipcut_publish_gate | `repos/flipcut-archive-routinizer/routinizer/flipcut_publish_gate.py` | 180초 | 썸네일 확인 후 예약/공개. 플립 시 읽어 온 status 전체에 synthetic=true를 붙여 보냄 |
+| flipcut_comments | 같은 폴더 `flipcut_comments_watch.py` | 30분 | 공개된 영상에 첫 댓글 게시 |
+| flipcut_weekly_stats | 같은 폴더 `flipcut_weekly_stats.py` | 1시간 | 주간 통계 |
+| flipcut_status | 같은 폴더 `flipcut_status_watch.py` | 6시간 | 채널 상태 점검 |
+| hidden_render | `repos/hidden-shorts-routinizer/routinizer/hidden_render_watch.py` | 10분 | 승인된 스토리보드 렌더 (load gate 적용) |
+| hidden_topics | 같은 폴더 `hidden_topics_weekly.py` | 1시간 | 주제 후보 리서치 |
+| rz_ai_queue | `rz_ai_queue.py loop` | 30분 | AI 단계 큐 갱신 (AI 없음, 네트워크 없음) |
+| rz_auto_upload | `rz_auto_upload.py` | 10분 | 조건이 다 갖춰지면 통합 업로더 실행 |
+| rz_backup | `rz_backup.py` | 매일 | 코드와 설정을 저장소에 미러링 (시크릿 제외) |
+
+- 같이 쓰는 라이브러리:
+  - `rz_loadgate.py`: `check` / `wait` / `run`. 부하가 load1 < 4.8, 여유 메모리 > 2 GB일 때만 무거운 작업을 시작한다.
+  - `rz_youtube_upload.py`: upload / diff / approve-topic / status.
+  - 그 밖에 `channels.json`, `rz_srt_from_render.py`, `rz_common.py`.
+- 설정 파일:
+  - `supervisor_config.json`
+  - `channels.json`: 채널별 기본값(카테고리, 언어, 재생목록, 자막, 번역 최소 개수, 토큰 *경로*)
+  - `hidden_render_config.json`: 블랙아웃 시간대
+- 상태와 로그: `state/*.json`, `state/*.heartbeat.json`, `logs/*.log`, 업로드 기록 `uploads/<ch>/<sha>.json`, 게이트 큐 `flipcut/publish_queue.json`
+- 레거시 업로더:
+  - GlobeFlip 배치 스크립트 13개와 Hidden 기존 업로더는 `RZ_LEGACY_UPLOAD=1`일 때만 동작한다.
+  - 백업 파일: `*.bak_20261104_unified`
+
+## 4. 알림
+- `alerts.jsonl`: `{at, watcher, kind, key, severity, message}`. 같은 (kind, key)는 반복 간격 안에서 한 번만 기록된다. 이메일이나 메시지는 보내지 않는다.
+- `handled.jsonl`: 처리한 알림을 `{kind, key, handled_at, by, note}`로 남긴다(`type`도 허용).
+- 주요 kind:
+  - 게이트: `thumb_needed`, `scope_missing`, `flip_uncertain`, `video_missing`
+  - 업로드: `upload_refused`(승인/QC/썸네일/번역/srt/doNotUpload), `upload_failed`, `upload_poststep_failed`, `auto_uploaded`
+  - 렌더: `episode_ready`, `qa_fail`
+  - 기타: `ai_step_pending`, `watcher_restarted`, `watcher_crashloop`, `backup_secret_skipped`
+
+## 5. 박스 리셋 후 재시작
+- 평소에는 `~/.bashrc` 6번째 줄 훅이 셸을 열 때마다 `supervisor.py --ensure`를 실행하므로 따로 할 일이 없다.
+- 상태 확인: `python3 /home/box/routinizer/supervisor.py --status`
+- 박스가 초기화되었다면 `bash /cursor/stores/store-ca49152d-d638-4eb6-a4e0-feb399d3dc80/backups/routinizer/restore.sh`를 실행한다. 순서:
+  1. 토큰이 없으면 저장소 백업에서 복사
+  2. 코드 복원 (git worktree가 있으면 유지, 없으면 미러에서 복사)
+  3. 심볼릭 링크 복원
+  4. 승인 파일과 AI 큐 복원
+  5. next6 업로드 스크립트 복원
+  6. bashrc 훅 복원
+  7. supervisor 기동
+- 상태 파일(게이트 큐, 업로드 기록, 로그)은 백업하지 않는다. 리셋 뒤에는 게이트 큐를 YouTube 기준으로 다시 확인해야 한다.
+- 코드 원본은 git이다.
+  - hidden-shorts(been2531/hidden-shorts) 브랜치 `routinizer/watchers`: 위치 `/home/box/routinizer/repos/hidden-shorts-routinizer`. 푸시할 때 `HIDDEN_SHORTS_GH_TOKEN`을 일회성 http.extraheader로 쓴다.
+  - flipcut 브랜치 `routinizer/watchers`: 로컬 커밋만 하고, 푸시는 Shorts Studio가 한다.
+
+## 6. 시크릿 위치 (경로만, 값은 여기에 적지 않는다)
+- Hidden YouTube: `~/.hiddensystems/youtube_token.json`, `client_secret.json` → 백업 `/cursor/stores/store-ca49152d-d638-4eb6-a4e0-feb399d3dc80/backups/hiddensystems/`
+- GlobeFlip YouTube: `~/.config/shorts-labs/youtube_token.json`, `client_secret.json` → 백업 `.../backups/shorts-labs/`
+- 그 밖의 봇 토큰: `.../backups/tokens/`
+- GitHub 푸시 토큰: 환경변수 `HIDDEN_SHORTS_GH_TOKEN`
+- 코드 미러 `.../backups/routinizer/`에는 시크릿이 없다. `rz_backup.py`가 토큰처럼 보이는 파일은 건너뛰고 알림을 남긴다.
