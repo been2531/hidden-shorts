@@ -39,17 +39,17 @@ def pchip(pts):
         return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h[i] * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h[i] * m[i + 1]
     return f
 # side profile (px in the official 1200x628 side photo)
-ztop = pchip(prof([(48, 392), (51, 350), (56, 330), (63, 318), (80, 306), (110, 293), (150, 279), (200, 265), (250, 254), (300, 245), (328, 238),
+ztop = pchip(prof([(48, 392), (51, 350), (56, 330), (63, 318), (80, 306), (110, 296), (150, 281), (200, 265), (250, 254), (300, 245), (328, 238),
                    (350, 227), (390, 201), (440, 171), (490, 147), (540, 132), (600, 123), (650, 119), (700, 118), (760, 120), (820, 126), (880, 134),
-                   (940, 146), (1000, 162), (1050, 180), (1095, 196), (1122, 204), (1140, 208), (1150, 212), (1155, 220)]))
+                   (940, 146), (1000, 162), (1050, 181), (1095, 199), (1122, 211), (1134, 216), (1139, 220), (1142, 232), (1145, 252), (1149, 280), (1152, 310), (1154, 333), (1155, 350)]))
 zbot = pchip(prof([(48, 396), (51, 428), (58, 442), (72, 450), (110, 457), (160, 460), (300, 461), (900, 461), (1050, 458), (1100, 452), (1125, 444),
-                   (1136, 434), (1141, 415), (1143, 380), (1145, 330), (1147, 282), (1149, 252), (1151, 237), (1153, 229), (1155, 222)]))
+                   (1138, 433), (1146, 420), (1151, 404), (1154, 384), (1155, 366)]))
 BELT = pchip(prof([(322, 241), (400, 244), (470, 245), (560, 241), (650, 236), (750, 228), (850, 215), (900, 207), (930, 197), (965, 183), (1005, 167), (1030, 160)]))
 X_COWL, X_Q = px2x(326), px2x(1003)
-hw = pchip([(-L2, 0.25), (-2.385, 0.50), (-2.36, 0.66), (-2.32, 0.765), (-2.26, 0.84), (-2.18, 0.89), (-2.05, 0.925), (-1.85, 0.948), (-1.5, 0.957),
-            (-1.0, 0.957), (-0.2, 0.950), (0.8, 0.954), (1.45, 0.962), (1.75, 0.956), (1.95, 0.945), (2.1, 0.928), (2.2, 0.905), (2.28, 0.872), (2.33, 0.835),
-            (2.36, 0.795), (2.38, 0.755), (L2, 0.70)])
-SHL = pchip(prof([(322, 241), (470, 245), (650, 236), (800, 224), (900, 213), (960, 208), (1010, 205), (1060, 205), (1100, 207), (1130, 213), (1150, 225)]))
+hw = pchip([(-L2, 0.25), (-2.385, 0.50), (-2.36, 0.66), (-2.32, 0.745), (-2.26, 0.825), (-2.18, 0.882), (-2.05, 0.925), (-1.85, 0.948), (-1.5, 0.957),
+            (-1.0, 0.957), (-0.2, 0.950), (0.8, 0.954), (1.45, 0.962), (1.75, 0.955), (1.9, 0.945), (2.05, 0.925), (2.15, 0.897), (2.25, 0.855), (2.30, 0.82),
+            (2.34, 0.775), (2.37, 0.725), (L2, 0.66)])
+SHL = pchip(prof([(322, 241), (470, 245), (650, 237), (780, 228), (860, 226), (930, 229), (1000, 234), (1060, 239), (1100, 242), (1130, 246), (1150, 250)]))
 def crown(x): return min(0.07, 0.25 * (ztop(x) - zbot(x)))
 def zshoulder(x):
     """shoulder line (top of the painted side / haunch); greenhouse + hatch rise above it."""
@@ -85,15 +85,16 @@ def full_half(x):
     zmx = zb + 0.47 * (zcr - zb)                                   # widest point (haunch)
     h = zt - zs; k = min(1.0, h / 0.30)
     wr = (w - 0.22) + (0.60 - (w - 0.22)) * k                      # roof edge (hood/hatch crown when h is small)
-    ys = w - 0.105                                                 # shoulder top (side tucks in above the haunch)
+    tt = max(0.0, min(1.0, (x - 1.95) / 0.40)); tt = tt * tt * (3 - 2 * tt)   # tail: sides curve in (rounded, bulging tail)
+    ys = w - 0.105 - 0.13 * tt                                     # shoulder top (side tucks in above the haunch)
     def gl(f, bow=0.010):                                          # point on the greenhouse side (shoulder -> roof edge), slightly bowed out
         return (ys + (wr - ys) * f + bow * k * math.sin(math.pi * f), zs + (zt - 0.045 * k - zs) * f)
     fw = 0.0 if h < 1e-4 else max(0.0, min(0.92, (zw - zs) / max(1e-4, (zt - 0.045 * k - zs))))
     p8 = gl(fw); p9 = gl(fw + (1 - fw) * 0.5)
-    kb = 0.0 if x < 1.8 else 0.32 * max(0.0, min(1.0, (zb - 0.30) / 0.25))   # tail: curved section bottom -> rear face convex in plan
+    kb = 0.0 if x < 1.8 else 0.45 * max(0.0, min(1.0, (zb - 0.30) / 0.25))   # tail: curved section bottom -> rear face convex in plan
     kb = max(0.0, min(kb, 0.30 * (zcr - zb) - 0.02))
-    cp = [(0.0, zb), (0.55 * w, zb + 0.30 * kb), (w - 0.12, zb + 0.006 + 0.85 * kb), (w - 0.055, zb + max(min(0.09, 0.3 * H), 0.95 * kb + 0.03)), (w, max(zmx, zb + 1.05 * kb + 0.06)), (w - 0.018, zcr - min(0.035, 0.1 * H)),
-          (w - 0.038, zcr + 0.004), (ys, zs - 0.002), (p8[0], p8[1] + 0.003), p9, (wr, zt - 0.045 * k - 0.004),
+    cp = [(0.0, zb), (0.55 * w, zb + 0.30 * kb), (w - 0.12 - 0.08 * tt, zb + 0.006 + 0.85 * kb), (w - 0.055 - 0.03 * tt, zb + max(min(0.09, 0.3 * H), 0.95 * kb + 0.03)), (w, max(zmx, zb + 1.05 * kb + 0.06)), (w - 0.018 - 0.03 * tt, zcr - min(0.035, 0.1 * H)),
+          (w - 0.038 - 0.07 * tt, zcr + 0.004), (ys, zs - 0.002), (p8[0], p8[1] + 0.003), p9, (wr, zt - 0.045 * k - 0.004),
           (0.55 * wr, zt - 0.005), (0.0, zt)]
     a = arch(x)
     if a is not None:
@@ -153,6 +154,7 @@ def end_contour(z, front=True, n=41, inset=0.0, ymax_frac=0.985, depth=0.7):
     """surface points of the nose (front) / tail (rear) at height z: for each y, the first x (scanning in from the end) inside the body."""
     st = 0.002; xs = [(-L2 + st * k) if front else (L2 - st * k) for k in range(int(depth / st) + 1)]
     wmax = max(width_at(x, z) for x in xs[::25]) * ymax_frac; pts = []
+    if depth < 0.7: wmax = max(width_at(x, z) for x in xs[::5]) * ymax_frac
     for j in range(n):
         y = -wmax + 2 * wmax * j / (n - 1)
         for x in xs:
@@ -168,12 +170,12 @@ def proud(pts, d, front):
         if (nx > 0) == front: nx, ny = -nx, -ny
         out.append([round(p[0] + d * nx, 4), round(p[1] + d * ny, 4), p[2]])
     return out
-def band(z0, z1, front, ymax_frac=0.985, n=61, d=0.006, rows=None):
+def band(z0, z1, front, ymax_frac=0.985, n=61, d=0.006, rows=None, wrap=0.7):
     """strip on the nose/tail surface between heights z0..z1 (several contour rows so it hugs curved faces)."""
     rows = rows or max(2, int(abs(z1 - z0) / 0.03) + 2)
     R = []
     for r in range(rows):
-        z = z0 + (z1 - z0) * r / (rows - 1); R.append(proud(end_contour(z, front, n, 0, ymax_frac), d, front))
+        z = z0 + (z1 - z0) * r / (rows - 1); R.append(proud(end_contour(z, front, n, 0, ymax_frac, depth=wrap), d, front))
     m = min(len(q) for q in R); V = [p for q in R for p in q[:m]]; F = []
     for r in range(rows - 1):
         for k in range(m - 1):
@@ -187,10 +189,10 @@ def glass_mesh():
     V, F = skin(xs, gh)
     # rear window (hatch glass): roof part of the same section behind the C-pillar, 4 mm proud, up to the spoiler lip
     xr = xs_dense(X_Q - 0.06, px2x(1118), 50)
-    RS = sum(SEG[:10])
+    RS = sum(SEG[:9]) + 2
     def rw(x):
         p = offset(full_half(x), 0.004)[RS:]
-        return list(reversed([(-y, z) for y, z in p[:-1]])) + p     # -roof edge .. centre .. +roof edge (open strip)
+        return [(-y, z) for y, z in p] + list(reversed(p[:-1]))      # -edge .. centre .. +edge (open strip)
     V2, F2 = skin(xr, rw, closed_ring=False, caps=False)
     o = len(V); V += V2; F += [[a + o, b + o, c + o] for a, b, c in F2]
     return dict(type="poly", verts=V, faces=F)
@@ -206,8 +208,8 @@ def build(PAINT, GLASS, BLACK, WHITE_L, RED_L, TIRE, RIM, RIMD):
     sub.append(dict(geo=band(0.27, 0.37, True, 0.56, d=0.007), side="double", **BLACK))
     # rear: ducktail spoiler lip along the top edge of the tail; full-width light bar on the curve under it; black diffuser
     zr = pz(244)                                                   # rear light bar height, on the curve just under the ducktail lip
-    sub.append(dict(geo=band(zr - 0.05, zr + 0.04, False, 0.975, d=0.006), color=[0.02, 0.006, 0.007], metal=0.0, rough=0.55, side="double"))   # dark lamp band
-    sub.append(dict(geo=band(zr - 0.016, zr + 0.016, False, 0.96, d=0.011), side="double", **dict(RED_L, emitStrength=1.8)))
+    sub.append(dict(geo=band(zr - 0.05, zr + 0.04, False, 0.995, d=0.006, wrap=0.22), color=[0.02, 0.006, 0.007], metal=0.0, rough=0.55, side="double"))   # dark lamp band
+    sub.append(dict(geo=band(zr - 0.016, zr + 0.016, False, 0.99, d=0.011, wrap=0.22), side="double", **dict(RED_L, emitStrength=1.8)))
     sub.append(dict(geo=band(0.22, 0.52, False, 0.90, d=0.010), side="double", **BLACK))
     # side: mirrors, flush handles, door seams, black rockers, arch trims, wheel-well liners, fender camera
     xm = px2x(392); zm = zbelt(xm) + 0.075

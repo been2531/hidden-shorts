@@ -18,7 +18,7 @@ for p in o["parts"]:
     p = dict(p, emitStrength=GLOW.get(p["name"], p.get("emitStrength", 0))); d = OFF.get(p["name"], [0, 0, 0]); p["pos"] = [a + b for a, b in zip(p["pos"], d)]
     parts.append(p)
 o.update(parts=parts, actions=[], root=dict(rot=[[0, [0, 0, 0]], [1, [0, 0, 0]]]))
-CAM = [[-6.2, -6.7, 5.0], [-0.1, -0.35, 2.65]]
+CAM = [[3.4, -8.9, 4.5], [0.3, -0.3, 2.5]]
 o.update(camera=dict(keys=[[0, *CAM], [1, *CAM]], ease="sine", lens=[[0, 34], [1, 34]]))
 d = R / "cache/thumb_hs012"; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
 (d / "jobs.json").write_text(json.dumps([dict(template="assembly", params={**o, "window": [t / T, t / T + 0.0001]}, width=2160, height=3840, fps=30, seconds=0.04, out=str(d / "f"))]))
