@@ -8,6 +8,8 @@ in approvals/<channel>/thumbnails.approved.json whose sha256 still matches (see 
   rz_youtube_upload.py status --channel C [--topic-id ID]
   rz_youtube_upload.py diff --channel C --meta META.json [--video-id LIVE_ID]   (read-only settings-parity check)
   rz_youtube_upload.py thumb-backfill --channel hidden [--dry-run]   (allowlisted thumb once for already-uploaded private videos)
+  rz_youtube_upload.py thumb-check --channel hidden   (READ-ONLY: live thumbnail vs local hs_NNN thumb by dhash, every upload)
+    Note: upload records keep the thumbnail result under "thumbnail_set", not "post_steps" (post_steps = playlist/status/...).
 
 Contract (all must hold, else REFUSE + one `upload_refused` alert in /home/box/routinizer/alerts.jsonl):
   1. Topic approval  /home/box/routinizer/approvals/<channel>/<topic_id>.approved.json
@@ -33,6 +35,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -428,6 +431,81 @@ def thumb_backfill(a):
     return 0
 
 
+# ---------------- read-only live thumbnail check ----------------
+def _dhash(img, n=8):
+    g = img.convert("L").resize((n + 1, n))
+    px = list(g.get_flattened_data() if hasattr(g, "get_flattened_data") else g.getdata())
+    return [px[r * (n + 1) + c] > px[r * (n + 1) + c + 1] for r in range(n) for c in range(n)]
+
+
+def _pillar_crop(img):
+    """YouTube serves a vertical Short's thumbnail as 16:9 with side bars: cut back the centre 9:16 strip."""
+    w, h = img.size
+    if h >= w:
+        return img
+    cw = round(h * 9 / 16)
+    x = (w - cw) // 2
+    return img.crop((x, 0, x + cw, h))
+
+
+def thumb_distance(live_img, local_img):
+    a, b = _dhash(_pillar_crop(live_img)), _dhash(_pillar_crop(local_img))
+    return sum(x != y for x, y in zip(a, b))
+
+
+THUMB_MATCH_MAX = 8   # measured 11/04: custom matches 0-4 bits, other designs / video frames 13+
+
+
+def thumb_check(a):
+    """READ-ONLY. Lists every upload on the channel and says whether its live thumbnail is our custom file."""
+    import io as _io
+    from PIL import Image
+    p = profile(a.channel)
+    at, _ = access_token(p); channel_guard(p, at)
+    _, _, c = http("GET", Y + "/channels?part=contentDetails&mine=true", at=at, ok=(200,))
+    up = c["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    ids, tok = [], ""
+    while True:
+        _, _, r = http("GET", Y + f"/playlistItems?part=contentDetails&maxResults=50&playlistId={up}" + (f"&pageToken={tok}" if tok else ""), at=at, ok=(200,))
+        ids += [i["contentDetails"]["videoId"] for i in r.get("items", [])]
+        tok = r.get("nextPageToken")
+        if not tok:
+            break
+    pub = p.get("publish_dir") or "/workspace/autonomous-media-pipeline/publish"
+    root = os.path.dirname(pub)
+    titles = {}
+    for fn_ in sorted(os.listdir(pub)) if os.path.isdir(pub) else []:
+        m = re.match(r"(hs_\d{3})\.json$", fn_)
+        if not m:
+            continue
+        try:
+            meta = json.load(open(os.path.join(pub, fn_), encoding="utf-8"))
+        except ValueError:
+            continue
+        tid = m.group(1)
+        cands = [os.path.join(root, "out", "thumbs", f"{tid}_final.jpg"), os.path.join(root, "out", "thumbs", f"{tid}_v5.jpg")]
+        if meta.get("thumbnail_file"):
+            cands.insert(0, _abs(pub, meta["thumbnail_file"], root))
+        titles[(meta.get("title") or "").strip()] = (tid, [x for x in cands if x and os.path.isfile(x)])
+    bad = 0
+    for i in range(0, len(ids), 50):
+        _, _, r = http("GET", Y + "/videos?part=snippet,status&id=" + ",".join(ids[i:i + 50]), at=at, ok=(200,))
+        for v in r.get("items", []):
+            sn, stt = v["snippet"], v["status"]
+            tid, cands = titles.get(sn["title"].strip(), (None, []))
+            th = sn.get("thumbnails", {})
+            url = (th.get("maxres") or th.get("high") or {}).get("url")
+            verdict = "no local thumb"
+            if url and cands:
+                live = Image.open(_io.BytesIO(urllib.request.urlopen(url, timeout=30).read()))
+                best = min((thumb_distance(live, Image.open(f)), os.path.basename(f)) for f in cands)
+                verdict = (f"custom OK ({best[1]}, d={best[0]})" if best[0] <= THUMB_MATCH_MAX
+                           else f"NOT CUSTOM (closest {best[1]} d={best[0]})")
+                bad += best[0] > THUMB_MATCH_MAX
+            print(v["id"], tid or "?", stt["privacyStatus"], stt.get("publishAt") or "-", verdict)
+    return 1 if bad else 0
+
+
 # ---------------- records ----------------
 def rec_dir(channel):
     d = os.path.join(UPLOADS, channel)
@@ -811,9 +889,10 @@ def main():
     d = sub.add_parser("diff"); d.add_argument("--channel", required=True); d.add_argument("--meta", required=True)
     d.add_argument("--video-id", help="live reference video (read-only videos/captions/playlistItems/commentThreads.list)")
     b = sub.add_parser("thumb-backfill"); b.add_argument("--channel", required=True); b.add_argument("--dry-run", action="store_true")
+    k = sub.add_parser("thumb-check"); k.add_argument("--channel", required=True)
     a = ap.parse_args()
     try:
-        sys.exit({"upload": upload, "approve-topic": approve_topic, "status": status, "diff": diff, "thumb-backfill": thumb_backfill}[a.cmd](a))
+        sys.exit({"upload": upload, "approve-topic": approve_topic, "status": status, "diff": diff, "thumb-backfill": thumb_backfill, "thumb-check": thumb_check}[a.cmd](a))
     except Refuse as e:
         print(("OK (nothing to do): " if e.code == 0 else "REFUSED: ") + str(e), file=sys.stderr)
         sys.exit(e.code)
