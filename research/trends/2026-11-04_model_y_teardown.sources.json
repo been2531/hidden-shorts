@@ -1,0 +1,25 @@
+{
+ "sources": [
+  {"id": "TESLA_MY", "url": "https://www.tesla.com/modely", "accessed": "2026-11-04", "used_for": "New Model Y (2025) page: 'redesigned body castings which reduce parts from 70 to 1'; glass roof; Dual Motor All-Wheel Drive (quoted via ARSENAL; tesla.com blocks the fetch provider)"},
+  {"id": "ARSENAL", "url": "https://www.industryarsenal.com/p/weekly-gigacasting-news-19", "accessed": "2026-11-04", "used_for": "quotes tesla.com/en_au/modely '70 to 1'; analyst: all Model Ys use a rear casting in all 4 factories; front casting only on the discontinued structural-pack versions (analyst view = estimate)"},
+  {"id": "ELECTREK_RC", "url": "https://electrek.co/2021/01/11/tesla-starts-production-model-y-massive-single-piece-rear-casting/", "accessed": "2026-11-04", "used_for": "single-piece rear casting in production (Fremont) replacing about 70 parts"},
+  {"id": "ELECTREK_GP", "url": "https://electrek.co/2021/02/04/tesla-video-giga-press-in-action-producing-giant-single-piece-rear-body/", "accessed": "2026-11-04", "used_for": "Giga Press video; Musk: castings removed ~300 robots from the body line (attributed)"},
+  {"id": "SAE_MET", "url": "https://www.mobilityengineeringtech.com/component/content/article/44545-sae-ma-03865", "accessed": "2026-11-04", "used_for": "'around 70 stampings, extrusions and castings' replaced; high-pressure die casting of molten aluminium into a steel die; press size"},
+  {"id": "MUNRO_PACK", "url": "https://leandesign.com/model-y-battery-modules-vs-model-3/", "accessed": "2026-11-04", "used_for": "Munro teardown: Model Y 2170 pack = 4 modules; coolant ribbon ('snake') between cell rows; 4 x 24 bricks x 46 = 4,416 cells (via InsideEVs/EET summary)"},
+  {"id": "INSIDEEVS_MUNRO", "url": "https://insideevs.com/news/419914/munro-tesla-battery-compared-competition/", "accessed": "2026-11-04", "used_for": "Munro on Tesla's cylindrical-cell pack and cooling ribbon"},
+  {"id": "TESLA_OM_SUB", "url": "https://www.tesla.cn/ownersmanual/2020_2024_modely/en_us/GUID-E414862C-CFA1-4A0B-9548-BE21C32CAA58.html", "accessed": "2026-11-04", "used_for": "owner's manual subsystems: single-speed fixed gear (9:1); rear permanent-magnet motor, AWD front induction motor"},
+  {"id": "WIKI_MY", "url": "https://en.wikipedia.org/wiki/Tesla_Model_Y", "accessed": "2026-11-04", "used_for": "overview: crossover, dual motor AWD, cells by trim (2170 / 4680 / LFP), Juniper refresh 2025, dimensions"},
+  {"id": "JATO_2023", "url": "https://www.jato.com/resources/media-and-press-releases/tesla-model-y-worlds-best-selling-car-2023", "accessed": "2026-11-04", "used_for": "JATO: Model Y world's best-selling car in 2023 (1.22 M vs RAV4 1.07 M). 2024: RAV4 narrowly ahead per JATO's Felipe Munoz -> narration says 2023 only"}
+ ],
+ "fact_notes": [
+  "'Tesla says the back of this car is one piece of metal, instead of seventy' = Tesla's New Model Y page ('70 to 1'), Electrek 2021, SAE/MET 'around 70'. Attributed to Tesla.",
+  "'a stamped steel cage, and one giant aluminum casting at the back' = rear underbody casting in all current Model Ys (ARSENAL analyst view, estimate); cage is simplified (real body-in-white mixes steel and aluminium parts).",
+  "'A huge press squeezes molten aluminum into a steel mold. The whole rear floor, in one shot.' = high-pressure die casting (SAE/MET, Electrek Giga Press). Die/sleeve geometry on screen is illustrative.",
+  "'about seventy stamped parts were welded here' = '70 stampings, extrusions and castings' (SAE/MET); 'stamped' is a simplification. 'Musk said it cut three hundred robots' = Electrek 2021-02-04 (attributed).",
+  "'thousands of small cells, with coolant snaking between them' = Munro: 4,416 2170 cells in 4 modules with a coolant snake. Applies to the 2170-cell versions; some Model Ys use LFP or 4680 cells (description says 'many versions').",
+  "'One motor on each axle for all-wheel drive, each with a single fixed gear' = Dual Motor AWD; owner's manual: single-speed fixed gear. RWD versions have one motor (description notes it).",
+  "'world's best-selling car of 2023, says JATO' = JATO 2023 press release. Not claimed for 2024/2025.",
+  "Avoided: exact cell counts on screen, casting cycle times, press tonnage in narration, range numbers, 4680 structural pack (discontinued).",
+  "Visual simplifications: own procedural Model Y-shaped body (no logo/text); drawn cell count (2,376) is illustrative; 70 stampings drawn as 10 groups of 7 generic brackets."
+ ]
+}
