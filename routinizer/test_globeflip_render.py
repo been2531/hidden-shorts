@@ -4,7 +4,7 @@ import json, os, subprocess, sys, tempfile, time
 T = tempfile.mkdtemp(); os.environ["ROUTINIZER_HOME"] = T; EP_ROOT = T + "/country"; os.environ["GF_EP_ROOT"] = EP_ROOT
 os.environ["GF_RENDER_RETRY_DELAY"] = "0"
 FAKE = T + "/fake_flipcut.py"
-json.dump(dict(ep_root=EP_ROOT, flipcut=T + "/geo_template/flipcut.py", py_map=sys.executable, release=True, length_s=[10, 180], blackout_kst=[]),
+json.dump(dict(ep_root=EP_ROOT, flipcut=T + "/geo_template/flipcut.py", py_map=sys.executable, release=True, length_s=[10, 180], blackout_kst=[], flipcut_enabled=True),
           open(T + "/cfg.json", "w"))
 os.environ["GF_RENDER_CONFIG"] = T + "/cfg.json"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -96,7 +96,7 @@ check("meta.file is not pattern-checked any more", len(r), 1)
 E2 = f"{EP_ROOT}/no-entry"; os.makedirs(E2); open(E2 + "/lines.json", "w").write("{}")
 json.dump(dict(channel="globeflip", topic_id="no-entry", approved_by="x", approved_at=rz.iso()), open(f"{T}/approvals/globeflip/no-entry.approved.json", "w"))
 r, s = w.candidates(st)
-check("no render entrypoint -> idle with reason", any(t == "no-entry" and why.startswith("no render entrypoint") for t, why in s), True)
+check("no spec -> idle with reason (GGT default: waits for the AI script step)", any(t == "no-entry" and (why.startswith("no render entrypoint") or "['script']" in why) for t, why in s), True)
 
 E3 = f"{EP_ROOT}/lean-ep"; os.makedirs(E3)
 for f in ("lines.json", "episode.json"): open(f"{E3}/{f}", "w").write("{}")

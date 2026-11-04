@@ -37,20 +37,26 @@
       - 결과는 업로드 기록 `thumbnail_set`에 남는다. 이미 올라간 비공개 영상 보충: `rz_youtube_upload.py thumb-backfill --channel hidden [--dry-run]`(기록당 1회).
       - 현재 allowlist(11/04 14:26 KST, Hidden Systems 채팅 t132s543 답변): hs_004, hs_009–hs_015의 `out/thumbs/hs_0NN_final.jpg` 8개. 새 썸네일은 중현 님 승인 후에만 추가한다.
   - Studio에 썸네일이 확인되면 `flipcut_publish_gate`(채널 인식)가 publishAt을 적용해 예약/공개한다.
-- **GlobeFlip** (Hidden과 같은 흐름, 11/04부터)
-  - 승인 파일 `approvals/globeflip/<slug>.approved.json` → `rz_ai_queue`가 `ai_queue/shorts_studio.jsonl`에 AI 단계를 묶어 넣는다(script = flipcut ggt 스펙, metadata, translations 24, thumbnail v5). 11/04 승인 5건(중현 님 t819s3388 답변): half-world-population-circle 11/11, countries-one-neighbor 11/13, usa-13-to-50-states 11/16, guess-country-shape 11/18, japan-vs-california 11/20 (모두 10:00 KST). brasilia-capital은 미승인.
-  - `globeflip_render_watch`가 flipcut 에피소드만 렌더한다(GlobeFlip 11/04 답변).
-    - flipcut: `country/<slug>/ggt/{ep_ggt.py,episode.json,lines.json}` → `venv-map python geo_template/flipcut.py build <slug> --release` (`--sync` 절대 안 씀; STAGING_LOG.json 기록은 허용)
-    - lean(`render_*.py`) 에피소드는 자동 렌더하지 않는다. 로그에 skip만 남긴다. 렌더러가 없으면 "no render entrypoint"로 대기.
-    - QC 판정: 종료 코드만 믿지 않는다. 이번 실행이 쓴 `ggt/qc/flipcut_stages.json`에 ok=false인 단계가 하나라도 있으면 실패. spec..package(flipcut 자체 qc 단계 포함)가 모두 ok, factcheck draft WARN 없음, preflight PASS. 추가 QC 키트는 쓰지 않는다.
-    - 영상: package 단계가 쓴 mp4(단계 note에서 읽음, 고정 경로 없음)가 이번 실행에서 새로 써졌고, 비어 있지 않고, ffprobe 길이 10–180초, 오디오 있음.
-    - 통과 시 `<mp4>.qc.json`(qa_pass true, video_sha256)을 쓴다. qa_fail이면 qa_pass false로 덮어쓴다. 재시도/알림 규칙은 Hidden과 같다(입력 해시당 3회, 마지막에 알림 1건). 다시 돌리려면 `country/<slug>/.render_retry`. meta.file이 패키지 mp4와 다르면 성공 알림에 NOTE가 붙고 업로더가 거부한다.
-    - 이미 업로드된 에피소드(upload.json에 id)는 렌더하지 않는다.
-    - Hidden과 `locks/hidden_render.run.lock`을 공유해 한 번에 렌더 하나만 돈다. load gate, 월/수/금 09:00–11:30 KST 블랙아웃(`globeflip_render_config.json`).
-  - `rz_auto_upload`: AI 산출물 + mp4 + `<mp4>.qc.json` 통과(크기/mtime 일치) + doNotUpload false + 게시 주기 OK면 `<ep>/upload_scheduled.py`(없으면 `globeflip_upload_scheduled.py` 템플릿) `meta.json --go` → `rz_youtube_upload.py`가 sha256까지 다시 확인하고 비공개로 올린다.
-    - 업로드 설정은 기존 그대로(channels.json globeflip: 카테고리 27, en, containsSyntheticMedia true, 재생목록 PLPieavUuLBEo, EN srt, 24개 번역, 첫 댓글은 `/workspace/next6/pending_comments.json`).
-  - 승인 파일이 없으면 렌더도 업로드도 없다(`rz_auto_upload`는 승인된 주제만 보고, `rz_youtube_upload`도 승인 파일을 다시 확인한다). 승인 파일의 `planned_slot_kst`는 `rz_cadence`가 그 주제의 슬롯으로 배정하고 다른 주제에는 예약된 슬롯으로 막는다(channels.json 수정 없음).
-  - 썸네일은 v5 스타일(`/workspace/research/thumbs_v5/mk_c.py`: 크림 배경, Anton 검정 키워드 + 청록 훅, 피사체 하나, 키워드만, 국기 무늬가 폰에서 보일 만큼 큰 국가)로 Shorts Studio가 만들고 Studio에서 수동 설정(`thumbnail_set` null). 확인되면 publish gate가 월/수/금 10:00 KST에 예약/공개한다.
+- **GlobeFlip** (Hidden과 같은 흐름, 11/04부터. 11/04 저녁부터 GGT 빌더만 사용: 중현 님 t836u 주제, t842u 이관, t850u "그래")
+  - 승인 파일 `approvals/globeflip/<slug>.approved.json` (`planned_slot_kst` 포함, `approved_msg_ids` t836u/t842u/t850u):
+    - alaska-purchase 수 11/11 10:00, spain-africa-cities 금 11/13 10:00, egypt-nile-ribbon 월 11/16 10:00 (KST).
+    - 이전 5개 주제(t819s3388)는 버렸다. 승인 파일은 `approvals/_paused_globeflip_20261104/`에 보관만 하고, 큐 항목은 `status: dropped`(삭제 안 함). brasilia-capital 미승인.
+  - AI 입력(Shorts Studio): `country/<slug>/ggt/{episode.json,lines.json,FACTCHECK.json,scenes.py}` + `ggt/props/` + `meta.json`(24개 번역, `thumbnail_file`·`file` 없음, publishAt 없으면 승인 슬롯 사용). `rz_ai_queue`는 GGT 스펙(`SPEC["globeflip_ggt"]`)으로 부족한 것만 큐에 넣는다. 썸네일 AI 단계는 없다(커버 = 영상의 히어로 프레임).
+  - `globeflip_render_watch` → `nice 19 python3 /workspace/next6/eng_test/ggt_template/ggt_build.py build <slug>` (CPU, 약 60–70초, 0.6–1 GB; alaska는 자기 `ggt/render.py`를 scenes.py가 import). 입력 해시 = ggt 입력 + props + meta + ggt_build.py + engine.py(tts/는 빌드 산출물이라 제외).
+    - 자동 QC(하나라도 어기면 qa_fail/render_fail, 알림 1건, QC 통과 파일 없음 → 업로드 없음):
+      - 종료 코드 0, 이번 실행이 쓴 `ggt/build_summary.json`의 ok true + 10단계 모두 ok
+      - 이번 실행이 쓴 `ggt/check.json`의 blocking 없음(Shorts UI 영역, 3초 넘는 정지 화면 등)
+      - mp4(= build_summary mp4 = package.json mp4)가 새 파일, 오디오 있음, 60–80초; 커버 `thumb/cover_<slug>.jpg`가 새 파일
+      - 자체 `layout.json` 검사: 프레임 밖 bbox 없음, 같은 시점 텍스트(label/subtitle) bbox가 작은 쪽 면적의 4% 넘게 겹치지 않음(빌더 checker와 같은 기준, episode.json `check_ignore` 쌍은 허용하고 qc.json에 기록), 오디오가 마지막 줄 끝나기 전에 끝나지 않음
+    - 통과 시 `<mp4>.qc.json`(qa_pass, video_sha256)과 EN 자막 `country/upload/<slug>.en.srt`(`rz_srt_from_ggt.py`: lines.json + layout 줄 시간, 사이드카 `.rz.json`; 직접 만든 srt는 덮어쓰지 않음)을 쓴다.
+    - 재시도: 입력 해시당 3회(render_fail/other_fail만), validate/tts/check/길이 실패는 바로 qa_fail. 렌더 하나씩(`locks/hidden_render.run.lock` 공유), load gate, 월/수/금 09:00–11:30 KST 블랙아웃.
+    - 옛 flipcut.py 경로는 코드에 남겨 두되 `flipcut_enabled: false`로 꺼 두었다. lean `render_*.py`도 자동 렌더 안 함.
+  - `rz_auto_upload` → `globeflip_upload_scheduled.py meta.json --go` → `rz_youtube_upload.py upload --video <package mp4> --thumb <cover> --publish-at <승인 슬롯>`(meta에 publishAt이 있으면 meta 우선). meta.json은 그대로 쓴다: 카테고리 27, en, synthetic true, 재생목록 PLPieavUuLBEo, private, 24개 번역, EN srt, 첫 댓글 `/workspace/next6/pending_comments.json`.
+    - GlobeFlip은 `thumbnails.set`을 절대 안 한다(`thumbnail_set` null, 후처리 재설정도 hidden만).
+    - 업로드 직후: `ai_queue/shorts_studio.jsonl`에 `globeflip:<slug>:cover` pending 항목(videoId, 커버 파일, Studio 링크)을 넣고, `state/notify_globeflip.jsonl`에 전달용 한 줄을 쓴다. publish gate가 커버를 확인하면 큐 항목이 done이 된다.
+    - 업로드 보류: `state/upload_hold.json` `{"globeflip": {"until": <epoch>, "reason": ...}}` 동안은 그 채널을 올리지 않는다(시간이 지나면 저절로 풀림).
+  - publish gate 판정(`flipcut_publish_gate.py`): 비공개 업로드 후 3분마다 videos.list의 서빙 썸네일(high + maxres/standard)을 받아 로컬 커버 `thumb/cover_<slug>.jpg`와 dHash + 평균 밝기차로 비교하고, 연속 2회 일치하면 승인 슬롯(publishAt)으로 예약한다. 그래서 GlobeFlip은 Studio에서 **그 커버 jpg 파일을 그대로 업로드**해야 한다(Studio 프레임 선택은 압축/크롭 차이로 일치하지 않을 수 있음). 일치 전에는 비공개로 남고 알림 1건(`thumb_needed`).
+  - 승인 파일이 없으면 렌더도 업로드도 없다. `planned_slot_kst`는 `rz_cadence`가 그 주제의 슬롯으로 배정하고 다른 주제에는 막는다(channels.json 수정 없음).
   - 경로 확인(11/04): `/workspace/next6`은 지워지지 않았다. `pending_comments.json`(11/03 23:24 갱신), `eng_test/country/upload/*.en.srt` 모두 그대로 있어서 channels.json 경로는 바꾸지 않았다.
 
 ## 2. 봇과 스크립트의 역할

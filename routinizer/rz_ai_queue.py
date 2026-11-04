@@ -97,8 +97,63 @@ def hidden_status(tid):
                 upload_inputs_ready=not need, rendered=os.path.exists(mp4))
 
 
+GGT_META_REQ = dict(categoryId="27", defaultLanguage="en", defaultAudioLanguage="en", containsSyntheticMedia=True, playlistId=GF_PLAYLIST,
+                    privacyStatus="private")   # = ggt_build.py validate REQ_META (meta must NOT carry thumbnail_file)
+GGT_SPEC = ("episode.json", "lines.json", "FACTCHECK.json", "scenes.py")
+
+
+def is_ggt(ep):
+    """GeoGlobeTales episode (ggt_template/ggt_build.py) = default for every GlobeFlip topic since 11/04 (t836u/t842u);
+    only an episode with the old flipcut ep_ggt.py shim is not GGT (and that render path is disabled)."""
+    return not os.path.exists(f"{ep}/ggt/ep_ggt.py") and not glob.glob(f"{ep}/render_*.py")
+
+
+def ggt_mp4(ep):
+    """The mp4 ggt_build's package stage reported (package.json), else build_summary.json, else None."""
+    for f in (f"{ep}/package.json", f"{ep}/ggt/build_summary.json"):
+        mp = (_j(f) or {}).get("mp4")
+        if mp:
+            return mp
+    return None
+
+
+def approval_slot_utc(ch, tid):
+    s = rz_cadence.approval_slot(ch, tid)
+    return rz_cadence.parse(s).strftime("%Y-%m-%dT%H:%M:%SZ") if s else None
+
+
+def ggt_status(tid):
+    """GGT: AI writes ggt/{episode,lines,FACTCHECK}.json + scenes.py + props/ + meta.json (24 loc, no thumbnail_file, no file,
+    publishAt optional). Cover = hero video frame (thumb/cover_<slug>.jpg, written by the build) -> no thumbnail AI step.
+    publishAt = meta.publishAt or the topic approval's planned_slot_kst (owner-approved plan)."""
+    ep = f"{GF}/{tid}"; g = f"{ep}/ggt"
+    m = _j(f"{ep}/meta.json"); e = _j(f"{g}/episode.json") or {}
+    need, why = [], {}
+    miss = [f for f in GGT_SPEC if not os.path.isfile(f"{g}/{f}")] + [f"props/{p}" for p in e.get("props", []) if not os.path.exists(f"{g}/props/{p}")]
+    if miss:
+        need.append("script"); why["script"] = "missing " + ", ".join(miss)
+    pa = (m or {}).get("publishAt") or approval_slot_utc("globeflip", tid)
+    bad = [k for k in ("title", "description", "tags", "firstComment") if not (m or {}).get(k)] + \
+          [f"{k}={v!r}" for k, v in GGT_META_REQ.items() if (m or {}).get(k) != v] + (["thumbnail_file (not allowed)"] if "thumbnail_file" in (m or {}) else [])
+    if not m or bad:
+        need.append("metadata"); why["metadata"] = "meta.json " + (", ".join(bad) if m else "missing")
+    elif not pa:
+        need.append("metadata"); why["metadata"] = "no publishAt (meta) and no approval planned_slot_kst"
+    elif slot_problem("globeflip", pa, tid):
+        need.append("metadata"); why["metadata"] = slot_problem("globeflip", pa, tid)
+    ok, n = real_locs(m, NLOC["globeflip"])
+    if not ok:
+        need.append("translations"); why["translations"] = f"{n}/{NLOC['globeflip']} real localizations"
+    mp4 = ggt_mp4(ep)
+    cover = f"{ep}/thumb/cover_{tid}.jpg"
+    return dict(channel="globeflip", topic_id=tid, family="ggt", needs=need, why=why, meta=f"{ep}/meta.json", mp4=mp4, cover=cover,
+                publish_at=pa, rendered=bool(mp4 and os.path.exists(mp4)), upload_inputs_ready=not need)
+
+
 def globeflip_status(tid):
     ep = f"{GF}/{tid}"
+    if is_ggt(ep):
+        return ggt_status(tid)
     m = _j(f"{ep}/meta.json")
     need, why = [], {}
     if not (glob.glob(f"{ep}/lines.json") or glob.glob(f"{ep}/ggt/lines.json")):
@@ -174,10 +229,38 @@ def scan(dry=False):
             out[bot][iid] = new
         elif it and it.get("status") != "done":
             it.update(status="done", needs=[], done_at=rz.iso()); changes.append(f"{iid}: done")
+    gq = (_j(os.path.join(ROOT, "flipcut", "publish_queue.json")) or {}).get("items", {})
+    for it in out["shorts_studio"].values():   # cover items: done once the gate confirmed the Studio cover
+        if it.get("step") == "cover" and it.get("status") == "pending":
+            gs = (gq.get(it.get("videoId") or "") or {}).get("state")
+            if gs in ("confirmed", "flipping", "scheduled", "published", "done_private", "done_external"):
+                it.update(status="done", done_at=rz.iso(), gate_state=gs); changes.append(f"{it['id']}: done")
     if not dry:
         for bot, items in out.items():
             save(bot, items)
     return out, changes
+
+
+def add_cover_item(tid, vid, cover, title=None, cover_t=None):
+    """After a GlobeFlip GGT upload: one pending 'cover' item so Shorts Studio sets the hero-frame cover in Studio."""
+    items = load("shorts_studio"); iid = f"globeflip:{tid}:cover"
+    if iid in items and items[iid].get("videoId") == vid:
+        return items[iid]
+    it = dict(id=iid, bot="shorts_studio", channel="globeflip", topic_id=tid, step="cover", videoId=vid, needs=["cover"],
+              paths=dict(cover=cover), cover_t=cover_t, title=title, studio_edit=f"https://studio.youtube.com/video/{vid}/edit",
+              created_at=rz.iso(), status="pending",
+              done_marker="publish gate confirms the served thumbnail matches the cover file (flipcut/publish_queue.json state confirmed+)")
+    items[iid] = it; save("shorts_studio", items)
+    return it
+
+
+def drop_items(bot, ids, reason):
+    """Mark queue items dropped (never deleted)."""
+    items = load(bot); n = 0
+    for i in ids:
+        if i in items and items[i].get("status") != "dropped":
+            items[i].update(status="dropped", dropped_at=rz.iso(), dropped_reason=reason, prev_status=items[i].get("status")); n += 1
+    save(bot, items); return n
 
 
 SPEC = {
@@ -187,6 +270,11 @@ SPEC = {
   "metadata": "Write {meta} (schema = publish/hs_008.json): id \"{tid}\", title (keyword-first, <=60 chars, emoji end), title_keywords, description (no URL, Sources line, 'Narration: AI voice', 4-5 hashtags), hashtags, tags, categoryId \"28\", defaultLanguage/defaultAudioLanguage \"en\", made_for_kids false, altered_content true, publish_at_kst \"{slot}\" (next free Tue/Thu/Sat cadence slot; the hour rotates 22:00/10:00/08:00/19:00 KST, never 03:00/06:00 - use exactly this), file \"out/{sid}/{sid}.mp4\".",
   "translations": "In {meta} add \"localizations\": 20 REAL translations (title+description) for " + " ".join(HS_LANGS) + " (no English copies).",
   "thumbnail": "Make the 9:16 thumbnail JPG (e.g. out/thumbs/{tid}_final.jpg, builder like tools/thumb_hs008.py) and set \"thumbnail_file\" in {meta}.",
+ },
+ "globeflip_ggt": {
+  "script": "Write the GGT episode inputs ONLY (no render, no TTS run): {ep}/ggt/episode.json (with \"variant\", \"props\", \"length\" {{min 60,max 80}}, check_ignore pairs only for intended touches), {ep}/ggt/lines.json, {ep}/ggt/FACTCHECK.json (lines_sha = sha1(lines.json sorted)[:12], every claim verified/approx/fixed with an http source), {ep}/ggt/scenes.py (imports ggt_template/engine.py) and every prop in {ep}/ggt/props/. globeflip_render_watch runs `ggt_build.py build {tid}` and QCs it.",
+  "metadata": "Fill {meta}: title (<=100, 'Why <place> <strange fact> + flag emojis'), description (no URL, Sources, 'Narration: AI voice', 4-5 hashtags), tags, firstComment, categoryId \"27\", defaultLanguage/defaultAudioLanguage \"en\", containsSyntheticMedia true, playlistId \"" + GF_PLAYLIST + "\", privacyStatus \"private\". NO thumbnail_file, NO file (the build's package.json gives the mp4); publishAt optional (default = approved slot {slot}).",
+  "translations": "In {meta} add \"localizations\": 24 REAL translations (title+description) for " + " ".join(GF_LANGS) + " (no English copies).",
  },
  "globeflip": {
   "script": "Write the FlipCut GGT episode spec ONLY (no render, no TTS run): {ep}/ggt/ep_ggt.py (3-line shim, copy from almost-touch-countdown/ggt) + {ep}/ggt/episode.json + {ep}/ggt/lines.json + {ep}/ggt/FACTCHECK.json (every claim verified with a source URL; --release fails otherwise). globeflip_render_watch runs `flipcut.py build {tid} --release` (never --sync) and writes the QC file; lean render_*.py episodes are not auto-rendered.",
@@ -203,13 +291,20 @@ def brief(bot):
     L = [f"[Routinizer → {bot}] AI-only batch ({len(items)} item(s)). Do ONLY these steps; scripts do TTS/srt/render/QC/upload/publish gate automatically after.",
          "Write files exactly at these paths; no uploads, no renders, no thumbnails.set, no xAI API. Done = `python3 /home/box/routinizer/rz_ai_queue.py status --channel C --topic-id T` shows needs [].", ""]
     for it in items:
+        if it.get("step") == "cover":
+            L.append(f"■ {it['channel']}/{it['topic_id']} — cover for {it.get('videoId')}")
+            L.append(f"  - cover: in YouTube Studio ({it.get('studio_edit')}) upload EXACTLY {it['paths']['cover']} as the thumbnail "
+                     f"(hero frame at {it.get('cover_t')} s). Never thumbnails.set. The publish gate compares the served thumbnail to this file "
+                     "and schedules the Mon/Wed/Fri 10:00 KST publish only after it matches.")
+            continue
         st = status(it["channel"], it["topic_id"])
         fmt = dict(storyboard=st.get("storyboard"), meta=st.get("meta"), tid=it["topic_id"], sid=st.get("storyboard_id", ""),
                    objects=", ".join(st.get("objects") or []), slot=next_slot(it["channel"], it["topic_id"]),
                    ep=os.path.dirname(st.get("meta", "")))
         L.append(f"■ {it['channel']}/{it['topic_id']} — {it.get('topic') or ''}")
+        spec = SPEC["globeflip_ggt" if st.get("family") == "ggt" else it["channel"]]
         for n in st["needs"]:
-            L.append(f"  - {n}: " + SPEC[it["channel"]][n].format(**fmt) + (f"  ({st['why'][n]})" if n in st["why"] else ""))
+            L.append(f"  - {n}: " + spec[n].format(**fmt) + (f"  ({st['why'][n]})" if n in st["why"] else ""))
     return "\n".join(L)
 
 

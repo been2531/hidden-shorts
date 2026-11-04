@@ -3,7 +3,7 @@
 thumbnails.set: ONLY for a channel whose profile has thumbnail_set="allowlist" (hidden) and ONLY for an owner-approved file
 in approvals/<channel>/thumbnails.approved.json whose sha256 still matches (see set_allowlisted_thumb). Never anywhere else.
 
-  rz_youtube_upload.py upload --channel globeflip|hidden --meta META.json --video VIDEO.mp4 [--qc QC.json] [--dry-run]
+  rz_youtube_upload.py upload --channel globeflip|hidden --meta META.json --video VIDEO.mp4 [--qc QC.json] [--thumb COVER.jpg] [--publish-at Z] [--dry-run]
   rz_youtube_upload.py approve-topic --channel C --topic-id ID --topic "..." --by "중현 님" --msg "<chat msg id / quote>"
   rz_youtube_upload.py status --channel C [--topic-id ID]
   rz_youtube_upload.py diff --channel C --meta META.json [--video-id LIVE_ID]   (read-only settings-parity check)
@@ -702,10 +702,13 @@ def upload(a):
             raise Refuse(2, "meta.doNotUpload is true: " + str(meta.get("doNotUploadReason", ""))[:150], key=f"dnu:{topic_id}")
         appr = check_approval(a.channel, topic_id, meta)
         qc = check_qc(video, vsha, meta, meta_dir, a.qc)
-        thumb = _abs(meta_dir, meta.get("thumbnail_file"), p.get("repo"))
+        thumb = _abs(meta_dir, meta.get("thumbnail_file"), p.get("repo")) or (os.path.abspath(a.thumb) if getattr(a, "thumb", None) else None)
         if not thumb or not os.path.exists(thumb):
             raise Refuse(2, f"local thumbnail missing ({thumb}); the publish gate needs it", key=f"thumb:{topic_id}")
         tdec = thumb_decision(p, a.channel, topic_id)
+        if getattr(a, "publish_at", None) and not (meta.get("publishAt") or meta.get("publish_at_kst")):
+            # GGT: meta has no publishAt; the caller passes the topic approval's planned slot (meta wins when it has one)
+            meta = dict(meta, publishAt=a.publish_at)
         pa, pv = intended(meta)
         import rz_cadence
         bad = rz_cadence.check(a.channel, pa, topic_id) if pa else None
@@ -960,6 +963,8 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     u = sub.add_parser("upload"); u.add_argument("--channel", required=True); u.add_argument("--meta", required=True)
     u.add_argument("--video"); u.add_argument("--qc"); u.add_argument("--dry-run", action="store_true")
+    u.add_argument("--thumb", help="local cover for the publish gate when meta has no thumbnail_file (GGT hero frame); never thumbnails.set unless the channel allowlist says so")
+    u.add_argument("--publish-at", help="intended publishAt (UTC Z) when meta has none (GGT: approval planned_slot_kst)")
     t = sub.add_parser("approve-topic"); t.add_argument("--channel", required=True); t.add_argument("--topic-id", required=True)
     t.add_argument("--topic", required=True); t.add_argument("--by", required=True); t.add_argument("--msg", required=True)
     s = sub.add_parser("status"); s.add_argument("--channel", required=True); s.add_argument("--topic-id")

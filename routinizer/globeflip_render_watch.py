@@ -14,8 +14,16 @@ Every --interval s (default 600):
   Earliest publishAt first, ONE render at a time: shares locks/hidden_render.run.lock with hidden_render_watch, yields to
   rz.box_busy() (any flipcut/geo_template/ffmpeg/blender/amp render), rz_loadgate, and the blackout windows.
 
-RENDERER (GlobeFlip 11/04 answer): only flipcut episodes are rendered automatically.
-  flipcut  country/<slug>/ggt/{ep_ggt.py,episode.json,lines.json}
+RENDERER (GlobeFlip GGT hand-off 11/04, 중현 님 t836u/t842u/t850u): GGT builder only.
+  ggt      country/<slug>/ggt/{episode.json,lines.json,FACTCHECK.json,scenes.py} (+ props/, meta.json; no ep_ggt.py)
+           -> nice 19 python3 ggt_template/ggt_build.py build <slug>   (CPU, ~60-70 s, 0.6-1 GB; Alaska's scenes.py imports its own ggt/render.py)
+           QC (all must hold, else qa_fail/render_fail + ONE alert, no QC pass -> nothing uploads):
+             exit 0; ggt/build_summary.json written by this run, ok true, every stage ok; ggt/check.json fresh + blocking [];
+             mp4 (= build_summary mp4 = package.json mp4) fresh, audio stream, 60-80 s; cover thumb/cover_<slug>.jpg fresh;
+             layout.json (fresh): no bbox outside the frame, no text (label/subtitle) bboxes overlapping > 4% of the smaller one at the
+             same time except episode.json check_ignore pairs (same rule as ggt_build's checker), audio does not end before the last line.
+           On pass also writes the EN captions country/upload/<slug>.en.srt from lines.json + layout line times (rz_srt_from_ggt).
+  flipcut  DISABLED (config flipcut_enabled false): country/<slug>/ggt/{ep_ggt.py,episode.json,lines.json}
            -> nice 19 venv-map python geo_template/flipcut.py build <slug> --release   (never --sync)
            QC  = exit 0 AND ggt/qc/flipcut_stages.json written by this run: NO stage with ok=false, every stage spec..package
                  ok/cached in this build (incl. flipcut's own qc stage), preflight PASS AND the mp4 the package stage wrote
@@ -50,8 +58,12 @@ CONTENT_STAGES = ("spec", "maps", "assets", "factcheck", "preflight", "mix", "me
 GL_ERRORS = ("Error creating WebGL context", "WebGL context could not be created", "GPU process isn't usable")
 
 
+ONLY = None
+
+
 def cfg():
-    c = dict(ep_root=aiq.GF, flipcut="/workspace/next6/eng_test/geo_template/flipcut.py", py_map="/workspace/venv-map/bin/python",
+    c = dict(ep_root=aiq.GF, ggt_build="/workspace/next6/eng_test/ggt_template/ggt_build.py", ggt_length_s=[60, 80], flipcut_enabled=False,
+             flipcut="/workspace/next6/eng_test/geo_template/flipcut.py", py_map="/workspace/venv-map/bin/python",
              py_kokoro="/workspace/venv-kokoro/bin/python", takes="/workspace/next6/eng_test/tools/takes_nolock.py",
              release=True, length_s=[10, 180], blackout_kst=[])
     try:
@@ -89,17 +101,32 @@ def lean_script(ep):
     return None
 
 
-def family(ep):
-    """('flipcut', ggt dir) or (None, skip reason). Lean render_*.py episodes are never auto-run (GlobeFlip 11/04)."""
+GGT_INPUTS = ("episode.json", "lines.json", "FACTCHECK.json", "scenes.py", "render.py", "canvas.py")   # tts/ is a build output (not hashed)
+GGT_STAGES = ("validate", "tts", "check", "render", "mix", "mux", "sheet", "layout", "package", "cleanup")
+GGT_CONTENT = ("validate", "tts", "check")   # deterministic input problems: no retry
+TEXT_KINDS = ("label", "subtitle")
+
+
+def family(ep, c=None):
+    """('ggt'|'flipcut', ggt dir) or (None, skip reason). Lean render_*.py episodes are never auto-run (GlobeFlip 11/04)."""
+    c = c or cfg()
     g = os.path.join(ep, "ggt")
     if all(os.path.isfile(os.path.join(g, f)) for f in ("ep_ggt.py", "episode.json", "lines.json")):
+        if not c.get("flipcut_enabled"):
+            return None, "flipcut.py path disabled (GGT builder only since 11/04); not rendered"
         return "flipcut", g
+    if all(os.path.isfile(os.path.join(g, f)) for f in ("episode.json", "lines.json", "FACTCHECK.json", "scenes.py")):
+        return "ggt", g
     if lean_script(ep):
         return None, f"lean renderer {os.path.basename(lean_script(ep))} is not auto-run (only flipcut.py episodes); render it by hand"
-    return None, "no render entrypoint (need ggt/{ep_ggt.py,episode.json,lines.json} for flipcut.py build)"
+    return None, "no render entrypoint (need ggt/{episode.json,lines.json,FACTCHECK.json,scenes.py} for ggt_build.py)"
 
 
 def input_files(fam, ep, detail):
+    if fam == "ggt":
+        c = cfg(); tpl = os.path.dirname(c["ggt_build"])
+        props = sorted(glob.glob(os.path.join(detail, "props", "*")))
+        return [os.path.join(detail, f) for f in GGT_INPUTS] + props + [os.path.join(ep, "meta.json"), c["ggt_build"], os.path.join(tpl, "engine.py")]
     return [os.path.join(detail, f) for f in ("ep_ggt.py", "episode.json", "lines.json", "FACTCHECK.json", "tts/takes.json")]
 
 
@@ -122,6 +149,14 @@ def package_mp4(ep, stages=None):
     for tok in str((s.get("package") or {}).get("note") or "").split():
         if tok.endswith(".mp4"):
             return os.path.normpath(tok if os.path.isabs(tok) else os.path.join(ep, tok))
+    return None
+
+
+def uploaded_rec(tid):
+    for p in glob.glob(os.path.join(rz.ROOT, "uploads", "globeflip", "*.json")):
+        r = _j(p) or {}
+        if r.get("topic_id") == tid and r.get("video_id"):
+            return r
     return None
 
 
@@ -153,10 +188,13 @@ def candidates(st):
         up = _j(os.path.join(ep, "upload.json")) or {}
         if up.get("id"):
             skipped.append((tid, f"already uploaded {up['id']}")); continue
+        rec = uploaded_rec(tid)
+        if rec:
+            skipped.append((tid, f"already uploaded {rec['video_id']} (rz upload record)")); continue
         s = aiq.globeflip_status(tid)
         if "script" in s["needs"]:
             skipped.append((tid, "waiting for AI step ['script']")); continue
-        fam, detail = family(ep)
+        fam, detail = family(ep, c)
         if not fam:
             skipped.append((tid, detail)); continue
         meta = _j(os.path.join(ep, "meta.json"))
@@ -170,14 +208,17 @@ def candidates(st):
         if why:
             skipped.append((tid, why)); continue
         ready.append(dict(tid=tid, ep=ep, fam=fam, detail=detail, sha=h, retry=retry if runs.get(h) else None,
-                          mp4=package_mp4(ep), publish_at=str((meta or {}).get("publishAt") or ""),
+                          mp4=aiq.ggt_mp4(ep) if fam == "ggt" else package_mp4(ep),
+                          publish_at=str((meta or {}).get("publishAt") or s.get("publish_at") or ""),
                           approval=dict(approved_by=a["approved_by"], approved_at=a.get("approved_at", ""), file=ap)))
     ready.sort(key=lambda r: (r["publish_at"] or "9999", str(r["approval"]["approved_at"])))
     return ready, skipped
 
 
 def commands(item, c):
-    """[(label, argv, cwd, env_extra)]: the episode's own flipcut pipeline, gated + nice 19. Never --sync."""
+    """[(label, argv, cwd, env_extra)]: GGT builder (or the disabled flipcut pipeline), gated + nice 19. Never --sync."""
+    if item["fam"] == "ggt":
+        return [("ggt build", ["nice", "-n", "19", "python3", c["ggt_build"], "build", item["tid"]], os.path.dirname(c["ggt_build"]), {})]
     argv = ["nice", "-n", "19", c["py_map"], c["flipcut"], "build", item["tid"]] + (["--release"] if c.get("release", True) else [])
     return [("flipcut build", argv, os.path.dirname(os.path.dirname(c["flipcut"])), {})]
 
@@ -190,6 +231,104 @@ def probe(mp4):
         return float((j.get("format") or {}).get("duration") or 0), [s.get("codec_type") for s in j.get("streams", [])]
     except (OSError, ValueError, subprocess.TimeoutExpired):
         return 0.0, []
+
+
+def probe_audio(mp4):
+    try:
+        p = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=duration", "-of", "json", mp4],
+                           capture_output=True, text=True, timeout=60)
+        return float(((json.loads(p.stdout or "{}").get("streams") or [{}])[0]).get("duration") or 0)
+    except (OSError, ValueError, subprocess.TimeoutExpired, IndexError):
+        return 0.0
+
+
+def layout_check(layout, episode):
+    """Own QC on ggt/layout.json -> list of problems (empty = pass) + counts.
+    out-of-frame: any bbox outside [0,W]x[0,H]. text overlap: two label/subtitle bboxes in the same frame overlapping > 4% of the
+    smaller one (= ggt_build checker threshold), unless the pair is in episode.json check_ignore."""
+    W, H = (layout.get("frame_size") or [1080, 1920])[:2]
+    ign = {tuple(sorted(map(str, x))) for x in (episode or {}).get("check_ignore", []) if len(x) == 2}
+    out, ov, ignored = [], [], set()
+    for f in layout.get("frames", []):
+        t = f.get("t")
+        its = f.get("items", [])
+        for i in its:
+            x0, y0, x1, y1 = i["bbox"]
+            if x0 < 0 or y0 < 0 or x1 > W or y1 > H:
+                out.append((t, i.get("kind"), i.get("name"), i["bbox"]))
+        tx = [i for i in its if i.get("kind") in TEXT_KINDS]
+        for a in range(len(tx)):
+            for b in range(a + 1, len(tx)):
+                A, B = tx[a]["bbox"], tx[b]["bbox"]
+                iw, ih = min(A[2], B[2]) - max(A[0], B[0]), min(A[3], B[3]) - max(A[1], B[1])
+                if iw <= 0 or ih <= 0:
+                    continue
+                sm = min((A[2] - A[0]) * (A[3] - A[1]), (B[2] - B[0]) * (B[3] - B[1])) or 1
+                if iw * ih > 0.04 * sm:
+                    pair = tuple(sorted((str(tx[a].get("name")), str(tx[b].get("name")))))
+                    (ignored.add(pair) if pair in ign else ov.append((t, pair[0], pair[1], round(iw * ih / sm, 3))))
+    probs = ([f"{len(out)} bbox(es) outside the frame, first {out[:3]}"] if out else []) + \
+            ([f"{len(ov)} overlapping text bbox(es), first {ov[:3]}"] if ov else [])
+    ends = [v[1] for v in (layout.get("lines") or {}).values() if isinstance(v, (list, tuple)) and len(v) == 2]
+    return probs, dict(frames=len(layout.get("frames", [])), out_of_frame=len(out), text_overlaps=len(ov),
+                       text_overlaps_allowed_by_check_ignore=sorted(" / ".join(p) for p in ignored), last_line_end_s=max(ends) if ends else None)
+
+
+def _fresh(p, started_ts):
+    try:
+        return os.path.getmtime(p) >= started_ts - 1
+    except OSError:
+        return False
+
+
+def classify_ggt(item, code, log_path, started_ts, c):
+    """(kind, reason, checks) for a ggt_build run. Every check below must hold for episode_ready."""
+    ep, g = item["ep"], os.path.join(item["ep"], "ggt")
+    if code in ("timeout", "interrupted"):
+        return "other_fail", f"build {code}", {}
+    sp = os.path.join(g, "build_summary.json"); S = _j(sp) or {}
+    if not _fresh(sp, started_ts) or not S:
+        return "render_fail", f"build_summary.json {'stale (not written by this run)' if S else 'missing/unreadable'} (exit {code})", {}
+    item["mp4"] = S.get("mp4") or item.get("mp4")
+    stg = S.get("stages") or {}
+    failed = [k for k in GGT_STAGES if not (stg.get(k) or {}).get("ok")]
+    checks = dict(exit=code, stages={k: (stg.get(k) or {}).get("note") for k in GGT_STAGES}, build_ok=S.get("ok"),
+                  wall_s=S.get("wall_s"), peak_rss_mb=S.get("peak_rss_mb"), hero_cover_t=S.get("hero_cover_t"))
+    if code != 0 or failed or S.get("ok") is not True:
+        st0 = failed[0] if failed else None
+        note = str((stg.get(st0) or {}).get("note", "")) if st0 else ""
+        content = st0 in GGT_CONTENT or (st0 == "mux" and not note.endswith("failed"))
+        return ("qa_fail" if content else "render_fail"), f"ggt stage {st0 or '?'} not ok (exit {code}): {note[:200]}", checks
+    ck = os.path.join(g, "check.json"); C = _j(ck)
+    checks["check_json"] = dict(issues=len((C or {}).get("issues", [])), blocking=(C or {}).get("blocking"))
+    if not C or not _fresh(ck, started_ts):
+        return "qa_fail", "ggt/check.json missing or not written by this run", checks
+    if C.get("blocking"):
+        return "qa_fail", f"check.json blocking: {C['blocking'][:4]}", checks
+    pk = _j(os.path.join(ep, "package.json")) or {}
+    if not item["mp4"] or os.path.abspath(pk.get("mp4") or "") != os.path.abspath(item["mp4"]):
+        return "render_fail", f"package.json mp4 {pk.get('mp4')} != build_summary mp4 {item['mp4']}", checks
+    k, why, v = _video_ok(item["mp4"], started_ts, c.get("ggt_length_s", [60, 80]))
+    checks.update(v or {})
+    if k:
+        return k, why, checks
+    cover = S.get("cover") or os.path.join(ep, "thumb", f"cover_{item['tid']}.jpg")
+    checks["cover"] = cover
+    if not _fresh(cover, started_ts) or os.path.getsize(cover) == 0:
+        return "render_fail", f"hero cover {cover} missing/stale", checks
+    lp = os.path.join(g, "layout.json"); L = _j(lp)
+    if not L or not _fresh(lp, started_ts):
+        return "qa_fail", "ggt/layout.json missing or not written by this run", checks
+    probs, lc = layout_check(L, _j(os.path.join(g, "episode.json")))
+    ad = probe_audio(item["mp4"]); lc["audio_s"] = round(ad, 3)
+    checks["layout"] = lc
+    if lc["last_line_end_s"] is None:
+        probs.append("layout.json has no line times")
+    elif ad + 1e-3 < lc["last_line_end_s"]:
+        probs.append(f"audio ends at {ad:.2f}s before the last line ends ({lc['last_line_end_s']:.2f}s)")
+    if probs:
+        return "qa_fail", "layout check: " + "; ".join(probs), checks
+    return "episode_ready", "QC PASS", checks
 
 
 def _video_ok(mp4, started_ts, length):
@@ -210,6 +349,8 @@ def _video_ok(mp4, started_ts, length):
 def classify(item, code, log_path, started_ts, c=None):
     """(kind, reason, checks). Never trusts the exit code alone. Sets item['mp4'] to the package stage's mp4 when known."""
     c = c or cfg()
+    if item.get("fam") == "ggt":
+        return classify_ggt(item, code, log_path, started_ts, c)
     text = ""
     try:
         text = open(log_path, encoding="utf-8", errors="replace").read()
@@ -308,6 +449,12 @@ def finish(st, item, h, code, log_path, started_ts):
         rz.log(NAME, f"attempt {att}/{MAX_ATTEMPTS} failed: {item['tid']} {kind} ({reason}); retry in {RETRY_DELAY_S // 60} min")
         st.save(); return kind
     r["status"] = "done"
+    if kind == "episode_ready" and item.get("fam") == "ggt":
+        import rz_srt_from_ggt
+        try:
+            checks["captions_srt"] = rz_srt_from_ggt.write_for(item["ep"])
+        except Exception as ex:  # noqa: BLE001  the uploader refuses without captions and alerts once
+            checks["captions_srt"] = f"ERROR {type(ex).__name__}: {str(ex)[:150]}"
     qc = write_qc(item, kind, reason, checks, log_path) if kind in ("episode_ready", "qa_fail") else None
     r["qc_file"] = qc
     tail = []
@@ -318,6 +465,8 @@ def finish(st, item, h, code, log_path, started_ts):
             pass
     mf = (_j(os.path.join(item["ep"], "meta.json")) or {}).get("file")
     note = "" if not mf or os.path.abspath(mf) == os.path.abspath(item.get("mp4") or "") else f" NOTE meta.file is {mf}, not the packaged mp4 - the uploader refuses until meta.file points to it"
+    if item.get("fam") == "ggt":
+        note = ""
     msg = {"episode_ready": f"globeflip/{item['tid']}: QC PASS {checks.get('duration_s')} s -> {item['mp4']} (qc {qc}); auto-upload takes it from here (private-first, Mon/Wed/Fri 10:00 KST gate){note}",
            "qa_fail": f"globeflip/{item['tid']}: QC FAIL - {reason}; video {item['mp4']} (qc {qc}). Fix inputs and they re-render (new input hash)"}.get(
         kind, f"globeflip/{item['tid']}: {kind} after {att} attempt(s) - {reason}; touch {item['ep']}/.render_retry to re-run")
@@ -351,6 +500,8 @@ def cycle(st, dry):
         if r.get("status") == "running" and r.get("pid") != os.getpid() and not _pid_alive(r.get("pid")) and not dry:
             finish(st, dict(tid=r["tid"], ep=r["ep"], fam=r["fam"], detail=r["detail"], mp4=r["mp4"], sha=h), h, "interrupted", r.get("log"), r.get("started_ts", 0))
     ready, skipped = candidates(st)
+    if ONLY:
+        ready = [r for r in ready if r["tid"] == ONLY]; skipped = [x for x in skipped if x[0] == ONLY]
     for tid, why in skipped:
         rz.log(NAME, "skip", tid, "-", why)
     if not ready:
@@ -365,7 +516,7 @@ def cycle(st, dry):
             busy, why = True, f"loadgate: {gwhy}"
     item = ready[0]
     if dry:
-        rz.log(NAME, f"WOULD RENDER {item['tid']} via {' '.join(commands(item, cfg())[0][1][4:])}"
+        rz.log(NAME, f"WOULD RENDER {item['tid']} via {' '.join(commands(item, cfg())[0][1][3:])}"
                      + (f" - box busy now ({why}), would wait" if busy else " now"), f"queue={[r['tid'] for r in ready]}")
         st.heartbeat(result="dry_run", would_render=item["tid"], busy=why if busy else None); return item
     if busy:
@@ -385,7 +536,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--once", action="store_true"); ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--interval", type=int, default=600)
+    ap.add_argument("--only", help="with --once: consider only this topic (live render + QC of one episode; never uploads)")
     a = ap.parse_args()
+    if a.only:
+        global ONLY
+        ONLY = a.only
     with rz.SingleInstance(NAME + ("_dry" if a.dry_run else "")):
         st = rz.State(NAME + ("_dry" if a.dry_run else ""))
         if a.dry_run:

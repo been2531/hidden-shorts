@@ -1,13 +1,31 @@
 {
- "_doc": "globeflip_render_watch settings. blackout_kst: never START a render inside these KST windows (ISO weekday 1=Mon). release: pass --release to flipcut.py build (GlobeFlip 11/04: yes; STAGING_LOG.json writes are fine). Never --sync. Lean render_*.py episodes are not auto-run.",
+ "_doc": "globeflip_render_watch settings. GGT builder only since 11/04 (중현 님 t836u/t842u/t850u): ggt_build.py build <slug>, QC length ggt_length_s. flipcut_enabled false = the old flipcut.py path is kept in code but never run (release/py_map/flipcut keys are for that disabled path). blackout_kst: never START a render inside these KST windows (ISO weekday 1=Mon). Never --sync, never flipcut_sync.sh. Lean render_*.py episodes are not auto-run.",
  "ep_root": "/workspace/next6/eng_test/country",
  "flipcut": "/workspace/next6/eng_test/geo_template/flipcut.py",
  "py_map": "/workspace/venv-map/bin/python",
  "py_kokoro": "/workspace/venv-kokoro/bin/python",
  "takes": "/workspace/next6/eng_test/tools/takes_nolock.py",
  "release": true,
- "length_s": [10, 180],
+ "length_s": [
+  10,
+  180
+ ],
  "blackout_kst": [
-  {"name": "FlipCut/GlobeFlip publish window", "days": [1, 3, 5], "start": "09:00", "end": "11:30"}
- ]
+  {
+   "name": "FlipCut/GlobeFlip publish window",
+   "days": [
+    1,
+    3,
+    5
+   ],
+   "start": "09:00",
+   "end": "11:30"
+  }
+ ],
+ "ggt_build": "/workspace/next6/eng_test/ggt_template/ggt_build.py",
+ "ggt_length_s": [
+  60,
+  80
+ ],
+ "flipcut_enabled": false
 }

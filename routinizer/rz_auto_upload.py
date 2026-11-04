@@ -34,12 +34,56 @@ def qc_pass_globeflip(st):
         return False
 
 
+NOTIFY_GF = os.path.join(rz.ROOT, "state", "notify_globeflip.jsonl")
+
+
+def upload_record(channel, tid):
+    """Newest uploaded rz record for this topic (uploads/<channel>/<sha>.json) or None."""
+    import glob
+    recs = [aiq._j(p) or {} for p in glob.glob(os.path.join(rz.ROOT, "uploads", channel, "*.json"))]
+    recs = [r for r in recs if r.get("topic_id") == tid and r.get("video_id")]
+    return sorted(recs, key=lambda r: r.get("uploaded_at") or "")[-1] if recs else None
+
+
+def after_globeflip_upload(st, tid, s):
+    """GlobeFlip: pending 'cover' item in ai_queue/shorts_studio.jsonl + one relayable line in state/notify_globeflip.jsonl."""
+    rec = upload_record("globeflip", tid)
+    if not rec:
+        rz.log(NAME, f"globeflip:{tid}: uploaded but no rz upload record with video_id found - cover item not queued"); return None
+    vid = rec["video_id"]
+    pk = aiq._j(os.path.join(os.path.dirname(s["meta"]), "package.json")) or {}
+    cover = s.get("cover") or pk.get("cover") or rec.get("thumb")
+    it = aiq.add_cover_item(tid, vid, cover, title=pk.get("title"), cover_t=pk.get("cover_t"))
+    line = dict(at=rz.iso(), to="GlobeFlip", kind="cover_needed", topic_id=tid, videoId=vid, url=f"https://youtube.com/shorts/{vid}",
+                studio_edit=it["studio_edit"], cover=cover, cover_t=pk.get("cover_t"), intended_publishAt=rec.get("intended_publishAt"),
+                text=f"{tid} uploaded PRIVATE as {vid}. Set the cover in Studio by uploading exactly {cover} (hero frame {pk.get('cover_t')} s); "
+                     f"never thumbnails.set. The publish gate schedules {rec.get('intended_publishAt')} once the served thumbnail matches that file.")
+    with open(NOTIFY_GF, "a", encoding="utf-8") as f:
+        f.write(json.dumps(line, ensure_ascii=False) + "\n")
+    return line
+
+
 GF_UPLOADER = os.path.join(os.path.dirname(os.path.realpath(__file__)), "globeflip_upload_scheduled.py")
+
+
+HOLD = os.path.join(rz.ROOT, "state", "upload_hold.json")
+
+
+def held(ch, now=None):
+    """state/upload_hold.json {"<channel>": {"until": epoch_s, "reason": ...}}: no uploads for that channel until then (expires by itself)."""
+    h = (aiq._j(HOLD) or {}).get(ch) or {}
+    try:
+        return float(h.get("until") or 0) > (now or time.time()), h.get("reason")
+    except (TypeError, ValueError):
+        return False, None
 
 
 def candidates():
     out = []
     for ch, tid, a in aiq.approved_topics():
+        hd, why = held(ch)
+        if hd:
+            out.append((ch, tid, None, f"upload hold ({why})")); continue
         st = aiq.status(ch, tid)
         if st["needs"]:
             out.append((ch, tid, None, f"waiting for AI step {st['needs']}")); continue
@@ -58,6 +102,9 @@ def candidates():
                 out.append((ch, tid, None, "meta.doNotUpload true")); continue
             if up.get("id"):
                 out.append((ch, tid, None, f"already uploaded {up['id']}")); continue
+            rr = upload_record("globeflip", tid)
+            if rr:
+                out.append((ch, tid, None, f"already uploaded {rr['video_id']} (rz upload record)")); continue
             if not qc_pass_globeflip(st):
                 out.append((ch, tid, None, "waiting for QC pass (<mp4>.qc.json from globeflip_render_watch)")); continue
             ep = os.path.dirname(st["meta"])
@@ -66,7 +113,7 @@ def candidates():
             cmd = ["python3", up_py, st["meta"], "--go"]; cwd = ep
         import rz_cadence
         m = aiq._j(st["meta"]) or {}
-        when = m.get("publish_at_kst") or m.get("publishAt")
+        when = m.get("publish_at_kst") or m.get("publishAt") or st.get("publish_at")
         if rz_cadence.retired_wait(ch, when):
             out.append((ch, tid, None, "waiting: meta uses a retired hour (no dawn) - not uploading; alert only if still unfixed within 24h of publish")); continue
         bad = rz_cadence.check(ch, when, tid)
@@ -95,6 +142,8 @@ def run_once(st, dry):
         r = subprocess.run(job["cmd"], cwd=job["cwd"], capture_output=True, text=True, timeout=3600)
         st.data["tried"][key] = job["sig"]
         tail = rz.scrub((r.stdout + r.stderr)[-600:])
+        if r.returncode == 0 and ch == "globeflip":
+            after_globeflip_upload(st, tid, aiq.status(ch, tid))
         if r.returncode == 0:
             rz.alert(st, "auto_uploaded", key, f"{key} uploaded private via unified uploader; publish gate waits for the Studio thumbnail. {tail[-300:]}",
                      severity="info", repeat_hours=24 * 365)
