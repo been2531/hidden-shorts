@@ -98,9 +98,26 @@
     4,
     6
    ],
-   "time_kst": "22:00",
    "min_lead_hours": 72,
-   "_src": "owner: Hidden posts Tue/Thu/Sat 22:00 KST (2026-11-04)"
+   "_src": "owner: Hidden posts Tue/Thu/Sat KST (2026-11-04); hour rotation per episode to compare views (중현 님 t32u '그냥 시간대 조금씩 다르게 업로드하면 되지'). 22:00=ET 08:00, 10:00=ET 20:00 prev day, 03:00=ET 13:00 prev day, 06:00=ET 16:00 prev day. Any listed hour on a posting day is accepted; rotation_assign is the planned hour (informational).",
+   "times_kst": [
+    "22:00",
+    "10:00",
+    "03:00",
+    "06:00"
+   ],
+   "one_per_date": true,
+   "rotation_start_kst": "2026-11-12T22:00",
+   "rotation_assign": {
+    "hs_004": "22:00",
+    "hs_009": "10:00",
+    "hs_010": "03:00",
+    "hs_011": "06:00",
+    "hs_012": "22:00",
+    "hs_013": "10:00",
+    "hs_014": "03:00",
+    "hs_015": "06:00"
+   }
   },
   "thumbnail_set": "allowlist"
  }

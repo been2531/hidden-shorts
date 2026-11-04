@@ -2,6 +2,9 @@
 """Posting cadence per channel (channels.json "cadence") + slot picker. No network.
   rz_cadence.py next --channel hidden|globeflip [--exclude-topic T]   # next free on-cadence slot (KST + UTC)
   rz_cadence.py taken --channel C                                     # known booked slots and their sources
+  rz_cadence.py hours --channel C                                     # hour-rotation usage (times_kst channels)
+cadence keys: days_iso, time_kst (single hour) OR times_kst (hour rotation, any listed hour accepted), one_per_date
+(one video per KST date), rotation_start_kst (bookings from here count toward rotation balance), min_lead_hours.
 Booked slots come from: publish gate queue (intended_publishAt), routinizer upload records, Hidden publish/*.json +
 *.upload.json, GlobeFlip country/*/meta.json + upload.json, and the last live read-back (dryrun/live_settings_*.json)."""
 import argparse, datetime as dt, glob, json, os, sys
@@ -32,12 +35,58 @@ def parse(s):
     return (t if t.tzinfo else t.replace(tzinfo=KST)).astimezone(UTC)
 
 
+def times(c):
+    return list(c.get("times_kst") or [c["time_kst"]])
+
+
 def on_cadence(ch, when):
     c = cadence(ch); t = parse(when) if isinstance(when, str) else when
     if not c or not t:
         return True
     k = t.astimezone(KST)
-    return k.isoweekday() in c["days_iso"] and k.strftime("%H:%M") == c["time_kst"] and k.second == 0
+    return k.isoweekday() in c["days_iso"] and k.strftime("%H:%M") in times(c) and k.second == 0
+
+
+def _kdate(key):
+    return parse(key).astimezone(KST).date()
+
+
+def conflicts(ch, t, topic=None, booked=None):
+    """Bookings by OTHER topics that clash with t: same exact slot, or (one_per_date) same KST date."""
+    c = cadence(ch) or {}; booked = taken(ch) if booked is None else booked
+    keyt = t.strftime("%Y-%m-%dT%H:%M:%SZ"); d = t.astimezone(KST).date(); out = []
+    for k, ents in booked.items():
+        if k == keyt or (c.get("one_per_date") and _kdate(k) == d):
+            if topic and topic_matches(ents, topic):
+                continue
+            out += [(tp, src, k) for tp, src in ents if not (topic and topic in tp)]
+    return out
+
+
+def hour_usage(ch, exclude_topic=None, booked=None):
+    """-> ({hour: n}, last_hour) over bookings since rotation_start_kst (one count per booked slot)."""
+    c = cadence(ch) or {}; booked = taken(ch) if booked is None else booked
+    hs = times(c); start = parse(c.get("rotation_start_kst")) if c.get("rotation_start_kst") else None
+    use = {h: 0 for h in hs}; last = None
+    for k in sorted(booked):
+        if exclude_topic and topic_matches(booked[k], exclude_topic):
+            continue
+        t = parse(k)
+        if start and t < start:
+            continue
+        h = t.astimezone(KST).strftime("%H:%M")
+        if h in use:
+            use[h] += 1; last = h
+    return use, last
+
+
+def pick_hour(ch, exclude_topic=None, booked=None):
+    """Least-used rotation hour; ties -> next in rotation order after the most recently booked hour."""
+    hs = times(cadence(ch))
+    use, last = hour_usage(ch, exclude_topic, booked)
+    i0 = (hs.index(last) + 1) if last in hs else 0
+    order = hs[i0:] + hs[:i0]
+    return min(order, key=lambda h: (use[h], order.index(h)))
 
 
 def taken(ch):
@@ -84,13 +133,12 @@ def next_slot(ch, exclude_topic=None, now=None):
         return None
     now = (now or dt.datetime.now(UTC)).astimezone(KST)
     t0 = now + dt.timedelta(hours=c.get("min_lead_hours", 48))
-    hh, mm = map(int, c["time_kst"].split(":"))
     booked = taken(ch)
+    hh, mm = map(int, pick_hour(ch, exclude_topic, booked).split(":"))
     d = t0.date()
     for _ in range(120):
         cand = dt.datetime(d.year, d.month, d.day, hh, mm, tzinfo=KST)
-        key = cand.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-        if cand >= t0 and d.isoweekday() in c["days_iso"] and (key not in booked or topic_matches(booked[key], exclude_topic)):
+        if cand >= t0 and d.isoweekday() in c["days_iso"] and not conflicts(ch, cand.astimezone(UTC), exclude_topic, booked):
             return cand
         d += dt.timedelta(days=1)
     return None
@@ -104,20 +152,22 @@ def check(ch, when, topic=None):
     if not on_cadence(ch, t):
         c = cadence(ch)
         return (f"publish time {t.astimezone(KST):%a %Y-%m-%d %H:%M} KST is off-cadence for {ch} "
-                f"({'/'.join('MonTueWedThuFriSatSun'[3*(d-1):3*d] for d in c['days_iso'])} {c['time_kst']} KST); next free slot "
+                f"({'/'.join('MonTueWedThuFriSatSun'[3*(d-1):3*d] for d in c['days_iso'])} {'|'.join(times(c))} KST); next free slot "
                 f"{next_slot(ch, topic):%a %Y-%m-%dT%H:%M} KST")
-    other = [(tp, src) for tp, src in taken(ch).get(t.strftime("%Y-%m-%dT%H:%M:%SZ"), []) if not (topic and topic in tp)]
+    other = conflicts(ch, t, topic)
     if other:
-        return f"slot {t.astimezone(KST):%a %Y-%m-%d %H:%M} KST already booked by {other[:3]}; next free slot {next_slot(ch, topic):%a %Y-%m-%dT%H:%M} KST"
+        return f"slot {t.astimezone(KST):%a %Y-%m-%d %H:%M} KST already booked (one per {'date' if (cadence(ch) or {}).get('one_per_date') else 'slot'}) by {other[:3]}; next free slot {next_slot(ch, topic):%a %Y-%m-%dT%H:%M} KST"
     return None
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["next", "taken", "check"]); ap.add_argument("--channel", required=True)
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["next", "taken", "check", "hours"]); ap.add_argument("--channel", required=True)
     ap.add_argument("--exclude-topic"); ap.add_argument("--when")
     a = ap.parse_args()
     if a.cmd == "next":
         s = next_slot(a.channel, a.exclude_topic); print(f"{s:%a %Y-%m-%dT%H:%M} KST = {s.astimezone(UTC):%Y-%m-%dT%H:%M:%SZ}")
+    elif a.cmd == "hours":
+        u, last = hour_usage(a.channel, a.exclude_topic); print(f"usage since rotation start {u}; last {last}; next hour {pick_hour(a.channel, a.exclude_topic)}")
     elif a.cmd == "check":
         print(check(a.channel, a.when, a.exclude_topic) or "ok")
     else:

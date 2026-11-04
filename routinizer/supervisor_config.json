@@ -137,6 +137,21 @@
    "log": "logs/rz_backup.log",
    "heartbeat": "state/rz_backup.heartbeat.json",
    "max_awake_hb_age_s": 259200
+  },
+  {
+   "name": "hidden_slot_stats",
+   "cwd": "/home/box/routinizer",
+   "match": "hidden_slot_stats.py",
+   "argv": [
+    "python3",
+    "-u",
+    "repos/hidden-shorts-routinizer/routinizer/hidden_slot_stats.py",
+    "--interval",
+    "3600"
+   ],
+   "log": "logs/hidden_slot_stats.log",
+   "heartbeat": "state/hidden_slot_stats.heartbeat.json",
+   "max_awake_hb_age_s": 10800
   }
  ],
  "crashloop_max_restarts_per_hour": 3,
