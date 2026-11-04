@@ -1,0 +1,642 @@
+{
+ "id": "hs_009_cybertruck_teardown",
+ "brand": "hidden_systems",
+ "lang": "en",
+ "voice": "M1",
+ "speed": 1.15,
+ "status": "READY - AI stage done 2026-11-04 (narration measured 40.14 s, object shotlib/objects/cybertruck_teardown.json, stills locked); render/QA/upload by Routinizer scripts; slot 2026-11-14 22:00 KST (upload needs owner approval)",
+ "title": "Tesla Cybertruck Teardown: What's Under The Steel Skin? 🤔",
+ "title_keywords": [
+  "Tesla Cybertruck Teardown",
+  "Cybertruck Teardown",
+  "Cybertruck"
+ ],
+ "title_alternatives": [
+  "Tesla Cybertruck Teardown: Exoskeleton Or Skeleton? 🤔",
+  "Tesla Cybertruck Teardown: What Holds It Together? 🤔"
+ ],
+ "title_rule": "keyword-first (owner 2026-11-03 22:52 KST): core search keyword leads, <= ~60 chars, ends with 🤔",
+ "chrome": false,
+ "xfade": 0.0,
+ "scrim": 0,
+ "caption_style": "premium",
+ "pads": {
+  "lead": 0.1,
+  "gap": 0.08,
+  "tail": 0.12
+ },
+ "qa_shorts": {
+  "onset_max": 0.3,
+  "beat_range": [
+   1.5,
+   4.0
+  ],
+  "loop_max_diff": 999.0
+ },
+ "shot_defaults": {
+  "width": 720,
+  "height": 1280,
+  "fps": 30
+ },
+ "duration_range": [
+  30,
+  46
+ ],
+ "look": "pen",
+ "scrim_color": [
+  247,
+  246,
+  242
+ ],
+ "pen_style": "clean",
+ "frame_blend": false,
+ "encode": {
+  "crf": 17,
+  "preset": "medium"
+ },
+ "format": {
+  "name": "assembly",
+  "objects": [
+   "shotlib/objects/cybertruck_teardown.json"
+  ],
+  "master_seconds": 40.144,
+  "loop": "none on purpose: ends on the reassembled truck (skin back on); loop QA threshold relaxed to 999",
+  "mechanism": "SLOW 1: skin gone, conventional frame holds, boron-steel A/B pillars glow teal; SLOW 2: pack slides out with the seats on its lid, lid + seats lift, 1,344 cells glow (4 blocks x 7 x 48); SLOW 3: steering wheel turns, a teal signal (no shaft) runs to the front and rear actuators, all four wheels turn"
+ },
+ "style": {
+  "owner_note": "clean crisp 3D on cream (pen_style clean = no filter), captions lower third only, plain big keys at top (no box, no underline), no camera shake (timeline.shake 0), slow mechanism holds; own Cybertruck geometry with no logo/wordmark; every fading part keeps material alpha 1 (fades via alpha actions only)"
+ },
+ "ip_notes": "own procedural Cybertruck-shaped geometry (current production look: single-peak roofline, flat stainless panels, light bars, hex aero covers, vault tonneau); no Tesla logo/wordmark; no official footage; Tesla named factually; Tesla claims attributed ('Tesla says'); inner layout illustrative",
+ "sources": [
+  {
+   "id": "TESLA_CT",
+   "url": "https://www.tesla.com/cybertruck",
+   "accessed": "2026-11-04",
+   "used_for": "Tesla's own wording: 'ultra-hard stainless steel exoskeleton', unpainted stainless body; armor glass claim (not narrated)"
+  },
+  {
+   "id": "IEV_SPECS",
+   "url": "https://insideevs.com/news/698764/tesla-cybertruck-delivery-specs-power-range-price/",
+   "accessed": "2026-11-04",
+   "used_for": "Delivery-event specs: Tesla-designed stainless alloy, no paint; 48-volt electrical system; adaptive air suspension; powered frunk; 6 ft vault bed with powered tonneau; 2019 '30X' wording (not narrated)"
+  },
+  {
+   "id": "MUNRO_STRUCT",
+   "url": "https://leandesign.com/cybertruck-structural-design-analysis/",
+   "accessed": "2026-11-04",
+   "used_for": "Munro teardown: 'body-in-white style inner skeleton, complete with boron steel A and B pillars'; pure exoskeleton 'has taken a back seat'; front + rear large castings replace multi-part welded assemblies (page now redirects to Munro newsroom; quoted via search index)"
+  },
+  {
+   "id": "TESLAORACLE",
+   "url": "https://www.teslaoracle.com/2023/07/18/leaked-cybertruck-production-line-pics-suggest-tesla-dropped-the-idea-of-an-exoskeleton-says-sandy-munro/",
+   "accessed": "2026-11-04",
+   "used_for": "Sandy Munro on production-line photos: 'this would not be classified as an exoskeleton'"
+  },
+  {
+   "id": "AUTOEVO",
+   "url": "https://www.autoevolution.com/news/tesla-cybertruck-exoskeleton-claims-could-be-caused-by-a-misunderstanding-218246.html",
+   "accessed": "2026-11-04",
+   "used_for": "Unibody structure under the skin; Tesla 2021 'Vehicle with exoskeleton' patent context"
+  },
+  {
+   "id": "MUNRO_CAST",
+   "url": "https://www.youtube.com/watch?v=JS2-h83O7zM",
+   "accessed": "2026-11-04",
+   "used_for": "Munro 'From 120 to 1': Cybertruck front and rear gigacastings, larger than Model Y's (rear piece count not claimed)"
+  },
+  {
+   "id": "MARKLINES",
+   "url": "https://www.marklines.com/en/report/Munro017_202410",
+   "accessed": "2026-11-04",
+   "used_for": "Munro teardown summary: stainless body, front and rear gigacast structures, battery/floor/seat module, steer-by-wire, Etherloop"
+  },
+  {
+   "id": "IEV_PASSPORT",
+   "url": "https://insideevs.com/news/724981/tesla-cybertruck-battery-passport-4680cell/",
+   "accessed": "2026-11-04",
+   "used_for": "Tesla 2023 Impact Report battery passport: 1,344 4680-type cells, 123 kWh, ~721 kg, 800 V class, NCM"
+  },
+  {
+   "id": "AUTOPIAN",
+   "url": "https://www.theautopian.com/experts-teardown-a-cybertruck-and-show-how-tesla-made-it-fire-and-water-resistant/",
+   "accessed": "2026-11-04",
+   "used_for": "Munro pack teardown: 4 blocks x 7 cells wide x ~48 long = 1,344; bright green foam; cell-to-pack, not replaceable modules"
+  },
+  {
+   "id": "BATTDESIGN",
+   "url": "https://www.batterydesign.net/cybertruck-battery-pack-structural-analysis/",
+   "accessed": "2026-11-04",
+   "used_for": "Structural pack: 'The seats are directly attached to the battery pack'"
+  },
+  {
+   "id": "CD_2026",
+   "url": "https://www.caranddriver.com/tesla/cybertruck",
+   "accessed": "2026-11-04",
+   "used_for": "2026 lineup: Dual Motor AWD / Premium AWD; Cyberbeast = three motors (one front, two rear)"
+  },
+  {
+   "id": "CARS_2026",
+   "url": "https://www.cars.com/articles/how-much-is-the-2026-tesla-cybertruck-526071/",
+   "accessed": "2026-11-04",
+   "used_for": "2026 lineup confirmation (RWD dropped Sept 2025; dual-motor base)"
+  },
+  {
+   "id": "TESLA_MANUAL",
+   "url": "https://www.tesla.com/ownersmanual/cybertruck/en_us/GUID-32CD64C8-5661-45A8-BFB6-35603858F7FB.html",
+   "accessed": "2026-11-04",
+   "used_for": "Owner's manual specs: steering type '4-wheel directional steer-by-wire', 0.94 turns lock to lock; low-voltage battery 48 V (page 403 to fetcher; values via search index)"
+  },
+  {
+   "id": "FEV",
+   "url": "https://benchmarking.fev.com/img/cms/TechNuggets/2024-06-25_TechNugget_Tesla_Cyber_Truck_Grey.pdf",
+   "accessed": "2026-11-04",
+   "used_for": "FEV benchmark: drive-by-wire four-wheel steering; 48 V distributed architecture; gigabit Ethernet with 48 V on the same cable"
+  },
+  {
+   "id": "ASSEMBLY",
+   "url": "https://www.assemblymag.com/articles/98504-teslas-new-cybertruck-features-modular-wiring",
+   "accessed": "2026-11-04",
+   "used_for": "Tesla's Pete Bannon (Tesla claim): Etherloop + 48 V; 155 cross-car wires vs 490 in Model 3 (368 vs 273 end points)"
+  },
+  {
+   "id": "NHTSA_25V170",
+   "url": "https://static.nhtsa.gov/odi/rcl/2025/RCLRPT-25V170-9407.PDF",
+   "accessed": "2026-11-04",
+   "used_for": "Background (not narrated): cant rail = stainless panel bonded to a steel stamping; recall of 46,096 trucks (2025)"
+  }
+ ],
+ "fact_notes": [
+  "Hook: 'Tesla calls this steel skin an exoskeleton' = Tesla's own marketing word (tesla.com); 'there's a skeleton inside' = Munro teardown (inner body-in-white frame, boron-steel A/B pillars).",
+  "'Bare stainless steel, no paint, all flat panels' = Tesla/InsideEVs (no paint) + visible planar design; no thickness or '30X' claim.",
+  "'Munro's teardown found a normal steel frame inside, with boron-steel pillars' = Munro structural analysis (+ Tesla Oracle / autoevolution).",
+  "'Front and rear, giant castings replace whole welded assemblies' = Munro; no piece count for the rear, no material named, no press tonnage.",
+  "'over thirteen hundred 4680 cells' = 1,344 (Tesla battery passport via InsideEVs; Munro count 4x7x48); on-screen key '1,344 CELLS'. 'seats mount right on it' = batterydesign.net / Munro.",
+  "'Two motors, one per axle. The Cyberbeast adds a third.' = 2026 lineup (Car and Driver, Cars.com): dual motor AWD; Cyberbeast 1 front + 2 rear.",
+  "'No steering shaft... all four wheels steer by wire' = owner's manual '4-wheel directional steer-by-wire' + FEV. No rear-steer angle stated.",
+  "'Tesla says its forty-eight-volt wiring loop cut cross-car wires from 490 to 155' = Tesla exec (Bannon) interview, attributed; 48 V itself = owner's manual.",
+  "Avoided on purpose: bulletproof, 30X thickness, stiffer than a McLaren, rollover claims, pack series/parallel layout, rear casting piece count, casting material/tonnage, sales estimates.",
+  "Visual simplifications: frame topology, casting ribs, motor shapes, wiring path and seat shapes are illustrative (no official CAD); cell count/layout 4x7x48 matches the sources."
+ ],
+ "scenes": [
+  {
+   "narration": "Tesla calls this steel skin an exoskeleton. Lift it off, and there's a skeleton inside.",
+   "source": "TESLA_CT,MUNRO_STRUCT",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "hook_hero",
+      "template": "assembly",
+      "object": "cybertruck_teardown",
+      "seconds": 2.35,
+      "params": {
+       "window": [
+        0.0,
+        0.05854
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "hook_skin_lifts",
+      "template": "assembly",
+      "object": "cybertruck_teardown",
+      "seconds": 2.24,
+      "params": {
+       "window": [
+        0.05854,
+        0.11446
+       ]
+      },
+      "fit": true,
+      "cue": "Lift"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -21,
+     "at_master": 2.4,
+     "dur": 1.0
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "gain_db": -22,
+     "at_master": 2.45,
+     "dur": 0.2
+    }
+   ]
+  },
+  {
+   "narration": "Bare stainless steel, no paint, all flat panels.",
+   "source": "TESLA_CT,IEV_SPECS",
+   "visual": {
+    "type": "shot",
+    "label": "flat_panels",
+    "template": "assembly",
+    "object": "cybertruck_teardown",
+    "seconds": 2.46,
+    "params": {
+     "window": [
+      0.11446,
+      0.17577
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -26,
+     "at_master": 4.795,
+     "dur": 1.2
+    }
+   ]
+  },
+  {
+   "narration": "Now slowly. Munro's teardown found a normal steel frame inside, with boron-steel pillars.",
+   "source": "MUNRO_STRUCT,TESLAORACLE,AUTOEVO",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "frame_reveal",
+      "template": "assembly",
+      "object": "cybertruck_teardown",
+      "seconds": 2.9,
+      "params": {
+       "window": [
+        0.17577,
+        0.24801
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "boron_pillars",
+      "template": "assembly",
+      "object": "cybertruck_teardown",
+      "seconds": 2.89,
+      "params": {
+       "window": [
+        0.24801,
+        0.32002
+       ]
+      },
+      "fit": true,
+      "cue": "boron"
+     }
+    ],
+    "key": {
+     "text": "BORON STEEL",
+     "cue": "boron",
+     "hold": 2.0,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 112
+    }
+   },
+   "beat": "mechanism",
+   "pause_after": 0.4,
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -24,
+     "at_master": 7.156,
+     "dur": 0.8
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -24,
+     "at_master": 10.656
+    }
+   ]
+  },
+  {
+   "narration": "Front and rear, giant castings replace whole welded assemblies.",
+   "source": "MUNRO_CAST,MARKLINES",
+   "visual": {
+    "type": "shot",
+    "label": "giant_castings",
+    "template": "assembly",
+    "object": "cybertruck_teardown",
+    "seconds": 3.12,
+    "params": {
+     "window": [
+      0.32002,
+      0.39767
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/machine_01.ogg",
+     "gain_db": -30,
+     "at_master": 13.097,
+     "dur": 1.0
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -24,
+     "at_master": 15.797,
+     "dur": 0.12
+    }
+   ]
+  },
+  {
+   "narration": "The floor is the battery: over thirteen hundred 4680 cells, and the seats mount right on it.",
+   "source": "IEV_PASSPORT,AUTOPIAN,BATTDESIGN",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "pack_out",
+      "template": "assembly",
+      "object": "cybertruck_teardown",
+      "seconds": 2.3,
+      "params": {
+       "window": [
+        0.39767,
+        0.45496
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "lid_seats_lift",
+      "template": "assembly",
+      "object": "cybertruck_teardown",
+      "seconds": 2.3,
+      "params": {
+       "window": [
+        0.45496,
+        0.51226
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "cells_glow",
+      "template": "assembly",
+      "object": "cybertruck_teardown",
+      "seconds": 2.7,
+      "params": {
+       "window": [
+        0.51226,
+        0.57964
+       ]
+      },
+      "fit": true,
+      "cue": "seats"
+     }
+    ],
+    "key": {
+     "text": "1,344 CELLS",
+     "cue": "thirteen",
+     "hold": 2.2,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 124
+    }
+   },
+   "beat": "mechanism",
+   "pause_after": 0.4,
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -22,
+     "at_master": 16.164,
+     "dur": 1.4
+    },
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -24,
+     "at_master": 18.164,
+     "dur": 1.0
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -24,
+     "at_master": 19.364
+    }
+   ]
+  },
+  {
+   "narration": "Two motors, one per axle. The Cyberbeast adds a third.",
+   "source": "CD_2026,CARS_2026",
+   "visual": {
+    "type": "shot",
+    "label": "drive_units",
+    "template": "assembly",
+    "object": "cybertruck_teardown",
+    "seconds": 3.08,
+    "params": {
+     "window": [
+      0.57964,
+      0.65646
+     ]
+    },
+    "fit": true,
+    "key": {
+     "text": "CYBERBEAST: 3",
+     "cue": "Cyberbeast",
+     "hold": 1.4,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 104
+    }
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -24,
+     "at_master": 23.369,
+     "dur": 0.8
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -26,
+     "at_master": 24.869,
+     "dur": 0.12
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "gain_db": -22,
+     "at_master": 26.269,
+     "dur": 0.2
+    }
+   ]
+  },
+  {
+   "narration": "No steering shaft. The wheel just sends a signal, and all four wheels steer by wire.",
+   "source": "TESLA_MANUAL,FEV",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "steer_signal",
+      "template": "assembly",
+      "object": "cybertruck_teardown",
+      "seconds": 2.9,
+      "params": {
+       "window": [
+        0.65646,
+        0.7287
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "four_wheel_steer",
+      "template": "assembly",
+      "object": "cybertruck_teardown",
+      "seconds": 2.8,
+      "params": {
+       "window": [
+        0.7287,
+        0.79845
+       ]
+      },
+      "fit": true,
+      "cue": "all"
+     }
+    ]
+   },
+   "beat": "mechanism",
+   "pause_after": 0.4,
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -24,
+     "at_master": 27.353
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/machine_01.ogg",
+     "gain_db": -32,
+     "at_master": 28.953000000000003,
+     "dur": 0.9
+    }
+   ]
+  },
+  {
+   "narration": "Tesla says its forty-eight-volt wiring loop cut cross-car wires from four ninety to one fifty-five.",
+   "source": "TESLA_MANUAL,FEV,ASSEMBLY",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "loop_lights",
+      "template": "assembly",
+      "object": "cybertruck_teardown",
+      "seconds": 2.6,
+      "params": {
+       "window": [
+        0.79845,
+        0.86322
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "loop_pulse",
+      "template": "assembly",
+      "object": "cybertruck_teardown",
+      "seconds": 2.66,
+      "params": {
+       "window": [
+        0.86322,
+        0.92948
+       ]
+      },
+      "fit": true,
+      "cue": "cross"
+     }
+    ],
+    "key": {
+     "text": "490 → 155",
+     "cue": "four",
+     "hold": 2.2,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 124
+    }
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -24,
+     "at_master": 32.253
+    },
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -30,
+     "at_master": 34.452999999999996,
+     "dur": 1.6
+    }
+   ]
+  },
+  {
+   "narration": "Skin back on: exoskeleton outside, skeleton inside.",
+   "source": "MUNRO_STRUCT",
+   "visual": {
+    "type": "shot",
+    "label": "skin_back_on",
+    "template": "assembly",
+    "object": "cybertruck_teardown",
+    "seconds": 2.83,
+    "params": {
+     "window": [
+      0.92948,
+      1.0
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -21,
+     "at_master": 37.413000000000004,
+     "dur": 1.0
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "gain_db": -18,
+     "at_master": 38.463,
+     "dur": 0.25
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -21,
+     "at_master": 38.713,
+     "dur": 0.12
+    }
+   ]
+  }
+ ]
+}

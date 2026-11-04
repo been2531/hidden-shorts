@@ -1,0 +1,32 @@
+{
+ "sources": [
+  {"id": "TESLA_CT", "url": "https://www.tesla.com/cybertruck", "accessed": "2026-11-04", "used_for": "Tesla's own wording: 'ultra-hard stainless steel exoskeleton', unpainted stainless body; armor glass claim (not narrated)"},
+  {"id": "IEV_SPECS", "url": "https://insideevs.com/news/698764/tesla-cybertruck-delivery-specs-power-range-price/", "accessed": "2026-11-04", "used_for": "Delivery-event specs: Tesla-designed stainless alloy, no paint; 48-volt electrical system; adaptive air suspension; powered frunk; 6 ft vault bed with powered tonneau; 2019 '30X' wording (not narrated)"},
+  {"id": "MUNRO_STRUCT", "url": "https://leandesign.com/cybertruck-structural-design-analysis/", "accessed": "2026-11-04", "used_for": "Munro teardown: 'body-in-white style inner skeleton, complete with boron steel A and B pillars'; pure exoskeleton 'has taken a back seat'; front + rear large castings replace multi-part welded assemblies (page now redirects to Munro newsroom; quoted via search index)"},
+  {"id": "TESLAORACLE", "url": "https://www.teslaoracle.com/2023/07/18/leaked-cybertruck-production-line-pics-suggest-tesla-dropped-the-idea-of-an-exoskeleton-says-sandy-munro/", "accessed": "2026-11-04", "used_for": "Sandy Munro on production-line photos: 'this would not be classified as an exoskeleton'"},
+  {"id": "AUTOEVO", "url": "https://www.autoevolution.com/news/tesla-cybertruck-exoskeleton-claims-could-be-caused-by-a-misunderstanding-218246.html", "accessed": "2026-11-04", "used_for": "Unibody structure under the skin; Tesla 2021 'Vehicle with exoskeleton' patent context"},
+  {"id": "MUNRO_CAST", "url": "https://www.youtube.com/watch?v=JS2-h83O7zM", "accessed": "2026-11-04", "used_for": "Munro 'From 120 to 1': Cybertruck front and rear gigacastings, larger than Model Y's (rear piece count not claimed)"},
+  {"id": "MARKLINES", "url": "https://www.marklines.com/en/report/Munro017_202410", "accessed": "2026-11-04", "used_for": "Munro teardown summary: stainless body, front and rear gigacast structures, battery/floor/seat module, steer-by-wire, Etherloop"},
+  {"id": "IEV_PASSPORT", "url": "https://insideevs.com/news/724981/tesla-cybertruck-battery-passport-4680cell/", "accessed": "2026-11-04", "used_for": "Tesla 2023 Impact Report battery passport: 1,344 4680-type cells, 123 kWh, ~721 kg, 800 V class, NCM"},
+  {"id": "AUTOPIAN", "url": "https://www.theautopian.com/experts-teardown-a-cybertruck-and-show-how-tesla-made-it-fire-and-water-resistant/", "accessed": "2026-11-04", "used_for": "Munro pack teardown: 4 blocks x 7 cells wide x ~48 long = 1,344; bright green foam; cell-to-pack, not replaceable modules"},
+  {"id": "BATTDESIGN", "url": "https://www.batterydesign.net/cybertruck-battery-pack-structural-analysis/", "accessed": "2026-11-04", "used_for": "Structural pack: 'The seats are directly attached to the battery pack'"},
+  {"id": "CD_2026", "url": "https://www.caranddriver.com/tesla/cybertruck", "accessed": "2026-11-04", "used_for": "2026 lineup: Dual Motor AWD / Premium AWD; Cyberbeast = three motors (one front, two rear)"},
+  {"id": "CARS_2026", "url": "https://www.cars.com/articles/how-much-is-the-2026-tesla-cybertruck-526071/", "accessed": "2026-11-04", "used_for": "2026 lineup confirmation (RWD dropped Sept 2025; dual-motor base)"},
+  {"id": "TESLA_MANUAL", "url": "https://www.tesla.com/ownersmanual/cybertruck/en_us/GUID-32CD64C8-5661-45A8-BFB6-35603858F7FB.html", "accessed": "2026-11-04", "used_for": "Owner's manual specs: steering type '4-wheel directional steer-by-wire', 0.94 turns lock to lock; low-voltage battery 48 V (page 403 to fetcher; values via search index)"},
+  {"id": "FEV", "url": "https://benchmarking.fev.com/img/cms/TechNuggets/2024-06-25_TechNugget_Tesla_Cyber_Truck_Grey.pdf", "accessed": "2026-11-04", "used_for": "FEV benchmark: drive-by-wire four-wheel steering; 48 V distributed architecture; gigabit Ethernet with 48 V on the same cable"},
+  {"id": "ASSEMBLY", "url": "https://www.assemblymag.com/articles/98504-teslas-new-cybertruck-features-modular-wiring", "accessed": "2026-11-04", "used_for": "Tesla's Pete Bannon (Tesla claim): Etherloop + 48 V; 155 cross-car wires vs 490 in Model 3 (368 vs 273 end points)"},
+  {"id": "NHTSA_25V170", "url": "https://static.nhtsa.gov/odi/rcl/2025/RCLRPT-25V170-9407.PDF", "accessed": "2026-11-04", "used_for": "Background (not narrated): cant rail = stainless panel bonded to a steel stamping; recall of 46,096 trucks (2025)"}
+ ],
+ "fact_notes": [
+  "Hook: 'Tesla calls this steel skin an exoskeleton' = Tesla's own marketing word (tesla.com); 'there's a skeleton inside' = Munro teardown (inner body-in-white frame, boron-steel A/B pillars).",
+  "'Bare stainless steel, no paint, all flat panels' = Tesla/InsideEVs (no paint) + visible planar design; no thickness or '30X' claim.",
+  "'Munro's teardown found a normal steel frame inside, with boron-steel pillars' = Munro structural analysis (+ Tesla Oracle / autoevolution).",
+  "'Front and rear, giant castings replace whole welded assemblies' = Munro; no piece count for the rear, no material named, no press tonnage.",
+  "'over thirteen hundred 4680 cells' = 1,344 (Tesla battery passport via InsideEVs; Munro count 4x7x48); on-screen key '1,344 CELLS'. 'seats mount right on it' = batterydesign.net / Munro.",
+  "'Two motors, one per axle. The Cyberbeast adds a third.' = 2026 lineup (Car and Driver, Cars.com): dual motor AWD; Cyberbeast 1 front + 2 rear.",
+  "'No steering shaft... all four wheels steer by wire' = owner's manual '4-wheel directional steer-by-wire' + FEV. No rear-steer angle stated.",
+  "'Tesla says its forty-eight-volt wiring loop cut cross-car wires from 490 to 155' = Tesla exec (Bannon) interview, attributed; 48 V itself = owner's manual.",
+  "Avoided on purpose: bulletproof, 30X thickness, stiffer than a McLaren, rollover claims, pack series/parallel layout, rear casting piece count, casting material/tonnage, sales estimates.",
+  "Visual simplifications: frame topology, casting ribs, motor shapes, wiring path and seat shapes are illustrative (no official CAD); cell count/layout 4x7x48 matches the sources."
+ ]
+}
