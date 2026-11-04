@@ -1,7 +1,7 @@
 {
  "id": "hs_010",
  "brand": "hidden_systems",
- "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-17 22:00 KST (Tue); topic approved by owner (pt125u); thumbnail_file = draft, do not set until owner approves",
+ "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-17 03:00 KST (Tue); topic approved by owner (pt125u); thumbnail_file = draft, do not set until owner approves",
  "title": "Starship Raptor Engine: Where Did All The Pipes Go? 🤔",
  "title_keywords": [
   "Starship Raptor Engine"
@@ -46,8 +46,8 @@
  "defaultAudioLanguage": "en",
  "made_for_kids": false,
  "altered_content": true,
- "publish_at_kst": "2026-11-17T22:00",
- "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-17 22:00 KST (Tue, Tue/Thu/Sat cadence). Topic approved by owner (pt125u). SpaceX/Musk figures attributed; thrust stated as SpaceX's ~250 tf (Musk says ~230 tf reliable today); chamber pressure, T/W, Raptor 4 avoided. No URL in description (house rule). Sources: research/trends/2026-11-04_raptor_engine.md. Thumbnail out/thumbs/hs_010_final.jpg - do not set until owner approves (and face verification).",
+ "publish_at_kst": "2026-11-17T03:00",
+ "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-17 03:00 KST (Tue, Tue/Thu/Sat cadence). Topic approved by owner (pt125u). SpaceX/Musk figures attributed; thrust stated as SpaceX's ~250 tf (Musk says ~230 tf reliable today); chamber pressure, T/W, Raptor 4 avoided. No URL in description (house rule). Sources: research/trends/2026-11-04_raptor_engine.md. Thumbnail out/thumbs/hs_010_final.jpg - do not set until owner approves (and face verification). Hour rotation test (owner via Routinizer t32u, d6eed94): 03:00 KST.",
  "localizations": {
   "ar": {
    "title": "محرك Starship Raptor: أين ذهبت كل الأنابيب؟ 🤔",

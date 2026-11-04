@@ -1,7 +1,7 @@
 {
  "id": "hs_013",
  "brand": "hidden_systems",
- "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-24 22:00 KST (Tue); topic approved by owner (pt125u); thumbnail_file = draft, do not set until owner approves",
+ "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-24 10:00 KST (Tue); topic approved by owner (pt125u); thumbnail_file = draft, do not set until owner approves",
  "title": "AirPods Pro: How They Erase Noise With Sound 🤔",
  "title_keywords": [
   "AirPods Pro"
@@ -46,8 +46,8 @@
  "defaultAudioLanguage": "en",
  "made_for_kids": false,
  "altered_content": true,
- "publish_at_kst": "2026-11-24T22:00",
- "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-24 22:00 KST (Tue, Tue/Thu/Sat cadence; Black Friday 11/27 peg). Topic approved by owner (pt125u). Own stem-earbud geometry, no Apple logo. ANC per Apple support page; 0/10 per iFixit. No URL in description (house rule). Sources: research/trends/2026-11-04_airpods_pro.md. Thumbnail out/thumbs/hs_013_final.jpg - do not set until owner approves.",
+ "publish_at_kst": "2026-11-24T10:00",
+ "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-24 10:00 KST (Tue, Tue/Thu/Sat cadence; Black Friday 11/27 peg). Topic approved by owner (pt125u). Own stem-earbud geometry, no Apple logo. ANC per Apple support page; 0/10 per iFixit. No URL in description (house rule). Sources: research/trends/2026-11-04_airpods_pro.md. Thumbnail out/thumbs/hs_013_final.jpg - do not set until owner approves. Hour rotation test (owner via Routinizer t32u, d6eed94): 10:00 KST.",
  "localizations": {
   "ar": {
    "title": "AirPods Pro: كيف تمحو الضجيج بالصوت؟ 🤔",
