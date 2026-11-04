@@ -1,0 +1,27 @@
+{
+ "sources": [
+  {"id": "SPACEX_R123", "url": "https://www.teslaoracle.com/2024/08/08/raptor-3-starship-engine-is-lighter-less-complicated-but-more-powerful-and-reusable/", "accessed": "2026-11-04", "used_for": "SpaceX Aug 2024 Raptor 1/2/3 side-by-side photo + spec card (185/230/280 tf, 2,080/1,630/1,525 kg, 3,630/2,875/1,720 kg with vehicle-side hardware); visual reference"},
+  {"id": "MUSK_R3", "url": "https://www.metal-am.com/spacex-debuts-raptor-3-engine-further-enhanced-with-metal-additive-manufacturing/", "accessed": "2026-11-04", "used_for": "Musk quote: internalize secondary flow paths, regenerative cooling for exposed components, no heat shield, no fire suppression"},
+  {"id": "TCT_R3", "url": "https://www.tctmagazine.com/spacex-simplifies-raptor-rocket-engine-was-it-3d-printed-additive-manufacturing/", "accessed": "2026-11-04", "used_for": "second report of the Musk Raptor 3 simplification / no-heat-shield post"},
+  {"id": "WIKI_RAPTOR", "url": "https://en.wikipedia.org/wiki/Raptor_(rocket_engine)", "accessed": "2026-11-04", "used_for": "LOX/CH4, full-flow staged combustion, 2 turbopumps; May 2026 SpaceX V3 update: 250 tf SL / 275 tf vac, 1,525 kg"},
+  {"id": "BECKER", "url": "https://becker.so/raptor", "accessed": "2026-11-04", "used_for": "explainer: two preburners (fuel-rich / ox-rich) each driving its own turbopump, regenerative cooling with methane, plumbing moved inside 3D-printed parts, autogenous pressurisation"},
+  {"id": "TBOTS", "url": "https://raptor.tbots.space/", "accessed": "2026-11-04", "used_for": "schematic teaching model: ox-rich + fuel-rich preburners, both gases enter the injector warm; marks internals as schematic"},
+  {"id": "SCD", "url": "https://superchargeddaily.com/dispatch/raptor-engines-explained.html", "accessed": "2026-11-04", "used_for": "regen cooling description; Musk Oct 26 2026 'reliably ~230 t-F with Raptor 3' caveat; heat-shield deletion summary"},
+  {"id": "SLL_R3", "url": "https://spacelaunchlive.com/engines/raptor-3/", "accessed": "2026-11-04", "used_for": "Raptor 3 summary: 280 tf target vs ~250 tf nominal, 1,525 kg, FFSC definition (all propellant passes the preburners)"},
+  {"id": "SFN_B22", "url": "https://www.spaceflight-news.com/news/spacex-completes-full-duration-33-engine-static-fire-of-super-heavy-booster-22-ahead-of-flight-15", "accessed": "2026-11-04", "used_for": "33 Raptor 3 engines on Super Heavy B22, full-duration static fire Oct 25 2026; 250 tf / 1,525 kg; NASA: improved Raptor from Flight 15"},
+  {"id": "SPACE_B22", "url": "https://www.space.com/space-exploration/launches-spacecraft/spacex-fires-up-starship-upper-stage-ahead-of-landmark-flight-15-test-launch-video", "accessed": "2026-11-04", "used_for": "Ship 42 six-engine static fire; Flight 15 targeted for November (news peg)"},
+  {"id": "WIKI_F15", "url": "https://en.wikipedia.org/wiki/Starship_flight_15", "accessed": "2026-11-04", "used_for": "Flight 15 NET Nov 12 2026, B22 + S42, double catch planned (peg only, not narrated)"}
+ ],
+ "fact_notes": [
+  "Hook: 'Older Raptors were wrapped in pipes. Where did they go?' = SpaceX's own Raptor 1/2/3 photo; answer in scene 7 is Musk's quote (attributed: 'Musk says').",
+  "'liquid methane and liquid oxygen, each with its own pump' = Wikipedia infobox (2 turbopumps) + explainers.",
+  "'Each pump is spun by its own small burner: one methane-rich, one oxygen-rich' = full-flow staged combustion (two preburners).",
+  "'all that hot gas pours into the main chamber. Almost nothing is wasted' = FFSC definition; 'almost' covers the small tank-pressurisation tap-off.",
+  "'Cold methane runs through channels in the chamber walls' = regenerative cooling; channel layout on screen is illustrative.",
+  "'Musk says Raptor 3 moved the side pipes inside the metal, so it needs no heat shield' = Musk X post Aug 2024 (Metal AM, TCT).",
+  "'SpaceX says: one and a half tons of engine, about two hundred fifty tons of thrust' = 1,525 kg (SpaceX Aug 2024 card) + 250 tf SL (SpaceX May 2026 V3 update, via Wikipedia / Spaceflight News). Attributed because Musk said ~230 tf is reliable today.",
+  "'Every Super Heavy booster fires thirty-three of them' = SpaceX 33-engine static fire posts.",
+  "Avoided: chamber pressure, T/W ratios, Raptor 4, rpm, flow rates, 'most powerful engine'.",
+  "Visual simplifications: engine geometry is own procedural modelling of the public Raptor 3 silhouette (no serials/text); duct roles, preburner positions and cooling channel routing are illustrative."
+ ]
+}

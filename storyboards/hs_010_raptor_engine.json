@@ -1,0 +1,612 @@
+{
+ "id": "hs_010_raptor_engine",
+ "brand": "hidden_systems",
+ "lang": "en",
+ "voice": "M1",
+ "speed": 1.15,
+ "status": "READY - AI stage done 2026-11-04 (narration measured 40.47 s, object shotlib/objects/raptor_engine.json, stills locked); render/QA/upload by Routinizer scripts; slot 2026-11-17 22:00 KST (owner topic approval pt125u)",
+ "title": "Starship Raptor Engine: Where Did All The Pipes Go? 🤔",
+ "title_keywords": [
+  "Starship Raptor Engine",
+  "Raptor 3",
+  "SpaceX Raptor"
+ ],
+ "title_alternatives": [
+  "Starship Raptor Engine: How It Works Inside 🤔",
+  "SpaceX Raptor 3: How Full-Flow Combustion Works 🤔"
+ ],
+ "title_rule": "keyword-first (owner 2026-11-03 22:52 KST): core search keyword leads, <= ~60 chars, ends with 🤔",
+ "chrome": false,
+ "xfade": 0.0,
+ "scrim": 0,
+ "caption_style": "premium",
+ "pads": {
+  "lead": 0.1,
+  "gap": 0.08,
+  "tail": 0.12
+ },
+ "qa_shorts": {
+  "onset_max": 0.3,
+  "beat_range": [
+   1.5,
+   4.0
+  ],
+  "loop_max_diff": 999.0
+ },
+ "shot_defaults": {
+  "width": 720,
+  "height": 1280,
+  "fps": 30
+ },
+ "duration_range": [
+  30,
+  46
+ ],
+ "look": "pen",
+ "scrim_color": [
+  247,
+  246,
+  242
+ ],
+ "pen_style": "clean",
+ "frame_blend": false,
+ "encode": {
+  "crf": 17,
+  "preset": "medium"
+ },
+ "format": {
+  "name": "assembly",
+  "objects": [
+   "shotlib/objects/raptor_engine.json"
+  ],
+  "master_seconds": 40.473,
+  "loop": "none on purpose: ends on the 33-engine Super Heavy cluster; loop QA threshold relaxed to 999",
+  "mechanism": "SLOW 1: pumps out to the sides go x-ray, turbines spin, the methane-rich preburner lights, then the oxygen-rich one; hot gas from both runs into the main chamber, which glows; SLOW 2: pumps + nozzle back on, the big methane duct lights teal and cooling channels light band by band down the x-ray nozzle, then around the chamber"
+ },
+ "style": {
+  "owner_note": "clean crisp 3D on cream (pen_style clean = no filter), captions lower third only, plain big keys at top (no box, no underline), no camera shake (timeline.shake 0), slow mechanism holds; own Raptor-3-shaped geometry with no logo/text/serials; every fading part keeps material alpha 1 (fades via alpha actions only)"
+ },
+ "ip_notes": "own procedural Raptor-3-like engine (public silhouette: dark nozzle, flared skirt + clamp band, ribbed chamber, J duct, side pods, gimbal block); no SpaceX logo/wordmark/serials; no official footage; SpaceX/Musk claims attributed; internals (duct roles, channel routing) illustrative",
+ "sources": [
+  {
+   "id": "SPACEX_R123",
+   "url": "https://www.teslaoracle.com/2024/08/08/raptor-3-starship-engine-is-lighter-less-complicated-but-more-powerful-and-reusable/",
+   "accessed": "2026-11-04",
+   "used_for": "SpaceX Aug 2024 Raptor 1/2/3 side-by-side photo + spec card (185/230/280 tf, 2,080/1,630/1,525 kg, 3,630/2,875/1,720 kg with vehicle-side hardware); visual reference"
+  },
+  {
+   "id": "MUSK_R3",
+   "url": "https://www.metal-am.com/spacex-debuts-raptor-3-engine-further-enhanced-with-metal-additive-manufacturing/",
+   "accessed": "2026-11-04",
+   "used_for": "Musk quote: internalize secondary flow paths, regenerative cooling for exposed components, no heat shield, no fire suppression"
+  },
+  {
+   "id": "TCT_R3",
+   "url": "https://www.tctmagazine.com/spacex-simplifies-raptor-rocket-engine-was-it-3d-printed-additive-manufacturing/",
+   "accessed": "2026-11-04",
+   "used_for": "second report of the Musk Raptor 3 simplification / no-heat-shield post"
+  },
+  {
+   "id": "WIKI_RAPTOR",
+   "url": "https://en.wikipedia.org/wiki/Raptor_(rocket_engine)",
+   "accessed": "2026-11-04",
+   "used_for": "LOX/CH4, full-flow staged combustion, 2 turbopumps; May 2026 SpaceX V3 update: 250 tf SL / 275 tf vac, 1,525 kg"
+  },
+  {
+   "id": "BECKER",
+   "url": "https://becker.so/raptor",
+   "accessed": "2026-11-04",
+   "used_for": "explainer: two preburners (fuel-rich / ox-rich) each driving its own turbopump, regenerative cooling with methane, plumbing moved inside 3D-printed parts, autogenous pressurisation"
+  },
+  {
+   "id": "TBOTS",
+   "url": "https://raptor.tbots.space/",
+   "accessed": "2026-11-04",
+   "used_for": "schematic teaching model: ox-rich + fuel-rich preburners, both gases enter the injector warm; marks internals as schematic"
+  },
+  {
+   "id": "SCD",
+   "url": "https://superchargeddaily.com/dispatch/raptor-engines-explained.html",
+   "accessed": "2026-11-04",
+   "used_for": "regen cooling description; Musk Oct 26 2026 'reliably ~230 t-F with Raptor 3' caveat; heat-shield deletion summary"
+  },
+  {
+   "id": "SLL_R3",
+   "url": "https://spacelaunchlive.com/engines/raptor-3/",
+   "accessed": "2026-11-04",
+   "used_for": "Raptor 3 summary: 280 tf target vs ~250 tf nominal, 1,525 kg, FFSC definition (all propellant passes the preburners)"
+  },
+  {
+   "id": "SFN_B22",
+   "url": "https://www.spaceflight-news.com/news/spacex-completes-full-duration-33-engine-static-fire-of-super-heavy-booster-22-ahead-of-flight-15",
+   "accessed": "2026-11-04",
+   "used_for": "33 Raptor 3 engines on Super Heavy B22, full-duration static fire Oct 25 2026; 250 tf / 1,525 kg; NASA: improved Raptor from Flight 15"
+  },
+  {
+   "id": "SPACE_B22",
+   "url": "https://www.space.com/space-exploration/launches-spacecraft/spacex-fires-up-starship-upper-stage-ahead-of-landmark-flight-15-test-launch-video",
+   "accessed": "2026-11-04",
+   "used_for": "Ship 42 six-engine static fire; Flight 15 targeted for November (news peg)"
+  },
+  {
+   "id": "WIKI_F15",
+   "url": "https://en.wikipedia.org/wiki/Starship_flight_15",
+   "accessed": "2026-11-04",
+   "used_for": "Flight 15 NET Nov 12 2026, B22 + S42, double catch planned (peg only, not narrated)"
+  }
+ ],
+ "fact_notes": [
+  "Hook: 'Older Raptors were wrapped in pipes. Where did they go?' = SpaceX's own Raptor 1/2/3 photo; answer in scene 7 is Musk's quote (attributed: 'Musk says').",
+  "'liquid methane and liquid oxygen, each with its own pump' = Wikipedia infobox (2 turbopumps) + explainers.",
+  "'Each pump is spun by its own small burner: one methane-rich, one oxygen-rich' = full-flow staged combustion (two preburners).",
+  "'all that hot gas pours into the main chamber. Almost nothing is wasted' = FFSC definition; 'almost' covers the small tank-pressurisation tap-off.",
+  "'Cold methane runs through channels in the chamber walls' = regenerative cooling; channel layout on screen is illustrative.",
+  "'Musk says Raptor 3 moved the side pipes inside the metal, so it needs no heat shield' = Musk X post Aug 2024 (Metal AM, TCT).",
+  "'SpaceX says: one and a half tons of engine, about two hundred fifty tons of thrust' = 1,525 kg (SpaceX Aug 2024 card) + 250 tf SL (SpaceX May 2026 V3 update, via Wikipedia / Spaceflight News). Attributed because Musk said ~230 tf is reliable today.",
+  "'Every Super Heavy booster fires thirty-three of them' = SpaceX 33-engine static fire posts.",
+  "Avoided: chamber pressure, T/W ratios, Raptor 4, rpm, flow rates, 'most powerful engine'.",
+  "Visual simplifications: engine geometry is own procedural modelling of the public Raptor 3 silhouette (no serials/text); duct roles, preburner positions and cooling channel routing are illustrative."
+ ],
+ "scenes": [
+  {
+   "narration": "This is SpaceX's Raptor 3. Older Raptors were wrapped in pipes. Where did they go?",
+   "source": "SPACEX_R123,MUSK_R3",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "hook_hero",
+      "template": "assembly",
+      "object": "raptor_engine",
+      "seconds": 1.6,
+      "params": {
+       "window": [
+        0.0,
+        0.03953
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "hook_pipes_ghost",
+      "template": "assembly",
+      "object": "raptor_engine",
+      "seconds": 1.9,
+      "params": {
+       "window": [
+        0.03953,
+        0.08648
+       ]
+      },
+      "fit": true,
+      "cue": "Older"
+     },
+     {
+      "type": "shot",
+      "label": "hook_pipes_gone",
+      "template": "assembly",
+      "object": "raptor_engine",
+      "seconds": 1.28,
+      "params": {
+       "window": [
+        0.08648,
+        0.11798
+       ]
+      },
+      "fit": true,
+      "cue": "Where"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "gain_db": -18,
+     "at_master": 0.32,
+     "dur": 0.25
+    },
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -26,
+     "at_master": 1.6,
+     "dur": 0.6
+    },
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -24,
+     "at_master": 3.6,
+     "dur": 0.8
+    }
+   ]
+  },
+  {
+   "narration": "It burns liquid methane and liquid oxygen, each with its own pump.",
+   "source": "WIKI_RAPTOR,BECKER",
+   "visual": {
+    "type": "shot",
+    "label": "two_pumps_light",
+    "template": "assembly",
+    "object": "raptor_engine",
+    "seconds": 3.38,
+    "params": {
+     "window": [
+      0.11798,
+      0.20149
+     ]
+    },
+    "fit": true,
+    "key": {
+     "text": "METHANE + OXYGEN",
+     "cue": "methane",
+     "hold": 2.2,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 100
+    }
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -24,
+     "at_master": 5.325
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -24,
+     "at_master": 6.2250000000000005
+    }
+   ]
+  },
+  {
+   "narration": "Lift off the gimbal, a turbopump on each side, then the nozzle.",
+   "source": "SPACEX_R123,BECKER",
+   "visual": {
+    "type": "shot",
+    "label": "apart_gimbal_pumps_nozzle",
+    "template": "assembly",
+    "object": "raptor_engine",
+    "seconds": 3.27,
+    "params": {
+     "window": [
+      0.20149,
+      0.28216
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -22,
+     "at_master": 8.305,
+     "dur": 0.9
+    },
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -22,
+     "at_master": 9.955,
+     "dur": 0.9
+    }
+   ]
+  },
+  {
+   "narration": "Now slowly. Each pump is spun by its own small burner: one methane-rich, one oxygen-rich.",
+   "source": "WIKI_RAPTOR,BECKER,TBOTS",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "pumps_xray_turbines",
+      "template": "assembly",
+      "object": "raptor_engine",
+      "seconds": 3.2,
+      "params": {
+       "window": [
+        0.28216,
+        0.36123
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "preburners_light",
+      "template": "assembly",
+      "object": "raptor_engine",
+      "seconds": 3.23,
+      "params": {
+       "window": [
+        0.36123,
+        0.44106
+       ]
+      },
+      "fit": true,
+      "cue": "one"
+     }
+    ],
+    "key": {
+     "text": "2 PREBURNERS",
+     "cue": "burner",
+     "hold": 2.4,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 124
+    }
+   },
+   "beat": "mechanism",
+   "pause_after": 0.4,
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/machine_01.ogg",
+     "gain_db": -31,
+     "at_master": 14.719999999999999,
+     "dur": 2.6
+    },
+    {
+     "file": "synth:rumble",
+     "gain_db": -28,
+     "at_master": 14.82,
+     "dur": 2.5
+    }
+   ]
+  },
+  {
+   "narration": "Then all that hot gas pours into the main chamber. Almost nothing is wasted.",
+   "source": "WIKI_RAPTOR,BECKER",
+   "visual": {
+    "type": "shot",
+    "label": "hot_gas_into_chamber",
+    "template": "assembly",
+    "object": "raptor_engine",
+    "seconds": 4.1,
+    "params": {
+     "window": [
+      0.44106,
+      0.54241
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -24,
+     "at_master": 18.151,
+     "dur": 1.4
+    },
+    {
+     "file": "synth:rumble",
+     "gain_db": -26,
+     "at_master": 19.451,
+     "dur": 2.0
+    }
+   ]
+  },
+  {
+   "narration": "Cold methane runs through channels in the chamber walls, carrying heat away before it burns.",
+   "source": "BECKER,SCD",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "parts_back_duct_lights",
+      "template": "assembly",
+      "object": "raptor_engine",
+      "seconds": 2.4,
+      "params": {
+       "window": [
+        0.54241,
+        0.60171
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "cooling_channels",
+      "template": "assembly",
+      "object": "raptor_engine",
+      "seconds": 3.15,
+      "params": {
+       "window": [
+        0.60171,
+        0.67959
+       ]
+      },
+      "fit": true,
+      "cue": "carrying"
+     }
+    ]
+   },
+   "beat": "mechanism",
+   "pause_after": 0.4,
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "gain_db": -20,
+     "at_master": 22.803,
+     "dur": 0.2
+    },
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -28,
+     "at_master": 23.553,
+     "dur": 2.0
+    }
+   ]
+  },
+  {
+   "narration": "Musk says Raptor 3 moved the side pipes inside the metal, so it needs no heat shield.",
+   "source": "MUSK_R3,TCT_R3",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "pipe_ghost_back",
+      "template": "assembly",
+      "object": "raptor_engine",
+      "seconds": 1.6,
+      "params": {
+       "window": [
+        0.67959,
+        0.71912
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "paths_inside_metal",
+      "template": "assembly",
+      "object": "raptor_engine",
+      "seconds": 2.87,
+      "params": {
+       "window": [
+        0.71912,
+        0.79001
+       ]
+      },
+      "fit": true,
+      "cue": "inside"
+     }
+    ],
+    "key": {
+     "text": "NO HEAT SHIELD",
+     "cue": "heat",
+     "hold": 1.8,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 110
+    }
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -24,
+     "at_master": 28.904999999999998,
+     "dur": 1.6
+    }
+   ]
+  },
+  {
+   "narration": "SpaceX says: one and a half tons of engine, about two hundred fifty tons of thrust.",
+   "source": "SLL_R3,SFN_B22,WIKI_RAPTOR",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "gimbal_back",
+      "template": "assembly",
+      "object": "raptor_engine",
+      "seconds": 1.4,
+      "params": {
+       "window": [
+        0.79001,
+        0.8246
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "static_fire_plume",
+      "template": "assembly",
+      "object": "raptor_engine",
+      "seconds": 3.28,
+      "params": {
+       "window": [
+        0.8246,
+        0.90564
+       ]
+      },
+      "fit": true,
+      "cue": "tons"
+     }
+    ],
+    "key": {
+     "text": "~250 TONS",
+     "cue": "two",
+     "hold": 2.0,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 124
+    }
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "gain_db": -18,
+     "at_master": 32.974000000000004,
+     "dur": 0.25
+    },
+    {
+     "file": "synth:rumble",
+     "gain_db": -20,
+     "at_master": 33.374,
+     "dur": 3.0
+    }
+   ]
+  },
+  {
+   "narration": "Back together. Every Super Heavy booster fires thirty-three of them.",
+   "source": "SFN_B22,SPACE_B22",
+   "visual": {
+    "type": "shot",
+    "label": "super_heavy_33_cluster",
+    "template": "assembly",
+    "object": "raptor_engine",
+    "seconds": 3.82,
+    "params": {
+     "window": [
+      0.90564,
+      1.0
+     ]
+    },
+    "fit": true,
+    "key": {
+     "text": "× 33",
+     "cue": "thirtythree",
+     "hold": 1.6,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 124
+    }
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -24,
+     "at_master": 36.954,
+     "dur": 1.4
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -24,
+     "at_master": 38.654,
+     "dur": 0.12
+    }
+   ]
+  }
+ ]
+}
