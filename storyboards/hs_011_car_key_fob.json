@@ -1,0 +1,532 @@
+{
+ "id": "hs_011_car_key_fob",
+ "brand": "hidden_systems",
+ "lang": "en",
+ "voice": "M1",
+ "speed": 1.15,
+ "status": "READY - AI stage done 2026-11-04 (narration measured 40.21 s, object shotlib/objects/key_fob.json, stills locked); render/QA/upload by Routinizer scripts; slot 2026-11-19 22:00 KST (owner topic approval pt125u)",
+ "title": "Car Key Fob: Why It Changes Its Code Every Click 🤔",
+ "title_keywords": [
+  "Car Key Fob",
+  "smart key",
+  "keyless entry"
+ ],
+ "title_alternatives": [
+  "Car Key Fob: What's Inside? 🤔",
+  "Smart Car Key: How Keyless Entry Works 🤔"
+ ],
+ "title_rule": "keyword-first (owner 2026-11-03 22:52 KST): core search keyword leads, <= ~60 chars, ends with 🤔",
+ "chrome": false,
+ "xfade": 0.0,
+ "scrim": 0,
+ "caption_style": "premium",
+ "pads": {
+  "lead": 0.1,
+  "gap": 0.08,
+  "tail": 0.12
+ },
+ "qa_shorts": {
+  "onset_max": 0.3,
+  "beat_range": [
+   1.5,
+   4.0
+  ],
+  "loop_max_diff": 999.0
+ },
+ "shot_defaults": {
+  "width": 720,
+  "height": 1280,
+  "fps": 30
+ },
+ "duration_range": [
+  30,
+  46
+ ],
+ "look": "pen",
+ "scrim_color": [
+  247,
+  246,
+  242
+ ],
+ "pen_style": "clean",
+ "frame_blend": false,
+ "encode": {
+  "crf": 17,
+  "preset": "medium"
+ },
+ "format": {
+  "name": "assembly",
+  "objects": [
+   "shotlib/objects/key_fob.json"
+  ],
+  "master_seconds": 40.208,
+  "loop": "soft: ends on the reassembled fob hero like the opening frame",
+  "mechanism": "SLOW 1: unlock pressed, 4-bit counter row 0110 ticks to 0111, scrambled into a fresh 12-bit teal hop row; an old row turns red and gets an X; SLOW 2: car door handle sends weak LF rings to the fob, fob answers with UHF rings; relay boxes then chain the call to a far key"
+ },
+ "style": {
+  "owner_note": "clean crisp 3D on cream (pen_style clean = no filter), captions lower third only, plain big keys at top (no box, no underline), no camera shake (timeline.shake 0), slow mechanism holds; own generic fob geometry with no logo/text; every fading part keeps material alpha 1 (fades via alpha actions only)"
+ },
+ "ip_notes": "own generic modern fob (squircle shell, 4 buttons with generic glyphs, chrome trim, hidden blade); no maker logo or brand shape; generic stylised car door; bit rows illustrative, not real KeeLoq output",
+ "sources": [
+  {
+   "id": "MCHP_HCS370",
+   "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/41111E.pdf",
+   "accessed": "2026-11-04",
+   "used_for": "KeeLoq code-hopping encoder: 16-bit sync counter incremented on every button press, encrypted with a secret crypt key into a 32-bit hop code; >50% of hop-code bits change per press; button inputs, coin-cell operation"
+  },
+  {
+   "id": "MCHP_FAQ",
+   "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/keeloq.pdf",
+   "accessed": "2026-11-04",
+   "used_for": "KeeLoq overview: code changes with every transmission, used in automotive remote keyless entry"
+  },
+  {
+   "id": "MCHP_HCS515",
+   "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/40183E.pdf",
+   "accessed": "2026-11-04",
+   "used_for": "decoder side: decrypts with the shared key, accepts counter 1-16 ahead, codes at/below stored counter are rejected (replay protection)"
+  },
+  {
+   "id": "MCHP_AN663",
+   "url": "https://ww1.microchip.com/downloads/en/AppNotes/00663C.pdf",
+   "accessed": "2026-11-04",
+   "used_for": "simple decoder app note: previously received codes are ignored"
+  },
+  {
+   "id": "TOYOTA_BATT",
+   "url": "https://www.toyota.com/content/dam/toyotaowners/digital-owners-manual-v2/en/om0r193u/chapter/ch06se030412.html",
+   "accessed": "2026-11-04",
+   "used_for": "electronic key uses a CR2032 coin battery; take out the mechanical key to open the case"
+  },
+  {
+   "id": "TOYOTA_DEAD",
+   "url": "https://www.toyota.com/content/dam/toyotaowners/digital-owners-manual-v2/en/om02688u/chapter/ch07se020409.html",
+   "accessed": "2026-11-04",
+   "used_for": "dead key battery: unlock with the mechanical key, touch the emblem side of the electronic key to the engine switch to start"
+  },
+  {
+   "id": "FRANCILLON",
+   "url": "https://www.ndss-symposium.org/wp-content/uploads/2017/09/franc.pdf",
+   "accessed": "2026-11-04",
+   "used_for": "PKES: car sends LF (120-135 kHz) beacons with range ~1-2 m, key replies on UHF (315/433 MHz); relay of the LF channel opened and started 10 models from 8 makers; immobilizer transponder powered inductively by the car when the key battery is flat"
+  },
+  {
+   "id": "NDSS_SLIDES",
+   "url": "https://www.ndss-symposium.org/ndss2011/relay-attacks-on-passive-keyless-entry-and-start-systems-in-modern-cars/",
+   "accessed": "2026-11-04",
+   "used_for": "NDSS 2011 paper page (Francillon, Danev, Capkun)"
+  },
+  {
+   "id": "ADAC",
+   "url": "https://presse.adac.de/meldungen/adac-ev/technik/zehn-jahre-keyless-test-oft-noch-unsicher.html",
+   "accessed": "2026-11-04",
+   "used_for": "ADAC ten years of keyless tests: many current keyless cars still open/start with relay devices; UWB keys resisted (context, not narrated as a number)"
+  }
+ ],
+ "fact_notes": [
+  "'changes its password every time you press it' = KeeLoq-style rolling (hopping) code; not every maker uses KeeLoq, but rolling codes are the standard RKE approach. Phrased generically.",
+  "'A coin battery, and a hidden metal key' = Toyota manual (CR2032, mechanical key inside the fob). Generic fob; battery type varies by maker.",
+  "'a tiny board, a chip, and an antenna' = typical PKES key architecture (Francillon Fig.: microcontroller, LF receiver coil, UHF transmitter).",
+  "'counter goes up by one ... scrambles it with a secret key' = HCS370 datasheet (16-bit sync counter, encrypted with crypt key). Bit patterns on screen are illustrative, not real KeeLoq output.",
+  "'every code looks completely new, and a recorded old one gets rejected' = >50% bits change; decoder rejects counters at/below stored value (HCS515, AN663).",
+  "'car sends a weak low-frequency call, and the key answers by radio' = PKES LF ~125 kHz short range, UHF reply (Francillon). Some newer cars use UWB/BLE; the narration describes the classic system.",
+  "'Thieves can relay that call from your house to the car' = Francillon relay attack; ADAC tests show it still works on many cars (estimate: varies by model; UWB keys resist).",
+  "'Touch the key to the start button, and the car powers a tiny chip inside it' = Toyota manual (touch emblem side to engine switch) + passive immobilizer transponder powered by the car's LF field (Francillon background). The 'powers' wording is the general transponder principle; exact implementation varies.",
+  "Avoided: brand names, specific theft statistics, specific frequencies on screen, cipher names in narration.",
+  "Visual simplifications: generic modern fob (no logo), code rows are 12 illustrative bits, car door is a stylised generic door, relay boxes are generic."
+ ],
+ "scenes": [
+  {
+   "narration": "Your car key changes its password every time you press it. So what's inside?",
+   "source": "MCHP_HCS370,MCHP_FAQ",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "hook_hero_fob",
+      "template": "assembly",
+      "object": "key_fob",
+      "seconds": 1.0,
+      "params": {
+       "window": [
+        0.0,
+        0.02487
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "hook_press_ring",
+      "template": "assembly",
+      "object": "key_fob",
+      "seconds": 2.83,
+      "params": {
+       "window": [
+        0.02487,
+        0.09513
+       ]
+      },
+      "fit": true,
+      "cue": "password"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -20,
+     "at_master": 1.05
+    },
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -30,
+     "at_master": 1.1,
+     "dur": 0.5
+    }
+   ]
+  },
+  {
+   "narration": "A coin battery, and a hidden metal key for emergencies.",
+   "source": "TOYOTA_BATT,TOYOTA_DEAD",
+   "visual": {
+    "type": "shot",
+    "label": "back_off_battery_blade",
+    "template": "assembly",
+    "object": "key_fob",
+    "seconds": 3.03,
+    "params": {
+     "window": [
+      0.09513,
+      0.17041
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "gain_db": -22,
+     "at_master": 4.125,
+     "dur": 0.2
+    },
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -26,
+     "at_master": 5.025,
+     "dur": 0.6
+    }
+   ]
+  },
+  {
+   "narration": "Under the buttons: a tiny board, a chip, and an antenna.",
+   "source": "FRANCILLON,MCHP_HCS370",
+   "visual": {
+    "type": "shot",
+    "label": "front_off_board_chip_antenna",
+    "template": "assembly",
+    "object": "key_fob",
+    "seconds": 3.06,
+    "params": {
+     "window": [
+      0.17041,
+      0.24657
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -24,
+     "at_master": 7.0520000000000005,
+     "dur": 0.8
+    }
+   ]
+  },
+  {
+   "narration": "Now slowly. Press unlock, and a counter goes up by one. The chip scrambles it with a secret key.",
+   "source": "MCHP_HCS370,MCHP_HCS515",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "press_counter_up",
+      "template": "assembly",
+      "object": "key_fob",
+      "seconds": 3.0,
+      "params": {
+       "window": [
+        0.24657,
+        0.32118
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "scramble_hop_code",
+      "template": "assembly",
+      "object": "key_fob",
+      "seconds": 3.58,
+      "params": {
+       "window": [
+        0.32118,
+        0.41017
+       ]
+      },
+      "fit": true,
+      "cue": "scrambles"
+     }
+    ]
+   },
+   "beat": "mechanism",
+   "pause_after": 0.4,
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -20,
+     "at_master": 11.014
+    },
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -28,
+     "at_master": 13.014,
+     "dur": 1.2
+    }
+   ]
+  },
+  {
+   "narration": "So every code looks completely new, and a recorded old one gets rejected.",
+   "source": "MCHP_HCS370,MCHP_AN663",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "new_code_row",
+      "template": "assembly",
+      "object": "key_fob",
+      "seconds": 2.0,
+      "params": {
+       "window": [
+        0.41017,
+        0.45991
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "old_code_rejected",
+      "template": "assembly",
+      "object": "key_fob",
+      "seconds": 1.98,
+      "params": {
+       "window": [
+        0.45991,
+        0.5092
+       ]
+      },
+      "fit": true,
+      "cue": "recorded"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -24,
+     "at_master": 18.792,
+     "dur": 0.12
+    }
+   ]
+  },
+  {
+   "narration": "Walk up with it in your pocket: the car sends a weak low-frequency call, and the key answers by radio.",
+   "source": "FRANCILLON,NDSS_SLIDES",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "door_lf_call",
+      "template": "assembly",
+      "object": "key_fob",
+      "seconds": 3.0,
+      "params": {
+       "window": [
+        0.5092,
+        0.58381
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "key_uhf_answer",
+      "template": "assembly",
+      "object": "key_fob",
+      "seconds": 3.54,
+      "params": {
+       "window": [
+        0.58381,
+        0.67176
+       ]
+      },
+      "fit": true,
+      "cue": "answers"
+     }
+    ]
+   },
+   "beat": "mechanism",
+   "pause_after": 0.4,
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -30,
+     "at_master": 21.274,
+     "dur": 1.2
+    },
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -30,
+     "at_master": 23.574,
+     "dur": 1.0
+    }
+   ]
+  },
+  {
+   "narration": "That's the weak spot. Thieves can relay that call from your house to the car.",
+   "source": "FRANCILLON,ADAC",
+   "visual": {
+    "type": "shot",
+    "label": "relay_attack_chain",
+    "template": "assembly",
+    "object": "key_fob",
+    "seconds": 3.78,
+    "params": {
+     "window": [
+      0.67176,
+      0.76582
+     ]
+    },
+    "fit": true,
+    "key": {
+     "text": "RELAY ATTACK",
+     "cue": "relay",
+     "hold": 2.2,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 110
+    }
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -26,
+     "at_master": 27.610000000000003,
+     "dur": 1.6
+    }
+   ]
+  },
+  {
+   "narration": "Dead battery? Touch the key to the start button, and the car powers a tiny chip inside it.",
+   "source": "TOYOTA_DEAD,FRANCILLON",
+   "visual": {
+    "type": "shot",
+    "label": "dead_battery_start_button",
+    "template": "assembly",
+    "object": "key_fob",
+    "seconds": 4.72,
+    "params": {
+     "window": [
+      0.76582,
+      0.88316
+     ]
+    },
+    "fit": true,
+    "key": {
+     "text": "DEAD BATTERY?",
+     "cue": "Dead",
+     "hold": 1.8,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 106
+    }
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -20,
+     "at_master": 32.792
+    },
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -30,
+     "at_master": 32.992000000000004,
+     "dur": 0.8
+    }
+   ]
+  },
+  {
+   "narration": "Back together: battery, board and blade. A brand-new password, every click.",
+   "source": "MCHP_HCS370",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "reassemble",
+      "template": "assembly",
+      "object": "key_fob",
+      "seconds": 2.2,
+      "params": {
+       "window": [
+        0.88316,
+        0.93787
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "back_together_hero",
+      "template": "assembly",
+      "object": "key_fob",
+      "seconds": 2.5,
+      "params": {
+       "window": [
+        0.93787,
+        1.0
+       ]
+      },
+      "fit": true,
+      "cue": "brand"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -24,
+     "at_master": 35.71,
+     "dur": 1.2
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -22,
+     "at_master": 37.91
+    }
+   ]
+  }
+ ]
+}

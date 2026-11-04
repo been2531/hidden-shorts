@@ -1,0 +1,139 @@
+{
+ "id": "hs_011",
+ "brand": "hidden_systems",
+ "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-19 22:00 KST (Thu); topic approved by owner (pt125u); thumbnail_file = draft, do not set until owner approves",
+ "title": "Car Key Fob: Why It Changes Its Code Every Click 🤔",
+ "title_keywords": [
+  "Car Key Fob"
+ ],
+ "title_keywords_secondary": [
+  "smart key",
+  "keyless entry",
+  "rolling code",
+  "relay attack"
+ ],
+ "title_alternatives": [
+  "Car Key Fob: What's Inside? 🤔",
+  "Smart Car Key: How Keyless Entry Works 🤔"
+ ],
+ "description": "Your car key changes its \"password\" every time you press it. Inside a typical fob: a coin battery, a hidden metal key for emergencies, and a tiny board with a chip and an antenna. Each press bumps a counter by one, and the chip scrambles it with a secret key (a rolling code), so every code looks brand new and a recorded old one gets rejected.\nWith keyless entry, the car sends a weak low-frequency call and the key answers by radio. That's the weak spot: thieves can relay that call from your house to the car (relay attack). Dead battery? Touch the key to the start button and the car powers a tiny chip inside it.\n3D animation is a simplified illustration of a generic fob, not any specific brand; details vary by carmaker.\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation\n#shorts #carkey #keyfob #howitworks #cars",
+ "hashtags": [
+  "#shorts",
+  "#carkey",
+  "#keyfob",
+  "#howitworks",
+  "#cars"
+ ],
+ "tags": [
+  "car key fob",
+  "key fob",
+  "smart key",
+  "car key",
+  "keyless entry",
+  "rolling code",
+  "keeloq",
+  "relay attack",
+  "car theft",
+  "key fob battery",
+  "dead key fob",
+  "how it works",
+  "3d animation",
+  "hidden systems",
+  "everyday tech"
+ ],
+ "categoryId": "28",
+ "defaultLanguage": "en",
+ "defaultAudioLanguage": "en",
+ "made_for_kids": false,
+ "altered_content": true,
+ "publish_at_kst": "2026-11-19T22:00",
+ "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-19 22:00 KST (Thu, Tue/Thu/Sat cadence). Topic approved by owner (pt125u). Generic fob, no brand. Rolling code per Microchip KeeLoq docs; PKES/relay per Francillon et al. NDSS 2011 + ADAC; dead-battery start per Toyota manual (varies by maker). No URL in description (house rule). Sources: research/trends/2026-11-04_car_key_fob.md. Thumbnail out/thumbs/hs_011_final.jpg - do not set until owner approves.",
+ "localizations": {
+  "ar": {
+   "title": "مفتاح السيارة الذكي: لماذا يغيّر رمزه مع كل ضغطة؟ 🤔",
+   "description": "مفتاح سيارتك يغيّر «كلمة مروره» في كل مرة تضغط فيها الزر. في داخله بطارية صغيرة على شكل عملة، ومفتاح معدني مخفي للطوارئ، ولوحة دارة صغيرة عليها شريحة وهوائي. عند كل ضغطة يزيد عدّاد داخلي بمقدار واحد، وتشفّره الشريحة بمفتاح سري، فيبدو كل رمز جديدًا تمامًا، وترفض السيارة أي رمز قديم مسجَّل.\nفي أنظمة الدخول دون مفتاح، ترسل السيارة نداءً ضعيفًا منخفض التردد، ويردّ المفتاح لاسلكيًا. وهنا نقطة الضعف: يمكن للصوص تمرير هذا النداء من منزلك إلى السيارة (هجوم الترحيل). وإذا نفدت البطارية، المس زر التشغيل بالمفتاح، فتغذّي السيارة شريحة صغيرة بداخله.\nالرسوم ثلاثية الأبعاد توضيحية مبسطة لمفتاح عام، وتختلف التفاصيل بين الشركات.\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "bn": {
+   "title": "গাড়ির স্মার্ট চাবি: প্রতি ক্লিকে কোড বদলায় কেন? 🤔",
+   "description": "আপনার গাড়ির চাবি প্রতিবার চাপলে তার \"পাসওয়ার্ড\" বদলে ফেলে। ভেতরে আছে একটি কয়েন ব্যাটারি, জরুরি অবস্থার জন্য লুকানো ধাতব চাবি, আর একটি ছোট বোর্ডে চিপ ও অ্যান্টেনা। প্রতিবার চাপলে একটি কাউন্টার এক বাড়ে, আর চিপ গোপন চাবি দিয়ে সেটি এলোমেলো করে দেয়, তাই প্রতিটি কোড একেবারে নতুন দেখায় এবং রেকর্ড করা পুরোনো কোড বাতিল হয়।\nকিলেস এন্ট্রিতে গাড়ি একটি দুর্বল লো-ফ্রিকোয়েন্সি সংকেত পাঠায়, আর চাবি রেডিওতে উত্তর দেয়। এটাই দুর্বল জায়গা: চোরেরা সেই সংকেত আপনার বাড়ি থেকে গাড়ি পর্যন্ত রিলে করতে পারে। ব্যাটারি শেষ? চাবিটি স্টার্ট বোতামে ছোঁয়ান, গাড়ি ভেতরের ছোট চিপকে শক্তি দেয়।\n3D অ্যানিমেশনটি একটি সাধারণ চাবির সরলীকৃত চিত্র; বিস্তারিত নির্মাতাভেদে আলাদা।\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "de": {
+   "title": "Autoschlüssel: Warum ändert er bei jedem Klick seinen Code? 🤔",
+   "description": "Dein Autoschlüssel ändert bei jedem Druck sein „Passwort“. Innen stecken eine Knopfzelle, ein versteckter Notschlüssel aus Metall und eine winzige Platine mit Chip und Antenne. Bei jedem Druck zählt ein Zähler um eins hoch, und der Chip verschlüsselt ihn mit einem geheimen Schlüssel – so sieht jeder Code völlig neu aus, und ein aufgezeichneter alter Code wird abgelehnt.\nBei Keyless-Systemen sendet das Auto einen schwachen Niederfrequenz-Ruf, und der Schlüssel antwortet per Funk. Genau das ist die Schwachstelle: Diebe können diesen Ruf von deinem Haus bis zum Auto weiterleiten (Relay-Angriff). Batterie leer? Halte den Schlüssel an den Startknopf – das Auto versorgt einen kleinen Chip darin mit Energie.\nDie 3D-Animation ist eine vereinfachte Darstellung eines generischen Schlüssels; Details unterscheiden sich je nach Hersteller.\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "es": {
+   "title": "Llave del coche: ¿por qué cambia su código en cada clic? 🤔",
+   "description": "La llave de tu coche cambia su «contraseña» cada vez que la pulsas. Dentro hay una pila de botón, una llave metálica oculta para emergencias y una placa diminuta con un chip y una antena. Con cada pulsación, un contador sube uno y el chip lo cifra con una clave secreta, así que cada código parece totalmente nuevo y un código antiguo grabado se rechaza.\nEn los sistemas sin llave, el coche envía una llamada débil de baja frecuencia y la llave responde por radio. Ese es el punto débil: los ladrones pueden retransmitir esa llamada desde tu casa hasta el coche (ataque de relé). ¿Pila agotada? Acerca la llave al botón de arranque y el coche alimenta un pequeño chip en su interior.\nLa animación 3D es una ilustración simplificada de una llave genérica; los detalles varían según el fabricante.\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "fr": {
+   "title": "Clé de voiture : pourquoi change-t-elle de code à chaque clic ? 🤔",
+   "description": "La clé de ta voiture change de « mot de passe » à chaque pression. À l'intérieur : une pile bouton, une clé métallique cachée pour les urgences et une minuscule carte avec une puce et une antenne. À chaque pression, un compteur augmente de un et la puce le chiffre avec une clé secrète : chaque code paraît entièrement nouveau, et un ancien code enregistré est refusé.\nAvec l'accès sans clé, la voiture envoie un faible appel basse fréquence et la clé répond par radio. C'est le point faible : des voleurs peuvent relayer cet appel de ta maison jusqu'à la voiture (attaque par relais). Pile morte ? Pose la clé contre le bouton de démarrage : la voiture alimente une petite puce à l'intérieur.\nL'animation 3D est une illustration simplifiée d'une clé générique ; les détails varient selon les constructeurs.\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "he": {
+   "title": "מפתח רכב חכם: למה הוא מחליף קוד בכל לחיצה? 🤔",
+   "description": "מפתח הרכב שלך מחליף את ה\"סיסמה\" שלו בכל פעם שאתה לוחץ. בפנים יש סוללת מטבע, מפתח מתכת נסתר לחירום ולוח זעיר עם שבב ואנטנה. בכל לחיצה מונה עולה באחד, והשבב מצפין אותו במפתח סודי, כך שכל קוד נראה חדש לגמרי, וקוד ישן שהוקלט נדחה.\nבמערכות ללא מפתח, הרכב שולח קריאה חלשה בתדר נמוך, והמפתח עונה ברדיו. זו נקודת התורפה: גנבים יכולים להעביר את הקריאה הזאת מהבית שלך עד לרכב (מתקפת ממסר). הסוללה גמורה? הצמד את המפתח לכפתור ההתנעה, והרכב מזין שבב קטן שבתוכו.\nהאנימציה בתלת-ממד היא המחשה מפושטת של מפתח כללי; הפרטים משתנים בין יצרנים.\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "hi": {
+   "title": "कार की स्मार्ट चाबी: हर क्लिक पर कोड क्यों बदलती है? 🤔",
+   "description": "आपकी कार की चाबी हर बार दबाने पर अपना \"पासवर्ड\" बदल देती है। अंदर एक सिक्का बैटरी, आपात स्थिति के लिए छिपी धातु की चाबी, और एक छोटे बोर्ड पर चिप और एंटीना है। हर बार दबाने पर एक काउंटर एक बढ़ता है, और चिप उसे गुप्त चाबी से उलझा देती है, इसलिए हर कोड बिल्कुल नया दिखता है और रिकॉर्ड किया गया पुराना कोड रद्द हो जाता है।\nकीलेस एंट्री में कार एक कमज़ोर लो-फ़्रीक्वेंसी सिग्नल भेजती है, और चाबी रेडियो से जवाब देती है। यही कमज़ोरी है: चोर वह सिग्नल आपके घर से कार तक रिले कर सकते हैं। बैटरी खत्म? चाबी को स्टार्ट बटन से छुआएँ, कार अंदर की छोटी चिप को पावर देती है।\n3D एनिमेशन एक सामान्य चाबी का सरल चित्रण है; विवरण कंपनी के अनुसार अलग होते हैं।\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "id": {
+   "title": "Kunci Mobil Pintar: Kenapa Kodenya Berubah Tiap Klik? 🤔",
+   "description": "Kunci mobilmu mengganti \"kata sandinya\" setiap kali kamu menekannya. Di dalamnya ada baterai koin, kunci logam tersembunyi untuk darurat, dan papan kecil berisi chip serta antena. Setiap tekan, sebuah penghitung naik satu, lalu chip mengacaknya dengan kunci rahasia, sehingga setiap kode tampak benar-benar baru dan kode lama yang direkam ditolak.\nPada sistem keyless, mobil mengirim panggilan lemah berfrekuensi rendah, dan kunci menjawab lewat radio. Itulah titik lemahnya: pencuri bisa meneruskan panggilan itu dari rumahmu ke mobil (serangan relay). Baterai habis? Tempelkan kunci ke tombol start, dan mobil memberi daya ke chip kecil di dalamnya.\nAnimasi 3D ini ilustrasi sederhana dari kunci generik; detailnya berbeda antarprodusen.\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "it": {
+   "title": "Chiave dell'auto: perché cambia codice a ogni clic? 🤔",
+   "description": "La chiave della tua auto cambia «password» ogni volta che la premi. Dentro ci sono una batteria a bottone, una chiave metallica nascosta per le emergenze e una minuscola scheda con un chip e un'antenna. A ogni pressione un contatore sale di uno e il chip lo cifra con una chiave segreta: ogni codice sembra completamente nuovo e un vecchio codice registrato viene rifiutato.\nNei sistemi keyless, l'auto invia un debole richiamo a bassa frequenza e la chiave risponde via radio. È questo il punto debole: i ladri possono ritrasmettere quel richiamo da casa tua fino all'auto (attacco relay). Batteria scarica? Appoggia la chiave al pulsante di avviamento e l'auto alimenta un piccolo chip al suo interno.\nL'animazione 3D è un'illustrazione semplificata di una chiave generica; i dettagli variano da costruttore a costruttore.\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "ja": {
+   "title": "車のスマートキー:なぜ押すたびにコードが変わる? 🤔",
+   "description": "車のキーは、ボタンを押すたびに「パスワード」を変えています。中にはコイン電池、非常用の隠しメカニカルキー、そしてチップとアンテナを載せた小さな基板。押すたびにカウンターが1つ増え、チップが秘密鍵でそれを暗号化するので、毎回まったく新しいコードに見え、録音された古いコードは拒否されます。\nキーレスエントリーでは、車が弱い低周波で呼びかけ、キーが電波で応答します。そこが弱点で、窃盗犯はその呼びかけを家から車まで中継できます(リレーアタック)。電池切れのときは、キーをスタートボタンに当てると、車がキー内部の小さなチップに電力を送ります。\n3Dアニメーションは一般的なキーを簡略化したイメージです。詳細はメーカーによって異なります。\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "ko": {
+   "title": "자동차 스마트키: 왜 누를 때마다 코드가 바뀔까? 🤔",
+   "description": "자동차 키는 버튼을 누를 때마다 '비밀번호'를 바꿉니다. 안에는 코인 배터리, 비상용 숨은 금속 키, 그리고 칩과 안테나가 달린 작은 기판이 있죠. 누를 때마다 카운터가 하나 올라가고, 칩이 비밀 키로 그 값을 뒤섞어서 매번 완전히 새로운 코드처럼 보이고, 녹음해 둔 옛 코드는 거부됩니다.\n스마트키 시스템에서는 차가 약한 저주파 신호로 부르고, 키가 무선으로 대답합니다. 바로 여기가 약점이에요. 도둑은 그 신호를 집에서 차까지 중계할 수 있습니다(릴레이 어택). 배터리가 다 됐다면? 키를 시동 버튼에 대면 차가 키 속 작은 칩에 전력을 보내줍니다.\n3D 애니메이션은 일반적인 키를 단순화한 일러스트이며, 세부 사항은 제조사마다 다릅니다.\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "ml": {
+   "title": "കാറിന്റെ സ്മാർട്ട് കീ: ഓരോ ക്ലിക്കിലും കോഡ് മാറുന്നതെന്തിന്? 🤔",
+   "description": "നിങ്ങളുടെ കാർ കീ ഓരോ തവണ അമർത്തുമ്പോഴും അതിന്റെ \"പാസ്‌വേഡ്\" മാറ്റുന്നു. ഉള്ളിൽ ഒരു കോയിൻ ബാറ്ററി, അടിയന്തരാവസ്ഥയ്ക്ക് ഒളിപ്പിച്ച ലോഹ താക്കോൽ, ചിപ്പും ആന്റിനയുമുള്ള ഒരു ചെറിയ ബോർഡ്. ഓരോ അമർത്തലിലും ഒരു കൗണ്ടർ ഒന്ന് കൂടുന്നു, ചിപ്പ് രഹസ്യ കീ ഉപയോഗിച്ച് അത് കലർത്തുന്നു; അതിനാൽ ഓരോ കോഡും പൂർണ്ണമായും പുതിയതായി തോന്നും, റെക്കോർഡ് ചെയ്ത പഴയ കോഡ് നിരസിക്കപ്പെടും.\nകീലെസ് എൻട്രിയിൽ കാർ ദുർബലമായ ലോ-ഫ്രീക്വൻസി വിളി അയയ്ക്കുന്നു, കീ റേഡിയോ വഴി മറുപടി നൽകുന്നു. അതാണ് ദുർബല ഭാഗം: കള്ളന്മാർക്ക് ആ വിളി നിങ്ങളുടെ വീട്ടിൽ നിന്ന് കാറിലേക്ക് റിലേ ചെയ്യാം. ബാറ്ററി തീർന്നോ? കീ സ്റ്റാർട്ട് ബട്ടണിൽ തൊടുവിക്കുക, കാർ ഉള്ളിലെ ചെറിയ ചിപ്പിന് ശക്തി നൽകും.\n3D ആനിമേഷൻ ഒരു പൊതു കീയുടെ ലളിതമായ ചിത്രീകരണമാണ്; വിശദാംശങ്ങൾ നിർമ്മാതാക്കൾക്കനുസരിച്ച് വ്യത്യാസപ്പെടും.\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "nl": {
+   "title": "Autosleutel: waarom verandert de code bij elke klik? 🤔",
+   "description": "Je autosleutel verandert bij elke druk zijn ‘wachtwoord’. Binnenin zitten een knoopcelbatterij, een verborgen metalen noodsleutel en een piepklein printplaatje met een chip en een antenne. Bij elke druk gaat een teller één omhoog en de chip versleutelt die met een geheime sleutel, dus elke code ziet er volledig nieuw uit en een opgenomen oude code wordt geweigerd.\nBij keyless entry stuurt de auto een zwakke laagfrequente oproep en de sleutel antwoordt via de radio. Dat is de zwakke plek: dieven kunnen die oproep van je huis naar de auto doorgeven (relay-aanval). Batterij leeg? Houd de sleutel tegen de startknop en de auto voedt een klein chipje erin.\nDe 3D-animatie is een vereenvoudigde illustratie van een generieke sleutel; details verschillen per merk.\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "pa": {
+   "title": "ਕਾਰ ਦੀ ਸਮਾਰਟ ਚਾਬੀ: ਹਰ ਕਲਿੱਕ 'ਤੇ ਕੋਡ ਕਿਉਂ ਬਦਲਦੀ ਹੈ? 🤔",
+   "description": "ਤੁਹਾਡੀ ਕਾਰ ਦੀ ਚਾਬੀ ਹਰ ਵਾਰ ਦਬਾਉਣ 'ਤੇ ਆਪਣਾ \"ਪਾਸਵਰਡ\" ਬਦਲ ਦਿੰਦੀ ਹੈ। ਅੰਦਰ ਇੱਕ ਸਿੱਕਾ ਬੈਟਰੀ, ਐਮਰਜੈਂਸੀ ਲਈ ਲੁਕੀ ਧਾਤ ਦੀ ਚਾਬੀ, ਅਤੇ ਇੱਕ ਛੋਟੇ ਬੋਰਡ 'ਤੇ ਚਿੱਪ ਅਤੇ ਐਂਟੀਨਾ ਹੈ। ਹਰ ਵਾਰ ਦਬਾਉਣ 'ਤੇ ਇੱਕ ਕਾਊਂਟਰ ਇੱਕ ਵਧਦਾ ਹੈ, ਅਤੇ ਚਿੱਪ ਉਸਨੂੰ ਗੁਪਤ ਚਾਬੀ ਨਾਲ ਰਲਾ ਦਿੰਦੀ ਹੈ, ਇਸ ਲਈ ਹਰ ਕੋਡ ਬਿਲਕੁਲ ਨਵਾਂ ਲੱਗਦਾ ਹੈ ਅਤੇ ਰਿਕਾਰਡ ਕੀਤਾ ਪੁਰਾਣਾ ਕੋਡ ਰੱਦ ਹੋ ਜਾਂਦਾ ਹੈ।\nਕੀਲੈਸ ਐਂਟਰੀ ਵਿੱਚ ਕਾਰ ਇੱਕ ਕਮਜ਼ੋਰ ਘੱਟ-ਫ੍ਰੀਕੁਐਂਸੀ ਸਿਗਨਲ ਭੇਜਦੀ ਹੈ, ਅਤੇ ਚਾਬੀ ਰੇਡੀਓ ਰਾਹੀਂ ਜਵਾਬ ਦਿੰਦੀ ਹੈ। ਇਹੀ ਕਮਜ਼ੋਰੀ ਹੈ: ਚੋਰ ਉਹ ਸਿਗਨਲ ਤੁਹਾਡੇ ਘਰ ਤੋਂ ਕਾਰ ਤੱਕ ਰਿਲੇ ਕਰ ਸਕਦੇ ਹਨ। ਬੈਟਰੀ ਖਤਮ? ਚਾਬੀ ਨੂੰ ਸਟਾਰਟ ਬਟਨ ਨਾਲ ਛੁਹਾਓ, ਕਾਰ ਅੰਦਰਲੀ ਛੋਟੀ ਚਿੱਪ ਨੂੰ ਬਿਜਲੀ ਦਿੰਦੀ ਹੈ।\n3D ਐਨੀਮੇਸ਼ਨ ਇੱਕ ਆਮ ਚਾਬੀ ਦਾ ਸਰਲ ਦ੍ਰਿਸ਼ਟਾਂਤ ਹੈ; ਵੇਰਵੇ ਕੰਪਨੀ ਅਨੁਸਾਰ ਵੱਖਰੇ ਹੁੰਦੇ ਹਨ।\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "pl": {
+   "title": "Kluczyk samochodowy: dlaczego zmienia kod przy każdym kliknięciu? 🤔",
+   "description": "Kluczyk do auta zmienia swoje „hasło” przy każdym naciśnięciu. W środku jest bateria guzikowa, ukryty metalowy kluczyk awaryjny i maleńka płytka z chipem i anteną. Przy każdym naciśnięciu licznik rośnie o jeden, a chip szyfruje go tajnym kluczem, więc każdy kod wygląda zupełnie nowo, a nagrany stary kod zostaje odrzucony.\nW systemach bezkluczykowych auto wysyła słabe wezwanie na niskiej częstotliwości, a kluczyk odpowiada drogą radiową. To słaby punkt: złodzieje mogą przekazać to wezwanie z twojego domu do auta (atak przekaźnikowy). Bateria padła? Przyłóż kluczyk do przycisku startu, a auto zasili mały chip w środku.\nAnimacja 3D to uproszczona ilustracja ogólnego kluczyka; szczegóły różnią się u producentów.\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "pt": {
+   "title": "Chave do carro: por que ela muda o código a cada clique? 🤔",
+   "description": "A chave do seu carro muda a «senha» toda vez que você aperta. Dentro há uma bateria de moeda, uma chave metálica escondida para emergências e uma plaquinha com um chip e uma antena. A cada aperto, um contador sobe um e o chip o embaralha com uma chave secreta, então cada código parece totalmente novo e um código antigo gravado é rejeitado.\nNos sistemas sem chave, o carro envia um chamado fraco de baixa frequência e a chave responde por rádio. Esse é o ponto fraco: ladrões podem retransmitir esse chamado da sua casa até o carro (ataque de relay). Bateria acabou? Encoste a chave no botão de partida e o carro alimenta um pequeno chip dentro dela.\nA animação 3D é uma ilustração simplificada de uma chave genérica; os detalhes variam entre fabricantes.\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "ru": {
+   "title": "Ключ от машины: почему он меняет код при каждом нажатии? 🤔",
+   "description": "Ключ от вашей машины меняет «пароль» при каждом нажатии. Внутри — батарейка-таблетка, спрятанный металлический аварийный ключ и крошечная плата с чипом и антенной. При каждом нажатии счётчик увеличивается на единицу, а чип шифрует его секретным ключом, поэтому каждый код выглядит совершенно новым, а записанный старый код отклоняется.\nВ системах бесключевого доступа машина посылает слабый низкочастотный вызов, а ключ отвечает по радио. В этом и слабое место: угонщики могут ретранслировать этот вызов от вашего дома до машины (релейная атака). Села батарейка? Приложите ключ к кнопке запуска — машина сама подаст питание на маленький чип внутри.\n3D-анимация — упрощённая иллюстрация обобщённого ключа; детали зависят от производителя.\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "ta": {
+   "title": "கார் ஸ்மார்ட் சாவி: ஒவ்வொரு கிளிக்கிலும் குறியீடு ஏன் மாறுகிறது? 🤔",
+   "description": "உங்கள் கார் சாவி ஒவ்வொரு முறை அழுத்தும்போதும் தன் \"கடவுச்சொல்லை\" மாற்றுகிறது. உள்ளே ஒரு நாணய பேட்டரி, அவசரத்துக்கு மறைத்த உலோகச் சாவி, சிப் மற்றும் ஆண்டெனா கொண்ட ஒரு சிறிய பலகை. ஒவ்வொரு அழுத்தத்திலும் ஒரு கவுண்டர் ஒன்று உயர்கிறது; சிப் அதை ரகசிய சாவியால் கலக்குகிறது. அதனால் ஒவ்வொரு குறியீடும் முற்றிலும் புதிதாகத் தெரியும், பதிவு செய்த பழைய குறியீடு நிராகரிக்கப்படும்.\nகீலெஸ் நுழைவில் கார் பலவீனமான குறைந்த அதிர்வெண் அழைப்பை அனுப்புகிறது, சாவி ரேடியோ மூலம் பதிலளிக்கிறது. அதுதான் பலவீனம்: திருடர்கள் அந்த அழைப்பை உங்கள் வீட்டிலிருந்து காருக்கு ரிலே செய்யலாம். பேட்டரி தீர்ந்ததா? சாவியை ஸ்டார்ட் பொத்தானில் தொடுங்கள், கார் உள்ளிருக்கும் சிறிய சிப்புக்கு மின்சாரம் தரும்.\n3D அனிமேஷன் ஒரு பொதுவான சாவியின் எளிமைப்படுத்தப்பட்ட விளக்கம்; விவரங்கள் நிறுவனத்துக்கு ஏற்ப மாறும்.\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "te": {
+   "title": "కార్ స్మార్ట్ కీ: ప్రతి క్లిక్‌కి కోడ్ ఎందుకు మారుతుంది? 🤔",
+   "description": "మీ కార్ కీ ప్రతిసారి నొక్కినప్పుడు తన \"పాస్‌వర్డ్\"ను మారుస్తుంది. లోపల ఒక కాయిన్ బ్యాటరీ, అత్యవసరానికి దాచిన లోహపు తాళం చెవి, చిప్ మరియు యాంటెనా ఉన్న చిన్న బోర్డు ఉంటాయి. ప్రతిసారి నొక్కినప్పుడు ఒక కౌంటర్ ఒకటి పెరుగుతుంది, చిప్ దాన్ని రహస్య కీతో కలగలుపుతుంది; అందుకే ప్రతి కోడ్ పూర్తిగా కొత్తగా కనిపిస్తుంది, రికార్డ్ చేసిన పాత కోడ్ తిరస్కరించబడుతుంది.\nకీలెస్ ఎంట్రీలో కారు బలహీనమైన తక్కువ-ఫ్రీక్వెన్సీ పిలుపు పంపుతుంది, కీ రేడియో ద్వారా జవాబిస్తుంది. అదే బలహీనత: దొంగలు ఆ పిలుపును మీ ఇంటి నుంచి కారు వరకు రిలే చేయగలరు. బ్యాటరీ అయిపోయిందా? కీని స్టార్ట్ బటన్‌కు తాకించండి, కారు లోపలి చిన్న చిప్‌కు శక్తినిస్తుంది.\n3D యానిమేషన్ ఒక సాధారణ కీ యొక్క సరళీకరించిన చిత్రణ; వివరాలు తయారీదారును బట్టి మారతాయి.\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  },
+  "uk": {
+   "title": "Ключ від авто: чому він змінює код після кожного натискання? 🤔",
+   "description": "Ключ від вашого авто змінює «пароль» після кожного натискання. Усередині — батарейка-таблетка, захований металевий аварійний ключ і крихітна плата з чипом та антеною. Після кожного натискання лічильник зростає на одиницю, а чип шифрує його секретним ключем, тож кожен код виглядає абсолютно новим, а записаний старий код відхиляється.\nУ системах безключового доступу авто надсилає слабкий низькочастотний виклик, а ключ відповідає радіосигналом. Це і є слабке місце: викрадачі можуть ретранслювати цей виклик від вашого дому до авто (релейна атака). Сіла батарейка? Прикладіть ключ до кнопки запуску — авто живить маленький чип усередині.\n3D-анімація — спрощена ілюстрація узагальненого ключа; деталі залежать від виробника.\nSources: Microchip KeeLoq HCS370 / HCS515 datasheets · Francillon, Danev & Capkun, NDSS 2011 · Toyota owner's manual · ADAC keyless tests\nNarration: AI voice · 3D animation"
+  }
+ },
+ "file": "out/hs_011_car_key_fob/hs_011_car_key_fob.mp4",
+ "thumbnail_file": "out/thumbs/hs_011_final.jpg",
+ "playlist": [
+  "everyday"
+ ],
+ "playlistId": "PLUFb3V9Rlh9w"
+}

@@ -1,0 +1,25 @@
+{
+ "sources": [
+  {"id": "MCHP_HCS370", "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/41111E.pdf", "accessed": "2026-11-04", "used_for": "KeeLoq code-hopping encoder: 16-bit sync counter incremented on every button press, encrypted with a secret crypt key into a 32-bit hop code; >50% of hop-code bits change per press; button inputs, coin-cell operation"},
+  {"id": "MCHP_FAQ", "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/keeloq.pdf", "accessed": "2026-11-04", "used_for": "KeeLoq overview: code changes with every transmission, used in automotive remote keyless entry"},
+  {"id": "MCHP_HCS515", "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/40183E.pdf", "accessed": "2026-11-04", "used_for": "decoder side: decrypts with the shared key, accepts counter 1-16 ahead, codes at/below stored counter are rejected (replay protection)"},
+  {"id": "MCHP_AN663", "url": "https://ww1.microchip.com/downloads/en/AppNotes/00663C.pdf", "accessed": "2026-11-04", "used_for": "simple decoder app note: previously received codes are ignored"},
+  {"id": "TOYOTA_BATT", "url": "https://www.toyota.com/content/dam/toyotaowners/digital-owners-manual-v2/en/om0r193u/chapter/ch06se030412.html", "accessed": "2026-11-04", "used_for": "electronic key uses a CR2032 coin battery; take out the mechanical key to open the case"},
+  {"id": "TOYOTA_DEAD", "url": "https://www.toyota.com/content/dam/toyotaowners/digital-owners-manual-v2/en/om02688u/chapter/ch07se020409.html", "accessed": "2026-11-04", "used_for": "dead key battery: unlock with the mechanical key, touch the emblem side of the electronic key to the engine switch to start"},
+  {"id": "FRANCILLON", "url": "https://www.ndss-symposium.org/wp-content/uploads/2017/09/franc.pdf", "accessed": "2026-11-04", "used_for": "PKES: car sends LF (120-135 kHz) beacons with range ~1-2 m, key replies on UHF (315/433 MHz); relay of the LF channel opened and started 10 models from 8 makers; immobilizer transponder powered inductively by the car when the key battery is flat"},
+  {"id": "NDSS_SLIDES", "url": "https://www.ndss-symposium.org/ndss2011/relay-attacks-on-passive-keyless-entry-and-start-systems-in-modern-cars/", "accessed": "2026-11-04", "used_for": "NDSS 2011 paper page (Francillon, Danev, Capkun)"},
+  {"id": "ADAC", "url": "https://presse.adac.de/meldungen/adac-ev/technik/zehn-jahre-keyless-test-oft-noch-unsicher.html", "accessed": "2026-11-04", "used_for": "ADAC ten years of keyless tests: many current keyless cars still open/start with relay devices; UWB keys resisted (context, not narrated as a number)"}
+ ],
+ "fact_notes": [
+  "'changes its password every time you press it' = KeeLoq-style rolling (hopping) code; not every maker uses KeeLoq, but rolling codes are the standard RKE approach. Phrased generically.",
+  "'A coin battery, and a hidden metal key' = Toyota manual (CR2032, mechanical key inside the fob). Generic fob; battery type varies by maker.",
+  "'a tiny board, a chip, and an antenna' = typical PKES key architecture (Francillon Fig.: microcontroller, LF receiver coil, UHF transmitter).",
+  "'counter goes up by one ... scrambles it with a secret key' = HCS370 datasheet (16-bit sync counter, encrypted with crypt key). Bit patterns on screen are illustrative, not real KeeLoq output.",
+  "'every code looks completely new, and a recorded old one gets rejected' = >50% bits change; decoder rejects counters at/below stored value (HCS515, AN663).",
+  "'car sends a weak low-frequency call, and the key answers by radio' = PKES LF ~125 kHz short range, UHF reply (Francillon). Some newer cars use UWB/BLE; the narration describes the classic system.",
+  "'Thieves can relay that call from your house to the car' = Francillon relay attack; ADAC tests show it still works on many cars (estimate: varies by model; UWB keys resist).",
+  "'Touch the key to the start button, and the car powers a tiny chip inside it' = Toyota manual (touch emblem side to engine switch) + passive immobilizer transponder powered by the car's LF field (Francillon background). The 'powers' wording is the general transponder principle; exact implementation varies.",
+  "Avoided: brand names, specific theft statistics, specific frequencies on screen, cipher names in narration.",
+  "Visual simplifications: generic modern fob (no logo), code rows are 12 illustrative bits, car door is a stylised generic door, relay boxes are generic."
+ ]
+}
