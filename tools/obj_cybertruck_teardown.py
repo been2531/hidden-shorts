@@ -23,7 +23,7 @@ TEAL = [0.0, 0.62, 0.68]
 GLOW = dict(color=TEAL, emit=TEAL, rough=0.3)
 FRAME = dict(color=[0.30, 0.32, 0.35], metal=0.35, rough=0.5)
 BORON = dict(color=[0.30, 0.33, 0.37], emit=TEAL, metal=0.35, rough=0.45)
-CAST = dict(color=[0.36, 0.38, 0.41], metal=0.2, rough=0.6)
+CAST = dict(color=[0.24, 0.26, 0.29], metal=0.2, rough=0.6)
 CAN = dict(color=[0.80, 0.81, 0.82], metal=1.0, rough=0.25)
 FOAM = dict(color=[0.40, 0.78, 0.26], rough=0.8)
 DARK = dict(color=[0.10, 0.105, 0.115], metal=0.3, rough=0.55)
@@ -257,9 +257,9 @@ if __name__ == "__main__":
     A("pillars_ab", emit=akeys((FR + 3.6, 0.0), (FR + 4.1, 1.5), (S["cast"] - 0.1, 1.5), (S["cast"] + 0.4, 0.0)))
     # ---- castings (12.9-16.0): slide out along the length, glow, slide back
     CS = S["cast"]
-    A("casting_front", ease="sine", move=mkeys((CS + 0.2, Z3), (CS + 1.1, [0.75, -1.2, 1.95]), (CS + 2.5, [0.75, -1.2, 1.95]), (CS + 3.05, Z3)))
-    A("casting_rear", ease="sine", move=mkeys((CS + 0.2, Z3), (CS + 1.1, [-0.75, -1.2, 1.95]), (CS + 2.5, [-0.75, -1.2, 1.95]), (CS + 3.05, Z3)))
-    A(["casting_front", "casting_rear"], emit=akeys((CS + 0.4, 0.0), (CS + 1.0, 0.12), (CS + 2.4, 0.12), (CS + 3.0, 0.0)))
+    A("casting_front", ease="sine", move=mkeys((CS + 0.2, Z3), (CS + 1.1, [1.2, -2.9, 2.35]), (CS + 2.5, [1.2, -2.9, 2.35]), (CS + 3.05, Z3)))
+    A("casting_rear", ease="sine", move=mkeys((CS + 0.2, Z3), (CS + 1.1, [-1.17, -2.9, 2.35]), (CS + 2.5, [-1.17, -2.9, 2.35]), (CS + 3.05, Z3)))
+    A(["casting_front", "casting_rear"], emit=akeys((CS + 0.4, 0.0), (CS + 1.0, 0.03), (CS + 2.4, 0.03), (CS + 3.0, 0.0)))
     # ---- pack (16.0-23.3, slow): pack slides out toward camera (-y) with the seats on it; lid + seats lift; cells glow
     PK = S["pack"]; OUT = [0, -2.3, 0]
     A(["pack_tray", "pack_cells"], ease="sine", move=mkeys((PK + 0.2, Z3), (PK + 1.6, OUT), (S["motors"] - 1.1, OUT), (S["motors"] - 0.1, Z3)))
@@ -299,9 +299,9 @@ if __name__ == "__main__":
         sk.append([1, sk[-1][1]])
         actions.append(dict(parts=act["parts"], scale=sk, ease="linear"))
     # ---- camera [u, pos, target] (driver side = -y, nose -x)
-    HERO0 = [[-7.4, -9.9, 2.6], [0.25, 0, 0.95]]
+    HERO0 = [[-6.8, -9.1, 2.3], [0.25, 0, 1.0]]
     HERO1 = [[-6.3, -10.5, 3.2], [0.2, 0, 1.05]]
-    WIDE = [[-7.4, -10.6, 4.8], [0.0, 0, 1.45]]
+    WIDE = [[-8.3, -11.8, 5.2], [0.1, 0, 1.5]]
     FRAMEV = [[-6.0, -9.0, 3.2], [0.1, 0, 0.95]]
     FRAMEC = [[-3.9, -6.5, 2.7], [-0.4, 0, 1.05]]
     SIDE = [[-2.4, -7.4, 3.5], [0.0, -0.8, 1.8]]
@@ -311,10 +311,11 @@ if __name__ == "__main__":
     STEER = [[-2.9, -1.4, 2.2], [-1.3, -0.4, 0.85]]
     STEERW = [[7.2, -6.6, 5.2], [0.75, 0, 0.25]]
     WIRE = [[-3.0, -4.6, 4.4], [-0.4, 0, 0.7]]
-    END = [[-7.4, -9.9, 2.6], [0.25, 0, 0.95]]
+    END = [[-6.8, -9.1, 2.3], [0.25, 0, 1.0]]
+    CASTC = [[-0.2, -9.0, 4.6], [0.0, -2.2, 1.55]]
     F = S
     cam = [[0, *HERO0], [u(2.3), *HERO1], [u(F["skin"] + 0.3), *WIDE], [u(F["frame"] - 0.1), *WIDE], [u(F["frame"] + 1.6), *FRAMEV], [u(F["frame"] + 4.0), *FRAMEC],
-           [u(F["cast"] - 0.2), *FRAMEC], [u(F["cast"] + 0.9), *SIDE], [u(F["pack"] - 0.1), *SIDE], [u(F["pack"] + 1.6), *PACK], [u(F["pack"] + 3.6), *PACKT],
+           [u(F["cast"] - 0.2), *FRAMEC], [u(F["cast"] + 0.9), *CASTC], [u(F["pack"] - 0.1), *CASTC], [u(F["pack"] + 1.6), *PACK], [u(F["pack"] + 3.6), *PACKT],
            [u(F["motors"] - 1.2), *PACKT], [u(F["motors"] + 0.6), *MOTV], [u(F["steer"] - 0.1), *MOTV], [u(F["steer"] + 1.0), *STEER], [u(F["steer"] + 3.0), *STEER],
            [u(F["steer"] + 4.4), *STEERW], [u(F["wire"] + 0.2), *STEERW], [u(F["wire"] + 1.4), *WIRE], [u(BK - 0.2), *WIRE], [u(BK + 0.5), *WIDE], [u(BK + 2.0), *END], [1, *END]]
     obj = dict(_doc="Cybertruck teardown asset (own geometry, NO logo/text); tools/obj_cybertruck_teardown.py; master T = hs_009 episode seconds; library: ctt_parts()",
