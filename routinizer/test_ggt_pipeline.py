@@ -13,6 +13,9 @@ import globeflip_render_watch as w
 import rz_ai_queue as aiq
 import rz_auto_upload as au
 import rz_youtube_upload as yu
+import rz_ggt
+TPL = dict(ok=True, commit="a" * 40, source="test", drift=[], reason=None)
+rz_ggt.template_state = lambda: dict(TPL)
 fails = []
 def check(lbl, got, want):
     ok = got == want; print(f"{'ok ' if ok else 'BAD'} {lbl}: {got!r}" + ("" if ok else f" (want {want!r})")); ok or fails.append(lbl)
@@ -127,11 +130,11 @@ import rz_cadence
 rz_cadence.check = lambda ch, when, tid=None: None   # temp HOME has no real bookings; cadence itself is tested elsewhere
 c = [x for x in au.candidates() if x[1] == slug][0]
 check("expired hold -> ready via the template uploader", (c[3], os.path.basename(c[2]["cmd"][1]) if c[2] else None), ("ready", "globeflip_upload_scheduled.py"))
-os.makedirs(T + "/uploads/globeflip"); json.dump(dict(topic_id=slug, video_id="VID123", state="uploaded", uploaded_at=rz.iso(), intended_publishAt="2027-03-01T01:00:00Z"),
+os.makedirs(T + "/uploads/globeflip"); json.dump(dict(topic_id=slug, video_id="VID123", state="uploaded", uploaded_at=rz.iso(), intended_publishAt="2027-03-01T01:00:00Z", video_sha256="abc"),
                                                 open(T + "/uploads/globeflip/abc.json", "w"))
 line = au.after_globeflip_upload(rz.State("rz_auto_upload"), slug, aiq.status("globeflip", slug))
 items = aiq.load("shorts_studio")
-ci = items.get(f"globeflip:{slug}:cover") or {}
+ci = items.get(f"globeflip:{slug}:cover:VID123") or {}
 check("pending cover item for slug+videoId", (ci.get("status"), ci.get("videoId"), ci.get("paths", {}).get("cover")), ("pending", "VID123", f"{EP}/thumb/cover_{slug}.jpg"))
 nl = [_j.loads(l) for l in open(T + "/state/notify_globeflip.jsonl")]
 check("notify_globeflip.jsonl line", (nl[-1]["videoId"], nl[-1]["kind"]), ("VID123", "cover_needed"))
@@ -142,8 +145,63 @@ r, sk = w.candidates(st)
 check("after upload -> never re-rendered", any(t == slug and "already uploaded" in why for t, why in sk), True)
 os.makedirs(T + "/flipcut"); json.dump(dict(items={"VID123": dict(state="scheduled")}), open(T + "/flipcut/publish_queue.json", "w"))
 aiq.scan()
-check("cover item done once the gate confirmed", aiq.load("shorts_studio")[f"globeflip:{slug}:cover"]["status"], "done")
+check("cover item done once the gate confirmed", aiq.load("shorts_studio")[f"globeflip:{slug}:cover:VID123"]["status"], "done")
 items = aiq.load("shorts_studio"); items["globeflip:old"] = dict(id="globeflip:old", status="paused"); aiq.save("shorts_studio", items)
 check("drop_items marks (never deletes)", (aiq.drop_items("shorts_studio", ["globeflip:old"], "t"), aiq.load("shorts_studio")["globeflip:old"]["status"]), (1, "dropped"))
+
+# ---------- template pin, holds, release ----------
+check("qc.json records the template commit", json.load(open(MP4 + ".qc.json")).get("template_commit"), "a" * 40)
+st_up = aiq.status("globeflip", slug)
+check("auto-upload: QC on the current template is accepted", au.ggt_qc_current(st_up, dict(TPL)), None)
+check("auto-upload: QC from an older template is refused", "waiting for the rebuild" in (au.ggt_qc_current(st_up, dict(TPL, commit="b" * 40)) or ""), True)
+# release supersedes the uploaded video (VID123 is 'scheduled' in the gate above -> refused), then with a pending gate item
+try:
+    rz_ggt.release([slug]); check("release refuses a video the gate already scheduled", False, True)
+except SystemExit as e:
+    check("release refuses a video the gate already scheduled", "REFUSED" in str(e), True)
+json.dump(dict(items={"VID123": dict(state="held")}), open(T + "/flipcut/publish_queue.json", "w"))
+rz_ggt.set_hold("build", time.time() + 600, "test"); rz_ggt.set_hold("upload", time.time() + 600, "test")
+r, sk = w.candidates(st)
+check("build hold -> nothing built", any(t_ == slug and "build hold" in why for t_, why in sk), True)
+out = rz_ggt.release([slug])
+check("release supersedes the old upload", out["superseded"], {slug: ["VID123"]})
+check("gate item -> superseded (never flipped)", json.load(open(T + "/flipcut/publish_queue.json"))["items"]["VID123"]["state"], "superseded")
+check("old upload record moved, not deleted", (os.path.exists(T + "/uploads/globeflip/abc.json"), any("superseded_VID123" in f for f in os.listdir(T + "/uploads/globeflip"))), (False, True))
+check("old cover item superseded", aiq.load("shorts_studio")[f"globeflip:{slug}:cover:VID123"]["status"], "superseded")
+check("holds cleared", (rz_ggt.held("build")[0], rz_ggt.held("upload")[0]), (False, False))
+check("old QC pass (pre-release) never uploads", "predates the last rz_ggt release" in (au.ggt_qc_current(aiq.status("globeflip", slug), dict(TPL)) or ""), True)
+r, sk = w.candidates(st)
+check("release -> rebuild on the same inputs", [x["tid"] for x in r], [slug])
+check("superseded record does not block a re-upload", yu.existing("globeflip", "zzz", slug), None)
+it = r[0]; fake(); check("rebuild passes", w.render(st, it), "episode_ready")
+check("new QC pass accepted after release", au.ggt_qc_current(aiq.status("globeflip", slug), dict(TPL)), None)
+TPL["commit"] = "c" * 40
+r, sk = w.candidates(st)
+check("new template commit -> new input hash -> rebuild", [x["tid"] for x in r], [slug])
+TPL.update(ok=False, drift=["engine.py: /workspace copy != ccccccc"], reason="drift")
+r, sk = w.candidates(st)
+check("template drift -> no build + alert", (r, any("template check failed" in why for _, why in sk),
+      any(k.startswith("ggt_template_drift") for k in st.data["alerts_sent"])), ([], True, True))
+TPL.update(ok=True, drift=[], reason=None)
+au.after_globeflip_upload(rz.State("rz_auto_upload"), slug, aiq.status("globeflip", slug)) if False else None
+json.dump(dict(topic_id=slug, video_id="VID456", state="uploaded", uploaded_at=rz.iso(), video_sha256="n"), open(T + "/uploads/globeflip/n.json", "w"))
+au.after_globeflip_upload(rz.State("rz_auto_upload"), slug, aiq.status("globeflip", slug))
+ii = aiq.load("shorts_studio")
+check("new video gets its own pending cover item; old stays superseded",
+      (ii[f"globeflip:{slug}:cover:VID456"]["status"], ii[f"globeflip:{slug}:cover:VID123"]["status"]), ("pending", "superseded"))
+
+# real drift() against a temp git repo
+import subprocess as sp
+R = T + "/gitrepo"; os.makedirs(R + "/next6/eng_test/ggt_template")
+open(R + "/next6/eng_test/ggt_template/engine.py", "w").write("v1\n")
+for c in (["init", "-q", "-b", "box/ggt-template-v2"], ["add", "-A"], ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "v1"]):
+    sp.run(["git", "-C", R] + c, check=True)
+CP = T + "/tplcopy"; os.makedirs(CP); open(CP + "/engine.py", "w").write("v1\n")
+rz_ggt.GIT_DIR, rz_ggt.TPL_DIR = R, CP
+head = sp.run(["git", "-C", R, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+check("branch head resolved (local branch fallback)", rz_ggt.branch_head()[0], head)
+check("identical copy -> no drift", rz_ggt.drift(head), [])
+open(CP + "/engine.py", "w").write("v2\n")
+check("edited copy -> drift reported", rz_ggt.drift(head), ["engine.py: /workspace copy != " + head[:7]])
 print("FAIL" if fails else "ALL OK", fails)
 sys.exit(1 if fails else 0)

@@ -599,6 +599,8 @@ def existing(channel, vsha, topic_id):
             r = json.load(open(os.path.join(d, f), encoding="utf-8"))
         except ValueError:
             continue
+        if r.get("state") == "superseded":   # replaced by a re-upload (rz_ggt release); video kept private, never re-used
+            continue
         if r.get("video_sha256") == vsha or (topic_id and r.get("topic_id") == topic_id):
             return r
     return None

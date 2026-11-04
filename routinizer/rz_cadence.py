@@ -132,11 +132,11 @@ def taken(ch):
             out.setdefault(t.strftime("%Y-%m-%dT%H:%M:%SZ"), []).append((str(topic), src))
     q = (_j(f"{ROOT}/flipcut/publish_queue.json") or {}).get("items", {})
     for vid, it in q.items():
-        if it.get("channel", "globeflip") == ch and it.get("state") not in ("missing",):
+        if it.get("channel", "globeflip") == ch and it.get("state") not in ("missing", "superseded"):
             add(it.get("intended_publishAt"), (it.get("meta") or vid), f"gate queue {vid}")
     for p in glob.glob(f"{ROOT}/uploads/{ch}/*.json"):
         r = _j(p) or {}
-        if r.get("state") not in ("failed",):
+        if r.get("state") not in ("failed", "superseded"):
             add(r.get("intended_publishAt"), r.get("topic_id"), "rz upload record")
     if ch == "hidden":
         for p in glob.glob(f"{HS}/publish/hs_*.json"):

@@ -243,8 +243,8 @@ def scan(dry=False):
 
 def add_cover_item(tid, vid, cover, title=None, cover_t=None):
     """After a GlobeFlip GGT upload: one pending 'cover' item so Shorts Studio sets the hero-frame cover in Studio."""
-    items = load("shorts_studio"); iid = f"globeflip:{tid}:cover"
-    if iid in items and items[iid].get("videoId") == vid:
+    items = load("shorts_studio"); iid = f"globeflip:{tid}:cover:{vid}"   # one item per video (a re-upload gets its own)
+    if iid in items:
         return items[iid]
     it = dict(id=iid, bot="shorts_studio", channel="globeflip", topic_id=tid, step="cover", videoId=vid, needs=["cover"],
               paths=dict(cover=cover), cover_t=cover_t, title=title, studio_edit=f"https://studio.youtube.com/video/{vid}/edit",

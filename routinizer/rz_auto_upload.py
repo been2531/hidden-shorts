@@ -41,7 +41,7 @@ def upload_record(channel, tid):
     """Newest uploaded rz record for this topic (uploads/<channel>/<sha>.json) or None."""
     import glob
     recs = [aiq._j(p) or {} for p in glob.glob(os.path.join(rz.ROOT, "uploads", channel, "*.json"))]
-    recs = [r for r in recs if r.get("topic_id") == tid and r.get("video_id")]
+    recs = [r for r in recs if r.get("topic_id") == tid and r.get("video_id") and r.get("state") != "superseded"]
     return sorted(recs, key=lambda r: r.get("uploaded_at") or "")[-1] if recs else None
 
 
@@ -71,15 +71,27 @@ HOLD = os.path.join(rz.ROOT, "state", "upload_hold.json")
 
 def held(ch, now=None):
     """state/upload_hold.json {"<channel>": {"until": epoch_s, "reason": ...}}: no uploads for that channel until then (expires by itself)."""
-    h = (aiq._j(HOLD) or {}).get(ch) or {}
-    try:
-        return float(h.get("until") or 0) > (now or time.time()), h.get("reason")
-    except (TypeError, ValueError):
-        return False, None
+    import rz_ggt
+    return rz_ggt.held("upload", ch, now)
+
+
+def ggt_qc_current(st, tpl):
+    """GGT: the QC pass must come from a build on the CURRENT template commit and after the last rz_ggt release."""
+    import rz_ggt
+    q = aiq._j((st.get("mp4") or "") + ".qc.json") or {}
+    if not tpl or not tpl.get("ok"):
+        return f"template check failed: {(tpl or {}).get('reason')}"
+    if q.get("template_commit") != tpl["commit"]:
+        return f"QC pass is for template {str(q.get('template_commit'))[:7]}, branch head is {tpl['commit'][:7]} - waiting for the rebuild"
+    fa = rz_ggt.force_after(st["topic_id"])
+    at = q.get("at_ts") or (rz.parse_time(q.get("at")).timestamp() if rz.parse_time(q.get("at")) else 0)
+    if fa and at < fa:
+        return "QC pass predates the last rz_ggt release - waiting for the rebuild"
+    return None
 
 
 def candidates():
-    out = []
+    out = []; tpl = None
     for ch, tid, a in aiq.approved_topics():
         hd, why = held(ch)
         if hd:
@@ -107,6 +119,12 @@ def candidates():
                 out.append((ch, tid, None, f"already uploaded {rr['video_id']} (rz upload record)")); continue
             if not qc_pass_globeflip(st):
                 out.append((ch, tid, None, "waiting for QC pass (<mp4>.qc.json from globeflip_render_watch)")); continue
+            if st.get("family") == "ggt":
+                import rz_ggt
+                tpl = tpl or rz_ggt.template_state()
+                why = ggt_qc_current(st, tpl)
+                if why:
+                    out.append((ch, tid, None, why)); continue
             ep = os.path.dirname(st["meta"])
             # per-episode copy if present (older episodes), else the routinizer template (same code, delegates to rz_youtube_upload)
             up_py = f"{ep}/upload_scheduled.py" if os.path.exists(f"{ep}/upload_scheduled.py") else GF_UPLOADER

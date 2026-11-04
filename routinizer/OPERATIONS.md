@@ -53,8 +53,19 @@
     - 옛 flipcut.py 경로는 코드에 남겨 두되 `flipcut_enabled: false`로 꺼 두었다. lean `render_*.py`도 자동 렌더 안 함.
   - `rz_auto_upload` → `globeflip_upload_scheduled.py meta.json --go` → `rz_youtube_upload.py upload --video <package mp4> --thumb <cover> --publish-at <승인 슬롯>`(meta에 publishAt이 있으면 meta 우선). meta.json은 그대로 쓴다: 카테고리 27, en, synthetic true, 재생목록 PLPieavUuLBEo, private, 24개 번역, EN srt, 첫 댓글 `/workspace/next6/pending_comments.json`.
     - GlobeFlip은 `thumbnails.set`을 절대 안 한다(`thumbnail_set` null, 후처리 재설정도 hidden만).
-    - 업로드 직후: `ai_queue/shorts_studio.jsonl`에 `globeflip:<slug>:cover` pending 항목(videoId, 커버 파일, Studio 링크)을 넣고, `state/notify_globeflip.jsonl`에 전달용 한 줄을 쓴다. publish gate가 커버를 확인하면 큐 항목이 done이 된다.
+    - 업로드 직후: `ai_queue/shorts_studio.jsonl`에 `globeflip:<slug>:cover:<videoId>` pending 항목(videoId, 커버 파일, Studio 링크)을 넣고, `state/notify_globeflip.jsonl`에 전달용 한 줄을 쓴다. publish gate가 커버를 확인하면 큐 항목이 done이 된다.
     - 업로드 보류: `state/upload_hold.json` `{"globeflip": {"until": <epoch>, "reason": ...}}` 동안은 그 채널을 올리지 않는다(시간이 지나면 저절로 풀림).
+  - 템플릿 고정(GlobeFlip 11/04 18:35 요청: 빌드할 때마다 최신 브랜치 커밋 사용) — `rz_ggt.py`:
+    - `/workspace/next6/eng_test/ggt_template`은 git 체크아웃이 아닌 복사본이고, 에피소드 scenes.py가 이 경로의 engine.py를 직접 import한다. 그래서 빌드는 그 자리에서 돌리고, 빌드 전마다 been2531/flipcut-archive `box/ggt-template-v2` 머리 커밋의 `next6/eng_test/ggt_template/` 파일과 바이트 단위(git blob sha)로 같은지 확인한다. 다르면 빌드하지 않고 알림 1건(`ggt_template_drift`). routinizer는 /workspace/next6에 아무것도 쓰지 않는다.
+    - 머리 커밋 찾는 순서: `git ls-remote origin`(박스 gh 토큰에 저장소 읽기 권한이 있어야 함; 11/04 현재 403) → `/workspace/flipcut-archive`의 `origin/box/ggt-template-v2`(GlobeFlip이 박스에서 push/fetch하면 갱신) → 로컬 브랜치. 모두 읽기 전용 git 명령.
+    - 커밋은 입력 해시에 들어가고(새 커밋 = 재빌드) `<mp4>.qc.json`의 `template_commit`에 기록된다. `rz_auto_upload`는 현재 머리 커밋으로 만든 QC 통과만 올린다.
+  - 보류: `state/build_hold.json`(빌드), `state/upload_hold.json`(업로드), 형식 `{"globeflip": {"until": epoch, "reason": ...}}`, 시간이 지나면 저절로 풀림. `python3 /home/box/routinizer/rz_ggt.py hold --days 7`.
+    - 11/04 18:35부터 7일 보류 중(사유 `awaiting GGT template upgrade`). 그 전에 이미 비공개 업로드: alaska RC-1WdNZzZU(18:33), spain oQuZ37byOgM(18:34). 두 영상의 gate 항목은 `held`라서 gate가 예약하지 않는다(`held`/`superseded`는 gate DONE 상태).
+  - 해제: `python3 /home/box/routinizer/rz_ggt.py release [--slugs a,b] [--dry-run]` (GlobeFlip이 업그레이드 완료를 알려 오면 실행)
+    1. 템플릿 확인(불일치면 거부) 2. 각 slug의 현재 업로드를 superseded로: gate 항목 `superseded`(예약 안 함, 영상은 비공개로 남고 삭제 안 함), 업로드 기록은 `<sha>.superseded_<videoId>.json`으로 이동, 그 커버 큐 항목 `superseded`. gate가 이미 예약/공개한 영상이면 거부.
+    3. `state/ggt_release.json` force_after = 지금 → 입력이 같아도 재빌드, 그 이전 QC 통과는 업로드 안 됨 4. 두 보류 해제.
+    - 이후 워처가 평소 주기로 재빌드 → QC → 새 비공개 업로드(같은 승인 슬롯 11/11, 11/13, 11/16) → 새 videoId로 `globeflip:<slug>:cover:<videoId>` 커버 항목 + `state/notify_globeflip.jsonl` 한 줄.
+    - `rz_ggt.py status`: 템플릿 커밋/불일치, 보류, 에피소드별 현재 업로드.
   - publish gate 판정(`flipcut_publish_gate.py`): 비공개 업로드 후 3분마다 videos.list의 서빙 썸네일(high + maxres/standard)을 받아 로컬 커버 `thumb/cover_<slug>.jpg`와 dHash + 평균 밝기차로 비교하고, 연속 2회 일치하면 승인 슬롯(publishAt)으로 예약한다. 그래서 GlobeFlip은 Studio에서 **그 커버 jpg 파일을 그대로 업로드**해야 한다(Studio 프레임 선택은 압축/크롭 차이로 일치하지 않을 수 있음). 일치 전에는 비공개로 남고 알림 1건(`thumb_needed`).
   - 승인 파일이 없으면 렌더도 업로드도 없다. `planned_slot_kst`는 `rz_cadence`가 그 주제의 슬롯으로 배정하고 다른 주제에는 막는다(channels.json 수정 없음).
   - 경로 확인(11/04): `/workspace/next6`은 지워지지 않았다. `pending_comments.json`(11/03 23:24 갱신), `eng_test/country/upload/*.en.srt` 모두 그대로 있어서 channels.json 경로는 바꾸지 않았다.

@@ -42,6 +42,7 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import rz_common as rz  # noqa: E402
 import rz_loadgate as gate  # noqa: E402
 import rz_ai_queue as aiq  # noqa: E402
+import rz_ggt  # noqa: E402
 
 NAME = "globeflip_render"
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -155,17 +156,19 @@ def package_mp4(ep, stages=None):
 def uploaded_rec(tid):
     for p in glob.glob(os.path.join(rz.ROOT, "uploads", "globeflip", "*.json")):
         r = _j(p) or {}
-        if r.get("topic_id") == tid and r.get("video_id"):
+        if r.get("topic_id") == tid and r.get("video_id") and r.get("state") != "superseded":
             return r
     return None
 
 
-def _blocked(prev, retry, h):
+def _blocked(prev, retry, h, force_after=0):
     if not prev:
         return None
     st = prev.get("status")
     if st == "running":
         return "already running/interrupted"
+    if force_after and force_after > prev.get("started_ts", 0):   # rz_ggt release: rebuild even on the same inputs
+        return None
     if os.path.exists(retry) and os.path.getmtime(retry) > prev.get("started_ts", 0):
         return None
     if st == "retry_wait":
@@ -177,6 +180,8 @@ def _blocked(prev, retry, h):
 def candidates(st):
     c = cfg(); runs = st.data.setdefault("runs", {})
     ready, skipped = [], []
+    bhold, bwhy = rz_ggt.held("build")
+    tpl = None   # resolved once per cycle, only when a GGT episode gets that far
     for ap in sorted(glob.glob(os.path.join(APPROVALS, "*.approved.json"))):
         a = _j(ap) or {}
         tid = a.get("topic_id")
@@ -185,6 +190,8 @@ def candidates(st):
         ep = os.path.join(c["ep_root"], tid)
         if not os.path.isdir(ep):
             skipped.append((tid, f"episode folder {ep} missing (AI script step)")); continue
+        if bhold and aiq.is_ggt(ep):
+            skipped.append((tid, f"build hold ({bwhy})")); continue
         up = _j(os.path.join(ep, "upload.json")) or {}
         if up.get("id"):
             skipped.append((tid, f"already uploaded {up['id']}")); continue
@@ -197,20 +204,30 @@ def candidates(st):
         fam, detail = family(ep, c)
         if not fam:
             skipped.append((tid, detail)); continue
+        if fam == "ggt":
+            tpl = tpl or rz_ggt.template_state()
+            if not tpl["ok"]:
+                rz.alert(st, "ggt_template_drift", f"{tpl['commit']}:{hashlib.sha1(json.dumps(tpl['drift']).encode()).hexdigest()[:8]}",
+                         f"GlobeFlip GGT builds paused: {tpl['reason']}. The routinizer never copies files into /workspace/next6; "
+                         f"GlobeFlip must sync its template copy to the branch head (or push the head).", severity="error", repeat_hours=24 * 365)
+                skipped.append((tid, f"template check failed: {tpl['reason']}")); continue
         meta = _j(os.path.join(ep, "meta.json"))
         if fam == "flipcut":
             miss = [k for k in aiq.FC_META_REQ if not (meta or {}).get(k) and (meta or {}).get(k) is not False]
             if miss:
                 skipped.append((tid, f"waiting for AI step ['metadata'] (flipcut meta stage needs {miss})")); continue
         h = input_hash(fam, ep, detail)
+        if fam == "ggt":   # template commit is part of the inputs: a new branch commit -> rebuild
+            h = hashlib.sha256((h + ":" + tpl["commit"]).encode()).hexdigest()
         retry = os.path.join(ep, ".render_retry")
-        why = _blocked(runs.get(h), retry, h)
+        why = _blocked(runs.get(h), retry, h, rz_ggt.force_after(tid) if fam == "ggt" else 0)
         if why:
             skipped.append((tid, why)); continue
         ready.append(dict(tid=tid, ep=ep, fam=fam, detail=detail, sha=h, retry=retry if runs.get(h) else None,
                           mp4=aiq.ggt_mp4(ep) if fam == "ggt" else package_mp4(ep),
                           publish_at=str((meta or {}).get("publishAt") or s.get("publish_at") or ""),
-                          approval=dict(approved_by=a["approved_by"], approved_at=a.get("approved_at", ""), file=ap)))
+                          approval=dict(approved_by=a["approved_by"], approved_at=a.get("approved_at", ""), file=ap),
+                          template=dict(commit=tpl["commit"], source=tpl["source"], branch=rz_ggt.BRANCH) if fam == "ggt" else None))
     ready.sort(key=lambda r: (r["publish_at"] or "9999", str(r["approval"]["approved_at"])))
     return ready, skipped
 
@@ -401,7 +418,8 @@ def write_qc(item, kind, reason, checks, log_path, dry=False):
         return None
     rec = dict(qa_pass=kind == "episode_ready", kind=kind, reason=reason, mp4=os.path.abspath(mp4), video_sha256=sha256(mp4),
                video_bytes=os.path.getsize(mp4), video_mtime=int(os.path.getmtime(mp4)), topic_id=item["tid"], family=item["fam"],
-               input_sha256=item["sha"], checks=checks, render_log=log_path, by="routinizer globeflip_render_watch", at=rz.iso())
+               input_sha256=item["sha"], checks=checks, template=item.get("template"),
+               template_commit=(item.get("template") or {}).get("commit"), render_log=log_path, by="routinizer globeflip_render_watch", at=rz.iso(), at_ts=time.time())
     path = mp4 + ".qc.json"
     if not dry:
         rz.atomic_write_json(path, rec)
@@ -413,7 +431,8 @@ def render(st, item):
     tid, h = item["tid"], item["sha"]
     log_path = os.path.join(LOG_DIR, f"{tid}_{h[:12]}_{rz.now().astimezone(rz.KST):%Y%m%d_%H%M}.log")
     runs = st.data.setdefault("runs", {}); old = runs.get(h) or {}
-    manual = bool(item.get("retry") and os.path.exists(item["retry"]))
+    manual = bool(item.get("retry") and os.path.exists(item["retry"])) or bool(
+        item.get("fam") == "ggt" and rz_ggt.force_after(tid) > float(old.get("started_ts") or 0))
     attempts = (0 if manual else int(old.get("attempts") or (1 if old else 0))) + 1
     hist = (old.get("history") or []) + ([{k: old.get(k) for k in ("started", "exit", "kind", "reason", "log")}] if old else [])
     started_ts = time.time()
@@ -421,8 +440,8 @@ def render(st, item):
                    started_ts=started_ts, pid=os.getpid(), log=log_path, approved_by=item["approval"]["approved_by"], attempts=attempts,
                    history=hist[-10:])
     st.save()
-    if manual:
-        os.remove(item["retry"])
+    if manual and item.get("retry") and os.path.exists(item["retry"]):
+        os.remove(item["retry"])   # the one-shot .render_retry trigger (pre-existing behaviour)
     code = 0
     with open(log_path, "w", encoding="utf-8") as lf:
         for label, argv, cwd, extra in commands(item, c):
