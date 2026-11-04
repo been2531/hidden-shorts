@@ -1,6 +1,6 @@
 # Hidden Systems — playlist / series plan (planning only)
 Written 2026-11-04 11:30 KST for owner request pt122u ("재생목록을 정하고 시리즈 구축해서 샘물이 마를일없도록").
-Status: **PLAN ONLY.** No playlists have been created on YouTube, and nothing has been rendered or uploaded. Creating the playlists needs the owner's approval.
+Status: plan. The 5 playlists were created on 2026-11-04 with the owner's approval (ids in `publish/playlists.json`). S1 and S2 were renamed the same day.
 
 Format reminder: one object, take it apart and put it back together, ~40 s, clean premium cream-background 3D, real products recognisable without logos, every fact sourced (claims attributed: "Tesla says…", "estimate", "not established"). Titles are keyword-first and end with 🤔. Posts go out Tue/Thu/Sat at 22:00 KST.
 
@@ -35,13 +35,13 @@ Format reminder: one object, take it apart and put it back together, ~40 s, clea
 
 ## 3. Series (5 playlists)
 
-### S1. "Tesla Teardowns: Inside Every Machine 🤔"
-- **Description:** Tesla cars, cells, and robots taken apart and rebuilt in 3D, one hidden system per Short.
+### S1. "EV & Robots Teardowns: Inside Every Machine 🤔" (playlist PLXgoYAc2YwAk, key `tesla`)
+- **Description:** Electric cars, batteries and robots from any maker, taken apart and rebuilt in 3D, one hidden system per Short. Renamed from "Tesla Teardowns" on 2026-11-04 with owner approval. Tesla stays the core, with room for other EV and robot makers.
 - **Why it scales:** It gets the most search interest and steady news (earnings, robotaxi, Optimus, Semi). Parts carry over: once the pack, drive unit, and castings are built, each new car costs about 30% of a new build. It also has a deep supply of public sources (Munro, Battery Day, patents, owner's manuals, NHTSA recalls).
 - **Existing episodes:** hs_004 4680 cell, hs_006 Roadster thrusters, hs_007 Optimus hand, hs_009 Cybertruck teardown.
 
-### S2. "SpaceX Hardware: How It Really Works 🤔"
-- **Description:** Rockets, engines, and satellites, taken apart into the few parts that matter.
+### S2. "Rockets & Space Tech: How It Really Works 🤔" (playlist PLRwo7bvTbNNI, key `spacex`)
+- **Description:** Rockets, engines and satellites from any company, taken apart into the few parts that matter. Renamed from "SpaceX Hardware" on 2026-11-04 with owner approval. SpaceX stays the core, with room for other launch and space companies.
 - **Why it scales:** There's a launch-calendar news peg almost every month (Starship flights, Starlink). "How it works" Starlink content proved to be in demand (9.9M). Parts carry over: COPVs, valves, and nozzles from the Roadster, and the seabed and ocean scene for droneship shots.
 - **Existing episodes:** none yet. hs_006 Roadster fits as a crossover ("SpaceX package" thrusters), so add it to both playlists.
 
@@ -63,7 +63,7 @@ Format reminder: one object, take it apart and put it back together, ~40 s, clea
 ## 4. Backlogs (12+ per series)
 Tags: **[T]** = trend/news-pegged (ship within about 3 weeks of the peg), **[E]** = evergreen, **[T→E]** = trend now, still searchable later. Parts = rough visible part count after grouping (target 8–50; small arrays count as 1). "★ owner pick" = topics the owner asked to prioritise.
 
-### S1 Tesla Teardowns
+### S1 EV & Robots Teardowns
 1. **★ Model Y teardown** [T→E]
    - Hook: "Tesla replaced 70 metal parts with ONE casting."
    - Parts: ~30. Reuses: cybertruck_teardown castings, pack, drive units, wiring; battery_4680 cells (Model Y uses 2170/4680 per trim; verify).
@@ -108,7 +108,7 @@ Tags: **[T]** = trend/news-pegged (ship within about 3 weeks of the peg), **[E]*
     - Hook: "A fan that sucks a car onto the road." (Tesla claim)
     - Parts: ~12. Reuses: roadster_thrusters fan.
 
-### S2 SpaceX Hardware
+### S2 Rockets & Space Tech
 1. **★ Starship Raptor engine** [T→E]
    - Hook: "SpaceX's newest Raptor deletes most of the plumbing you'd expect." (Raptor 3 vs Raptor 1 photos are public; attribute thrust claims to SpaceX.)
    - Parts: ~14 grouped modules (2 turbopumps, 2 preburners, main chamber, nozzle, manifolds, gimbal). Reuses: roadster_thrusters valves and nozzle.
@@ -298,7 +298,7 @@ Tags: **[T]** = trend/news-pegged (ship within about 3 weeks of the peg), **[E]*
 
 Then continue with: Starlink dish (S2), tape measure (S4), Tesla key card (S1), Galaxy Fold vs Duo (S3, nearly free reuse), HVDC interconnector (S5, nearly free reuse).
 
-## 7. Playlist set-up (when the owner approves)
+## 7. Playlist set-up (done 2026-11-04)
 - Create the 5 public playlists on the Hidden Systems channel only (daily25311, never GlobeFlip). Use the titles and descriptions above, with 20 localized titles matching the episode localizations.
 - Backfill: hs_003 → S4; hs_005 → S3; hs_004/006/007/009 → S1 (hs_006 also S2); hs_008 → S5.
 - Put each playlist link in episode descriptions and the pinned comment (pinning waits on face verification).
