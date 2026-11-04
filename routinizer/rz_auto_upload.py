@@ -48,7 +48,10 @@ def candidates():
             cmd = ["python3", f"{ep}/upload_scheduled.py", st["meta"], "--go"]; cwd = ep
         import rz_cadence
         m = aiq._j(st["meta"]) or {}
-        bad = rz_cadence.check(ch, m.get("publish_at_kst") or m.get("publishAt"), tid)
+        when = m.get("publish_at_kst") or m.get("publishAt")
+        if rz_cadence.retired_wait(ch, when):
+            out.append((ch, tid, None, "waiting: meta uses a retired hour (no dawn) - not uploading; alert only if still unfixed within 24h of publish")); continue
+        bad = rz_cadence.check(ch, when, tid)
         if bad:
             out.append((ch, tid, None, "CADENCE " + bad)); continue
         sig = f"{os.path.getmtime(st['meta']):.0f}:{os.path.getmtime(st['mp4']):.0f}"

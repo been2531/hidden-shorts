@@ -54,12 +54,15 @@ import rz_cadence  # noqa: E402
 
 def next_slot(channel, tid):
     """Next free on-cadence slot (channels.json cadence), ignoring the topic's own booking."""
-    s = rz_cadence.next_slot(channel, tid)
+    s = rz_cadence.assigned(channel, tid) or rz_cadence.next_slot(channel, tid)
+    s = s.astimezone(rz_cadence.KST) if s else None
     return (s.strftime("%Y-%m-%dT%H:%M") if channel == "hidden" else s.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")) if s else "?"
 
 
 def slot_problem(channel, when, tid):
-    return rz_cadence.check(channel, when, tid) if when else None
+    if not when or rz_cadence.retired_wait(channel, when):   # retired hour far from publish: owner bot is already told; no wake
+        return None
+    return rz_cadence.check(channel, when, tid)
 
 
 def hidden_status(tid):
@@ -176,7 +179,7 @@ SPEC = {
  "hidden": {
   "script": "Finish {storyboard}: every scene has final 'narration' (spoken text, ~140-160 wpm total 30-45 s), visual specs without 'todo'; set top-level \"status\": \"READY ...\". Same schema as storyboards/hs_008_undersea_cable.json.",
   "assets": "Create shotlib/objects/<name>.json for: {objects} (same schema as shotlib/objects/undersea_cable.json; parts/materials only).",
-  "metadata": "Write {meta} (schema = publish/hs_008.json): id \"{tid}\", title (keyword-first, <=60 chars, emoji end), title_keywords, description (no URL, Sources line, 'Narration: AI voice', 4-5 hashtags), hashtags, tags, categoryId \"28\", defaultLanguage/defaultAudioLanguage \"en\", made_for_kids false, altered_content true, publish_at_kst \"{slot}\" (next free Tue/Thu/Sat cadence slot; the hour rotates 22:00/10:00/03:00/06:00 KST - use exactly this), file \"out/{sid}/{sid}.mp4\".",
+  "metadata": "Write {meta} (schema = publish/hs_008.json): id \"{tid}\", title (keyword-first, <=60 chars, emoji end), title_keywords, description (no URL, Sources line, 'Narration: AI voice', 4-5 hashtags), hashtags, tags, categoryId \"28\", defaultLanguage/defaultAudioLanguage \"en\", made_for_kids false, altered_content true, publish_at_kst \"{slot}\" (next free Tue/Thu/Sat cadence slot; the hour rotates 22:00/10:00/08:00/19:00 KST, never 03:00/06:00 - use exactly this), file \"out/{sid}/{sid}.mp4\".",
   "translations": "In {meta} add \"localizations\": 20 REAL translations (title+description) for " + " ".join(HS_LANGS) + " (no English copies).",
   "thumbnail": "Make the 9:16 thumbnail JPG (e.g. out/thumbs/{tid}_final.jpg, builder like tools/thumb_hs008.py) and set \"thumbnail_file\" in {meta}.",
  },

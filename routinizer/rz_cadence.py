@@ -47,6 +47,30 @@ def on_cadence(ch, when):
     return k.isoweekday() in c["days_iso"] and k.strftime("%H:%M") in times(c) and k.second == 0
 
 
+def retired(ch, when):
+    """True if `when` is on a posting day at a retired (no longer allowed) hour, e.g. Hidden 03:00/06:00 before the meta is fixed."""
+    c = cadence(ch); t = parse(when) if isinstance(when, str) else when
+    if not c or not t:
+        return False
+    k = t.astimezone(KST)
+    return k.isoweekday() in c["days_iso"] and k.strftime("%H:%M") in (c.get("retired_times_kst") or [])
+
+
+def retired_wait(ch, when, now=None):
+    """Retired hour AND publish is still more than retired_alert_within_hours away -> just wait (no alert, no upload)."""
+    if not retired(ch, when):
+        return False
+    t = parse(when) if isinstance(when, str) else when
+    lim = (cadence(ch) or {}).get("retired_alert_within_hours", 24)
+    return (t - (now or dt.datetime.now(UTC))).total_seconds() > lim * 3600
+
+
+def assigned(ch, topic):
+    """Planned slot from cadence.rotation_assign (KST 'YYYY-MM-DDTHH:MM') -> aware datetime, or None."""
+    a = ((cadence(ch) or {}).get("rotation_assign") or {}).get(str(topic or "")) if topic else None
+    return parse(a) if a and "T" in a else None
+
+
 def _kdate(key):
     return parse(key).astimezone(KST).date()
 
@@ -149,6 +173,10 @@ def check(ch, when, topic=None):
     t = parse(when)
     if not t:
         return None
+    if retired(ch, t):
+        a = assigned(ch, topic)
+        return (f"publish time {t.astimezone(KST):%a %Y-%m-%d %H:%M} KST uses a retired hour for {ch} (no dawn hours); "
+                f"set it to {(a or next_slot(ch, topic)).astimezone(KST):%a %Y-%m-%dT%H:%M} KST")
     if not on_cadence(ch, t):
         c = cadence(ch)
         return (f"publish time {t.astimezone(KST):%a %Y-%m-%d %H:%M} KST is off-cadence for {ch} "

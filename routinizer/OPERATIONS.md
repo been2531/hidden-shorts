@@ -119,12 +119,13 @@
 - 코드 미러 `.../backups/routinizer/`에는 시크릿이 없다. `rz_backup.py`가 토큰처럼 보이는 파일은 건너뛰고 알림을 남긴다.
 
 ## 7. 게시 주기 (channels.json "cadence")
-- Hidden: 화/목/토 KST, **시간대 로테이션** `times_kst` = 22:00 / 10:00 / 03:00 / 06:00 (미 동부 08:00 / 전날 20:00 / 전날 13:00 / 전날 16:00). 날짜당 1편(`one_per_date`), 최소 72시간 여유.
-  - 근거: 중현 님 t32u "그냥 시간대 조금씩 다르게 업로드하면 되지" (최적 시간 조사 대신 편마다 시간을 돌려 조회수 비교). 12–17시 KST(미국 심야)는 제외.
-  - 목록에 있는 시간이면 어느 것이든 통과한다(메타가 아직 예전 시간이어도 거부 폭주 없음). 목록 밖 시간, 비게시 요일, 같은 날짜 중복은 알림 1건 후 거부.
-  - 다음 슬롯: 다음 빈 게시일 + `rotation_start_kst`(2026-11-12 22:00) 이후 가장 적게 쓴 시간(동률이면 마지막으로 쓴 시간 다음 순서).
-  - 배정(`rotation_assign`, 참고용): hs_004 22:00(기준), hs_009 10:00, hs_010 03:00, hs_011 06:00, hs_012 22:00, hs_013 10:00, hs_014 03:00, hs_015 06:00. publish/hs_0NN.json은 Hidden Systems가 고친다(Routinizer는 그 저장소 메타를 수정하지 않음).
-  - 성과: `hidden_slot_stats.py`가 publishAt+24h/+72h 조회수를 `state/hidden_slot_stats.json`에 기록. 시간대마다 72h 기록이 2편 이상이면 중앙값 순위 한 줄(`summary`). 확인: `hidden_slot_stats.py --show`. 실패할 때만 알림.
+- Hidden: 화/목/토 KST, **시간대 로테이션** `times_kst` = 22:00 / 10:00 / 08:00 / 19:00 (미 동부 08:00 / 전날 20:00 / 전날 18:00 / 05:00·유럽 낮). 날짜당 1편(`one_per_date`), 최소 72시간 여유.
+  - 근거: 중현 님 t32u "그냥 시간대 조금씩 다르게 업로드하면 되지"(편마다 시간을 돌려 조회수 비교), t33u "새벽은 하지말고"(새벽 제외).
+  - 목록에 있는 시간이면 어느 것이든 통과한다(배정과 달라도 거부 폭주 없음). 목록 밖 시간, 비게시 요일, 같은 날짜 중복은 알림 1건 후 거부.
+  - **폐지된 시간** `retired_times_kst` = 03:00 / 06:00: 절대 업로드하지 않는다. 게시 시각까지 24시간(`retired_alert_within_hours`)보다 많이 남았으면 rz_auto_upload는 조용히 대기(알림·AI 깨우기 없음). 24시간 이내인데도 안 고쳐졌으면 알림 1건(`upload_refused …:cadence`, 수정할 시각 포함), 업로드 없음.
+  - 다음 슬롯: `rotation_assign`에 있는 주제는 그 슬롯, 아니면 다음 빈 게시일 + `rotation_start_kst`(2026-11-12 22:00) 이후 가장 적게 쓴 시간(동률이면 마지막으로 쓴 시간 다음 순서).
+  - 배정(`rotation_assign`): hs_004 11/12 22:00(기준), hs_009 11/14 10:00, hs_010 11/17 08:00, hs_011 11/19 19:00, hs_012 11/21 22:00, hs_013 11/24 10:00, hs_014 11/26 08:00, hs_015 11/28 19:00. publish/hs_0NN.json은 Hidden Systems가 고친다(Routinizer는 그 저장소 메타를 수정하지 않음).
+  - 성과: `hidden_slot_stats.py`가 publishAt+24h/+72h 조회수를 `state/hidden_slot_stats.json`에 기록. 현재 4개 시간대 각각 72h 기록이 2편 이상이면 중앙값 순위 한 줄(`summary`, 폐지된 시간은 순위에서 제외). 확인: `hidden_slot_stats.py --show`. 실패할 때만 알림.
 - GlobeFlip: 월/수/금 10:00 KST, 최소 48시간 여유 (변경 없음, 슬롯 단위 중복 검사).
 - 다음 빈 슬롯: `python3 /home/box/routinizer/rz_cadence.py next --channel C [--exclude-topic T]`, 시간대 사용 현황: `rz_cadence.py hours --channel hidden`
 - 예약된 슬롯 목록: `rz_cadence.py taken --channel C`. 게이트 큐, 업로드 기록, 메타, upload.json, 마지막 라이브 조회 결과를 합쳐서 본다.
