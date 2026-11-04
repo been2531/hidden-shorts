@@ -57,7 +57,7 @@
 | hidden_render | `repos/hidden-shorts-routinizer/routinizer/hidden_render_watch.py` | 10분 | 승인된 스토리보드 렌더 (load gate 적용) |
 | hidden_topics | 같은 폴더 `hidden_topics_weekly.py` | 1시간 | 주제 후보 리서치 |
 | rz_ai_queue | `rz_ai_queue.py loop` | 30분 | AI 단계 큐 갱신 (AI 없음, 네트워크 없음) |
-| rz_auto_upload | `rz_auto_upload.py` | 10분 | 조건이 다 갖춰지면 통합 업로더 실행 |
+| rz_auto_upload | `rz_auto_upload.py` | 10분 | 조건이 다 갖춰지면 통합 업로더 실행 (게시 주기에 맞지 않거나 이미 예약된 슬롯이면 알림 1건 후 대기) |
 | rz_backup | `rz_backup.py` | 매일 | 코드와 설정을 저장소에 미러링 (시크릿 제외) |
 
 - 같이 쓰는 라이브러리:
@@ -104,3 +104,9 @@
 - 그 밖의 봇 토큰: `.../backups/tokens/`
 - GitHub 푸시 토큰: 환경변수 `HIDDEN_SHORTS_GH_TOKEN`
 - 코드 미러 `.../backups/routinizer/`에는 시크릿이 없다. `rz_backup.py`가 토큰처럼 보이는 파일은 건너뛰고 알림을 남긴다.
+
+## 7. 게시 주기 (channels.json "cadence")
+- Hidden: 화/목/토 22:00 KST, 최소 72시간 여유. GlobeFlip: 월/수/금 10:00 KST, 최소 48시간 여유.
+- 다음 빈 슬롯: `python3 /home/box/routinizer/rz_cadence.py next --channel C [--exclude-topic T]`
+- 예약된 슬롯 목록: `rz_cadence.py taken --channel C`. 게이트 큐, 업로드 기록, 메타, upload.json, 마지막 라이브 조회 결과를 합쳐서 본다.
+- 게시 시각이 주기에 맞지 않거나 이미 예약된 슬롯이면 업로더와 rz_auto_upload가 알림 1건을 남기고 거부한다. AI 큐 브리핑은 다음 빈 슬롯을 지정한다(봇에게 따로 묻지 않는다).

@@ -38,7 +38,17 @@
   ],
   "reference": "upload_one_v14.py / replace_batch4_v14.py (10/29-11/02 episodes, e.g. AVpbw980UGw)",
   "min_localizations_required": 24,
-  "captions_required": true
+  "captions_required": true,
+  "cadence": {
+   "days_iso": [
+    1,
+    3,
+    5
+   ],
+   "time_kst": "10:00",
+   "min_lead_hours": 48,
+   "_src": "meta approved_by '중현 님 t785u (pre-render + schedule every Mon/Wed/Fri slot)'; FlipCut publish window Mon/Wed/Fri; scheduled 11/06 Fri, 11/09 Mon"
+  }
  },
  "hidden": {
   "channel_id": "UCVmFq5azypW651i7pZJdcUg",
@@ -80,6 +90,16 @@
   "repo": "/workspace/autonomous-media-pipeline",
   "reference": "tools/youtube_upload.py build_body (hs_005..hs_008)",
   "min_localizations_required": 20,
-  "captions_required": false
+  "captions_required": false,
+  "cadence": {
+   "days_iso": [
+    2,
+    4,
+    6
+   ],
+   "time_kst": "22:00",
+   "min_lead_hours": 72,
+   "_src": "owner: Hidden posts Tue/Thu/Sat 22:00 KST (2026-11-04)"
+  }
  }
 }

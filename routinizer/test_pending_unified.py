@@ -56,8 +56,10 @@ if __name__ == "__main__":
     b3 = dict(b2, localizations={k: {"title": f"[{k}] translated title", "description": f"[{k}] translated description"} for k in
           "ar de de-DE es es-US fr fr-FR hi id it ja ko ms nl pl pt pt-BR ru th tr uk vi zh-Hans zh-Hant".split()},
           captions_srt="/workspace/next6/eng_test/country/upload/hormuz-chokepoint.en.srt")
-    run("globeflip", b3, label="brasilia-capital + 24 test translations + srt")
+    run("globeflip", b3, label="brasilia-capital 11/06 slot (already booked by Ilj4GNY2oSw)")
+    run("globeflip", dict(b3, publishAt="2026-11-11T01:00:00Z"), label="brasilia-capital Wed 11/11 10:00 KST + 24 translations + srt")
     hs = json.load(open("/workspace/autonomous-media-pipeline/publish/hs_008.json")); hs["topic_id"] = "hs_009_test"
     run("hidden", hs, approve=False, label="hs_008-style meta, no approval")
-    run("hidden", hs, label="hs_008-style meta, approved")
+    run("hidden", dict(hs, publish_at_kst="2026-11-15T22:00"), label="hs meta, approved, Sun 22:00 (off-cadence)")
+    run("hidden", dict(hs, publish_at_kst="2026-11-14T22:00"), label="hs meta, approved, Sat 11/14 22:00")
     shutil.rmtree(T)

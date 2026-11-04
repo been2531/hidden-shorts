@@ -430,6 +430,10 @@ def upload(a):
         if not thumb or not os.path.exists(thumb):
             raise Refuse(2, f"local thumbnail missing ({thumb}); the publish gate needs it", key=f"thumb:{topic_id}")
         pa, pv = intended(meta)
+        import rz_cadence
+        bad = rz_cadence.check(a.channel, pa, topic_id) if pa else None
+        if bad:
+            raise Refuse(2, bad + " - fix publishAt/publish_at_kst in meta (no question needed: use the next free slot)", key=f"cadence:{topic_id}")
         body = build_body(p, meta)
         steps = post_steps(p, meta, meta_dir, meta_path)
         warns = validate_extra(p, meta, body, steps)

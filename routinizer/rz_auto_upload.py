@@ -46,6 +46,11 @@ def candidates():
                 out.append((ch, tid, None, f"already uploaded {up['id']}")); continue
             ep = os.path.dirname(st["meta"])
             cmd = ["python3", f"{ep}/upload_scheduled.py", st["meta"], "--go"]; cwd = ep
+        import rz_cadence
+        m = aiq._j(st["meta"]) or {}
+        bad = rz_cadence.check(ch, m.get("publish_at_kst") or m.get("publishAt"), tid)
+        if bad:
+            out.append((ch, tid, None, "CADENCE " + bad)); continue
         sig = f"{os.path.getmtime(st['meta']):.0f}:{os.path.getmtime(st['mp4']):.0f}"
         out.append((ch, tid, dict(cmd=cmd, cwd=cwd, sig=sig), "ready"))
     return out
@@ -56,7 +61,11 @@ def run_once(st, dry):
     for ch, tid, job, why in candidates():
         key = f"{ch}:{tid}"
         if not job:
-            rz.log(NAME, f"{key}: {why}"); continue
+            rz.log(NAME, f"{key}: {why}")
+            if why.startswith("CADENCE "):
+                rz.alert(st, "upload_refused", f"{key}:cadence", f"{key}: {why[8:]} - fix the meta publish time (no question needed)",
+                         severity="warn", repeat_hours=24 * 365, dry_run=dry)
+            continue
         if st.data.setdefault("tried", {}).get(key) == job["sig"]:
             rz.log(NAME, f"{key}: already tried with these inputs (change meta/mp4 to retry)"); continue
         if dry:

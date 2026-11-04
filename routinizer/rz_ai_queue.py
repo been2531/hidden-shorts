@@ -49,16 +49,17 @@ def hidden_storyboard(tid):
     return sorted(c)[0] if c else None
 
 
-def next_hidden_slot():
-    taken = set()
-    for p in glob.glob(f"{HS}/publish/hs_*.json"):
-        m = _j(p) or {}
-        if m.get("publish_at_kst"):
-            taken.add(m["publish_at_kst"][:10])
-    d = dt.datetime.now(KST).date() + dt.timedelta(days=3)   # AI step + render + Studio thumbnail need lead time
-    while d.isoformat() in taken:
-        d += dt.timedelta(days=1)
-    return f"{d.isoformat()}T22:00"
+import rz_cadence  # noqa: E402
+
+
+def next_slot(channel, tid):
+    """Next free on-cadence slot (channels.json cadence), ignoring the topic's own booking."""
+    s = rz_cadence.next_slot(channel, tid)
+    return (s.strftime("%Y-%m-%dT%H:%M") if channel == "hidden" else s.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")) if s else "?"
+
+
+def slot_problem(channel, when, tid):
+    return rz_cadence.check(channel, when, tid) if when else None
 
 
 def hidden_status(tid):
@@ -77,6 +78,8 @@ def hidden_status(tid):
         need.append("assets"); why["assets"] = "missing shotlib objects: " + ", ".join(miss)
     if not m or not all(m.get(k) for k in ("title", "description", "tags", "categoryId", "publish_at_kst", "file")):
         need.append("metadata")
+    elif slot_problem("hidden", m.get("publish_at_kst"), tid):
+        need.append("metadata"); why["metadata"] = slot_problem("hidden", m.get("publish_at_kst"), tid)
     ok, n = real_locs(m, NLOC["hidden"])
     if not ok:
         need.append("translations"); why["translations"] = f"{n}/{NLOC['hidden']} real localizations"
@@ -96,6 +99,8 @@ def globeflip_status(tid):
         need.append("script")
     if not m or not all(m.get(k) for k in ("title", "description", "tags", "publishAt", "thumbnail_file", "firstComment", "file")):
         need.append("metadata")
+    elif slot_problem("globeflip", m.get("publishAt"), tid):
+        need.append("metadata"); why["metadata"] = slot_problem("globeflip", m.get("publishAt"), tid)
     ok, n = real_locs(m, NLOC["globeflip"])
     if not ok:
         need.append("translations"); why["translations"] = f"{n}/{NLOC['globeflip']} real localizations"
@@ -171,13 +176,13 @@ SPEC = {
  "hidden": {
   "script": "Finish {storyboard}: every scene has final 'narration' (spoken text, ~140-160 wpm total 30-45 s), visual specs without 'todo'; set top-level \"status\": \"READY ...\". Same schema as storyboards/hs_008_undersea_cable.json.",
   "assets": "Create shotlib/objects/<name>.json for: {objects} (same schema as shotlib/objects/undersea_cable.json; parts/materials only).",
-  "metadata": "Write {meta} (schema = publish/hs_008.json): id \"{tid}\", title (keyword-first, <=60 chars, emoji end), title_keywords, description (no URL, Sources line, 'Narration: AI voice', 4-5 hashtags), hashtags, tags, categoryId \"28\", defaultLanguage/defaultAudioLanguage \"en\", made_for_kids false, altered_content true, publish_at_kst \"{slot}\" (next free 22:00 KST slot), file \"out/{sid}/{sid}.mp4\".",
+  "metadata": "Write {meta} (schema = publish/hs_008.json): id \"{tid}\", title (keyword-first, <=60 chars, emoji end), title_keywords, description (no URL, Sources line, 'Narration: AI voice', 4-5 hashtags), hashtags, tags, categoryId \"28\", defaultLanguage/defaultAudioLanguage \"en\", made_for_kids false, altered_content true, publish_at_kst \"{slot}\" (next free Tue/Thu/Sat 22:00 KST cadence slot - use exactly this), file \"out/{sid}/{sid}.mp4\".",
   "translations": "In {meta} add \"localizations\": 20 REAL translations (title+description) for " + " ".join(HS_LANGS) + " (no English copies).",
   "thumbnail": "Make the 9:16 thumbnail JPG (e.g. out/thumbs/{tid}_final.jpg, builder like tools/thumb_hs008.py) and set \"thumbnail_file\" in {meta}.",
  },
  "globeflip": {
   "script": "Write {ep}/lines.json (narration lines) + episode spec as in recent episodes.",
-  "metadata": "Fill {meta}: title (<=100), description (no URL, Sources, 'Narration: AI voice', 4-5 hashtags), tags, categoryId \"27\", publishAt (UTC Z, slot), thumbnail_file, firstComment, file (final mp4 path), doNotUpload false when final.",
+  "metadata": "Fill {meta}: title (<=100), description (no URL, Sources, 'Narration: AI voice', 4-5 hashtags), tags, categoryId \"27\", publishAt \"{slot}\" (next free Mon/Wed/Fri 10:00 KST cadence slot, UTC - use exactly this), thumbnail_file, firstComment, file (final mp4 path), doNotUpload false when final.",
   "translations": "In {meta} add \"localizations\": 24 REAL translations (title+description) for " + " ".join(GF_LANGS) + " (no English copies).",
   "thumbnail": "Make thumb/thumb_{tid}.jpg (9:16) and set thumbnail_file in {meta}.",
  }}
@@ -192,7 +197,7 @@ def brief(bot):
     for it in items:
         st = status(it["channel"], it["topic_id"])
         fmt = dict(storyboard=st.get("storyboard"), meta=st.get("meta"), tid=it["topic_id"], sid=st.get("storyboard_id", ""),
-                   objects=", ".join(st.get("objects") or []), slot=next_hidden_slot() if it["channel"] == "hidden" else "",
+                   objects=", ".join(st.get("objects") or []), slot=next_slot(it["channel"], it["topic_id"]),
                    ep=os.path.dirname(st.get("meta", "")))
         L.append(f"■ {it['channel']}/{it['topic_id']} — {it.get('topic') or ''}")
         for n in st["needs"]:
