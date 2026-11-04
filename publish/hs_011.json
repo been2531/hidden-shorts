@@ -1,7 +1,7 @@
 {
  "id": "hs_011",
  "brand": "hidden_systems",
- "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-19 06:00 KST (Thu); topic approved by owner (pt125u); thumbnail_file = draft, do not set until owner approves",
+ "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-19 19:00 KST (Thu); topic approved by owner (pt125u); thumbnail_file = draft, do not set until owner approves",
  "title": "Car Key Fob: Why It Changes Its Code Every Click 🤔",
  "title_keywords": [
   "Car Key Fob"
@@ -46,8 +46,8 @@
  "defaultAudioLanguage": "en",
  "made_for_kids": false,
  "altered_content": true,
- "publish_at_kst": "2026-11-19T06:00",
- "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-19 06:00 KST (Thu, Tue/Thu/Sat cadence). Topic approved by owner (pt125u). Generic fob, no brand. Rolling code per Microchip KeeLoq docs; PKES/relay per Francillon et al. NDSS 2011 + ADAC; dead-battery start per Toyota manual (varies by maker). No URL in description (house rule). Sources: research/trends/2026-11-04_car_key_fob.md. Thumbnail out/thumbs/hs_011_final.jpg - do not set until owner approves. Hour rotation test (owner via Routinizer t32u, d6eed94): 06:00 KST.",
+ "publish_at_kst": "2026-11-19T19:00",
+ "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-19 19:00 KST (Thu, Tue/Thu/Sat cadence). Topic approved by owner (pt125u). Generic fob, no brand. Rolling code per Microchip KeeLoq docs; PKES/relay per Francillon et al. NDSS 2011 + ADAC; dead-battery start per Toyota manual (varies by maker). No URL in description (house rule). Sources: research/trends/2026-11-04_car_key_fob.md. Thumbnail out/thumbs/hs_011_final.jpg - do not set until owner approves. Hour rotation test (owner via Routinizer t32u/t33u, no dawn hours): 19:00 KST.",
  "localizations": {
   "ar": {
    "title": "مفتاح السيارة الذكي: لماذا يغيّر رمزه مع كل ضغطة؟ 🤔",
