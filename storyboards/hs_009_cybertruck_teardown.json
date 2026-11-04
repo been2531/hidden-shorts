@@ -4,7 +4,7 @@
  "lang": "en",
  "voice": "M1",
  "speed": 1.15,
- "status": "HOLD - look fixes in progress (framing, body-in-white, exploded view, motors, steering); do NOT render",
+ "status": "READY - AI stage done 2026-11-04 (narration measured 40.14 s, object shotlib/objects/cybertruck_teardown.json, stills locked); render/QA/upload by Routinizer scripts; slot 2026-11-14 22:00 KST (upload needs owner approval)",
  "title": "Tesla Cybertruck Teardown: What's Under The Steel Skin? 🤔",
  "title_keywords": [
   "Tesla Cybertruck Teardown",
