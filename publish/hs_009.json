@@ -131,5 +131,9 @@
   }
  },
  "file": "out/hs_009_cybertruck_teardown/hs_009_cybertruck_teardown.mp4",
- "thumbnail_file": "out/thumbs/hs_009_final.jpg"
+ "thumbnail_file": "out/thumbs/hs_009_final.jpg",
+ "playlist": [
+  "tesla"
+ ],
+ "playlistId": "PLXgoYAc2YwAk"
 }
