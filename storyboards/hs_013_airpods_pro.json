@@ -1,0 +1,459 @@
+{
+ "id": "hs_013_airpods_pro",
+ "brand": "hidden_systems",
+ "lang": "en",
+ "voice": "M1",
+ "speed": 1.15,
+ "status": "READY - AI stage done 2026-11-04 (narration measured 38.16 s, object shotlib/objects/earbud.json, stills locked); render/QA/upload by Routinizer scripts; slot 2026-11-24 22:00 KST (owner topic approval pt125u)",
+ "title": "AirPods Pro: How They Erase Noise With Sound 🤔",
+ "title_keywords": [
+  "AirPods Pro",
+  "AirPods Pro 3",
+  "noise cancelling"
+ ],
+ "title_alternatives": [
+  "AirPods Pro: What's Inside A Tiny Earbud? 🤔",
+  "AirPods Pro 3: What's Inside? 🤔"
+ ],
+ "title_rule": "keyword-first (owner 2026-11-03 22:52 KST): core search keyword leads, <= ~60 chars, ends with 🤔",
+ "chrome": false,
+ "xfade": 0.0,
+ "scrim": 0,
+ "caption_style": "premium",
+ "pads": {
+  "lead": 0.1,
+  "gap": 0.08,
+  "tail": 0.12
+ },
+ "qa_shorts": {
+  "onset_max": 0.3,
+  "beat_range": [
+   1.5,
+   4.0
+  ],
+  "loop_max_diff": 999.0
+ },
+ "shot_defaults": {
+  "width": 720,
+  "height": 1280,
+  "fps": 30
+ },
+ "duration_range": [
+  30,
+  46
+ ],
+ "look": "pen",
+ "scrim_color": [
+  247,
+  246,
+  242
+ ],
+ "pen_style": "clean",
+ "frame_blend": false,
+ "encode": {
+  "crf": 17,
+  "preset": "medium"
+ },
+ "format": {
+  "name": "assembly",
+  "objects": [
+   "shotlib/objects/earbud.json"
+  ],
+  "master_seconds": 38.155,
+  "loop": "soft: ends on the reassembled earbud hero like the opening frame",
+  "mechanism": "SLOW 1: an orange noise wave slides in to the outer mic (glows), the chip glows and a teal inverted copy grows out of a flat line, the driver glows and sends rings; then the teal wave moves onto the orange one, both fade into a flat grey line and the inner mic glows; SLOW 2: the stem pinches and its sensor strip glows, then two mic beams light toward the mouth"
+ },
+ "style": {
+  "owner_note": "clean crisp 3D on cream (pen_style clean = no filter), captions lower third only, plain big keys at top (no box, no underline), no camera shake (timeline.shake 0), slow mechanism holds; own earbud geometry with no logo/text; every fading part keeps material alpha 1 (fades via alpha actions only)"
+ },
+ "ip_notes": "own procedural stem-earbud geometry (white head, angled nozzle, silicone tip, short stem) with NO Apple logo/text; internal layout illustrative; Apple claims attributed; iFixit score attributed",
+ "sources": [
+  {
+   "id": "APPLE_SPECS",
+   "url": "https://support.apple.com/en-us/125135",
+   "accessed": "2026-11-04",
+   "used_for": "AirPods Pro 3 tech specs: custom high-excursion driver, H2 chip, dual beamforming microphones, inward-facing microphone, heart rate sensor, touch control, vent system, size 30.9 x 19.2 x 27.0 mm, 5.55 g, IP57"
+  },
+  {
+   "id": "APPLE_ANC",
+   "url": "https://support.apple.com/en-us/108918",
+   "accessed": "2026-11-04",
+   "used_for": "ANC: outward-facing mics detect external sounds, countered with anti-noise; inward-facing mic listens inside the ear for unwanted sound; press and hold the force sensor on the stem"
+  },
+  {
+   "id": "APPLE_NEWS",
+   "url": "https://www.apple.com/newsroom/2025/09/introducing-airpods-pro-3-the-ultimate-audio-experience/",
+   "accessed": "2026-11-04",
+   "used_for": "AirPods Pro 3 launch (Sept 2025): foam-infused ear tips, heart rate sensing, up to 2x more noise reduction than Pro 2 (Apple claim, not narrated)"
+  },
+  {
+   "id": "IFIXIT_P3",
+   "url": "https://www.ifixit.com/News/113507/airpods-pro-3-teardown-still-a-tragedy",
+   "accessed": "2026-11-04",
+   "used_for": "teardown: coin-cell battery glued down, foam-infused tip confirmed under microscope, infrared window for heart rate, repairability 0/10"
+  },
+  {
+   "id": "MACRUMORS",
+   "url": "https://www.macrumors.com/2025/10/01/ifixit-airpods-pro-3-teardown/",
+   "accessed": "2026-11-04",
+   "used_for": "second report of the iFixit 0/10 score; 0.221 Wh bud battery"
+  }
+ ],
+ "fact_notes": [
+  "'plays sound to erase sound' = ANC anti-noise (APPLE_ANC).",
+  "'Pull off the tip: foam inside seals your ear' = foam-infused tips (APPLE_NEWS, IFIXIT_P3). On screen the foam is drawn as an inner layer (illustrative; Apple says foam-infused silicone).",
+  "'a coin-shaped battery, a speaker, and a chip, all glued in' = IFIXIT_P3 (coin cell glued; destructive opening) + APPLE_SPECS (driver, H2).",
+  "'outside microphone hears the noise ... flips that wave upside down, and the speaker plays it' = APPLE_ANC (outward mic, anti-noise). 'flips the wave' = textbook phase inversion (simplification; real ANC filters are adaptive).",
+  "'An inside mic checks what's left' = inward-facing microphone (APPLE_ANC).",
+  "'Squeeze the stem: a sensor feels it' = Apple support: 'force sensor on the stem' (spec sheet calls it touch control). 'Two microphones aim at your mouth' = dual beamforming microphones.",
+  "'an infrared sensor that reads your heart rate' = heart rate sensor (APPLE_SPECS) behind an infrared window (IFIXIT_P3).",
+  "'iFixit scored them zero out of ten for repair. The battery is glued in.' = IFIXIT_P3, MACRUMORS.",
+  "Visual simplifications: own stem-earbud geometry (no logo), internal layout and part sizes illustrative; wave shapes illustrative."
+ ],
+ "scenes": [
+  {
+   "narration": "This earbud plays sound to erase sound. So what's inside?",
+   "source": "APPLE_ANC,APPLE_SPECS",
+   "visual": {
+    "type": "shot",
+    "label": "hook_hero_earbud",
+    "template": "assembly",
+    "object": "earbud",
+    "seconds": 3.09,
+    "params": {
+     "window": [
+      0.0,
+      0.08096
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -30,
+     "at_master": 0.4,
+     "dur": 0.6
+    }
+   ]
+  },
+  {
+   "narration": "Pull off the tip: foam inside seals your ear.",
+   "source": "APPLE_NEWS,IFIXIT_P3",
+   "visual": {
+    "type": "shot",
+    "label": "tip_off_foam",
+    "template": "assembly",
+    "object": "earbud",
+    "seconds": 2.41,
+    "params": {
+     "window": [
+      0.08096,
+      0.14402
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -24,
+     "at_master": 3.389
+    }
+   ]
+  },
+  {
+   "narration": "Open the shell: a coin-shaped battery, a speaker, and a chip, all glued in.",
+   "source": "IFIXIT_P3,APPLE_SPECS",
+   "visual": {
+    "type": "shot",
+    "label": "shell_open_battery_driver_chip",
+    "template": "assembly",
+    "object": "earbud",
+    "seconds": 4.28,
+    "params": {
+     "window": [
+      0.14402,
+      0.2563
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -24,
+     "at_master": 5.595,
+     "dur": 0.9
+    }
+   ]
+  },
+  {
+   "narration": "Now slowly. An outside microphone hears the noise. The chip flips that wave upside down, and the speaker plays it.",
+   "source": "APPLE_ANC,APPLE_SPECS",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "noise_wave_outer_mic",
+      "template": "assembly",
+      "object": "earbud",
+      "seconds": 3.2,
+      "params": {
+       "window": [
+        0.2563,
+        0.34017
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "chip_flips_wave",
+      "template": "assembly",
+      "object": "earbud",
+      "seconds": 2.2,
+      "params": {
+       "window": [
+        0.34017,
+        0.39782
+       ]
+      },
+      "fit": true,
+      "cue": "flips"
+     },
+     {
+      "type": "shot",
+      "label": "speaker_plays_antinoise",
+      "template": "assembly",
+      "object": "earbud",
+      "seconds": 2.12,
+      "params": {
+       "window": [
+        0.39782,
+        0.45349
+       ]
+      },
+      "fit": true,
+      "cue": "speaker"
+     }
+    ]
+   },
+   "beat": "mechanism",
+   "pause_after": 0.4,
+   "sfx": [
+    {
+     "file": "synth:rumble",
+     "gain_db": -30,
+     "at_master": 10.379,
+     "dur": 2.4
+    },
+    {
+     "file": "synth:whoosh_up",
+     "gain_db": -28,
+     "at_master": 13.379,
+     "dur": 1.2
+    }
+   ]
+  },
+  {
+   "narration": "The waves cancel, and the noise mostly disappears. An inside mic checks what's left.",
+   "source": "APPLE_ANC",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "waves_cancel",
+      "template": "assembly",
+      "object": "earbud",
+      "seconds": 2.4,
+      "params": {
+       "window": [
+        0.45349,
+        0.51639
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "inner_mic_checks",
+      "template": "assembly",
+      "object": "earbud",
+      "seconds": 2.04,
+      "params": {
+       "window": [
+        0.51639,
+        0.56991
+       ]
+      },
+      "fit": true,
+      "cue": "inside"
+     }
+    ]
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -26,
+     "at_master": 17.503,
+     "dur": 1.2
+    }
+   ]
+  },
+  {
+   "narration": "Squeeze the stem: a sensor feels it. Two microphones aim at your mouth.",
+   "source": "APPLE_ANC,APPLE_SPECS",
+   "visual": {
+    "type": "sequence",
+    "shots": [
+     {
+      "type": "shot",
+      "label": "stem_squeeze_sensor",
+      "template": "assembly",
+      "object": "earbud",
+      "seconds": 2.4,
+      "params": {
+       "window": [
+        0.56991,
+        0.63281
+       ]
+      },
+      "fit": true
+     },
+     {
+      "type": "shot",
+      "label": "stem_mic_beams",
+      "template": "assembly",
+      "object": "earbud",
+      "seconds": 2.56,
+      "params": {
+       "window": [
+        0.63281,
+        0.6998
+       ]
+      },
+      "fit": true,
+      "cue": "Two"
+     }
+    ]
+   },
+   "beat": "mechanism",
+   "pause_after": 0.4,
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -20,
+     "at_master": 22.745
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -22,
+     "at_master": 23.245
+    }
+   ]
+  },
+  {
+   "narration": "New in the Pro 3: an infrared sensor that reads your heart rate, right from your ear.",
+   "source": "APPLE_NEWS,IFIXIT_P3",
+   "visual": {
+    "type": "shot",
+    "label": "heart_rate_infrared",
+    "template": "assembly",
+    "object": "earbud",
+    "seconds": 4.59,
+    "params": {
+     "window": [
+      0.6998,
+      0.82002
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -30,
+     "at_master": 27.701,
+     "dur": 0.1
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/hit_02.ogg",
+     "gain_db": -30,
+     "at_master": 28.601,
+     "dur": 0.1
+    }
+   ]
+  },
+  {
+   "narration": "The catch: iFixit scored them zero out of ten for repair. The battery is glued in.",
+   "source": "IFIXIT_P3,MACRUMORS",
+   "visual": {
+    "type": "shot",
+    "label": "glued_battery_repair_zero",
+    "template": "assembly",
+    "object": "earbud",
+    "seconds": 4.65,
+    "params": {
+     "window": [
+      0.82002,
+      0.94195
+     ]
+    },
+    "fit": true,
+    "key": {
+     "text": "REPAIR: 0/10",
+     "cue": "zero",
+     "hold": 2.0,
+     "style": "plain",
+     "pos": [
+      540,
+      290
+     ],
+     "size": 110
+    }
+   },
+   "sfx": [
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/metal_03.ogg",
+     "gain_db": -24,
+     "at_master": 32.488,
+     "dur": 0.2
+    }
+   ]
+  },
+  {
+   "narration": "Back together. Sound that erases sound.",
+   "source": "APPLE_SPECS",
+   "visual": {
+    "type": "shot",
+    "label": "back_together",
+    "template": "assembly",
+    "object": "earbud",
+    "seconds": 2.21,
+    "params": {
+     "window": [
+      0.94195,
+      0.99999
+     ]
+    },
+    "fit": true
+   },
+   "sfx": [
+    {
+     "file": "synth:whoosh_down",
+     "gain_db": -24,
+     "at_master": 36.04,
+     "dur": 1.0
+    },
+    {
+     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+     "gain_db": -22,
+     "at_master": 37.239999999999995
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "sources": [
+  {"id": "APPLE_SPECS", "url": "https://support.apple.com/en-us/125135", "accessed": "2026-11-04", "used_for": "AirPods Pro 3 tech specs: custom high-excursion driver, H2 chip, dual beamforming microphones, inward-facing microphone, heart rate sensor, touch control, vent system, size 30.9 x 19.2 x 27.0 mm, 5.55 g, IP57"},
+  {"id": "APPLE_ANC", "url": "https://support.apple.com/en-us/108918", "accessed": "2026-11-04", "used_for": "ANC: outward-facing mics detect external sounds, countered with anti-noise; inward-facing mic listens inside the ear for unwanted sound; press and hold the force sensor on the stem"},
+  {"id": "APPLE_NEWS", "url": "https://www.apple.com/newsroom/2025/09/introducing-airpods-pro-3-the-ultimate-audio-experience/", "accessed": "2026-11-04", "used_for": "AirPods Pro 3 launch (Sept 2025): foam-infused ear tips, heart rate sensing, up to 2x more noise reduction than Pro 2 (Apple claim, not narrated)"},
+  {"id": "IFIXIT_P3", "url": "https://www.ifixit.com/News/113507/airpods-pro-3-teardown-still-a-tragedy", "accessed": "2026-11-04", "used_for": "teardown: coin-cell battery glued down, foam-infused tip confirmed under microscope, infrared window for heart rate, repairability 0/10"},
+  {"id": "MACRUMORS", "url": "https://www.macrumors.com/2025/10/01/ifixit-airpods-pro-3-teardown/", "accessed": "2026-11-04", "used_for": "second report of the iFixit 0/10 score; 0.221 Wh bud battery"}
+ ],
+ "fact_notes": [
+  "'plays sound to erase sound' = ANC anti-noise (APPLE_ANC).",
+  "'Pull off the tip: foam inside seals your ear' = foam-infused tips (APPLE_NEWS, IFIXIT_P3). On screen the foam is drawn as an inner layer (illustrative; Apple says foam-infused silicone).",
+  "'a coin-shaped battery, a speaker, and a chip, all glued in' = IFIXIT_P3 (coin cell glued; destructive opening) + APPLE_SPECS (driver, H2).",
+  "'outside microphone hears the noise ... flips that wave upside down, and the speaker plays it' = APPLE_ANC (outward mic, anti-noise). 'flips the wave' = textbook phase inversion (simplification; real ANC filters are adaptive).",
+  "'An inside mic checks what's left' = inward-facing microphone (APPLE_ANC).",
+  "'Squeeze the stem: a sensor feels it' = Apple support: 'force sensor on the stem' (spec sheet calls it touch control). 'Two microphones aim at your mouth' = dual beamforming microphones.",
+  "'an infrared sensor that reads your heart rate' = heart rate sensor (APPLE_SPECS) behind an infrared window (IFIXIT_P3).",
+  "'iFixit scored them zero out of ten for repair. The battery is glued in.' = IFIXIT_P3, MACRUMORS.",
+  "Visual simplifications: own stem-earbud geometry (no logo), internal layout and part sizes illustrative; wave shapes illustrative."
+ ]
+}
