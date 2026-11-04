@@ -11,14 +11,14 @@ o = json.loads((R / "shotlib/objects/model_y.json").read_text())
 T = o["master_seconds"]; t = 35.6
 HIDE = {"pack_lid", "die_top", "die_bot", "sleeve", "melt", "gear_front", "gear_rear"} | {f"stamp{g}" for g in range(10)}
 GLOW = {"casting": 0.9, "cells": 0.45, **{f"cool{b}{r}": 1.3 for b in range(4) for r in range(2)}}
-OFF = {"glass": [0, 0, 2.7], "body": [0, 0, 1.75], "pack_tray": [0, -1.5, -0.05], "cells": [0, -1.5, -0.05], **{f"cool{b}{r}": [0, -1.5, -0.05] for b in range(4) for r in range(2)}}
+OFF = {"glass": [0, 0, 1.75], "body": [0, 0, 1.75], "pack_tray": [0, -1.5, -0.05], "cells": [0, -1.5, -0.05], **{f"cool{b}{r}": [0, -1.5, -0.05] for b in range(4) for r in range(2)}}
 parts = []
 for p in o["parts"]:
     if p["name"] in HIDE: continue
     p = dict(p, emitStrength=GLOW.get(p["name"], p.get("emitStrength", 0))); d = OFF.get(p["name"], [0, 0, 0]); p["pos"] = [a + b for a, b in zip(p["pos"], d)]
     parts.append(p)
 o.update(parts=parts, actions=[], root=dict(rot=[[0, [0, 0, 0]], [1, [0, 0, 0]]]))
-CAM = [[-6.6, -9.6, 6.4], [0.1, -0.4, 2.1]]
+CAM = [[-8.4, -8.8, 5.2], [0.1, -0.3, 1.9]]
 o.update(camera=dict(keys=[[0, *CAM], [1, *CAM]], ease="sine", lens=[[0, 34], [1, 34]]))
 d = R / "cache/thumb_hs012"; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
 (d / "jobs.json").write_text(json.dumps([dict(template="assembly", params={**o, "window": [t / T, t / T + 0.0001]}, width=1080, height=1920, fps=30, seconds=0.04, out=str(d / "f"))]))

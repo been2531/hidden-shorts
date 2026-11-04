@@ -20,7 +20,7 @@ AL = {}
 def AK(names, *pairs):   # merged alpha keys per part (the template uses only the LAST alpha action per part)
     for n in (names if isinstance(names, list) else [names]): AL.setdefault(n, []).extend(pairs)
 PAINT = dict(color=[0.30, 0.315, 0.335], metal=0.85, rough=0.16, env_k=1.6, side="double")      # Quicksilver
-GLASS = dict(color=[0.035, 0.04, 0.05], metal=0.6, rough=0.06, env_k=2.2, side="double")
+GLASS = dict(color=[0.02, 0.022, 0.028], metal=0.25, rough=0.10, env_k=0.9, side="double")
 BLACK = dict(color=[0.03, 0.032, 0.036], rough=0.45)
 TIRE = dict(color=[0.035, 0.035, 0.04], rough=0.78)
 RIM = dict(color=[0.62, 0.63, 0.65], metal=0.9, rough=0.28)
@@ -38,65 +38,18 @@ MOTOR = dict(color=[0.34, 0.355, 0.38], metal=0.6, rough=0.36, emit=TEAL)
 HV = dict(color=[0.95, 0.42, 0.08], rough=0.45)
 WHITE_L = dict(color=[0.95, 0.96, 1.0], emit=[0.9, 0.95, 1.0], rough=0.2, emitStrength=0.9)
 RED_L = dict(color=[0.75, 0.04, 0.03], emit=[1.0, 0.05, 0.03], rough=0.3, emitStrength=0.9)
-XF, XR, WR, TRK = -1.45, 1.45, 0.375, 0.83
-# ---------------------------------------------------------------- body loft (hs_006 line-up Model Y, extended)
-def sm(pts, x, w=0.2, n=9):
-    def lin(x):
-        if x <= pts[0][0]: return pts[0][1]
-        for (a, va), (b, vb) in zip(pts, pts[1:]):
-            if a <= x <= b: return va + (vb - va) * (x - a) / (b - a)
-        return pts[-1][1]
-    return sum(lin(x + w * (k / (n - 1) - 0.5)) for k in range(n)) / n
-L2 = 2.395
-TOP = [(-2.395, 0.50), (-2.33, 0.65), (-2.15, 0.75), (-1.7, 0.85), (-1.25, 0.93), (0.4, 1.00), (1.8, 1.05), (2.25, 1.07), (2.36, 1.02), (2.395, 0.80)]
-HWB = [(-2.395, 0.62), (-2.25, 0.86), (-1.9, 0.93), (-1.45, 0.955), (0.3, 0.94), (1.45, 0.975), (2.2, 0.93), (2.395, 0.84)]
-ZB = 0.19
-def arch(x):
-    for xw in (XF, XR):
-        d = abs(x - xw); R = WR + 0.045
-        if d < R: return round(WR - 0.02 + math.sqrt(R * R - d * d), 4)
-    return None
-NS = 72
-xs = [-L2 + 2 * L2 * k / NS for k in range(NS + 1)]
-BODY = [[round(x, 4), round(sm(HWB, x), 4), ZB, round(sm(TOP, x), 4), round(3.2 + 1.4 * min(1, max(0, (x + 2.2) / 0.6)), 3), 5.0, arch(x)] for x in xs]
-CTOP = [(-1.25, 0.91), (-0.7, 1.27), (-0.2, 1.52), (0.45, 1.62), (1.2, 1.58), (1.85, 1.40), (2.2, 1.17), (2.32, 1.04)]
-CHW = [(-1.25, 0.82), (0.4, 0.79), (1.6, 0.74), (2.32, 0.62)]
-CAB = [[round(x, 4), round(sm(CHW, x, 0.25), 4), 0.86, round(sm(CTOP, x, 0.25), 4), 3.0, 4.0, None] for x in [-1.25 + 3.57 * k / 34 for k in range(35)]]
-def topz(x): return sm(TOP, x)
-P("glass", dict(type="loft", secs=CAB, ring=56, belt=0.30), GLASS)
-bsub = []
-# front: full-width thin light bar high on the nose, low headlamps at the bumper corners, black lower grille
-bsub += [dict(geo=dict(type="box", size=[0.05, 1.04, 0.022], bevel=0.008), pos=[-2.355, 0, 0.60], **dict(WHITE_L, emitStrength=1.4))]
-for s in (-1, 1):
-    bsub += [dict(geo=dict(type="box", size=[0.10, 0.30, 0.045], bevel=0.015), pos=[-2.31, s * 0.64, 0.50], rot=[0, 0, -s * 22], **dict(WHITE_L, emitStrength=1.4)),
-             ]
-bsub += [dict(geo=dict(type="box", size=[0.12, 1.30, 0.12], bevel=0.04), pos=[-2.335, 0, 0.32], **BLACK)]
-# rear: C-shaped full-width light bar under the ducktail lip, black lower bumper / diffuser
-bsub += [dict(geo=dict(type="box", size=[0.03, 1.44, 0.03], bevel=0.008), pos=[2.375, 0, 0.92], **RED_L)]
-for s in (-1, 1):
-    bsub += [dict(geo=dict(type="box", size=[0.20, 0.03, 0.03], bevel=0.008), pos=[2.30, s * 0.78, 0.92], rot=[0, 0, s * 30], **RED_L)]
-bsub += [dict(geo=dict(type="box", size=[0.14, 1.50, 0.20], bevel=0.05), pos=[2.32, 0, 0.36], **BLACK)]
-# mirrors, flush door handle lines, rocker black strip, door seams
-for s in (-1, 1):
-    bsub += [dict(geo=dict(type="box", size=[0.18, 0.16, 0.10], bevel=0.04), pos=[-0.90, s * 0.99, 1.00], **PAINT),
-             dict(geo=dict(type="box", size=[0.06, 0.06, 0.04]), pos=[-0.86, s * 0.92, 0.99], **BLACK),
-             dict(geo=dict(type="box", size=[3.0, 0.02, 0.06]), pos=[0.0, s * 0.955, 0.25], **BLACK)]
-    for x in (-0.95, 0.15, 1.10):
-        bsub += [dict(geo=dict(type="box", size=[0.006, 0.012, 0.52]), pos=[x, s * 0.962, 0.62], color=[0.18, 0.185, 0.19], metal=0.5, rough=0.5)]
-for x in (XF, XR):
-    for s in (-1, 1):
-        bsub += [dict(geo=dict(type="cyl", r=WR + 0.05, h=0.02, seg=40), pos=[x, s * 0.70, WR], rot=[90, 0, 0], **BLACK)]
-P("body", dict(type="loft", secs=BODY, ring=72, belt=0.42, tub=0.62), PAINT, sub=bsub)
-# wheels: tyre + aero rim (silver face, 5 dark slots)
+# ---------------------------------------------------------------- exterior: 2025+ Model Y 'Juniper' (tools/modely_body.py, traced from
+# Tesla's official side-profile press photo): fastback roofline, full-width front + rear light bars, black glass greenhouse/roof, 19in aero
+import modely_body as MB
+XF, XR, WR, TRK = MB.XF, MB.XR, MB.WR, MB.TRK
+EXT = MB.build(PAINT, GLASS, BLACK, WHITE_L, RED_L, TIRE, RIM, RIMD)
+P("glass", EXT["glass"], GLASS)
+P("body", EXT["body"][0], PAINT, sub=EXT["body"][1])
 WHEELS = []
-for i, (x, s) in enumerate(((XF, -1), (XF, 1), (XR, -1), (XR, 1))):
+for i, (pos, rot, geo, sub) in enumerate(EXT["wheels"]):
     nm = f"wheel{i}"; WHEELS.append(nm)
-    sub = [dict(geo=dict(type="cyl", r=WR * 0.76, h=0.02, seg=48), pos=[0, 0, 0.245], **RIMD)]
-    sub += [dict(geo=dict(type="box", size=[0.07, WR * 0.62, 0.014]), pos=[0.14 * math.cos(2 * math.pi * k / 5), 0.14 * math.sin(2 * math.pi * k / 5), 0.262],
-                 rot=[0, 0, 90 + 72 * k], **RIM) for k in range(5)]
-    sub += [dict(geo=dict(type="torus", r=WR * 0.74, tube=0.012), pos=[0, 0, 0.262], **RIM)]
-    sub += [dict(geo=dict(type="cyl", r=0.05, h=0.02, seg=24), pos=[0, 0, 0.262], **RIMD)]
-    P(nm, dict(type="cyl", r=WR, h=0.245, seg=48), TIRE, pos=(x, s * (TRK - 0.12), WR), rot=(-90 * s, 0, 0), sub=sub)
+    P(nm, geo, TIRE, pos=pos, rot=rot, sub=sub)
+
 # ---------------------------------------------------------------- body cage (stamped steel)
 cg = []
 for s in (-1, 1):
