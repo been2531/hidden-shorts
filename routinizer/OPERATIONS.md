@@ -22,6 +22,11 @@
   - 스토리보드 status가 READY이고 오브젝트가 모두 있으면 `hidden_render_watch`가 렌더한다.
     - load gate 적용, 월/수/금 09:00–11:30 KST 블랙아웃
     - 결과: `amp.make_episode`, `out/<id>/summary.json`(QC)
+    - 성공 판정: 종료 코드만 믿지 않는다. 로그의 `{"exit": N}`, WebGL 오류, 이번 실행이 쓴 summary.json(qa_pass, duration_s > 0, mp4 존재)을 모두 확인한다.
+    - 렌더 실패(render_fail/other_fail)는 같은 입력 해시당 최대 3회 자동 재시도(15분 간격), 마지막 실패에만 알림 1건. qa_fail/bad_storyboard는 재시도 없이 알림 1건.
+    - 렌더 시작 전 WebGL 프로브(~1초). 실패하면 시도 횟수를 쓰지 않고 다음 주기로 미룬다. 3회 연속 실패 시 `webgl_unavailable` 알림.
+    - 대기열 순서: 게시 예정 시각(publish_at_kst)이 빠른 것부터, 한 번에 하나.
+    - supervisor는 SIGCHLD를 무시하지만 자식에게는 기본값으로 돌려준다(`rz_common` import 시에도 복구). 무시 상태가 상속되면 모든 subprocess 종료 코드가 0으로 읽힌다(11/04 hs_004 사고).
   - 메타, 번역, 썸네일이 갖춰지고 QC가 통과하면 `rz_auto_upload`가 업로드한다.
     - 실행: `tools/youtube_upload.py publish/hs_NNN.json --confirm-upload` → `rz_youtube_upload.py`
     - 비공개로 먼저 올린다.

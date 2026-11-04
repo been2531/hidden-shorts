@@ -10,8 +10,16 @@ import datetime as _dt
 import fcntl
 import json
 import os
+import signal
 import tempfile
 import time
+
+# The supervisor ignores SIGCHLD to auto-reap; SIG_IGN survives exec, and with it waitpid() fails (ECHILD) so Python's
+# subprocess reports returncode 0 for EVERY child (hs_004 11/04: a failed render read as exit 0 / episode_ready) and
+# Chrome's GPU process cannot track its children (WebGL context creation failed). Every watcher imports this module,
+# so restore the default disposition here, before any subprocess is spawned.
+if signal.getsignal(signal.SIGCHLD) == signal.SIG_IGN:
+    signal.signal(signal.SIGCHLD, signal.SIG_DFL)
 
 ROOT = os.environ.get("ROUTINIZER_HOME", "/home/box/routinizer")
 ALERTS = os.path.join(ROOT, "alerts.jsonl")

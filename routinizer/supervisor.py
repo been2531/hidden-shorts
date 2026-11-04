@@ -90,9 +90,14 @@ def start(w):
     os.makedirs(os.path.dirname(os.path.join(ROOT, w["log"])), exist_ok=True)
     lf = open(os.path.join(ROOT, w["log"]), "a")
     p = subprocess.Popen(["nice", "-n", "10"] + w["argv"], cwd=w["cwd"], stdin=subprocess.DEVNULL, stdout=lf,
-                         stderr=subprocess.STDOUT, start_new_session=True, close_fds=True)
+                         stderr=subprocess.STDOUT, start_new_session=True, close_fds=True, preexec_fn=_child_signals)
     lf.close()
     return p.pid
+
+
+def _child_signals():
+    """Children must not inherit our SIGCHLD=SIG_IGN (it makes every subprocess returncode 0 and breaks Chrome/WebGL)."""
+    signal.signal(signal.SIGCHLD, signal.SIG_DFL)
 
 
 def stop(pid):
