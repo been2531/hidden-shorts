@@ -1,0 +1,196 @@
+# Hidden Systems vs popular 3D / teardown Shorts — 2026-11-10
+
+Access date: 2026-11-10, about 08:47–08:56 KST.
+Method: our stats from Hidden Systems OAuth (`tools/youtube_upload.access_token`, scopes upload + readonly + force-ssl). YouTube Analytics returned 403 (API not enabled on the GCP project) — public Data API stats used instead. Competitor metadata, auto-captions and low-res mp4s via yt-dlp (no API key). Frames extracted with ffmpeg at 0/1/2/3 s plus mid/last. Downloads deleted after extraction. Frames are for analysis only — do not reuse in our videos.
+
+Labels: **FACT** = measured or fetched this turn. **INFERENCE** = interpretation. **ASSUMPTION** = testable guess.
+
+## 1. Our channel snapshot (FACT)
+
+Channel `UCVmFq5azypW651i7pZJdcUg` (@hiddensystemsx), created 2026-11-01 21:47 KST.
+Fetched 2026-11-10 ~08:48 KST: **8 subscribers, 6,376 views, 6 public videos**.
+
+| id | video | title | privacy | publishedAt (KST) | dur | views | likes | like rate | comments |
+|---|---|---|---|---|---|---|---|---|---|
+| hs_005 | [S9cHzJWA23I](https://www.youtube.com/shorts/S9cHzJWA23I) | iPhone Duo Crackgate: Is The Hinge Cracking Screens? 🤔 | public | 2026-11-04 22:00 | 44s | 2014 | 17 | 0.84% | 0 |
+| hs_003 | [p7deZ63Ws3M](https://www.youtube.com/shorts/p7deZ63Ws3M) | What's Inside A Clicky Pen? 🤔 | public | 2026-11-03 23:21 | 40s | 1780 | 11 | 0.62% | 1 |
+| hs_007 | [yEotzvW2Bcc](https://www.youtube.com/shorts/yEotzvW2Bcc) | Tesla Optimus Hand: Why Musk Says It's The Hardest Part 🤔 | public | 2026-11-05 22:00 | 40s | 1207 | 17 | 1.41% | 1 |
+| hs_014 | [P-fHdBOYnxA](https://www.youtube.com/shorts/P-fHdBOYnxA) | Padlock: How The Right Key Actually Works 🤔 | public | 2026-11-05 17:22 | 40s | 1182 | 21 | 1.78% | 0 |
+| hs_006 | [K_1DBCuLaXI](https://www.youtube.com/shorts/K_1DBCuLaXI) | Tesla Roadster Thrusters: How It Flies On Air 🤔 | public | 2026-11-07 22:00 | 41s | 195 | 0 | 0% | 0 |
+| hs_008 | [V7-KnUtGAa4](https://www.youtube.com/shorts/V7-KnUtGAa4) | Undersea Cables: What's Inside The Internet's Lifeline? 🤔 | public | 2026-11-10 08:45 | 40s | 1 | 0 | — | 0 |
+
+Still private + scheduled (FACT, not used for view comparison): hs_004 `KJoU2-f_5VM` 11/12 22:00, hs_009 `BBlKK3GfIN8` 11/14 10:00, hs_010 `TVLzXZ7b40M` 11/17 08:00, hs_011 `vz8H8SBYxSI` 11/19 19:00, hs_012 `QtMwV-x5GGw` 11/21 22:00, hs_013 `539y-GUC4I8` 11/24 10:00, hs_015 `z24RlT7BfCY` 11/28 19:00. All ~39–41 s.
+
+Note (FACT): hs_014 was planned for 2026-11-26 08:00 KST in `publish/hs_014.json`, but the API now lists it **public** with 1,182 views and the highest like rate of our public set. hs_008's `publishedAt` is 2026-11-10 08:45 KST (not the planned 22:00); 1 view at fetch — too new to judge.
+
+Rough views/day since `publishedAt` (INFERENCE): Crackgate ~370, pen ~280, Optimus ~270, padlock ~260, Roadster ~80. Roadster is the clear underperformer (2.5 days public, 195 views, 0 likes).
+
+Audio on our six public files: integrated loudness about **−14.5 to −14.6 LUFS**, VO/SFX onset about **0.10–0.15 s** (FACT, ffmpeg ebur128 + RMS). Matches the pipeline target.
+
+Loop (FACT, visual): pen last frame (39.37 s) matches the assembled-pen first frame; padlock last frame matches its first. Pen last caption is the unfinished "So now you know why" (storyboard intends it to run into line 1).
+
+## 2. Competitor sample (FACT)
+
+Channels checked via `@handle/shorts` and yt-dlp metadata this turn. Subscriber counts from yt-dlp `channel_follower_count`.
+
+| Channel | subs | What they are | Shorts note |
+|---|---|---|---|
+| Zack D. Films | 29.6M | stylized 3D, in-use open then “inside world” | dominant how-it-works Shorts; recent tab also has story/fiction |
+| JerryRigEverything | 10.3M | live teardown / durability | not 3D; same iPhone Duo topic as hs_005 |
+| Real Engineering | 5.12M | footage + hidden-detail Shorts | adjacent, not explode-assembly |
+| Jared Owen | 4.45M | clean 3D cutaways, boxed captions | strong long-form how-it-works too (pen, lock) |
+| Branch Education | 2.78M | continuous 3D zoom, dark cinematic | one-take scale journey |
+| Mustard | 2.40M | archival + dramatic 3D | teaser-for-long-form, not our format |
+| Animagraffs | 1.94M | photoreal exploded / x-ray 3D | **closest visual format** (11 Shorts, all aircraft systems) |
+| ArmadaHub | 18.3k | 3D “how a bullet works” | small-channel outlier (2.95M views on one 75 s 16:9) |
+| Lesics | — | long-form 3D how-it-works | **no Shorts tab** under `@Lesics` (same as 2026-11-03) |
+
+Videos downloaded and framed (plus our six public):
+
+| views | likes | dur | upload | channel | title | url |
+|---|---|---|---|---|---|---|
+| 72,691,488 | 927,047 | 24s | 2026-10-18 | Zack D. Films | How Electrical Outlets Work 🤔 | https://www.youtube.com/shorts/0BZ1C83I2R4 |
+| 21,556,747 | 490,415 | 35s | 2026-10-23 | Zack D. Films | How Pencil Sharpeners Work 🤔 | https://www.youtube.com/shorts/RQ6-QBj-tYE |
+| 20,786,023 | 426,838 | 29s | 2026-09-17 | Zack D. Films | How Fighter Jets Land On Aircraft Carriers 😮 | https://www.youtube.com/shorts/ouss9FuL5Lk |
+| 2,948,760 | 18,992 | 75s | 2023-07-02 | ArmadaHub | How a Bullet Works 3D Animation | https://www.youtube.com/shorts/Wm4YFheQoyw |
+| 2,395,673 | 123,272 | 59s | 2024-06-14 | Jared Owen | Inside of Big Ben #bigben | https://www.youtube.com/shorts/unQjxm7DGAk |
+| 2,286,270 | 40,615 | 59s | 2025-06-20 | Jared Owen | A Typical Space Shuttle Mission \| #nasa | https://www.youtube.com/shorts/r8WOK_m8UVI |
+| 1,266,807 | 26,288 | 29s | 2024-01-26 | Animagraffs | How airliner brakes work | https://www.youtube.com/shorts/tNLV1n2-vCM |
+| 1,229,492 | 30,831 | 79s | 2026-10-25 | JerryRigEverything | I think i fixed the iPhone Duo... | https://www.youtube.com/shorts/ObVOK_RxduU |
+| 1,210,957 | 33,962 | 46s | 2024-01-26 | Animagraffs | How an airliner APU (auxiliary power unit) works | https://www.youtube.com/shorts/06ByuQugBpU |
+| 947,152 | 35,366 | 59s | 2026-08-07 | Branch Education | How GPUs Are Printed With Light | https://www.youtube.com/shorts/_gbDFq5h9KI |
+| 746,324 | 18,460 | 30s | 2024-01-26 | Animagraffs | How airplane "air brakes" (thrust reversers) work | https://www.youtube.com/shorts/4sIIufPqUqY |
+| 643,056 | 24,648 | 169s | 2026-10-27 | JerryRigEverything | BE GENTLE WITH YOUR NEW iPHONE DUO | https://www.youtube.com/shorts/-aaxRKDQFeM |
+| 463,436 | 16,464 | 56s | 2026-07-09 | Branch Education | Zooming Into a CPU (It's Incredible) | https://www.youtube.com/shorts/Bez-2cvYja0 |
+| 311,458 | 10,972 | 58s | 2024-01-26 | Animagraffs | How airplane landing gear works | https://www.youtube.com/shorts/5uoJ5AmL7PQ |
+
+Hard scene-cuts (ffmpeg `scene>0.22`) are near zero on Animagraffs, Zack sharpeners, Branch, and most of ours (FACT). These are continuous-camera pieces; “pacing” is a scale/subject change, not a cut. JerryRig Duo has 13 hard cuts / 79 s (live handheld). Do not treat cut-count as a quality score for 3D how-it-works.
+
+Same-topic long-form (not framed, metadata only): Jared Owen [How Does a Clicky Pen Work?](https://www.youtube.com/watch?v=Zv5Qa2kGL04) 903k / 196 s; [How does a Pin Tumbler Lock work?](https://www.youtube.com/watch?v=smIdInCQ-kU) 5.09M / 185 s; engineerguy [How a Retractable Ballpoint Pen Works](https://www.youtube.com/watch?v=MhVw-MHGv4s) 1.57M / 284 s.
+
+## 3. Findings by dimension
+
+### 3.1 Title
+
+FACT — Zack’s two how-it-works hits use the same skeleton we already use: short everyday noun + “Works” + 🤔 (`How Electrical Outlets Work 🤔`, 34 characters; `How Pencil Sharpeners Work 🤔`, 31). Animagraffs is even plainer and has no emoji (`How airliner brakes work`, 24). Jared often uses “Inside of X” or “How does X work?”.
+
+FACT — Our titles keep keyword-first + 🤔, but several are long compound lines: Crackgate 56 characters, Optimus 59, Roadster 49, cables 57. The pen title (32) is in the Zack-length band. Padlock (44) is mid.
+
+INFERENCE — Length alone is not the ranking driver: Crackgate is our longest public title and our highest views. The split that matches the numbers is **topic**, not emoji: everyday object (pen, padlock) and timely news (Crackgate, Optimus) beat a speculative unreleased car (Roadster).
+
+ASSUMPTION to test: everyday episodes should stay “How [thing] Works 🤔” / “What's Inside A [thing]? 🤔” (≤ ~40 characters). News episodes can keep a short keyword + one-stakes question, but drop the extra clause (`iPhone Duo: Why The Hinge Cracks 🤔` instead of `iPhone Duo Crackgate: Is The Hinge Cracking Screens? 🤔`).
+
+Rule fit: **compatible**. The house rule is keyword-first and ending in 🤔, not “make it long.”
+
+### 3.2 Thumbnail
+
+FACT — Top 3D Shorts covers are almost textless and crop tight on the secret: Zack outlets uses a glowing cutaway machine interior with no words; Animagraffs brakes is a close brake-stack fill with only a small `ANIMAGRAFFS` watermark; Zack sharpeners is a curiosity still (beaver on a pencil inside the mechanism), no title type. Jared’s Shorts cover is just a video frame plus his in-video caption box.
+
+FACT — Ours are a custom vertical card: huge condensed keyword (`CLICKY PEN`, `IPHONE DUO`, `PADLOCK`, `TESLA ROADSTER`, `OPTIMUS HAND`) plus a teal hook line (`HOW IT CLICKS`, `WHY IT CRACKS`, `FLIES ON AIR?`) and a smaller object underneath. On YouTube’s 16:9 `maxresdefault` these sit as a narrow cream strip with dark side bars.
+
+INFERENCE — That layout is closer to long-form thumb language (the 2026-11-03 `research/thumbs_ref/README.md` already noted “Shorts covers = strong mechanism frame, little/no text”). The object loses the frame to the type. Optimus is the strongest of ours because the x-ray hand *is* the secret. Roadster is the weakest: a generic white sports car that does not read as the official Roadster, under large type.
+
+Rule fit: **compatible with a caveat**. No house rule requires big thumb type (the 🤔 rule is for the YouTube title). Changing a `_final.jpg` still needs the owner’s approval before Routinizer sets it.
+
+### 3.3 Hook (first 1–2 s, visual and words)
+
+FACT — Zack outlets frame 0 is a hand pushing a plug into a wall socket (object in use, saturated blue wall). By 1 s the camera has already crossed the wall into a miniature interior. Zack sharpeners frame 0–1 s is a hand feeding a red pencil into a sharpener on a desk. JerryRig’s Duo short frame 0 is two hands peeling a real screen (the damage is visible immediately); auto-caption starts “I peeled” around 2.1 s. Animagraffs brakes holds a photoreal landing gear that fills the frame, with an on-screen title card; the x-ray starts at ~1 s; spoken VO (auto-caption) begins around 4.2 s (“there's a heavyduty carbon brake stack…”).
+
+FACT — Our frame 0 is a cream-studio hero: pen close-up (good fill), folding phone (recognisable, **no crack**), toy-like cars in a jump, static robot hand, a small floating padlock + key, a dark cable filling the frame. Spoken hooks from the storyboards / burned-in captions:
+
+- pen: “this pen makes two clicks every time you press it.” (caption visible by 1 s)
+- Crackgate: “iPhone Duo screens are cracking near the hinge, just days after launch.” (caption at 1–3 s) while the picture is an intact phone, then a generic explode — **the crack is not shown in the first 3 s**
+- padlock: “Only one key opens this padlock…” — the picture is unchanged from 0 s through 3 s
+- Roadster: “Tesla's new Roadster jumped over cars on air alone. What's inside?” — jump is staged at 0 s (good idea) but the cars read as toys
+- Optimus: “Tesla's robot is in production. Musk says the hard part is the hand.” — explode by 2 s, silhouette kept (best of our early reveals)
+- cables: news open about Taiwan / Hong Kong breaks, then a cut-face; by 2 s a colourful fibre cross-section fills the frame (strong visual, but scale “this is the internet” is not in the first frame)
+
+INFERENCE — The weakest hook pattern we repeat is “name the mystery on a static assembled hero, explode later.” Competitors either start **in use** (Zack, JerryRig) or start **opening the object immediately while it stays large** (Animagraffs x-ray at 1 s). Crackgate’s words promise a crack the first three seconds never pay off.
+
+Rule fit: **mostly compatible**. We can start the explode/x-ray or the in-use action inside 1.0–1.5 s without camera shake, boxed labels, or leaving the cream look. Adding Zack’s blue-wall living room or cartoon workers would fight the cream / clean-product rules — do not copy that part.
+
+### 3.4 Render quality
+
+FACT — Animagraffs looks like product visualisation: metal, rubber, transparency, contact shadows, the object stays sharp when ghosted. Zack is stylized rather than photoreal, but materials, lighting and an environment still read as a finished world (desk, skin, wood, copper pipes). Branch’s GPU card at 1 s is a recognisable commercial product on a dark stage.
+
+FACT — Our cream lighting is consistent and clean (brand-positive). Pen and Optimus materials are the most convincing. Weak spots visible even at 360p: Roadster cars are primitive volumes with almost no Roadster identity (and 0 likes); the padlock key is a flat gold silhouette; Crackgate’s mid-hinge gears (23.8 s) read as toy cogs; when parts fly apart they lose surface detail because they shrink.
+
+INFERENCE — “Clean 3D on cream” can look expensive (Animagraffs is cream-ish and does) or cheap (Roadster). The difference is likeness, materials and whether the subject fills the frame — not the background colour. This lines up with the house rule “real products must be recognisable as in their official photos (no logo).”
+
+Rule fit: **compatible**. Raising likeness and materials is exactly the existing likeness rule.
+
+### 3.5 Flow / structure
+
+FACT — Shared 3D how-it-works spine: hero → inside → one idea per beat → reassemble. Animagraffs is a single continuous take, 29–46 s on the hits, x-ray by ~1 s, VO a bit later. Zack how-it-works hits are **shorter** (24 s and 35 s) than our 39–44 s. Branch is a 56–59 s continuous zoom that opens on a huge number (“28.3 billion transistors”). Our storyboards are 9–12 scenes, ~38–44 s, narration 110–132 words, with a repeated “Now slowly” mechanism hold then a real-speed recap (pen) or reassemble.
+
+FACT — Padlock spends the entire first 3 s on one static composition (only the caption changes). Pen explodes by 1 s (good) but by 2–3 s the parts are tiny in a cream field. The satisfying teaching frames arrive later: pen ghosted cam at 21.7 s (“Its slanted teeth make it turn.”); padlock shear-line cutaway at 21.7 s (the frame that probably earns the 1.78% like rate).
+
+INFERENCE — The spine is right. The leak is **time-to-first-reveal** and **subject scale during the explode**, not the 38–40 s length itself. Shortening toward Zack’s 24 s would fight the “full ~38–40 s narration” and “slow mechanism holds” rules; we should not do that. We should move the “wow, I see the secret” frame from ~20 s to ~1–3 s and keep the slow hold after.
+
+Rule fit: **compatible** if we keep 38–40 s and the slow hold, and only front-load the reveal.
+
+### 3.6 Direction / staging (연출)
+
+FACT — Zack stages a complete miniature drama (hand, wall cross-section, character in an armchair, beaver in a gear train). Animagraffs stages like a museum exhibit: one hero object, slow orbit/push, ghost the shell, call out a named part (`rotors` in a boxed label — we forbid that). Jared stages architecture at human scale and pastes ALL-CAPS boxed captions (also forbidden). We stage a floating object in a cream void, burst-explode, then reassemble.
+
+FACT — When we isolate a mechanism and keep it large (padlock pins on the key at 21.7 s; pen cam ghost at 21.7 s; Optimus explode at 2 s keeping the hand silhouette), the staging works. When we scatter parts to the edges (pen 2 s, Roadster 2 s) or hold a small hero in empty cream (padlock 0–3 s), the eye has nothing to lock onto.
+
+INFERENCE — The Animagraffs move is the one that fits our brand: **ghost the shell, keep the assembly centered and large, push the camera slowly into the named part**. The Zack move we can borrow without breaking cream/no-shake is “start with the object being used” (a press of the pen, a key sliding in, a phone folding) as beat 0, then cross into the cream studio / x-ray. Do not add mascots, wall cutaways with furniture, or camera shake.
+
+Rule fit: ghosting + in-use opener on cream = compatible. Boxed part labels, underlined type, and shake = **conflicts, skip**.
+
+### 3.7 Other significant gaps
+
+**Captions (FACT).** Ours are sentence-case, unboxed, lower-third, and usually a whole clause (“this pen makes two clicks”, “Inside the brass tip sits a metal ball,”). Jared uses 2–4-word ALL-CAPS black boxes. Animagraffs uses a top title card plus occasional boxed callouts. Branch uses boxed lower captions (“Inside this Nvidia Graphics Card”). Zack’s older how-it-works style (2026-11-03 notes) was 1–3 words, white, centered-lower, no box — we did not get English auto-captions for the two Zack how-it-works files this turn (none available).
+
+INFERENCE — Keep our unboxed lower-third (house rule). Shorten the burned-in line to the surprise words; let TTS carry the full sentence. On cables at 2 s the caption sits on a dark cable — contrast risk.
+
+**Narration tone (FACT).** Ours is sourced, calm, and marks estimates (Roadster storyboard ends “Until it ships, it's all Tesla's claims.”). Animagraffs is dry technical VO that starts after a visual beat. Zack is conversational and starts mid-action (“When coming into landing…” / “As it goes in to land…” on the fighter-jet short). JerryRig is first-person and playful.
+
+INFERENCE — Do not copy Zack’s chatty tone if it means dropping sources. The usable piece is starting the first sentence on the action, not on a preamble.
+
+**Sound (FACT).** Ours sit at about −14.5 LUFS with SFX written on storyboard beats (whoosh, click, hit). Animagraffs and Branch have a music bed from the first fraction of a second (APU peak in the first 1 s about −9.7 dBFS). Zack fighter jets is loud (I = −9.3 LUFS) and punchy from 0.1 s. Zack outlets measured unusually quiet (I = −25.2 LUFS) — treat with caution; the 360p audio track may not match the full mix.
+
+INFERENCE — A very low music bed from t=0 plus a louder hook SFX (the two pen clicks, the key in the lock, the screen crack) would match Animagraffs without changing VO level.
+
+**Loop (FACT).** We already design last-frame = first-frame and an unfinished last line (pen). Zack fighter jets and some B1M shorts (2026-11-03 notes) loop the *sentence* as well. Padlock’s last line is a complete sentence (“The right key is just the right heights.”) — weaker loop than the pen.
+
+**Topic / view-to-sub (FACT + INFERENCE).** View-to-sub on an 8-subscriber, 9-day-old channel is not comparable to Zack (29.6M) or Animagraffs (1.94M) — every public video is an outlier on that ratio. Within *our* set, everyday + news (pen, padlock, Crackgate, Optimus) outperform speculative future hardware (Roadster). JerryRig’s two Duo shorts (643k and 1.23M) show the topic itself has demand; our 2,014 views in ~5.5 days on 8 subscribers is not a failure of topic. ArmadaHub’s 2.95M views / 18.3k subs (v/sub ≈ 161) is a small-channel 3D-mechanism outlier, but it is 16:9 and 75 s, so it is a weak format twin.
+
+## 4. Ranked improvements (expected impact)
+
+Each item: what they do vs what we do, then the concrete pipeline change. Conflicts with house rules are called out.
+
+1. **Pay off the hook in the first second (visual).** They start in-use (Zack hand + plug / pencil) or show the damage immediately (JerryRig peel); Animagraffs is already x-raying by 1 s. We often hold a static cream hero and talk about the mystery — Crackgate says “cracking” while the phone is intact; padlock does not move for 3 s. *Change:* storyboard beat 1 (max ~1.5 s) must picture the claim — the pen clicking, the key entering, the fold tearing, the cable’s cut face — and the explode/x-ray must have started by 1.0 s. Engine: require a visual state-change in the first window; QA fail if frame 0 and frame 1.5 are nearly identical. **No rule conflict.**
+
+2. **Explode without shrinking (ghost the shell).** Animagraffs keeps the object large and ghosts the outside; we burst parts into empty cream so the subject becomes a few specks (pen 2–3 s, Roadster 2 s). *Change:* default `explode_engine` to “ghost outer shell + local part motion + auto-fit so the subject covers ~60–80% of the frame.” Save the current fly-away burst for a 4–8 frame accent, not the whole beat. **No rule conflict** (fixes the known “parts look small” issue; still cream, still no shake).
+
+3. **Thumbnails: fill the frame with the secret, cut the big type.** Their covers are a tight mechanism still with little or no text. Ours spend the top third on `CLICKY PEN` / `IPHONE DUO`. *Change:* `tools/thumb_*.py` should crop the hero mechanism (cam teeth, shear line, hinge crack, fibre core) and allow at most 1–3 words, or none. Keep the YouTube title as the keyword + 🤔. **No rule conflict**, but a new `_final.jpg` still needs owner approval.
+
+4. **Stage beat 0 as “in use”, then enter the cream studio.** They give the object a human-scale context in frame 0. We always start with a floating product. *Change:* optional 1 s in-use opener on cream (a hand silhouette pressing the pen, a key at the keyway, the phone folding) then a slow push *into* the object — not a shake and not a Zack living-room set. **Compatible** if the background stays cream. Recreating Zack’s blue wall / furniture / mascots would **conflict** with the cream, clean-product look.
+
+5. **Render likeness and materials on hero products.** Animagraffs/Branch read as real metal and real products. Our Roadster does not look like the official car (and is the only public episode with 0 likes). *Change:* product-library materials (clear, brushed metal, rubber) plus a likeness still check before READY, especially Tesla bodies. Do not approve a hero frame that fails “recognisable from the official photo.” **No rule conflict** — it *is* the likeness rule. Topic side-effect (INFERENCE): speculative unreleased hardware is harder to likeness-match and easier to underperform.
+
+6. **Titles: keep 🤔, shorten the everyday ones.** Zack’s hits are 5 short words plus 🤔. Our pen title already matches; Roadster / Optimus / cables stack a brand, a part, and a second clause. *Change:* everyday backlog titles → `How [Thing] Works 🤔` or `What's Inside A [Thing]? 🤔` (≤ ~40 characters). News titles keep one keyword + one stakes question. **No rule conflict.**
+
+7. **Captions and sound: punch the surprise, don’t caption the whole sentence.** They caption 1–4 words (or a title card we will not copy). We caption nearly every spoken clause. They often have a music bed from t=0; we are VO + spot SFX at −14.5 LUFS. *Change:* burned-in caption = 2–5 words in the lower third (still no box, no underline); TTS keeps the full 38–40 s sourced script. Add a very low music bed and make the hook SFX (two clicks, key bite, crack) louder than the later whooshes. Loop last lines should stay unfinished, like the pen, not wrap up like the padlock. **Boxed/ALL-CAPS/underlined captions would conflict — do not adopt Jared/Animagraffs labels.** Length stays 38–40 s (**do not** copy Zack’s 24 s runtime).
+
+## 5. Evidence frames
+
+Contact sheets (analysis composites, each < 200 KB):
+
+- `research/benchmark_20261110/contact_hooks_0s.jpg` — hook at 0 s: Zack outlets, HS pen, Animagraffs brakes, HS padlock, Zack sharpener, HS Crackgate, Jared Big Ben, JerryRig Duo
+- `research/benchmark_20261110/contact_reveal_1to3s.jpg` — reveal: Zack 1 s dive, HS pen 2 s scatter, Animagraffs 1 s x-ray, HS Crackgate 2 s explode-without-crack, Zack 3 s inside-world, HS padlock still-static at 3 s, HS Optimus 2 s, HS Roadster 2 s
+- `research/benchmark_20261110/contact_thumbs.jpg` — covers: Zack / Animagraffs / HS pen / HS padlock / Zack sharpener / HS Crackgate / HS Optimus / HS Roadster
+
+Individual frames: `research/benchmark_20261110/frames/`.
+
+Raw working copies (not committed): `/tmp/hs_bench/frames/`, `/tmp/hs_bench/thumbs/`, `/tmp/hs_bench/meta/*.info.json`. Mp4 downloads deleted.
+
+## 6. Gaps that would change the ranking
+
+- No YouTube Analytics (watch time, average view duration, traffic source, Shorts feed retention). A 403 on `youtubeanalytics.googleapis.com` this turn. If Crackgate’s 2,014 views have a 20% 3-second drop-off vs padlock, item 1 jumps even higher.
+- hs_008 had 1 view; scheduled episodes have none. Do not read those as quality signals.
+- Zack how-it-works files had no English auto-captions. Hook-line comparison for those two uses picture + title only.
+- Measurements are from ≤360p encodes; material quality is a lower bound. Roadster’s toy look is obvious even at that resolution.
+- Channel is nine days old with 8 subscribers. Absolute view gaps vs Zack/Animagraffs are not a production-quality verdict.
