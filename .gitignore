@@ -28,3 +28,13 @@ assets/3d/**/textures/
 # local junk
 logs/
 *.bak*
+
+# downloaded 3D models (candidates.json is tracked)
+assets/models/**/*.glb
+assets/models/**/*.gltf
+assets/models/**/*.bin
+assets/models/**/*.fbx
+assets/models/**/*.obj
+assets/models/**/*.stl
+assets/models/**/*.usdz
+assets/models/**/textures/
