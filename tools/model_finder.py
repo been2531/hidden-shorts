@@ -1,17 +1,22 @@
-"""Find commercially reusable 3D models for Hidden Systems Shorts.
+"""Look up external 3D models as shape / dimension references only.
 
-Search works without a token. Sketchfab *downloads* need SKETCHFAB_API_TOKEN
-(https://sketchfab.com/settings/password — we never create an account here).
-Poly Haven, NASA 3D Resources and Wikimedia Commons offer public file URLs.
+Hidden Systems ships its own parametric products (tools/obj_*.py →
+shotlib/objects/*.json). This finder never treats a downloaded mesh as the
+episode asset. It records proportions, part breakdowns and licences from
+public no-key sources so we can match real-world scale in our generators.
 
-  python3 tools/model_finder.py "ballpoint pen"
-  python3 tools/model_finder.py "padlock" --download --inspect --limit 12
-  python3 tools/model_finder.py inspect path/to/model.glb
+No API keys or tokens are used. Sketchfab search is discovery-only
+(downloads need a token and are disabled). --download may cache a public
+reference mesh for inspection; it is still not the shipped asset.
 
-Writes assets/models/<product>/candidates.json. Downloads land in
-assets/models/<product>/<source>/<slug>/ (skip anything over 200 MB).
-Accepted licences: CC0 and CC-BY only (CC-BY needs a credit line).
-Rejected: NC, ND, SA, editorial, Sketchfab Standard.
+  python3 tools/model_finder.py pencil
+  python3 tools/model_finder.py zipper --limit 12
+  python3 tools/model_finder.py inspect path/to/reference.glb
+
+Writes assets/models/<product>/candidates.json with an `ours` pointer to the
+shipped shotlib JSON and a `source_status` log of which catalogs work
+without a key. Accepted reference licences: CC0 and CC-BY only
+(plus public domain). Rejected: NC, ND, SA, editorial, Sketchfab Standard.
 """
 from __future__ import annotations
 
@@ -46,7 +51,22 @@ BAD_MARKERS = ("nc", "nd", "sa", "editorial", "noncommercial", "noderiv", "share
 MESH_EXT = (".glb", ".gltf", ".fbx", ".obj", ".stl", ".usdz")
 SYNONYMS = {
     "ballpoint pen": ["ballpoint pen", "ball-point pen", "clicky pen"],
+    "pen": ["ballpoint pen", "ball-point pen", "clicky pen"],
     "padlock": ["padlock", "pad lock"],
+    "pencil": ["pencil", "graphite pencil", "wood pencil"],
+    "zipper": ["zipper", "zip fastener"],
+    "watch": ["watch", "wristwatch", "wrist watch"],
+}
+
+PRODUCT_ALIASES = {
+    "pen": "pen", "ballpoint": "pen", "ballpoint pen": "pen",
+    "ball-point pen": "pen", "clicky pen": "pen", "ballpoint_pen": "pen",
+    "pencil": "pencil", "hb pencil": "pencil", "wood pencil": "pencil",
+    "graphite pencil": "pencil",
+    "zipper": "zipper", "zip": "zipper", "zip fastener": "zipper",
+    "padlock": "padlock", "pad lock": "padlock", "lock": "padlock",
+    "watch": "watch", "wristwatch": "watch", "wrist watch": "watch",
+    "pocket watch": "watch",
 }
 
 
@@ -176,10 +196,6 @@ def assembly_hint(*fields) -> bool:
     return any(h in blob for h in ASSEMBLY_HINTS)
 
 
-def sketchfab_token() -> str | None:
-    return os.environ.get("SKETCHFAB_API_TOKEN") or os.environ.get("SKETCHFAB_TOKEN")
-
-
 def search_sketchfab(query: str, limit: int) -> list[dict]:
     out, seen = [], set()
     queries = SYNONYMS.get(query.lower(), [query])
@@ -226,8 +242,10 @@ def search_sketchfab(query: str, limit: int) -> list[dict]:
                         "credit_required": lid == "CC-BY",
                         "credit_line": credit_line(m.get("name") or uid, author, page, lid),
                         "source_url": page,
-                        "downloadable": bool(m.get("isDownloadable")),
-                        "download_needs_token": True,
+                        "role": "reference",
+                        "downloadable": False,
+                        "download_needs_token": False,
+                        "discovery_only": True,
                         "face_count": m.get("faceCount") or glb.get("faceCount") or 0,
                         "vertex_count": m.get("vertexCount") or glb.get("vertexCount") or 0,
                         "size_bytes": glb.get("size") or (archives.get("gltf") or {}).get("size"),
@@ -267,6 +285,7 @@ def search_polyhaven(query: str, limit: int) -> list[dict]:
         page = f"https://polyhaven.com/a/{aid}"
         rec = {
             "source": "polyhaven",
+            "role": "reference",
             "id": aid,
             "title": name,
             "author": author,
@@ -321,6 +340,7 @@ def search_nasa(query: str, limit: int) -> list[dict]:
         raw = "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/" + urllib.parse.quote(path)
         rec = {
             "source": "nasa",
+            "role": "reference",
             "id": path,
             "title": title,
             "author": "NASA",
@@ -381,6 +401,7 @@ def search_wikimedia(query: str, limit: int) -> list[dict]:
         desc_url = f"https://commons.wikimedia.org/wiki/File:{urllib.parse.quote(title.replace(' ', '_'))}"
         rec = {
             "source": "wikimedia",
+            "role": "reference",
             "id": title,
             "title": Path(title).stem,
             "author": artist[:160],
@@ -409,6 +430,153 @@ def search_wikimedia(query: str, limit: int) -> list[dict]:
         if len(out) >= limit:
             break
     return out
+
+
+def search_khronos(query: str, limit: int) -> list[dict]:
+    try:
+        data = get_json("https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/model-index.json")
+    except Exception as e:
+        print(f"[finder] khronos catalog failed: {e}", file=sys.stderr)
+        return []
+    out = []
+    for m in data or []:
+        name = m.get("name") or ""
+        tags = m.get("tags") or []
+        if not text_match(query, name, " ".join(tags), require_all=False):
+            continue
+        # avoid matching every sample on a short token like "box" extras; require a real word hit
+        if not text_match(query, name, require_all=False):
+            continue
+        page = f"https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/{name}"
+        rec = {
+            "source": "khronos",
+            "role": "reference",
+            "id": name,
+            "title": name,
+            "author": "KhronosGroup",
+            "author_url": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+            "license": "CC-BY",
+            "license_label": (m.get("license") or "CC-BY"),
+            "credit_required": True,
+            "credit_line": credit_line(name, "KhronosGroup", page, "CC-BY"),
+            "source_url": page,
+            "downloadable": False,
+            "download_needs_token": False,
+            "face_count": 0,
+            "vertex_count": None,
+            "size_bytes": None,
+            "has_materials": True,
+            "part_count": None,
+            "is_assembly": assembly_hint(name, " ".join(tags)),
+            "staffpicked": False,
+            "tags": list(tags),
+            "description": "Khronos glTF sample (shape reference only)",
+            "thumbnail": None,
+        }
+        rec["score"] = score_candidate(rec)
+        out.append(rec)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def ours_for(query: str) -> dict | None:
+    lib_path = ROOT / "tools" / "product_library.json"
+    products = {}
+    if lib_path.exists():
+        try:
+            products = (json.loads(lib_path.read_text()).get("products") or {})
+        except Exception as e:
+            print(f"[finder] product_library.json unreadable: {e}", file=sys.stderr)
+    key = PRODUCT_ALIASES.get(query.lower().strip())
+    if not key:
+        q = query.lower()
+        for alias, k in PRODUCT_ALIASES.items():
+            if alias in q:
+                key = k
+                break
+    if not key or key not in products:
+        return None
+    rec = products[key]
+    asset = ROOT / rec["asset"]
+    return {
+        "product": key,
+        "asset": rec["asset"],
+        "generator": rec["generator"],
+        "parts": rec.get("parts") or [],
+        "exists": asset.exists(),
+        "role": "shipped",
+        "note": "This is the Hidden Systems asset. Refresh it with the generator; do not replace it with a downloaded mesh.",
+    }
+
+
+def probe_url(url: str, timeout=18):
+    try:
+        raw, _hdrs = get(url, timeout=timeout)
+        return {"ok": True, "status": 200, "bytes": len(raw)}
+    except urllib.error.HTTPError as e:
+        return {"ok": False, "status": e.code, "error": str(e.reason)}
+    except Exception as e:
+        return {"ok": False, "status": None, "error": str(e)[:220]}
+
+
+def probe_sources() -> list[dict]:
+    """Hit each catalog without a key and record whether it works."""
+    rows = []
+    checks = [
+        ("sketchfab",
+         "https://api.sketchfab.com/v3/search?type=models&q=test&count=1",
+         "search works without a key; downloads need a token and are disabled — discovery / reference only"),
+        ("polyhaven",
+         "https://api.polyhaven.com/assets?t=models",
+         "catalog works without a key; reference only"),
+        ("nasa",
+         "https://api.github.com/repos/nasa/NASA-3D-Resources/git/trees/master?recursive=1",
+         "GitHub tree works without a key; raw files work except Git LFS; reference only"),
+        ("wikimedia",
+         "https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srsearch=filetype:3d%20pencil&srlimit=1",
+         "Commons API works without a key; file URLs are public; reference only"),
+        ("khronos",
+         "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/model-index.json",
+         "sample catalog works without a key; not product-specific; reference only"),
+        ("freecad_library",
+         "https://raw.githubusercontent.com/FreeCAD/FreeCAD-library/master/README.md",
+         "GitHub raw works without a key; CAD parts as dimension reference only"),
+        ("bolts",
+         "https://raw.githubusercontent.com/boltsparts/BOLTS/master/README.md",
+         "README 404 on this path — skipped"),
+        ("thingiverse_api",
+         "https://api.thingiverse.com/search/things?q=pencil",
+         "API returns 401 without a key — downloads skipped"),
+        ("thingiverse_html",
+         "https://www.thingiverse.com",
+         "public HTML; file downloads typically need a login — not used as a source"),
+        ("smithsonian",
+         "https://api.si.edu/openaccess/api/v1.0/search?q=3d&rows=1",
+         "keyless Open Access API 403 — skipped"),
+    ]
+    for name, url, notes in checks:
+        hit = probe_url(url)
+        row = {
+            "source": name,
+            "works_without_key": bool(hit.get("ok")),
+            "status": hit.get("status"),
+            "notes": notes,
+        }
+        if hit.get("error"):
+            row["error"] = hit["error"]
+        print(f"[finder] source {name}: {'ok' if row['works_without_key'] else 'no'}  status={row['status']}  {notes}",
+              flush=True)
+        rows.append(row)
+    import shutil as _shutil
+    missing = [b for b in ("freecad", "FreeCAD", "freecadcmd", "cadquery", "cq-cli") if not _shutil.which(b)]
+    rows.append({
+        "source": "step_conversion",
+        "works_without_key": False,
+        "status": None,
+        "notes": "FreeCAD / cadquery not installed — no STEP conversion (" + ", ".join(missing) + " missing)",
+    })
+    return rows
 
 
 def search_smithsonian(query: str, limit: int) -> list[dict]:
@@ -460,28 +628,8 @@ def download_candidate(c: dict, product: str) -> dict:
     main = None
     try:
         if src == "sketchfab":
-            token = sketchfab_token()
-            if not token:
-                c["download"] = "skipped (SKETCHFAB_API_TOKEN not set)"
-                return c
-            info = get_json(
-                f"https://api.sketchfab.com/v3/models/{c['id']}/download",
-                headers={"Authorization": f"Token {token}"},
-            )
-            pick = info.get("gltf") or info.get("glb") or info.get("source") or {}
-            url = pick.get("url")
-            size = pick.get("size") or 0
-            if size and size > MAX_BYTES:
-                c["download"] = f"skipped (size {size} > 200MB)"
-                return c
-            if not url:
-                raise RuntimeError("no downloadable archive on Sketchfab")
-            zpath = folder / "model.zip"
-            download_file(url, zpath)
-            with zipfile.ZipFile(zpath) as z:
-                z.extractall(folder)
-            zpath.unlink(missing_ok=True)
-            main = pick_mesh(folder)
+            c["download"] = "skipped (reference-only; Sketchfab downloads need a token and are disabled)"
+            return c
         elif src == "polyhaven":
             files = get_json(f"https://api.polyhaven.com/files/{c['id']}")
             g = (files.get("gltf") or {}).get("1k") or (files.get("gltf") or {}).get("2k") or {}
@@ -610,13 +758,21 @@ def inspect_file(path: str | Path) -> dict:
 
 
 def find_models(query: str, limit=12, do_download=False, do_inspect=False) -> dict:
-    print(f"[finder] query={query!r}  sketchfab_token={'yes' if sketchfab_token() else 'no'}")
+    print(f"[finder] query={query!r}  role=reference_lookup  (shipped assets come from tools/obj_*.py)")
+    status = probe_sources()
+    ours = ours_for(query)
+    if ours:
+        print(f"[finder] ours {ours['asset']}  generator={ours['generator']}  exists={ours['exists']}")
     cands = []
     cands += search_sketchfab(query, limit)
     cands += search_polyhaven(query, limit)
     cands += search_nasa(query, limit)
     cands += search_wikimedia(query, limit)
-    cands += search_smithsonian(query, limit)
+    cands += search_khronos(query, limit)
+    if any(r["source"] == "smithsonian" and r.get("works_without_key") for r in status):
+        cands += search_smithsonian(query, limit)
+    else:
+        print("[finder] smithsonian skipped (no keyless API)", file=sys.stderr)
     # de-dupe by source+id
     seen, uniq = set(), []
     for c in cands:
@@ -632,21 +788,29 @@ def find_models(query: str, limit=12, do_download=False, do_inspect=False) -> di
     out_dir = ROOT / "assets" / "models" / product
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    for c in uniq:
+        c.setdefault("role", "reference")
+        if c.get("source") == "sketchfab":
+            c["downloadable"] = False
+            c["discovery_only"] = True
+
     downloaded = 0
     if do_download:
+        print("[finder] --download caches a public reference mesh only; it is NOT the shipped asset", flush=True)
         for c in uniq:
+            if c.get("source") == "sketchfab":
+                c["download"] = "skipped (no-token policy; discovery / reference only)"
+                continue
             if not c.get("downloadable"):
                 continue
             if c.get("size_bytes") and c["size_bytes"] > MAX_BYTES:
                 c["download"] = "skipped (>200MB)"
                 continue
-            if c["source"] == "sketchfab" and not sketchfab_token():
-                c["download"] = "skipped (SKETCHFAB_API_TOKEN not set)"
-                continue
-            print(f"[finder] download {c['source']}:{c['title'][:60]}", flush=True)
+            print(f"[finder] reference-cache {c['source']}:{c['title'][:60]}", flush=True)
             download_candidate(c, query)
             if c.get("download") == "ok":
                 downloaded += 1
+                c["note"] = "Cached as a shape/dimension reference only — not the shipped Hidden Systems asset."
 
     inspected = 0
     if do_inspect:
@@ -672,11 +836,13 @@ def find_models(query: str, limit=12, do_download=False, do_inspect=False) -> di
 
     uniq.sort(key=lambda c: c.get("score") or 0, reverse=True)
     payload = {
+        "policy": "External hits are shape/dimension references. The shipped asset is generated by our parametric library.",
         "query": query,
         "product": product,
         "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "sketchfab_token_present": bool(sketchfab_token()),
-        "sources_searched": ["sketchfab", "polyhaven", "nasa", "wikimedia", "smithsonian"],
+        "ours": ours,
+        "source_status": status,
+        "sources_searched": ["sketchfab", "polyhaven", "nasa", "wikimedia", "khronos"],
         "license_filter": ["CC0", "CC-BY", "Public Domain"],
         "rejected": ["CC-BY-NC", "CC-BY-ND", "CC-BY-SA", "editorial", "Sketchfab Standard"],
         "download_limit_bytes": MAX_BYTES,
@@ -686,7 +852,9 @@ def find_models(query: str, limit=12, do_download=False, do_inspect=False) -> di
     }
     out_path = out_dir / "candidates.json"
     out_path.write_text(json.dumps(payload, indent=2))
-    print(f"[finder] {len(uniq)} candidates -> {out_path}")
+    print(f"[finder] {len(uniq)} reference candidates -> {out_path}")
+    if ours:
+        print(f"  shipped: {ours['asset']}  ({ours['generator']})")
     for i, c in enumerate(uniq[:8], 1):
         print(f"  {i:2d}. {c['score']:5.1f}  {c['license']:14s}  {c['source']:10s}  {c['title'][:56]}")
         print(f"      {c['source_url']}")
@@ -704,7 +872,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("query", help='product query, e.g. "ballpoint pen"')
     ap.add_argument("--limit", type=int, default=12)
-    ap.add_argument("--download", action="store_true", help="download whatever is publicly fetchable")
+    ap.add_argument("--download", action="store_true", help="cache a public reference mesh (not the shipped asset); Sketchfab is never fetched")
     ap.add_argument("--inspect", action="store_true", help="import downloaded meshes in Blender and recount parts")
     args = ap.parse_args(argv)
     find_models(args.query, limit=args.limit, do_download=args.download, do_inspect=args.inspect)
