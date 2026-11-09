@@ -1,0 +1,140 @@
+{
+ "id": "hs_010",
+ "brand": "hidden_systems",
+ "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-17 08:00 KST (Tue); topic approved by owner (pt125u); thumbnail_file = draft, do not set until owner approves",
+ "title": "Starship Raptor Engine: Where Did All The Pipes Go? 🤔",
+ "title_keywords": [
+  "Starship Raptor Engine"
+ ],
+ "title_keywords_secondary": [
+  "Raptor 3",
+  "SpaceX Raptor",
+  "full flow staged combustion"
+ ],
+ "title_alternatives": [
+  "Starship Raptor Engine: How It Works Inside 🤔",
+  "SpaceX Raptor 3: How Full-Flow Combustion Works 🤔"
+ ],
+ "description": "Next to the pipe-wrapped Raptor 1 and 2, SpaceX's Raptor 3 looks almost bare. Inside are two turbopumps, one for liquid methane and one for liquid oxygen, each spun by its own small preburner: one methane-rich, one oxygen-rich. All of that hot gas then flows into the main combustion chamber (full-flow staged combustion), while cold methane cools the chamber and nozzle walls on the way.\nMusk says Raptor 3 moved its secondary flow paths inside the metal, so it no longer needs a heat shield. SpaceX lists it at 1,525 kg and about 250 tons of sea-level thrust; every Super Heavy booster carries 33.\n3D animation is a simplified illustration, not real footage; internal routing is illustrative. SpaceX figures are SpaceX's own claims.\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation\n#shorts #spacex #starship #raptor #howitworks",
+ "hashtags": [
+  "#shorts",
+  "#spacex",
+  "#starship",
+  "#raptor",
+  "#howitworks"
+ ],
+ "tags": [
+  "spacex raptor",
+  "raptor 3",
+  "starship raptor engine",
+  "raptor engine",
+  "starship",
+  "super heavy",
+  "spacex",
+  "full flow staged combustion",
+  "methalox",
+  "rocket engine",
+  "turbopump",
+  "preburner",
+  "regenerative cooling",
+  "how it works",
+  "3d animation",
+  "hidden systems"
+ ],
+ "categoryId": "28",
+ "defaultLanguage": "en",
+ "defaultAudioLanguage": "en",
+ "made_for_kids": false,
+ "altered_content": true,
+ "publish_at_kst": "2026-11-17T08:00",
+ "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-17 08:00 KST (Tue, Tue/Thu/Sat cadence). Topic approved by owner (pt125u). SpaceX/Musk figures attributed; thrust stated as SpaceX's ~250 tf (Musk says ~230 tf reliable today); chamber pressure, T/W, Raptor 4 avoided. No URL in description (house rule). Sources: research/trends/2026-11-04_raptor_engine.md. Thumbnail out/thumbs/hs_010_final.jpg - do not set until owner approves (and face verification). Hour rotation test (owner via Routinizer t32u/t33u, no dawn hours): 08:00 KST.",
+ "localizations": {
+  "ar": {
+   "title": "محرك Starship Raptor: أين ذهبت كل الأنابيب؟ 🤔",
+   "description": "يبدو محرك Raptor 3 من SpaceX شبه عارٍ مقارنةً بمحركَي Raptor 1 و2 المغطّيين بالأنابيب. في داخله مضختان توربينيتان، واحدة للميثان السائل وأخرى للأكسجين السائل، تدير كلًّا منهما غرفة احتراق أولية صغيرة: واحدة غنية بالميثان وأخرى غنية بالأكسجين. ثم يتدفق كل هذا الغاز الساخن إلى غرفة الاحتراق الرئيسية، بينما يبرّد الميثان البارد جدران الغرفة والفوهة في طريقه.\nيقول ماسك إن Raptor 3 نقل المسارات الثانوية إلى داخل المعدن، لذلك لم يعد يحتاج إلى درع حراري. وتقول SpaceX إن كتلته 1525 كغ وقوة دفعه نحو 250 طنًا عند مستوى سطح البحر، ويحمل كل معزز Super Heavy ‏33 محركًا منها.\nالرسوم ثلاثية الأبعاد توضيحية مبسطة وليست لقطات حقيقية، والمسارات الداخلية توضيحية.\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "bn": {
+   "title": "Starship Raptor ইঞ্জিন: সব পাইপ গেল কোথায়? 🤔",
+   "description": "পাইপে মোড়া Raptor 1 ও 2-এর পাশে SpaceX-এর Raptor 3 প্রায় খালি দেখায়। ভেতরে দুটি টার্বোপাম্প, একটি তরল মিথেনের জন্য, একটি তরল অক্সিজেনের জন্য, আর প্রতিটিকে ঘোরায় নিজস্ব ছোট প্রিবার্নার: একটি মিথেন-সমৃদ্ধ, একটি অক্সিজেন-সমৃদ্ধ। তারপর সেই সব গরম গ্যাস মূল দহন কক্ষে যায়, আর পথে ঠান্ডা মিথেন কক্ষ ও নজলের দেয়াল ঠান্ডা রাখে।\nমাস্ক বলেন, Raptor 3 পার্শ্ব-পথগুলো ধাতুর ভেতরে সরিয়ে নিয়েছে, তাই এর আর হিট শিল্ড লাগে না। SpaceX-এর হিসেবে এর ভর 1,525 কেজি আর সমুদ্রপৃষ্ঠে থ্রাস্ট প্রায় 250 টন; প্রতিটি Super Heavy বুস্টারে এমন 33টি থাকে।\n3D অ্যানিমেশনটি সরলীকৃত উদাহরণ, আসল ফুটেজ নয়; ভেতরের পথগুলো প্রতীকী।\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "de": {
+   "title": "Starship Raptor Triebwerk: Wo sind all die Rohre hin? 🤔",
+   "description": "Neben den rohrbepackten Raptor 1 und 2 wirkt SpaceX' Raptor 3 fast nackt. Innen stecken zwei Turbopumpen – eine für flüssiges Methan, eine für flüssigen Sauerstoff –, jede von einer eigenen kleinen Vorbrennkammer angetrieben: eine methanreich, eine sauerstoffreich. Danach strömt das ganze heiße Gas in die Hauptbrennkammer, während kaltes Methan unterwegs die Wände von Brennkammer und Düse kühlt.\nLaut Musk hat Raptor 3 die Nebenleitungen ins Metall verlegt und braucht deshalb keinen Hitzeschild mehr. SpaceX gibt 1.525 kg und rund 250 Tonnen Schub auf Meereshöhe an; jeder Super-Heavy-Booster trägt 33 davon.\nDie 3D-Animation ist eine vereinfachte Illustration, keine echte Aufnahme; die inneren Leitungswege sind illustrativ.\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "es": {
+   "title": "Motor Raptor de Starship: ¿adónde fueron todas las tuberías? 🤔",
+   "description": "Al lado de los Raptor 1 y 2, cubiertos de tuberías, el Raptor 3 de SpaceX parece casi desnudo. Dentro hay dos turbobombas, una para metano líquido y otra para oxígeno líquido, y cada una la mueve su propio quemador pequeño: uno rico en metano y otro rico en oxígeno. Después, todo ese gas caliente entra en la cámara de combustión principal, mientras el metano frío enfría por el camino las paredes de la cámara y la tobera.\nSegún Musk, el Raptor 3 llevó los conductos secundarios al interior del metal, así que ya no necesita escudo térmico. SpaceX indica 1.525 kg y unas 250 toneladas de empuje a nivel del mar; cada propulsor Super Heavy lleva 33.\nLa animación 3D es una ilustración simplificada, no imágenes reales; los conductos internos son ilustrativos.\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "fr": {
+   "title": "Moteur Raptor de Starship : où sont passés tous les tuyaux ? 🤔",
+   "description": "À côté des Raptor 1 et 2 couverts de tuyaux, le Raptor 3 de SpaceX paraît presque nu. À l'intérieur, deux turbopompes – une pour le méthane liquide, une pour l'oxygène liquide –, chacune entraînée par son propre petit brûleur : l'un riche en méthane, l'autre riche en oxygène. Tout ce gaz chaud passe ensuite dans la chambre de combustion principale, tandis que le méthane froid refroidit en chemin les parois de la chambre et de la tuyère.\nSelon Musk, le Raptor 3 a intégré les circuits secondaires dans le métal, si bien qu'il n'a plus besoin de bouclier thermique. SpaceX annonce 1 525 kg et environ 250 tonnes de poussée au niveau de la mer ; chaque booster Super Heavy en porte 33.\nL'animation 3D est une illustration simplifiée, pas des images réelles ; les circuits internes sont illustratifs.\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "he": {
+   "title": "מנוע Starship Raptor: לאן נעלמו כל הצינורות? 🤔",
+   "description": "לצד Raptor 1 ו-2 העטופים בצינורות, Raptor 3 של SpaceX נראה כמעט חשוף. בפנים יש שתי משאבות טורבו, אחת למתאן נוזלי ואחת לחמצן נוזלי, וכל אחת מסובבת על ידי מבער קדם קטן משלה: אחד עשיר במתאן ואחד עשיר בחמצן. אחר כך כל הגז החם הזה זורם לתא הבעירה הראשי, ובדרך המתאן הקר מקרר את דפנות התא והנחיר.\nלדברי מאסק, Raptor 3 העביר את מסלולי הזרימה המשניים אל תוך המתכת, ולכן הוא כבר לא צריך מגן חום. לפי SpaceX הוא שוקל 1,525 ק\"ג ומפיק כ-250 טון דחף בגובה פני הים; בכל מאיץ Super Heavy יש 33 כאלה.\nהאנימציה בתלת-ממד היא המחשה מפושטת ולא צילום אמיתי; המסלולים הפנימיים להמחשה בלבד.\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "hi": {
+   "title": "Starship Raptor इंजन: सारे पाइप कहाँ गए? 🤔",
+   "description": "पाइपों से ढके Raptor 1 और 2 के बगल में SpaceX का Raptor 3 लगभग खाली दिखता है। अंदर दो टर्बोपंप हैं, एक तरल मीथेन के लिए और एक तरल ऑक्सीजन के लिए, और हर एक को उसका अपना छोटा प्रीबर्नर घुमाता है: एक मीथेन-समृद्ध, एक ऑक्सीजन-समृद्ध। फिर वह सारी गर्म गैस मुख्य दहन कक्ष में जाती है, और रास्ते में ठंडी मीथेन कक्ष और नोज़ल की दीवारों को ठंडा करती है।\nमस्क के मुताबिक Raptor 3 ने सहायक रास्तों को धातु के अंदर कर दिया, इसलिए अब इसे हीट शील्ड की ज़रूरत नहीं। SpaceX के अनुसार इसका वज़न 1,525 किलो और समुद्र तल पर थ्रस्ट लगभग 250 टन है; हर Super Heavy बूस्टर में ऐसे 33 इंजन होते हैं।\n3D एनिमेशन एक सरल चित्रण है, असली फ़ुटेज नहीं; अंदरूनी रास्ते सांकेतिक हैं।\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "id": {
+   "title": "Mesin Starship Raptor: Ke Mana Semua Pipanya? 🤔",
+   "description": "Di samping Raptor 1 dan 2 yang penuh pipa, Raptor 3 milik SpaceX tampak hampir polos. Di dalamnya ada dua turbopompa, satu untuk metana cair dan satu untuk oksigen cair, masing-masing diputar oleh pembakar kecilnya sendiri: satu kaya metana, satu kaya oksigen. Lalu semua gas panas itu masuk ke ruang bakar utama, sementara metana dingin mendinginkan dinding ruang bakar dan nosel di sepanjang jalan.\nMenurut Musk, Raptor 3 memindahkan jalur aliran sekunder ke dalam logam, jadi tidak lagi butuh pelindung panas. SpaceX menyebut massanya 1.525 kg dengan dorongan sekitar 250 ton di permukaan laut; setiap booster Super Heavy membawa 33 mesin ini.\nAnimasi 3D ini ilustrasi yang disederhanakan, bukan rekaman asli; jalur di dalamnya bersifat ilustratif.\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "it": {
+   "title": "Motore Raptor di Starship: dove sono finiti tutti i tubi? 🤔",
+   "description": "Accanto ai Raptor 1 e 2 coperti di tubi, il Raptor 3 di SpaceX sembra quasi nudo. Dentro ci sono due turbopompe, una per il metano liquido e una per l'ossigeno liquido, ciascuna azionata dal proprio piccolo prebruciatore: uno ricco di metano, uno ricco di ossigeno. Poi tutto quel gas caldo entra nella camera di combustione principale, mentre il metano freddo raffredda lungo il percorso le pareti della camera e dell'ugello.\nSecondo Musk, il Raptor 3 ha portato i condotti secondari dentro il metallo, quindi non ha più bisogno di uno scudo termico. SpaceX dichiara 1.525 kg e circa 250 tonnellate di spinta al livello del mare; ogni booster Super Heavy ne monta 33.\nL'animazione 3D è un'illustrazione semplificata, non riprese reali; i condotti interni sono illustrativi.\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "ja": {
+   "title": "Starship Raptorエンジン:配管はどこへ消えた? 🤔",
+   "description": "配管に覆われたRaptor 1・2と並べると、SpaceXのRaptor 3はほとんど裸に見えます。内部には液体メタン用と液体酸素用の2台のターボポンプがあり、それぞれを専用の小さなプリバーナーが回します。一方はメタンリッチ、もう一方は酸素リッチです。その高温ガスはすべて主燃焼室へ流れ込み、途中で冷たいメタンが燃焼室とノズルの壁を冷やします。\nマスク氏によると、Raptor 3は二次流路を金属の内部に移したため、ヒートシールドが不要になりました。SpaceXによると質量は1,525kg、海面推力は約250トン。Super Heavyブースター1機に33基が搭載されます。\n3Dアニメーションは簡略化したイメージで、実際の映像ではありません。内部の流路はイメージです。\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "ko": {
+   "title": "스타십 랩터 엔진: 그 많던 배관은 다 어디로 갔을까? 🤔",
+   "description": "배관으로 뒤덮인 랩터 1·2 옆에 서면 SpaceX의 랩터 3는 거의 맨몸처럼 보입니다. 안에는 액체 메탄용과 액체 산소용 터보펌프가 하나씩 있고, 각각 자기만의 작은 예연소기가 돌립니다. 하나는 메탄이 풍부하고, 하나는 산소가 풍부하죠. 그 뜨거운 가스는 모두 주 연소실로 들어가고, 차가운 메탄은 그 전에 연소실과 노즐 벽을 식힙니다.\n머스크에 따르면 랩터 3는 보조 유로를 금속 안으로 옮겨서 더 이상 열 차폐막이 필요 없습니다. SpaceX는 무게 1,525kg, 해수면 추력 약 250톤이라고 밝혔고, 슈퍼 헤비 부스터 하나에 33개가 들어갑니다.\n3D 애니메이션은 단순화한 일러스트이며 실제 영상이 아닙니다. 내부 유로는 이해를 돕기 위한 표현입니다.\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "ml": {
+   "title": "Starship Raptor എഞ്ചിൻ: പൈപ്പുകളെല്ലാം എവിടെപ്പോയി? 🤔",
+   "description": "പൈപ്പുകൾ നിറഞ്ഞ Raptor 1, 2 എന്നിവയുടെ അരികിൽ SpaceX-ന്റെ Raptor 3 ഏതാണ്ട് നഗ്നമായി തോന്നും. അകത്ത് രണ്ട് ടർബോപമ്പുകൾ: ഒന്ന് ദ്രാവക മീഥേനിന്, ഒന്ന് ദ്രാവക ഓക്സിജന്; ഓരോന്നിനെയും കറക്കുന്നത് അതിന്റെ സ്വന്തം ചെറിയ പ്രീബർണർ: ഒന്ന് മീഥേൻ കൂടുതലുള്ളത്, ഒന്ന് ഓക്സിജൻ കൂടുതലുള്ളത്. ആ ചൂടുള്ള വാതകം മുഴുവൻ പിന്നീട് പ്രധാന ജ്വലന അറയിലേക്ക് പോകുന്നു, വഴിയിൽ തണുത്ത മീഥേൻ അറയുടെയും നോസിലിന്റെയും ഭിത്തികൾ തണുപ്പിക്കുന്നു.\nമസ്ക് പറയുന്നതനുസരിച്ച് Raptor 3 ഉപപാതകൾ ലോഹത്തിനുള്ളിലേക്ക് മാറ്റി, അതിനാൽ ഇനി ഹീറ്റ് ഷീൽഡ് വേണ്ട. SpaceX പറയുന്നത് 1,525 കിലോ ഭാരവും സമുദ്രനിരപ്പിൽ ഏകദേശം 250 ടൺ ത്രസ്റ്റും; ഓരോ Super Heavy ബൂസ്റ്ററിലും ഇത്തരം 33 എണ്ണമുണ്ട്.\n3D ആനിമേഷൻ ലളിതമാക്കിയ ചിത്രീകരണമാണ്, യഥാർത്ഥ ദൃശ്യങ്ങളല്ല; ഉള്ളിലെ പാതകൾ സൂചകം മാത്രം.\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "nl": {
+   "title": "Starship Raptor-motor: waar zijn al die leidingen gebleven? 🤔",
+   "description": "Naast de met leidingen bedekte Raptor 1 en 2 ziet SpaceX' Raptor 3 er bijna kaal uit. Binnenin zitten twee turbopompen, één voor vloeibaar methaan en één voor vloeibare zuurstof, elk aangedreven door een eigen kleine voorbrander: één methaanrijk, één zuurstofrijk. Daarna stroomt al dat hete gas de hoofdverbrandingskamer in, terwijl koud methaan onderweg de wanden van kamer en straalpijp koelt.\nVolgens Musk heeft Raptor 3 de nevenleidingen in het metaal verwerkt, waardoor er geen hitteschild meer nodig is. SpaceX noemt 1.525 kg en ongeveer 250 ton stuwkracht op zeeniveau; elke Super Heavy-booster heeft er 33.\nDe 3D-animatie is een vereenvoudigde illustratie, geen echte beelden; de interne leidingen zijn illustratief.\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "pa": {
+   "title": "Starship Raptor ਇੰਜਣ: ਸਾਰੀਆਂ ਪਾਈਪਾਂ ਕਿੱਥੇ ਗਈਆਂ? 🤔",
+   "description": "ਪਾਈਪਾਂ ਨਾਲ ਢਕੇ Raptor 1 ਅਤੇ 2 ਦੇ ਕੋਲ SpaceX ਦਾ Raptor 3 ਲਗਭਗ ਨੰਗਾ ਲੱਗਦਾ ਹੈ। ਅੰਦਰ ਦੋ ਟਰਬੋਪੰਪ ਹਨ, ਇੱਕ ਤਰਲ ਮੀਥੇਨ ਲਈ ਅਤੇ ਇੱਕ ਤਰਲ ਆਕਸੀਜਨ ਲਈ, ਅਤੇ ਹਰ ਇੱਕ ਨੂੰ ਉਸਦਾ ਆਪਣਾ ਛੋਟਾ ਪ੍ਰੀਬਰਨਰ ਘੁਮਾਉਂਦਾ ਹੈ: ਇੱਕ ਮੀਥੇਨ-ਭਰਪੂਰ, ਇੱਕ ਆਕਸੀਜਨ-ਭਰਪੂਰ। ਫਿਰ ਉਹ ਸਾਰੀ ਗਰਮ ਗੈਸ ਮੁੱਖ ਬਲਨ ਕਮਰੇ ਵਿੱਚ ਜਾਂਦੀ ਹੈ, ਅਤੇ ਰਸਤੇ ਵਿੱਚ ਠੰਢੀ ਮੀਥੇਨ ਕਮਰੇ ਅਤੇ ਨੋਜ਼ਲ ਦੀਆਂ ਕੰਧਾਂ ਨੂੰ ਠੰਢਾ ਕਰਦੀ ਹੈ।\nਮਸਕ ਦੇ ਮੁਤਾਬਕ Raptor 3 ਨੇ ਸਹਾਇਕ ਰਸਤੇ ਧਾਤ ਦੇ ਅੰਦਰ ਕਰ ਦਿੱਤੇ, ਇਸ ਲਈ ਹੁਣ ਇਸਨੂੰ ਹੀਟ ਸ਼ੀਲਡ ਦੀ ਲੋੜ ਨਹੀਂ। SpaceX ਅਨੁਸਾਰ ਇਸਦਾ ਭਾਰ 1,525 ਕਿਲੋ ਅਤੇ ਸਮੁੰਦਰ ਤਲ 'ਤੇ ਥ੍ਰਸਟ ਲਗਭਗ 250 ਟਨ ਹੈ; ਹਰ Super Heavy ਬੂਸਟਰ ਵਿੱਚ ਅਜਿਹੇ 33 ਹੁੰਦੇ ਹਨ।\n3D ਐਨੀਮੇਸ਼ਨ ਇੱਕ ਸਰਲ ਦ੍ਰਿਸ਼ਟਾਂਤ ਹੈ, ਅਸਲ ਫੁਟੇਜ ਨਹੀਂ; ਅੰਦਰਲੇ ਰਸਤੇ ਸੰਕੇਤਕ ਹਨ।\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "pl": {
+   "title": "Silnik Starship Raptor: gdzie zniknęły wszystkie rury? 🤔",
+   "description": "Obok obłożonych rurami Raptorów 1 i 2 Raptor 3 od SpaceX wygląda niemal nago. W środku są dwie turbopompy – jedna do ciekłego metanu, druga do ciekłego tlenu – a każdą napędza własny mały przedpalacz: jeden bogaty w metan, drugi bogaty w tlen. Potem cały ten gorący gaz trafia do głównej komory spalania, a zimny metan po drodze chłodzi ścianki komory i dyszy.\nWedług Muska Raptor 3 przeniósł dodatkowe kanały do wnętrza metalu, więc nie potrzebuje już osłony termicznej. SpaceX podaje 1525 kg i około 250 ton ciągu na poziomie morza; każdy booster Super Heavy ma ich 33.\nAnimacja 3D to uproszczona ilustracja, a nie prawdziwe nagranie; wewnętrzne kanały są poglądowe.\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "pt": {
+   "title": "Motor Raptor da Starship: para onde foram todos os canos? 🤔",
+   "description": "Ao lado dos Raptor 1 e 2, cobertos de tubulações, o Raptor 3 da SpaceX parece quase nu. Dentro há duas turbobombas, uma para metano líquido e outra para oxigênio líquido, cada uma girada pelo seu próprio pequeno pré-queimador: um rico em metano, outro rico em oxigênio. Depois, todo esse gás quente entra na câmara de combustão principal, enquanto o metano frio resfria no caminho as paredes da câmara e do bocal.\nSegundo Musk, o Raptor 3 levou os dutos secundários para dentro do metal, por isso não precisa mais de escudo térmico. A SpaceX informa 1.525 kg e cerca de 250 toneladas de empuxo ao nível do mar; cada propulsor Super Heavy leva 33.\nA animação 3D é uma ilustração simplificada, não imagens reais; os dutos internos são ilustrativos.\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "ru": {
+   "title": "Двигатель Raptor от Starship: куда делись все трубы? 🤔",
+   "description": "Рядом с увешанными трубами Raptor 1 и 2 Raptor 3 от SpaceX выглядит почти голым. Внутри два турбонасоса — для жидкого метана и для жидкого кислорода, и каждый крутит своя маленькая форкамера: одна богатая метаном, другая богатая кислородом. Затем весь этот горячий газ идёт в основную камеру сгорания, а холодный метан по пути охлаждает стенки камеры и сопла.\nПо словам Маска, в Raptor 3 вспомогательные каналы перенесли внутрь металла, поэтому теплозащитный экран больше не нужен. SpaceX указывает массу 1525 кг и тягу около 250 тонн на уровне моря; на каждом ускорителе Super Heavy их 33.\n3D-анимация — упрощённая иллюстрация, а не реальная съёмка; внутренние каналы показаны условно.\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "ta": {
+   "title": "Starship Raptor இயந்திரம்: குழாய்கள் எல்லாம் எங்கே போயின? 🤔",
+   "description": "குழாய்களால் மூடப்பட்ட Raptor 1, 2 அருகில் SpaceX-இன் Raptor 3 கிட்டத்தட்ட வெறுமையாகத் தெரிகிறது. உள்ளே இரண்டு டர்போபம்புகள்: ஒன்று திரவ மீத்தேனுக்கு, ஒன்று திரவ ஆக்சிஜனுக்கு; ஒவ்வொன்றையும் அதன் சொந்த சிறிய ப்ரீபர்னர் சுழற்றுகிறது: ஒன்று மீத்தேன் மிகுந்தது, ஒன்று ஆக்சிஜன் மிகுந்தது. பிறகு அந்த சூடான வாயு முழுவதும் முதன்மை எரிப்பு அறைக்குள் செல்கிறது; வழியில் குளிர்ந்த மீத்தேன் அறை மற்றும் நாசிலின் சுவர்களைக் குளிர்விக்கிறது.\nமஸ்க் கூறுவதன்படி, Raptor 3 துணைப் பாதைகளை உலோகத்திற்குள் நகர்த்தியதால் இனி வெப்பக் கவசம் தேவையில்லை. SpaceX கூற்றுப்படி இதன் எடை 1,525 கிலோ, கடல் மட்டத்தில் உந்துவிசை சுமார் 250 டன்; ஒவ்வொரு Super Heavy பூஸ்டரிலும் இதுபோல் 33 உள்ளன.\n3D அனிமேஷன் எளிமைப்படுத்தப்பட்ட விளக்கம் மட்டுமே, உண்மையான காட்சிகள் அல்ல; உள் பாதைகள் விளக்கத்துக்காக மட்டுமே.\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "te": {
+   "title": "Starship Raptor ఇంజిన్: పైపులన్నీ ఎక్కడికి పోయాయి? 🤔",
+   "description": "పైపులతో కప్పబడిన Raptor 1, 2 పక్కన SpaceX యొక్క Raptor 3 దాదాపు ఖాళీగా కనిపిస్తుంది. లోపల రెండు టర్బోపంపులు ఉన్నాయి, ఒకటి ద్రవ మీథేన్‌కు, ఒకటి ద్రవ ఆక్సిజన్‌కు; ప్రతిదాన్నీ దాని సొంత చిన్న ప్రీబర్నర్ తిప్పుతుంది: ఒకటి మీథేన్ ఎక్కువగా ఉన్నది, ఒకటి ఆక్సిజన్ ఎక్కువగా ఉన్నది. తర్వాత ఆ వేడి వాయువంతా ప్రధాన దహన గదిలోకి వెళ్తుంది, దారిలో చల్లని మీథేన్ గది, నాజిల్ గోడలను చల్లబరుస్తుంది.\nమస్క్ ప్రకారం Raptor 3 ఉప మార్గాలను లోహం లోపలికి మార్చింది, అందుకే ఇకపై హీట్ షీల్డ్ అవసరం లేదు. SpaceX ప్రకారం దీని బరువు 1,525 కిలోలు, సముద్ర మట్టం వద్ద థ్రస్ట్ సుమారు 250 టన్నులు; ప్రతి Super Heavy బూస్టర్‌లో ఇలాంటివి 33 ఉంటాయి.\n3D యానిమేషన్ సరళీకరించిన చిత్రణ మాత్రమే, నిజమైన ఫుటేజ్ కాదు; లోపలి మార్గాలు సూచనాత్మకం.\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  },
+  "uk": {
+   "title": "Двигун Raptor від Starship: куди поділися всі труби? 🤔",
+   "description": "Поруч із обвішаними трубами Raptor 1 і 2 Raptor 3 від SpaceX виглядає майже голим. Усередині два турбонасоси — для рідкого метану і для рідкого кисню, і кожен обертає власна маленька передкамера: одна багата на метан, інша багата на кисень. Потім увесь цей гарячий газ іде в основну камеру згоряння, а холодний метан дорогою охолоджує стінки камери й сопла.\nЗа словами Маска, у Raptor 3 допоміжні канали перенесли всередину металу, тож теплозахисний екран більше не потрібен. SpaceX вказує масу 1525 кг і тягу близько 250 тонн на рівні моря; на кожному прискорювачі Super Heavy їх 33.\n3D-анімація — спрощена ілюстрація, а не справжня зйомка; внутрішні канали показано умовно.\nSources: SpaceX Raptor 1/2/3 comparison (Aug 2024) · Elon Musk on X (Aug 2024) · SpaceX Starship V3 update (May 2026) · Spaceflight News · Space.com\nNarration: AI voice · 3D animation"
+  }
+ },
+ "file": "/workspace/autonomous-media-pipeline/out/hs_010_raptor_engine/hs_010_raptor_engine.mp4",
+ "thumbnail_file": "/workspace/autonomous-media-pipeline/out/thumbs/hs_010_final.jpg",
+ "playlist": [
+  "spacex"
+ ],
+ "playlistId": "PLRwo7bvTbNNI",
+ "topic_id": "hs_010"
+}

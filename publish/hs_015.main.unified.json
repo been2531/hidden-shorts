@@ -1,0 +1,140 @@
+{
+ "id": "hs_015",
+ "brand": "hidden_systems",
+ "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-28 19:00 KST (Sat); topic approved by owner (pt125u); thumbnail_file = draft, do not set until owner approves",
+ "title": "AI Data Center Rack: Why It Needs Liquid Cooling 🤔",
+ "title_keywords": [
+  "AI data center"
+ ],
+ "title_keywords_secondary": [
+  "server rack",
+  "liquid cooling",
+  "GB200 NVL72",
+  "Nvidia GPU rack"
+ ],
+ "title_alternatives": [
+  "AI Server Rack: What's Inside 72 GPUs? 🤔",
+  "Nvidia AI Rack: What's Inside? 🤔"
+ ],
+ "description": "This AI rack draws about 120 kilowatts, so it's cooled by liquid. Slide out the trays: eighteen compute trays, each with four GPUs and two CPUs. That's 72 GPUs, and Nvidia says they act like one giant GPU. Nine switch trays sit in the middle; behind them, over 5,000 copper cables link every GPU. Why copper? Reportedly, optics would add another 20 kilowatts.\nA cold plate sits on each chip. Nvidia says coolant enters near 45 °C and leaves near 65 °C. Pipes at the back carry the heat out to the building's cooling. The whole rack weighs about 3,000 lb (1.36 t). Based on Nvidia's documented GB200 NVL72 rack.\n3D animation is a simplified illustration of a generic GPU rack (no logo); tray sizes, cable count and tube routing are illustrative.\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation\n#shorts #ai #datacenter #nvidia #liquidcooling",
+ "hashtags": [
+  "#shorts",
+  "#ai",
+  "#datacenter",
+  "#nvidia",
+  "#liquidcooling"
+ ],
+ "tags": [
+  "ai data center",
+  "data center",
+  "server rack",
+  "gpu rack",
+  "liquid cooling",
+  "nvidia",
+  "gb200 nvl72",
+  "nvl72",
+  "blackwell",
+  "cold plate",
+  "nvlink",
+  "ai infrastructure",
+  "how it works",
+  "3d animation",
+  "hidden systems"
+ ],
+ "categoryId": "28",
+ "defaultLanguage": "en",
+ "defaultAudioLanguage": "en",
+ "made_for_kids": false,
+ "altered_content": true,
+ "publish_at_kst": "2026-11-28T19:00",
+ "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-28 19:00 KST (Sat, Tue/Thu/Sat cadence). Topic approved by owner (pt125u). Generic rack geometry, no Nvidia logo; Nvidia claims attributed; optics +20 kW attributed as reported (The Register). No URL in description (house rule). Sources: research/trends/2026-11-04_ai_rack.md. Thumbnail out/thumbs/hs_015_final.jpg - do not set until owner approves. Hour rotation test (owner via Routinizer t32u/t33u, no dawn hours): 19:00 KST.",
+ "localizations": {
+  "ar": {
+   "title": "رف مركز بيانات الذكاء الاصطناعي: لماذا يحتاج تبريدًا سائلًا؟ 🤔",
+   "description": "يستهلك رف الذكاء الاصطناعي هذا نحو 120 كيلوواط، لذلك يُبرَّد بالسائل. اسحب الأدراج: ثمانية عشر درج حوسبة، في كل منها أربع وحدات GPU ووحدتا CPU. أي اثنتان وسبعون GPU، وتقول Nvidia إنها تعمل كأنها GPU واحدة عملاقة. في المنتصف تسعة أدراج تبديل، وخلفها أكثر من خمسة آلاف كابل نحاسي تربط كل وحدات GPU. لماذا النحاس؟ تشير التقارير إلى أن الألياف الضوئية كانت ستضيف عشرين كيلوواط أخرى.\nفوق كل شريحة لوح تبريد. يدخل سائل التبريد عند نحو 45 درجة مئوية ويخرج عند نحو 65. تحمل الأنابيب الخلفية الحرارة إلى نظام تبريد المبنى. يزن الرف نحو ثلاثة آلاف رطل.\nالرسوم ثلاثية الأبعاد توضيحية مبسطة لرف عام.\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "bn": {
+   "title": "এআই ডেটা সেন্টার র‍্যাক: কেন তরল কুলিং লাগে? 🤔",
+   "description": "এই এআই র‍্যাক প্রায় ১২০ কিলোওয়াট বিদ্যুৎ টানে, তাই একে তরল দিয়ে ঠান্ডা রাখা হয়। ট্রেগুলো টেনে বের করুন: আঠারোটি কম্পিউট ট্রে, প্রতিটিতে চারটি GPU আর দুটি CPU। মোট বাহাত্তরটি GPU; Nvidia বলে এগুলো একটি বিশাল GPU-র মতো কাজ করে। মাঝখানে নয়টি সুইচ ট্রে, পেছনে পাঁচ হাজারেরও বেশি তামার কেবল সব GPU যুক্ত করে। কেন তামা? জানা যায়, অপটিক্স আরও বিশ কিলোওয়াট যোগ করত।\nপ্রতিটি চিপের ওপর একটি কোল্ড প্লেট। কুল্যান্ট ঢোকে প্রায় ৪৫ ডিগ্রি সেলসিয়াসে, বেরোয় প্রায় ৬৫-তে। পেছনের পাইপ সেই তাপ ভবনের কুলিং ব্যবস্থায় নিয়ে যায়। পুরো র‍্যাকের ওজন প্রায় তিন হাজার পাউন্ড।\n3D অ্যানিমেশন একটি সাধারণ র‍্যাকের সরলীকৃত চিত্রণ।\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "de": {
+   "title": "KI-Rechenzentrum-Rack: Warum es Flüssigkühlung braucht 🤔",
+   "description": "Dieses KI-Rack zieht rund 120 Kilowatt – deshalb wird es mit Flüssigkeit gekühlt. Zieh die Einschübe heraus: achtzehn Compute-Trays mit je vier GPUs und zwei CPUs. Das sind zweiundsiebzig GPUs; laut Nvidia arbeiten sie wie eine riesige GPU. In der Mitte sitzen neun Switch-Trays, dahinter verbinden über fünftausend Kupferkabel jede GPU. Warum Kupfer? Berichten zufolge hätte Optik zwanzig Kilowatt mehr gekostet.\nAuf jedem Chip sitzt eine Kühlplatte. Das Kühlmittel kommt mit etwa 45 Grad herein und geht mit etwa 65 Grad Celsius. Rohre auf der Rückseite bringen die Wärme zur Gebäudekühlung. Das ganze Rack wiegt rund 1,36 Tonnen.\nDie 3D-Animation ist eine vereinfachte Illustration eines generischen Racks.\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "es": {
+   "title": "Rack de centro de datos de IA: ¿por qué necesita refrigeración líquida? 🤔",
+   "description": "Este rack de IA consume unos 120 kilovatios, así que se enfría con líquido. Saca las bandejas: dieciocho bandejas de cómputo, cada una con cuatro GPU y dos CPU. Son setenta y dos GPU; Nvidia dice que funcionan como una sola GPU gigante. En el centro hay nueve bandejas de switches y, detrás, más de cinco mil cables de cobre conectan todas las GPU. ¿Por qué cobre? Según informes, la óptica habría sumado veinte kilovatios más.\nSobre cada chip va una placa fría. El refrigerante entra a unos 45 grados y sale a unos 65 grados Celsius. Las tuberías traseras llevan el calor a la refrigeración del edificio. El rack pesa unas tres mil libras.\nLa animación 3D es una ilustración simplificada de un rack genérico.\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "fr": {
+   "title": "Baie de data center IA : pourquoi un refroidissement liquide ? 🤔",
+   "description": "Cette baie IA consomme environ 120 kilowatts, d'où son refroidissement liquide. Sors les tiroirs : dix-huit tiroirs de calcul, chacun avec quatre GPU et deux CPU. Soit soixante-douze GPU ; Nvidia dit qu'ils agissent comme un seul GPU géant. Au milieu, neuf tiroirs de commutation ; derrière, plus de cinq mille câbles en cuivre relient tous les GPU. Pourquoi le cuivre ? L'optique aurait ajouté vingt kilowatts, selon la presse.\nUne plaque froide recouvre chaque puce. Le liquide entre vers 45 degrés et ressort vers 65 degrés Celsius. Des tuyaux à l'arrière évacuent la chaleur vers le refroidissement du bâtiment. La baie pèse environ 1,36 tonne.\nL'animation 3D est une illustration simplifiée d'une baie générique.\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "he": {
+   "title": "ארון שרתי AI: למה הוא צריך קירור נוזלי? 🤔",
+   "description": "ארון ה-AI הזה צורך כ-120 קילוואט, ולכן הוא מקורר בנוזל. שלפו את המגשים: שמונה-עשר מגשי מחשוב, בכל אחד ארבעה GPU ושני CPU. כלומר שבעים ושניים GPU, ולפי Nvidia הם פועלים כמו GPU ענק אחד. באמצע תשעה מגשי מתגים, ומאחוריהם יותר מחמשת אלפים כבלי נחושת מחברים את כל ה-GPU. למה נחושת? לפי הדיווחים, סיבים אופטיים היו מוסיפים עוד עשרים קילוואט.\nעל כל שבב יושבת פלטת קירור. נוזל הקירור נכנס בכ-45 מעלות ויוצא בכ-65 מעלות צלזיוס. צינורות מאחור מוליכים את החום אל מערכת הקירור של הבניין. הארון שוקל כ-1.36 טון.\nהאנימציה בתלת-ממד היא המחשה מפושטת של ארון כללי.\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "hi": {
+   "title": "AI डेटा सेंटर रैक: इसे लिक्विड कूलिंग क्यों चाहिए? 🤔",
+   "description": "यह AI रैक लगभग 120 किलोवाट बिजली लेता है, इसलिए इसे तरल से ठंडा किया जाता है। ट्रे बाहर खींचिए: अठारह कंप्यूट ट्रे, हर एक में चार GPU और दो CPU। यानी बहत्तर GPU; Nvidia कहती है कि वे एक विशाल GPU की तरह काम करते हैं। बीच में नौ स्विच ट्रे हैं, और उनके पीछे पाँच हज़ार से ज़्यादा तांबे के केबल हर GPU को जोड़ते हैं। तांबा क्यों? रिपोर्टों के मुताबिक़ ऑप्टिक्स से बीस किलोवाट और बढ़ जाते।\nहर चिप पर एक कोल्ड प्लेट है। कूलेंट लगभग 45 डिग्री पर अंदर जाता है और लगभग 65 डिग्री सेल्सियस पर निकलता है। पीछे की पाइपें गर्मी को इमारत की कूलिंग तक ले जाती हैं। पूरा रैक लगभग तीन हज़ार पाउंड का है।\n3D एनिमेशन एक सामान्य रैक का सरल चित्रण है।\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "id": {
+   "title": "Rak Data Center AI: Kenapa Butuh Pendingin Cair? 🤔",
+   "description": "Rak AI ini menyedot sekitar 120 kilowatt, jadi didinginkan dengan cairan. Tarik keluar baki-bakinya: delapan belas baki komputasi, masing-masing berisi empat GPU dan dua CPU. Totalnya tujuh puluh dua GPU; menurut Nvidia, semuanya bekerja seperti satu GPU raksasa. Di tengah ada sembilan baki switch, dan di belakangnya lebih dari lima ribu kabel tembaga menghubungkan semua GPU. Kenapa tembaga? Kabarnya, optik akan menambah dua puluh kilowatt lagi.\nDi atas tiap chip ada pelat pendingin. Cairan masuk sekitar 45 derajat dan keluar sekitar 65 derajat Celsius. Pipa di belakang membawa panas ke sistem pendingin gedung. Raknya berbobot sekitar 1,36 ton.\nAnimasi 3D ini ilustrasi sederhana rak generik.\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "it": {
+   "title": "Rack per data center IA: perché serve il raffreddamento a liquido 🤔",
+   "description": "Questo rack IA assorbe circa 120 kilowatt, quindi è raffreddato a liquido. Estrai i cassetti: diciotto vassoi di calcolo, ognuno con quattro GPU e due CPU. Sono settantadue GPU; secondo Nvidia agiscono come un'unica GPU gigante. Al centro ci sono nove vassoi switch e, dietro, oltre cinquemila cavi di rame collegano ogni GPU. Perché il rame? Secondo le cronache, l'ottica avrebbe aggiunto altri venti kilowatt.\nSu ogni chip c'è una piastra fredda. Il liquido entra a circa 45 gradi ed esce a circa 65 gradi Celsius. I tubi sul retro portano il calore al raffreddamento dell'edificio. Il rack pesa circa 1,36 tonnellate.\nL'animazione 3D è un'illustrazione semplificata di un rack generico.\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "ja": {
+   "title": "AIデータセンターのラック:なぜ液冷が必要? 🤔",
+   "description": "このAIラックの消費電力は約120キロワット。だから液体で冷やします。トレイを引き出すと、計算トレイが18枚、それぞれにGPU4基とCPU2基。合計72基のGPUを、Nvidiaは「ひとつの巨大なGPUのように動く」と説明しています。中央には9枚のスイッチトレイ、その背後で5,000本を超える銅ケーブルがすべてのGPUをつなぎます。なぜ銅? 報道によれば、光にすると20キロワット増えるからです。\n各チップの上にはコールドプレート。冷却液は約45度で入り、約65度で出ていきます。背面の配管がその熱を建物の冷却設備へ運びます。ラック全体の重さは約1.36トン。\n3Dアニメーションは一般的なラックを簡略化したイメージです。\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "ko": {
+   "title": "AI 데이터센터 랙: 왜 액체 냉각이 필요할까? 🤔",
+   "description": "이 AI 랙은 약 120킬로와트를 씁니다. 그래서 액체로 식히죠. 트레이를 빼 보면 컴퓨트 트레이 18개, 각각 GPU 4개와 CPU 2개. 합치면 GPU 72개, 엔비디아는 이게 하나의 거대한 GPU처럼 움직인다고 말합니다. 가운데엔 스위치 트레이 9개, 그 뒤에서 구리 케이블 5천 개 이상이 모든 GPU를 잇습니다. 왜 구리일까? 보도에 따르면 광으로 바꾸면 20킬로와트가 더 든다고 합니다.\n칩마다 콜드 플레이트가 붙어 있습니다. 냉각수는 약 45도로 들어가 약 65도로 나옵니다. 뒤쪽 배관이 그 열을 건물 냉각 설비로 보냅니다. 랙 전체 무게는 약 1.36톤.\n3D 애니메이션은 일반 랙을 단순화한 일러스트입니다.\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "ml": {
+   "title": "AI ഡാറ്റാ സെന്റർ റാക്ക്: എന്തിന് ലിക്വിഡ് കൂളിങ്? 🤔",
+   "description": "ഈ AI റാക്ക് ഏകദേശം 120 കിലോവാട്ട് വൈദ്യുതി എടുക്കുന്നു, അതിനാൽ ദ്രാവകം കൊണ്ട് തണുപ്പിക്കുന്നു. ട്രേകൾ പുറത്തെടുക്കൂ: പതിനെട്ട് കമ്പ്യൂട്ട് ട്രേകൾ, ഓരോന്നിലും നാല് GPU-യും രണ്ട് CPU-യും. ആകെ എഴുപത്തിരണ്ട് GPU; അവ ഒരു ഭീമൻ GPU പോലെ പ്രവർത്തിക്കുന്നുവെന്ന് Nvidia പറയുന്നു. നടുവിൽ ഒമ്പത് സ്വിച്ച് ട്രേകൾ; പിന്നിൽ അയ്യായിരത്തിലധികം ചെമ്പ് കേബിളുകൾ എല്ലാ GPU-കളെയും ബന്ധിപ്പിക്കുന്നു. എന്തിന് ചെമ്പ്? റിപ്പോർട്ടുകൾ പ്രകാരം ഒപ്റ്റിക്സ് ഇരുപത് കിലോവാട്ട് കൂടി ചേർക്കുമായിരുന്നു.\nഓരോ ചിപ്പിലും ഒരു കോൾഡ് പ്ലേറ്റ്. കൂളന്റ് ഏകദേശം 45 ഡിഗ്രിയിൽ കയറി 65 ഡിഗ്രി സെൽഷ്യസിൽ പുറത്തുവരുന്നു. പിന്നിലെ പൈപ്പുകൾ ആ ചൂട് കെട്ടിടത്തിന്റെ കൂളിങ്ങിലേക്ക് കൊണ്ടുപോകുന്നു. റാക്കിന് ഏകദേശം മൂവായിരം പൗണ്ട് ഭാരമുണ്ട്.\n3D ആനിമേഷൻ ഒരു സാധാരണ റാക്കിന്റെ ലളിത ചിത്രീകരണമാണ്.\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "nl": {
+   "title": "AI-datacenterrack: waarom vloeistofkoeling nodig is 🤔",
+   "description": "Dit AI-rack trekt zo'n 120 kilowatt, dus het wordt met vloeistof gekoeld. Trek de lades uit: achttien compute-trays met elk vier GPU's en twee CPU's. Dat zijn tweeënzeventig GPU's; volgens Nvidia werken ze als één gigantische GPU. In het midden zitten negen switch-trays en daarachter verbinden ruim vijfduizend koperkabels elke GPU. Waarom koper? Optiek zou naar verluidt twintig kilowatt extra kosten.\nOp elke chip zit een koelplaat. Het koelmiddel gaat erin rond 45 graden en komt eruit rond 65 graden Celsius. Leidingen aan de achterkant voeren de warmte af naar de gebouwkoeling. Het rack weegt zo'n 1,36 ton.\nDe 3D-animatie is een vereenvoudigde illustratie van een generiek rack.\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "pa": {
+   "title": "AI ਡਾਟਾ ਸੈਂਟਰ ਰੈਕ: ਇਸਨੂੰ ਲਿਕਵਿਡ ਕੂਲਿੰਗ ਕਿਉਂ ਚਾਹੀਦੀ ਹੈ? 🤔",
+   "description": "ਇਹ AI ਰੈਕ ਲਗਭਗ 120 ਕਿਲੋਵਾਟ ਬਿਜਲੀ ਲੈਂਦਾ ਹੈ, ਇਸ ਲਈ ਇਸਨੂੰ ਤਰਲ ਨਾਲ ਠੰਢਾ ਕੀਤਾ ਜਾਂਦਾ ਹੈ। ਟ੍ਰੇਆਂ ਬਾਹਰ ਕੱਢੋ: ਅਠਾਰਾਂ ਕੰਪਿਊਟ ਟ੍ਰੇਆਂ, ਹਰ ਇੱਕ ਵਿੱਚ ਚਾਰ GPU ਅਤੇ ਦੋ CPU। ਯਾਨੀ ਬਹੱਤਰ GPU; Nvidia ਕਹਿੰਦੀ ਹੈ ਕਿ ਉਹ ਇੱਕ ਵੱਡੇ GPU ਵਾਂਗ ਕੰਮ ਕਰਦੇ ਹਨ। ਵਿਚਕਾਰ ਨੌਂ ਸਵਿੱਚ ਟ੍ਰੇਆਂ ਹਨ, ਅਤੇ ਪਿੱਛੇ ਪੰਜ ਹਜ਼ਾਰ ਤੋਂ ਵੱਧ ਤਾਂਬੇ ਦੀਆਂ ਕੇਬਲਾਂ ਹਰ GPU ਨੂੰ ਜੋੜਦੀਆਂ ਹਨ। ਤਾਂਬਾ ਕਿਉਂ? ਰਿਪੋਰਟਾਂ ਮੁਤਾਬਕ ਆਪਟਿਕਸ ਨਾਲ ਵੀਹ ਕਿਲੋਵਾਟ ਹੋਰ ਲੱਗਦੇ।\nਹਰ ਚਿੱਪ ਉੱਤੇ ਇੱਕ ਕੋਲਡ ਪਲੇਟ ਹੈ। ਕੂਲੈਂਟ ਲਗਭਗ 45 ਡਿਗਰੀ ’ਤੇ ਅੰਦਰ ਜਾਂਦਾ ਹੈ ਅਤੇ ਲਗਭਗ 65 ਡਿਗਰੀ ਸੈਲਸੀਅਸ ’ਤੇ ਨਿਕਲਦਾ ਹੈ। ਪਿਛਲੀਆਂ ਪਾਈਪਾਂ ਗਰਮੀ ਨੂੰ ਇਮਾਰਤ ਦੀ ਕੂਲਿੰਗ ਤੱਕ ਲੈ ਜਾਂਦੀਆਂ ਹਨ। ਪੂਰੇ ਰੈਕ ਦਾ ਭਾਰ ਲਗਭਗ ਤਿੰਨ ਹਜ਼ਾਰ ਪੌਂਡ ਹੈ।\n3D ਐਨੀਮੇਸ਼ਨ ਇੱਕ ਆਮ ਰੈਕ ਦਾ ਸਰਲ ਦ੍ਰਿਸ਼ਟਾਂਤ ਹੈ।\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "pl": {
+   "title": "Szafa AI w centrum danych: dlaczego chłodzi ją ciecz 🤔",
+   "description": "Ta szafa AI pobiera około 120 kilowatów, dlatego chłodzi ją ciecz. Wysuń szuflady: osiemnaście tac obliczeniowych, każda z czterema GPU i dwoma CPU. To siedemdziesiąt dwa GPU; Nvidia twierdzi, że działają jak jeden ogromny GPU. Pośrodku dziewięć tac z przełącznikami, a za nimi ponad pięć tysięcy miedzianych kabli łączy wszystkie GPU. Dlaczego miedź? Podobno optyka dodałaby kolejne dwadzieścia kilowatów.\nNa każdym chipie leży płyta chłodząca. Ciecz wpływa w temperaturze około 45 stopni, a wypływa przy około 65 stopniach Celsjusza. Rury z tyłu odprowadzają ciepło do chłodzenia budynku. Szafa waży około 1,36 tony.\nAnimacja 3D to uproszczona ilustracja typowej szafy.\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "pt": {
+   "title": "Rack de data center de IA: por que precisa de refrigeração líquida? 🤔",
+   "description": "Este rack de IA consome cerca de 120 quilowatts, por isso é resfriado a líquido. Puxe as bandejas: dezoito bandejas de computação, cada uma com quatro GPUs e duas CPUs. São setenta e duas GPUs; a Nvidia diz que elas agem como uma única GPU gigante. No meio ficam nove bandejas de switch e, atrás, mais de cinco mil cabos de cobre ligam todas as GPUs. Por que cobre? Segundo relatos, a óptica somaria mais vinte quilowatts.\nSobre cada chip há uma placa fria. O líquido entra perto de 45 graus e sai perto de 65 graus Celsius. Os canos na parte de trás levam o calor ao resfriamento do prédio. O rack pesa cerca de 1,36 tonelada.\nA animação 3D é uma ilustração simplificada de um rack genérico.\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "ru": {
+   "title": "Стойка ИИ-дата-центра: зачем ей жидкостное охлаждение 🤔",
+   "description": "Эта ИИ-стойка потребляет около 120 киловатт, поэтому её охлаждают жидкостью. Выдвиньте лотки: восемнадцать вычислительных лотков, в каждом четыре GPU и два CPU. Итого семьдесят два GPU; по словам Nvidia, они работают как один гигантский GPU. Посередине девять лотков коммутаторов, а за ними более пяти тысяч медных кабелей связывают все GPU. Почему медь? Как сообщается, оптика добавила бы ещё двадцать киловатт.\nНа каждом чипе — охлаждающая пластина. Жидкость входит при температуре около 45 градусов и выходит при 65 градусах Цельсия. Трубы сзади отводят тепло в систему охлаждения здания. Стойка весит около 1,36 тонны.\n3D-анимация — упрощённая иллюстрация типовой стойки.\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "ta": {
+   "title": "AI டேட்டா சென்டர் ரேக்: ஏன் திரவக் குளிரூட்டல் தேவை? 🤔",
+   "description": "இந்த AI ரேக் சுமார் 120 கிலோவாட் மின்சாரம் எடுக்கிறது, அதனால் திரவத்தால் குளிர்விக்கப்படுகிறது. டிரேக்களை வெளியே இழுங்கள்: பதினெட்டு கம்ப்யூட் டிரேக்கள், ஒவ்வொன்றிலும் நான்கு GPU, இரண்டு CPU. மொத்தம் எழுபத்திரண்டு GPU; அவை ஒரு பெரிய GPU போல இயங்குவதாக Nvidia சொல்கிறது. நடுவில் ஒன்பது ஸ்விட்ச் டிரேக்கள்; பின்னால் ஐயாயிரத்துக்கும் மேற்பட்ட செப்புக் கேபிள்கள் எல்லா GPU-களையும் இணைக்கின்றன. ஏன் செம்பு? அறிக்கைகளின்படி ஆப்டிக்ஸ் இன்னும் இருபது கிலோவாட் சேர்த்திருக்கும்.\nஒவ்வொரு சிப்பின் மேலும் ஒரு கோல்ட் பிளேட். குளிரூட்டி சுமார் 45 டிகிரியில் நுழைந்து சுமார் 65 டிகிரி செல்சியஸில் வெளியேறுகிறது. பின்புறக் குழாய்கள் அந்த வெப்பத்தைக் கட்டடத்தின் குளிரூட்டலுக்குக் கொண்டு செல்கின்றன. ரேக்கின் எடை சுமார் மூவாயிரம் பவுண்டு.\n3D அனிமேஷன் ஒரு பொதுவான ரேக்கின் எளிமைப்படுத்திய விளக்கம்.\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "te": {
+   "title": "AI డేటా సెంటర్ ర్యాక్: దీనికి లిక్విడ్ కూలింగ్ ఎందుకు? 🤔",
+   "description": "ఈ AI ర్యాక్ సుమారు 120 కిలోవాట్ల విద్యుత్ తీసుకుంటుంది, అందుకే ద్రవంతో చల్లబరుస్తారు. ట్రేలను బయటకు లాగండి: పద్దెనిమిది కంప్యూట్ ట్రేలు, ఒక్కోదానిలో నాలుగు GPUలు, రెండు CPUలు. మొత్తం డెబ్బై రెండు GPUలు; అవి ఒకే భారీ GPUలా పనిచేస్తాయని Nvidia చెబుతోంది. మధ్యలో తొమ్మిది స్విచ్ ట్రేలు, వెనుక ఐదు వేలకు పైగా రాగి కేబుళ్లు ప్రతి GPUను కలుపుతాయి. రాగి ఎందుకు? నివేదికల ప్రకారం ఆప్టిక్స్ వల్ల మరో ఇరవై కిలోవాట్లు పెరిగేవి.\nప్రతి చిప్‌పై ఒక కోల్డ్ ప్లేట్ ఉంటుంది. కూలెంట్ సుమారు 45 డిగ్రీల వద్ద లోపలికి వెళ్లి, సుమారు 65 డిగ్రీల సెల్సియస్ వద్ద బయటకు వస్తుంది. వెనుక పైపులు ఆ వేడిని భవనం కూలింగ్‌కు తీసుకెళ్తాయి. ర్యాక్ బరువు సుమారు మూడు వేల పౌండ్లు.\n3D యానిమేషన్ ఒక సాధారణ ర్యాక్ యొక్క సరళీకరించిన చిత్రణ.\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  },
+  "uk": {
+   "title": "Стійка ШІ-дата-центру: навіщо їй рідинне охолодження 🤔",
+   "description": "Ця ШІ-стійка споживає близько 120 кіловат, тому її охолоджують рідиною. Висуньте лотки: вісімнадцять обчислювальних лотків, у кожному чотири GPU і два CPU. Разом сімдесят два GPU; за словами Nvidia, вони працюють як один гігантський GPU. Посередині дев'ять лотків комутаторів, а за ними понад п'ять тисяч мідних кабелів з'єднують усі GPU. Чому мідь? Як повідомляється, оптика додала б ще двадцять кіловат.\nНа кожному чипі — охолоджувальна пластина. Рідина входить за температури близько 45 градусів і виходить за 65 градусів Цельсія. Труби ззаду відводять тепло до системи охолодження будівлі. Стійка важить близько 1,36 тонни.\n3D-анімація — спрощена ілюстрація типової стійки.\nSources: NVIDIA GB200 NVL72 page & DGX GB rack user guide · NVIDIA OCP blog · The Register · DatacenterDynamics · Supermicro NVL72 datasheet\nNarration: AI voice · 3D animation"
+  }
+ },
+ "file": "/workspace/autonomous-media-pipeline/out/hs_015_ai_rack/hs_015_ai_rack.mp4",
+ "thumbnail_file": "/workspace/autonomous-media-pipeline/out/thumbs/hs_015_final.jpg",
+ "playlist": [
+  "infrastructure"
+ ],
+ "playlistId": "PLNEtcvF2rYRY",
+ "topic_id": "hs_015"
+}

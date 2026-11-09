@@ -1,0 +1,139 @@
+{
+ "id": "hs_014",
+ "brand": "hidden_systems",
+ "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-26 08:00 KST (Thu); topic approved by owner (pt125u); thumbnail_file = draft, do not set until owner approves",
+ "title": "Padlock: How The Right Key Actually Works 🤔",
+ "title_keywords": [
+  "padlock"
+ ],
+ "title_keywords_secondary": [
+  "pin tumbler lock",
+  "how a lock works",
+  "how a key works",
+  "lock mechanism"
+ ],
+ "title_alternatives": [
+  "Padlock: What's Inside A Cheap Lock? 🤔",
+  "Pin Tumbler Lock: How A Key Opens It 🤔"
+ ],
+ "description": "Only one key opens this padlock, and the secret is a few tiny heights. Peel it apart: the body is a stack of steel plates, riveted together. Inside: a plug you turn, with four pin stacks pressing on it. Each stack is a key pin, a driver pin and a spring. With no key, the drivers block the gap.\nSlide in the right key and each cut lifts its split to exactly the gap: the shear line. A wrong key leaves one pin too high or too low. Stuck. Turn it, and two steel balls slip out of the shackle's notches so it pops free. The idea is ancient, but Linus Yale Jr. patented this flat-key design in 1865.\n3D animation is a simplified illustration of a generic laminated padlock (no brand); pin heights and the cam/ball layout are illustrative.\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation\n#shorts #padlock #lock #howitworks #engineering",
+ "hashtags": [
+  "#shorts",
+  "#padlock",
+  "#lock",
+  "#howitworks",
+  "#engineering"
+ ],
+ "tags": [
+  "padlock",
+  "pin tumbler lock",
+  "how a lock works",
+  "how a key works",
+  "lock mechanism",
+  "shear line",
+  "lock cutaway",
+  "laminated padlock",
+  "linus yale",
+  "locksmith",
+  "engineering",
+  "how it works",
+  "3d animation",
+  "hidden systems"
+ ],
+ "categoryId": "28",
+ "defaultLanguage": "en",
+ "defaultAudioLanguage": "en",
+ "made_for_kids": false,
+ "altered_content": true,
+ "publish_at_kst": "2026-11-26T08:00",
+ "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-26 08:00 KST (Thu, Tue/Thu/Sat cadence). Topic approved by owner (pt125u). Generic padlock geometry, no brand/logo; no picking instructions. Yale 1865 = flat-key patent US 48,475. No URL in description (house rule). Sources: research/trends/2026-11-04_padlock.md. Thumbnail out/thumbs/hs_014_final.jpg - do not set until owner approves. Hour rotation test (owner via Routinizer t32u/t33u, no dawn hours): 08:00 KST.",
+ "localizations": {
+  "ar": {
+   "title": "القفل: كيف يعمل المفتاح الصحيح فعلًا؟ 🤔",
+   "description": "مفتاح واحد فقط يفتح هذا القفل، والسر ارتفاعات صغيرة. افصله: الجسم رزمة من الصفائح الفولاذية المثبتة بالمسامير. في الداخل أسطوانة تدور، وفوقها أربع مجموعات من المسامير. كل مجموعة: مسمار مفتاح، ومسمار دافع، ونابض. من دون مفتاح، تسد المسامير الدافعة الفجوة.\nالمفتاح الصحيح يرفع كل فاصل إلى الفجوة تمامًا: خط القص. المفتاح الخاطئ يترك مسمارًا أعلى أو أدنى من اللازم، فيعلق. أدِر المفتاح: تنزلق كرتان فولاذيتان من شقوق الحلقة فتنفتح. الفكرة قديمة، لكن لينوس ييل الابن سجّل براءة تصميم المفتاح المسطح عام 1865.\nالرسوم ثلاثية الأبعاد توضيحية مبسطة لقفل عام.\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "bn": {
+   "title": "প্যাডলক: সঠিক চাবি আসলে কীভাবে কাজ করে? 🤔",
+   "description": "এই তালা খোলে মাত্র একটি চাবিতে, আর রহস্য কয়েকটি ছোট্ট উচ্চতা। খুলে ফেলুন: বডিটা রিভেট করা ইস্পাতের পাতের স্তূপ। ভেতরে একটি ঘোরানো প্লাগ, তার ওপর চারটি পিনের স্তূপ। প্রতিটিতে একটি কী পিন, একটি ড্রাইভার পিন আর একটি স্প্রিং। চাবি ছাড়া ড্রাইভার পিন ফাঁকটা আটকে রাখে।\nসঠিক চাবি প্রতিটি জোড়কে ঠিক ফাঁকে তোলে: শিয়ার লাইন। ভুল চাবি একটি পিনকে বেশি বা কম তোলে, তাই আটকে যায়। চাবি ঘোরান: দুটি স্টিলের বল শ্যাকলের খাঁজ থেকে সরে যায়, আর শ্যাকল লাফিয়ে খোলে। ধারণাটি প্রাচীন, তবে লিনাস ইয়েল জুনিয়র ১৮৬৫ সালে চ্যাপ্টা চাবির নকশার পেটেন্ট নেন।\n3D অ্যানিমেশন একটি সাধারণ তালার সরলীকৃত চিত্রণ।\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "de": {
+   "title": "Vorhängeschloss: So funktioniert der richtige Schlüssel 🤔",
+   "description": "Nur ein Schlüssel öffnet dieses Schloss – das Geheimnis sind ein paar winzige Höhen. Zerlegt: Der Körper ist ein Stapel vernieteter Stahlplatten. Innen sitzt ein drehbarer Kern mit vier Stiftsäulen. Jede Säule: ein Kernstift, ein Gehäusestift und eine Feder. Ohne Schlüssel blockieren die Gehäusestifte den Spalt.\nDer richtige Schlüssel hebt jede Trennstelle genau auf den Spalt: die Scherlinie. Ein falscher lässt einen Stift zu hoch oder zu tief – es klemmt. Dreh ihn: Zwei Stahlkugeln rutschen aus den Kerben des Bügels, und er springt auf. Die Idee ist uralt, aber Linus Yale Jr. ließ sich 1865 dieses Flachschlüssel-Design patentieren.\nDie 3D-Animation ist eine vereinfachte Illustration eines generischen Schlosses.\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "es": {
+   "title": "Candado: así funciona de verdad la llave correcta 🤔",
+   "description": "Solo una llave abre este candado, y el secreto son unas alturas diminutas. Desármalo: el cuerpo es una pila de placas de acero remachadas. Dentro hay un rotor que gira con cuatro columnas de pernos. Cada una: un perno de llave, un perno conductor y un muelle. Sin llave, los conductores bloquean la ranura.\nLa llave correcta sube cada división justo a la ranura: la línea de corte. Una llave equivocada deja un perno demasiado alto o bajo, y se atasca. Gírala: dos bolas de acero salen de las muescas del arco y este salta. La idea es antigua, pero Linus Yale Jr. patentó este diseño de llave plana en 1865.\nLa animación 3D es una ilustración simplificada de un candado genérico.\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "fr": {
+   "title": "Cadenas : comment fonctionne vraiment la bonne clé 🤔",
+   "description": "Une seule clé ouvre ce cadenas, et le secret tient à quelques hauteurs minuscules. Démonte-le : le corps est une pile de plaques d'acier rivetées. Dedans, un rotor qui tourne et quatre colonnes de goupilles. Chacune : une goupille de clé, une contre-goupille et un ressort. Sans clé, les contre-goupilles bloquent l'interstice.\nLa bonne clé place chaque séparation pile sur l'interstice : la ligne de cisaillement. Une mauvaise clé laisse une goupille trop haute ou trop basse : bloqué. Tourne : deux billes d'acier sortent des encoches de l'anse, qui saute. L'idée est ancienne, mais Linus Yale Jr. a breveté ce modèle à clé plate en 1865.\nL'animation 3D est une illustration simplifiée d'un cadenas générique.\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "he": {
+   "title": "מנעול תלייה: איך המפתח הנכון באמת עובד? 🤔",
+   "description": "רק מפתח אחד פותח את המנעול הזה, והסוד הוא כמה גבהים זעירים. פרקו אותו: הגוף הוא ערימת לוחות פלדה מסומררים. בפנים יש צילינדר מסתובב עם ארבע ערמות פינים. בכל ערמה: פין מפתח, פין דוחף וקפיץ. בלי מפתח, הפינים הדוחפים חוסמים את המרווח.\nהמפתח הנכון מרים כל חיבור בדיוק אל המרווח: קו הגזירה. מפתח שגוי משאיר פין גבוה או נמוך מדי, ונתקע. סובבו: שני כדורי פלדה מחליקים מהחריצים של הקשת, והיא קופצת. הרעיון עתיק, אבל לינוס ייל הבן רשם פטנט על עיצוב המפתח השטוח ב-1865.\nהאנימציה בתלת-ממד היא המחשה מפושטת של מנעול כללי.\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "hi": {
+   "title": "पैडलॉक: सही चाबी असल में कैसे काम करती है? 🤔",
+   "description": "इस ताले को सिर्फ़ एक चाबी खोलती है, और राज़ है कुछ बेहद छोटी ऊँचाइयाँ। खोलिए: बॉडी रिवेट की हुई स्टील प्लेटों का ढेर है। अंदर घूमने वाला प्लग और उस पर चार पिन स्टैक। हर स्टैक में एक की पिन, एक ड्राइवर पिन और एक स्प्रिंग। बिना चाबी के ड्राइवर पिन गैप को रोकते हैं।\nसही चाबी हर जोड़ को ठीक गैप तक उठाती है: शियर लाइन। गलत चाबी एक पिन को ज़्यादा ऊँचा या नीचा छोड़ देती है, और ताला अटक जाता है। चाबी घुमाइए: दो स्टील बॉल शैकल के खाँचों से निकलती हैं और शैकल उछलकर खुलता है। विचार प्राचीन है, पर लाइनस येल जूनियर ने 1865 में इस चपटी चाबी के डिज़ाइन का पेटेंट लिया।\n3D एनिमेशन एक सामान्य ताले का सरल चित्रण है।\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "id": {
+   "title": "Gembok: Begini Cara Kunci yang Benar Bekerja 🤔",
+   "description": "Hanya satu kunci yang bisa membuka gembok ini, dan rahasianya beberapa ketinggian mungil. Bongkar: badannya tumpukan pelat baja yang dikeling. Di dalamnya ada silinder putar dengan empat tumpukan pin. Tiap tumpukan: pin kunci, pin pendorong, dan pegas. Tanpa kunci, pin pendorong menghalangi celah.\nKunci yang benar mengangkat tiap sambungan tepat ke celah: garis geser. Kunci yang salah membuat satu pin terlalu tinggi atau rendah, jadi macet. Putar: dua bola baja keluar dari takik pada sengkang, dan gembok terbuka. Idenya kuno, tapi Linus Yale Jr. mematenkan desain kunci pipih ini pada 1865.\nAnimasi 3D ini ilustrasi sederhana gembok generik.\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "it": {
+   "title": "Lucchetto: come funziona davvero la chiave giusta 🤔",
+   "description": "Solo una chiave apre questo lucchetto, e il segreto sono poche altezze minuscole. Smontalo: il corpo è una pila di piastre d'acciaio rivettate. Dentro c'è un rotore che gira con quattro colonne di perni. Ognuna: un perno chiave, un controperno e una molla. Senza chiave, i controperni bloccano la fessura.\nLa chiave giusta porta ogni separazione esattamente sulla fessura: la linea di taglio. Una chiave sbagliata lascia un perno troppo alto o troppo basso: bloccato. Girala: due sfere d'acciaio escono dalle tacche dell'arco, che scatta su. L'idea è antica, ma Linus Yale Jr. brevettò questo design a chiave piatta nel 1865.\nL'animazione 3D è un'illustrazione semplificata di un lucchetto generico.\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "ja": {
+   "title": "南京錠:正しい鍵だけが開くしくみ 🤔",
+   "description": "この南京錠を開けられるのは1本の鍵だけ。秘密は小さな「高さ」です。分解すると、本体はリベット留めの鋼板の積み重ね。中には回るシリンダーと4本のピン列。各列はキーピン、ドライバーピン、バネ。鍵がないと、ドライバーピンが隙間をふさぎます。\n正しい鍵は、すべての境目をぴったり隙間にそろえます。これがシアライン。違う鍵だとピンが高すぎたり低すぎたりして、回りません。回すと、2個の鋼球がシャックルの溝から外れ、ポンと開きます。発想は古代からありますが、平たい鍵のこの設計は1865年にライナス・イェール・ジュニアが特許を取りました。\n3Dアニメーションは一般的な南京錠を簡略化したイメージです。\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "ko": {
+   "title": "자물쇠: 맞는 열쇠는 어떻게 열까? 🤔",
+   "description": "이 자물쇠는 열쇠 하나로만 열립니다. 비밀은 아주 작은 높이 몇 개죠. 분해하면 몸체는 리벳으로 고정한 강철판 더미입니다. 안에는 돌아가는 플러그와 핀 묶음 네 개. 각 묶음은 키 핀, 드라이버 핀, 스프링. 열쇠가 없으면 드라이버 핀이 틈을 막습니다.\n맞는 열쇠는 모든 경계를 딱 그 틈에 맞춥니다. 이게 시어 라인. 틀린 열쇠는 핀 하나가 너무 높거나 낮아서 걸립니다. 돌리면 강철 볼 두 개가 걸쇠 홈에서 빠지고, 걸쇠가 튀어 오릅니다. 아이디어는 아주 오래됐지만, 이 납작한 열쇠 설계는 1865년 라이너스 예일 주니어가 특허를 냈습니다.\n3D 애니메이션은 일반 자물쇠를 단순화한 일러스트입니다.\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "ml": {
+   "title": "പൂട്ട്: ശരിയായ താക്കോൽ എങ്ങനെ പ്രവർത്തിക്കുന്നു? 🤔",
+   "description": "ഈ പൂട്ട് തുറക്കുന്നത് ഒരേയൊരു താക്കോൽ കൊണ്ടാണ്; രഹസ്യം ചില ചെറിയ ഉയരങ്ങളാണ്. അഴിച്ചുനോക്കൂ: ബോഡി റിവറ്റ് ചെയ്ത ഉരുക്ക് തകിടുകളുടെ അട്ടിയാണ്. ഉള്ളിൽ തിരിയുന്ന പ്ലഗും നാല് പിൻ നിരകളും. ഓരോന്നിലും ഒരു കീ പിൻ, ഒരു ഡ്രൈവർ പിൻ, ഒരു സ്പ്രിങ്. താക്കോലില്ലെങ്കിൽ ഡ്രൈവർ പിന്നുകൾ വിടവ് അടയ്ക്കുന്നു.\nശരിയായ താക്കോൽ ഓരോ ജോയിന്റും കൃത്യം വിടവിലെത്തിക്കുന്നു: ഷിയർ ലൈൻ. തെറ്റായ താക്കോൽ ഒരു പിൻ കൂടുതൽ ഉയരത്തിലോ താഴെയോ വിടുന്നു, കുടുങ്ങുന്നു. തിരിക്കൂ: രണ്ട് ഉരുക്ക് ഉണ്ടകൾ ഷാക്കിളിന്റെ കുഴികളിൽ നിന്ന് മാറി, അത് തുറക്കുന്നു. ആശയം പുരാതനമാണ്, പക്ഷേ ഈ പരന്ന താക്കോൽ ഡിസൈന് 1865-ൽ ലിനസ് യേൽ ജൂനിയർ പേറ്റന്റ് നേടി.\n3D ആനിമേഷൻ ഒരു സാധാരണ പൂട്ടിന്റെ ലളിത ചിത്രീകരണമാണ്.\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "nl": {
+   "title": "Hangslot: zo werkt de juiste sleutel echt 🤔",
+   "description": "Maar één sleutel opent dit hangslot, en het geheim is een paar piepkleine hoogtes. Haal het uit elkaar: de behuizing is een stapel geklonken staalplaten. Binnenin zit een draaibare cilinder met vier pinstapels. Elke stapel: een sleutelpin, een drijfpin en een veer. Zonder sleutel blokkeren de drijfpinnen de spleet.\nDe juiste sleutel tilt elke scheiding precies tot de spleet: de breeklijn. Een verkeerde sleutel laat één pin te hoog of te laag staan: vast. Draai hem: twee stalen kogels glippen uit de inkepingen van de beugel, en die springt open. Het idee is oeroud, maar Linus Yale Jr. patenteerde dit platte-sleutelontwerp in 1865.\nDe 3D-animatie is een vereenvoudigde illustratie van een generiek slot.\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "pa": {
+   "title": "ਤਾਲਾ: ਸਹੀ ਚਾਬੀ ਅਸਲ ਵਿੱਚ ਕਿਵੇਂ ਕੰਮ ਕਰਦੀ ਹੈ? 🤔",
+   "description": "ਇਹ ਤਾਲਾ ਸਿਰਫ਼ ਇੱਕ ਚਾਬੀ ਨਾਲ ਖੁੱਲ੍ਹਦਾ ਹੈ, ਅਤੇ ਰਾਜ਼ ਹੈ ਕੁਝ ਨਿੱਕੀਆਂ ਉਚਾਈਆਂ। ਖੋਲ੍ਹੋ: ਬਾਡੀ ਰਿਵਟ ਕੀਤੀਆਂ ਸਟੀਲ ਪਲੇਟਾਂ ਦਾ ਢੇਰ ਹੈ। ਅੰਦਰ ਘੁੰਮਣ ਵਾਲਾ ਪਲੱਗ ਅਤੇ ਚਾਰ ਪਿੰਨ ਸਟੈਕ। ਹਰ ਸਟੈਕ ਵਿੱਚ ਇੱਕ ਕੀ ਪਿੰਨ, ਇੱਕ ਡਰਾਈਵਰ ਪਿੰਨ ਅਤੇ ਇੱਕ ਸਪ੍ਰਿੰਗ। ਬਿਨਾਂ ਚਾਬੀ ਦੇ ਡਰਾਈਵਰ ਪਿੰਨ ਪਾੜ ਨੂੰ ਰੋਕਦੇ ਹਨ।\nਸਹੀ ਚਾਬੀ ਹਰ ਜੋੜ ਨੂੰ ਬਿਲਕੁਲ ਪਾੜ ਤੱਕ ਚੁੱਕਦੀ ਹੈ: ਸ਼ੀਅਰ ਲਾਈਨ। ਗਲਤ ਚਾਬੀ ਇੱਕ ਪਿੰਨ ਨੂੰ ਬਹੁਤ ਉੱਚਾ ਜਾਂ ਨੀਵਾਂ ਛੱਡ ਦਿੰਦੀ ਹੈ, ਅਤੇ ਤਾਲਾ ਅਟਕ ਜਾਂਦਾ ਹੈ। ਚਾਬੀ ਘੁਮਾਓ: ਦੋ ਸਟੀਲ ਗੇਂਦਾਂ ਸ਼ੈਕਲ ਦੇ ਖਾਂਚਿਆਂ ਤੋਂ ਨਿਕਲ ਜਾਂਦੀਆਂ ਹਨ ਅਤੇ ਤਾਲਾ ਖੁੱਲ੍ਹ ਜਾਂਦਾ ਹੈ। ਵਿਚਾਰ ਪੁਰਾਣਾ ਹੈ, ਪਰ ਲਾਈਨਸ ਯੇਲ ਜੂਨੀਅਰ ਨੇ 1865 ਵਿੱਚ ਇਸ ਚਪਟੀ ਚਾਬੀ ਦੇ ਡਿਜ਼ਾਈਨ ਦਾ ਪੇਟੈਂਟ ਲਿਆ।\n3D ਐਨੀਮੇਸ਼ਨ ਇੱਕ ਆਮ ਤਾਲੇ ਦਾ ਸਰਲ ਦ੍ਰਿਸ਼ਟਾਂਤ ਹੈ।\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "pl": {
+   "title": "Kłódka: jak naprawdę działa właściwy klucz 🤔",
+   "description": "Tę kłódkę otwiera tylko jeden klucz, a sekretem jest kilka maleńkich wysokości. Rozbierz ją: korpus to stos nitowanych stalowych płytek. W środku obracany rdzeń i cztery kolumny bolców. Każda: bolec klucza, przeciwbolec i sprężyna. Bez klucza przeciwbolce blokują szczelinę.\nWłaściwy klucz podnosi każde rozdzielenie dokładnie do szczeliny: linii ścinania. Zły klucz zostawia jeden bolec za wysoko albo za nisko – zablokowane. Przekręć: dwie stalowe kulki wysuwają się z wycięć kabłąka, a ten wyskakuje. Idea jest starożytna, ale Linus Yale Jr. opatentował ten projekt z płaskim kluczem w 1865 roku.\nAnimacja 3D to uproszczona ilustracja typowej kłódki.\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "pt": {
+   "title": "Cadeado: como a chave certa realmente funciona 🤔",
+   "description": "Só uma chave abre este cadeado, e o segredo são algumas alturas minúsculas. Desmonte: o corpo é uma pilha de placas de aço rebitadas. Dentro há um tambor que gira com quatro colunas de pinos. Cada uma: um pino de chave, um contrapino e uma mola. Sem chave, os contrapinos bloqueiam a fresta.\nA chave certa leva cada divisão exatamente até a fresta: a linha de corte. Uma chave errada deixa um pino alto ou baixo demais, e trava. Gire: duas esferas de aço saem dos entalhes da haste, e ela salta. A ideia é antiga, mas Linus Yale Jr. patenteou este desenho de chave plana em 1865.\nA animação 3D é uma ilustração simplificada de um cadeado genérico.\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "ru": {
+   "title": "Навесной замок: как на самом деле работает нужный ключ 🤔",
+   "description": "Этот замок открывает только один ключ, а секрет — в нескольких крошечных высотах. Разберите его: корпус — стопка склёпанных стальных пластин. Внутри — вращающийся цилиндр и четыре столбика штифтов. В каждом: кодовый штифт, верхний штифт и пружина. Без ключа верхние штифты перекрывают зазор.\nПравильный ключ поднимает каждый стык ровно до зазора — линии среза. Неправильный оставляет один штифт слишком высоко или низко — заклинило. Поверните: два стальных шарика выходят из выемок дужки, и она выскакивает. Идея древняя, но Лайнус Йель-младший запатентовал эту конструкцию с плоским ключом в 1865 году.\n3D-анимация — упрощённая иллюстрация типового замка.\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "ta": {
+   "title": "பூட்டு: சரியான சாவி உண்மையில் எப்படி வேலை செய்கிறது? 🤔",
+   "description": "இந்தப் பூட்டை ஒரே ஒரு சாவிதான் திறக்கும்; ரகசியம் சில சிறிய உயரங்கள். பிரித்துப் பாருங்கள்: உடல் ரிவெட் செய்த எஃகுத் தகடுகளின் அடுக்கு. உள்ளே சுழலும் பிளக்கும் நான்கு பின் அடுக்குகளும். ஒவ்வொன்றிலும் ஒரு கீ பின், ஒரு டிரைவர் பின், ஒரு ஸ்பிரிங். சாவி இல்லாமல், டிரைவர் பின்கள் இடைவெளியை அடைக்கின்றன.\nசரியான சாவி ஒவ்வொரு இணைப்பையும் சரியாக இடைவெளிக்கு உயர்த்துகிறது: ஷியர் லைன். தவறான சாவி ஒரு பின்னை அதிக உயரமாகவோ தாழ்வாகவோ விடுகிறது; சிக்கிக்கொள்கிறது. திருப்புங்கள்: இரண்டு எஃகுப் பந்துகள் ஷேக்கிளின் பள்ளங்களிலிருந்து விலக, அது திறக்கிறது. யோசனை பழமையானது; ஆனால் இந்தத் தட்டையான சாவி வடிவமைப்புக்கு 1865-இல் லைனஸ் யேல் ஜூனியர் காப்புரிமை பெற்றார்.\n3D அனிமேஷன் ஒரு பொதுவான பூட்டின் எளிமைப்படுத்திய விளக்கம்.\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "te": {
+   "title": "ప్యాడ్‌లాక్: సరైన తాళంచెవి నిజంగా ఎలా పనిచేస్తుంది? 🤔",
+   "description": "ఈ తాళాన్ని ఒకే ఒక్క తాళంచెవి తెరుస్తుంది; రహస్యం కొన్ని చిన్న ఎత్తులు. విడదీయండి: బాడీ రివెట్ చేసిన ఉక్కు పలకల దొంతర. లోపల తిరిగే ప్లగ్, దానిపై నాలుగు పిన్ వరుసలు. ఒక్కోదానిలో కీ పిన్, డ్రైవర్ పిన్, స్ప్రింగ్. తాళంచెవి లేకపోతే డ్రైవర్ పిన్లు ఖాళీని అడ్డుకుంటాయి.\nసరైన తాళంచెవి ప్రతి జాయింట్‌ను సరిగ్గా ఖాళీ దగ్గరికి ఎత్తుతుంది: షియర్ లైన్. తప్పు తాళంచెవి ఒక పిన్‌ను ఎక్కువ ఎత్తులో లేదా కిందగా వదిలేస్తుంది; ఇరుక్కుపోతుంది. తిప్పండి: రెండు ఉక్కు బంతులు షాకిల్ గాడుల నుంచి జారి, అది తెరుచుకుంటుంది. ఆలోచన ప్రాచీనమైనదే, కానీ ఈ చదునైన తాళంచెవి డిజైన్‌కు 1865లో లైనస్ యేల్ జూనియర్ పేటెంట్ పొందారు.\n3D యానిమేషన్ ఒక సాధారణ తాళం యొక్క సరళీకరించిన చిత్రణ.\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  },
+  "uk": {
+   "title": "Навісний замок: як насправді працює правильний ключ 🤔",
+   "description": "Цей замок відкриває лише один ключ, а секрет — у кількох крихітних висотах. Розберіть його: корпус — стос склепаних сталевих пластин. Усередині — циліндр, що обертається, і чотири стовпчики штифтів. У кожному: кодовий штифт, верхній штифт і пружина. Без ключа верхні штифти перекривають зазор.\nПравильний ключ піднімає кожен стик точно до зазору — лінії зрізу. Неправильний залишає один штифт зависоко чи занизько — заклинило. Поверніть: дві сталеві кульки виходять із виїмок дужки, і вона вискакує. Ідея давня, але Лайнус Єйл-молодший запатентував цю конструкцію з плоским ключем у 1865 році.\n3D-анімація — спрощена ілюстрація типового замка.\nSources: Linus Yale Jr. US patents 31,278 (1861) & 48,475 (1865) · Master Lock No. 3 specs · Lemelson-MIT · Wikipedia: Pin tumbler lock, Padlock\nNarration: AI voice · 3D animation"
+  }
+ },
+ "file": "/workspace/autonomous-media-pipeline/out/hs_014_padlock/hs_014_padlock.mp4",
+ "thumbnail_file": "/workspace/autonomous-media-pipeline/out/thumbs/hs_014_final.jpg",
+ "playlist": [
+  "everyday"
+ ],
+ "playlistId": "PLUFb3V9Rlh9w",
+ "topic_id": "hs_014"
+}
