@@ -1,130 +1,135 @@
 {
- "id": "hs_003",
- "brand": "hidden_systems",
- "status": "DRAFT - not uploaded; needs owner approval of variant + text + schedule",
- "title": "What's Inside A Clicky Pen? 🤔",
- "title_alternatives": [
-  "Why Your Pen Clicks Twice 🤔",
-  "The Tiny Part That Makes Your Pen Click 🤔"
- ],
- "description": "Every press of a clicky pen makes two clicks: slanted teeth turn a tiny cam, and a ledge locks the tip out.\nPress again and the cam slips into a deeper groove, so the spring pushes the tip back in.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice · 3D animation\n#shorts #howitworks #engineering #pen",
- "hashtags": [
-  "#shorts",
-  "#howitworks",
-  "#engineering",
-  "#pen"
- ],
- "tags": [
-  "clicky pen",
-  "retractable pen",
-  "ballpoint pen",
-  "how a pen works",
-  "pen mechanism",
-  "cam mechanism",
-  "how it works",
-  "engineering",
-  "3d animation",
-  "hidden systems"
- ],
- "categoryId": "27",
- "defaultLanguage": "en",
- "defaultAudioLanguage": "en",
- "publish_at_kst": "2026-11-05T22:00",
- "localizations": {
-  "ko": {
-   "title": "딸깍 볼펜 속에는 뭐가 있을까? 🤔",
-   "description": "딸깍 볼펜은 한 번 누를 때마다 두 번 딸깍해요. 비스듬한 톱니가 작은 캠을 돌리고, 턱이 펜촉을 밖에 고정해요.\n다시 누르면 캠이 더 깊은 홈으로 들어가고, 스프링이 펜촉을 다시 밀어 넣어요.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+  "id": "hs_003",
+  "brand": "hidden_systems",
+  "status": "DRAFT - not uploaded; needs owner approval of variant + text + schedule",
+  "title": "What's Inside A Clicky Pen? 🤔",
+  "title_alternatives": [
+    "Why Your Pen Clicks Twice 🤔",
+    "The Tiny Part That Makes Your Pen Click 🤔"
+  ],
+  "description": "Every press of a clicky pen makes two clicks: slanted teeth turn a tiny cam, and a ledge locks the tip out.\nPress again and the cam slips into a deeper groove, so the spring pushes the tip back in.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice · 3D animation\n#shorts #howitworks #engineering #pen",
+  "hashtags": [
+    "#shorts",
+    "#howitworks",
+    "#engineering",
+    "#pen"
+  ],
+  "tags": [
+    "clicky pen",
+    "retractable pen",
+    "ballpoint pen",
+    "how a pen works",
+    "pen mechanism",
+    "cam mechanism",
+    "how it works",
+    "engineering",
+    "3d animation",
+    "hidden systems"
+  ],
+  "categoryId": "27",
+  "defaultLanguage": "en",
+  "defaultAudioLanguage": "en",
+  "publish_at_kst": "2026-11-05T22:00",
+  "localizations": {
+    "ko": {
+      "title": "딸깍 볼펜 속에는 뭐가 있을까? 🤔",
+      "description": "딸깍 볼펜은 한 번 누를 때마다 두 번 딸깍해요. 비스듬한 톱니가 작은 캠을 돌리고, 턱이 펜촉을 밖에 고정해요.\n다시 누르면 캠이 더 깊은 홈으로 들어가고, 스프링이 펜촉을 다시 밀어 넣어요.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "ja": {
+      "title": "ノック式ボールペンの中身は？🤔",
+      "description": "ノック式ペンは1回押すたびに2回カチッと鳴ります。斜めの歯が小さなカムを回し、段差がペン先を外に固定します。\nもう一度押すとカムが深い溝に入り、バネがペン先を押し戻します。\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "es": {
+      "title": "¿Qué hay dentro de un bolígrafo de clic? 🤔",
+      "description": "Cada vez que lo presionas suena dos veces: unos dientes inclinados giran una pequeña leva y un saliente deja la punta fuera.\nAl presionar otra vez, la leva cae en una ranura más profunda y el resorte mete la punta.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "pt": {
+      "title": "O que tem dentro de uma caneta de clique? 🤔",
+      "description": "Cada aperto faz dois cliques: dentes inclinados giram um pequeno came e um ressalto trava a ponta para fora.\nAperte de novo e o came entra num sulco mais fundo, e a mola empurra a ponta para dentro.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "fr": {
+      "title": "Qu'y a-t-il dans un stylo à bouton ? 🤔",
+      "description": "Chaque pression fait deux clics : des dents inclinées font tourner une petite came, et un cran bloque la pointe dehors.\nAppuyez encore : la came glisse dans une rainure plus profonde et le ressort rentre la pointe.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "de": {
+      "title": "Was steckt in einem Druckkugelschreiber? 🤔",
+      "description": "Jeder Druck macht zwei Klicks: schräge Zähne drehen einen kleinen Nocken, und eine Kante hält die Mine draußen.\nDrückst du noch mal, rutscht der Nocken in eine tiefere Nut, und die Feder schiebt die Mine zurück.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "it": {
+      "title": "Cosa c'è dentro una penna a scatto? 🤔",
+      "description": "Ogni pressione fa due clic: denti inclinati fanno ruotare una piccola camma e un gradino blocca la punta fuori.\nPremi di nuovo: la camma scivola in una scanalatura più profonda e la molla fa rientrare la punta.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "nl": {
+      "title": "Wat zit er in een klikpen? 🤔",
+      "description": "Elke druk geeft twee klikken: schuine tandjes draaien een kleine nok, en een randje houdt de punt buiten.\nDruk nog eens en de nok glijdt in een diepere groef, en de veer duwt de punt weer naar binnen.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "pl": {
+      "title": "Co jest w środku długopisu z przyciskiem? 🤔",
+      "description": "Każde naciśnięcie daje dwa kliknięcia: skośne ząbki obracają małą krzywkę, a występ blokuje wkład na zewnątrz.\nNaciśnij znowu, a krzywka wpada w głębszy rowek i sprężyna chowa wkład.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "ru": {
+      "title": "Что внутри автоматической ручки? 🤔",
+      "description": "Каждое нажатие даёт два щелчка: косые зубцы поворачивают маленький кулачок, а выступ держит стержень снаружи.\nНажмите снова: кулачок уходит в более глубокий паз, и пружина прячет стержень.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "uk": {
+      "title": "Що всередині автоматичної ручки? 🤔",
+      "description": "Кожне натискання дає два клацання: скісні зубці повертають маленький кулачок, а виступ тримає стрижень назовні.\nНатисніть знову: кулачок заходить у глибший паз, і пружина ховає стрижень.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "id": {
+      "title": "Apa isi pulpen cetek? 🤔",
+      "description": "Setiap kali ditekan bunyinya dua klik: gigi miring memutar cam kecil, lalu tonjolan menahan ujungnya di luar.\nTekan lagi, cam masuk ke alur yang lebih dalam, dan per mendorong ujungnya masuk.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "hi": {
+      "title": "क्लिक वाले पेन के अंदर क्या है? 🤔",
+      "description": "हर बार दबाने पर दो क्लिक होते हैं: तिरछे दाँत एक छोटे कैम को घुमाते हैं, और एक किनारा नोक को बाहर टिकाए रखता है।\nफिर दबाएँ तो कैम गहरी खाँच में चला जाता है, और स्प्रिंग नोक को अंदर धकेल देता है।\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "bn": {
+      "title": "ক্লিক পেনের ভেতরে কী আছে? 🤔",
+      "description": "প্রতিবার চাপলে দুটি ক্লিক হয়: বাঁকা দাঁত একটি ছোট ক্যাম ঘোরায়, আর একটি খাঁজ ডগাটিকে বাইরে আটকে রাখে।\nআবার চাপলে ক্যাম আরও গভীর খাঁজে ঢোকে, আর স্প্রিং ডগাটিকে ভেতরে ঠেলে দেয়।\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "pa": {
+      "title": "ਕਲਿੱਕ ਵਾਲੇ ਪੈੱਨ ਦੇ ਅੰਦਰ ਕੀ ਹੈ? 🤔",
+      "description": "ਹਰ ਵਾਰ ਦਬਾਉਣ 'ਤੇ ਦੋ ਕਲਿੱਕ ਹੁੰਦੇ ਹਨ: ਤਿਰਛੇ ਦੰਦ ਇੱਕ ਛੋਟੇ ਕੈਮ ਨੂੰ ਘੁਮਾਉਂਦੇ ਹਨ, ਅਤੇ ਇੱਕ ਕਿਨਾਰਾ ਨੋਕ ਨੂੰ ਬਾਹਰ ਰੋਕ ਕੇ ਰੱਖਦਾ ਹੈ।\nਫਿਰ ਦਬਾਓ ਤਾਂ ਕੈਮ ਡੂੰਘੀ ਖਾਂਚ ਵਿੱਚ ਚਲਾ ਜਾਂਦਾ ਹੈ, ਅਤੇ ਸਪ੍ਰਿੰਗ ਨੋਕ ਨੂੰ ਅੰਦਰ ਧੱਕ ਦਿੰਦਾ ਹੈ।\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "ta": {
+      "title": "கிளிக் பேனாவுக்குள் என்ன இருக்கிறது? 🤔",
+      "description": "ஒவ்வொரு அழுத்தத்திலும் இரண்டு கிளிக்: சாய்ந்த பற்கள் ஒரு சிறிய கேமை சுழற்றுகின்றன, ஒரு விளிம்பு முனையை வெளியே பிடித்து வைக்கிறது.\nமீண்டும் அழுத்தினால் கேம் ஆழமான பள்ளத்தில் இறங்குகிறது, ஸ்பிரிங் முனையை உள்ளே தள்ளுகிறது.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "te": {
+      "title": "క్లిక్ పెన్ లోపల ఏముంది? 🤔",
+      "description": "ప్రతి నొక్కుకు రెండు క్లిక్‌లు: వాలు పళ్లు ఒక చిన్న క్యామ్‌ను తిప్పుతాయి, ఒక అంచు మొనను బయటే పట్టి ఉంచుతుంది.\nమళ్లీ నొక్కితే క్యామ్ లోతైన గాడిలోకి జారుతుంది, స్ప్రింగ్ మొనను లోపలికి నెడుతుంది.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "ml": {
+      "title": "ക്ലിക്ക് പേനയ്ക്കുള്ളിൽ എന്താണ്? 🤔",
+      "description": "ഓരോ അമർത്തലിലും രണ്ട് ക്ലിക്ക്: ചരിഞ്ഞ പല്ലുകൾ ഒരു ചെറിയ ക്യാം തിരിക്കുന്നു, ഒരു തട്ട് മുനയെ പുറത്ത് പിടിച്ചുനിർത്തുന്നു.\nവീണ്ടും അമർത്തിയാൽ ക്യാം കൂടുതൽ ആഴമുള്ള ചാലിലേക്ക് നീങ്ങുന്നു, സ്പ്രിംഗ് മുനയെ അകത്തേക്ക് തള്ളുന്നു.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "ar": {
+      "title": "ماذا يوجد داخل قلم الضغط؟ 🤔",
+      "description": "كل ضغطة تُصدر نقرتين: أسنان مائلة تُدير كامة صغيرة، وحافة تُثبّت الرأس في الخارج.\nاضغط مرة أخرى فتنزلق الكامة إلى أخدود أعمق، ويدفع النابض الرأس إلى الداخل.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    },
+    "he": {
+      "title": "מה יש בתוך עט לחיצה? 🤔",
+      "description": "כל לחיצה משמיעה שתי נקישות: שיניים משופעות מסובבות פיקה קטנה, ומדף מחזיק את החוד בחוץ.\nלוחצים שוב, הפיקה גולשת לחריץ עמוק יותר, והקפיץ דוחף את החוד פנימה.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+    }
   },
-  "ja": {
-   "title": "ノック式ボールペンの中身は？🤔",
-   "description": "ノック式ペンは1回押すたびに2回カチッと鳴ります。斜めの歯が小さなカムを回し、段差がペン先を外に固定します。\nもう一度押すとカムが深い溝に入り、バネがペン先を押し戻します。\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+  "firstComment": "Next time you click a pen, listen closely: can you hear both clicks? 👇",
+  "notes": {
+    "parity": "settings mirrored from the Shorts Studio (GlobeFlip) uploader, read-only reference: category 27, en/en, private+publishAt, not for kids, synthetic flag, embeddable, public stats, license youtube, 20 localizations (= auto-dub language set incl. ko), no URL in description, Sources + 'Narration: AI voice' lines, 4-5 hashtags",
+    "localizations": "20 languages, written by the bot (not professionally reviewed); titles/descriptions only - audio dubbing is YouTube auto-dubbing (Studio channel setting)",
+    "sources": "storyboards/hs_003_ballpoint_pen.json sources (PARKER-PAT, BIC-KIT, MOW, PENS-COM, ENGINEERGUY), accessed 2026-11-03",
+    "schedule_conflict": "publish/hs_001.json also has publish_at_kst 2026-11-05T22:00 - owner must pick one per slot"
   },
-  "es": {
-   "title": "¿Qué hay dentro de un bolígrafo de clic? 🤔",
-   "description": "Cada vez que lo presionas suena dos veces: unos dientes inclinados giran una pequeña leva y un saliente deja la punta fuera.\nAl presionar otra vez, la leva cae en una ranura más profunda y el resorte mete la punta.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
+  "variants": {
+    "v3": {
+      "file": "out/hs_003_ballpoint_pen/hs_003_ballpoint_pen.mp4"
+    },
+    "v2": {
+      "file": "out/hs_003_ballpoint_pen/dev/hs_003_v2_28s.mp4"
+    }
   },
-  "pt": {
-   "title": "O que tem dentro de uma caneta de clique? 🤔",
-   "description": "Cada aperto faz dois cliques: dentes inclinados giram um pequeno came e um ressalto trava a ponta para fora.\nAperte de novo e o came entra num sulco mais fundo, e a mola empurra a ponta para dentro.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
-  },
-  "fr": {
-   "title": "Qu'y a-t-il dans un stylo à bouton ? 🤔",
-   "description": "Chaque pression fait deux clics : des dents inclinées font tourner une petite came, et un cran bloque la pointe dehors.\nAppuyez encore : la came glisse dans une rainure plus profonde et le ressort rentre la pointe.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
-  },
-  "de": {
-   "title": "Was steckt in einem Druckkugelschreiber? 🤔",
-   "description": "Jeder Druck macht zwei Klicks: schräge Zähne drehen einen kleinen Nocken, und eine Kante hält die Mine draußen.\nDrückst du noch mal, rutscht der Nocken in eine tiefere Nut, und die Feder schiebt die Mine zurück.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
-  },
-  "it": {
-   "title": "Cosa c'è dentro una penna a scatto? 🤔",
-   "description": "Ogni pressione fa due clic: denti inclinati fanno ruotare una piccola camma e un gradino blocca la punta fuori.\nPremi di nuovo: la camma scivola in una scanalatura più profonda e la molla fa rientrare la punta.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
-  },
-  "nl": {
-   "title": "Wat zit er in een klikpen? 🤔",
-   "description": "Elke druk geeft twee klikken: schuine tandjes draaien een kleine nok, en een randje houdt de punt buiten.\nDruk nog eens en de nok glijdt in een diepere groef, en de veer duwt de punt weer naar binnen.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
-  },
-  "pl": {
-   "title": "Co jest w środku długopisu z przyciskiem? 🤔",
-   "description": "Każde naciśnięcie daje dwa kliknięcia: skośne ząbki obracają małą krzywkę, a występ blokuje wkład na zewnątrz.\nNaciśnij znowu, a krzywka wpada w głębszy rowek i sprężyna chowa wkład.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
-  },
-  "ru": {
-   "title": "Что внутри автоматической ручки? 🤔",
-   "description": "Каждое нажатие даёт два щелчка: косые зубцы поворачивают маленький кулачок, а выступ держит стержень снаружи.\nНажмите снова: кулачок уходит в более глубокий паз, и пружина прячет стержень.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
-  },
-  "uk": {
-   "title": "Що всередині автоматичної ручки? 🤔",
-   "description": "Кожне натискання дає два клацання: скісні зубці повертають маленький кулачок, а виступ тримає стрижень назовні.\nНатисніть знову: кулачок заходить у глибший паз, і пружина ховає стрижень.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
-  },
-  "id": {
-   "title": "Apa isi pulpen cetek? 🤔",
-   "description": "Setiap kali ditekan bunyinya dua klik: gigi miring memutar cam kecil, lalu tonjolan menahan ujungnya di luar.\nTekan lagi, cam masuk ke alur yang lebih dalam, dan per mendorong ujungnya masuk.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
-  },
-  "hi": {
-   "title": "क्लिक वाले पेन के अंदर क्या है? 🤔",
-   "description": "हर बार दबाने पर दो क्लिक होते हैं: तिरछे दाँत एक छोटे कैम को घुमाते हैं, और एक किनारा नोक को बाहर टिकाए रखता है।\nफिर दबाएँ तो कैम गहरी खाँच में चला जाता है, और स्प्रिंग नोक को अंदर धकेल देता है।\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
-  },
-  "bn": {
-   "title": "ক্লিক পেনের ভেতরে কী আছে? 🤔",
-   "description": "প্রতিবার চাপলে দুটি ক্লিক হয়: বাঁকা দাঁত একটি ছোট ক্যাম ঘোরায়, আর একটি খাঁজ ডগাটিকে বাইরে আটকে রাখে।\nআবার চাপলে ক্যাম আরও গভীর খাঁজে ঢোকে, আর স্প্রিং ডগাটিকে ভেতরে ঠেলে দেয়।\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
-  },
-  "pa": {
-   "title": "ਕਲਿੱਕ ਵਾਲੇ ਪੈੱਨ ਦੇ ਅੰਦਰ ਕੀ ਹੈ? 🤔",
-   "description": "ਹਰ ਵਾਰ ਦਬਾਉਣ 'ਤੇ ਦੋ ਕਲਿੱਕ ਹੁੰਦੇ ਹਨ: ਤਿਰਛੇ ਦੰਦ ਇੱਕ ਛੋਟੇ ਕੈਮ ਨੂੰ ਘੁਮਾਉਂਦੇ ਹਨ, ਅਤੇ ਇੱਕ ਕਿਨਾਰਾ ਨੋਕ ਨੂੰ ਬਾਹਰ ਰੋਕ ਕੇ ਰੱਖਦਾ ਹੈ।\nਫਿਰ ਦਬਾਓ ਤਾਂ ਕੈਮ ਡੂੰਘੀ ਖਾਂਚ ਵਿੱਚ ਚਲਾ ਜਾਂਦਾ ਹੈ, ਅਤੇ ਸਪ੍ਰਿੰਗ ਨੋਕ ਨੂੰ ਅੰਦਰ ਧੱਕ ਦਿੰਦਾ ਹੈ।\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
-  },
-  "ta": {
-   "title": "கிளிக் பேனாவுக்குள் என்ன இருக்கிறது? 🤔",
-   "description": "ஒவ்வொரு அழுத்தத்திலும் இரண்டு கிளிக்: சாய்ந்த பற்கள் ஒரு சிறிய கேமை சுழற்றுகின்றன, ஒரு விளிம்பு முனையை வெளியே பிடித்து வைக்கிறது.\nமீண்டும் அழுத்தினால் கேம் ஆழமான பள்ளத்தில் இறங்குகிறது, ஸ்பிரிங் முனையை உள்ளே தள்ளுகிறது.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
-  },
-  "te": {
-   "title": "క్లిక్ పెన్ లోపల ఏముంది? 🤔",
-   "description": "ప్రతి నొక్కుకు రెండు క్లిక్‌లు: వాలు పళ్లు ఒక చిన్న క్యామ్‌ను తిప్పుతాయి, ఒక అంచు మొనను బయటే పట్టి ఉంచుతుంది.\nమళ్లీ నొక్కితే క్యామ్ లోతైన గాడిలోకి జారుతుంది, స్ప్రింగ్ మొనను లోపలికి నెడుతుంది.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
-  },
-  "ml": {
-   "title": "ക്ലിക്ക് പേനയ്ക്കുള്ളിൽ എന്താണ്? 🤔",
-   "description": "ഓരോ അമർത്തലിലും രണ്ട് ക്ലിക്ക്: ചരിഞ്ഞ പല്ലുകൾ ഒരു ചെറിയ ക്യാം തിരിക്കുന്നു, ഒരു തട്ട് മുനയെ പുറത്ത് പിടിച്ചുനിർത്തുന്നു.\nവീണ്ടും അമർത്തിയാൽ ക്യാം കൂടുതൽ ആഴമുള്ള ചാലിലേക്ക് നീങ്ങുന്നു, സ്പ്രിംഗ് മുനയെ അകത്തേക്ക് തള്ളുന്നു.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
-  },
-  "ar": {
-   "title": "ماذا يوجد داخل قلم الضغط؟ 🤔",
-   "description": "كل ضغطة تُصدر نقرتين: أسنان مائلة تُدير كامة صغيرة، وحافة تُثبّت الرأس في الخارج.\nاضغط مرة أخرى فتنزلق الكامة إلى أخدود أعمق، ويدفع النابض الرأس إلى الداخل.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
-  },
-  "he": {
-   "title": "מה יש בתוך עט לחיצה? 🤔",
-   "description": "כל לחיצה משמיעה שתי נקישות: שיניים משופעות מסובבות פיקה קטנה, ומדף מחזיק את החוד בחוץ.\nלוחצים שוב, הפיקה גולשת לחריץ עמוק יותר, והקפיץ דוחף את החוד פנימה.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice"
-  }
- },
- "firstComment": "Next time you click a pen, listen closely: can you hear both clicks? 👇",
- "notes": {
-  "parity": "settings mirrored from the Shorts Studio (GlobeFlip) uploader, read-only reference: category 27, en/en, private+publishAt, not for kids, synthetic flag, embeddable, public stats, license youtube, 20 localizations (= auto-dub language set incl. ko), no URL in description, Sources + 'Narration: AI voice' lines, 4-5 hashtags",
-  "localizations": "20 languages, written by the bot (not professionally reviewed); titles/descriptions only - audio dubbing is YouTube auto-dubbing (Studio channel setting)",
-  "sources": "storyboards/hs_003_ballpoint_pen.json sources (PARKER-PAT, BIC-KIT, MOW, PENS-COM, ENGINEERGUY), accessed 2026-11-03",
-  "schedule_conflict": "publish/hs_001.json also has publish_at_kst 2026-11-05T22:00 - owner must pick one per slot"
- },
- "variants": {
-  "v3": {
-   "file": "out/hs_003_ballpoint_pen/hs_003_ballpoint_pen.mp4"
-  },
-  "v2": {
-   "file": "out/hs_003_ballpoint_pen/dev/hs_003_v2_28s.mp4"
-  }
- }
+  "playlist": [
+    "inside"
+  ],
+  "playlistId": "PLUFb3V9Rlh9w",
+  "video_id": "p7deZ63Ws3M"
 }

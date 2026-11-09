@@ -1,443 +1,450 @@
 {
   "channel": "UCVmFq5azypW651i7pZJdcUg",
-  "note": "Series -> playlist map for Hidden Systems. Managed by tools/youtube_playlists.py. Publish JSON may carry \"playlist\": \"<key>\" or [\"<key>\", ...].",
+  "note": "Series -> playlist map for Hidden Systems (question-first playlists, 2026-11-10). Managed by tools/youtube_playlists.py. Publish JSON may carry \"playlist\": \"<key>\" or [\"<key>\", ...]. Old keys tesla/spacex/gadgets/everyday/infrastructure were remapped: tesla->future, spacex->breaks, gadgets->tech, everyday->inside, infrastructure->mechanical (same playlist IDs).",
   "series": {
-    "tesla": {
-      "title": "EV & Robots Teardowns: Inside Every Machine 🤔",
-      "description": "Electric cars, batteries and robots from any maker, taken apart and rebuilt in 3D, one hidden system per Short.",
+    "inside": {
+      "title": "Inside Everything: What's Inside This Object? 🤔",
+      "description": "What's inside this object? Everyday things taken apart and rebuilt in clean 3D, one hidden system per Short.",
       "localizations": {
         "ar": [
-          "تفكيك السيارات الكهربائية والروبوتات: داخل كل آلة 🤔",
-          "سيارات كهربائية وبطاريات وروبوتات من أي شركة، تُفكَّك ويُعاد تركيبها بالـ3D، نظام خفي واحد في كل Short."
+          "داخل كل شيء: ماذا بداخل هذا الجسم؟ 🤔",
+          "ماذا بداخل هذا الجسم؟ أشياء يومية تُفكَّك وتُعاد بالـ3D، نظام خفي واحد في كل Short."
         ],
         "bn": [
-          "ইভি ও রোবট টিয়ারডাউন: প্রতিটি মেশিনের ভেতরে 🤔",
-          "যেকোনো নির্মাতার বৈদ্যুতিক গাড়ি, ব্যাটারি আর রোবট 3D-তে খুলে আবার জোড়া লাগানো, প্রতি Short-এ একটি লুকানো সিস্টেম।"
+          "সবকিছুর ভেতরে: এই জিনিসের ভেতরে কী? 🤔",
+          "এই জিনিসের ভেতরে কী? রোজকার জিনিস 3D-তে খুলে আবার জোড়া, প্রতি Short-এ একটি লুকানো সিস্টেম।"
         ],
         "de": [
-          "E-Autos & Roboter zerlegt: In jeder Maschine 🤔",
-          "Elektroautos, Batterien und Roboter von jedem Hersteller, in 3D zerlegt und wieder zusammengebaut, ein verborgenes System pro Short."
+          "Alles von innen: Was steckt in diesem Ding? 🤔",
+          "Was steckt in diesem Ding? Alltagsgegenstände in 3D zerlegt und wieder zusammengebaut, ein verborgenes System pro Short."
         ],
         "es": [
-          "Coches eléctricos y robots desmontados: dentro de cada máquina 🤔",
-          "Coches eléctricos, baterías y robots de cualquier marca, desmontados y rearmados en 3D, un sistema oculto por Short."
+          "Dentro de todo: ¿qué hay dentro de este objeto? 🤔",
+          "¿Qué hay dentro de este objeto? Cosas cotidianas desmontadas y rearmadas en 3D, un sistema oculto por Short."
         ],
         "fr": [
-          "Voitures électriques et robots démontés : à l'intérieur de chaque machine 🤔",
-          "Voitures électriques, batteries et robots de toutes marques, démontés et remontés en 3D, un système caché par Short."
+          "À l'intérieur de tout : qu'y a-t-il dans cet objet ? 🤔",
+          "Qu'y a-t-il dans cet objet ? Des objets du quotidien démontés et remontés en 3D, un système caché par Short."
         ],
         "he": [
-          "פירוק רכבים חשמליים ורובוטים: בתוך כל מכונה 🤔",
-          "רכבים חשמליים, סוללות ורובוטים מכל יצרן, מפורקים ומורכבים מחדש בתלת־ממד, מערכת נסתרת אחת בכל Short."
+          "בתוך הכול: מה יש בתוך החפץ הזה? 🤔",
+          "מה יש בתוך החפץ הזה? חפצים יומיומיים מפורקים ומורכבים מחדש בתלת־ממד, מערכת נסתרת אחת בכל Short."
         ],
         "hi": [
-          "ईवी और रोबोट टियरडाउन: हर मशीन के अंदर 🤔",
-          "किसी भी कंपनी की इलेक्ट्रिक कारें, बैटरियां और रोबोट 3D में खोलकर फिर जोड़े गए, हर Short में एक छिपा सिस्टम।"
+          "हर चीज़ के अंदर: इस वस्तु के अंदर क्या है? 🤔",
+          "इस वस्तु के अंदर क्या है? रोज़ की चीज़ें 3D में खोलकर फिर जोड़ीं, हर Short में एक छिपा सिस्टम।"
         ],
         "id": [
-          "Bongkar Mobil Listrik & Robot: Di Dalam Setiap Mesin 🤔",
-          "Mobil listrik, baterai, dan robot dari produsen mana pun, dibongkar dan dirakit ulang dalam 3D, satu sistem tersembunyi per Short."
+          "Di Dalam Segalanya: Ada Apa di Dalam Benda Ini? 🤔",
+          "Ada apa di dalam benda ini? Benda sehari-hari dibongkar dan dirakit ulang dalam 3D, satu sistem tersembunyi per Short."
         ],
         "it": [
-          "Auto elettriche e robot smontati: dentro ogni macchina 🤔",
-          "Auto elettriche, batterie e robot di qualsiasi marca, smontati e rimontati in 3D, un sistema nascosto per ogni Short."
+          "Dentro ogni cosa: cosa c'è in questo oggetto? 🤔",
+          "Cosa c'è in questo oggetto? Oggetti di tutti i giorni smontati e rimontati in 3D, un sistema nascosto per Short."
         ],
         "ja": [
-          "EV＆ロボット分解：すべてのマシンの内部 🤔",
-          "あらゆるメーカーの電気自動車・バッテリー・ロボットを3Dで分解して組み立て直す。1本のShortでひとつの隠れた仕組み。"
+          "あらゆるモノの中身：この中には何がある？ 🤔",
+          "この中には何がある？身近なモノを3Dで分解して組み立て直す。1本のShortでひとつの隠れた仕組み。"
         ],
         "ko": [
-          "전기차·로봇 분해: 모든 기계의 속 🤔",
-          "어느 회사든 전기차, 배터리, 로봇을 3D로 분해하고 다시 조립해요. Short 하나에 숨은 시스템 하나."
+          "모든 것의 속: 이 물건 안에는 뭐가 있을까? 🤔",
+          "이 물건 안에는 뭐가 있을까? 일상 물건을 3D로 분해하고 다시 조립해요. Short 하나에 숨은 시스템 하나."
         ],
         "ml": [
-          "ഇവി, റോബോട്ട് ടിയർഡൗൺ: ഓരോ യന്ത്രത്തിന്റെയും ഉള്ളിൽ 🤔",
-          "ഏത് നിർമ്മാതാവിന്റെയും ഇലക്ട്രിക് കാറുകൾ, ബാറ്ററികൾ, റോബോട്ടുകൾ 3D-യിൽ അഴിച്ച് വീണ്ടും കൂട്ടിച്ചേർക്കുന്നു, ഓരോ Short-ലും ഒരു മറഞ്ഞ സിസ്റ്റം."
+          "എല്ലാത്തിന്റെയും ഉള്ളിൽ: ഈ വസ്തുവിനുള്ളിൽ എന്താണ്? 🤔",
+          "ഈ വസ്തുവിനുള്ളിൽ എന്താണ്? ദൈനംദിന വസ്തുക്കൾ 3D-യിൽ അഴിച്ച് വീണ്ടും കൂട്ടിച്ചേർക്കുന്നു, ഓരോ Short-ലും ഒരു മറഞ്ഞ സിസ്റ്റം."
         ],
         "nl": [
-          "EV's & robots uit elkaar: binnen in elke machine 🤔",
-          "Elektrische auto's, batterijen en robots van elk merk, in 3D uit elkaar gehaald en weer in elkaar gezet, één verborgen systeem per Short."
+          "Alles van binnen: wat zit er in dit object? 🤔",
+          "Wat zit er in dit object? Alledaagse dingen in 3D uit elkaar gehaald en weer in elkaar gezet, één verborgen systeem per Short."
         ],
         "pa": [
-          "ਈਵੀ ਅਤੇ ਰੋਬੋਟ ਟੀਅਰਡਾਊਨ: ਹਰ ਮਸ਼ੀਨ ਦੇ ਅੰਦਰ 🤔",
-          "ਕਿਸੇ ਵੀ ਕੰਪਨੀ ਦੀਆਂ ਇਲੈਕਟ੍ਰਿਕ ਕਾਰਾਂ, ਬੈਟਰੀਆਂ ਅਤੇ ਰੋਬੋਟ 3D ਵਿੱਚ ਖੋਲ੍ਹ ਕੇ ਮੁੜ ਜੋੜੇ, ਹਰ Short ਵਿੱਚ ਇੱਕ ਲੁਕਿਆ ਸਿਸਟਮ।"
+          "ਹਰ ਚੀਜ਼ ਦੇ ਅੰਦਰ: ਇਸ ਚੀਜ਼ ਵਿੱਚ ਕੀ ਹੈ? 🤔",
+          "ਇਸ ਚੀਜ਼ ਵਿੱਚ ਕੀ ਹੈ? ਰੋਜ਼ਾਨਾ ਚੀਜ਼ਾਂ 3D ਵਿੱਚ ਖੋਲ੍ਹ ਕੇ ਮੁੜ ਜੋੜੀਆਂ, ਹਰ Short ਵਿੱਚ ਇੱਕ ਲੁਕਿਆ ਸਿਸਟਮ।"
         ],
         "pl": [
-          "Auta elektryczne i roboty rozebrane: wnętrze każdej maszyny 🤔",
-          "Auta elektryczne, baterie i roboty dowolnego producenta rozebrane i złożone w 3D, jeden ukryty system w każdym Shorcie."
+          "W środku wszystkiego: co jest w tym przedmiocie? 🤔",
+          "Co jest w tym przedmiocie? Codzienne rzeczy rozebrane i złożone w 3D, jeden ukryty system w każdym Shorcie."
         ],
         "pt": [
-          "Carros elétricos e robôs desmontados: por dentro de cada máquina 🤔",
-          "Carros elétricos, baterias e robôs de qualquer marca, desmontados e remontados em 3D, um sistema oculto por Short."
+          "Dentro de tudo: o que tem neste objeto? 🤔",
+          "O que tem neste objeto? Coisas do dia a dia desmontadas e remontadas em 3D, um sistema oculto por Short."
         ],
         "ru": [
-          "Разбор электромобилей и роботов: внутри каждой машины 🤔",
-          "Электромобили, батареи и роботы любых производителей, разобранные и собранные в 3D, одна скрытая система в каждом Short."
+          "Внутри всего: что внутри этого предмета? 🤔",
+          "Что внутри этого предмета? Повседневные вещи, разобранные и собранные в 3D, одна скрытая система в каждом Short."
         ],
         "ta": [
-          "மின்சார வாகனம், ரோபோ பிரிப்பு: ஒவ்வொரு இயந்திரத்தின் உள்ளே 🤔",
-          "எந்த நிறுவனத்தின் மின்சார கார்கள், பேட்டரிகள், ரோபோக்களும் 3D-யில் பிரித்து மீண்டும் இணைக்கப்படுகின்றன, ஒவ்வொரு Short-இலும் ஒரு மறைந்த அமைப்பு."
+          "எல்லாவற்றின் உள்ளே: இந்தப் பொருளுக்குள் என்ன இருக்கிறது? 🤔",
+          "இந்தப் பொருளுக்குள் என்ன இருக்கிறது? அன்றாடப் பொருட்கள் 3D-யில் பிரித்து மீண்டும் இணைக்கப்படுகின்றன, ஒவ்வொரு Short-இலும் ஒரு மறைந்த அமைப்பு."
         ],
         "te": [
-          "ఈవీ & రోబోట్ టియర్‌డౌన్: ప్రతి యంత్రం లోపల 🤔",
-          "ఏ తయారీదారుదైనా ఎలక్ట్రిక్ కార్లు, బ్యాటరీలు, రోబోట్లు 3Dలో విడదీసి మళ్లీ కూర్చినవి, ప్రతి Shortలో ఒక దాగిన వ్యవస్థ."
+          "అన్నింటి లోపల: ఈ వస్తువు లోపల ఏముంది? 🤔",
+          "ఈ వస్తువు లోపల ఏముంది? రోజువారీ వస్తువులు 3Dలో విడదీసి మళ్లీ కూర్చినవి, ప్రతి Shortలో ఒక దాగిన వ్యవస్థ."
         ],
         "uk": [
-          "Розбір електромобілів і роботів: всередині кожної машини 🤔",
-          "Електромобілі, батареї та роботи будь-яких виробників, розібрані й зібрані в 3D, одна прихована система в кожному Short."
+          "Всередині всього: що всередині цього предмета? 🤔",
+          "Що всередині цього предмета? Повсякденні речі, розібрані й зібрані в 3D, одна прихована система в кожному Short."
         ]
       }
     },
-    "spacex": {
-      "title": "Rockets & Space Tech: How It Really Works 🤔",
-      "description": "Rockets, engines and satellites from any company, taken apart into the few parts that matter.",
+    "mechanical": {
+      "title": "Mechanical Secrets: How Does This Mechanism Work? 🤔",
+      "description": "How does this mechanism actually work? Springs, gears, pins and linkages, shown one motion at a time.",
       "localizations": {
         "ar": [
-          "الصواريخ وتقنيات الفضاء: كيف تعمل حقًا 🤔",
-          "صواريخ ومحركات وأقمار صناعية من أي شركة، مفككة إلى الأجزاء القليلة المهمة."
+          "أسرار ميكانيكية: كيف تعمل هذه الآلية؟ 🤔",
+          "كيف تعمل هذه الآلية حقًا؟ نوابض وتروس ودبابيس وروابط، حركة واحدة في كل مرة."
         ],
         "bn": [
-          "রকেট ও মহাকাশ প্রযুক্তি: আসলে কীভাবে কাজ করে 🤔",
-          "যেকোনো কোম্পানির রকেট, ইঞ্জিন আর স্যাটেলাইট, খুলে দেখানো হয়েছে শুধু জরুরি কয়েকটি অংশে।"
+          "যান্ত্রিক রহস্য: এই মেকানিজম কীভাবে কাজ করে? 🤔",
+          "এই মেকানিজম আসলে কীভাবে কাজ করে? স্প্রিং, গিয়ার, পিন আর লিংকেজ — একবারে একটি গতি।"
         ],
         "de": [
-          "Raketen & Raumfahrttechnik: Wie sie wirklich funktionieren 🤔",
-          "Raketen, Triebwerke und Satelliten von jedem Unternehmen, zerlegt in die wenigen Teile, die zählen."
+          "Mechanische Geheimnisse: Wie funktioniert dieser Mechanismus? 🤔",
+          "Wie funktioniert dieser Mechanismus wirklich? Federn, Zahnräder, Stifte und Gestänge, eine Bewegung nach der anderen."
         ],
         "es": [
-          "Cohetes y tecnología espacial: cómo funcionan de verdad 🤔",
-          "Cohetes, motores y satélites de cualquier empresa, desmontados en las pocas piezas que importan."
+          "Secretos mecánicos: ¿cómo funciona este mecanismo? 🤔",
+          "¿Cómo funciona realmente este mecanismo? Muelles, engranajes, pasadores y bielas, un movimiento cada vez."
         ],
         "fr": [
-          "Fusées et technologie spatiale : comment ça marche vraiment 🤔",
-          "Fusées, moteurs et satellites de toutes les entreprises, démontés en quelques pièces essentielles."
+          "Secrets mécaniques : comment fonctionne ce mécanisme ? 🤔",
+          "Comment ce mécanisme fonctionne-t-il vraiment ? Ressorts, engrenages, goupilles et bielles, un mouvement à la fois."
         ],
         "he": [
-          "רקטות וטכנולוגיית חלל: איך זה באמת עובד 🤔",
-          "רקטות, מנועים ולוויינים מכל חברה, מפורקים לחלקים המעטים שחשובים."
+          "סודות מכניים: איך המנגנון הזה עובד? 🤔",
+          "איך המנגנון הזה באמת עובד? קפיצים, גלגלי שיניים, פינים ומוטות, תנועה אחת בכל פעם."
         ],
         "hi": [
-          "रॉकेट और अंतरिक्ष तकनीक: असल में कैसे काम करती है 🤔",
-          "किसी भी कंपनी के रॉकेट, इंजन और सैटेलाइट, उन कुछ हिस्सों में खोले गए जो सच में मायने रखते हैं।"
+          "मैकेनिकल सीक्रेट्स: यह मैकेनिज़्म कैसे काम करता है? 🤔",
+          "यह मैकेनिज़्म असल में कैसे काम करता है? स्प्रिंग, गियर, पिन और लिंकेज — एक बार में एक गति।"
         ],
         "id": [
-          "Roket & Teknologi Antariksa: Cara Kerja Sebenarnya 🤔",
-          "Roket, mesin, dan satelit dari perusahaan mana pun, dibongkar menjadi beberapa bagian yang penting."
+          "Rahasia Mekanis: Bagaimana Mekanisme Ini Bekerja? 🤔",
+          "Bagaimana mekanisme ini benar-benar bekerja? Pegas, roda gigi, pin, dan linkage, satu gerakan sekaligus."
         ],
         "it": [
-          "Razzi e tecnologia spaziale: come funzionano davvero 🤔",
-          "Razzi, motori e satelliti di qualsiasi azienda, smontati nei pochi pezzi che contano."
+          "Segreti meccanici: come funziona questo meccanismo? 🤔",
+          "Come funziona davvero questo meccanismo? Molle, ingranaggi, perni e biellismi, un movimento alla volta."
         ],
         "ja": [
-          "ロケット＆宇宙テック：本当の仕組み 🤔",
-          "あらゆる企業のロケット、エンジン、衛星を、本当に大事な数個の部品に分解。"
+          "メカニカル・シークレット：この仕組みはどう動く？ 🤔",
+          "この仕組みは本当にどう動く？バネ、歯車、ピン、リンクを、動きひとつずつ見せる。"
         ],
         "ko": [
-          "로켓·우주 기술: 진짜 작동 원리 🤔",
-          "어느 회사든 로켓, 엔진, 위성을 꼭 필요한 몇 개 부품으로 분해해요."
+          "기계의 비밀: 이 장치는 어떻게 작동할까? 🤔",
+          "이 장치는 실제로 어떻게 작동할까? 스프링, 기어, 핀, 링크를 움직임 하나씩 보여줘요."
         ],
         "ml": [
-          "റോക്കറ്റുകളും ബഹിരാകാശ സാങ്കേതികവിദ്യയും: യഥാർത്ഥത്തിൽ എങ്ങനെ പ്രവർത്തിക്കുന്നു 🤔",
-          "ഏത് കമ്പനിയുടെയും റോക്കറ്റുകൾ, എഞ്ചിനുകൾ, ഉപഗ്രഹങ്ങൾ — പ്രധാനപ്പെട്ട ചില ഭാഗങ്ങളായി അഴിച്ചെടുത്തത്."
+          "മെക്കാനിക്കൽ രഹസ്യങ്ങൾ: ഈ സംവിധാനം എങ്ങനെ പ്രവർത്തിക്കുന്നു? 🤔",
+          "ഈ സംവിധാനം യഥാർത്ഥത്തിൽ എങ്ങനെ പ്രവർത്തിക്കുന്നു? സ്പ്രിംഗ്, ഗിയർ, പിൻ, ലിങ്കേജ് — ഒരു ചലനം ഒരു സമയം."
         ],
         "nl": [
-          "Raketten & ruimtetechniek: hoe het echt werkt 🤔",
-          "Raketten, motoren en satellieten van elk bedrijf, uit elkaar gehaald tot de paar onderdelen die ertoe doen."
+          "Mechanische geheimen: hoe werkt dit mechanisme? 🤔",
+          "Hoe werkt dit mechanisme echt? Veren, tandwielen, pinnen en stangen, één beweging tegelijk."
         ],
         "pa": [
-          "ਰਾਕੇਟ ਅਤੇ ਪੁਲਾੜ ਤਕਨੀਕ: ਅਸਲ ਵਿੱਚ ਕਿਵੇਂ ਕੰਮ ਕਰਦੀ ਹੈ 🤔",
-          "ਕਿਸੇ ਵੀ ਕੰਪਨੀ ਦੇ ਰਾਕੇਟ, ਇੰਜਣ ਅਤੇ ਸੈਟੇਲਾਈਟ, ਉਹਨਾਂ ਕੁਝ ਹਿੱਸਿਆਂ ਵਿੱਚ ਖੋਲ੍ਹੇ ਜੋ ਮਾਇਨੇ ਰੱਖਦੇ ਹਨ।"
+          "ਮਕੈਨੀਕਲ ਸੀਕਰੇਟਸ: ਇਹ ਮਕੈਨਿਜ਼ਮ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ? 🤔",
+          "ਇਹ ਮਕੈਨਿਜ਼ਮ ਅਸਲ ਵਿੱਚ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ? ਸਪਰਿੰਗ, ਗਿਅਰ, ਪਿੰਨ ਅਤੇ ਲਿੰਕੇਜ — ਇੱਕ ਵਾਰ ਇੱਕ ਹਿਲਜੁਲ।"
         ],
         "pl": [
-          "Rakiety i technika kosmiczna: jak naprawdę działają 🤔",
-          "Rakiety, silniki i satelity dowolnej firmy rozebrane na kilka części, które się liczą."
+          "Mechaniczne sekrety: jak działa ten mechanizm? 🤔",
+          "Jak naprawdę działa ten mechanizm? Sprężyny, koła zębate, bolce i dźwignie, jeden ruch na raz."
         ],
         "pt": [
-          "Foguetes e tecnologia espacial: como funcionam de verdade 🤔",
-          "Foguetes, motores e satélites de qualquer empresa, desmontados nas poucas peças que importam."
+          "Segredos mecânicos: como funciona este mecanismo? 🤔",
+          "Como este mecanismo funciona de verdade? Molas, engrenagens, pinos e articulações, um movimento de cada vez."
         ],
         "ru": [
-          "Ракеты и космические технологии: как это работает на самом деле 🤔",
-          "Ракеты, двигатели и спутники любых компаний, разобранные на несколько главных деталей."
+          "Механические секреты: как работает этот механизм? 🤔",
+          "Как на самом деле работает этот механизм? Пружины, шестерни, штифты и рычаги — по одному движению."
         ],
         "ta": [
-          "ராக்கெட்டுகள், விண்வெளி தொழில்நுட்பம்: உண்மையில் எப்படி வேலை செய்கின்றன 🤔",
-          "எந்த நிறுவனத்தின் ராக்கெட்டுகள், இயந்திரங்கள், செயற்கைக்கோள்களும் — முக்கியமான சில பாகங்களாகப் பிரிக்கப்பட்டவை."
+          "இயந்திர ரகசியங்கள்: இந்த இயக்கம் எப்படி வேலை செய்கிறது? 🤔",
+          "இந்த இயக்கம் உண்மையில் எப்படி வேலை செய்கிறது? ஸ்பிரிங், கியர், பின், இணைப்புகள் — ஒரு நேரத்தில் ஒரு அசைவு."
         ],
         "te": [
-          "రాకెట్లు & అంతరిక్ష సాంకేతికత: నిజంగా ఎలా పనిచేస్తాయి 🤔",
-          "ఏ కంపెనీదైనా రాకెట్లు, ఇంజిన్లు, ఉపగ్రహాలు — ముఖ్యమైన కొన్ని భాగాలుగా విడదీసినవి."
+          "మెకానికల్ రహస్యాలు: ఈ యంత్రాంగం ఎలా పనిచేస్తుంది? 🤔",
+          "ఈ యంత్రాంగం నిజంగా ఎలా పనిచేస్తుంది? స్ప్రింగ్‌లు, గియర్లు, పిన్‌లు, లింకేజ్‌లు — ఒకేసారి ఒక కదలిక."
         ],
         "uk": [
-          "Ракети й космічні технології: як це працює насправді 🤔",
-          "Ракети, двигуни й супутники будь-яких компаній, розібрані на кілька головних деталей."
+          "Механічні секрети: як працює цей механізм? 🤔",
+          "Як насправді працює цей механізм? Пружини, шестерні, штифти й важелі — по одному руху."
         ]
       }
     },
-    "gadgets": {
-      "title": "Gadgets Inside: Phones, AirPods & AI Chips 🤔",
-      "description": "The tech in your pocket and the AI hardware behind it, opened up without a screwdriver.",
+    "tech": {
+      "title": "Tech Uncovered: What Tech Hides Inside? 🤔",
+      "description": "What tech hides inside? Phones, batteries, chips and precision hardware opened up without a screwdriver.",
       "localizations": {
         "ar": [
-          "داخل الأجهزة: هواتف وAirPods وشرائح ذكاء اصطناعي 🤔",
-          "التقنية في جيبك وعتاد الذكاء الاصطناعي خلفها، مفتوحة بلا مفك."
+          "التقنية المكشوفة: أي تقنية تختبئ في الداخل؟ 🤔",
+          "أي تقنية تختبئ في الداخل؟ هواتف وبطاريات وشرائح وعتاد دقيق، مفتوحة بلا مفك."
         ],
         "bn": [
-          "গ্যাজেটের ভেতরে: ফোন, AirPods ও AI চিপ 🤔",
-          "আপনার পকেটের প্রযুক্তি আর তার পেছনের AI হার্ডওয়্যার, স্ক্রুড্রাইভার ছাড়াই খোলা।"
+          "টেক আনকভার্ড: ভেতরে কী প্রযুক্তি লুকিয়ে? 🤔",
+          "ভেতরে কী প্রযুক্তি লুকিয়ে? ফোন, ব্যাটারি, চিপ আর সূক্ষ্ম হার্ডওয়্যার, স্ক্রুড্রাইভার ছাড়াই খোলা।"
         ],
         "de": [
-          "Gadgets von innen: Handys, AirPods & KI-Chips 🤔",
-          "Die Technik in deiner Tasche und die KI-Hardware dahinter, geöffnet ohne Schraubendreher."
+          "Tech Uncovered: Welche Technik steckt drin? 🤔",
+          "Welche Technik steckt drin? Handys, Batterien, Chips und Präzisionshardware, geöffnet ohne Schraubendreher."
         ],
         "es": [
-          "Gadgets por dentro: móviles, AirPods y chips de IA 🤔",
-          "La tecnología de tu bolsillo y el hardware de IA que la mueve, abiertos sin destornillador."
+          "Tech Uncovered: ¿qué tecnología se esconde dentro? 🤔",
+          "¿Qué tecnología se esconde dentro? Móviles, baterías, chips y hardware de precisión, abiertos sin destornillador."
         ],
         "fr": [
-          "Gadgets de l'intérieur : téléphones, AirPods et puces IA 🤔",
-          "La tech dans ta poche et le matériel IA derrière, ouverts sans tournevis."
+          "Tech Uncovered : quelle tech se cache à l'intérieur ? 🤔",
+          "Quelle tech se cache à l'intérieur ? Téléphones, batteries, puces et matériel de précision, ouverts sans tournevis."
         ],
         "he": [
-          "גאדג'טים מבפנים: טלפונים, AirPods ושבבי AI 🤔",
-          "הטכנולוגיה שבכיס שלך וחומרת ה־AI שמאחוריה, נפתחות בלי מברג."
+          "טק חשוף: איזו טכנולוגיה מסתתרת בפנים? 🤔",
+          "איזו טכנולוגיה מסתתרת בפנים? טלפונים, סוללות, שבבים וחומרה מדויקת, נפתחים בלי מברג."
         ],
         "hi": [
-          "गैजेट्स के अंदर: फोन, AirPods और AI चिप्स 🤔",
-          "आपकी जेब की टेक और उसके पीछे का AI हार्डवेयर, बिना स्क्रूड्राइवर के खोला गया।"
+          "टेक अनकवर्ड: अंदर कौन-सी टेक छिपी है? 🤔",
+          "अंदर कौन-सी टेक छिपी है? फोन, बैटरी, चिप्स और प्रिसिजन हार्डवेयर, बिना स्क्रूड्राइवर के खोला गया।"
         ],
         "id": [
-          "Isi Gadget: Ponsel, AirPods & Chip AI 🤔",
-          "Teknologi di sakumu dan perangkat AI di baliknya, dibuka tanpa obeng."
+          "Tech Uncovered: Teknologi Apa yang Tersembunyi di Dalam? 🤔",
+          "Teknologi apa yang tersembunyi di dalam? Ponsel, baterai, chip, dan perangkat presisi, dibuka tanpa obeng."
         ],
         "it": [
-          "Gadget dentro: telefoni, AirPods e chip IA 🤔",
-          "La tecnologia in tasca e l'hardware IA dietro, aperti senza cacciavite."
+          "Tech Uncovered: quale tech si nasconde dentro? 🤔",
+          "Quale tech si nasconde dentro? Telefoni, batterie, chip e hardware di precisione, aperti senza cacciavite."
         ],
         "ja": [
-          "ガジェットの中身：スマホ、AirPods、AIチップ 🤔",
-          "ポケットの中のテクノロジーと、それを支えるAIハードウェアを、ドライバーなしで開けてみる。"
+          "テック・アンカバード：中に隠れた技術は？ 🤔",
+          "中にどんな技術が隠れている？スマホ、バッテリー、チップ、精密ハードウェアをドライバーなしで開ける。"
         ],
         "ko": [
-          "기기 속: 폰, AirPods, AI 칩 🤔",
-          "주머니 속 기술과 그 뒤의 AI 하드웨어를 드라이버 없이 열어봐요."
+          "숨은 기술: 안에 어떤 기술이 있을까? 🤔",
+          "안에 어떤 기술이 숨었을까? 폰, 배터리, 칩, 정밀 하드웨어를 드라이버 없이 열어봐요."
         ],
         "ml": [
-          "ഗാഡ്‌ജറ്റുകളുടെ ഉള്ളിൽ: ഫോണുകൾ, AirPods, AI ചിപ്പുകൾ 🤔",
-          "നിങ്ങളുടെ പോക്കറ്റിലെ ടെക്കും അതിന് പിന്നിലെ AI ഹാർഡ്‌വെയറും, സ്ക്രൂഡ്രൈവർ ഇല്ലാതെ തുറന്നത്."
+          "ടെക് അൺകവേർഡ്: ഉള്ളിൽ എന്ത് സാങ്കേതികവിദ്യ മറഞ്ഞിരിക്കുന്നു? 🤔",
+          "ഉള്ളിൽ എന്ത് സാങ്കേതികവിദ്യ മറഞ്ഞിരിക്കുന്നു? ഫോണുകൾ, ബാറ്ററികൾ, ചിപ്പുകൾ, പ്രിസിഷൻ ഹാർഡ്‌വെയർ — സ്ക്രൂഡ്രൈവർ ഇല്ലാതെ തുറന്നത്."
         ],
         "nl": [
-          "Gadgets van binnen: telefoons, AirPods & AI-chips 🤔",
-          "De tech in je zak en de AI-hardware erachter, geopend zonder schroevendraaier."
+          "Tech Uncovered: welke tech zit erin verstopt? 🤔",
+          "Welke tech zit erin verstopt? Telefoons, batterijen, chips en precisiehardware, geopend zonder schroevendraaier."
         ],
         "pa": [
-          "ਗੈਜਟਾਂ ਦੇ ਅੰਦਰ: ਫ਼ੋਨ, AirPods ਅਤੇ AI ਚਿੱਪਾਂ 🤔",
-          "ਤੁਹਾਡੀ ਜੇਬ ਦੀ ਤਕਨੀਕ ਅਤੇ ਉਸਦੇ ਪਿੱਛੇ ਦਾ AI ਹਾਰਡਵੇਅਰ, ਬਿਨਾਂ ਪੇਚਕਸ ਦੇ ਖੋਲ੍ਹਿਆ।"
+          "ਟੈਕ ਅਨਕਵਰਡ: ਅੰਦਰ ਕਿਹੜੀ ਤਕਨੀਕ ਲੁਕੀ ਹੈ? 🤔",
+          "ਅੰਦਰ ਕਿਹੜੀ ਤਕਨੀਕ ਲੁਕੀ ਹੈ? ਫ਼ੋਨ, ਬੈਟਰੀਆਂ, ਚਿੱਪਾਂ ਅਤੇ ਪ੍ਰੀਸੀਜ਼ਨ ਹਾਰਡਵੇਅਰ, ਬਿਨਾਂ ਪੇਚਕਸ ਦੇ ਖੋਲ੍ਹਿਆ।"
         ],
         "pl": [
-          "Gadżety od środka: telefony, AirPods i chipy AI 🤔",
-          "Technologia z twojej kieszeni i sprzęt AI za nią, otwarte bez śrubokręta."
+          "Tech Uncovered: jaka technologia się ukrywa? 🤔",
+          "Jaka technologia się ukrywa? Telefony, baterie, chipy i precyzyjny sprzęt, otwarte bez śrubokręta."
         ],
         "pt": [
-          "Gadgets por dentro: celulares, AirPods e chips de IA 🤔",
-          "A tecnologia do seu bolso e o hardware de IA por trás, abertos sem chave de fenda."
+          "Tech Uncovered: que tech se esconde dentro? 🤔",
+          "Que tech se esconde dentro? Celulares, baterias, chips e hardware de precisão, abertos sem chave de fenda."
         ],
         "ru": [
-          "Гаджеты изнутри: телефоны, AirPods и ИИ-чипы 🤔",
-          "Техника в твоём кармане и ИИ-железо за ней, вскрытые без отвёртки."
+          "Tech Uncovered: какая техника спрятана внутри? 🤔",
+          "Какая техника спрятана внутри? Телефоны, батареи, чипы и точное железо, вскрытые без отвёртки."
         ],
         "ta": [
-          "கேஜெட்களின் உள்ளே: போன்கள், AirPods, AI சிப்கள் 🤔",
-          "உங்கள் பாக்கெட்டில் உள்ள தொழில்நுட்பமும் அதன் பின்னால் உள்ள AI வன்பொருளும், ஸ்க்ரூடிரைவர் இல்லாமல் திறக்கப்பட்டவை."
+          "டெக் அன்கவர்டு: உள்ளே என்ன தொழில்நுட்பம் மறைந்துள்ளது? 🤔",
+          "உள்ளே என்ன தொழில்நுட்பம் மறைந்துள்ளது? போன்கள், பேட்டரிகள், சிப்கள், துல்லிய வன்பொருள் — ஸ்க்ரூடிரைவர் இல்லாமல் திறக்கப்பட்டவை."
         ],
         "te": [
-          "గ్యాడ్జెట్ల లోపల: ఫోన్లు, AirPods, AI చిప్‌లు 🤔",
-          "మీ జేబులోని టెక్, దాని వెనుక ఉన్న AI హార్డ్‌వేర్, స్క్రూడ్రైవర్ లేకుండానే తెరిచినవి."
+          "టెక్ అన్‌కవర్డ్: లోపల ఏ టెక్ దాగి ఉంది? 🤔",
+          "లోపల ఏ టెక్ దాగి ఉంది? ఫోన్లు, బ్యాటరీలు, చిప్‌లు, ప్రిసిజన్ హార్డ్‌వేర్ — స్క్రూడ్రైవర్ లేకుండానే తెరిచినవి."
         ],
         "uk": [
-          "Гаджети зсередини: телефони, AirPods і ШІ-чипи 🤔",
-          "Техніка у твоїй кишені та ШІ-залізо за нею, відкриті без викрутки."
+          "Tech Uncovered: яка техніка ховається всередині? 🤔",
+          "Яка техніка ховається всередині? Телефони, батареї, чипи й точне залізо, відкриті без викрутки."
         ]
       }
     },
-    "everyday": {
-      "title": "Everyday Objects: What's Inside? 🤔",
-      "description": "Things you touch every day, from pens and locks to zippers, and the clever mechanism hiding inside.",
+    "future": {
+      "title": "Future Machines: How Will Future Machines Move? 🤔",
+      "description": "How will future machines move? Robots, EVs, engines and the systems that make them work.",
       "localizations": {
         "ar": [
-          "أشياء يومية: ماذا بداخلها؟ 🤔",
-          "أشياء تلمسها كل يوم، من الأقلام والأقفال إلى السحّابات، والآلية الذكية المخبأة داخلها."
+          "آلات المستقبل: كيف ستتحرك آلات المستقبل؟ 🤔",
+          "كيف ستتحرك آلات المستقبل؟ روبوتات ومركبات كهربائية ومحركات والأنظمة التي تشغّلها."
         ],
         "bn": [
-          "রোজকার জিনিস: ভেতরে কী আছে? 🤔",
-          "প্রতিদিন যা ছুঁয়ে দেখেন — কলম, তালা, চেইন — আর তাদের ভেতরের চতুর কৌশল।"
+          "ভবিষ্যতের মেশিন: ভবিষ্যতের মেশিন কীভাবে চলবে? 🤔",
+          "ভবিষ্যতের মেশিন কীভাবে চলবে? রোবট, ইভি, ইঞ্জিন আর যে সিস্টেম সেগুলো চালায়।"
         ],
         "de": [
-          "Alltagsgegenstände: Was steckt drin? 🤔",
-          "Dinge, die du täglich anfasst, von Stiften über Schlösser bis Reißverschlüsse, und die clevere Mechanik darin."
+          "Zukunftsmaschinen: Wie werden Maschinen der Zukunft sich bewegen? 🤔",
+          "Wie werden Maschinen der Zukunft sich bewegen? Roboter, E-Autos, Triebwerke und die Systeme, die sie antreiben."
         ],
         "es": [
-          "Objetos cotidianos: ¿qué hay dentro? 🤔",
-          "Cosas que tocas a diario, de bolígrafos y candados a cremalleras, y el ingenioso mecanismo que esconden."
+          "Máquinas del futuro: ¿cómo se moverán las máquinas del futuro? 🤔",
+          "¿Cómo se moverán las máquinas del futuro? Robots, coches eléctricos, motores y los sistemas que los hacen funcionar."
         ],
         "fr": [
-          "Objets du quotidien : qu'y a-t-il dedans ? 🤔",
-          "Les objets que tu touches chaque jour, des stylos aux cadenas et fermetures éclair, et le mécanisme astucieux caché dedans."
+          "Machines du futur : comment les machines du futur bougeront-elles ? 🤔",
+          "Comment les machines du futur bougeront-elles ? Robots, VE, moteurs et les systèmes qui les font fonctionner."
         ],
         "he": [
-          "חפצים יומיומיים: מה יש בפנים? 🤔",
-          "דברים שאתה נוגע בהם כל יום, מעטים ומנעולים ועד רוכסנים, והמנגנון החכם שמסתתר בתוכם."
+          "מכונות העתיד: איך ינועו מכונות העתיד? 🤔",
+          "איך ינועו מכונות העתיד? רובוטים, רכבים חשמליים, מנועים והמערכות שמפעילות אותם."
         ],
         "hi": [
-          "रोज़ की चीज़ें: अंदर क्या है? 🤔",
-          "जिन चीज़ों को आप रोज़ छूते हैं — पेन, ताले, ज़िपर — और उनके अंदर छिपा चतुर मैकेनिज़्म।"
+          "फ्यूचर मशीनें: भविष्य की मशीनें कैसे चलेंगी? 🤔",
+          "भविष्य की मशीनें कैसे चलेंगी? रोबोट, ईवी, इंजन और वे सिस्टम जो उन्हें चलाते हैं।"
         ],
         "id": [
-          "Benda Sehari-hari: Ada Apa di Dalamnya? 🤔",
-          "Benda yang kamu sentuh setiap hari, dari pulpen dan gembok sampai ritsleting, dan mekanisme cerdik di dalamnya."
+          "Mesin Masa Depan: Bagaimana Mesin Masa Depan Bergerak? 🤔",
+          "Bagaimana mesin masa depan akan bergerak? Robot, EV, mesin, dan sistem yang membuatnya bekerja."
         ],
         "it": [
-          "Oggetti di tutti i giorni: cosa c'è dentro? 🤔",
-          "Cose che tocchi ogni giorno, da penne e lucchetti alle cerniere, e il meccanismo geniale nascosto dentro."
+          "Macchine del futuro: come si muoveranno le macchine del futuro? 🤔",
+          "Come si muoveranno le macchine del futuro? Robot, auto elettriche, motori e i sistemi che li fanno funzionare."
         ],
         "ja": [
-          "身近なモノ：中には何がある？ 🤔",
-          "ペン、南京錠、ファスナーなど、毎日さわるモノの中に隠れた巧妙な仕組み。"
+          "フューチャー・マシーンズ：未来の機械はどう動く？ 🤔",
+          "未来の機械はどう動く？ロボット、EV、エンジン、そしてそれらを動かすシステム。"
         ],
         "ko": [
-          "일상 물건: 안에는 뭐가 있을까? 🤔",
-          "펜, 자물쇠, 지퍼처럼 매일 만지는 물건 속에 숨은 똑똑한 장치."
+          "미래의 기계: 미래의 기계는 어떻게 움직일까? 🤔",
+          "미래의 기계는 어떻게 움직일까? 로봇, 전기차, 엔진, 그리고 그걸 돌리는 시스템."
         ],
         "ml": [
-          "ദൈനംദിന വസ്തുക്കൾ: ഉള്ളിൽ എന്താണ്? 🤔",
-          "പേന, പൂട്ട്, സിപ്പ് തുടങ്ങി ദിവസവും തൊടുന്ന വസ്തുക്കളും അവയ്ക്കുള്ളിലെ ബുദ്ധിപരമായ സംവിധാനവും."
+          "ഭാവി യന്ത്രങ്ങൾ: ഭാവിയിലെ യന്ത്രങ്ങൾ എങ്ങനെ നീങ്ങും? 🤔",
+          "ഭാവിയിലെ യന്ത്രങ്ങൾ എങ്ങനെ നീങ്ങും? റോബോട്ടുകൾ, ഇവികൾ, എഞ്ചിനുകൾ, അവയെ ഓടിക്കുന്ന സംവിധാനങ്ങൾ."
         ],
         "nl": [
-          "Alledaagse voorwerpen: wat zit erin? 🤔",
-          "Dingen die je elke dag aanraakt, van pennen en sloten tot ritsen, en het slimme mechanisme erin."
+          "Toekomstmachines: hoe gaan toekomstige machines bewegen? 🤔",
+          "Hoe gaan toekomstige machines bewegen? Robots, EV's, motoren en de systemen die ze laten werken."
         ],
         "pa": [
-          "ਰੋਜ਼ਾਨਾ ਚੀਜ਼ਾਂ: ਅੰਦਰ ਕੀ ਹੈ? 🤔",
-          "ਜਿਨ੍ਹਾਂ ਚੀਜ਼ਾਂ ਨੂੰ ਤੁਸੀਂ ਰੋਜ਼ ਛੂਹਦੇ ਹੋ — ਪੈੱਨ, ਤਾਲੇ, ਜ਼ਿੱਪਰ — ਅਤੇ ਉਨ੍ਹਾਂ ਅੰਦਰ ਲੁਕਿਆ ਚਲਾਕ ਮਕੈਨਿਜ਼ਮ।"
+          "ਫਿਊਚਰ ਮਸ਼ੀਨਾਂ: ਭਵਿੱਖ ਦੀਆਂ ਮਸ਼ੀਨਾਂ ਕਿਵੇਂ ਚੱਲਣਗੀਆਂ? 🤔",
+          "ਭਵਿੱਖ ਦੀਆਂ ਮਸ਼ੀਨਾਂ ਕਿਵੇਂ ਚੱਲਣਗੀਆਂ? ਰੋਬੋਟ, ਈਵੀ, ਇੰਜਣ ਅਤੇ ਉਹ ਸਿਸਟਮ ਜੋ ਉਨ੍ਹਾਂ ਨੂੰ ਚਲਾਉਂਦੇ ਹਨ।"
         ],
         "pl": [
-          "Przedmioty codzienne: co jest w środku? 🤔",
-          "Rzeczy, których dotykasz codziennie, od długopisów i kłódek po zamki błyskawiczne, i sprytny mechanizm w środku."
+          "Maszyny przyszłości: jak będą się poruszać maszyny przyszłości? 🤔",
+          "Jak będą się poruszać maszyny przyszłości? Roboty, auta elektryczne, silniki i systemy, które je napędzają."
         ],
         "pt": [
-          "Objetos do dia a dia: o que tem dentro? 🤔",
-          "Coisas que você toca todo dia, de canetas e cadeados a zíperes, e o mecanismo esperto escondido dentro."
+          "Máquinas do futuro: como as máquinas do futuro vão se mover? 🤔",
+          "Como as máquinas do futuro vão se mover? Robôs, EVs, motores e os sistemas que os fazem funcionar."
         ],
         "ru": [
-          "Повседневные вещи: что внутри? 🤔",
-          "Вещи, которые ты трогаешь каждый день, от ручек и замков до молний, и хитрый механизм внутри."
+          "Машины будущего: как будут двигаться машины будущего? 🤔",
+          "Как будут двигаться машины будущего? Роботы, электромобили, двигатели и системы, которые их приводят в движение."
         ],
         "ta": [
-          "அன்றாடப் பொருட்கள்: உள்ளே என்ன இருக்கிறது? 🤔",
-          "பேனா, பூட்டு, ஜிப் போன்ற நீங்கள் தினமும் தொடும் பொருட்களும் அவற்றுக்குள் மறைந்த புத்திசாலி இயக்கமும்."
+          "எதிர்கால இயந்திரங்கள்: எதிர்கால இயந்திரங்கள் எப்படி நகரும்? 🤔",
+          "எதிர்கால இயந்திரங்கள் எப்படி நகரும்? ரோபோக்கள், மின்சார வாகனங்கள், இயந்திரங்கள், அவற்றை இயக்கும் அமைப்புகள்."
         ],
         "te": [
-          "రోజువారీ వస్తువులు: లోపల ఏముంది? 🤔",
-          "పెన్నులు, తాళాలు, జిప్పులు వంటి రోజూ తాకే వస్తువులు, వాటి లోపల దాగిన తెలివైన యంత్రాంగం."
+          "భవిష్యత్ యంత్రాలు: భవిష్యత్ యంత్రాలు ఎలా కదులుతాయి? 🤔",
+          "భవిష్యత్ యంత్రాలు ఎలా కదులుతాయి? రోబోట్లు, ఈవీలు, ఇంజిన్లు, వాటిని నడిపే వ్యవస్థలు."
         ],
         "uk": [
-          "Повсякденні речі: що всередині? 🤔",
-          "Речі, яких ти торкаєшся щодня, від ручок і замків до блискавок, і хитрий механізм усередині."
+          "Машини майбутнього: як рухатимуться машини майбутнього? 🤔",
+          "Як рухатимуться машини майбутнього? Роботи, електромобілі, двигуни й системи, що їх приводять у рух."
         ]
       }
     },
-    "infrastructure": {
-      "title": "Hidden Infrastructure: Systems That Run The World 🤔",
-      "description": "The cables, grids and machines that keep modern life running, which you never see.",
+    "breaks": {
+      "title": "Why It Breaks: Why Does It Fail? 🤔",
+      "description": "Why does it break? Weak points, wear, design limits and the failures hiding inside familiar products.",
       "localizations": {
         "ar": [
-          "البنية التحتية الخفية: أنظمة تُدير العالم 🤔",
-          "الكابلات والشبكات والآلات التي تُبقي الحياة الحديثة تعمل ولا تراها أبدًا."
+          "لماذا ينكسر: لماذا يتعطل؟ 🤔",
+          "لماذا ينكسر؟ نقاط ضعف وتآكل وحدود تصميم وأعطال تختبئ داخل منتجات مألوفة."
         ],
         "bn": [
-          "লুকানো অবকাঠামো: যে সিস্টেম পৃথিবী চালায় 🤔",
-          "যে কেবল, গ্রিড আর মেশিন আধুনিক জীবন চালু রাখে, অথচ আপনি কখনো দেখেন না।"
+          "কেন ভাঙে: কেন নষ্ট হয়? 🤔",
+          "কেন ভাঙে? দুর্বল জায়গা, ক্ষয়, ডিজাইনের সীমা আর পরিচিত পণ্যের ভেতরের ব্যর্থতা।"
         ],
         "de": [
-          "Verborgene Infrastruktur: Systeme, die die Welt antreiben 🤔",
-          "Die Kabel, Netze und Maschinen, die das moderne Leben am Laufen halten und die du nie siehst."
+          "Warum es kaputtgeht: Warum versagt es? 🤔",
+          "Warum geht es kaputt? Schwachstellen, Verschleiß, Konstruktionsgrenzen und Ausfälle in vertrauten Produkten."
         ],
         "es": [
-          "Infraestructura oculta: sistemas que mueven el mundo 🤔",
-          "Los cables, redes y máquinas que mantienen la vida moderna en marcha y que nunca ves."
+          "Por qué se rompe: ¿por qué falla? 🤔",
+          "¿Por qué se rompe? Puntos débiles, desgaste, límites de diseño y fallos ocultos en productos familiares."
         ],
         "fr": [
-          "Infrastructures cachées : les systèmes qui font tourner le monde 🤔",
-          "Les câbles, réseaux et machines qui font tourner la vie moderne, et que tu ne vois jamais."
+          "Pourquoi ça casse : pourquoi ça tombe en panne ? 🤔",
+          "Pourquoi ça casse ? Points faibles, usure, limites de conception et pannes cachées dans des produits familiers."
         ],
         "he": [
-          "תשתיות נסתרות: מערכות שמפעילות את העולם 🤔",
-          "הכבלים, הרשתות והמכונות שמחזיקים את החיים המודרניים, ושאתה אף פעם לא רואה."
+          "למה זה נשבר: למה זה נכשל? 🤔",
+          "למה זה נשבר? נקודות תורפה, שחיקה, מגבלות תכנון וכשלים שמסתתרים במוצרים מוכרים."
         ],
         "hi": [
-          "छिपा इंफ्रास्ट्रक्चर: दुनिया चलाने वाले सिस्टम 🤔",
-          "वे केबल, ग्रिड और मशीनें जो आधुनिक जीवन को चलाती हैं, पर आप कभी देखते नहीं।"
+          "क्यों टूटता है: क्यों फेल होता है? 🤔",
+          "क्यों टूटता है? कमज़ोर बिंदु, घिसाव, डिज़ाइन की सीमाएँ और परिचित उत्पादों में छिपी विफलताएँ।"
         ],
         "id": [
-          "Infrastruktur Tersembunyi: Sistem yang Menjalankan Dunia 🤔",
-          "Kabel, jaringan listrik, dan mesin yang menjaga kehidupan modern tetap berjalan, yang tak pernah kamu lihat."
+          "Kenapa Rusak: Mengapa Gagal? 🤔",
+          "Kenapa rusak? Titik lemah, aus, batas desain, dan kegagalan yang tersembunyi di produk familiar."
         ],
         "it": [
-          "Infrastrutture nascoste: i sistemi che fanno girare il mondo 🤔",
-          "Cavi, reti e macchine che tengono in moto la vita moderna e che non vedi mai."
+          "Perché si rompe: perché si guasta? 🤔",
+          "Perché si rompe? Punti deboli, usura, limiti di progetto e guasti nascosti in prodotti familiari."
         ],
         "ja": [
-          "見えないインフラ：世界を動かすシステム 🤔",
-          "現代の暮らしを支えているのに、決して目にしないケーブル、電力網、機械。"
+          "なぜ壊れる：なぜ故障する？ 🤔",
+          "なぜ壊れる？弱点、摩耗、設計の限界、そして身近な製品に潜む故障。"
         ],
         "ko": [
-          "숨은 인프라: 세상을 움직이는 시스템 🤔",
-          "현대 생활을 돌리지만 한 번도 보지 못한 케이블, 전력망, 기계들."
+          "왜 고장 날까: 왜 망가질까? 🤔",
+          "왜 고장 날까? 약한 지점, 마모, 설계 한계, 익숙한 제품 속에 숨은 실패."
         ],
         "ml": [
-          "മറഞ്ഞ അടിസ്ഥാന സൗകര്യങ്ങൾ: ലോകം ഓടിക്കുന്ന സംവിധാനങ്ങൾ 🤔",
-          "ആധുനിക ജീവിതം ഓടിക്കുന്ന, നിങ്ങൾ ഒരിക്കലും കാണാത്ത കേബിളുകളും ഗ്രിഡുകളും യന്ത്രങ്ങളും."
+          "എന്തുകൊണ്ട് പൊട്ടുന്നു: എന്തുകൊണ്ട് പരാജയപ്പെടുന്നു? 🤔",
+          "എന്തുകൊണ്ട് പൊട്ടുന്നു? ദുർബല ബിന്ദുക്കൾ, ക്ഷയം, ഡിസൈൻ പരിധികൾ, പരിചിത ഉൽപ്പന്നങ്ങളിൽ മറഞ്ഞ പരാജയങ്ങൾ."
         ],
         "nl": [
-          "Verborgen infrastructuur: systemen die de wereld draaiende houden 🤔",
-          "De kabels, netten en machines die het moderne leven laten draaien en die je nooit ziet."
+          "Waarom het kapotgaat: waarom faalt het? 🤔",
+          "Waarom gaat het kapot? Zwakke plekken, slijtage, ontwerpgrenzen en storingen in vertrouwde producten."
         ],
         "pa": [
-          "ਲੁਕਿਆ ਬੁਨਿਆਦੀ ਢਾਂਚਾ: ਦੁਨੀਆ ਚਲਾਉਣ ਵਾਲੇ ਸਿਸਟਮ 🤔",
-          "ਉਹ ਕੇਬਲ, ਗਰਿੱਡ ਅਤੇ ਮਸ਼ੀਨਾਂ ਜੋ ਆਧੁਨਿਕ ਜੀਵਨ ਚਲਾਉਂਦੀਆਂ ਹਨ, ਪਰ ਤੁਸੀਂ ਕਦੇ ਨਹੀਂ ਵੇਖਦੇ।"
+          "ਕਿਉਂ ਟੁੱਟਦਾ ਹੈ: ਕਿਉਂ ਫੇਲ ਹੁੰਦਾ ਹੈ? 🤔",
+          "ਕਿਉਂ ਟੁੱਟਦਾ ਹੈ? ਕਮਜ਼ੋਰ ਬਿੰਦੂ, ਘਿਸਾਅ, ਡਿਜ਼ਾਈਨ ਦੀਆਂ ਹੱਦਾਂ ਅਤੇ ਜਾਣੀਆਂ ਚੀਜ਼ਾਂ ਵਿੱਚ ਲੁਕੀਆਂ ਨਾਕਾਮੀਆਂ।"
         ],
         "pl": [
-          "Ukryta infrastruktura: systemy, które napędzają świat 🤔",
-          "Kable, sieci i maszyny, które utrzymują nowoczesne życie w ruchu, a których nigdy nie widzisz."
+          "Dlaczego się psuje: dlaczego zawodzi? 🤔",
+          "Dlaczego się psuje? Słabe punkty, zużycie, granice konstrukcji i awarie ukryte w znanych produktach."
         ],
         "pt": [
-          "Infraestrutura oculta: sistemas que movem o mundo 🤔",
-          "Os cabos, redes e máquinas que mantêm a vida moderna funcionando e que você nunca vê."
+          "Por que quebra: por que falha? 🤔",
+          "Por que quebra? Pontos fracos, desgaste, limites de projeto e falhas escondidas em produtos familiares."
         ],
         "ru": [
-          "Скрытая инфраструктура: системы, на которых держится мир 🤔",
-          "Кабели, сети и машины, которые поддерживают современную жизнь и которых ты никогда не видишь."
+          "Почему ломается: почему выходит из строя? 🤔",
+          "Почему ломается? Слабые места, износ, пределы конструкции и сбои, спрятанные в привычных изделиях."
         ],
         "ta": [
-          "மறைந்த உள்கட்டமைப்பு: உலகை இயக்கும் அமைப்புகள் 🤔",
-          "நவீன வாழ்க்கையை இயக்கும், நீங்கள் ஒருபோதும் பார்க்காத கேபிள்கள், மின்கட்டமைப்புகள், இயந்திரங்கள்."
+          "ஏன் உடைகிறது: ஏன் செயலிழக்கிறது? 🤔",
+          "ஏன் உடைகிறது? பலவீனப் புள்ளிகள், தேய்மானம், வடிவமைப்பு வரம்புகள், பழக்கமான பொருட்களில் மறைந்த தோல்விகள்."
         ],
         "te": [
-          "దాగిన మౌలిక వసతులు: ప్రపంచాన్ని నడిపే వ్యవస్థలు 🤔",
-          "ఆధునిక జీవితాన్ని నడిపించే, మీరు ఎప్పుడూ చూడని కేబుల్స్, గ్రిడ్‌లు, యంత్రాలు."
+          "ఎందుకు పాడవుతుంది: ఎందుకు విఫలమవుతుంది? 🤔",
+          "ఎందుకు పాడవుతుంది? బలహీన బిందువులు, క్షీణత, డిజైన్ పరిమితులు, సుపరిచిత ఉత్పత్తుల్లో దాగిన వైఫల్యాలు."
         ],
         "uk": [
-          "Прихована інфраструктура: системи, що рухають світ 🤔",
-          "Кабелі, мережі та машини, які тримають сучасне життя в русі і яких ти ніколи не бачиш."
+          "Чому ламається: чому виходить з ладу? 🤔",
+          "Чому ламається? Слабкі місця, знос, межі конструкції та збої, сховані у знайомих виробах."
         ]
       }
     }
   },
   "playlist_ids": {
-    "tesla": "PLXgoYAc2YwAk",
-    "spacex": "PLRwo7bvTbNNI",
-    "gadgets": "PLasXrCn57L4Y",
-    "everyday": "PLUFb3V9Rlh9w",
-    "infrastructure": "PLNEtcvF2rYRY"
+    "inside": "PLUFb3V9Rlh9w",
+    "mechanical": "PLNEtcvF2rYRY",
+    "tech": "PLasXrCn57L4Y",
+    "future": "PLXgoYAc2YwAk",
+    "breaks": "PLRwo7bvTbNNI"
+  },
+  "legacy_key_map": {
+    "everyday": "inside",
+    "infrastructure": "mechanical",
+    "gadgets": "tech",
+    "tesla": "future",
+    "spacex": "breaks"
   }
 }

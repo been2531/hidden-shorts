@@ -1,139 +1,140 @@
 {
- "id": "hs_013",
- "brand": "hidden_systems",
- "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-24 10:00 KST (Tue); topic approved by owner (pt125u); thumbnail_file = draft, do not set until owner approves",
- "title": "AirPods Pro: How They Erase Noise With Sound 🤔",
- "title_keywords": [
-  "AirPods Pro"
- ],
- "title_keywords_secondary": [
-  "AirPods Pro 3",
-  "noise cancelling",
-  "active noise cancellation",
-  "what's inside"
- ],
- "title_alternatives": [
-  "AirPods Pro: What's Inside A Tiny Earbud? 🤔",
-  "AirPods Pro 3: What's Inside? 🤔"
- ],
- "description": "This earbud plays sound to erase sound. Pull off the tip: foam inside seals your ear. Open the shell: a coin-shaped battery, a speaker and a chip, all glued in. An outside microphone hears the noise, the chip flips that wave upside down, and the speaker plays it. The waves cancel and the noise mostly disappears; an inside mic checks what's left.\nSqueeze the stem and a sensor feels it, while two beamforming microphones aim at your mouth. New in AirPods Pro 3: an infrared sensor that reads your heart rate right from your ear. The catch: iFixit scored them 0 out of 10 for repairability, because the battery is glued in.\n3D animation is a simplified illustration with our own earbud shape, not Apple's design files; internal layout is illustrative.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation\n#shorts #airpods #airpodspro #noisecancelling #howitworks",
- "hashtags": [
-  "#shorts",
-  "#airpods",
-  "#airpodspro",
-  "#noisecancelling",
-  "#howitworks"
- ],
- "tags": [
-  "airpods pro",
-  "airpods pro 3",
-  "airpods",
-  "noise cancelling",
-  "active noise cancellation",
-  "anc",
-  "how noise cancelling works",
-  "earbuds",
-  "airpods teardown",
-  "ifixit",
-  "heart rate",
-  "apple",
-  "how it works",
-  "3d animation",
-  "hidden systems"
- ],
- "categoryId": "28",
- "defaultLanguage": "en",
- "defaultAudioLanguage": "en",
- "made_for_kids": false,
- "altered_content": true,
- "publish_at_kst": "2026-11-24T10:00",
- "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-24 10:00 KST (Tue, Tue/Thu/Sat cadence; Black Friday 11/27 peg). Topic approved by owner (pt125u). Own stem-earbud geometry, no Apple logo. ANC per Apple support page; 0/10 per iFixit. No URL in description (house rule). Sources: research/trends/2026-11-04_airpods_pro.md. Thumbnail out/thumbs/hs_013_final.jpg - do not set until owner approves. Hour rotation test (owner via Routinizer t32u, d6eed94): 10:00 KST.",
- "localizations": {
-  "ar": {
-   "title": "AirPods Pro: كيف تمحو الضجيج بالصوت؟ 🤔",
-   "description": "هذه السماعة تشغّل صوتًا لتمحو صوتًا. انزع الطرف: في داخله رغوة تُحكم إغلاق أذنك. افتح الغلاف: بطارية على شكل عملة، ومكبّر صوت، وشريحة، وكلها ملصقة. ميكروفون خارجي يلتقط الضجيج، والشريحة تقلب الموجة رأسًا على عقب، ومكبّر الصوت يشغّلها، فتلغي الموجتان بعضهما ويختفي معظم الضجيج. ميكروفون داخلي يتحقق مما تبقى.\nاضغط على الساق: مستشعر يشعر بالضغط، وميكروفونان يتجهان نحو فمك. الجديد في Pro 3: مستشعر بالأشعة تحت الحمراء يقيس نبض قلبك من أذنك. لكن iFixit منحتها صفرًا من عشرة في قابلية الإصلاح، فالبطارية ملصقة.\nالرسوم ثلاثية الأبعاد توضيحية مبسطة وليست تصميمًا رسميًا.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+  "id": "hs_013",
+  "brand": "hidden_systems",
+  "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-24 10:00 KST (Tue); topic approved by owner (pt125u); thumbnail_file = draft, do not set until owner approves",
+  "title": "AirPods Pro: How They Erase Noise With Sound 🤔",
+  "title_keywords": [
+    "AirPods Pro"
+  ],
+  "title_keywords_secondary": [
+    "AirPods Pro 3",
+    "noise cancelling",
+    "active noise cancellation",
+    "what's inside"
+  ],
+  "title_alternatives": [
+    "AirPods Pro: What's Inside A Tiny Earbud? 🤔",
+    "AirPods Pro 3: What's Inside? 🤔"
+  ],
+  "description": "This earbud plays sound to erase sound. Pull off the tip: foam inside seals your ear. Open the shell: a coin-shaped battery, a speaker and a chip, all glued in. An outside microphone hears the noise, the chip flips that wave upside down, and the speaker plays it. The waves cancel and the noise mostly disappears; an inside mic checks what's left.\nSqueeze the stem and a sensor feels it, while two beamforming microphones aim at your mouth. New in AirPods Pro 3: an infrared sensor that reads your heart rate right from your ear. The catch: iFixit scored them 0 out of 10 for repairability, because the battery is glued in.\n3D animation is a simplified illustration with our own earbud shape, not Apple's design files; internal layout is illustrative.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation\n#shorts #airpods #airpodspro #noisecancelling #howitworks",
+  "hashtags": [
+    "#shorts",
+    "#airpods",
+    "#airpodspro",
+    "#noisecancelling",
+    "#howitworks"
+  ],
+  "tags": [
+    "airpods pro",
+    "airpods pro 3",
+    "airpods",
+    "noise cancelling",
+    "active noise cancellation",
+    "anc",
+    "how noise cancelling works",
+    "earbuds",
+    "airpods teardown",
+    "ifixit",
+    "heart rate",
+    "apple",
+    "how it works",
+    "3d animation",
+    "hidden systems"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "en",
+  "defaultAudioLanguage": "en",
+  "made_for_kids": false,
+  "altered_content": true,
+  "publish_at_kst": "2026-11-24T10:00",
+  "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-24 10:00 KST (Tue, Tue/Thu/Sat cadence; Black Friday 11/27 peg). Topic approved by owner (pt125u). Own stem-earbud geometry, no Apple logo. ANC per Apple support page; 0/10 per iFixit. No URL in description (house rule). Sources: research/trends/2026-11-04_airpods_pro.md. Thumbnail out/thumbs/hs_013_final.jpg - do not set until owner approves. Hour rotation test (owner via Routinizer t32u, d6eed94): 10:00 KST.",
+  "localizations": {
+    "ar": {
+      "title": "AirPods Pro: كيف تمحو الضجيج بالصوت؟ 🤔",
+      "description": "هذه السماعة تشغّل صوتًا لتمحو صوتًا. انزع الطرف: في داخله رغوة تُحكم إغلاق أذنك. افتح الغلاف: بطارية على شكل عملة، ومكبّر صوت، وشريحة، وكلها ملصقة. ميكروفون خارجي يلتقط الضجيج، والشريحة تقلب الموجة رأسًا على عقب، ومكبّر الصوت يشغّلها، فتلغي الموجتان بعضهما ويختفي معظم الضجيج. ميكروفون داخلي يتحقق مما تبقى.\nاضغط على الساق: مستشعر يشعر بالضغط، وميكروفونان يتجهان نحو فمك. الجديد في Pro 3: مستشعر بالأشعة تحت الحمراء يقيس نبض قلبك من أذنك. لكن iFixit منحتها صفرًا من عشرة في قابلية الإصلاح، فالبطارية ملصقة.\nالرسوم ثلاثية الأبعاد توضيحية مبسطة وليست تصميمًا رسميًا.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "bn": {
+      "title": "AirPods Pro: শব্দ দিয়ে কীভাবে শব্দ মুছে দেয়? 🤔",
+      "description": "এই ইয়ারবাড শব্দ মুছতে শব্দ বাজায়। টিপটা খুলুন: ভেতরের ফোম কান সিল করে। খোলসটা খুলুন: কয়েন আকারের ব্যাটারি, একটি স্পিকার আর একটি চিপ, সবই আঠা দিয়ে লাগানো। বাইরের মাইক্রোফোন শব্দ শোনে, চিপ তরঙ্গটি উল্টে দেয়, আর স্পিকার সেটি বাজায়। দুই তরঙ্গ কাটাকাটি হয়ে বেশিরভাগ শব্দ মিলিয়ে যায়। ভেতরের মাইক বাকিটা যাচাই করে।\nস্টেম চাপুন: একটি সেন্সর তা টের পায়। দুটি মাইক্রোফোন আপনার মুখের দিকে তাক করা। Pro 3-এ নতুন: কান থেকেই হার্ট রেট পড়ে এমন ইনফ্রারেড সেন্সর। তবে iFixit মেরামতে দিয়েছে দশে শূন্য; ব্যাটারি আঠা দিয়ে লাগানো।\n3D অ্যানিমেশন সরলীকৃত চিত্রণ, অফিসিয়াল ডিজাইন নয়।\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "de": {
+      "title": "AirPods Pro: Wie sie Lärm mit Schall löschen 🤔",
+      "description": "Dieser Ohrhörer spielt Schall ab, um Schall zu löschen. Zieh den Aufsatz ab: Schaum darin dichtet dein Ohr ab. Öffne das Gehäuse: ein münzförmiger Akku, ein Lautsprecher und ein Chip, alles verklebt. Ein Außenmikrofon hört den Lärm, der Chip dreht die Welle auf den Kopf, und der Lautsprecher spielt sie ab. Die Wellen löschen sich aus, der Lärm verschwindet größtenteils. Ein Innenmikrofon prüft, was übrig bleibt.\nDrück den Stiel: Ein Sensor spürt es. Zwei Mikrofone zielen auf deinen Mund. Neu bei den Pro 3: ein Infrarotsensor, der deinen Puls direkt im Ohr misst. Der Haken: iFixit gab null von zehn Punkten für die Reparierbarkeit – der Akku ist verklebt.\nDie 3D-Animation ist eine vereinfachte Illustration, kein offizielles Design.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "es": {
+      "title": "AirPods Pro: ¿cómo borran el ruido con sonido? 🤔",
+      "description": "Este auricular reproduce sonido para borrar sonido. Quita la almohadilla: la espuma de dentro sella tu oído. Abre la carcasa: una batería con forma de moneda, un altavoz y un chip, todo pegado. Un micrófono exterior oye el ruido, el chip invierte la onda y el altavoz la reproduce. Las ondas se anulan y el ruido casi desaparece. Un micrófono interior comprueba lo que queda.\nAprieta la varilla: un sensor lo nota. Dos micrófonos apuntan a tu boca. Novedad en los Pro 3: un sensor infrarrojo que mide tu pulso desde el oído. El problema: iFixit les dio cero sobre diez en reparabilidad; la batería va pegada.\nLa animación 3D es una ilustración simplificada, no un diseño oficial.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "fr": {
+      "title": "AirPods Pro : comment ils effacent le bruit avec du son 🤔",
+      "description": "Cet écouteur joue du son pour effacer le son. Retire l'embout : la mousse à l'intérieur scelle ton oreille. Ouvre la coque : une batterie en forme de pièce, un haut-parleur et une puce, le tout collé. Un micro extérieur entend le bruit, la puce inverse l'onde et le haut-parleur la joue. Les ondes s'annulent et le bruit disparaît presque. Un micro intérieur vérifie ce qui reste.\nPince la tige : un capteur le sent. Deux micros visent ta bouche. Nouveau sur les Pro 3 : un capteur infrarouge qui lit ton rythme cardiaque depuis l'oreille. Le hic : iFixit leur a donné zéro sur dix en réparabilité ; la batterie est collée.\nL'animation 3D est une illustration simplifiée, pas un design officiel.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "he": {
+      "title": "AirPods Pro: איך הן מוחקות רעש בעזרת צליל? 🤔",
+      "description": "האוזנייה הזאת משמיעה צליל כדי למחוק צליל. הסירו את הכרית: הקצף שבתוכה אוטם את האוזן. פתחו את המעטפת: סוללה בצורת מטבע, רמקול ושבב, הכול מודבק. מיקרופון חיצוני שומע את הרעש, השבב הופך את הגל, והרמקול משמיע אותו. הגלים מבטלים זה את זה ורוב הרעש נעלם. מיקרופון פנימי בודק מה נשאר.\nלחצו על הגבעול: חיישן מרגיש את זה. שני מיקרופונים מכוונים אל הפה. חדש ב-Pro 3: חיישן אינפרא-אדום שמודד דופק מתוך האוזן. המלכוד: iFixit נתנה להן אפס מעשר בתיקון; הסוללה מודבקת.\nהאנימציה בתלת-ממד היא המחשה מפושטת ולא עיצוב רשמי.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "hi": {
+      "title": "AirPods Pro: आवाज़ से शोर कैसे मिटाते हैं? 🤔",
+      "description": "यह ईयरबड आवाज़ मिटाने के लिए आवाज़ बजाता है। टिप निकालिए: अंदर का फ़ोम कान को सील करता है। खोल खोलिए: सिक्के जैसी बैटरी, एक स्पीकर और एक चिप, सब चिपके हुए। बाहरी माइक्रोफ़ोन शोर सुनता है, चिप उस तरंग को उलट देती है, और स्पीकर उसे बजाता है। तरंगें एक-दूसरे को काट देती हैं और ज़्यादातर शोर गायब हो जाता है। अंदर का माइक बचा हुआ जाँचता है।\nस्टेम दबाइए: एक सेंसर उसे महसूस करता है। दो माइक्रोफ़ोन आपके मुँह की ओर हैं। Pro 3 में नया: कान से ही दिल की धड़कन पढ़ने वाला इन्फ्रारेड सेंसर। पेच: iFixit ने रिपेयर के लिए दस में शून्य दिया; बैटरी चिपकी हुई है।\n3D एनिमेशन सरल चित्रण है, आधिकारिक डिज़ाइन नहीं।\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "id": {
+      "title": "AirPods Pro: Cara Menghapus Bising dengan Suara 🤔",
+      "description": "Earbud ini memutar suara untuk menghapus suara. Lepas ujungnya: busa di dalamnya menyegel telingamu. Buka cangkangnya: baterai berbentuk koin, speaker, dan chip, semuanya dilem. Mikrofon luar mendengar bising, chip membalik gelombangnya, dan speaker memutarnya. Kedua gelombang saling meniadakan dan bising hampir hilang. Mikrofon dalam memeriksa sisanya.\nPencet batangnya: sensor merasakannya. Dua mikrofon mengarah ke mulutmu. Baru di Pro 3: sensor inframerah yang membaca detak jantung langsung dari telinga. Masalahnya: iFixit memberi nol dari sepuluh untuk perbaikan; baterainya dilem.\nAnimasi 3D ini ilustrasi sederhana, bukan desain resmi.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "it": {
+      "title": "AirPods Pro: come cancellano il rumore con il suono 🤔",
+      "description": "Questo auricolare riproduce suono per cancellare il suono. Togli il gommino: la schiuma all'interno sigilla l'orecchio. Apri il guscio: una batteria a forma di moneta, un altoparlante e un chip, tutto incollato. Un microfono esterno sente il rumore, il chip capovolge l'onda e l'altoparlante la riproduce. Le onde si annullano e il rumore quasi sparisce. Un microfono interno controlla ciò che resta.\nStringi lo stelo: un sensore lo sente. Due microfoni puntano alla tua bocca. Novità dei Pro 3: un sensore a infrarossi che legge il battito cardiaco dall'orecchio. Il problema: iFixit ha dato zero su dieci per la riparabilità; la batteria è incollata.\nL'animazione 3D è un'illustrazione semplificata, non un design ufficiale.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "ja": {
+      "title": "AirPods Pro:音で騒音を消すしくみ 🤔",
+      "description": "このイヤホンは、音を消すために音を鳴らしています。イヤーチップを外すと、中のフォームが耳を密閉。シェルを開けると、コイン型バッテリー、スピーカー、チップがすべて接着されています。外側のマイクが騒音を聞き、チップがその波を上下反転、スピーカーが再生。2つの波が打ち消し合い、騒音はほとんど消えます。内側のマイクが残りをチェック。\nステムをつまむとセンサーが感知。2つのマイクが口元を狙います。Pro 3の新機能は、耳から心拍を読む赤外線センサー。ただしiFixitの修理しやすさは10点中0点。バッテリーは接着されています。\n3Dアニメーションは簡略化したイメージで、公式デザインではありません。\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "ko": {
+      "title": "에어팟 프로: 소리로 소음을 지우는 원리 🤔",
+      "description": "이 이어폰은 소리를 지우려고 소리를 냅니다. 이어팁을 빼면 안쪽 폼이 귀를 막아 줍니다. 껍데기를 열면 동전 모양 배터리, 스피커, 칩이 전부 접착돼 있죠. 바깥 마이크가 소음을 듣고, 칩이 그 파형을 위아래로 뒤집고, 스피커가 그걸 재생합니다. 두 파형이 상쇄돼 소음이 대부분 사라지고, 안쪽 마이크가 남은 소리를 확인합니다.\n스템을 꾹 누르면 센서가 감지합니다. 마이크 두 개는 입을 향해 있죠. 프로 3의 새 기능: 귀에서 바로 심박을 읽는 적외선 센서. 다만 iFixit 수리 점수는 10점 만점에 0점, 배터리가 접착돼 있습니다.\n3D 애니메이션은 단순화한 일러스트이며 공식 디자인이 아닙니다.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "ml": {
+      "title": "AirPods Pro: ശബ്ദം കൊണ്ട് ശബ്ദം മായ്ക്കുന്നത് എങ്ങനെ? 🤔",
+      "description": "ഈ ഇയർബഡ് ശബ്ദം മായ്ക്കാൻ ശബ്ദം പ്ലേ ചെയ്യുന്നു. ടിപ്പ് ഊരുക: ഉള്ളിലെ ഫോം ചെവി അടയ്ക്കുന്നു. ഷെൽ തുറക്കുക: നാണയ രൂപത്തിലുള്ള ബാറ്ററി, ഒരു സ്പീക്കർ, ഒരു ചിപ്പ്, എല്ലാം ഒട്ടിച്ചത്. പുറത്തെ മൈക്രോഫോൺ ശബ്ദം കേൾക്കുന്നു, ചിപ്പ് ആ തരംഗം തലകീഴാക്കുന്നു, സ്പീക്കർ അത് പ്ലേ ചെയ്യുന്നു. തരംഗങ്ങൾ പരസ്പരം റദ്ദാക്കി ശബ്ദം മിക്കവാറും ഇല്ലാതാകുന്നു. ഉള്ളിലെ മൈക്ക് ബാക്കി പരിശോധിക്കുന്നു.\nസ്റ്റെം അമർത്തുക: ഒരു സെൻസർ അറിയുന്നു. രണ്ട് മൈക്രോഫോണുകൾ വായയിലേക്ക് ലക്ഷ്യം വയ്ക്കുന്നു. Pro 3-ൽ പുതിയത്: ചെവിയിൽ നിന്ന് ഹൃദയമിടിപ്പ് വായിക്കുന്ന ഇൻഫ്രാറെഡ് സെൻസർ. പ്രശ്നം: iFixit റിപ്പയറിന് പത്തിൽ പൂജ്യം നൽകി; ബാറ്ററി ഒട്ടിച്ചതാണ്.\n3D ആനിമേഷൻ ലളിതമാക്കിയ ചിത്രീകരണമാണ്, ഔദ്യോഗിക ഡിസൈനല്ല.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "nl": {
+      "title": "AirPods Pro: hoe ze lawaai wissen met geluid 🤔",
+      "description": "Dit oordopje speelt geluid af om geluid te wissen. Trek het dopje eraf: schuim binnenin sluit je oor af. Open de behuizing: een muntvormige batterij, een speaker en een chip, allemaal vastgelijmd. Een buitenmicrofoon hoort het lawaai, de chip draait de golf ondersteboven en de speaker speelt die af. De golven doven elkaar uit en het lawaai verdwijnt grotendeels. Een binnenmicrofoon controleert wat overblijft.\nKnijp in het steeltje: een sensor voelt het. Twee microfoons richten zich op je mond. Nieuw in de Pro 3: een infraroodsensor die je hartslag in je oor meet. Het nadeel: iFixit gaf nul uit tien voor repareerbaarheid; de batterij zit vastgelijmd.\nDe 3D-animatie is een vereenvoudigde illustratie, geen officieel ontwerp.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "pa": {
+      "title": "AirPods Pro: ਆਵਾਜ਼ ਨਾਲ ਸ਼ੋਰ ਕਿਵੇਂ ਮਿਟਾਉਂਦੇ ਹਨ? 🤔",
+      "description": "ਇਹ ਈਅਰਬਡ ਆਵਾਜ਼ ਮਿਟਾਉਣ ਲਈ ਆਵਾਜ਼ ਵਜਾਉਂਦਾ ਹੈ। ਟਿਪ ਲਾਹੋ: ਅੰਦਰਲਾ ਫ਼ੋਮ ਕੰਨ ਨੂੰ ਸੀਲ ਕਰਦਾ ਹੈ। ਖੋਲ ਖੋਲ੍ਹੋ: ਸਿੱਕੇ ਵਰਗੀ ਬੈਟਰੀ, ਇੱਕ ਸਪੀਕਰ ਅਤੇ ਇੱਕ ਚਿੱਪ, ਸਭ ਚਿਪਕੇ ਹੋਏ। ਬਾਹਰੀ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਸ਼ੋਰ ਸੁਣਦਾ ਹੈ, ਚਿੱਪ ਉਸ ਤਰੰਗ ਨੂੰ ਉਲਟਾ ਦਿੰਦੀ ਹੈ, ਅਤੇ ਸਪੀਕਰ ਉਸਨੂੰ ਵਜਾਉਂਦਾ ਹੈ। ਤਰੰਗਾਂ ਇੱਕ-ਦੂਜੇ ਨੂੰ ਕੱਟ ਦਿੰਦੀਆਂ ਹਨ ਅਤੇ ਜ਼ਿਆਦਾਤਰ ਸ਼ੋਰ ਗਾਇਬ ਹੋ ਜਾਂਦਾ ਹੈ। ਅੰਦਰਲਾ ਮਾਈਕ ਬਚਿਆ ਹੋਇਆ ਜਾਂਚਦਾ ਹੈ।\nਸਟੈਮ ਦਬਾਓ: ਇੱਕ ਸੈਂਸਰ ਮਹਿਸੂਸ ਕਰਦਾ ਹੈ। ਦੋ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਤੁਹਾਡੇ ਮੂੰਹ ਵੱਲ ਹਨ। Pro 3 ਵਿੱਚ ਨਵਾਂ: ਕੰਨ ਤੋਂ ਹੀ ਦਿਲ ਦੀ ਧੜਕਨ ਪੜ੍ਹਨ ਵਾਲਾ ਇਨਫ੍ਰਾਰੈੱਡ ਸੈਂਸਰ। ਪਰ iFixit ਨੇ ਮੁਰੰਮਤ ਲਈ ਦਸ ਵਿੱਚੋਂ ਸਿਫ਼ਰ ਦਿੱਤਾ; ਬੈਟਰੀ ਚਿਪਕੀ ਹੋਈ ਹੈ।\n3D ਐਨੀਮੇਸ਼ਨ ਸਰਲ ਦ੍ਰਿਸ਼ਟਾਂਤ ਹੈ, ਅਧਿਕਾਰਤ ਡਿਜ਼ਾਈਨ ਨਹੀਂ।\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "pl": {
+      "title": "AirPods Pro: jak usuwają hałas dźwiękiem 🤔",
+      "description": "Ta słuchawka odtwarza dźwięk, żeby wymazać dźwięk. Zdejmij nakładkę: pianka w środku uszczelnia ucho. Otwórz obudowę: bateria w kształcie monety, głośnik i chip, wszystko przyklejone. Zewnętrzny mikrofon słyszy hałas, chip odwraca falę do góry nogami, a głośnik ją odtwarza. Fale się znoszą i hałas prawie znika. Wewnętrzny mikrofon sprawdza, co zostało.\nŚciśnij nóżkę: czujnik to wyczuwa. Dwa mikrofony celują w twoje usta. Nowość w Pro 3: czujnik podczerwieni, który mierzy tętno prosto z ucha. Haczyk: iFixit dał im zero na dziesięć za naprawialność; bateria jest przyklejona.\nAnimacja 3D to uproszczona ilustracja, a nie oficjalny projekt.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "pt": {
+      "title": "AirPods Pro: como apagam o ruído com som 🤔",
+      "description": "Este fone toca som para apagar som. Tire a ponteira: a espuma dentro veda seu ouvido. Abra a carcaça: uma bateria em forma de moeda, um alto-falante e um chip, tudo colado. Um microfone externo ouve o ruído, o chip inverte a onda e o alto-falante a toca. As ondas se anulam e o ruído quase some. Um microfone interno confere o que sobrou.\nAperte a haste: um sensor sente. Dois microfones miram sua boca. Novo no Pro 3: um sensor infravermelho que lê seus batimentos direto do ouvido. O porém: a iFixit deu zero de dez em reparabilidade; a bateria é colada.\nA animação 3D é uma ilustração simplificada, não um design oficial.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "ru": {
+      "title": "AirPods Pro: как они стирают шум звуком 🤔",
+      "description": "Этот наушник играет звук, чтобы стереть звук. Снимите амбушюр: пена внутри герметизирует ухо. Откройте корпус: батарейка-таблетка, динамик и чип — всё на клею. Внешний микрофон слышит шум, чип переворачивает волну, а динамик её проигрывает. Волны гасят друг друга, и шум почти исчезает. Внутренний микрофон проверяет остаток.\nСожмите ножку — датчик это почувствует. Два микрофона нацелены на ваш рот. Новинка Pro 3 — инфракрасный датчик, который считывает пульс прямо в ухе. Подвох: iFixit поставил им ноль из десяти за ремонтопригодность; батарея вклеена.\n3D-анимация — упрощённая иллюстрация, а не официальный дизайн.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "ta": {
+      "title": "AirPods Pro: ஒலியால் இரைச்சலை எப்படி அழிக்கின்றன? 🤔",
+      "description": "இந்த இயர்பட் ஒலியை அழிக்க ஒலியை ஒலிக்கிறது. நுனியை கழற்றுங்கள்: உள்ளே இருக்கும் நுரை காதை அடைக்கிறது. ஓட்டைத் திறங்கள்: நாணய வடிவ பேட்டரி, ஒரு ஸ்பீக்கர், ஒரு சிப், எல்லாம் ஒட்டப்பட்டவை. வெளிப்புற மைக் இரைச்சலைக் கேட்கிறது, சிப் அந்த அலையைத் தலைகீழாக்குகிறது, ஸ்பீக்கர் அதை ஒலிக்கிறது. அலைகள் ஒன்றையொன்று ரத்து செய்து இரைச்சல் பெரும்பாலும் மறைகிறது. உள் மைக் மீதியைச் சரிபார்க்கிறது.\nதண்டை அழுத்துங்கள்: ஒரு சென்சார் உணர்கிறது. இரண்டு மைக்குகள் உங்கள் வாயை நோக்கியுள்ளன. Pro 3-இல் புதியது: காதிலிருந்தே இதயத் துடிப்பை அளக்கும் அகச்சிவப்பு சென்சார். ஆனால் iFixit பழுதுபார்ப்புக்கு பத்துக்கு பூஜ்யம் கொடுத்தது; பேட்டரி ஒட்டப்பட்டுள்ளது.\n3D அனிமேஷன் எளிமைப்படுத்திய விளக்கம், அதிகாரப்பூர்வ வடிவமைப்பு அல்ல.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "te": {
+      "title": "AirPods Pro: శబ్దంతో శబ్దాన్ని ఎలా చెరిపేస్తాయి? 🤔",
+      "description": "ఈ ఇయర్‌బడ్ శబ్దాన్ని చెరపడానికి శబ్దాన్ని ప్లే చేస్తుంది. టిప్ తీయండి: లోపలి ఫోమ్ చెవిని మూసేస్తుంది. షెల్ తెరవండి: నాణెం ఆకారపు బ్యాటరీ, ఒక స్పీకర్, ఒక చిప్, అన్నీ అతికించినవి. బయటి మైక్రోఫోన్ శబ్దం వింటుంది, చిప్ ఆ తరంగాన్ని తలకిందులు చేస్తుంది, స్పీకర్ దాన్ని ప్లే చేస్తుంది. తరంగాలు ఒకదాన్నొకటి రద్దు చేసి శబ్దం దాదాపు మాయమవుతుంది. లోపలి మైక్ మిగిలింది చూస్తుంది.\nస్టెమ్ నొక్కండి: ఒక సెన్సార్ గ్రహిస్తుంది. రెండు మైక్రోఫోన్లు మీ నోటి వైపు గురిపెడతాయి. Pro 3లో కొత్తది: చెవి నుంచే గుండె వేగాన్ని చదివే ఇన్‌ఫ్రారెడ్ సెన్సార్. కానీ iFixit రిపేర్‌కు పదికి సున్నా ఇచ్చింది; బ్యాటరీ అతికించి ఉంది.\n3D యానిమేషన్ సరళీకరించిన చిత్రణ, అధికారిక డిజైన్ కాదు.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    },
+    "uk": {
+      "title": "AirPods Pro: як вони стирають шум звуком 🤔",
+      "description": "Цей навушник грає звук, щоб стерти звук. Зніміть амбушур: піна всередині герметизує вухо. Відкрийте корпус: батарейка-таблетка, динамік і чип — усе на клеї. Зовнішній мікрофон чує шум, чип перевертає хвилю, а динамік її програє. Хвилі гасять одна одну, і шум майже зникає. Внутрішній мікрофон перевіряє залишок.\nСтисніть ніжку — датчик це відчує. Два мікрофони спрямовані на ваш рот. Новинка Pro 3 — інфрачервоний датчик, що зчитує пульс просто у вусі. Підступ: iFixit поставив нуль із десяти за ремонтопридатність; батарея вклеєна.\n3D-анімація — спрощена ілюстрація, а не офіційний дизайн.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
+    }
   },
-  "bn": {
-   "title": "AirPods Pro: শব্দ দিয়ে কীভাবে শব্দ মুছে দেয়? 🤔",
-   "description": "এই ইয়ারবাড শব্দ মুছতে শব্দ বাজায়। টিপটা খুলুন: ভেতরের ফোম কান সিল করে। খোলসটা খুলুন: কয়েন আকারের ব্যাটারি, একটি স্পিকার আর একটি চিপ, সবই আঠা দিয়ে লাগানো। বাইরের মাইক্রোফোন শব্দ শোনে, চিপ তরঙ্গটি উল্টে দেয়, আর স্পিকার সেটি বাজায়। দুই তরঙ্গ কাটাকাটি হয়ে বেশিরভাগ শব্দ মিলিয়ে যায়। ভেতরের মাইক বাকিটা যাচাই করে।\nস্টেম চাপুন: একটি সেন্সর তা টের পায়। দুটি মাইক্রোফোন আপনার মুখের দিকে তাক করা। Pro 3-এ নতুন: কান থেকেই হার্ট রেট পড়ে এমন ইনফ্রারেড সেন্সর। তবে iFixit মেরামতে দিয়েছে দশে শূন্য; ব্যাটারি আঠা দিয়ে লাগানো।\n3D অ্যানিমেশন সরলীকৃত চিত্রণ, অফিসিয়াল ডিজাইন নয়।\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "de": {
-   "title": "AirPods Pro: Wie sie Lärm mit Schall löschen 🤔",
-   "description": "Dieser Ohrhörer spielt Schall ab, um Schall zu löschen. Zieh den Aufsatz ab: Schaum darin dichtet dein Ohr ab. Öffne das Gehäuse: ein münzförmiger Akku, ein Lautsprecher und ein Chip, alles verklebt. Ein Außenmikrofon hört den Lärm, der Chip dreht die Welle auf den Kopf, und der Lautsprecher spielt sie ab. Die Wellen löschen sich aus, der Lärm verschwindet größtenteils. Ein Innenmikrofon prüft, was übrig bleibt.\nDrück den Stiel: Ein Sensor spürt es. Zwei Mikrofone zielen auf deinen Mund. Neu bei den Pro 3: ein Infrarotsensor, der deinen Puls direkt im Ohr misst. Der Haken: iFixit gab null von zehn Punkten für die Reparierbarkeit – der Akku ist verklebt.\nDie 3D-Animation ist eine vereinfachte Illustration, kein offizielles Design.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "es": {
-   "title": "AirPods Pro: ¿cómo borran el ruido con sonido? 🤔",
-   "description": "Este auricular reproduce sonido para borrar sonido. Quita la almohadilla: la espuma de dentro sella tu oído. Abre la carcasa: una batería con forma de moneda, un altavoz y un chip, todo pegado. Un micrófono exterior oye el ruido, el chip invierte la onda y el altavoz la reproduce. Las ondas se anulan y el ruido casi desaparece. Un micrófono interior comprueba lo que queda.\nAprieta la varilla: un sensor lo nota. Dos micrófonos apuntan a tu boca. Novedad en los Pro 3: un sensor infrarrojo que mide tu pulso desde el oído. El problema: iFixit les dio cero sobre diez en reparabilidad; la batería va pegada.\nLa animación 3D es una ilustración simplificada, no un diseño oficial.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "fr": {
-   "title": "AirPods Pro : comment ils effacent le bruit avec du son 🤔",
-   "description": "Cet écouteur joue du son pour effacer le son. Retire l'embout : la mousse à l'intérieur scelle ton oreille. Ouvre la coque : une batterie en forme de pièce, un haut-parleur et une puce, le tout collé. Un micro extérieur entend le bruit, la puce inverse l'onde et le haut-parleur la joue. Les ondes s'annulent et le bruit disparaît presque. Un micro intérieur vérifie ce qui reste.\nPince la tige : un capteur le sent. Deux micros visent ta bouche. Nouveau sur les Pro 3 : un capteur infrarouge qui lit ton rythme cardiaque depuis l'oreille. Le hic : iFixit leur a donné zéro sur dix en réparabilité ; la batterie est collée.\nL'animation 3D est une illustration simplifiée, pas un design officiel.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "he": {
-   "title": "AirPods Pro: איך הן מוחקות רעש בעזרת צליל? 🤔",
-   "description": "האוזנייה הזאת משמיעה צליל כדי למחוק צליל. הסירו את הכרית: הקצף שבתוכה אוטם את האוזן. פתחו את המעטפת: סוללה בצורת מטבע, רמקול ושבב, הכול מודבק. מיקרופון חיצוני שומע את הרעש, השבב הופך את הגל, והרמקול משמיע אותו. הגלים מבטלים זה את זה ורוב הרעש נעלם. מיקרופון פנימי בודק מה נשאר.\nלחצו על הגבעול: חיישן מרגיש את זה. שני מיקרופונים מכוונים אל הפה. חדש ב-Pro 3: חיישן אינפרא-אדום שמודד דופק מתוך האוזן. המלכוד: iFixit נתנה להן אפס מעשר בתיקון; הסוללה מודבקת.\nהאנימציה בתלת-ממד היא המחשה מפושטת ולא עיצוב רשמי.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "hi": {
-   "title": "AirPods Pro: आवाज़ से शोर कैसे मिटाते हैं? 🤔",
-   "description": "यह ईयरबड आवाज़ मिटाने के लिए आवाज़ बजाता है। टिप निकालिए: अंदर का फ़ोम कान को सील करता है। खोल खोलिए: सिक्के जैसी बैटरी, एक स्पीकर और एक चिप, सब चिपके हुए। बाहरी माइक्रोफ़ोन शोर सुनता है, चिप उस तरंग को उलट देती है, और स्पीकर उसे बजाता है। तरंगें एक-दूसरे को काट देती हैं और ज़्यादातर शोर गायब हो जाता है। अंदर का माइक बचा हुआ जाँचता है।\nस्टेम दबाइए: एक सेंसर उसे महसूस करता है। दो माइक्रोफ़ोन आपके मुँह की ओर हैं। Pro 3 में नया: कान से ही दिल की धड़कन पढ़ने वाला इन्फ्रारेड सेंसर। पेच: iFixit ने रिपेयर के लिए दस में शून्य दिया; बैटरी चिपकी हुई है।\n3D एनिमेशन सरल चित्रण है, आधिकारिक डिज़ाइन नहीं।\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "id": {
-   "title": "AirPods Pro: Cara Menghapus Bising dengan Suara 🤔",
-   "description": "Earbud ini memutar suara untuk menghapus suara. Lepas ujungnya: busa di dalamnya menyegel telingamu. Buka cangkangnya: baterai berbentuk koin, speaker, dan chip, semuanya dilem. Mikrofon luar mendengar bising, chip membalik gelombangnya, dan speaker memutarnya. Kedua gelombang saling meniadakan dan bising hampir hilang. Mikrofon dalam memeriksa sisanya.\nPencet batangnya: sensor merasakannya. Dua mikrofon mengarah ke mulutmu. Baru di Pro 3: sensor inframerah yang membaca detak jantung langsung dari telinga. Masalahnya: iFixit memberi nol dari sepuluh untuk perbaikan; baterainya dilem.\nAnimasi 3D ini ilustrasi sederhana, bukan desain resmi.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "it": {
-   "title": "AirPods Pro: come cancellano il rumore con il suono 🤔",
-   "description": "Questo auricolare riproduce suono per cancellare il suono. Togli il gommino: la schiuma all'interno sigilla l'orecchio. Apri il guscio: una batteria a forma di moneta, un altoparlante e un chip, tutto incollato. Un microfono esterno sente il rumore, il chip capovolge l'onda e l'altoparlante la riproduce. Le onde si annullano e il rumore quasi sparisce. Un microfono interno controlla ciò che resta.\nStringi lo stelo: un sensore lo sente. Due microfoni puntano alla tua bocca. Novità dei Pro 3: un sensore a infrarossi che legge il battito cardiaco dall'orecchio. Il problema: iFixit ha dato zero su dieci per la riparabilità; la batteria è incollata.\nL'animazione 3D è un'illustrazione semplificata, non un design ufficiale.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "ja": {
-   "title": "AirPods Pro:音で騒音を消すしくみ 🤔",
-   "description": "このイヤホンは、音を消すために音を鳴らしています。イヤーチップを外すと、中のフォームが耳を密閉。シェルを開けると、コイン型バッテリー、スピーカー、チップがすべて接着されています。外側のマイクが騒音を聞き、チップがその波を上下反転、スピーカーが再生。2つの波が打ち消し合い、騒音はほとんど消えます。内側のマイクが残りをチェック。\nステムをつまむとセンサーが感知。2つのマイクが口元を狙います。Pro 3の新機能は、耳から心拍を読む赤外線センサー。ただしiFixitの修理しやすさは10点中0点。バッテリーは接着されています。\n3Dアニメーションは簡略化したイメージで、公式デザインではありません。\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "ko": {
-   "title": "에어팟 프로: 소리로 소음을 지우는 원리 🤔",
-   "description": "이 이어폰은 소리를 지우려고 소리를 냅니다. 이어팁을 빼면 안쪽 폼이 귀를 막아 줍니다. 껍데기를 열면 동전 모양 배터리, 스피커, 칩이 전부 접착돼 있죠. 바깥 마이크가 소음을 듣고, 칩이 그 파형을 위아래로 뒤집고, 스피커가 그걸 재생합니다. 두 파형이 상쇄돼 소음이 대부분 사라지고, 안쪽 마이크가 남은 소리를 확인합니다.\n스템을 꾹 누르면 센서가 감지합니다. 마이크 두 개는 입을 향해 있죠. 프로 3의 새 기능: 귀에서 바로 심박을 읽는 적외선 센서. 다만 iFixit 수리 점수는 10점 만점에 0점, 배터리가 접착돼 있습니다.\n3D 애니메이션은 단순화한 일러스트이며 공식 디자인이 아닙니다.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "ml": {
-   "title": "AirPods Pro: ശബ്ദം കൊണ്ട് ശബ്ദം മായ്ക്കുന്നത് എങ്ങനെ? 🤔",
-   "description": "ഈ ഇയർബഡ് ശബ്ദം മായ്ക്കാൻ ശബ്ദം പ്ലേ ചെയ്യുന്നു. ടിപ്പ് ഊരുക: ഉള്ളിലെ ഫോം ചെവി അടയ്ക്കുന്നു. ഷെൽ തുറക്കുക: നാണയ രൂപത്തിലുള്ള ബാറ്ററി, ഒരു സ്പീക്കർ, ഒരു ചിപ്പ്, എല്ലാം ഒട്ടിച്ചത്. പുറത്തെ മൈക്രോഫോൺ ശബ്ദം കേൾക്കുന്നു, ചിപ്പ് ആ തരംഗം തലകീഴാക്കുന്നു, സ്പീക്കർ അത് പ്ലേ ചെയ്യുന്നു. തരംഗങ്ങൾ പരസ്പരം റദ്ദാക്കി ശബ്ദം മിക്കവാറും ഇല്ലാതാകുന്നു. ഉള്ളിലെ മൈക്ക് ബാക്കി പരിശോധിക്കുന്നു.\nസ്റ്റെം അമർത്തുക: ഒരു സെൻസർ അറിയുന്നു. രണ്ട് മൈക്രോഫോണുകൾ വായയിലേക്ക് ലക്ഷ്യം വയ്ക്കുന്നു. Pro 3-ൽ പുതിയത്: ചെവിയിൽ നിന്ന് ഹൃദയമിടിപ്പ് വായിക്കുന്ന ഇൻഫ്രാറെഡ് സെൻസർ. പ്രശ്നം: iFixit റിപ്പയറിന് പത്തിൽ പൂജ്യം നൽകി; ബാറ്ററി ഒട്ടിച്ചതാണ്.\n3D ആനിമേഷൻ ലളിതമാക്കിയ ചിത്രീകരണമാണ്, ഔദ്യോഗിക ഡിസൈനല്ല.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "nl": {
-   "title": "AirPods Pro: hoe ze lawaai wissen met geluid 🤔",
-   "description": "Dit oordopje speelt geluid af om geluid te wissen. Trek het dopje eraf: schuim binnenin sluit je oor af. Open de behuizing: een muntvormige batterij, een speaker en een chip, allemaal vastgelijmd. Een buitenmicrofoon hoort het lawaai, de chip draait de golf ondersteboven en de speaker speelt die af. De golven doven elkaar uit en het lawaai verdwijnt grotendeels. Een binnenmicrofoon controleert wat overblijft.\nKnijp in het steeltje: een sensor voelt het. Twee microfoons richten zich op je mond. Nieuw in de Pro 3: een infraroodsensor die je hartslag in je oor meet. Het nadeel: iFixit gaf nul uit tien voor repareerbaarheid; de batterij zit vastgelijmd.\nDe 3D-animatie is een vereenvoudigde illustratie, geen officieel ontwerp.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "pa": {
-   "title": "AirPods Pro: ਆਵਾਜ਼ ਨਾਲ ਸ਼ੋਰ ਕਿਵੇਂ ਮਿਟਾਉਂਦੇ ਹਨ? 🤔",
-   "description": "ਇਹ ਈਅਰਬਡ ਆਵਾਜ਼ ਮਿਟਾਉਣ ਲਈ ਆਵਾਜ਼ ਵਜਾਉਂਦਾ ਹੈ। ਟਿਪ ਲਾਹੋ: ਅੰਦਰਲਾ ਫ਼ੋਮ ਕੰਨ ਨੂੰ ਸੀਲ ਕਰਦਾ ਹੈ। ਖੋਲ ਖੋਲ੍ਹੋ: ਸਿੱਕੇ ਵਰਗੀ ਬੈਟਰੀ, ਇੱਕ ਸਪੀਕਰ ਅਤੇ ਇੱਕ ਚਿੱਪ, ਸਭ ਚਿਪਕੇ ਹੋਏ। ਬਾਹਰੀ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਸ਼ੋਰ ਸੁਣਦਾ ਹੈ, ਚਿੱਪ ਉਸ ਤਰੰਗ ਨੂੰ ਉਲਟਾ ਦਿੰਦੀ ਹੈ, ਅਤੇ ਸਪੀਕਰ ਉਸਨੂੰ ਵਜਾਉਂਦਾ ਹੈ। ਤਰੰਗਾਂ ਇੱਕ-ਦੂਜੇ ਨੂੰ ਕੱਟ ਦਿੰਦੀਆਂ ਹਨ ਅਤੇ ਜ਼ਿਆਦਾਤਰ ਸ਼ੋਰ ਗਾਇਬ ਹੋ ਜਾਂਦਾ ਹੈ। ਅੰਦਰਲਾ ਮਾਈਕ ਬਚਿਆ ਹੋਇਆ ਜਾਂਚਦਾ ਹੈ।\nਸਟੈਮ ਦਬਾਓ: ਇੱਕ ਸੈਂਸਰ ਮਹਿਸੂਸ ਕਰਦਾ ਹੈ। ਦੋ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਤੁਹਾਡੇ ਮੂੰਹ ਵੱਲ ਹਨ। Pro 3 ਵਿੱਚ ਨਵਾਂ: ਕੰਨ ਤੋਂ ਹੀ ਦਿਲ ਦੀ ਧੜਕਨ ਪੜ੍ਹਨ ਵਾਲਾ ਇਨਫ੍ਰਾਰੈੱਡ ਸੈਂਸਰ। ਪਰ iFixit ਨੇ ਮੁਰੰਮਤ ਲਈ ਦਸ ਵਿੱਚੋਂ ਸਿਫ਼ਰ ਦਿੱਤਾ; ਬੈਟਰੀ ਚਿਪਕੀ ਹੋਈ ਹੈ।\n3D ਐਨੀਮੇਸ਼ਨ ਸਰਲ ਦ੍ਰਿਸ਼ਟਾਂਤ ਹੈ, ਅਧਿਕਾਰਤ ਡਿਜ਼ਾਈਨ ਨਹੀਂ।\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "pl": {
-   "title": "AirPods Pro: jak usuwają hałas dźwiękiem 🤔",
-   "description": "Ta słuchawka odtwarza dźwięk, żeby wymazać dźwięk. Zdejmij nakładkę: pianka w środku uszczelnia ucho. Otwórz obudowę: bateria w kształcie monety, głośnik i chip, wszystko przyklejone. Zewnętrzny mikrofon słyszy hałas, chip odwraca falę do góry nogami, a głośnik ją odtwarza. Fale się znoszą i hałas prawie znika. Wewnętrzny mikrofon sprawdza, co zostało.\nŚciśnij nóżkę: czujnik to wyczuwa. Dwa mikrofony celują w twoje usta. Nowość w Pro 3: czujnik podczerwieni, który mierzy tętno prosto z ucha. Haczyk: iFixit dał im zero na dziesięć za naprawialność; bateria jest przyklejona.\nAnimacja 3D to uproszczona ilustracja, a nie oficjalny projekt.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "pt": {
-   "title": "AirPods Pro: como apagam o ruído com som 🤔",
-   "description": "Este fone toca som para apagar som. Tire a ponteira: a espuma dentro veda seu ouvido. Abra a carcaça: uma bateria em forma de moeda, um alto-falante e um chip, tudo colado. Um microfone externo ouve o ruído, o chip inverte a onda e o alto-falante a toca. As ondas se anulam e o ruído quase some. Um microfone interno confere o que sobrou.\nAperte a haste: um sensor sente. Dois microfones miram sua boca. Novo no Pro 3: um sensor infravermelho que lê seus batimentos direto do ouvido. O porém: a iFixit deu zero de dez em reparabilidade; a bateria é colada.\nA animação 3D é uma ilustração simplificada, não um design oficial.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "ru": {
-   "title": "AirPods Pro: как они стирают шум звуком 🤔",
-   "description": "Этот наушник играет звук, чтобы стереть звук. Снимите амбушюр: пена внутри герметизирует ухо. Откройте корпус: батарейка-таблетка, динамик и чип — всё на клею. Внешний микрофон слышит шум, чип переворачивает волну, а динамик её проигрывает. Волны гасят друг друга, и шум почти исчезает. Внутренний микрофон проверяет остаток.\nСожмите ножку — датчик это почувствует. Два микрофона нацелены на ваш рот. Новинка Pro 3 — инфракрасный датчик, который считывает пульс прямо в ухе. Подвох: iFixit поставил им ноль из десяти за ремонтопригодность; батарея вклеена.\n3D-анимация — упрощённая иллюстрация, а не официальный дизайн.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "ta": {
-   "title": "AirPods Pro: ஒலியால் இரைச்சலை எப்படி அழிக்கின்றன? 🤔",
-   "description": "இந்த இயர்பட் ஒலியை அழிக்க ஒலியை ஒலிக்கிறது. நுனியை கழற்றுங்கள்: உள்ளே இருக்கும் நுரை காதை அடைக்கிறது. ஓட்டைத் திறங்கள்: நாணய வடிவ பேட்டரி, ஒரு ஸ்பீக்கர், ஒரு சிப், எல்லாம் ஒட்டப்பட்டவை. வெளிப்புற மைக் இரைச்சலைக் கேட்கிறது, சிப் அந்த அலையைத் தலைகீழாக்குகிறது, ஸ்பீக்கர் அதை ஒலிக்கிறது. அலைகள் ஒன்றையொன்று ரத்து செய்து இரைச்சல் பெரும்பாலும் மறைகிறது. உள் மைக் மீதியைச் சரிபார்க்கிறது.\nதண்டை அழுத்துங்கள்: ஒரு சென்சார் உணர்கிறது. இரண்டு மைக்குகள் உங்கள் வாயை நோக்கியுள்ளன. Pro 3-இல் புதியது: காதிலிருந்தே இதயத் துடிப்பை அளக்கும் அகச்சிவப்பு சென்சார். ஆனால் iFixit பழுதுபார்ப்புக்கு பத்துக்கு பூஜ்யம் கொடுத்தது; பேட்டரி ஒட்டப்பட்டுள்ளது.\n3D அனிமேஷன் எளிமைப்படுத்திய விளக்கம், அதிகாரப்பூர்வ வடிவமைப்பு அல்ல.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "te": {
-   "title": "AirPods Pro: శబ్దంతో శబ్దాన్ని ఎలా చెరిపేస్తాయి? 🤔",
-   "description": "ఈ ఇయర్‌బడ్ శబ్దాన్ని చెరపడానికి శబ్దాన్ని ప్లే చేస్తుంది. టిప్ తీయండి: లోపలి ఫోమ్ చెవిని మూసేస్తుంది. షెల్ తెరవండి: నాణెం ఆకారపు బ్యాటరీ, ఒక స్పీకర్, ఒక చిప్, అన్నీ అతికించినవి. బయటి మైక్రోఫోన్ శబ్దం వింటుంది, చిప్ ఆ తరంగాన్ని తలకిందులు చేస్తుంది, స్పీకర్ దాన్ని ప్లే చేస్తుంది. తరంగాలు ఒకదాన్నొకటి రద్దు చేసి శబ్దం దాదాపు మాయమవుతుంది. లోపలి మైక్ మిగిలింది చూస్తుంది.\nస్టెమ్ నొక్కండి: ఒక సెన్సార్ గ్రహిస్తుంది. రెండు మైక్రోఫోన్లు మీ నోటి వైపు గురిపెడతాయి. Pro 3లో కొత్తది: చెవి నుంచే గుండె వేగాన్ని చదివే ఇన్‌ఫ్రారెడ్ సెన్సార్. కానీ iFixit రిపేర్‌కు పదికి సున్నా ఇచ్చింది; బ్యాటరీ అతికించి ఉంది.\n3D యానిమేషన్ సరళీకరించిన చిత్రణ, అధికారిక డిజైన్ కాదు.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  },
-  "uk": {
-   "title": "AirPods Pro: як вони стирають шум звуком 🤔",
-   "description": "Цей навушник грає звук, щоб стерти звук. Зніміть амбушур: піна всередині герметизує вухо. Відкрийте корпус: батарейка-таблетка, динамік і чип — усе на клеї. Зовнішній мікрофон чує шум, чип перевертає хвилю, а динамік її програє. Хвилі гасять одна одну, і шум майже зникає. Внутрішній мікрофон перевіряє залишок.\nСтисніть ніжку — датчик це відчує. Два мікрофони спрямовані на ваш рот. Новинка Pro 3 — інфрачервоний датчик, що зчитує пульс просто у вусі. Підступ: iFixit поставив нуль із десяти за ремонтопридатність; батарея вклеєна.\n3D-анімація — спрощена ілюстрація, а не офіційний дизайн.\nSources: Apple AirPods Pro 3 tech specs & ANC support page · Apple Newsroom (Sept 2025) · iFixit AirPods Pro 3 teardown · MacRumors\nNarration: AI voice · 3D animation"
-  }
- },
- "file": "out/hs_013_airpods_pro/hs_013_airpods_pro.mp4",
- "thumbnail_file": "out/thumbs/hs_013_final.jpg",
- "playlist": [
-  "gadgets"
- ],
- "playlistId": "PLasXrCn57L4Y"
+  "file": "out/hs_013_airpods_pro/hs_013_airpods_pro.mp4",
+  "thumbnail_file": "out/thumbs/hs_013_final.jpg",
+  "playlist": [
+    "inside"
+  ],
+  "playlistId": "PLUFb3V9Rlh9w",
+  "video_id": "539y-GUC4I8"
 }

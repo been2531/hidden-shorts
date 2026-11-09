@@ -1,123 +1,128 @@
 {
- "id": "hs_005",
- "brand": "hidden_systems",
- "status": "APPROVED by owner (t83u/t84u 2026-11-03): upload private + publishAt 2026-11-04 22:00 KST; thumbnail NOT set (drafts in out/thumbs, awaiting owner pick)",
- "title": "iPhone Duo Crackgate: Is The Hinge Cracking Screens? 🤔",
- "title_keywords": [
-  "iPhone Duo",
-  "Crackgate"
- ],
- "title_alternatives": [
-  "iPhone Duo Crackgate: Why The Hinge Cracks The Screen 🤔",
-  "iPhone Duo Crackgate: The Hinge Hot Spot 🤔"
- ],
- "description": "Some iPhone Duo inner screens are cracking near the hinge. Apple says it's aware of an issue on a small number of units and is replacing them through AppleCare. It hasn't confirmed the cause.\nExperts at iFixit suspect the center support bar doesn't drop far enough as the screen folds, creating a stress hot spot; YouTuber CuriousHagi found a thin middle hinge link snapped at a notch in a torture-tested unit.\n3D animation is a generic illustration, not Apple footage.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation\n#shorts #iphoneduo #iphone #foldable #tech",
- "hashtags": [
-  "#shorts",
-  "#iphoneduo",
-  "#iphone",
-  "#foldable",
-  "#tech"
- ],
- "tags": [
-  "iPhone Duo",
-  "iPhone Duo crack",
-  "crackgate",
-  "foldable iPhone",
-  "iPhone Duo hinge",
-  "iPhone Duo screen",
-  "foldable phone hinge",
-  "iFixit",
-  "how it works",
-  "3d animation",
-  "hidden systems"
- ],
- "categoryId": "28",
- "defaultLanguage": "en",
- "defaultAudioLanguage": "en",
- "publish_at_kst": "2026-11-04T22:00",
- "notes": "categoryId 28 = Science & Technology (owner). No URL in description (house rule). Thumbnail: drafts out/thumbs/hs_005_v*.jpg, do not set until owner approves.",
- "localizations": {
-  "ar": {
-   "title": "iPhone Duo Crackgate: هل المفصل يكسر الشاشات؟ 🤔",
-   "description": "بعض شاشات iPhone Duo الداخلية تتشقق قرب المفصل. تقول Apple إن المشكلة تخص عددًا صغيرًا من الأجهزة وتستبدلها عبر AppleCare، ولم تؤكد السبب.\nيرجّح خبراء iFixit أن دعامة المنتصف لا تنخفض بما يكفي، فتتكوّن نقطة إجهاد تضغط على الشاشة.\nالرسوم ثلاثية الأبعاد توضيحية عامة وليست لقطات من Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+  "id": "hs_005",
+  "brand": "hidden_systems",
+  "status": "APPROVED by owner (t83u/t84u 2026-11-03): upload private + publishAt 2026-11-04 22:00 KST; thumbnail NOT set (drafts in out/thumbs, awaiting owner pick)",
+  "title": "iPhone Duo Crackgate: Is The Hinge Cracking Screens? 🤔",
+  "title_keywords": [
+    "iPhone Duo",
+    "Crackgate"
+  ],
+  "title_alternatives": [
+    "iPhone Duo Crackgate: Why The Hinge Cracks The Screen 🤔",
+    "iPhone Duo Crackgate: The Hinge Hot Spot 🤔"
+  ],
+  "description": "Some iPhone Duo inner screens are cracking near the hinge. Apple says it's aware of an issue on a small number of units and is replacing them through AppleCare. It hasn't confirmed the cause.\nExperts at iFixit suspect the center support bar doesn't drop far enough as the screen folds, creating a stress hot spot; YouTuber CuriousHagi found a thin middle hinge link snapped at a notch in a torture-tested unit.\n3D animation is a generic illustration, not Apple footage.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation\n#shorts #iphoneduo #iphone #foldable #tech",
+  "hashtags": [
+    "#shorts",
+    "#iphoneduo",
+    "#iphone",
+    "#foldable",
+    "#tech"
+  ],
+  "tags": [
+    "iPhone Duo",
+    "iPhone Duo crack",
+    "crackgate",
+    "foldable iPhone",
+    "iPhone Duo hinge",
+    "iPhone Duo screen",
+    "foldable phone hinge",
+    "iFixit",
+    "how it works",
+    "3d animation",
+    "hidden systems"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "en",
+  "defaultAudioLanguage": "en",
+  "publish_at_kst": "2026-11-04T22:00",
+  "notes": "categoryId 28 = Science & Technology (owner). No URL in description (house rule). Thumbnail: drafts out/thumbs/hs_005_v*.jpg, do not set until owner approves.",
+  "localizations": {
+    "ar": {
+      "title": "iPhone Duo Crackgate: هل المفصل يكسر الشاشات؟ 🤔",
+      "description": "بعض شاشات iPhone Duo الداخلية تتشقق قرب المفصل. تقول Apple إن المشكلة تخص عددًا صغيرًا من الأجهزة وتستبدلها عبر AppleCare، ولم تؤكد السبب.\nيرجّح خبراء iFixit أن دعامة المنتصف لا تنخفض بما يكفي، فتتكوّن نقطة إجهاد تضغط على الشاشة.\nالرسوم ثلاثية الأبعاد توضيحية عامة وليست لقطات من Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "bn": {
+      "title": "iPhone Duo Crackgate: হিঞ্জ কি স্ক্রিন ফাটাচ্ছে? 🤔",
+      "description": "কিছু iPhone Duo-এর ভেতরের স্ক্রিন হিঞ্জের কাছে ফাটছে। Apple বলছে এটি অল্প কিছু ইউনিটের সমস্যা এবং AppleCare-এর মাধ্যমে বদলে দিচ্ছে; কারণ নিশ্চিত করেনি।\niFixit-এর ধারণা, মাঝের সাপোর্ট বার যথেষ্ট নিচে নামে না, ফলে একটি চাপের বিন্দু স্ক্রিনে চাপ দেয়।\n3D অ্যানিমেশনটি সাধারণ উদাহরণ, Apple-এর ফুটেজ নয়।\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "de": {
+      "title": "iPhone Duo Crackgate: Bricht das Scharnier die Displays? 🤔",
+      "description": "Bei manchen iPhone Duo reißt das innere Display nahe dem Scharnier. Apple spricht von wenigen betroffenen Geräten und tauscht sie über AppleCare – die Ursache hat Apple nicht bestätigt.\niFixit vermutet, dass die mittlere Stützleiste nicht weit genug absinkt und so ein Spannungspunkt auf das Display drückt.\nDie 3D-Animation ist eine allgemeine Illustration, kein Apple-Material.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "es": {
+      "title": "iPhone Duo Crackgate: ¿La bisagra rompe las pantallas? 🤔",
+      "description": "Algunas pantallas internas del iPhone Duo se agrietan cerca de la bisagra. Apple dice que afecta a pocas unidades y las reemplaza con AppleCare; no ha confirmado la causa.\niFixit sospecha que la barra de soporte central no baja lo suficiente y crea un punto de tensión que presiona la pantalla.\nLa animación 3D es una ilustración genérica, no material de Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "fr": {
+      "title": "iPhone Duo Crackgate : la charnière fissure-t-elle l'écran ? 🤔",
+      "description": "Certains écrans intérieurs d'iPhone Duo se fissurent près de la charnière. Apple évoque un petit nombre d'appareils et les remplace via AppleCare, sans confirmer la cause.\niFixit soupçonne que la barre de support centrale ne descend pas assez, créant un point de contrainte qui appuie sur l'écran.\nL'animation 3D est une illustration générique, pas une vidéo d'Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "he": {
+      "title": "iPhone Duo Crackgate: האם הציר סודק את המסכים? 🤔",
+      "description": "בחלק ממכשירי iPhone Duo המסך הפנימי נסדק ליד הציר. Apple אומרת שמדובר במספר קטן של מכשירים ומחליפה אותם דרך AppleCare, אך לא אישרה את הסיבה.\nב-iFixit חושדים שפס התמיכה המרכזי לא יורד מספיק, וכך נוצרת נקודת עומס שלוחצת על המסך.\nהאנימציה בתלת-ממד היא המחשה כללית, לא צילום של Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "hi": {
+      "title": "iPhone Duo Crackgate: क्या हिंज स्क्रीन तोड़ रहा है? 🤔",
+      "description": "कुछ iPhone Duo की अंदरूनी स्क्रीन हिंज के पास टूट रही है। Apple के मुताबिक यह कुछ ही यूनिट्स की समस्या है और AppleCare से बदली जा रही है; वजह की पुष्टि नहीं हुई।\niFixit का अंदाज़ा है कि बीच का सपोर्ट बार पूरा नीचे नहीं जाता, जिससे एक स्ट्रेस पॉइंट स्क्रीन पर दबाव डालता है।\n3D एनीमेशन एक सामान्य चित्रण है, Apple का फुटेज नहीं।\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "id": {
+      "title": "iPhone Duo Crackgate: Apakah Engselnya Meretakkan Layar? 🤔",
+      "description": "Beberapa layar dalam iPhone Duo retak di dekat engsel. Apple bilang ini terjadi pada sedikit unit dan menggantinya lewat AppleCare, tapi belum memastikan penyebabnya.\niFixit menduga batang penyangga tengah tidak turun cukup jauh, sehingga titik tekanan menekan layar.\nAnimasi 3D ini ilustrasi umum, bukan rekaman Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "it": {
+      "title": "iPhone Duo Crackgate: la cerniera crepa gli schermi? 🤔",
+      "description": "Alcuni schermi interni di iPhone Duo si crepano vicino alla cerniera. Apple parla di pochi esemplari e li sostituisce tramite AppleCare, senza confermare la causa.\niFixit sospetta che la barra di supporto centrale non scenda abbastanza, creando un punto di stress che preme sullo schermo.\nL'animazione 3D è un'illustrazione generica, non materiale Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "ja": {
+      "title": "iPhone Duo Crackgate：ヒンジが画面を割っている？ 🤔",
+      "description": "一部のiPhone Duoで、内側の画面がヒンジ付近でひび割れています。Appleは少数の端末の問題としてAppleCareで交換していますが、原因は確認していません。\niFixitは、中央のサポートバーが十分に下がらず、応力が集中して画面を押していると推測しています。\n3Dアニメーションは一般的なイメージで、Appleの映像ではありません。\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "ko": {
+      "title": "iPhone Duo 크랙게이트: 힌지가 화면을 깨뜨릴까? 🤔",
+      "description": "일부 iPhone Duo의 안쪽 화면이 힌지 근처에서 금이 가고 있어요. Apple은 소수 기기의 문제라며 AppleCare로 교체해 주고 있지만, 원인은 확인하지 않았어요.\niFixit은 가운데 지지 바가 충분히 내려가지 않아 응력이 몰린 지점이 화면을 누른다고 추정해요.\n3D 애니메이션은 일반적인 설명용이며 Apple 영상이 아니에요.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "ml": {
+      "title": "iPhone Duo Crackgate: ഹിഞ്ച് സ്ക്രീൻ പൊട്ടിക്കുന്നുണ്ടോ? 🤔",
+      "description": "ചില iPhone Duo-കളുടെ ഉൾസ്ക്രീൻ ഹിഞ്ചിനടുത്ത് പൊട്ടുന്നു. ചെറിയ എണ്ണം യൂണിറ്റുകളിലെ പ്രശ്നമാണെന്നും AppleCare വഴി മാറ്റിനൽകുന്നുവെന്നും Apple പറയുന്നു; കാരണം സ്ഥിരീകരിച്ചിട്ടില്ല.\nനടുവിലെ സപ്പോർട്ട് ബാർ വേണ്ടത്ര താഴുന്നില്ലെന്നും അതുവഴി ഒരു സമ്മർദ്ദ ബിന്ദു സ്ക്രീനിൽ അമരുന്നുവെന്നും iFixit സംശയിക്കുന്നു.\n3D ആനിമേഷൻ ഒരു പൊതു ചിത്രീകരണമാണ്, Apple ദൃശ്യങ്ങളല്ല.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "nl": {
+      "title": "iPhone Duo Crackgate: breekt het scharnier de schermen? 🤔",
+      "description": "Bij sommige iPhone Duo's barst het binnenscherm bij het scharnier. Apple spreekt van een klein aantal toestellen en vervangt ze via AppleCare, maar bevestigt de oorzaak niet.\niFixit vermoedt dat de middelste steunbalk niet ver genoeg zakt, waardoor een spanningspunt op het scherm drukt.\nDe 3D-animatie is een algemene illustratie, geen beeld van Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "pa": {
+      "title": "iPhone Duo Crackgate: ਕੀ ਹਿੰਜ ਸਕਰੀਨ ਤੋੜ ਰਿਹਾ ਹੈ? 🤔",
+      "description": "ਕੁਝ iPhone Duo ਦੀ ਅੰਦਰਲੀ ਸਕਰੀਨ ਹਿੰਜ ਕੋਲ ਤਿੜਕ ਰਹੀ ਹੈ। Apple ਮੁਤਾਬਕ ਇਹ ਥੋੜ੍ਹੇ ਯੂਨਿਟਾਂ ਦੀ ਸਮੱਸਿਆ ਹੈ ਅਤੇ AppleCare ਰਾਹੀਂ ਬਦਲੀ ਜਾ ਰਹੀ ਹੈ; ਕਾਰਨ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋਈ।\niFixit ਦਾ ਅੰਦਾਜ਼ਾ ਹੈ ਕਿ ਵਿਚਕਾਰਲਾ ਸਪੋਰਟ ਬਾਰ ਪੂਰਾ ਹੇਠਾਂ ਨਹੀਂ ਜਾਂਦਾ, ਜਿਸ ਨਾਲ ਇੱਕ ਦਬਾਅ ਬਿੰਦੂ ਸਕਰੀਨ ਨੂੰ ਦਬਾਉਂਦਾ ਹੈ।\n3D ਐਨੀਮੇਸ਼ਨ ਇੱਕ ਆਮ ਚਿੱਤਰਣ ਹੈ, Apple ਦੀ ਫੁਟੇਜ ਨਹੀਂ।\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "pl": {
+      "title": "iPhone Duo Crackgate: czy zawias pęka ekrany? 🤔",
+      "description": "W części iPhone'ów Duo wewnętrzny ekran pęka przy zawiasie. Apple mówi o niewielkiej liczbie egzemplarzy i wymienia je w ramach AppleCare, ale nie potwierdziło przyczyny.\niFixit podejrzewa, że środkowa belka podporowa nie opada wystarczająco nisko i punkt naprężeń naciska na ekran.\nAnimacja 3D to ogólna ilustracja, nie materiał Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "pt": {
+      "title": "iPhone Duo Crackgate: a dobradiça está trincando as telas? 🤔",
+      "description": "Algumas telas internas do iPhone Duo estão trincando perto da dobradiça. A Apple diz que afeta poucas unidades e faz a troca pelo AppleCare, mas não confirmou a causa.\nA iFixit suspeita que a barra de suporte central não desce o suficiente, criando um ponto de tensão que pressiona a tela.\nA animação 3D é uma ilustração genérica, não imagens da Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "ru": {
+      "title": "iPhone Duo Crackgate: шарнир ломает экраны? 🤔",
+      "description": "У некоторых iPhone Duo внутренний экран трескается у шарнира. Apple говорит о небольшом числе устройств и меняет их по AppleCare, но причину не подтвердила.\nВ iFixit предполагают, что центральная опорная планка опускается недостаточно, и точка напряжения давит на экран.\n3D-анимация — общая иллюстрация, а не съёмка Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "ta": {
+      "title": "iPhone Duo Crackgate: ஹிஞ்ச் திரையை உடைக்கிறதா? 🤔",
+      "description": "சில iPhone Duo-களின் உள் திரை ஹிஞ்ச் அருகே விரிசல் விடுகிறது. இது சில யூனிட்களின் பிரச்சினை என்றும் AppleCare மூலம் மாற்றித் தருவதாகவும் Apple கூறுகிறது; காரணத்தை உறுதிப்படுத்தவில்லை.\nநடுவில் உள்ள சப்போர்ட் பார் போதுமான அளவு இறங்காததால் ஒரு அழுத்தப் புள்ளி திரையை அழுத்துகிறது என iFixit சந்தேகிக்கிறது.\n3D அனிமேஷன் ஒரு பொதுவான விளக்கம், Apple காட்சிகள் அல்ல.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "te": {
+      "title": "iPhone Duo Crackgate: హింజ్ స్క్రీన్‌ను పగలగొడుతోందా? 🤔",
+      "description": "కొన్ని iPhone Duo లోపలి స్క్రీన్లు హింజ్ దగ్గర పగులుతున్నాయి. ఇది కొన్ని యూనిట్ల సమస్య అని, AppleCare ద్వారా మార్చి ఇస్తున్నామని Apple చెబుతోంది; కారణాన్ని నిర్ధారించలేదు.\nమధ్య సపోర్ట్ బార్ తగినంత కిందకు దిగకపోవడంతో ఒత్తిడి బిందువు స్క్రీన్‌ను నొక్కుతోందని iFixit అనుమానిస్తోంది.\n3D యానిమేషన్ సాధారణ వివరణ మాత్రమే, Apple ఫుటేజ్ కాదు.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    },
+    "uk": {
+      "title": "iPhone Duo Crackgate: шарнір ламає екрани? 🤔",
+      "description": "У деяких iPhone Duo внутрішній екран тріскається біля шарніра. Apple каже про невелику кількість пристроїв і замінює їх через AppleCare, але причину не підтвердила.\nУ iFixit припускають, що центральна опорна планка опускається недостатньо, і точка напруження тисне на екран.\n3D-анімація — загальна ілюстрація, а не зйомка Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
+    }
   },
-  "bn": {
-   "title": "iPhone Duo Crackgate: হিঞ্জ কি স্ক্রিন ফাটাচ্ছে? 🤔",
-   "description": "কিছু iPhone Duo-এর ভেতরের স্ক্রিন হিঞ্জের কাছে ফাটছে। Apple বলছে এটি অল্প কিছু ইউনিটের সমস্যা এবং AppleCare-এর মাধ্যমে বদলে দিচ্ছে; কারণ নিশ্চিত করেনি।\niFixit-এর ধারণা, মাঝের সাপোর্ট বার যথেষ্ট নিচে নামে না, ফলে একটি চাপের বিন্দু স্ক্রিনে চাপ দেয়।\n3D অ্যানিমেশনটি সাধারণ উদাহরণ, Apple-এর ফুটেজ নয়।\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "de": {
-   "title": "iPhone Duo Crackgate: Bricht das Scharnier die Displays? 🤔",
-   "description": "Bei manchen iPhone Duo reißt das innere Display nahe dem Scharnier. Apple spricht von wenigen betroffenen Geräten und tauscht sie über AppleCare – die Ursache hat Apple nicht bestätigt.\niFixit vermutet, dass die mittlere Stützleiste nicht weit genug absinkt und so ein Spannungspunkt auf das Display drückt.\nDie 3D-Animation ist eine allgemeine Illustration, kein Apple-Material.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "es": {
-   "title": "iPhone Duo Crackgate: ¿La bisagra rompe las pantallas? 🤔",
-   "description": "Algunas pantallas internas del iPhone Duo se agrietan cerca de la bisagra. Apple dice que afecta a pocas unidades y las reemplaza con AppleCare; no ha confirmado la causa.\niFixit sospecha que la barra de soporte central no baja lo suficiente y crea un punto de tensión que presiona la pantalla.\nLa animación 3D es una ilustración genérica, no material de Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "fr": {
-   "title": "iPhone Duo Crackgate : la charnière fissure-t-elle l'écran ? 🤔",
-   "description": "Certains écrans intérieurs d'iPhone Duo se fissurent près de la charnière. Apple évoque un petit nombre d'appareils et les remplace via AppleCare, sans confirmer la cause.\niFixit soupçonne que la barre de support centrale ne descend pas assez, créant un point de contrainte qui appuie sur l'écran.\nL'animation 3D est une illustration générique, pas une vidéo d'Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "he": {
-   "title": "iPhone Duo Crackgate: האם הציר סודק את המסכים? 🤔",
-   "description": "בחלק ממכשירי iPhone Duo המסך הפנימי נסדק ליד הציר. Apple אומרת שמדובר במספר קטן של מכשירים ומחליפה אותם דרך AppleCare, אך לא אישרה את הסיבה.\nב-iFixit חושדים שפס התמיכה המרכזי לא יורד מספיק, וכך נוצרת נקודת עומס שלוחצת על המסך.\nהאנימציה בתלת-ממד היא המחשה כללית, לא צילום של Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "hi": {
-   "title": "iPhone Duo Crackgate: क्या हिंज स्क्रीन तोड़ रहा है? 🤔",
-   "description": "कुछ iPhone Duo की अंदरूनी स्क्रीन हिंज के पास टूट रही है। Apple के मुताबिक यह कुछ ही यूनिट्स की समस्या है और AppleCare से बदली जा रही है; वजह की पुष्टि नहीं हुई।\niFixit का अंदाज़ा है कि बीच का सपोर्ट बार पूरा नीचे नहीं जाता, जिससे एक स्ट्रेस पॉइंट स्क्रीन पर दबाव डालता है।\n3D एनीमेशन एक सामान्य चित्रण है, Apple का फुटेज नहीं।\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "id": {
-   "title": "iPhone Duo Crackgate: Apakah Engselnya Meretakkan Layar? 🤔",
-   "description": "Beberapa layar dalam iPhone Duo retak di dekat engsel. Apple bilang ini terjadi pada sedikit unit dan menggantinya lewat AppleCare, tapi belum memastikan penyebabnya.\niFixit menduga batang penyangga tengah tidak turun cukup jauh, sehingga titik tekanan menekan layar.\nAnimasi 3D ini ilustrasi umum, bukan rekaman Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "it": {
-   "title": "iPhone Duo Crackgate: la cerniera crepa gli schermi? 🤔",
-   "description": "Alcuni schermi interni di iPhone Duo si crepano vicino alla cerniera. Apple parla di pochi esemplari e li sostituisce tramite AppleCare, senza confermare la causa.\niFixit sospetta che la barra di supporto centrale non scenda abbastanza, creando un punto di stress che preme sullo schermo.\nL'animazione 3D è un'illustrazione generica, non materiale Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "ja": {
-   "title": "iPhone Duo Crackgate：ヒンジが画面を割っている？ 🤔",
-   "description": "一部のiPhone Duoで、内側の画面がヒンジ付近でひび割れています。Appleは少数の端末の問題としてAppleCareで交換していますが、原因は確認していません。\niFixitは、中央のサポートバーが十分に下がらず、応力が集中して画面を押していると推測しています。\n3Dアニメーションは一般的なイメージで、Appleの映像ではありません。\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "ko": {
-   "title": "iPhone Duo 크랙게이트: 힌지가 화면을 깨뜨릴까? 🤔",
-   "description": "일부 iPhone Duo의 안쪽 화면이 힌지 근처에서 금이 가고 있어요. Apple은 소수 기기의 문제라며 AppleCare로 교체해 주고 있지만, 원인은 확인하지 않았어요.\niFixit은 가운데 지지 바가 충분히 내려가지 않아 응력이 몰린 지점이 화면을 누른다고 추정해요.\n3D 애니메이션은 일반적인 설명용이며 Apple 영상이 아니에요.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "ml": {
-   "title": "iPhone Duo Crackgate: ഹിഞ്ച് സ്ക്രീൻ പൊട്ടിക്കുന്നുണ്ടോ? 🤔",
-   "description": "ചില iPhone Duo-കളുടെ ഉൾസ്ക്രീൻ ഹിഞ്ചിനടുത്ത് പൊട്ടുന്നു. ചെറിയ എണ്ണം യൂണിറ്റുകളിലെ പ്രശ്നമാണെന്നും AppleCare വഴി മാറ്റിനൽകുന്നുവെന്നും Apple പറയുന്നു; കാരണം സ്ഥിരീകരിച്ചിട്ടില്ല.\nനടുവിലെ സപ്പോർട്ട് ബാർ വേണ്ടത്ര താഴുന്നില്ലെന്നും അതുവഴി ഒരു സമ്മർദ്ദ ബിന്ദു സ്ക്രീനിൽ അമരുന്നുവെന്നും iFixit സംശയിക്കുന്നു.\n3D ആനിമേഷൻ ഒരു പൊതു ചിത്രീകരണമാണ്, Apple ദൃശ്യങ്ങളല്ല.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "nl": {
-   "title": "iPhone Duo Crackgate: breekt het scharnier de schermen? 🤔",
-   "description": "Bij sommige iPhone Duo's barst het binnenscherm bij het scharnier. Apple spreekt van een klein aantal toestellen en vervangt ze via AppleCare, maar bevestigt de oorzaak niet.\niFixit vermoedt dat de middelste steunbalk niet ver genoeg zakt, waardoor een spanningspunt op het scherm drukt.\nDe 3D-animatie is een algemene illustratie, geen beeld van Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "pa": {
-   "title": "iPhone Duo Crackgate: ਕੀ ਹਿੰਜ ਸਕਰੀਨ ਤੋੜ ਰਿਹਾ ਹੈ? 🤔",
-   "description": "ਕੁਝ iPhone Duo ਦੀ ਅੰਦਰਲੀ ਸਕਰੀਨ ਹਿੰਜ ਕੋਲ ਤਿੜਕ ਰਹੀ ਹੈ। Apple ਮੁਤਾਬਕ ਇਹ ਥੋੜ੍ਹੇ ਯੂਨਿਟਾਂ ਦੀ ਸਮੱਸਿਆ ਹੈ ਅਤੇ AppleCare ਰਾਹੀਂ ਬਦਲੀ ਜਾ ਰਹੀ ਹੈ; ਕਾਰਨ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋਈ।\niFixit ਦਾ ਅੰਦਾਜ਼ਾ ਹੈ ਕਿ ਵਿਚਕਾਰਲਾ ਸਪੋਰਟ ਬਾਰ ਪੂਰਾ ਹੇਠਾਂ ਨਹੀਂ ਜਾਂਦਾ, ਜਿਸ ਨਾਲ ਇੱਕ ਦਬਾਅ ਬਿੰਦੂ ਸਕਰੀਨ ਨੂੰ ਦਬਾਉਂਦਾ ਹੈ।\n3D ਐਨੀਮੇਸ਼ਨ ਇੱਕ ਆਮ ਚਿੱਤਰਣ ਹੈ, Apple ਦੀ ਫੁਟੇਜ ਨਹੀਂ।\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "pl": {
-   "title": "iPhone Duo Crackgate: czy zawias pęka ekrany? 🤔",
-   "description": "W części iPhone'ów Duo wewnętrzny ekran pęka przy zawiasie. Apple mówi o niewielkiej liczbie egzemplarzy i wymienia je w ramach AppleCare, ale nie potwierdziło przyczyny.\niFixit podejrzewa, że środkowa belka podporowa nie opada wystarczająco nisko i punkt naprężeń naciska na ekran.\nAnimacja 3D to ogólna ilustracja, nie materiał Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "pt": {
-   "title": "iPhone Duo Crackgate: a dobradiça está trincando as telas? 🤔",
-   "description": "Algumas telas internas do iPhone Duo estão trincando perto da dobradiça. A Apple diz que afeta poucas unidades e faz a troca pelo AppleCare, mas não confirmou a causa.\nA iFixit suspeita que a barra de suporte central não desce o suficiente, criando um ponto de tensão que pressiona a tela.\nA animação 3D é uma ilustração genérica, não imagens da Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "ru": {
-   "title": "iPhone Duo Crackgate: шарнир ломает экраны? 🤔",
-   "description": "У некоторых iPhone Duo внутренний экран трескается у шарнира. Apple говорит о небольшом числе устройств и меняет их по AppleCare, но причину не подтвердила.\nВ iFixit предполагают, что центральная опорная планка опускается недостаточно, и точка напряжения давит на экран.\n3D-анимация — общая иллюстрация, а не съёмка Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "ta": {
-   "title": "iPhone Duo Crackgate: ஹிஞ்ச் திரையை உடைக்கிறதா? 🤔",
-   "description": "சில iPhone Duo-களின் உள் திரை ஹிஞ்ச் அருகே விரிசல் விடுகிறது. இது சில யூனிட்களின் பிரச்சினை என்றும் AppleCare மூலம் மாற்றித் தருவதாகவும் Apple கூறுகிறது; காரணத்தை உறுதிப்படுத்தவில்லை.\nநடுவில் உள்ள சப்போர்ட் பார் போதுமான அளவு இறங்காததால் ஒரு அழுத்தப் புள்ளி திரையை அழுத்துகிறது என iFixit சந்தேகிக்கிறது.\n3D அனிமேஷன் ஒரு பொதுவான விளக்கம், Apple காட்சிகள் அல்ல.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "te": {
-   "title": "iPhone Duo Crackgate: హింజ్ స్క్రీన్‌ను పగలగొడుతోందా? 🤔",
-   "description": "కొన్ని iPhone Duo లోపలి స్క్రీన్లు హింజ్ దగ్గర పగులుతున్నాయి. ఇది కొన్ని యూనిట్ల సమస్య అని, AppleCare ద్వారా మార్చి ఇస్తున్నామని Apple చెబుతోంది; కారణాన్ని నిర్ధారించలేదు.\nమధ్య సపోర్ట్ బార్ తగినంత కిందకు దిగకపోవడంతో ఒత్తిడి బిందువు స్క్రీన్‌ను నొక్కుతోందని iFixit అనుమానిస్తోంది.\n3D యానిమేషన్ సాధారణ వివరణ మాత్రమే, Apple ఫుటేజ్ కాదు.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  },
-  "uk": {
-   "title": "iPhone Duo Crackgate: шарнір ламає екрани? 🤔",
-   "description": "У деяких iPhone Duo внутрішній екран тріскається біля шарніра. Apple каже про невелику кількість пристроїв і замінює їх через AppleCare, але причину не підтвердила.\nУ iFixit припускають, що центральна опорна планка опускається недостатньо, і точка напруження тисне на екран.\n3D-анімація — загальна ілюстрація, а не зйомка Apple.\nSources: The Verge · iFixit · MacRumors · AppleInsider · Macworld · 9to5Mac · CuriousHagi · HTX Studio\nNarration: AI voice · 3D animation"
-  }
- },
- "file": "out/hs_005_foldable_hinge/hs_005_foldable_hinge.mp4"
+  "file": "out/hs_005_foldable_hinge/hs_005_foldable_hinge.mp4",
+  "playlist": [
+    "breaks"
+  ],
+  "playlistId": "PLRwo7bvTbNNI",
+  "video_id": "S9cHzJWA23I"
 }

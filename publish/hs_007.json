@@ -1,129 +1,133 @@
 {
- "id": "hs_007",
- "brand": "hidden_systems",
- "status": "UPLOADED private, publishAt 2026-11-05T13:00:00Z (22:00 KST) - owner approved t105u; thumbnail NOT set",
- "title": "Tesla Optimus Hand: Why Musk Says It's The Hardest Part 🤔",
- "title_keywords": [
-  "Tesla Optimus",
-  "Optimus Hand"
- ],
- "title_alternatives": [
-  "Tesla Optimus Hand: No Motors Inside? 🤔",
-  "Tesla Optimus Hand: 22 Joints, Pulled By Cables 🤔"
- ],
- "description": "Tesla has started early production of its Optimus robot, but Musk says the hand is still the hardest part: robot fingers can't heal, and the hand isn't perfected yet.\nTesla's April 2026 patents describe a 22-degree-of-freedom hand with no motors inside: actuators sit in the forearm (Musk: 25 in each forearm and hand) and pull three thin cables per finger, routed through the wrist's center so bending the wrist doesn't tug the fingers. Musk says the patented design has already changed, so the production hand may differ.\n3D animation is an illustration, not Tesla footage.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation\n#shorts #tesla #optimus #robotics #tech",
- "hashtags": [
-  "#shorts",
-  "#tesla",
-  "#optimus",
-  "#robotics",
-  "#tech"
- ],
- "tags": [
-  "Tesla Optimus",
-  "Optimus hand",
-  "Optimus V3",
-  "Optimus Gen 3",
-  "Tesla robot",
-  "humanoid robot",
-  "robot hand",
-  "tendon driven hand",
-  "22 degrees of freedom",
-  "Elon Musk",
-  "how it works",
-  "3d animation",
-  "hidden systems"
- ],
- "categoryId": "28",
- "defaultLanguage": "en",
- "defaultAudioLanguage": "en",
- "made_for_kids": false,
- "altered_content": true,
- "publish_at_kst": "2026-11-05T22:00",
- "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst approved by owner (Thu 11/5 22:00 KST). No URL in description (house rule). Thumbnail draft out/thumbs/hs_007_v5.jpg - do not set until owner approves.",
- "localizations": {
-  "ar": {
-   "title": "Tesla Optimus اليد: لماذا يقول ماسك إنها الجزء الأصعب؟ 🤔",
-   "description": "بدأت Tesla الإنتاج المبكر لروبوت Optimus، لكن ماسك يقول إن اليد ما زالت الجزء الأصعب: أصابع الروبوت لا تُشفى ذاتيًا.\nتصف براءات اختراع Tesla يدًا بـ 22 درجة حرية، محركاتها في الساعد وتسحب ثلاثة كابلات رفيعة لكل إصبع. يقول ماسك إن التصميم تغيّر بالفعل.\nالرسوم ثلاثية الأبعاد توضيحية وليست لقطات من Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+  "id": "hs_007",
+  "brand": "hidden_systems",
+  "status": "UPLOADED private, publishAt 2026-11-05T13:00:00Z (22:00 KST) - owner approved t105u; thumbnail NOT set",
+  "title": "Tesla Optimus Hand: Why Musk Says It's The Hardest Part 🤔",
+  "title_keywords": [
+    "Tesla Optimus",
+    "Optimus Hand"
+  ],
+  "title_alternatives": [
+    "Tesla Optimus Hand: No Motors Inside? 🤔",
+    "Tesla Optimus Hand: 22 Joints, Pulled By Cables 🤔"
+  ],
+  "description": "Tesla has started early production of its Optimus robot, but Musk says the hand is still the hardest part: robot fingers can't heal, and the hand isn't perfected yet.\nTesla's April 2026 patents describe a 22-degree-of-freedom hand with no motors inside: actuators sit in the forearm (Musk: 25 in each forearm and hand) and pull three thin cables per finger, routed through the wrist's center so bending the wrist doesn't tug the fingers. Musk says the patented design has already changed, so the production hand may differ.\n3D animation is an illustration, not Tesla footage.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation\n#shorts #tesla #optimus #robotics #tech",
+  "hashtags": [
+    "#shorts",
+    "#tesla",
+    "#optimus",
+    "#robotics",
+    "#tech"
+  ],
+  "tags": [
+    "Tesla Optimus",
+    "Optimus hand",
+    "Optimus V3",
+    "Optimus Gen 3",
+    "Tesla robot",
+    "humanoid robot",
+    "robot hand",
+    "tendon driven hand",
+    "22 degrees of freedom",
+    "Elon Musk",
+    "how it works",
+    "3d animation",
+    "hidden systems"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "en",
+  "defaultAudioLanguage": "en",
+  "made_for_kids": false,
+  "altered_content": true,
+  "publish_at_kst": "2026-11-05T22:00",
+  "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst approved by owner (Thu 11/5 22:00 KST). No URL in description (house rule). Thumbnail draft out/thumbs/hs_007_v5.jpg - do not set until owner approves.",
+  "localizations": {
+    "ar": {
+      "title": "Tesla Optimus اليد: لماذا يقول ماسك إنها الجزء الأصعب؟ 🤔",
+      "description": "بدأت Tesla الإنتاج المبكر لروبوت Optimus، لكن ماسك يقول إن اليد ما زالت الجزء الأصعب: أصابع الروبوت لا تُشفى ذاتيًا.\nتصف براءات اختراع Tesla يدًا بـ 22 درجة حرية، محركاتها في الساعد وتسحب ثلاثة كابلات رفيعة لكل إصبع. يقول ماسك إن التصميم تغيّر بالفعل.\nالرسوم ثلاثية الأبعاد توضيحية وليست لقطات من Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "bn": {
+      "title": "Tesla Optimus হাত: কেন মাস্ক বলছেন এটাই সবচেয়ে কঠিন অংশ? 🤔",
+      "description": "Tesla Optimus রোবটের প্রাথমিক উৎপাদন শুরু করেছে, কিন্তু মাস্ক বলছেন হাতই এখনও সবচেয়ে কঠিন অংশ: রোবটের আঙুল নিজে সেরে ওঠে না।\nTesla-র পেটেন্টে 22 ডিগ্রি অফ ফ্রিডমের হাতের বর্ণনা আছে, যার অ্যাকচুয়েটর কবজির উপরের বাহুতে থাকে এবং প্রতিটি আঙুলে তিনটি সরু তার টানে। মাস্ক বলছেন নকশাটি ইতিমধ্যে বদলেছে।\n3D অ্যানিমেশনটি উদাহরণ মাত্র, Tesla-র ফুটেজ নয়।\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "de": {
+      "title": "Tesla Optimus Hand: Warum Musk sie das schwierigste Teil nennt 🤔",
+      "description": "Tesla hat die frühe Produktion von Optimus gestartet, doch laut Musk ist die Hand weiter das schwierigste Teil: Roboterfinger heilen nicht.\nTeslas Patente beschreiben eine Hand mit 22 Freiheitsgraden, deren Aktuatoren im Unterarm sitzen und pro Finger drei dünne Seile ziehen. Laut Musk wurde das Design schon geändert.\nDie 3D-Animation ist eine Illustration, kein Tesla-Material.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "es": {
+      "title": "Tesla Optimus mano: ¿por qué Musk dice que es lo más difícil? 🤔",
+      "description": "Tesla ya inició la producción temprana de Optimus, pero Musk dice que la mano sigue siendo lo más difícil: los dedos de un robot no se curan.\nLas patentes de Tesla describen una mano con 22 grados de libertad, con los actuadores en el antebrazo tirando de tres cables finos por dedo. Musk dice que el diseño ya cambió.\nLa animación 3D es una ilustración, no material de Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "fr": {
+      "title": "Tesla Optimus main : pourquoi Musk dit que c'est le plus dur 🤔",
+      "description": "Tesla a lancé la production initiale d'Optimus, mais selon Musk la main reste la partie la plus difficile : des doigts de robot ne guérissent pas.\nLes brevets de Tesla décrivent une main à 22 degrés de liberté, avec les actionneurs dans l'avant-bras qui tirent trois câbles fins par doigt. Musk dit que le design a déjà changé.\nL'animation 3D est une illustration, pas une vidéo de Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "he": {
+      "title": "Tesla Optimus יד: למה מאסק אומר שזה החלק הקשה ביותר? 🤔",
+      "description": "Tesla התחילה ייצור מוקדם של Optimus, אבל מאסק אומר שהיד היא עדיין החלק הקשה ביותר: אצבעות של רובוט לא מחלימות.\nהפטנטים של Tesla מתארים יד עם 22 דרגות חופש, שהמפעילים שלה יושבים באמה ומושכים שלושה כבלים דקים בכל אצבע. לדברי מאסק, התכנון כבר השתנה.\nהאנימציה בתלת־ממד היא המחשה ואינה צילום של Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "hi": {
+      "title": "Tesla Optimus हाथ: मस्क इसे सबसे मुश्किल हिस्सा क्यों कहते हैं? 🤔",
+      "description": "Tesla ने Optimus का शुरुआती उत्पादन शुरू कर दिया है, लेकिन मस्क कहते हैं कि हाथ अब भी सबसे मुश्किल हिस्सा है: रोबोट की उंगलियाँ खुद ठीक नहीं होतीं।\nTesla के पेटेंट में 22 डिग्री ऑफ फ्रीडम वाला हाथ है, जिसके एक्चुएटर बांह (फोरआर्म) में हैं और हर उंगली की तीन पतली केबल खींचते हैं। मस्क कहते हैं कि डिज़ाइन पहले ही बदल चुका है।\n3D एनिमेशन केवल उदाहरण है, Tesla का फुटेज नहीं।\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "id": {
+      "title": "Tesla Optimus Tangan: Kenapa Musk Bilang Ini Bagian Tersulit? 🤔",
+      "description": "Tesla sudah memulai produksi awal Optimus, tetapi Musk bilang tangan masih bagian tersulit: jari robot tidak bisa sembuh sendiri.\nPaten Tesla menggambarkan tangan dengan 22 derajat kebebasan, dengan aktuator di lengan bawah yang menarik tiga kabel tipis per jari. Menurut Musk, desainnya sudah berubah.\nAnimasi 3D ini hanya ilustrasi, bukan rekaman Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "it": {
+      "title": "Tesla Optimus mano: perché Musk dice che è la parte più difficile 🤔",
+      "description": "Tesla ha avviato la produzione iniziale di Optimus, ma secondo Musk la mano resta la parte più difficile: le dita di un robot non guariscono.\nI brevetti di Tesla descrivono una mano a 22 gradi di libertà, con gli attuatori nell'avambraccio che tirano tre cavi sottili per dito. Musk dice che il design è già cambiato.\nL'animazione 3D è un'illustrazione, non un filmato Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "ja": {
+      "title": "Tesla Optimus の手：マスクが「最難関」と言う理由 🤔",
+      "description": "TeslaはOptimusの初期生産を始めましたが、マスク氏は「手がまだ一番難しい」と言います。ロボットの指は自然には治らないからです。\nTeslaの特許では、自由度22の手が描かれ、前腕のアクチュエーターが指1本につき3本の細いケーブルを引きます。マスク氏によると設計はすでに変更済みです。\n3Dアニメーションは説明用のイメージで、Teslaの映像ではありません。\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "ko": {
+      "title": "Tesla Optimus 손: 머스크가 가장 어렵다고 말하는 이유 🤔",
+      "description": "Tesla가 Optimus 초기 생산을 시작했지만, 머스크는 여전히 손이 가장 어려운 부분이라고 말해요. 로봇 손가락은 스스로 낫지 않기 때문이에요.\nTesla 특허에는 자유도 22의 손이 나오고, 팔뚝 속 액추에이터가 손가락마다 가는 케이블 3가닥을 당겨요. 머스크는 이 설계가 이미 바뀌었다고 했어요.\n3D 애니메이션은 설명용이며 Tesla 영상이 아니에요.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "ml": {
+      "title": "Tesla Optimus കൈ: ഏറ്റവും പ്രയാസമുള്ള ഭാഗമെന്ന് മസ്ക് പറയുന്നത് എന്തുകൊണ്ട്? 🤔",
+      "description": "Tesla Optimus-ന്റെ പ്രാരംഭ ഉൽപ്പാദനം തുടങ്ങി, പക്ഷേ കൈയാണ് ഇപ്പോഴും ഏറ്റവും പ്രയാസമുള്ള ഭാഗമെന്ന് മസ്ക് പറയുന്നു: റോബോട്ടിന്റെ വിരലുകൾ സ്വയം സുഖപ്പെടില്ല.\nTesla-യുടെ പേറ്റന്റുകളിൽ 22 ഡിഗ്രി ഓഫ് ഫ്രീഡം ഉള്ള കൈയാണ്; കൈത്തണ്ടയിലെ ആക്ചുവേറ്ററുകൾ ഓരോ വിരലിലെയും മൂന്ന് നേർത്ത കേബിളുകൾ വലിക്കുന്നു. ഡിസൈൻ ഇതിനകം മാറിയെന്ന് മസ്ക് പറയുന്നു.\n3D ആനിമേഷൻ ഒരു ചിത്രീകരണം മാത്രമാണ്, Tesla ദൃശ്യങ്ങളല്ല.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "nl": {
+      "title": "Tesla Optimus hand: waarom Musk het het moeilijkste deel noemt 🤔",
+      "description": "Tesla is begonnen met de vroege productie van Optimus, maar volgens Musk is de hand nog steeds het moeilijkste deel: robotvingers genezen niet.\nTesla's patenten beschrijven een hand met 22 vrijheidsgraden, met actuatoren in de onderarm die per vinger drie dunne kabels trekken. Volgens Musk is het ontwerp al veranderd.\nDe 3D-animatie is een illustratie, geen beeldmateriaal van Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "pa": {
+      "title": "Tesla Optimus ਹੱਥ: ਮਸਕ ਇਸਨੂੰ ਸਭ ਤੋਂ ਔਖਾ ਹਿੱਸਾ ਕਿਉਂ ਕਹਿੰਦੇ ਹਨ? 🤔",
+      "description": "Tesla ਨੇ Optimus ਦਾ ਸ਼ੁਰੂਆਤੀ ਉਤਪਾਦਨ ਸ਼ੁਰੂ ਕਰ ਦਿੱਤਾ ਹੈ, ਪਰ ਮਸਕ ਕਹਿੰਦੇ ਹਨ ਕਿ ਹੱਥ ਅਜੇ ਵੀ ਸਭ ਤੋਂ ਔਖਾ ਹਿੱਸਾ ਹੈ: ਰੋਬੋਟ ਦੀਆਂ ਉਂਗਲਾਂ ਆਪਣੇ ਆਪ ਠੀਕ ਨਹੀਂ ਹੁੰਦੀਆਂ।\nTesla ਦੇ ਪੇਟੈਂਟਾਂ ਵਿੱਚ 22 ਡਿਗਰੀ ਆਫ਼ ਫ੍ਰੀਡਮ ਵਾਲਾ ਹੱਥ ਹੈ, ਜਿਸਦੇ ਐਕਚੁਏਟਰ ਬਾਂਹ ਵਿੱਚ ਹਨ ਅਤੇ ਹਰ ਉਂਗਲ ਦੀਆਂ ਤਿੰਨ ਪਤਲੀਆਂ ਤਾਰਾਂ ਖਿੱਚਦੇ ਹਨ। ਮਸਕ ਕਹਿੰਦੇ ਹਨ ਕਿ ਡਿਜ਼ਾਈਨ ਪਹਿਲਾਂ ਹੀ ਬਦਲ ਗਿਆ ਹੈ।\n3D ਐਨੀਮੇਸ਼ਨ ਸਿਰਫ਼ ਉਦਾਹਰਣ ਹੈ, Tesla ਦੀ ਫੁਟੇਜ ਨਹੀਂ।\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "pl": {
+      "title": "Tesla Optimus dłoń: dlaczego Musk mówi, że to najtrudniejsza część 🤔",
+      "description": "Tesla rozpoczęła wczesną produkcję Optimusa, ale Musk mówi, że dłoń wciąż jest najtrudniejsza: palce robota się nie goją.\nPatenty Tesli opisują dłoń o 22 stopniach swobody, z siłownikami w przedramieniu, które ciągną trzy cienkie linki na każdy palec. Według Muska projekt już się zmienił.\nAnimacja 3D to ilustracja, a nie materiał Tesli.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "pt": {
+      "title": "Tesla Optimus mão: por que Musk diz que é a parte mais difícil 🤔",
+      "description": "A Tesla iniciou a produção inicial do Optimus, mas Musk diz que a mão ainda é a parte mais difícil: dedos de robô não se curam.\nAs patentes da Tesla descrevem uma mão com 22 graus de liberdade, com atuadores no antebraço puxando três cabos finos por dedo. Musk diz que o projeto já mudou.\nA animação 3D é uma ilustração, não imagens da Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "ru": {
+      "title": "Tesla Optimus рука: почему Маск называет её самой сложной частью 🤔",
+      "description": "Tesla начала раннее производство Optimus, но Маск говорит, что рука по-прежнему самая сложная часть: пальцы робота не заживают.\nПатенты Tesla описывают руку с 22 степенями свободы: приводы стоят в предплечье и тянут по три тонких троса на каждый палец. По словам Маска, конструкция уже изменилась.\n3D-анимация — иллюстрация, а не съёмка Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "ta": {
+      "title": "Tesla Optimus கை: மஸ்க் ஏன் இதை மிகக் கடினமான பகுதி என்கிறார்? 🤔",
+      "description": "Tesla, Optimus-இன் ஆரம்ப உற்பத்தியைத் தொடங்கியுள்ளது; ஆனால் கைதான் இன்னும் மிகக் கடினமான பகுதி என்று மஸ்க் கூறுகிறார்: ரோபோ விரல்கள் தானாக குணமடையாது.\nTesla காப்புரிமைகள் 22 டிகிரி சுதந்திரம் கொண்ட கையை விவரிக்கின்றன; முன்கையில் உள்ள ஆக்சுவேட்டர்கள் ஒவ்வொரு விரலுக்கும் மூன்று மெல்லிய கேபிள்களை இழுக்கின்றன. வடிவமைப்பு ஏற்கனவே மாறிவிட்டது என்று மஸ்க் கூறுகிறார்.\n3D அனிமேஷன் ஒரு விளக்கப்படம் மட்டுமே, Tesla காட்சிகள் அல்ல.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "te": {
+      "title": "Tesla Optimus చేయి: ఇదే అత్యంత కష్టమైన భాగమని మస్క్ ఎందుకు అంటున్నారు? 🤔",
+      "description": "Tesla, Optimus ప్రారంభ ఉత్పత్తిని మొదలుపెట్టింది, కానీ చేయే ఇప్పటికీ అత్యంత కష్టమైన భాగమని మస్క్ అంటున్నారు: రోబో వేళ్లు తమంతట తాము మానవు.\nTesla పేటెంట్లలో 22 డిగ్రీల స్వేచ్ఛ ఉన్న చేయి ఉంది; ముంజేతిలోని యాక్చుయేటర్లు ప్రతి వేలికి మూడు సన్నని కేబుళ్లను లాగుతాయి. డిజైన్ ఇప్పటికే మారిందని మస్క్ చెబుతున్నారు.\n3D యానిమేషన్ కేవలం వివరణ కోసం, Tesla దృశ్యాలు కావు.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    },
+    "uk": {
+      "title": "Tesla Optimus рука: чому Маск називає її найскладнішою частиною 🤔",
+      "description": "Tesla почала раннє виробництво Optimus, але Маск каже, що рука досі найскладніша частина: пальці робота не загоюються.\nПатенти Tesla описують руку з 22 ступенями свободи: приводи розміщені в передпліччі й тягнуть по три тонкі троси на кожен палець. За словами Маска, конструкція вже змінилася.\n3D-анімація — ілюстрація, а не відео Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
+    }
   },
-  "bn": {
-   "title": "Tesla Optimus হাত: কেন মাস্ক বলছেন এটাই সবচেয়ে কঠিন অংশ? 🤔",
-   "description": "Tesla Optimus রোবটের প্রাথমিক উৎপাদন শুরু করেছে, কিন্তু মাস্ক বলছেন হাতই এখনও সবচেয়ে কঠিন অংশ: রোবটের আঙুল নিজে সেরে ওঠে না।\nTesla-র পেটেন্টে 22 ডিগ্রি অফ ফ্রিডমের হাতের বর্ণনা আছে, যার অ্যাকচুয়েটর কবজির উপরের বাহুতে থাকে এবং প্রতিটি আঙুলে তিনটি সরু তার টানে। মাস্ক বলছেন নকশাটি ইতিমধ্যে বদলেছে।\n3D অ্যানিমেশনটি উদাহরণ মাত্র, Tesla-র ফুটেজ নয়।\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "de": {
-   "title": "Tesla Optimus Hand: Warum Musk sie das schwierigste Teil nennt 🤔",
-   "description": "Tesla hat die frühe Produktion von Optimus gestartet, doch laut Musk ist die Hand weiter das schwierigste Teil: Roboterfinger heilen nicht.\nTeslas Patente beschreiben eine Hand mit 22 Freiheitsgraden, deren Aktuatoren im Unterarm sitzen und pro Finger drei dünne Seile ziehen. Laut Musk wurde das Design schon geändert.\nDie 3D-Animation ist eine Illustration, kein Tesla-Material.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "es": {
-   "title": "Tesla Optimus mano: ¿por qué Musk dice que es lo más difícil? 🤔",
-   "description": "Tesla ya inició la producción temprana de Optimus, pero Musk dice que la mano sigue siendo lo más difícil: los dedos de un robot no se curan.\nLas patentes de Tesla describen una mano con 22 grados de libertad, con los actuadores en el antebrazo tirando de tres cables finos por dedo. Musk dice que el diseño ya cambió.\nLa animación 3D es una ilustración, no material de Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "fr": {
-   "title": "Tesla Optimus main : pourquoi Musk dit que c'est le plus dur 🤔",
-   "description": "Tesla a lancé la production initiale d'Optimus, mais selon Musk la main reste la partie la plus difficile : des doigts de robot ne guérissent pas.\nLes brevets de Tesla décrivent une main à 22 degrés de liberté, avec les actionneurs dans l'avant-bras qui tirent trois câbles fins par doigt. Musk dit que le design a déjà changé.\nL'animation 3D est une illustration, pas une vidéo de Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "he": {
-   "title": "Tesla Optimus יד: למה מאסק אומר שזה החלק הקשה ביותר? 🤔",
-   "description": "Tesla התחילה ייצור מוקדם של Optimus, אבל מאסק אומר שהיד היא עדיין החלק הקשה ביותר: אצבעות של רובוט לא מחלימות.\nהפטנטים של Tesla מתארים יד עם 22 דרגות חופש, שהמפעילים שלה יושבים באמה ומושכים שלושה כבלים דקים בכל אצבע. לדברי מאסק, התכנון כבר השתנה.\nהאנימציה בתלת־ממד היא המחשה ואינה צילום של Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "hi": {
-   "title": "Tesla Optimus हाथ: मस्क इसे सबसे मुश्किल हिस्सा क्यों कहते हैं? 🤔",
-   "description": "Tesla ने Optimus का शुरुआती उत्पादन शुरू कर दिया है, लेकिन मस्क कहते हैं कि हाथ अब भी सबसे मुश्किल हिस्सा है: रोबोट की उंगलियाँ खुद ठीक नहीं होतीं।\nTesla के पेटेंट में 22 डिग्री ऑफ फ्रीडम वाला हाथ है, जिसके एक्चुएटर बांह (फोरआर्म) में हैं और हर उंगली की तीन पतली केबल खींचते हैं। मस्क कहते हैं कि डिज़ाइन पहले ही बदल चुका है।\n3D एनिमेशन केवल उदाहरण है, Tesla का फुटेज नहीं।\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "id": {
-   "title": "Tesla Optimus Tangan: Kenapa Musk Bilang Ini Bagian Tersulit? 🤔",
-   "description": "Tesla sudah memulai produksi awal Optimus, tetapi Musk bilang tangan masih bagian tersulit: jari robot tidak bisa sembuh sendiri.\nPaten Tesla menggambarkan tangan dengan 22 derajat kebebasan, dengan aktuator di lengan bawah yang menarik tiga kabel tipis per jari. Menurut Musk, desainnya sudah berubah.\nAnimasi 3D ini hanya ilustrasi, bukan rekaman Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "it": {
-   "title": "Tesla Optimus mano: perché Musk dice che è la parte più difficile 🤔",
-   "description": "Tesla ha avviato la produzione iniziale di Optimus, ma secondo Musk la mano resta la parte più difficile: le dita di un robot non guariscono.\nI brevetti di Tesla descrivono una mano a 22 gradi di libertà, con gli attuatori nell'avambraccio che tirano tre cavi sottili per dito. Musk dice che il design è già cambiato.\nL'animazione 3D è un'illustrazione, non un filmato Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "ja": {
-   "title": "Tesla Optimus の手：マスクが「最難関」と言う理由 🤔",
-   "description": "TeslaはOptimusの初期生産を始めましたが、マスク氏は「手がまだ一番難しい」と言います。ロボットの指は自然には治らないからです。\nTeslaの特許では、自由度22の手が描かれ、前腕のアクチュエーターが指1本につき3本の細いケーブルを引きます。マスク氏によると設計はすでに変更済みです。\n3Dアニメーションは説明用のイメージで、Teslaの映像ではありません。\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "ko": {
-   "title": "Tesla Optimus 손: 머스크가 가장 어렵다고 말하는 이유 🤔",
-   "description": "Tesla가 Optimus 초기 생산을 시작했지만, 머스크는 여전히 손이 가장 어려운 부분이라고 말해요. 로봇 손가락은 스스로 낫지 않기 때문이에요.\nTesla 특허에는 자유도 22의 손이 나오고, 팔뚝 속 액추에이터가 손가락마다 가는 케이블 3가닥을 당겨요. 머스크는 이 설계가 이미 바뀌었다고 했어요.\n3D 애니메이션은 설명용이며 Tesla 영상이 아니에요.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "ml": {
-   "title": "Tesla Optimus കൈ: ഏറ്റവും പ്രയാസമുള്ള ഭാഗമെന്ന് മസ്ക് പറയുന്നത് എന്തുകൊണ്ട്? 🤔",
-   "description": "Tesla Optimus-ന്റെ പ്രാരംഭ ഉൽപ്പാദനം തുടങ്ങി, പക്ഷേ കൈയാണ് ഇപ്പോഴും ഏറ്റവും പ്രയാസമുള്ള ഭാഗമെന്ന് മസ്ക് പറയുന്നു: റോബോട്ടിന്റെ വിരലുകൾ സ്വയം സുഖപ്പെടില്ല.\nTesla-യുടെ പേറ്റന്റുകളിൽ 22 ഡിഗ്രി ഓഫ് ഫ്രീഡം ഉള്ള കൈയാണ്; കൈത്തണ്ടയിലെ ആക്ചുവേറ്ററുകൾ ഓരോ വിരലിലെയും മൂന്ന് നേർത്ത കേബിളുകൾ വലിക്കുന്നു. ഡിസൈൻ ഇതിനകം മാറിയെന്ന് മസ്ക് പറയുന്നു.\n3D ആനിമേഷൻ ഒരു ചിത്രീകരണം മാത്രമാണ്, Tesla ദൃശ്യങ്ങളല്ല.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "nl": {
-   "title": "Tesla Optimus hand: waarom Musk het het moeilijkste deel noemt 🤔",
-   "description": "Tesla is begonnen met de vroege productie van Optimus, maar volgens Musk is de hand nog steeds het moeilijkste deel: robotvingers genezen niet.\nTesla's patenten beschrijven een hand met 22 vrijheidsgraden, met actuatoren in de onderarm die per vinger drie dunne kabels trekken. Volgens Musk is het ontwerp al veranderd.\nDe 3D-animatie is een illustratie, geen beeldmateriaal van Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "pa": {
-   "title": "Tesla Optimus ਹੱਥ: ਮਸਕ ਇਸਨੂੰ ਸਭ ਤੋਂ ਔਖਾ ਹਿੱਸਾ ਕਿਉਂ ਕਹਿੰਦੇ ਹਨ? 🤔",
-   "description": "Tesla ਨੇ Optimus ਦਾ ਸ਼ੁਰੂਆਤੀ ਉਤਪਾਦਨ ਸ਼ੁਰੂ ਕਰ ਦਿੱਤਾ ਹੈ, ਪਰ ਮਸਕ ਕਹਿੰਦੇ ਹਨ ਕਿ ਹੱਥ ਅਜੇ ਵੀ ਸਭ ਤੋਂ ਔਖਾ ਹਿੱਸਾ ਹੈ: ਰੋਬੋਟ ਦੀਆਂ ਉਂਗਲਾਂ ਆਪਣੇ ਆਪ ਠੀਕ ਨਹੀਂ ਹੁੰਦੀਆਂ।\nTesla ਦੇ ਪੇਟੈਂਟਾਂ ਵਿੱਚ 22 ਡਿਗਰੀ ਆਫ਼ ਫ੍ਰੀਡਮ ਵਾਲਾ ਹੱਥ ਹੈ, ਜਿਸਦੇ ਐਕਚੁਏਟਰ ਬਾਂਹ ਵਿੱਚ ਹਨ ਅਤੇ ਹਰ ਉਂਗਲ ਦੀਆਂ ਤਿੰਨ ਪਤਲੀਆਂ ਤਾਰਾਂ ਖਿੱਚਦੇ ਹਨ। ਮਸਕ ਕਹਿੰਦੇ ਹਨ ਕਿ ਡਿਜ਼ਾਈਨ ਪਹਿਲਾਂ ਹੀ ਬਦਲ ਗਿਆ ਹੈ।\n3D ਐਨੀਮੇਸ਼ਨ ਸਿਰਫ਼ ਉਦਾਹਰਣ ਹੈ, Tesla ਦੀ ਫੁਟੇਜ ਨਹੀਂ।\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "pl": {
-   "title": "Tesla Optimus dłoń: dlaczego Musk mówi, że to najtrudniejsza część 🤔",
-   "description": "Tesla rozpoczęła wczesną produkcję Optimusa, ale Musk mówi, że dłoń wciąż jest najtrudniejsza: palce robota się nie goją.\nPatenty Tesli opisują dłoń o 22 stopniach swobody, z siłownikami w przedramieniu, które ciągną trzy cienkie linki na każdy palec. Według Muska projekt już się zmienił.\nAnimacja 3D to ilustracja, a nie materiał Tesli.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "pt": {
-   "title": "Tesla Optimus mão: por que Musk diz que é a parte mais difícil 🤔",
-   "description": "A Tesla iniciou a produção inicial do Optimus, mas Musk diz que a mão ainda é a parte mais difícil: dedos de robô não se curam.\nAs patentes da Tesla descrevem uma mão com 22 graus de liberdade, com atuadores no antebraço puxando três cabos finos por dedo. Musk diz que o projeto já mudou.\nA animação 3D é uma ilustração, não imagens da Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "ru": {
-   "title": "Tesla Optimus рука: почему Маск называет её самой сложной частью 🤔",
-   "description": "Tesla начала раннее производство Optimus, но Маск говорит, что рука по-прежнему самая сложная часть: пальцы робота не заживают.\nПатенты Tesla описывают руку с 22 степенями свободы: приводы стоят в предплечье и тянут по три тонких троса на каждый палец. По словам Маска, конструкция уже изменилась.\n3D-анимация — иллюстрация, а не съёмка Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "ta": {
-   "title": "Tesla Optimus கை: மஸ்க் ஏன் இதை மிகக் கடினமான பகுதி என்கிறார்? 🤔",
-   "description": "Tesla, Optimus-இன் ஆரம்ப உற்பத்தியைத் தொடங்கியுள்ளது; ஆனால் கைதான் இன்னும் மிகக் கடினமான பகுதி என்று மஸ்க் கூறுகிறார்: ரோபோ விரல்கள் தானாக குணமடையாது.\nTesla காப்புரிமைகள் 22 டிகிரி சுதந்திரம் கொண்ட கையை விவரிக்கின்றன; முன்கையில் உள்ள ஆக்சுவேட்டர்கள் ஒவ்வொரு விரலுக்கும் மூன்று மெல்லிய கேபிள்களை இழுக்கின்றன. வடிவமைப்பு ஏற்கனவே மாறிவிட்டது என்று மஸ்க் கூறுகிறார்.\n3D அனிமேஷன் ஒரு விளக்கப்படம் மட்டுமே, Tesla காட்சிகள் அல்ல.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "te": {
-   "title": "Tesla Optimus చేయి: ఇదే అత్యంత కష్టమైన భాగమని మస్క్ ఎందుకు అంటున్నారు? 🤔",
-   "description": "Tesla, Optimus ప్రారంభ ఉత్పత్తిని మొదలుపెట్టింది, కానీ చేయే ఇప్పటికీ అత్యంత కష్టమైన భాగమని మస్క్ అంటున్నారు: రోబో వేళ్లు తమంతట తాము మానవు.\nTesla పేటెంట్లలో 22 డిగ్రీల స్వేచ్ఛ ఉన్న చేయి ఉంది; ముంజేతిలోని యాక్చుయేటర్లు ప్రతి వేలికి మూడు సన్నని కేబుళ్లను లాగుతాయి. డిజైన్ ఇప్పటికే మారిందని మస్క్ చెబుతున్నారు.\n3D యానిమేషన్ కేవలం వివరణ కోసం, Tesla దృశ్యాలు కావు.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  },
-  "uk": {
-   "title": "Tesla Optimus рука: чому Маск називає її найскладнішою частиною 🤔",
-   "description": "Tesla почала раннє виробництво Optimus, але Маск каже, що рука досі найскладніша частина: пальці робота не загоюються.\nПатенти Tesla описують руку з 22 ступенями свободи: приводи розміщені в передпліччі й тягнуть по три тонкі троси на кожен палець. За словами Маска, конструкція вже змінилася.\n3D-анімація — ілюстрація, а не відео Tesla.\nSources: TechCrunch · Electrek · The Verge · Fierce Sensors · Teslarati · Not a Tesla App · TeslaNorth\nNarration: AI voice · 3D animation"
-  }
- },
- "file": "out/hs_007_optimus_hand/hs_007_optimus_hand.mp4",
- "video_id": "yEotzvW2Bcc",
- "url": "https://youtube.com/shorts/yEotzvW2Bcc"
+  "file": "out/hs_007_optimus_hand/hs_007_optimus_hand.mp4",
+  "video_id": "yEotzvW2Bcc",
+  "url": "https://youtube.com/shorts/yEotzvW2Bcc",
+  "playlist": [
+    "future"
+  ],
+  "playlistId": "PLXgoYAc2YwAk"
 }

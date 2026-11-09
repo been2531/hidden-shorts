@@ -1,140 +1,141 @@
 {
- "id": "hs_004",
- "brand": "hidden_systems",
- "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-12 22:00 KST (Thu) (upload needs owner approval); thumbnail_file = draft, do not set until owner approves",
- "title": "Tesla 4680 Battery: What's Inside The Tabless Cell? 🤔",
- "title_keywords": [
-  "Tesla 4680 Battery"
- ],
- "title_keywords_secondary": [
-  "Tesla 4680",
-  "4680 cell",
-  "tabless battery"
- ],
- "title_alternatives": [
-  "Tesla 4680 Battery: Why A Bigger Cell Works Better 🤔",
-  "Tesla 4680 Battery: How The Tabless Design Works 🤔"
- ],
- "description": "Tesla says battery availability is now the limiting factor on how many cars it can build (Q3 2026 update), and it is ramping its own 4680 cells for Cybercab, Tesla Semi and Model Y.\nInside the 46 × 80 mm cell: one jelly roll of anode, separator, cathode and separator, more than three meters long. Older cylindrical cells drain each sheet through one or two skinny tabs. In the 4680, the foil edge is laser-cut into flaps and folded flat, so most of the edge becomes the contact; Tesla says that cuts the electrical path from 250 mm to 50 mm. A copper disk and an aluminum disk are welded on the ends, then the cap is crimped shut.\n3D animation is a simplified illustration, not real footage. Performance figures are Tesla's own claims.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation\n#shorts #tesla #battery #howitworks #tech",
- "hashtags": [
-  "#shorts",
-  "#tesla",
-  "#battery",
-  "#howitworks",
-  "#tech"
- ],
- "tags": [
-  "tesla 4680",
-  "tesla 4680 battery",
-  "4680 cell",
-  "tabless battery",
-  "tesla battery",
-  "battery cell",
-  "lithium ion battery",
-  "how batteries work",
-  "jelly roll",
-  "cybercab",
-  "tesla semi",
-  "model y",
-  "ev battery",
-  "how it works",
-  "3d animation",
-  "hidden systems"
- ],
- "categoryId": "28",
- "defaultLanguage": "en",
- "defaultAudioLanguage": "en",
- "made_for_kids": false,
- "altered_content": true,
- "publish_at_kst": "2026-11-12T22:00",
- "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-12 22:00 KST (Thu, moved from Sunday 11/8 per Tue/Thu/Sat rule). Tesla performance figures attributed as claims; 'most of the edge' per Fraunhofer quasi-tabless finding. No URL in description (house rule). Sources: research/trends/2026-11-04_tesla_4680.md. Thumbnail out/thumbs/hs_004_final.jpg - do not set until owner approves (and face verification).",
- "localizations": {
-  "ar": {
-   "title": "بطارية Tesla 4680: ماذا يوجد داخل الخلية بلا ألسنة؟ 🤔",
-   "description": "تقول تسلا إن البطاريات أصبحت الآن ما يحدّ من عدد السيارات التي يمكنها إنتاجها، وإنها تزيد إنتاج خلايا 4680 من أجل Cybercab وSemi وModel Y.\nداخل الخلية بحجم 46 × 80 مم لفافة واحدة من الأنود والفاصل والكاثود والفاصل، يزيد طولها على ثلاثة أمتار. تُقطع حافة الرقاقة بالليزر إلى ألسنة صغيرة تُطوى بشكل مسطح، فيصبح معظم الحافة نقطة تلامس. وتقول تسلا إن ذلك يقصّر المسار الكهربائي من 250 مم إلى 50 مم.\nالرسوم ثلاثية الأبعاد توضيحية مبسطة وليست لقطات حقيقية.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+  "id": "hs_004",
+  "brand": "hidden_systems",
+  "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-12 22:00 KST (Thu) (upload needs owner approval); thumbnail_file = draft, do not set until owner approves",
+  "title": "Tesla 4680 Battery: What's Inside The Tabless Cell? 🤔",
+  "title_keywords": [
+    "Tesla 4680 Battery"
+  ],
+  "title_keywords_secondary": [
+    "Tesla 4680",
+    "4680 cell",
+    "tabless battery"
+  ],
+  "title_alternatives": [
+    "Tesla 4680 Battery: Why A Bigger Cell Works Better 🤔",
+    "Tesla 4680 Battery: How The Tabless Design Works 🤔"
+  ],
+  "description": "Tesla says battery availability is now the limiting factor on how many cars it can build (Q3 2026 update), and it is ramping its own 4680 cells for Cybercab, Tesla Semi and Model Y.\nInside the 46 × 80 mm cell: one jelly roll of anode, separator, cathode and separator, more than three meters long. Older cylindrical cells drain each sheet through one or two skinny tabs. In the 4680, the foil edge is laser-cut into flaps and folded flat, so most of the edge becomes the contact; Tesla says that cuts the electrical path from 250 mm to 50 mm. A copper disk and an aluminum disk are welded on the ends, then the cap is crimped shut.\n3D animation is a simplified illustration, not real footage. Performance figures are Tesla's own claims.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation\n#shorts #tesla #battery #howitworks #tech",
+  "hashtags": [
+    "#shorts",
+    "#tesla",
+    "#battery",
+    "#howitworks",
+    "#tech"
+  ],
+  "tags": [
+    "tesla 4680",
+    "tesla 4680 battery",
+    "4680 cell",
+    "tabless battery",
+    "tesla battery",
+    "battery cell",
+    "lithium ion battery",
+    "how batteries work",
+    "jelly roll",
+    "cybercab",
+    "tesla semi",
+    "model y",
+    "ev battery",
+    "how it works",
+    "3d animation",
+    "hidden systems"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "en",
+  "defaultAudioLanguage": "en",
+  "made_for_kids": false,
+  "altered_content": true,
+  "publish_at_kst": "2026-11-12T22:00",
+  "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-12 22:00 KST (Thu, moved from Sunday 11/8 per Tue/Thu/Sat rule). Tesla performance figures attributed as claims; 'most of the edge' per Fraunhofer quasi-tabless finding. No URL in description (house rule). Sources: research/trends/2026-11-04_tesla_4680.md. Thumbnail out/thumbs/hs_004_final.jpg - do not set until owner approves (and face verification).",
+  "localizations": {
+    "ar": {
+      "title": "بطارية Tesla 4680: ماذا يوجد داخل الخلية بلا ألسنة؟ 🤔",
+      "description": "تقول تسلا إن البطاريات أصبحت الآن ما يحدّ من عدد السيارات التي يمكنها إنتاجها، وإنها تزيد إنتاج خلايا 4680 من أجل Cybercab وSemi وModel Y.\nداخل الخلية بحجم 46 × 80 مم لفافة واحدة من الأنود والفاصل والكاثود والفاصل، يزيد طولها على ثلاثة أمتار. تُقطع حافة الرقاقة بالليزر إلى ألسنة صغيرة تُطوى بشكل مسطح، فيصبح معظم الحافة نقطة تلامس. وتقول تسلا إن ذلك يقصّر المسار الكهربائي من 250 مم إلى 50 مم.\nالرسوم ثلاثية الأبعاد توضيحية مبسطة وليست لقطات حقيقية.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "bn": {
+      "title": "Tesla 4680 ব্যাটারি: ট্যাবলেস সেলের ভেতরে কী আছে? 🤔",
+      "description": "টেসলা বলছে, এখন ব্যাটারিই ঠিক করছে তারা কত গাড়ি বানাতে পারবে, আর Cybercab, Semi ও Model Y-এর জন্য তারা 4680 সেলের উৎপাদন বাড়াচ্ছে।\n46 × 80 মিমি সেলের ভেতরে অ্যানোড, সেপারেটর, ক্যাথোড ও সেপারেটরের একটি রোল, যা তিন মিটারেরও বেশি লম্বা। ফয়েলের কিনারা লেজারে কেটে ছোট ফ্ল্যাপ বানিয়ে চ্যাপ্টা করে ভাঁজ করা হয়, ফলে কিনারার বেশিরভাগ অংশই সংযোগ হয়ে যায়। টেসলার দাবি, এতে বৈদ্যুতিক পথ 250 মিমি থেকে কমে 50 মিমি হয়।\n3D অ্যানিমেশনটি সরলীকৃত উদাহরণ, আসল ফুটেজ নয়।\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "de": {
+      "title": "Tesla 4680 Akku: Was steckt in der Tabless-Zelle? 🤔",
+      "description": "Laut Tesla begrenzen inzwischen die Batterien, wie viele Autos das Unternehmen bauen kann – deshalb fährt es die Produktion seiner 4680-Zellen für Cybercab, Semi und Model Y hoch.\nIn der 46 × 80 mm großen Zelle steckt ein einziger Wickel aus Anode, Separator, Kathode und Separator – mehr als drei Meter lang. Der Folienrand wird per Laser in Fahnen geschnitten und flach umgelegt, so wird der Großteil des Randes zum Kontakt. Tesla zufolge verkürzt das den Strompfad von 250 mm auf 50 mm.\nDie 3D-Animation ist eine vereinfachte Illustration, keine echte Aufnahme.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "es": {
+      "title": "Batería Tesla 4680: ¿qué hay dentro de la celda sin pestañas? 🤔",
+      "description": "Tesla dice que ahora las baterías limitan cuántos coches puede fabricar, y está aumentando la producción de sus celdas 4680 para Cybercab, Semi y Model Y.\nDentro de la celda de 46 × 80 mm hay un solo rollo de ánodo, separador, cátodo y separador de más de tres metros. El borde de la lámina se corta con láser en pestañas que se doblan en plano, así que la mayor parte del borde hace de contacto. Según Tesla, eso acorta el camino eléctrico de 250 mm a 50 mm.\nLa animación 3D es una ilustración simplificada, no imágenes reales.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "fr": {
+      "title": "Batterie Tesla 4680 : que cache la cellule sans languette ? 🤔",
+      "description": "Selon Tesla, ce sont désormais les batteries qui limitent le nombre de voitures qu'il peut produire, et le groupe augmente la production de ses cellules 4680 pour le Cybercab, le Semi et le Model Y.\nDans la cellule de 46 × 80 mm se trouve un seul rouleau d'anode, de séparateur, de cathode et de séparateur, long de plus de trois mètres. Le bord de la feuille est découpé au laser en languettes repliées à plat : la majeure partie du bord devient le contact. D'après Tesla, le trajet électrique passe ainsi de 250 mm à 50 mm.\nL'animation 3D est une illustration simplifiée, pas des images réelles.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "he": {
+      "title": "סוללת Tesla 4680: מה יש בתוך התא בלי לשוניות? 🤔",
+      "description": "טסלה אומרת שכעת הסוללות הן שמגבילות כמה מכוניות היא יכולה לייצר, והיא מגבירה את ייצור תאי 4680 עבור Cybercab, Semi ו-Model Y.\nבתוך התא בגודל 46 × 80 מ\"מ יש גליל אחד של אנודה, מפריד, קתודה ומפריד, באורך של יותר משלושה מטרים. שפת היריעה נחתכת בלייזר ללשוניות שמקופלות שטוח, כך שרוב השפה הופכת למגע. לדברי טסלה, זה מקצר את המסלול החשמלי מ-250 מ\"מ ל-50 מ\"מ.\nהאנימציה בתלת-ממד היא המחשה מפושטת ולא צילום אמיתי.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "hi": {
+      "title": "Tesla 4680 बैटरी: टैबलेस सेल के अंदर क्या है? 🤔",
+      "description": "टेस्ला का कहना है कि अब बैटरियाँ ही तय कर रही हैं कि वह कितनी कारें बना सकती है, और वह Cybercab, Semi और Model Y के लिए अपने 4680 सेल का उत्पादन बढ़ा रही है।\n46 × 80 मिमी के सेल के अंदर एनोड, सेपरेटर, कैथोड और सेपरेटर का एक ही रोल है, जो तीन मीटर से भी ज़्यादा लंबा है। फ़ॉइल के किनारे को लेज़र से छोटे फ़्लैप में काटकर सपाट मोड़ दिया जाता है, जिससे किनारे का ज़्यादातर हिस्सा कॉन्टैक्ट बन जाता है। टेस्ला के मुताबिक़, इससे बिजली का रास्ता 250 मिमी से घटकर 50 मिमी हो जाता है।\n3D एनिमेशन एक सरल चित्रण है, असली फ़ुटेज नहीं।\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "id": {
+      "title": "Baterai Tesla 4680: Apa Isi Sel Tanpa Tab? 🤔",
+      "description": "Tesla mengatakan baterai kini menjadi pembatas jumlah mobil yang bisa diproduksinya, dan Tesla meningkatkan produksi sel 4680 untuk Cybercab, Semi, dan Model Y.\nDi dalam sel 46 × 80 mm ada satu gulungan anoda, separator, katoda, dan separator yang panjangnya lebih dari tiga meter. Tepi foil dipotong laser menjadi sirip kecil lalu dilipat rata, sehingga sebagian besar tepinya menjadi kontak. Menurut Tesla, ini memperpendek jalur listrik dari 250 mm menjadi 50 mm.\nAnimasi 3D ini ilustrasi yang disederhanakan, bukan rekaman asli.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "it": {
+      "title": "Batteria Tesla 4680: cosa c'è dentro la cella senza linguette? 🤔",
+      "description": "Tesla afferma che ora sono le batterie a limitare quante auto può costruire, e sta aumentando la produzione delle sue celle 4680 per Cybercab, Semi e Model Y.\nDentro la cella da 46 × 80 mm c'è un unico rotolo di anodo, separatore, catodo e separatore, lungo più di tre metri. Il bordo del foglio viene tagliato al laser in linguette piegate in piano, così gran parte del bordo diventa il contatto. Secondo Tesla, il percorso elettrico si accorcia da 250 mm a 50 mm.\nL'animazione 3D è un'illustrazione semplificata, non riprese reali.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "ja": {
+      "title": "Tesla 4680バッテリー:タブレスセルの中身は? 🤔",
+      "description": "テスラは、いまや電池が自動車の生産台数を左右していると述べ、Cybercab、Semi、Model Y向けに4680セルの生産を増やしています。\n46×80mmのセルの中には、負極・セパレーター・正極・セパレーターを重ねて巻いた1本のロールがあり、長さは3メートル以上。箔の縁をレーザーで小さなフラップに切り、平らに折り込むことで、縁の大部分が接点になります。テスラによると、これで電気の通り道は250mmから50mmに短くなります。\n3Dアニメーションは簡略化したイメージで、実際の映像ではありません。\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "ko": {
+      "title": "테슬라 4680 배터리: 탭리스 셀 안에는 뭐가 있을까? 🤔",
+      "description": "테슬라는 이제 배터리가 생산할 수 있는 차량 대수를 제한하고 있다며, Cybercab·Semi·Model Y용 4680 셀 생산을 늘리고 있다고 밝혔습니다.\n46 × 80mm 셀 안에는 음극·분리막·양극·분리막이 겹쳐 감긴 롤 하나가 있고, 길이는 3미터가 넘습니다. 포일 가장자리를 레이저로 작은 플랩으로 자른 뒤 평평하게 접어, 가장자리 대부분이 접점이 됩니다. 테슬라에 따르면 이렇게 해서 전기가 지나는 길이 250mm에서 50mm로 짧아집니다.\n3D 애니메이션은 단순화한 일러스트이며 실제 영상이 아닙니다.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "ml": {
+      "title": "Tesla 4680 ബാറ്ററി: ടാബ്‌ലെസ് സെല്ലിനുള്ളിൽ എന്താണ്? 🤔",
+      "description": "ഇപ്പോൾ എത്ര കാറുകൾ നിർമ്മിക്കാമെന്ന് പരിമിതപ്പെടുത്തുന്നത് ബാറ്ററികളാണെന്ന് ടെസ്‌ല പറയുന്നു; Cybercab, Semi, Model Y എന്നിവയ്ക്കായി 4680 സെല്ലുകളുടെ ഉത്പാദനം കൂട്ടുകയാണ്.\n46 × 80 മി.മീ. സെല്ലിനുള്ളിൽ ആനോഡ്, സെപ്പറേറ്റർ, കാഥോഡ്, സെപ്പറേറ്റർ എന്നിവ ചേർന്ന ഒരൊറ്റ റോൾ ഉണ്ട്, നീളം മൂന്ന് മീറ്ററിലധികം. ഫോയിലിന്റെ അറ്റം ലേസർ ഉപയോഗിച്ച് ചെറിയ ഫ്ലാപ്പുകളായി മുറിച്ച് പരത്തി മടക്കുന്നു, അങ്ങനെ അറ്റത്തിന്റെ ഭൂരിഭാഗവും കോൺടാക്റ്റ് ആകുന്നു. ഇതുവഴി വൈദ്യുത പാത 250 മി.മീ.യിൽ നിന്ന് 50 മി.മീ. ആയി കുറയുന്നുവെന്ന് ടെസ്‌ല പറയുന്നു.\n3D ആനിമേഷൻ ലളിതമാക്കിയ ചിത്രീകരണമാണ്, യഥാർത്ഥ ദൃശ്യങ്ങളല്ല.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "nl": {
+      "title": "Tesla 4680 batterij: wat zit er in de tabless cel? 🤔",
+      "description": "Volgens Tesla bepalen batterijen nu hoeveel auto's het kan bouwen, en het voert de productie van zijn 4680-cellen op voor Cybercab, Semi en Model Y.\nIn de cel van 46 × 80 mm zit één rol van anode, separator, kathode en separator, meer dan drie meter lang. De folierand wordt met een laser in flapjes gesneden die plat worden gevouwen, zodat het grootste deel van de rand het contact wordt. Volgens Tesla wordt het stroompad zo korter: van 250 mm naar 50 mm.\nDe 3D-animatie is een vereenvoudigde illustratie, geen echte beelden.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "pa": {
+      "title": "Tesla 4680 ਬੈਟਰੀ: ਟੈਬਲੈੱਸ ਸੈੱਲ ਦੇ ਅੰਦਰ ਕੀ ਹੈ? 🤔",
+      "description": "ਟੈਸਲਾ ਦਾ ਕਹਿਣਾ ਹੈ ਕਿ ਹੁਣ ਬੈਟਰੀਆਂ ਹੀ ਤੈਅ ਕਰ ਰਹੀਆਂ ਹਨ ਕਿ ਉਹ ਕਿੰਨੀਆਂ ਕਾਰਾਂ ਬਣਾ ਸਕਦੀ ਹੈ, ਅਤੇ ਉਹ Cybercab, Semi ਅਤੇ Model Y ਲਈ ਆਪਣੇ 4680 ਸੈੱਲਾਂ ਦਾ ਉਤਪਾਦਨ ਵਧਾ ਰਹੀ ਹੈ।\n46 × 80 ਮਿਮੀ ਸੈੱਲ ਦੇ ਅੰਦਰ ਐਨੋਡ, ਸੈਪਰੇਟਰ, ਕੈਥੋਡ ਅਤੇ ਸੈਪਰੇਟਰ ਦਾ ਇੱਕੋ ਰੋਲ ਹੈ, ਜੋ ਤਿੰਨ ਮੀਟਰ ਤੋਂ ਵੀ ਲੰਮਾ ਹੈ। ਫੋਇਲ ਦੇ ਕਿਨਾਰੇ ਨੂੰ ਲੇਜ਼ਰ ਨਾਲ ਛੋਟੇ ਫਲੈਪਾਂ ਵਿੱਚ ਕੱਟ ਕੇ ਸਮਤਲ ਮੋੜ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ, ਇਸ ਲਈ ਕਿਨਾਰੇ ਦਾ ਜ਼ਿਆਦਾਤਰ ਹਿੱਸਾ ਸੰਪਰਕ ਬਣ ਜਾਂਦਾ ਹੈ। ਟੈਸਲਾ ਮੁਤਾਬਕ ਇਸ ਨਾਲ ਬਿਜਲੀ ਦਾ ਰਸਤਾ 250 ਮਿਮੀ ਤੋਂ ਘੱਟ ਕੇ 50 ਮਿਮੀ ਹੋ ਜਾਂਦਾ ਹੈ।\n3D ਐਨੀਮੇਸ਼ਨ ਇੱਕ ਸਰਲ ਦ੍ਰਿਸ਼ਟਾਂਤ ਹੈ, ਅਸਲ ਫੁਟੇਜ ਨਹੀਂ।\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "pl": {
+      "title": "Bateria Tesla 4680: co jest w ogniwie bez wypustek? 🤔",
+      "description": "Tesla twierdzi, że to teraz baterie ograniczają liczbę aut, które może zbudować, i zwiększa produkcję ogniw 4680 dla Cybercaba, Semi i Modelu Y.\nW ogniwie 46 × 80 mm jest jedna rolka z anody, separatora, katody i separatora o długości ponad trzech metrów. Krawędź folii jest cięta laserem na małe klapki, które składa się na płasko, więc większość krawędzi staje się stykiem. Według Tesli skraca to drogę prądu z 250 mm do 50 mm.\nAnimacja 3D to uproszczona ilustracja, a nie prawdziwe nagranie.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "pt": {
+      "title": "Bateria Tesla 4680: o que há dentro da célula sem abas? 🤔",
+      "description": "A Tesla diz que agora são as baterias que limitam quantos carros ela consegue fabricar, e está aumentando a produção das células 4680 para Cybercab, Semi e Model Y.\nDentro da célula de 46 × 80 mm há um único rolo de ânodo, separador, cátodo e separador com mais de três metros. A borda da folha é cortada a laser em abas que são dobradas planas, e assim a maior parte da borda vira o contato. Segundo a Tesla, isso encurta o caminho elétrico de 250 mm para 50 mm.\nA animação 3D é uma ilustração simplificada, não imagens reais.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "ru": {
+      "title": "Батарея Tesla 4680: что внутри бестабового элемента? 🤔",
+      "description": "Tesla заявляет, что теперь именно батареи ограничивают, сколько машин она может выпустить, и наращивает производство элементов 4680 для Cybercab, Semi и Model Y.\nВнутри элемента 46 × 80 мм — один рулон из анода, сепаратора, катода и сепаратора длиной больше трёх метров. Край фольги лазером нарезают на лепестки и загибают плашмя, так что большая часть края становится контактом. По словам Tesla, это сокращает путь тока с 250 мм до 50 мм.\n3D-анимация — упрощённая иллюстрация, а не реальная съёмка.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "ta": {
+      "title": "Tesla 4680 பேட்டரி: டேப்லெஸ் செல்லுக்குள் என்ன இருக்கிறது? 🤔",
+      "description": "இப்போது எத்தனை கார்களை உருவாக்க முடியும் என்பதைக் கட்டுப்படுத்துவது பேட்டரிகளே என்று டெஸ்லா கூறுகிறது; Cybercab, Semi, Model Y ஆகியவற்றுக்காக 4680 செல் உற்பத்தியை அதிகரித்து வருகிறது.\n46 × 80 மி.மீ. செல்லுக்குள் ஆனோடு, பிரிப்பான், கேத்தோடு, பிரிப்பான் ஆகியவை சேர்ந்த ஒரே சுருள் உள்ளது; அதன் நீளம் மூன்று மீட்டருக்கும் மேல். ஃபாயிலின் விளிம்பு லேசரால் சிறு மடிப்புகளாக வெட்டப்பட்டு தட்டையாக மடிக்கப்படுகிறது; இதனால் விளிம்பின் பெரும்பகுதி தொடர்பாக மாறுகிறது. இதனால் மின்பாதை 250 மி.மீ.யிலிருந்து 50 மி.மீ. ஆகக் குறைகிறது என்று டெஸ்லா கூறுகிறது.\n3D அனிமேஷன் எளிமைப்படுத்தப்பட்ட விளக்கம் மட்டுமே, உண்மையான காட்சிகள் அல்ல.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "te": {
+      "title": "Tesla 4680 బ్యాటరీ: ట్యాబ్‌లెస్ సెల్ లోపల ఏముంది? 🤔",
+      "description": "ఇప్పుడు ఎన్ని కార్లు తయారు చేయగలమో బ్యాటరీలే పరిమితం చేస్తున్నాయని టెస్లా చెబుతోంది; Cybercab, Semi, Model Y కోసం 4680 సెల్‌ల ఉత్పత్తిని పెంచుతోంది.\n46 × 80 మి.మీ. సెల్ లోపల ఆనోడ్, సెపరేటర్, కాథోడ్, సెపరేటర్‌లతో కూడిన ఒకే రోల్ ఉంటుంది, దాని పొడవు మూడు మీటర్లకు పైగా. ఫాయిల్ అంచును లేజర్‌తో చిన్న ఫ్లాప్‌లుగా కత్తిరించి చదునుగా మడుస్తారు, దాంతో అంచులో ఎక్కువ భాగం కాంటాక్ట్‌గా మారుతుంది. దీనివల్ల విద్యుత్ మార్గం 250 మి.మీ. నుంచి 50 మి.మీ.కి తగ్గుతుందని టెస్లా అంటోంది.\n3D యానిమేషన్ సరళీకరించిన చిత్రణ మాత్రమే, నిజమైన ఫుటేజ్ కాదు.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    },
+    "uk": {
+      "title": "Батарея Tesla 4680: що всередині безтабового елемента? 🤔",
+      "description": "Tesla заявляє, що тепер саме батареї обмежують, скільки авто вона може випустити, і нарощує виробництво елементів 4680 для Cybercab, Semi та Model Y.\nУсередині елемента 46 × 80 мм — один рулон з анода, сепаратора, катода й сепаратора завдовжки понад три метри. Край фольги лазером нарізають на пелюстки й загинають пласко, тож більша частина краю стає контактом. За словами Tesla, це скорочує шлях струму з 250 мм до 50 мм.\n3D-анімація — спрощена ілюстрація, а не справжня зйомка.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
+    }
   },
-  "bn": {
-   "title": "Tesla 4680 ব্যাটারি: ট্যাবলেস সেলের ভেতরে কী আছে? 🤔",
-   "description": "টেসলা বলছে, এখন ব্যাটারিই ঠিক করছে তারা কত গাড়ি বানাতে পারবে, আর Cybercab, Semi ও Model Y-এর জন্য তারা 4680 সেলের উৎপাদন বাড়াচ্ছে।\n46 × 80 মিমি সেলের ভেতরে অ্যানোড, সেপারেটর, ক্যাথোড ও সেপারেটরের একটি রোল, যা তিন মিটারেরও বেশি লম্বা। ফয়েলের কিনারা লেজারে কেটে ছোট ফ্ল্যাপ বানিয়ে চ্যাপ্টা করে ভাঁজ করা হয়, ফলে কিনারার বেশিরভাগ অংশই সংযোগ হয়ে যায়। টেসলার দাবি, এতে বৈদ্যুতিক পথ 250 মিমি থেকে কমে 50 মিমি হয়।\n3D অ্যানিমেশনটি সরলীকৃত উদাহরণ, আসল ফুটেজ নয়।\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "de": {
-   "title": "Tesla 4680 Akku: Was steckt in der Tabless-Zelle? 🤔",
-   "description": "Laut Tesla begrenzen inzwischen die Batterien, wie viele Autos das Unternehmen bauen kann – deshalb fährt es die Produktion seiner 4680-Zellen für Cybercab, Semi und Model Y hoch.\nIn der 46 × 80 mm großen Zelle steckt ein einziger Wickel aus Anode, Separator, Kathode und Separator – mehr als drei Meter lang. Der Folienrand wird per Laser in Fahnen geschnitten und flach umgelegt, so wird der Großteil des Randes zum Kontakt. Tesla zufolge verkürzt das den Strompfad von 250 mm auf 50 mm.\nDie 3D-Animation ist eine vereinfachte Illustration, keine echte Aufnahme.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "es": {
-   "title": "Batería Tesla 4680: ¿qué hay dentro de la celda sin pestañas? 🤔",
-   "description": "Tesla dice que ahora las baterías limitan cuántos coches puede fabricar, y está aumentando la producción de sus celdas 4680 para Cybercab, Semi y Model Y.\nDentro de la celda de 46 × 80 mm hay un solo rollo de ánodo, separador, cátodo y separador de más de tres metros. El borde de la lámina se corta con láser en pestañas que se doblan en plano, así que la mayor parte del borde hace de contacto. Según Tesla, eso acorta el camino eléctrico de 250 mm a 50 mm.\nLa animación 3D es una ilustración simplificada, no imágenes reales.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "fr": {
-   "title": "Batterie Tesla 4680 : que cache la cellule sans languette ? 🤔",
-   "description": "Selon Tesla, ce sont désormais les batteries qui limitent le nombre de voitures qu'il peut produire, et le groupe augmente la production de ses cellules 4680 pour le Cybercab, le Semi et le Model Y.\nDans la cellule de 46 × 80 mm se trouve un seul rouleau d'anode, de séparateur, de cathode et de séparateur, long de plus de trois mètres. Le bord de la feuille est découpé au laser en languettes repliées à plat : la majeure partie du bord devient le contact. D'après Tesla, le trajet électrique passe ainsi de 250 mm à 50 mm.\nL'animation 3D est une illustration simplifiée, pas des images réelles.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "he": {
-   "title": "סוללת Tesla 4680: מה יש בתוך התא בלי לשוניות? 🤔",
-   "description": "טסלה אומרת שכעת הסוללות הן שמגבילות כמה מכוניות היא יכולה לייצר, והיא מגבירה את ייצור תאי 4680 עבור Cybercab, Semi ו-Model Y.\nבתוך התא בגודל 46 × 80 מ\"מ יש גליל אחד של אנודה, מפריד, קתודה ומפריד, באורך של יותר משלושה מטרים. שפת היריעה נחתכת בלייזר ללשוניות שמקופלות שטוח, כך שרוב השפה הופכת למגע. לדברי טסלה, זה מקצר את המסלול החשמלי מ-250 מ\"מ ל-50 מ\"מ.\nהאנימציה בתלת-ממד היא המחשה מפושטת ולא צילום אמיתי.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "hi": {
-   "title": "Tesla 4680 बैटरी: टैबलेस सेल के अंदर क्या है? 🤔",
-   "description": "टेस्ला का कहना है कि अब बैटरियाँ ही तय कर रही हैं कि वह कितनी कारें बना सकती है, और वह Cybercab, Semi और Model Y के लिए अपने 4680 सेल का उत्पादन बढ़ा रही है।\n46 × 80 मिमी के सेल के अंदर एनोड, सेपरेटर, कैथोड और सेपरेटर का एक ही रोल है, जो तीन मीटर से भी ज़्यादा लंबा है। फ़ॉइल के किनारे को लेज़र से छोटे फ़्लैप में काटकर सपाट मोड़ दिया जाता है, जिससे किनारे का ज़्यादातर हिस्सा कॉन्टैक्ट बन जाता है। टेस्ला के मुताबिक़, इससे बिजली का रास्ता 250 मिमी से घटकर 50 मिमी हो जाता है।\n3D एनिमेशन एक सरल चित्रण है, असली फ़ुटेज नहीं।\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "id": {
-   "title": "Baterai Tesla 4680: Apa Isi Sel Tanpa Tab? 🤔",
-   "description": "Tesla mengatakan baterai kini menjadi pembatas jumlah mobil yang bisa diproduksinya, dan Tesla meningkatkan produksi sel 4680 untuk Cybercab, Semi, dan Model Y.\nDi dalam sel 46 × 80 mm ada satu gulungan anoda, separator, katoda, dan separator yang panjangnya lebih dari tiga meter. Tepi foil dipotong laser menjadi sirip kecil lalu dilipat rata, sehingga sebagian besar tepinya menjadi kontak. Menurut Tesla, ini memperpendek jalur listrik dari 250 mm menjadi 50 mm.\nAnimasi 3D ini ilustrasi yang disederhanakan, bukan rekaman asli.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "it": {
-   "title": "Batteria Tesla 4680: cosa c'è dentro la cella senza linguette? 🤔",
-   "description": "Tesla afferma che ora sono le batterie a limitare quante auto può costruire, e sta aumentando la produzione delle sue celle 4680 per Cybercab, Semi e Model Y.\nDentro la cella da 46 × 80 mm c'è un unico rotolo di anodo, separatore, catodo e separatore, lungo più di tre metri. Il bordo del foglio viene tagliato al laser in linguette piegate in piano, così gran parte del bordo diventa il contatto. Secondo Tesla, il percorso elettrico si accorcia da 250 mm a 50 mm.\nL'animazione 3D è un'illustrazione semplificata, non riprese reali.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "ja": {
-   "title": "Tesla 4680バッテリー:タブレスセルの中身は? 🤔",
-   "description": "テスラは、いまや電池が自動車の生産台数を左右していると述べ、Cybercab、Semi、Model Y向けに4680セルの生産を増やしています。\n46×80mmのセルの中には、負極・セパレーター・正極・セパレーターを重ねて巻いた1本のロールがあり、長さは3メートル以上。箔の縁をレーザーで小さなフラップに切り、平らに折り込むことで、縁の大部分が接点になります。テスラによると、これで電気の通り道は250mmから50mmに短くなります。\n3Dアニメーションは簡略化したイメージで、実際の映像ではありません。\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "ko": {
-   "title": "테슬라 4680 배터리: 탭리스 셀 안에는 뭐가 있을까? 🤔",
-   "description": "테슬라는 이제 배터리가 생산할 수 있는 차량 대수를 제한하고 있다며, Cybercab·Semi·Model Y용 4680 셀 생산을 늘리고 있다고 밝혔습니다.\n46 × 80mm 셀 안에는 음극·분리막·양극·분리막이 겹쳐 감긴 롤 하나가 있고, 길이는 3미터가 넘습니다. 포일 가장자리를 레이저로 작은 플랩으로 자른 뒤 평평하게 접어, 가장자리 대부분이 접점이 됩니다. 테슬라에 따르면 이렇게 해서 전기가 지나는 길이 250mm에서 50mm로 짧아집니다.\n3D 애니메이션은 단순화한 일러스트이며 실제 영상이 아닙니다.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "ml": {
-   "title": "Tesla 4680 ബാറ്ററി: ടാബ്‌ലെസ് സെല്ലിനുള്ളിൽ എന്താണ്? 🤔",
-   "description": "ഇപ്പോൾ എത്ര കാറുകൾ നിർമ്മിക്കാമെന്ന് പരിമിതപ്പെടുത്തുന്നത് ബാറ്ററികളാണെന്ന് ടെസ്‌ല പറയുന്നു; Cybercab, Semi, Model Y എന്നിവയ്ക്കായി 4680 സെല്ലുകളുടെ ഉത്പാദനം കൂട്ടുകയാണ്.\n46 × 80 മി.മീ. സെല്ലിനുള്ളിൽ ആനോഡ്, സെപ്പറേറ്റർ, കാഥോഡ്, സെപ്പറേറ്റർ എന്നിവ ചേർന്ന ഒരൊറ്റ റോൾ ഉണ്ട്, നീളം മൂന്ന് മീറ്ററിലധികം. ഫോയിലിന്റെ അറ്റം ലേസർ ഉപയോഗിച്ച് ചെറിയ ഫ്ലാപ്പുകളായി മുറിച്ച് പരത്തി മടക്കുന്നു, അങ്ങനെ അറ്റത്തിന്റെ ഭൂരിഭാഗവും കോൺടാക്റ്റ് ആകുന്നു. ഇതുവഴി വൈദ്യുത പാത 250 മി.മീ.യിൽ നിന്ന് 50 മി.മീ. ആയി കുറയുന്നുവെന്ന് ടെസ്‌ല പറയുന്നു.\n3D ആനിമേഷൻ ലളിതമാക്കിയ ചിത്രീകരണമാണ്, യഥാർത്ഥ ദൃശ്യങ്ങളല്ല.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "nl": {
-   "title": "Tesla 4680 batterij: wat zit er in de tabless cel? 🤔",
-   "description": "Volgens Tesla bepalen batterijen nu hoeveel auto's het kan bouwen, en het voert de productie van zijn 4680-cellen op voor Cybercab, Semi en Model Y.\nIn de cel van 46 × 80 mm zit één rol van anode, separator, kathode en separator, meer dan drie meter lang. De folierand wordt met een laser in flapjes gesneden die plat worden gevouwen, zodat het grootste deel van de rand het contact wordt. Volgens Tesla wordt het stroompad zo korter: van 250 mm naar 50 mm.\nDe 3D-animatie is een vereenvoudigde illustratie, geen echte beelden.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "pa": {
-   "title": "Tesla 4680 ਬੈਟਰੀ: ਟੈਬਲੈੱਸ ਸੈੱਲ ਦੇ ਅੰਦਰ ਕੀ ਹੈ? 🤔",
-   "description": "ਟੈਸਲਾ ਦਾ ਕਹਿਣਾ ਹੈ ਕਿ ਹੁਣ ਬੈਟਰੀਆਂ ਹੀ ਤੈਅ ਕਰ ਰਹੀਆਂ ਹਨ ਕਿ ਉਹ ਕਿੰਨੀਆਂ ਕਾਰਾਂ ਬਣਾ ਸਕਦੀ ਹੈ, ਅਤੇ ਉਹ Cybercab, Semi ਅਤੇ Model Y ਲਈ ਆਪਣੇ 4680 ਸੈੱਲਾਂ ਦਾ ਉਤਪਾਦਨ ਵਧਾ ਰਹੀ ਹੈ।\n46 × 80 ਮਿਮੀ ਸੈੱਲ ਦੇ ਅੰਦਰ ਐਨੋਡ, ਸੈਪਰੇਟਰ, ਕੈਥੋਡ ਅਤੇ ਸੈਪਰੇਟਰ ਦਾ ਇੱਕੋ ਰੋਲ ਹੈ, ਜੋ ਤਿੰਨ ਮੀਟਰ ਤੋਂ ਵੀ ਲੰਮਾ ਹੈ। ਫੋਇਲ ਦੇ ਕਿਨਾਰੇ ਨੂੰ ਲੇਜ਼ਰ ਨਾਲ ਛੋਟੇ ਫਲੈਪਾਂ ਵਿੱਚ ਕੱਟ ਕੇ ਸਮਤਲ ਮੋੜ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ, ਇਸ ਲਈ ਕਿਨਾਰੇ ਦਾ ਜ਼ਿਆਦਾਤਰ ਹਿੱਸਾ ਸੰਪਰਕ ਬਣ ਜਾਂਦਾ ਹੈ। ਟੈਸਲਾ ਮੁਤਾਬਕ ਇਸ ਨਾਲ ਬਿਜਲੀ ਦਾ ਰਸਤਾ 250 ਮਿਮੀ ਤੋਂ ਘੱਟ ਕੇ 50 ਮਿਮੀ ਹੋ ਜਾਂਦਾ ਹੈ।\n3D ਐਨੀਮੇਸ਼ਨ ਇੱਕ ਸਰਲ ਦ੍ਰਿਸ਼ਟਾਂਤ ਹੈ, ਅਸਲ ਫੁਟੇਜ ਨਹੀਂ।\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "pl": {
-   "title": "Bateria Tesla 4680: co jest w ogniwie bez wypustek? 🤔",
-   "description": "Tesla twierdzi, że to teraz baterie ograniczają liczbę aut, które może zbudować, i zwiększa produkcję ogniw 4680 dla Cybercaba, Semi i Modelu Y.\nW ogniwie 46 × 80 mm jest jedna rolka z anody, separatora, katody i separatora o długości ponad trzech metrów. Krawędź folii jest cięta laserem na małe klapki, które składa się na płasko, więc większość krawędzi staje się stykiem. Według Tesli skraca to drogę prądu z 250 mm do 50 mm.\nAnimacja 3D to uproszczona ilustracja, a nie prawdziwe nagranie.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "pt": {
-   "title": "Bateria Tesla 4680: o que há dentro da célula sem abas? 🤔",
-   "description": "A Tesla diz que agora são as baterias que limitam quantos carros ela consegue fabricar, e está aumentando a produção das células 4680 para Cybercab, Semi e Model Y.\nDentro da célula de 46 × 80 mm há um único rolo de ânodo, separador, cátodo e separador com mais de três metros. A borda da folha é cortada a laser em abas que são dobradas planas, e assim a maior parte da borda vira o contato. Segundo a Tesla, isso encurta o caminho elétrico de 250 mm para 50 mm.\nA animação 3D é uma ilustração simplificada, não imagens reais.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "ru": {
-   "title": "Батарея Tesla 4680: что внутри бестабового элемента? 🤔",
-   "description": "Tesla заявляет, что теперь именно батареи ограничивают, сколько машин она может выпустить, и наращивает производство элементов 4680 для Cybercab, Semi и Model Y.\nВнутри элемента 46 × 80 мм — один рулон из анода, сепаратора, катода и сепаратора длиной больше трёх метров. Край фольги лазером нарезают на лепестки и загибают плашмя, так что большая часть края становится контактом. По словам Tesla, это сокращает путь тока с 250 мм до 50 мм.\n3D-анимация — упрощённая иллюстрация, а не реальная съёмка.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "ta": {
-   "title": "Tesla 4680 பேட்டரி: டேப்லெஸ் செல்லுக்குள் என்ன இருக்கிறது? 🤔",
-   "description": "இப்போது எத்தனை கார்களை உருவாக்க முடியும் என்பதைக் கட்டுப்படுத்துவது பேட்டரிகளே என்று டெஸ்லா கூறுகிறது; Cybercab, Semi, Model Y ஆகியவற்றுக்காக 4680 செல் உற்பத்தியை அதிகரித்து வருகிறது.\n46 × 80 மி.மீ. செல்லுக்குள் ஆனோடு, பிரிப்பான், கேத்தோடு, பிரிப்பான் ஆகியவை சேர்ந்த ஒரே சுருள் உள்ளது; அதன் நீளம் மூன்று மீட்டருக்கும் மேல். ஃபாயிலின் விளிம்பு லேசரால் சிறு மடிப்புகளாக வெட்டப்பட்டு தட்டையாக மடிக்கப்படுகிறது; இதனால் விளிம்பின் பெரும்பகுதி தொடர்பாக மாறுகிறது. இதனால் மின்பாதை 250 மி.மீ.யிலிருந்து 50 மி.மீ. ஆகக் குறைகிறது என்று டெஸ்லா கூறுகிறது.\n3D அனிமேஷன் எளிமைப்படுத்தப்பட்ட விளக்கம் மட்டுமே, உண்மையான காட்சிகள் அல்ல.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "te": {
-   "title": "Tesla 4680 బ్యాటరీ: ట్యాబ్‌లెస్ సెల్ లోపల ఏముంది? 🤔",
-   "description": "ఇప్పుడు ఎన్ని కార్లు తయారు చేయగలమో బ్యాటరీలే పరిమితం చేస్తున్నాయని టెస్లా చెబుతోంది; Cybercab, Semi, Model Y కోసం 4680 సెల్‌ల ఉత్పత్తిని పెంచుతోంది.\n46 × 80 మి.మీ. సెల్ లోపల ఆనోడ్, సెపరేటర్, కాథోడ్, సెపరేటర్‌లతో కూడిన ఒకే రోల్ ఉంటుంది, దాని పొడవు మూడు మీటర్లకు పైగా. ఫాయిల్ అంచును లేజర్‌తో చిన్న ఫ్లాప్‌లుగా కత్తిరించి చదునుగా మడుస్తారు, దాంతో అంచులో ఎక్కువ భాగం కాంటాక్ట్‌గా మారుతుంది. దీనివల్ల విద్యుత్ మార్గం 250 మి.మీ. నుంచి 50 మి.మీ.కి తగ్గుతుందని టెస్లా అంటోంది.\n3D యానిమేషన్ సరళీకరించిన చిత్రణ మాత్రమే, నిజమైన ఫుటేజ్ కాదు.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  },
-  "uk": {
-   "title": "Батарея Tesla 4680: що всередині безтабового елемента? 🤔",
-   "description": "Tesla заявляє, що тепер саме батареї обмежують, скільки авто вона може випустити, і нарощує виробництво елементів 4680 для Cybercab, Semi та Model Y.\nУсередині елемента 46 × 80 мм — один рулон з анода, сепаратора, катода й сепаратора завдовжки понад три метри. Край фольги лазером нарізають на пелюстки й загинають пласко, тож більша частина краю стає контактом. За словами Tesla, це скорочує шлях струму з 250 мм до 50 мм.\n3D-анімація — спрощена ілюстрація, а не справжня зйомка.\nSources: Tesla Q3 2026 Update (SEC filing) · TUM teardown, J. Electrochem. Soc. (2023) · Fraunhofer IPA, Batteries (2023) · The Verge · Ars Technica\nNarration: AI voice · 3D animation"
-  }
- },
- "file": "/workspace/autonomous-media-pipeline/out/hs_004_tesla_4680/hs_004_tesla_4680.mp4",
- "thumbnail_file": "/workspace/autonomous-media-pipeline/out/thumbs/hs_004_final.jpg",
- "playlist": [
-  "tesla"
- ],
- "playlistId": "PLXgoYAc2YwAk",
- "topic_id": "hs_004"
+  "file": "/workspace/autonomous-media-pipeline/out/hs_004_tesla_4680/hs_004_tesla_4680.mp4",
+  "thumbnail_file": "/workspace/autonomous-media-pipeline/out/thumbs/hs_004_final.jpg",
+  "playlist": [
+    "tech"
+  ],
+  "playlistId": "PLasXrCn57L4Y",
+  "topic_id": "hs_004",
+  "video_id": "KJoU2-f_5VM"
 }

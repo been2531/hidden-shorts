@@ -1,4 +1,16 @@
-{"video_id": "p7deZ63Ws3M", "file": "out/thumbs/hs_003_final.jpg", "style": "v5 (Anton ink 'CLICKY PEN' + teal 'HOW IT CLICKS')",
- "status": "NOT SET", "attempts_kst": ["2026-11-03 23:46", "2026-11-03 23:46:30"],
- "error": "403 youtube.thumbnail forbidden: The authenticated user doesn't have permissions to upload and set custom video thumbnails.",
- "note": "channel+video guard passed (UCVmFq5azypW651i7pZJdcUg); token scopes upload+readonly. Retry: python3 tools/youtube_thumb.py p7deZ63Ws3M out/thumbs/hs_003_final.jpg"}
+{
+  "video_id": "p7deZ63Ws3M",
+  "file": "out/thumbs/hs_003_final.jpg",
+  "style": "v5 (Anton ink 'CLICKY PEN' + teal 'HOW IT CLICKS')",
+  "status": "NOT SET",
+  "attempts_kst": [
+    "2026-11-03 23:46",
+    "2026-11-03 23:46:30"
+  ],
+  "error": "403 youtube.thumbnail forbidden: The authenticated user doesn't have permissions to upload and set custom video thumbnails.",
+  "note": "channel+video guard passed (UCVmFq5azypW651i7pZJdcUg); token scopes upload+readonly. Retry: python3 tools/youtube_thumb.py p7deZ63Ws3M out/thumbs/hs_003_final.jpg",
+  "playlist": [
+    "inside"
+  ],
+  "playlistId": "PLUFb3V9Rlh9w"
+}

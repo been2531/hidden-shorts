@@ -1,4 +1,10 @@
-# Hidden Systems — playlist / series plan (planning only)
+# Hidden Systems — playlist / series plan (SUPERSEDED 2026-11-10)
+
+> **Superseded.** Question-first playlists are live. See `research/playlist_strategy.md` and `research/topics/backlog_by_product.md`.
+> Remap: Everyday→Inside Everything (`inside`/`PLUFb3V9Rlh9w`), Hidden Infrastructure→Mechanical Secrets (`mechanical`/`PLNEtcvF2rYRY`),
+> Gadgets→Tech Uncovered (`tech`/`PLasXrCn57L4Y`), EV & Robots→Future Machines (`future`/`PLXgoYAc2YwAk`),
+> Rockets & Space→Why It Breaks (`breaks`/`PLRwo7bvTbNNI`). Playlist IDs unchanged.
+
 Written 2026-11-04 11:30 KST for owner request pt122u ("재생목록을 정하고 시리즈 구축해서 샘물이 마를일없도록").
 Status: plan. The 5 playlists were created on 2026-11-04 with the owner's approval (ids in `publish/playlists.json`). S1 and S2 were renamed the same day.
 

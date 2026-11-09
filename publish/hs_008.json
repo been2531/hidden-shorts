@@ -1,132 +1,136 @@
 {
- "id": "hs_008",
- "brand": "hidden_systems",
- "status": "UPLOADED private, publishAt 2026-11-10T13:00:00Z (22:00 KST) - owner approved t112u; API-verified 2026-11-04 08:4x KST (channel UCVmFq5azypW651i7pZJdcUg, private, 20 localizations + en); thumbnail NOT set",
- "title": "Undersea Cables: What's Inside The Internet's Lifeline? 🤔",
- "title_keywords": [
-  "Undersea Cables"
- ],
- "title_alternatives": [
-  "Undersea Cables: Why Your Internet Runs On Copper And Glass 🤔",
-  "Undersea Cables: How Light Crosses The Ocean 🤔"
- ],
- "description": "In October 2026, undersea cables broke off Taiwan (TPE) and Hong Kong (SJC2), and traffic was rerouted. The causes have not been established.\nInside a deep-sea cable: polyethylene, a copper conductor that carries power (up to ~15,000 volts on the longest systems), steel wires for strength, and a gel-filled tube holding hair-thin glass fibers. Every 50–100 km, a repeater boosts the light using lasers and erbium-doped fiber. About 200 cable faults happen each year, mostly from fishing gear and anchors.\n3D animation is a simplified illustration, not real footage.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation\n#shorts #internet #submarinecable #howitworks #tech",
- "hashtags": [
-  "#shorts",
-  "#internet",
-  "#submarinecable",
-  "#howitworks",
-  "#tech"
- ],
- "tags": [
-  "undersea cables",
-  "submarine cable",
-  "subsea cable",
-  "internet cable",
-  "fiber optic cable",
-  "how the internet works",
-  "cable cut",
-  "Taiwan cable",
-  "Hong Kong cable",
-  "repeater",
-  "erbium amplifier",
-  "how it works",
-  "3d animation",
-  "hidden systems"
- ],
- "categoryId": "28",
- "defaultLanguage": "en",
- "defaultAudioLanguage": "en",
- "made_for_kids": false,
- "altered_content": true,
- "publish_at_kst": "2026-11-10T22:00",
- "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst = proposed slot, NOT yet approved by owner. Causes of the Oct-2026 breaks stated as 'not established' (regulator/status sources). No URL in description (house rule). Thumbnail draft out/thumbs/hs_008_v5.jpg - do not set until owner approves.",
- "localizations": {
-  "ar": {
-   "title": "كابلات الإنترنت البحرية: ماذا يوجد داخلها؟ 🤔",
-   "description": "في أكتوبر 2026 انقطعت كابلات بحرية قرب تايوان وهونغ كونغ، وأُعيد توجيه حركة البيانات. لم تُحدَّد الأسباب بعد.\nداخل الكابل: بولي إيثيلين، وموصل نحاسي ينقل الكهرباء، وأسلاك فولاذية، وأنبوب مملوء بالجل يضم أليافًا زجاجية رفيعة كالشعرة. كل 50 إلى 100 كم يقوّي مُكرِّر الضوء بالليزر وألياف الإربيوم.\nالرسوم ثلاثية الأبعاد توضيحية مبسطة وليست لقطات حقيقية.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+  "id": "hs_008",
+  "brand": "hidden_systems",
+  "status": "UPLOADED private, publishAt 2026-11-10T13:00:00Z (22:00 KST) - owner approved t112u; API-verified 2026-11-04 08:4x KST (channel UCVmFq5azypW651i7pZJdcUg, private, 20 localizations + en); thumbnail NOT set",
+  "title": "Undersea Cables: What's Inside The Internet's Lifeline? 🤔",
+  "title_keywords": [
+    "Undersea Cables"
+  ],
+  "title_alternatives": [
+    "Undersea Cables: Why Your Internet Runs On Copper And Glass 🤔",
+    "Undersea Cables: How Light Crosses The Ocean 🤔"
+  ],
+  "description": "In October 2026, undersea cables broke off Taiwan (TPE) and Hong Kong (SJC2), and traffic was rerouted. The causes have not been established.\nInside a deep-sea cable: polyethylene, a copper conductor that carries power (up to ~15,000 volts on the longest systems), steel wires for strength, and a gel-filled tube holding hair-thin glass fibers. Every 50–100 km, a repeater boosts the light using lasers and erbium-doped fiber. About 200 cable faults happen each year, mostly from fishing gear and anchors.\n3D animation is a simplified illustration, not real footage.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation\n#shorts #internet #submarinecable #howitworks #tech",
+  "hashtags": [
+    "#shorts",
+    "#internet",
+    "#submarinecable",
+    "#howitworks",
+    "#tech"
+  ],
+  "tags": [
+    "undersea cables",
+    "submarine cable",
+    "subsea cable",
+    "internet cable",
+    "fiber optic cable",
+    "how the internet works",
+    "cable cut",
+    "Taiwan cable",
+    "Hong Kong cable",
+    "repeater",
+    "erbium amplifier",
+    "how it works",
+    "3d animation",
+    "hidden systems"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "en",
+  "defaultAudioLanguage": "en",
+  "made_for_kids": false,
+  "altered_content": true,
+  "publish_at_kst": "2026-11-10T22:00",
+  "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst = proposed slot, NOT yet approved by owner. Causes of the Oct-2026 breaks stated as 'not established' (regulator/status sources). No URL in description (house rule). Thumbnail draft out/thumbs/hs_008_v5.jpg - do not set until owner approves.",
+  "localizations": {
+    "ar": {
+      "title": "كابلات الإنترنت البحرية: ماذا يوجد داخلها؟ 🤔",
+      "description": "في أكتوبر 2026 انقطعت كابلات بحرية قرب تايوان وهونغ كونغ، وأُعيد توجيه حركة البيانات. لم تُحدَّد الأسباب بعد.\nداخل الكابل: بولي إيثيلين، وموصل نحاسي ينقل الكهرباء، وأسلاك فولاذية، وأنبوب مملوء بالجل يضم أليافًا زجاجية رفيعة كالشعرة. كل 50 إلى 100 كم يقوّي مُكرِّر الضوء بالليزر وألياف الإربيوم.\nالرسوم ثلاثية الأبعاد توضيحية مبسطة وليست لقطات حقيقية.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "bn": {
+      "title": "সমুদ্রের নিচের কেবল: ভেতরে কী আছে? 🤔",
+      "description": "২০২৬ সালের অক্টোবরে তাইওয়ান ও হংকংয়ের কাছে সমুদ্রের নিচের কেবল কেটে যায়, ট্রাফিক অন্য পথে পাঠানো হয়। কারণ এখনও নিশ্চিত হয়নি।\nভেতরে: পলিইথিলিন, বিদ্যুৎ বহনকারী তামা, শক্তির জন্য ইস্পাতের তার, আর জেল-ভরা টিউবে চুলের মতো সরু কাচের ফাইবার। প্রতি 50–100 কিমিতে একটি রিপিটার লেজার ও এর্বিয়াম ফাইবারে আলো বাড়ায়।\n3D অ্যানিমেশনটি সরলীকৃত উদাহরণ, আসল ফুটেজ নয়।\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "de": {
+      "title": "Unterseekabel: Was steckt im Kabel des Internets? 🤔",
+      "description": "Im Oktober 2026 rissen Unterseekabel vor Taiwan und Hongkong, der Datenverkehr wurde umgeleitet. Die Ursachen sind nicht geklärt.\nIm Kabel: Polyethylen, ein Kupferleiter für Strom, Stahldrähte für Festigkeit und ein gelgefülltes Röhrchen mit haarfeinen Glasfasern. Alle 50–100 km verstärkt ein Repeater das Licht mit Lasern und Erbium-Faser.\nDie 3D-Animation ist eine vereinfachte Illustration, keine echte Aufnahme.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "es": {
+      "title": "Cables submarinos: ¿qué hay dentro? 🤔",
+      "description": "En octubre de 2026 se rompieron cables submarinos frente a Taiwán y Hong Kong, y el tráfico se desvió. Las causas no se han establecido.\nDentro: polietileno, un conductor de cobre que lleva energía, alambres de acero para dar resistencia y un tubo con gel con fibras de vidrio finas como un cabello. Cada 50–100 km, un repetidor amplifica la luz con láseres y fibra de erbio.\nLa animación 3D es una ilustración simplificada, no imágenes reales.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "fr": {
+      "title": "Câbles sous-marins : qu'y a-t-il dedans ? 🤔",
+      "description": "En octobre 2026, des câbles sous-marins ont été coupés au large de Taïwan et de Hong Kong ; le trafic a été redirigé. Les causes ne sont pas établies.\nÀ l'intérieur : du polyéthylène, un conducteur en cuivre pour l'alimentation, des fils d'acier pour la résistance et un tube rempli de gel avec des fibres de verre fines comme un cheveu. Tous les 50 à 100 km, un répéteur amplifie la lumière grâce à des lasers et à une fibre dopée à l'erbium.\nL'animation 3D est une illustration simplifiée, pas une vraie vidéo.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "he": {
+      "title": "כבלים תת־ימיים: מה יש בפנים? 🤔",
+      "description": "באוקטובר 2026 נקרעו כבלים תת־ימיים ליד טייוואן והונג קונג, והתעבורה נותבה מחדש. הסיבות לא נקבעו.\nבפנים: פוליאתילן, מוליך נחושת שמעביר חשמל, חוטי פלדה לחוזק וצינור מלא ג'ל עם סיבי זכוכית דקים כשערה. כל 50–100 ק\"מ מגבר מחזק את האור בעזרת לייזרים וסיב ארביום.\nהאנימציה בתלת־ממד היא המחשה מפושטת ואינה צילום אמיתי.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "hi": {
+      "title": "समुद्र के नीचे केबल: अंदर क्या है? 🤔",
+      "description": "अक्टूबर 2026 में ताइवान और हांगकांग के पास समुद्र के नीचे केबल टूटीं, और ट्रैफिक दूसरे रास्तों से भेजा गया। कारण अभी तय नहीं हुए हैं।\nअंदर: पॉलीएथिलीन, बिजली ले जाने वाला तांबा, मज़बूती के लिए स्टील के तार, और जेल भरी ट्यूब में बाल जितने पतले काँच के फाइबर। हर 50–100 किमी पर एक रिपीटर लेज़र और अर्बियम फाइबर से रोशनी बढ़ाता है।\n3D एनिमेशन एक सरल उदाहरण है, असली फुटेज नहीं।\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "id": {
+      "title": "Kabel Bawah Laut: Apa Isinya? 🤔",
+      "description": "Pada Oktober 2026, kabel bawah laut putus di dekat Taiwan dan Hong Kong, dan lalu lintas data dialihkan. Penyebabnya belum dipastikan.\nDi dalamnya: polietilena, konduktor tembaga pembawa listrik, kawat baja untuk kekuatan, dan tabung berisi gel dengan serat kaca setipis rambut. Setiap 50–100 km, repeater memperkuat cahaya dengan laser dan serat erbium.\nAnimasi 3D ini ilustrasi sederhana, bukan rekaman asli.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "it": {
+      "title": "Cavi sottomarini: cosa c'è dentro? 🤔",
+      "description": "A ottobre 2026 si sono rotti cavi sottomarini al largo di Taiwan e Hong Kong e il traffico è stato deviato. Le cause non sono state accertate.\nDentro: polietilene, un conduttore di rame che porta energia, fili d'acciaio per la resistenza e un tubo pieno di gel con fibre di vetro sottili come un capello. Ogni 50–100 km un ripetitore amplifica la luce con laser e fibra all'erbio.\nL'animazione 3D è un'illustrazione semplificata, non un filmato reale.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "ja": {
+      "title": "海底ケーブル：中には何が入っている？ 🤔",
+      "description": "2026年10月、台湾と香港の沖で海底ケーブルが切断され、通信は迂回されました。原因は特定されていません。\n中身はポリエチレン、電力を運ぶ銅、強度を保つ鋼線、そしてジェルを満たした管の中の髪の毛ほど細いガラス繊維。50〜100kmごとに中継器がレーザーとエルビウム添加ファイバーで光を増幅します。\n3Dアニメーションは簡略化したイメージで、実際の映像ではありません。\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "ko": {
+      "title": "해저 케이블: 안에는 뭐가 들어 있을까? 🤔",
+      "description": "2026년 10월 대만과 홍콩 앞바다에서 해저 케이블이 끊겨 트래픽이 우회됐습니다. 원인은 아직 밝혀지지 않았습니다.\n안에는 폴리에틸렌, 전력을 나르는 구리, 강도를 위한 강철 와이어, 그리고 젤로 채운 관 속 머리카락만큼 가는 유리 광섬유가 있습니다. 50~100km마다 중계기가 레이저와 어븀 첨가 광섬유로 빛을 증폭합니다.\n3D 애니메이션은 단순화한 일러스트이며 실제 영상이 아닙니다.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "ml": {
+      "title": "കടലിനടിയിലെ കേബിളുകൾ: ഉള്ളിൽ എന്താണ്? 🤔",
+      "description": "2026 ഒക്ടോബറിൽ തായ്‌വാനും ഹോങ്കോങ്ങിനും സമീപം കടലിനടിയിലെ കേബിളുകൾ മുറിഞ്ഞു, ട്രാഫിക് മറ്റ് വഴികളിലേക്ക് മാറ്റി. കാരണങ്ങൾ ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല.\nഉള്ളിൽ: പോളിഎഥിലീൻ, വൈദ്യുതി കൊണ്ടുപോകുന്ന ചെമ്പ്, ബലത്തിനായി ഉരുക്ക് കമ്പികൾ, ജെൽ നിറച്ച ട്യൂബിൽ മുടിയോളം നേർത്ത ഗ്ലാസ് ഫൈബറുകൾ. ഓരോ 50–100 കി.മീ.യിലും ഒരു റിപ്പീറ്റർ ലേസറും എർബിയം ഫൈബറും ഉപയോഗിച്ച് പ്രകാശം ശക്തിപ്പെടുത്തുന്നു.\n3D ആനിമേഷൻ ലളിതമായ ചിത്രീകരണം മാത്രമാണ്, യഥാർത്ഥ ദൃശ്യമല്ല.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "nl": {
+      "title": "Onderzeese kabels: wat zit erin? 🤔",
+      "description": "In oktober 2026 braken onderzeese kabels bij Taiwan en Hongkong en werd het verkeer omgeleid. De oorzaken zijn niet vastgesteld.\nVanbinnen: polyetheen, een koperen geleider voor stroom, staaldraden voor sterkte en een met gel gevuld buisje met glasvezels zo dun als een haar. Elke 50–100 km versterkt een repeater het licht met lasers en erbiumvezel.\nDe 3D-animatie is een vereenvoudigde illustratie, geen echte beelden.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "pa": {
+      "title": "ਸਮੁੰਦਰ ਹੇਠਲੀਆਂ ਕੇਬਲਾਂ: ਅੰਦਰ ਕੀ ਹੈ? 🤔",
+      "description": "ਅਕਤੂਬਰ 2026 ਵਿੱਚ ਤਾਇਵਾਨ ਅਤੇ ਹਾਂਗਕਾਂਗ ਨੇੜੇ ਸਮੁੰਦਰ ਹੇਠਲੀਆਂ ਕੇਬਲਾਂ ਟੁੱਟੀਆਂ ਅਤੇ ਟ੍ਰੈਫਿਕ ਹੋਰ ਰਸਤਿਆਂ ਰਾਹੀਂ ਭੇਜਿਆ ਗਿਆ। ਕਾਰਨ ਅਜੇ ਤੈਅ ਨਹੀਂ ਹੋਏ।\nਅੰਦਰ: ਪੋਲੀਐਥਲੀਨ, ਬਿਜਲੀ ਲਿਜਾਣ ਵਾਲਾ ਤਾਂਬਾ, ਮਜ਼ਬੂਤੀ ਲਈ ਸਟੀਲ ਦੀਆਂ ਤਾਰਾਂ, ਅਤੇ ਜੈੱਲ ਭਰੀ ਟਿਊਬ ਵਿੱਚ ਵਾਲ ਜਿੰਨੇ ਪਤਲੇ ਕੱਚ ਦੇ ਫਾਈਬਰ। ਹਰ 50–100 ਕਿ.ਮੀ. 'ਤੇ ਇੱਕ ਰੀਪੀਟਰ ਲੇਜ਼ਰ ਅਤੇ ਅਰਬੀਅਮ ਫਾਈਬਰ ਨਾਲ ਰੋਸ਼ਨੀ ਵਧਾਉਂਦਾ ਹੈ।\n3D ਐਨੀਮੇਸ਼ਨ ਸਰਲ ਉਦਾਹਰਣ ਹੈ, ਅਸਲ ਫੁਟੇਜ ਨਹੀਂ।\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "pl": {
+      "title": "Kable podmorskie: co jest w środku? 🤔",
+      "description": "W październiku 2026 r. kable podmorskie zostały zerwane u wybrzeży Tajwanu i Hongkongu, a ruch przekierowano. Przyczyn nie ustalono.\nW środku: polietylen, miedziany przewodnik zasilający, stalowe druty dla wytrzymałości i rurka wypełniona żelem z włóknami szklanymi cienkimi jak włos. Co 50–100 km wzmacniacz wzmacnia światło laserami i włóknem erbowym.\nAnimacja 3D to uproszczona ilustracja, nie prawdziwe nagranie.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "pt": {
+      "title": "Cabos submarinos: o que há dentro? 🤔",
+      "description": "Em outubro de 2026, cabos submarinos se romperam perto de Taiwan e Hong Kong, e o tráfego foi redirecionado. As causas não foram estabelecidas.\nPor dentro: polietileno, um condutor de cobre que leva energia, fios de aço para resistência e um tubo com gel com fibras de vidro finas como um fio de cabelo. A cada 50–100 km, um repetidor amplifica a luz com lasers e fibra de érbio.\nA animação 3D é uma ilustração simplificada, não imagens reais.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "ru": {
+      "title": "Подводные кабели: что у них внутри? 🤔",
+      "description": "В октябре 2026 года у берегов Тайваня и Гонконга были повреждены подводные кабели, трафик перенаправили. Причины не установлены.\nВнутри: полиэтилен, медный проводник для питания, стальные проволоки для прочности и заполненная гелем трубка со стеклянными волокнами тоньше волоса. Каждые 50–100 км повторитель усиливает свет с помощью лазеров и эрбиевого волокна.\n3D-анимация — упрощённая иллюстрация, а не реальная съёмка.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "ta": {
+      "title": "கடலடி கேபிள்கள்: உள்ளே என்ன இருக்கிறது? 🤔",
+      "description": "2026 அக்டோபரில் தைவான் மற்றும் ஹாங்காங் அருகே கடலடி கேபிள்கள் துண்டிக்கப்பட்டன; போக்குவரத்து வேறு வழிகளில் திருப்பப்பட்டது. காரணங்கள் இன்னும் உறுதிசெய்யப்படவில்லை.\nஉள்ளே: பாலிஎத்திலீன், மின்சாரம் கொண்டு செல்லும் செம்பு, வலிமைக்கான எஃகு கம்பிகள், ஜெல் நிரப்பிய குழாயில் முடி போல மெல்லிய கண்ணாடி இழைகள். ஒவ்வொரு 50–100 கி.மீ.க்கும் ஒரு ரிப்பீட்டர் லேசர் மற்றும் எர்பியம் இழை மூலம் ஒளியை வலுப்படுத்துகிறது.\n3D அனிமேஷன் எளிமைப்படுத்திய விளக்கம், உண்மையான காட்சி அல்ல.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "te": {
+      "title": "సముద్రగర్భ కేబుల్స్: లోపల ఏముంది? 🤔",
+      "description": "2026 అక్టోబర్‌లో తైవాన్, హాంకాంగ్ సమీపంలో సముద్రగర్భ కేబుల్స్ తెగిపోయాయి; ట్రాఫిక్‌ను ఇతర మార్గాలకు మళ్లించారు. కారణాలు ఇంకా నిర్ధారించలేదు.\nలోపల: పాలిఇథిలీన్, విద్యుత్ తీసుకెళ్లే రాగి, బలానికి ఉక్కు తీగలు, జెల్ నింపిన గొట్టంలో వెంట్రుక అంత సన్నని గాజు ఫైబర్లు. ప్రతి 50–100 కి.మీ.కు ఒక రిపీటర్ లేజర్లు, ఎర్బియం ఫైబర్‌తో కాంతిని పెంచుతుంది.\n3D యానిమేషన్ సరళీకృత చిత్రణ మాత్రమే, నిజమైన దృశ్యం కాదు.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    },
+    "uk": {
+      "title": "Підводні кабелі: що в них усередині? 🤔",
+      "description": "У жовтні 2026 року біля Тайваню та Гонконгу пошкодили підводні кабелі, трафік перенаправили. Причини не встановлено.\nУсередині: поліетилен, мідний провідник для живлення, сталеві дроти для міцності та заповнена гелем трубка зі скляними волокнами, тоншими за волосину. Кожні 50–100 км підсилювач посилює світло лазерами та ербієвим волокном.\n3D-анімація — спрощена ілюстрація, а не справжня зйомка.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
+    }
   },
-  "bn": {
-   "title": "সমুদ্রের নিচের কেবল: ভেতরে কী আছে? 🤔",
-   "description": "২০২৬ সালের অক্টোবরে তাইওয়ান ও হংকংয়ের কাছে সমুদ্রের নিচের কেবল কেটে যায়, ট্রাফিক অন্য পথে পাঠানো হয়। কারণ এখনও নিশ্চিত হয়নি।\nভেতরে: পলিইথিলিন, বিদ্যুৎ বহনকারী তামা, শক্তির জন্য ইস্পাতের তার, আর জেল-ভরা টিউবে চুলের মতো সরু কাচের ফাইবার। প্রতি 50–100 কিমিতে একটি রিপিটার লেজার ও এর্বিয়াম ফাইবারে আলো বাড়ায়।\n3D অ্যানিমেশনটি সরলীকৃত উদাহরণ, আসল ফুটেজ নয়।\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "de": {
-   "title": "Unterseekabel: Was steckt im Kabel des Internets? 🤔",
-   "description": "Im Oktober 2026 rissen Unterseekabel vor Taiwan und Hongkong, der Datenverkehr wurde umgeleitet. Die Ursachen sind nicht geklärt.\nIm Kabel: Polyethylen, ein Kupferleiter für Strom, Stahldrähte für Festigkeit und ein gelgefülltes Röhrchen mit haarfeinen Glasfasern. Alle 50–100 km verstärkt ein Repeater das Licht mit Lasern und Erbium-Faser.\nDie 3D-Animation ist eine vereinfachte Illustration, keine echte Aufnahme.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "es": {
-   "title": "Cables submarinos: ¿qué hay dentro? 🤔",
-   "description": "En octubre de 2026 se rompieron cables submarinos frente a Taiwán y Hong Kong, y el tráfico se desvió. Las causas no se han establecido.\nDentro: polietileno, un conductor de cobre que lleva energía, alambres de acero para dar resistencia y un tubo con gel con fibras de vidrio finas como un cabello. Cada 50–100 km, un repetidor amplifica la luz con láseres y fibra de erbio.\nLa animación 3D es una ilustración simplificada, no imágenes reales.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "fr": {
-   "title": "Câbles sous-marins : qu'y a-t-il dedans ? 🤔",
-   "description": "En octobre 2026, des câbles sous-marins ont été coupés au large de Taïwan et de Hong Kong ; le trafic a été redirigé. Les causes ne sont pas établies.\nÀ l'intérieur : du polyéthylène, un conducteur en cuivre pour l'alimentation, des fils d'acier pour la résistance et un tube rempli de gel avec des fibres de verre fines comme un cheveu. Tous les 50 à 100 km, un répéteur amplifie la lumière grâce à des lasers et à une fibre dopée à l'erbium.\nL'animation 3D est une illustration simplifiée, pas une vraie vidéo.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "he": {
-   "title": "כבלים תת־ימיים: מה יש בפנים? 🤔",
-   "description": "באוקטובר 2026 נקרעו כבלים תת־ימיים ליד טייוואן והונג קונג, והתעבורה נותבה מחדש. הסיבות לא נקבעו.\nבפנים: פוליאתילן, מוליך נחושת שמעביר חשמל, חוטי פלדה לחוזק וצינור מלא ג'ל עם סיבי זכוכית דקים כשערה. כל 50–100 ק\"מ מגבר מחזק את האור בעזרת לייזרים וסיב ארביום.\nהאנימציה בתלת־ממד היא המחשה מפושטת ואינה צילום אמיתי.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "hi": {
-   "title": "समुद्र के नीचे केबल: अंदर क्या है? 🤔",
-   "description": "अक्टूबर 2026 में ताइवान और हांगकांग के पास समुद्र के नीचे केबल टूटीं, और ट्रैफिक दूसरे रास्तों से भेजा गया। कारण अभी तय नहीं हुए हैं।\nअंदर: पॉलीएथिलीन, बिजली ले जाने वाला तांबा, मज़बूती के लिए स्टील के तार, और जेल भरी ट्यूब में बाल जितने पतले काँच के फाइबर। हर 50–100 किमी पर एक रिपीटर लेज़र और अर्बियम फाइबर से रोशनी बढ़ाता है।\n3D एनिमेशन एक सरल उदाहरण है, असली फुटेज नहीं।\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "id": {
-   "title": "Kabel Bawah Laut: Apa Isinya? 🤔",
-   "description": "Pada Oktober 2026, kabel bawah laut putus di dekat Taiwan dan Hong Kong, dan lalu lintas data dialihkan. Penyebabnya belum dipastikan.\nDi dalamnya: polietilena, konduktor tembaga pembawa listrik, kawat baja untuk kekuatan, dan tabung berisi gel dengan serat kaca setipis rambut. Setiap 50–100 km, repeater memperkuat cahaya dengan laser dan serat erbium.\nAnimasi 3D ini ilustrasi sederhana, bukan rekaman asli.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "it": {
-   "title": "Cavi sottomarini: cosa c'è dentro? 🤔",
-   "description": "A ottobre 2026 si sono rotti cavi sottomarini al largo di Taiwan e Hong Kong e il traffico è stato deviato. Le cause non sono state accertate.\nDentro: polietilene, un conduttore di rame che porta energia, fili d'acciaio per la resistenza e un tubo pieno di gel con fibre di vetro sottili come un capello. Ogni 50–100 km un ripetitore amplifica la luce con laser e fibra all'erbio.\nL'animazione 3D è un'illustrazione semplificata, non un filmato reale.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "ja": {
-   "title": "海底ケーブル：中には何が入っている？ 🤔",
-   "description": "2026年10月、台湾と香港の沖で海底ケーブルが切断され、通信は迂回されました。原因は特定されていません。\n中身はポリエチレン、電力を運ぶ銅、強度を保つ鋼線、そしてジェルを満たした管の中の髪の毛ほど細いガラス繊維。50〜100kmごとに中継器がレーザーとエルビウム添加ファイバーで光を増幅します。\n3Dアニメーションは簡略化したイメージで、実際の映像ではありません。\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "ko": {
-   "title": "해저 케이블: 안에는 뭐가 들어 있을까? 🤔",
-   "description": "2026년 10월 대만과 홍콩 앞바다에서 해저 케이블이 끊겨 트래픽이 우회됐습니다. 원인은 아직 밝혀지지 않았습니다.\n안에는 폴리에틸렌, 전력을 나르는 구리, 강도를 위한 강철 와이어, 그리고 젤로 채운 관 속 머리카락만큼 가는 유리 광섬유가 있습니다. 50~100km마다 중계기가 레이저와 어븀 첨가 광섬유로 빛을 증폭합니다.\n3D 애니메이션은 단순화한 일러스트이며 실제 영상이 아닙니다.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "ml": {
-   "title": "കടലിനടിയിലെ കേബിളുകൾ: ഉള്ളിൽ എന്താണ്? 🤔",
-   "description": "2026 ഒക്ടോബറിൽ തായ്‌വാനും ഹോങ്കോങ്ങിനും സമീപം കടലിനടിയിലെ കേബിളുകൾ മുറിഞ്ഞു, ട്രാഫിക് മറ്റ് വഴികളിലേക്ക് മാറ്റി. കാരണങ്ങൾ ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല.\nഉള്ളിൽ: പോളിഎഥിലീൻ, വൈദ്യുതി കൊണ്ടുപോകുന്ന ചെമ്പ്, ബലത്തിനായി ഉരുക്ക് കമ്പികൾ, ജെൽ നിറച്ച ട്യൂബിൽ മുടിയോളം നേർത്ത ഗ്ലാസ് ഫൈബറുകൾ. ഓരോ 50–100 കി.മീ.യിലും ഒരു റിപ്പീറ്റർ ലേസറും എർബിയം ഫൈബറും ഉപയോഗിച്ച് പ്രകാശം ശക്തിപ്പെടുത്തുന്നു.\n3D ആനിമേഷൻ ലളിതമായ ചിത്രീകരണം മാത്രമാണ്, യഥാർത്ഥ ദൃശ്യമല്ല.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "nl": {
-   "title": "Onderzeese kabels: wat zit erin? 🤔",
-   "description": "In oktober 2026 braken onderzeese kabels bij Taiwan en Hongkong en werd het verkeer omgeleid. De oorzaken zijn niet vastgesteld.\nVanbinnen: polyetheen, een koperen geleider voor stroom, staaldraden voor sterkte en een met gel gevuld buisje met glasvezels zo dun als een haar. Elke 50–100 km versterkt een repeater het licht met lasers en erbiumvezel.\nDe 3D-animatie is een vereenvoudigde illustratie, geen echte beelden.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "pa": {
-   "title": "ਸਮੁੰਦਰ ਹੇਠਲੀਆਂ ਕੇਬਲਾਂ: ਅੰਦਰ ਕੀ ਹੈ? 🤔",
-   "description": "ਅਕਤੂਬਰ 2026 ਵਿੱਚ ਤਾਇਵਾਨ ਅਤੇ ਹਾਂਗਕਾਂਗ ਨੇੜੇ ਸਮੁੰਦਰ ਹੇਠਲੀਆਂ ਕੇਬਲਾਂ ਟੁੱਟੀਆਂ ਅਤੇ ਟ੍ਰੈਫਿਕ ਹੋਰ ਰਸਤਿਆਂ ਰਾਹੀਂ ਭੇਜਿਆ ਗਿਆ। ਕਾਰਨ ਅਜੇ ਤੈਅ ਨਹੀਂ ਹੋਏ।\nਅੰਦਰ: ਪੋਲੀਐਥਲੀਨ, ਬਿਜਲੀ ਲਿਜਾਣ ਵਾਲਾ ਤਾਂਬਾ, ਮਜ਼ਬੂਤੀ ਲਈ ਸਟੀਲ ਦੀਆਂ ਤਾਰਾਂ, ਅਤੇ ਜੈੱਲ ਭਰੀ ਟਿਊਬ ਵਿੱਚ ਵਾਲ ਜਿੰਨੇ ਪਤਲੇ ਕੱਚ ਦੇ ਫਾਈਬਰ। ਹਰ 50–100 ਕਿ.ਮੀ. 'ਤੇ ਇੱਕ ਰੀਪੀਟਰ ਲੇਜ਼ਰ ਅਤੇ ਅਰਬੀਅਮ ਫਾਈਬਰ ਨਾਲ ਰੋਸ਼ਨੀ ਵਧਾਉਂਦਾ ਹੈ।\n3D ਐਨੀਮੇਸ਼ਨ ਸਰਲ ਉਦਾਹਰਣ ਹੈ, ਅਸਲ ਫੁਟੇਜ ਨਹੀਂ।\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "pl": {
-   "title": "Kable podmorskie: co jest w środku? 🤔",
-   "description": "W październiku 2026 r. kable podmorskie zostały zerwane u wybrzeży Tajwanu i Hongkongu, a ruch przekierowano. Przyczyn nie ustalono.\nW środku: polietylen, miedziany przewodnik zasilający, stalowe druty dla wytrzymałości i rurka wypełniona żelem z włóknami szklanymi cienkimi jak włos. Co 50–100 km wzmacniacz wzmacnia światło laserami i włóknem erbowym.\nAnimacja 3D to uproszczona ilustracja, nie prawdziwe nagranie.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "pt": {
-   "title": "Cabos submarinos: o que há dentro? 🤔",
-   "description": "Em outubro de 2026, cabos submarinos se romperam perto de Taiwan e Hong Kong, e o tráfego foi redirecionado. As causas não foram estabelecidas.\nPor dentro: polietileno, um condutor de cobre que leva energia, fios de aço para resistência e um tubo com gel com fibras de vidro finas como um fio de cabelo. A cada 50–100 km, um repetidor amplifica a luz com lasers e fibra de érbio.\nA animação 3D é uma ilustração simplificada, não imagens reais.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "ru": {
-   "title": "Подводные кабели: что у них внутри? 🤔",
-   "description": "В октябре 2026 года у берегов Тайваня и Гонконга были повреждены подводные кабели, трафик перенаправили. Причины не установлены.\nВнутри: полиэтилен, медный проводник для питания, стальные проволоки для прочности и заполненная гелем трубка со стеклянными волокнами тоньше волоса. Каждые 50–100 км повторитель усиливает свет с помощью лазеров и эрбиевого волокна.\n3D-анимация — упрощённая иллюстрация, а не реальная съёмка.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "ta": {
-   "title": "கடலடி கேபிள்கள்: உள்ளே என்ன இருக்கிறது? 🤔",
-   "description": "2026 அக்டோபரில் தைவான் மற்றும் ஹாங்காங் அருகே கடலடி கேபிள்கள் துண்டிக்கப்பட்டன; போக்குவரத்து வேறு வழிகளில் திருப்பப்பட்டது. காரணங்கள் இன்னும் உறுதிசெய்யப்படவில்லை.\nஉள்ளே: பாலிஎத்திலீன், மின்சாரம் கொண்டு செல்லும் செம்பு, வலிமைக்கான எஃகு கம்பிகள், ஜெல் நிரப்பிய குழாயில் முடி போல மெல்லிய கண்ணாடி இழைகள். ஒவ்வொரு 50–100 கி.மீ.க்கும் ஒரு ரிப்பீட்டர் லேசர் மற்றும் எர்பியம் இழை மூலம் ஒளியை வலுப்படுத்துகிறது.\n3D அனிமேஷன் எளிமைப்படுத்திய விளக்கம், உண்மையான காட்சி அல்ல.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "te": {
-   "title": "సముద్రగర్భ కేబుల్స్: లోపల ఏముంది? 🤔",
-   "description": "2026 అక్టోబర్‌లో తైవాన్, హాంకాంగ్ సమీపంలో సముద్రగర్భ కేబుల్స్ తెగిపోయాయి; ట్రాఫిక్‌ను ఇతర మార్గాలకు మళ్లించారు. కారణాలు ఇంకా నిర్ధారించలేదు.\nలోపల: పాలిఇథిలీన్, విద్యుత్ తీసుకెళ్లే రాగి, బలానికి ఉక్కు తీగలు, జెల్ నింపిన గొట్టంలో వెంట్రుక అంత సన్నని గాజు ఫైబర్లు. ప్రతి 50–100 కి.మీ.కు ఒక రిపీటర్ లేజర్లు, ఎర్బియం ఫైబర్‌తో కాంతిని పెంచుతుంది.\n3D యానిమేషన్ సరళీకృత చిత్రణ మాత్రమే, నిజమైన దృశ్యం కాదు.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  },
-  "uk": {
-   "title": "Підводні кабелі: що в них усередині? 🤔",
-   "description": "У жовтні 2026 року біля Тайваню та Гонконгу пошкодили підводні кабелі, трафік перенаправили. Причини не встановлено.\nУсередині: поліетилен, мідний провідник для живлення, сталеві дроти для міцності та заповнена гелем трубка зі скляними волокнами, тоншими за волосину. Кожні 50–100 км підсилювач посилює світло лазерами та ербієвим волокном.\n3D-анімація — спрощена ілюстрація, а не справжня зйомка.\nSources: Taiwan Ministry of Digital Affairs (via Submarine Cable Status) · ICPC / Routledge Handbook · TeleGeography · KIS-ORCA · Photonica · Hackaday\nNarration: AI voice · 3D animation"
-  }
- },
- "file": "out/hs_008_undersea_cable/hs_008_undersea_cable.mp4",
- "title_keywords_secondary": [
-  "Submarine Cable"
- ],
- "video_id": "V7-KnUtGAa4",
- "url": "https://youtube.com/shorts/V7-KnUtGAa4"
+  "file": "out/hs_008_undersea_cable/hs_008_undersea_cable.mp4",
+  "title_keywords_secondary": [
+    "Submarine Cable"
+  ],
+  "video_id": "V7-KnUtGAa4",
+  "url": "https://youtube.com/shorts/V7-KnUtGAa4",
+  "playlist": [
+    "tech"
+  ],
+  "playlistId": "PLasXrCn57L4Y"
 }
