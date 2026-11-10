@@ -54,5 +54,46 @@ check("statuses", [k[1] for k in kinds], ["retry_wait", "retry_wait", "done"])
 al = [json.loads(l) for l in open(T + "/alerts.jsonl")] if os.path.exists(T + "/alerts.jsonl") else []
 check("exactly one alert, after attempt 3", [(a["kind"], a.get("attempts")) for a in al], [("render_fail", 3)])
 check("done hash stays blocked", bool(w._blocked(runs[h], SB + ".retry", "hs_x", h)), True)
+
+# storyboard_check gate (Hidden Systems 2026-11-10): refuse a READY board the checker fails
+tools = T + "/hs/tools"; os.makedirs(tools, exist_ok=True)
+open(tools + "/storyboard_check.py", "w").write(
+    "import sys\n"
+    "p = sys.argv[1]\n"
+    "txt = open(p, encoding='utf-8').read()\n"
+    "if 'NOACTION' in txt:\n"
+    "    print(p.split('/')[-1] + ': FAIL')\n"
+    "    print('  ERROR  first beat has no action tag')\n"
+    "    raise SystemExit(1)\n"
+    "print(p.split('/')[-1] + ': PASS')\n"
+)
+ok, detail = w.run_storyboard_check(SB)
+check("missing-tool fail-closed before stub? or current board no NOACTION", "NOACTION" not in open(SB).read(), True)
+# rewrite current hs_x board + approval to exercise candidates()
+def write_board(stem, body, extra=""):
+    sb = f"{T}/hs/storyboards/{stem}.json"
+    open(sb, "w").write(body)
+    h = w.sha256(sb)
+    json.dump(dict(approved_by="T", approved_at="2026-11-10T00:00:00+09:00", storyboard=f"{stem}.json", sha256=h),
+              open(f"{T}/hs/storyboards/{stem}.approved.json", "w"))
+    return sb, h
+sb_bad, h_bad = write_board("hs_bad", '{"id":"hs_bad","status":"READY","scenes":[],"NOACTION":true}')
+sb_ok, h_ok = write_board("hs_ok", '{"id":"hs_ok","status":"READY","scenes":[{"action":"click","narration":"x"}]}')
+st2 = rz.State("hidden_render_gate")
+ready, skipped = w.candidates(st2, dry=True)
+skip = dict(skipped)
+check("failing board skipped", "hs_bad" in skip and "storyboard_check failed" in skip["hs_bad"], True)
+check("passing board ready", "hs_ok" in {r["stem"] for r in ready} and "hs_bad" not in {r["stem"] for r in ready}, True)
+ok_bad, det_bad = w.run_storyboard_check(sb_bad)
+ok_ok, det_ok = w.run_storyboard_check(sb_ok)
+check("checker fail rc", ok_bad, False)
+check("checker fail mentions action", "action" in det_bad, True)
+check("checker pass rc", ok_ok, True)
+# missing checker fails closed
+os.rename(tools + "/storyboard_check.py", tools + "/storyboard_check.py.off")
+ok_miss, det_miss = w.run_storyboard_check(sb_ok)
+check("missing checker fail-closed", (ok_miss, "missing" in det_miss), (False, True))
+os.rename(tools + "/storyboard_check.py.off", tools + "/storyboard_check.py")
+
 print("FAIL" if fails else "ALL OK", fails)
 sys.exit(1 if fails else 0)

@@ -228,10 +228,17 @@ def _pick(p, meta, key, default=None):
     return meta[key] if key in meta else p.get(key, default)
 
 
+def publish_title(meta):
+    """Exact title from the publish/meta JSON. Never rewrite it into a longer sentence."""
+    t = meta.get("title")
+    return t if isinstance(t, str) and t.strip() else None
+
+
 def build_body(p, meta):
     desc = meta.get("description") or ""
     errs = []
-    if not meta.get("title") or len(meta["title"]) > 100:
+    title = publish_title(meta)
+    if not title or len(title) > 100:
         errs.append("title missing or > 100 chars")
     if "http" in desc.lower():
         errs.append("URL in description")
@@ -241,7 +248,7 @@ def build_body(p, meta):
         errs.append(f"{n} hashtags in description (channel rule {lo}-{hi})")
     if errs:
         raise Refuse(2, "metadata invalid: " + "; ".join(errs), key="meta")
-    snip = {"title": meta["title"], "description": desc, "tags": meta.get("tags", []),
+    snip = {"title": title, "description": desc, "tags": meta.get("tags", []),
             "categoryId": str(meta.get("categoryId", p["categoryId"])),
             "defaultLanguage": meta.get("defaultLanguage", p["lang"]), "defaultAudioLanguage": meta.get("defaultAudioLanguage", p["lang"])}
     sd = dict(STATUS_FALLBACK, **(p.get("status_defaults") or {}))

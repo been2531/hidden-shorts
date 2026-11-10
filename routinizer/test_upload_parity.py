@@ -56,4 +56,13 @@ m["playlistId"] = None; m["topic_id"] = "t2"; open(ep + "/v.mp4", "ab").write(b"
 json.dump({"pass": True, "video_sha256": U.sha256(ep + "/v.mp4")}, open(ep + "/v.mp4.qc.json", "w")); json.dump(m, open(ep + "/meta.json", "w"))
 json.dump({"channel": "globeflip", "topic_id": "t2", "approved_at": "2026-11-04T00:00:00+09:00", "approved_by": "t", "topic": "x"}, open(U.APPROVALS + "/globeflip/t2.approved.json", "w"))
 calls.clear(); U.upload(a); assert not any("playlistItems" in str(c[2]) for c in calls if len(c) > 2); print("override ok")
+# Hidden: never rewrite publish JSON titles into longer sentences
+short = "What's Inside A Clicky Pen? 🤔"
+body = U.build_body({"categoryId": "28", "lang": "en", "hashtags": [3, 5], "status_defaults": {}},
+                    dict(title=short, description="body #one #two #three #four", tags=["t"],
+                         categoryId="28", defaultLanguage="en", defaultAudioLanguage="en"))
+assert body["snippet"]["title"] == short, repr(body["snippet"]["title"])
+assert U.publish_title(dict(title=short)) == short
+assert U.publish_title(dict(title="  ")) is None
+print("title passthrough ok")
 shutil.rmtree(T); print("ALL OK")

@@ -7,7 +7,9 @@ Every --interval s (default 600):
       /home/box/routinizer/approvals/hidden/<hs_NNN>.approved.json and rz_ai_queue says the storyboard is READY + objects exist,
     - sha256 == sha256(storyboards/<id>.json) right now (an edited storyboard needs a fresh approval),
     - that hash was never run before (state/hidden_render.json), unless storyboards/<id>.retry is newer than the last run
-      (the marker is consumed when the retry starts).
+      (the marker is consumed when the retry starts),
+    - tools/storyboard_check.py exits 0 (a READY board missing an action tag or likeness check is refused; no render).
+      Caption/SFX/explode/camera defaults live in Hidden's amp.make_episode (not reimplemented here).
   Oldest approval first, ONE render at a time (single-instance lock + run lock), never while Shorts/FlipCut renders,
   blender, ffmpeg, another amp render, or loadavg > cores, and never STARTED inside a blackout window from
   hidden_render_config.json (default: Mon/Wed/Fri 09:00-11:30 KST, the FlipCut publish window).
@@ -62,6 +64,36 @@ def sha256(p):
     return h.hexdigest()
 
 
+def run_storyboard_check(sb_path, repo=None):
+    """(ok, detail) from Hidden's tools/storyboard_check.py. Missing checker fails closed."""
+    repo = repo or REPO
+    checker = os.path.join(repo, "tools", "storyboard_check.py")
+    if not os.path.isfile(checker):
+        return False, "tools/storyboard_check.py missing"
+    try:
+        p = subprocess.run(["nice", "-n", "19", sys.executable, checker, os.path.abspath(sb_path)],
+                           cwd=repo, capture_output=True, text=True, timeout=90)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return False, type(e).__name__
+    detail = ((p.stdout or "") + (("\n" + p.stderr) if p.stderr else "")).strip()
+    return p.returncode == 0, detail[:800]
+
+
+def _storyboard_check_block(st, stem, sb, h, dry):
+    """None if the board may render; otherwise a skip reason (and one deduped alert)."""
+    ok, detail = run_storyboard_check(sb)
+    if ok:
+        return None
+    errline = next((ln.strip() for ln in detail.splitlines() if "ERROR" in ln), None)
+    if not errline:
+        errline = (detail.splitlines() or ["failed"])[0]
+    rz.alert(st, "bad_storyboard", f"{stem}:{h[:12]}",
+             f"{stem}: storyboard_check failed; not rendering. {errline}",
+             severity="error", repeat_hours=24 * 30, dry_run=dry,
+             report=dict(detail=detail[:800], sha256=h))
+    return f"storyboard_check failed: {errline}"
+
+
 def candidates(st, dry):
     """Return (ready[], skipped[(stem, reason)])."""
     runs = st.data.setdefault("runs", {})
@@ -98,6 +130,10 @@ def candidates(st, dry):
         if why:
             skipped.append((stem, why))
             continue
+        why = _storyboard_check_block(st, stem, sb, h, dry)
+        if why:
+            skipped.append((stem, why))
+            continue
         ready.append(dict(stem=stem, sb=sb, sha=h, approval=a, retry=retry if runs.get(h) else None, publish_at=""))
     # topic approvals (owner picked the topic once; pt19u/pt21u): render as soon as the AI step made the storyboard READY
     # and every referenced shotlib object exists (rz_ai_queue.hidden_status) - no per-storyboard approval needed.
@@ -121,6 +157,9 @@ def candidates(st, dry):
         h = sha256(sb)
         retry = os.path.join(SB_DIR, stem + ".retry")
         why = _blocked(runs.get(h), retry, stem, h)
+        if why:
+            skipped.append((stem, why)); continue
+        why = _storyboard_check_block(st, stem, sb, h, dry)
         if why:
             skipped.append((stem, why)); continue
         try:
