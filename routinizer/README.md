@@ -177,3 +177,23 @@ Numeric pre-filter for Stock Manager. Does not place orders or wake Stock Manage
 - **Output**: `state/stock_screen_YYYY-MM-DD.json` (run date KST, atomic write), top 10–15 per kind plus run metadata. Stock Manager reads this file directly. This watcher does not append `state/notify_stock_manager.jsonl`.
 - **Notify**: success is a ✅ digest item; failure is ❌ immediate. Both go through `notify_telegram.py`.
 - **Load**: `nice -n 19`, behind `rz_loadgate`. Tests: `test_stock_screen.py`.
+
+## rz_gymform_queue.py: GymForm 3D render queue
+
+Background runner for Fitness Studio's `tools/rig3d/pipeline.py`. It does not edit `/workspace/daily_info_reels`, does not start a slug until it is queued, and does not send Telegram (the pipeline notifies on its own). No xAI API, grok.com, paid assets, or `/workspace/bgm`.
+
+- **Queue**: `/home/box/routinizer/state/gymform_queue.json`, an ordered list of `{slug, status, ...}`. Statuses: `queued`, `held`, `running`, `passed`, `failed`, `needs_spec`. The file starts empty; `db_row` is not queued until Fitness Studio hands over a passing spec.
+- **Add slugs** (does not start a render by itself):
+  ```bash
+  python3 /home/box/routinizer/repos/hidden-shorts-routinizer/routinizer/rz_gymform_queue.py enqueue <slug> [<slug>...]
+  python3 .../rz_gymform_queue.py enqueue --held <slug>   # park; change status back to queued to run
+  python3 .../rz_gymform_queue.py status
+  ```
+- **Run**: one queued slug at a time, `nice -n19 python3 tools/rig3d/pipeline.py --exercise <slug>`, cwd `/workspace/daily_info_reels`, behind `rz_loadgate`, yielding when the box is busy. A slug with no `exercises/<slug>.spec.yaml` is not run; it is marked `needs_spec` and one line is appended to `ai_queue/fitness_studio.jsonl`. A pipeline failure after the pipeline's own retries is marked `failed`. If the pipeline already wrote a QC-review line, this watcher does not add a second one. Passes stay passed; re-queue with `enqueue` to run again.
+- **Cleanup** after each run: intermediate frames (`f_`/`m_`/`id_`/`g_` png/exr) under `output/_rig3d/<slug>/{render,grade,render_pre}` whose mtime is at or after the run start. Keeps every `.mp4`, sheet/qc/run sidecars, and anything git-tracked. Other slugs and shared caches are left alone.
+- **Relay** (routine-ready, no routine is created here): `rz_fitness_studio_relay.py` prints new lines in `ai_queue/fitness_studio.jsonl` and advances `ai_queue/fitness_studio.relayed`. The first run only records the current line count, so older items are not replayed.
+  ```bash
+  python3 /home/box/routinizer/repos/hidden-shorts-routinizer/routinizer/rz_fitness_studio_relay.py
+  python3 .../rz_fitness_studio_relay.py --dry-run
+  ```
+- **Load**: supervisor loop (`--interval 180`), `nice -n 19`. `--once --dry-run` and `test_gymform_queue.py` use a fake slug / stub runner only; they never start Blender.
