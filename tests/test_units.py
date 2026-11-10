@@ -205,6 +205,71 @@ def test_keyword_captions_cue_and_hold():
         r = captions.build_ass(words, Path(d) / "k.ass", 5.0, style="keywords", keywords=ev)
         assert r["events"] == 3 and not r["overflow"], r
 
+
+def _still(path, draw):
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (1080, 1920), (244, 239, 228))
+    draw(ImageDraw.Draw(im), im)
+    im.save(path, quality=95)
+    return path
+
+
+def test_autoframe_and_story_structure():
+    import tempfile
+    from pathlib import Path as P
+    from tools.frame_check import autoframe_check, story_structure_check
+
+    def assembled(d, im):
+        d.rectangle([240, 220, 840, 1180], fill=(28, 26, 24))
+
+    def exploded(d, im):
+        for x, y in [(180, 260), (720, 280), (200, 700), (760, 740),
+                     (260, 1080), (700, 1100), (480, 480), (500, 900)]:
+            d.rectangle([x, y, x + 70, y + 70], fill=(28, 26, 24))
+
+    def ghosted(d, im):
+        # ~0.20 alpha dark over cream → milky, not a solid product
+        d.rectangle([200, 240, 880, 1200], fill=(199, 194, 186))
+
+    def tiny(d, im):
+        d.rectangle([500, 700, 580, 820], fill=(28, 26, 24))
+
+    def cropped(d, im):
+        d.rectangle([0, 0, 420, 900], fill=(28, 26, 24))
+
+    with tempfile.TemporaryDirectory() as td:
+        td = P(td)
+        hook = _still(td / "hook.jpg", assembled)
+        mid = _still(td / "mid.jpg", exploded)
+        end = _still(td / "end.jpg", assembled)
+        ghost = _still(td / "ghost.jpg", ghosted)
+        small = _still(td / "tiny.jpg", tiny)
+        crop = _still(td / "crop.jpg", cropped)
+
+        a_hook = autoframe_check(hook, mid_episode=False)
+        assert a_hook["ok"], a_hook
+        assert a_hook["focus_fill"] >= 0.60, a_hook
+        assert not a_hook["cropped"] and not a_hook["caption_overlap"]
+
+        a_small = autoframe_check(small, mid_episode=True)
+        assert not a_small["ok"] and a_small["focus_fill"] < 0.60, a_small
+
+        a_crop = autoframe_check(crop, mid_episode=True)
+        assert not a_crop["ok"] and (a_crop["cropped"] or a_crop["caption_overlap"] or a_crop["why"]), a_crop
+
+        story = story_structure_check([hook, mid, end])
+        assert story["ok"] and story["hook_ok"] and story["explode_ok"] and story["end_ok"], story
+
+        bad_hook = story_structure_check([ghost, mid, end])
+        assert not bad_hook["hook_ok"], bad_hook
+
+        no_explode = story_structure_check([hook, hook, end])
+        assert not no_explode["explode_ok"], no_explode
+
+        bad_end = story_structure_check([hook, mid, ghost])
+        assert not bad_end["end_ok"], bad_end
+
+
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for f in fs: f(); print("PASS", f.__name__)

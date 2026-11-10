@@ -206,14 +206,16 @@ def composition_check(path, cap_size=(1080, 1920)):
         # A tall skinny subject (standing battery pack) can fill 60%+ of the
         # safe box on its long axis while the bbox still covers <14% of the
         # 9:16 frame. Only treat high emptiness as a fail when the focus is
-        # also under-filled — same rule as autoframe_check.
+        # also under-filled — same rule as autoframe_check (dominant-axis fill).
         if empty > EMPTY_MAX:
             foc_fill = 0.0
-            if foc:
-                fw = max(0.0, (foc[2] - foc[0]) * sx)
-                fh = max(0.0, (foc[3] - foc[1]) * sy)
+            opaque = opaque_subject_bbox(im)
+            src = opaque or foc
+            if src:
+                fw = max(0.0, (src[2] - src[0]) * sx)
+                fh = max(0.0, (src[3] - src[1]) * sy)
                 foc_fill = max(fw / (0.84 * cap_size[0]), fh / (0.56 * cap_size[1]))
-            if foc_fill < 0.40:
+            if foc_fill < AUTO_MIN_FILL:
                 why.append(f"empty_ratio {empty:.3f} > {EMPTY_MAX}")
     else:
         why.append("no subject separated from cream")
@@ -264,18 +266,182 @@ def part_bg_contrast(path):
     return out
 
 
-# Auto-frame QA (1080x1920): focus must sit in x 8-92% / y 8-64% (above the
-# caption band at y 1282-1376), fill at least 40% of that safe box, and
-# mid-episode frames must not be >85% empty cream.
+# Auto-frame QA (1080x1920): the opaque product (not faint ghost halos) must
+# sit in x 8-92% / y 8-64% (above the caption band at y 1282-1376), fill at
+# least 60% of that safe box on the dominant axis, and mid-episode frames
+# must not be >85% empty cream when also under-filled.
 AUTO_SAFE = {"x0": 0.08, "x1": 0.92, "y0": 0.08, "y1": 0.64}
-AUTO_MIN_FILL = 0.40
+AUTO_MIN_FILL = 0.60
 AUTO_EMPTY_MAX = 0.85
 AUTO_EDGE_SLACK = 10  # px of AA / cream-threshold slop at 1080x1920
 
 
+def _cream_dist(im):
+    from PIL import Image
+    import numpy as np
+    if not isinstance(im, Image.Image):
+        im = Image.open(im).convert("RGB")
+    else:
+        im = im.convert("RGB")
+    arr = np.asarray(im).astype(np.float32)
+    dist = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1)
+    return im, dist
+
+
+def opaque_subject_bbox(im, dist_min=72.0, keep_mean=155.0):
+    """BBox of the main opaque product, ignoring faint ghost shells and the scale-cue gutter.
+
+    A tall assembled pack is kept in full (unlike the row-density 'heart', which
+    can clip a thin handle). Ghosted siblings at ~0.20 alpha over cream sit
+    below keep_mean and are dropped so an isolated middle beat is measured on
+    the featured part, not the surrounding halo.
+    """
+    import numpy as np
+    im, dist = _cream_dist(im)
+    h, w = dist.shape
+    part = dist > dist_min
+    part = part.copy()
+    part[int(h * 0.80):, int(w * 0.40):] = False
+    if not part.any():
+        return None
+    try:
+        from scipy import ndimage
+        labels, n = ndimage.label(part)
+    except Exception:
+        ys, xs = np.where(part)
+        return [float(xs.min()), float(ys.min()), float(xs.max()), float(ys.max())]
+    keep = np.zeros_like(part)
+    best_area, best = 0, None
+    for i in range(1, n + 1):
+        sl = labels == i
+        mean_d = float(dist[sl].mean()) if sl.any() else 0.0
+        area = int(sl.sum())
+        # Keep a large near-cream body (white charger on cream). Drop only
+        # small faint blobs (ghost shards, OMR-dot neighbours).
+        if mean_d < keep_mean and area < 0.45 * part.sum():
+            continue
+        keep |= sl
+        if area > best_area:
+            best_area, best = area, sl
+    use = keep if keep.any() else best
+    if use is None or not use.any():
+        ys, xs = np.where(part)
+        return [float(xs.min()), float(ys.min()), float(xs.max()), float(ys.max())]
+    ys, xs = np.where(use)
+    return [float(xs.min()), float(ys.min()), float(xs.max()), float(ys.max())]
+
+
+def _analyze_still(path):
+    """Compactness / opacity / component stats for house story-structure QA."""
+    import numpy as np
+    im, dist = _cream_dist(path)
+    h, w = dist.shape
+    vis = dist > 48
+    solid = dist > 155
+    mid = (dist > 48) & (dist <= 155)
+    n_vis = int(vis.sum())
+    n_solid = int(solid.sum())
+    n_mid = int(mid.sum())
+    ghost_frac = n_mid / max(1, n_mid + n_solid)
+    if n_vis == 0:
+        return {
+            "empty": True, "ghost_frac": 1.0, "compactness": 0.0,
+            "components": 0, "bbox_area": 0, "solid": 0, "path": str(path),
+        }
+    vis2 = vis.copy()
+    vis2[int(h * 0.80):, int(w * 0.40):] = False
+    use = vis2 if vis2.any() else vis
+    core = solid if n_solid else use
+    try:
+        from scipy import ndimage
+        labels, n = ndimage.label(core)
+        min_area = max(80, int(0.00025 * w * h))  # ignore OMR dots / AA specks
+        large = np.zeros_like(core)
+        ncc = 0
+        for i in range(1, n + 1):
+            sl = labels == i
+            if int(sl.sum()) >= min_area:
+                large |= sl
+                ncc += 1
+        if not large.any():
+            large, ncc = core, max(1, n)
+    except Exception:
+        large, ncc = core, 1
+    ys, xs = np.where(large if large.any() else use)
+    bw = int(xs.max() - xs.min() + 1)
+    bh = int(ys.max() - ys.min() + 1)
+    bbox_area = max(1, bw * bh)
+    compactness = float((large if large.any() else use).sum()) / bbox_area
+    return {
+        "empty": False,
+        "ghost_frac": round(ghost_frac, 3),
+        "compactness": round(float(compactness), 3),
+        "components": int(ncc),
+        "bbox_area": int(bbox_area),
+        "solid": n_solid,
+        "path": str(path),
+    }
+
+
+def story_structure_check(paths):
+    """House story: hook assembled+opaque, a disassembly phase, end reassembled.
+
+    `paths` are stills in beat order (first = hook, last = end). Fails if the
+    opening product is already ghosted or exploded, if nothing ever comes
+    apart, or if the closing beat is not assembled and opaque again.
+    """
+    why = []
+    rows = [_analyze_still(p) for p in paths]
+    if len(rows) < 2:
+        return {"ok": False, "why": ["need hook and end frames"], "beats": rows,
+                "hook_ok": False, "explode_ok": False, "end_ok": False}
+    hook, end = rows[0], rows[-1]
+    mids = rows[1:-1]
+
+    def assembled_opaque(row, label):
+        local = []
+        if row["empty"] or row["solid"] < 80:
+            local.append(f"{label} has no opaque product")
+        # Near-cream opaque plastics (white charger on cream) have a high
+        # mid-band fraction from edge AA; only treat as ghosted when almost
+        # no solid core remains (true smoked / dest-over shells).
+        if row["ghost_frac"] > 0.80:
+            local.append(f"{label} is ghosted ({row['ghost_frac']:.2f})")
+        if row["components"] >= 5 and row["compactness"] < 0.16:
+            local.append(f"{label} looks exploded ({row['components']} parts, compactness {row['compactness']:.2f})")
+        return local
+
+    hook_why = assembled_opaque(hook, "first beat")
+    end_why = assembled_opaque(end, "final beat")
+    why.extend(hook_why)
+    why.extend(end_why)
+    exploded = False
+    for m in mids:
+        if m["empty"]:
+            continue
+        more_parts = m["components"] >= hook["components"] + 2
+        more_spread = m["bbox_area"] > hook["bbox_area"] * 1.15 and m["compactness"] < hook["compactness"] - 0.03
+        more_ghost = m["ghost_frac"] > hook["ghost_frac"] + 0.08
+        different = abs(m["bbox_area"] - hook["bbox_area"]) > 0.18 * max(hook["bbox_area"], 1)
+        if more_parts or more_spread or more_ghost or (different and m["compactness"] < hook["compactness"]):
+            exploded = True
+            break
+    if mids and not exploded:
+        why.append("no explode/disassembly phase")
+    return {
+        "ok": not why,
+        "why": why,
+        "hook_ok": not hook_why,
+        "explode_ok": (not mids) or exploded,
+        "end_ok": not end_why,
+        "beats": rows,
+    }
+
+
 def autoframe_check(path, cap_size=(1080, 1920), mid_episode=True):
-    """Fail if the focus bbox is < 40% of the safe box, exceeds the safe box,
-    or (mid-episode) the frame is > 85% empty background.
+    """Fail if the opaque focus bbox is < 60% of the safe box on its dominant
+    axis, exceeds the safe box, or (mid-episode) the frame is > 85% empty
+    and under-filled.
     """
     from PIL import Image
     import numpy as np
@@ -285,7 +451,6 @@ def autoframe_check(path, cap_size=(1080, 1920), mid_episode=True):
     sx, sy = cap_size[0] / w, cap_size[1] / h
     arr = np.asarray(im).astype(np.float32)
     part = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1) > 48
-    foc = focus_part_bbox(im)
     occ = subject_bbox(im)
     why = []
     focus = None
@@ -298,8 +463,17 @@ def autoframe_check(path, cap_size=(1080, 1920), mid_episode=True):
     }
     safe_w = max(1.0, safe["x1"] - safe["x0"])
     safe_h = max(1.0, safe["y1"] - safe["y0"])
-    if foc:
-        focus = [foc[0] * sx, foc[1] * sy, foc[2] * sx, foc[3] * sy]
+    # Prefer the opaque product over every non-cream pixel so faint exploded
+    # ghosts do not count as a crop. Fall back to all visible pixels.
+    raw = opaque_subject_bbox(im)
+    if raw is None and part.any():
+        pc = part.copy()
+        pc[int(h * 0.80):, int(w * 0.40):] = False
+        use = pc if pc.any() else part
+        ys, xs = np.where(use)
+        raw = [float(xs.min()), float(ys.min()), float(xs.max()), float(ys.max())]
+    if raw:
+        focus = [raw[0] * sx, raw[1] * sy, raw[2] * sx, raw[3] * sy]
         fw = max(0.0, focus[2] - focus[0])
         fh = max(0.0, focus[3] - focus[1])
         fill = max(fw / safe_w, fh / safe_h)
@@ -324,11 +498,10 @@ def autoframe_check(path, cap_size=(1080, 1920), mid_episode=True):
         empty = 1.0
         if "no focus bbox" not in why:
             why.append("no subject separated from cream")
-    # Tight close-ups of a skinny part can have a high empty_ratio even when
-    # they correctly fill >=40% of the safe box; only fail emptiness when the
-    # frame is also under-filled (true blank / near-empty shots).
     if mid_episode and empty > AUTO_EMPTY_MAX and fill < AUTO_MIN_FILL:
         why.append(f"empty_ratio {empty:.3f} > {AUTO_EMPTY_MAX} mid-episode")
+    cropped = any(s in " ".join(why) for s in ("left", "right", "top"))
+    caption_overlap = any("caption band" in x for x in why)
     return {
         "ok": not why,
         "path": str(path),
@@ -337,6 +510,9 @@ def autoframe_check(path, cap_size=(1080, 1920), mid_episode=True):
         "empty_ratio": round(empty, 3),
         "safe_box": {k: round(v, 1) for k, v in safe.items()},
         "mid_episode": bool(mid_episode),
+        "cropped": cropped,
+        "caption_overlap": caption_overlap,
+        "empty": (not raw) or (mid_episode and empty > AUTO_EMPTY_MAX and fill < AUTO_MIN_FILL),
         "why": why,
     }
 

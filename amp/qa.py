@@ -36,7 +36,7 @@ def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, short
         import sys
         from pathlib import Path as _P
         sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-        from tools.frame_check import focus_clear_of_caption, composition_check, autoframe_check
+        from tools.frame_check import focus_clear_of_caption, composition_check, autoframe_check, story_structure_check
         rows = []
         comps = []
         autos = []
@@ -67,6 +67,11 @@ def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, short
         extra["focus_caption"] = rows
         extra["composition"] = comps
         extra["autoframe"] = autos
+        struct = story_structure_check([sample["path"] for sample in focus_samples])
+        c["story_hook_assembled"] = bool(struct.get("hook_ok"))
+        c["story_has_explode"] = bool(struct.get("explode_ok"))
+        c["story_end_reassembled"] = bool(struct.get("end_ok"))
+        extra["story"] = struct
     if shorts:   # YouTube-Shorts format checks (benchmark-derived): hook timing, beat pacing, seamless loop
         sd2 = subprocess.run(["ffmpeg", "-i", str(mp4), "-vn", "-af", "silencedetect=n=-35dB:d=0.05", "-f", "null", "-"], capture_output=True, text=True).stderr
         m0 = re.search(r"silence_start: (-?[\d.]+)\s.*?silence_end: ([\d.]+)", sd2, re.S)

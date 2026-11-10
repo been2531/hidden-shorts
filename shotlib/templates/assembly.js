@@ -29,8 +29,10 @@
 //   near (camera near plane; raise for thin layered parts), bg (default cream), env,
 //   floor{z,color}|false (house: omit — a lit disk makes a horizon / blown-out band), lights[[[x,y,z],k,[r,g,b]],...]
 //   auto_frame (default true): after authored orbit/dolly/push, recompute the camera from the
-//     projected bbox of focus parts so they fill 60-80% of the safe box (x 8-92%, y 8-64% of 1920,
-//     above the caption band). Opt out with auto_frame:false (mask_pass / scale_view skip automatically).
+//     projected bbox of focus parts so the dominant axis fills 70-80% of the safe box (x 8-92%,
+//     y 8-64% of 1920, above the caption band). Opt out with auto_frame:false (mask_pass / scale_view skip automatically).
+//   focus_parts: ["pcm"] or time-keyed [[u, ["cell7"]|null], ...] — per-beat focus; null = opaque parts.
+//     Without this, auto-frame uses parts with opacity >= 0.50 (not the ghosted shell).
 //   timeline.alive_skip_cell_emit: opt-in so heat-runaway actions own cell glow (no 0.55 wash).
 //   push_in_start_s=1, push_in_end_s=2.2, push_in_amount=0.16 (slow dolly after ~1s in-use; last frame stays first)
 //   frame_dolly (1.22 house default: pull back so the focus sits above the caption band)
@@ -216,133 +218,276 @@ const smooth = (x) => x * x * (3 - 2 * x);
 const burst = (x) => 1 - Math.pow(1 - x, 3);   // fast start, soft stop
 
 
-// AUTO-FRAMING — standalone so glasses/house camera paths stay untouched.
-// Authored camera keys (plus hero / alive orbit / push-in) set the view direction.
-// The camera is then recentered on the visible product (focus parts PLUS ghosted
-// context) using a 2D union of each part's projected box — not the 8 corners of
-// a combined world AABB, which overestimates scattered / rotated assemblies.
-// The combined box fills 60-80% of the safe box (x 8-92%, y 8-64% of 1080x1920)
-// and never leaves it, so product stays above the caption band (y 1282-1376).
+// AUTO-FRAMING — authored orbit/dolly/push set the view direction; we then
+// solve distance AND look-at so the focus parts' live 2D bbox fills 70-80%
+// of the safe box (x 8-92%, y 8-64% of the portrait 1080x1920 frame) and
+// never exceeds it. Caption band is y 1282-1376. Per-frame, after part
+// animation, so exploded / isolated / moving parts are where they actually
+// sit. Named p.focus_parts (or opaque parts) drive fill; a hard 2.5-unit
+// floor or 8 AABB corners projected behind the camera will crop or shrink
+// the product, so those are not used.
 const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
-const FILL_LO = 0.60, FILL_HI = 0.80, FILL_AIM = 0.70;
+const FILL_LO = 0.70, FILL_HI = 0.80, FILL_AIM = 0.75;
+const TARGET_NDC_Y = 1 - (SAFE_Y0 + SAFE_Y1);   // safe-box centre → NDC y = +0.28
 
-function applyAutoFrame(S, parts, p) {
+function resolveFocusNames(spec, u) {
+  if (spec == null) return null;
+  if (!Array.isArray(spec) || !spec.length) return null;
+  if (typeof spec[0] === 'string') return spec;
+  let names = null, best = -Infinity;
+  for (const k of spec) {
+    let tu, list;
+    if (Array.isArray(k)) { tu = k[0]; list = k[1]; }
+    else if (k && typeof k === 'object') {
+      tu = (k.u != null) ? k.u : k.u0;
+      list = k.parts;
+      if (k.u1 != null && u >= k.u1 - 1e-9) continue;
+    } else continue;
+    if (!(tu >= 0 || tu < 0) && tu !== 0) continue;
+    if (u + 1e-9 >= tu && tu >= best) { best = tu; names = list; }
+  }
+  return names;
+}
+
+function collectWorldPoints(recs) {
+  const pts = [];
+  const tmp = new THREE.Vector3();
+  for (const r of recs) {
+    const before = pts.length;
+    const holder = r.q && r.q.holder;
+    if (holder) {
+      holder.updateWorldMatrix(true, true);
+      holder.traverse(o => {
+        const pos = o.geometry && o.geometry.attributes && o.geometry.attributes.position;
+        if (!pos || !o.matrixWorld) return;
+        const step = Math.max(1, Math.floor(pos.count / 80));
+        for (let i = 0; i < pos.count; i += step) {
+          pts.push(tmp.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).clone());
+        }
+      });
+    }
+    // AABB corners overestimate rotated packs and a close camera; only use
+    // them when the mesh had no sampleable vertices.
+    if (before === pts.length && r.min && r.max && !(r.min.x === r.max.x && r.min.y === r.max.y && r.min.z === r.max.z)) {
+      const mn = r.min, mx = r.max;
+      for (let i = 0; i < 8; i++) {
+        pts.push(new THREE.Vector3(i & 1 ? mx.x : mn.x, i & 2 ? mx.y : mn.y, i & 4 ? mx.z : mn.z));
+      }
+    }
+  }
+  return pts;
+}
+
+function applyAutoFrame(S, parts, p, u, extras) {
   if (!S || !S.camera || p.auto_frame === false || p.mask_pass || p.scale_view) return;
   const W = S.W || 1080, H = S.H || 1920;
   const cam = S.camera;
-  if (typeof cam.clearViewOffset === 'function') {
-    cam.clearViewOffset();
-    cam.updateProjectionMatrix();
+  const aspect = W / H;
+  if (!(cam.aspect > 0) || Math.abs(cam.aspect - aspect) > 1e-4) {
+    cam.aspect = aspect;
   }
+  if (typeof cam.clearViewOffset === 'function') cam.clearViewOffset();
+  cam.updateProjectionMatrix();
 
   const vis = [];
-  const foc = [];
+  const opaque = [];
   const _box = new THREE.Box3();
   for (const q of parts) {
     if (!q.holder || q.holder.visible === false) continue;
     let op = 0;
     (q.mats || []).forEach(m => { if (m && m.opacity > op) op = m.opacity; });
     if (op < 0.08) continue;
-    _box.setFromObject(q.holder);
+    q.holder.updateWorldMatrix(true, true);
+    _box.setFromObject(q.holder, true);
     if (_box.isEmpty()) continue;
-    const rec = { q, op, min: _box.min.clone(), max: _box.max.clone(),
+    const rec = { q, op, name: q.ps && q.ps.name, min: _box.min.clone(), max: _box.max.clone(),
       center: _box.getCenter(new THREE.Vector3()) };
     vis.push(rec);
-    if (op >= 0.50) foc.push(rec);
+    if (op >= 0.50) opaque.push(rec);
+  }
+  for (const e of (extras || [])) {
+    if (!e || !e.o || e.o.visible === false) continue;
+    let op = 0;
+    (e.mats || (e.m ? [e.m] : [])).forEach(m => { if (m && m.opacity > op) op = m.opacity; });
+    if (op < 0.08) continue;
+    e.o.updateWorldMatrix(true, true);
+    _box.setFromObject(e.o, true);
+    if (_box.isEmpty()) continue;
+    vis.push({ q: { holder: e.o }, op, name: (e.x && e.x.type) || 'extra',
+      min: _box.min.clone(), max: _box.max.clone(),
+      center: _box.getCenter(new THREE.Vector3()) });
   }
   if (!vis.length) return;
-  const frame = foc.length ? vis : vis;          // always include ghosted context
-  const lookSrc = foc.length ? foc : vis;
+
+  // Size to every visible part. Named focus may zoom in only when nothing
+  // else is on screen; otherwise a macro crops ghosted siblings that QA
+  // still sees (charger USB-C, floppy shutter, battery cells).
+  const want = resolveFocusNames(p.focus_parts, u == null ? 0 : u);
+  let foc = vis;
+  if (Array.isArray(want) && want.length) {
+    const allow = new Set(want);
+    const named = vis.filter(r => allow.has(r.name));
+    const extraVis = vis.filter(r => !allow.has(r.name));
+    if (named.length && !extraVis.length) foc = named;
+  }
+
+  const focPts = collectWorldPoints(foc);
+  const visPts = collectWorldPoints(vis);
+  const pts = focPts.length ? focPts : visPts;
+  if (!pts.length) return;
 
   const center = new THREE.Vector3();
-  lookSrc.forEach(r => center.add(r.center));
-  center.multiplyScalar(1 / lookSrc.length);
-  // Pull the look a little toward the full visible cluster so an isolated
-  // part doesn't slide the surrounding ghosted shell off-frame.
-  if (foc.length && vis.length !== foc.length) {
-    const vc = new THREE.Vector3();
-    vis.forEach(r => vc.add(r.center));
-    vc.multiplyScalar(1 / vis.length);
-    center.lerp(vc, 0.40);
-  }
+  pts.forEach(pt => center.add(pt));
+  center.multiplyScalar(1 / pts.length);
 
   const view = new THREE.Vector3();
   cam.getWorldDirection(view);
   if (view.lengthSq() < 1e-8) view.set(0, -1, 0);
   view.normalize();
 
-  let dist = cam.position.distanceTo(center);
-  if (!(dist > 1)) {
-    const size = new THREE.Vector3();
-    const union = new THREE.Box3();
-    vis.forEach(r => union.union(new THREE.Box3().set(r.min, r.max)));
-    union.getSize(size);
-    const maxDim = Math.max(size.x, size.y, size.z, 1);
-    const fov0 = (cam.fov || 40) * Math.PI / 180;
-    dist = (maxDim * 0.5) / Math.tan(fov0 / 2) / 0.42;
+  const worldUp = new THREE.Vector3(0, 0, 1);
+  if (Math.abs(view.dot(worldUp)) > 0.94) {
+    worldUp.set(0, 1, 0);
+    if (Math.abs(view.dot(worldUp)) > 0.94) worldUp.set(1, 0, 0);
   }
-  const up = new THREE.Vector3(0, 0, 1);
-  if (Math.abs(view.dot(up)) > 0.94) {
-    up.set(0, 1, 0);
-    if (Math.abs(view.dot(up)) > 0.94) up.set(1, 0, 0);
-  }
+  const right0 = new THREE.Vector3().crossVectors(view, worldUp);
+  if (right0.lengthSq() < 1e-10) right0.set(1, 0, 0);
+  right0.normalize();
+  const camUp0 = new THREE.Vector3().crossVectors(right0, view).normalize();
 
-  const _v = new THREE.Vector3();
-  function projectRec(r) {
-    const mn = r.min, mx = r.max;
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (let i = 0; i < 8; i++) {
-      _v.set(i & 1 ? mx.x : mn.x, i & 2 ? mx.y : mn.y, i & 4 ? mx.z : mn.z).project(cam);
-      const x = (_v.x * 0.5 + 0.5) * W;
-      const y = (-_v.y * 0.5 + 0.5) * H;
-      if (x < x0) x0 = x; if (y < y0) y0 = y;
-      if (x > x1) x1 = x; if (y > y1) y1 = y;
-    }
-    return { x0, y0, x1, y1 };
+  // Distance so every focus point sits in front of the near plane.
+  const near = Math.max(0.02, cam.near || 0.05);
+  let minDist = near * 8;
+  let maxAbsX = 0, maxAbsY = 0;
+  for (const pt of pts) {
+    const rel = pt.clone().sub(center);
+    const along = rel.dot(view);             // + in front of the look-at
+    minDist = Math.max(minDist, near * 6 - along);
+    maxAbsX = Math.max(maxAbsX, Math.abs(rel.dot(right0)));
+    maxAbsY = Math.max(maxAbsY, Math.abs(rel.dot(camUp0)));
   }
-  function projectUnion(list) {
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const r of list) {
-      const pr = projectRec(r);
-      if (pr.x0 < x0) x0 = pr.x0; if (pr.y0 < y0) y0 = pr.y0;
-      if (pr.x1 > x1) x1 = pr.x1; if (pr.y1 > y1) y1 = pr.y1;
-    }
-    return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
-  }
+  const fov0 = ((cam.fov > 1 ? cam.fov : 40) * Math.PI) / 180;
+  const tanV = Math.tan(fov0 / 2);
+  const tanH = tanV * aspect;
+  // Size-based start: fill the safe box on the dominant axis at ~FILL_AIM.
+  const safeNdcW = (SAFE_X1 - SAFE_X0) * 2;          // 1.68
+  const safeNdcH = (SAFE_Y1 - SAFE_Y0) * 2;          // 1.12
+  const need = Math.max(
+    maxAbsX / Math.max(1e-6, tanH * FILL_AIM * (safeNdcW / 2)),
+    maxAbsY / Math.max(1e-6, tanV * FILL_AIM * (safeNdcH / 2)),
+    minDist);
+  let dist = Math.max(minDist, need);
+  // Honor a sane authored distance if it is already farther than the minimum.
+  const authored = cam.position.distanceTo(center);
+  if (authored > dist && authored < dist * 4) dist = authored;
 
-  function place(d) {
-    cam.up.copy(up);
-    cam.position.copy(center).addScaledVector(view, -d);
-    cam.lookAt(center);
-    const fov = (cam.fov || 40) * Math.PI / 180;
-    const targetNdcY = 1 - (SAFE_Y0 + SAFE_Y1);   // safe-box centre → NDC y = +0.28
-    cam.rotateX(-Math.atan(targetNdcY * Math.tan(fov / 2)));
+  const viewP = new THREE.Vector3();
+  const safe = { x0: SAFE_X0 * W, x1: SAFE_X1 * W, y0: SAFE_Y0 * H, y1: SAFE_Y1 * H };
+  const safeCx = (safe.x0 + safe.x1) * 0.5;
+  const safeCy = (safe.y0 + safe.y1) * 0.5;
+  const safeW = safe.x1 - safe.x0;
+  const safeH = safe.y1 - safe.y0;
+
+  function place(d, tgt) {
+    cam.up.copy(worldUp);
+    cam.position.copy(tgt).addScaledVector(view, -d);
+    cam.lookAt(tgt);
+    const fov = ((cam.fov > 1 ? cam.fov : 40) * Math.PI) / 180;
+    cam.rotateX(-Math.atan(TARGET_NDC_Y * Math.tan(fov / 2)));
     cam.updateMatrixWorld(true);
   }
 
-  const safeW = (SAFE_X1 - SAFE_X0) * W;
-  const safeH = (SAFE_Y1 - SAFE_Y0) * H;
-  const capY = SAFE_Y1 * H;
-  place(dist);
+  function projectPts(list) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, visN = 0, behind = 0;
+    const inv = cam.matrixWorldInverse;
+    const nearZ = near;
+    for (const pt of list) {
+      viewP.copy(pt).applyMatrix4(inv);
+      const depth = -viewP.z;
+      if (!(depth > nearZ) || !isFinite(depth)) { behind += 1; continue; }
+      viewP.copy(pt).project(cam);
+      if (!isFinite(viewP.x) || !isFinite(viewP.y)) { behind += 1; continue; }
+      const x = (viewP.x * 0.5 + 0.5) * W;
+      const y = (-viewP.y * 0.5 + 0.5) * H;
+      if (x < x0) x0 = x; if (y < y0) y0 = y;
+      if (x > x1) x1 = x; if (y > y1) y1 = y;
+      visN += 1;
+    }
+    return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0, visN, behind };
+  }
 
-  for (let iter = 0; iter < 7; iter++) {
-    const pr = projectUnion(vis);
-    if (!(pr.w > 1 && pr.h > 1)) break;
+  for (let iter = 0; iter < 12; iter++) {
+    place(dist, center);
+    const pr = projectPts(pts);
+    if (pr.behind > 0 && pr.behind >= (pr.visN || 0)) {
+      dist = Math.min(400, Math.max(minDist, dist) * 1.22);
+      continue;
+    }
+    if (pr.behind > 0) {
+      dist = Math.min(400, dist * (1 + 0.12 * pr.behind / Math.max(1, pr.behind + pr.visN)));
+    }
+    if (!(pr.w > 0.5 && pr.h > 0.5) || !pr.visN) {
+      dist = Math.min(400, dist * 1.18);
+      continue;
+    }
+
+    // Recenter: shift the look-at in the camera plane so the 2D bbox sits
+    // on the safe-box centre (not just the 3D centroid, which is off-axis
+    // for exploded / isolated parts).
+    const camRight = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0).normalize();
+    const camUp = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1).normalize();
+    const fov = ((cam.fov > 1 ? cam.fov : 40) * Math.PI) / 180;
+    const halfH = dist * Math.tan(fov / 2);
+    const halfW = halfH * aspect;
+    const bx = (pr.x0 + pr.x1) * 0.5, by = (pr.y0 + pr.y1) * 0.5;
+    center.addScaledVector(camRight, ((bx - safeCx) / W) * 2 * halfW);
+    center.addScaledVector(camUp, -((by - safeCy) / H) * 2 * halfH);
+
     const fill = Math.max(pr.w / safeW, pr.h / safeH);
     let scale = 1;
     if (fill > FILL_HI) scale = fill / FILL_AIM;
     else if (fill < FILL_LO) scale = fill / FILL_AIM;
-    const overflowW = Math.max(0, SAFE_X0 * W - pr.x0, pr.x1 - SAFE_X1 * W);
-    const overflowH = Math.max(0, SAFE_Y0 * H - pr.y0, pr.y1 - capY);
+    const overflowW = Math.max(0, safe.x0 - pr.x0, pr.x1 - safe.x1);
+    const overflowH = Math.max(0, safe.y0 - pr.y0, pr.y1 - safe.y1);
     if (overflowW > 0 || overflowH > 0) {
       const extraW = pr.w + 2 * overflowW;
       const extraH = pr.h + 2 * overflowH;
       scale = Math.max(scale, extraW / Math.max(pr.w, 1), extraH / Math.max(pr.h, 1));
     }
-    if (Math.abs(scale - 1) < 0.02) break;
-    dist = Math.max(2.5, Math.min(280, dist * scale));
-    place(dist);
+    // Keep other visible parts from leaving the frame (hard crop), but never
+    // shrink the focus below ~60% to do so — faint ghost context can clip.
+    if (visPts.length && visPts !== pts) {
+      const vr = projectPts(visPts);
+      if (vr.visN && (vr.x0 < 0 || vr.y0 < 0 || vr.x1 > W || vr.y1 > H)) {
+        const extraW = vr.w + 2 * Math.max(0, -vr.x0, vr.x1 - W);
+        const extraH = vr.h + 2 * Math.max(0, -vr.y0, vr.y1 - H);
+        const visScale = Math.max(extraW / Math.max(vr.w, 1), extraH / Math.max(vr.h, 1));
+        const floor = (fill / visScale) >= 0.60 ? visScale : 1;
+        scale = Math.max(scale, floor);
+      }
+    }
+    if (pr.behind > 0) scale = Math.max(scale, 1.08);
+    if (Math.abs(scale - 1) < 0.012 && overflowW <= 0.5 && overflowH <= 0.5) break;
+    dist = Math.max(minDist, Math.min(400, dist * scale));
   }
+  // Final containment: never leave the focus outside the safe box, even if
+  // a late recentre would have changed overflow after the last scale step.
+  for (let guard = 0; guard < 8; guard++) {
+    place(dist, center);
+    const pr = projectPts(pts);
+    if (!(pr.w > 0.5 && pr.h > 0.5) || !pr.visN) {
+      dist = Math.min(400, Math.max(minDist, dist) * 1.15);
+      continue;
+    }
+    const overflowW = Math.max(0, safe.x0 - pr.x0, pr.x1 - safe.x1);
+    const overflowH = Math.max(0, safe.y0 - pr.y0, pr.y1 - safe.y1);
+    if (overflowW <= 0.5 && overflowH <= 0.5 && pr.behind === 0) break;
+    const extraW = pr.w + 2 * overflowW;
+    const extraH = pr.h + 2 * overflowH;
+    const scale = Math.max(1.06, extraW / Math.max(pr.w, 1), extraH / Math.max(pr.h, 1));
+    dist = Math.max(minDist, Math.min(400, dist * scale));
+  }
+  place(dist, center);
 }
 
 export async function build(S, p) {
@@ -679,6 +824,24 @@ export async function build(S, p) {
       if (O && u > O.start) { const n = order.length, st = O.stagger ?? 0.4, span = (O.end - O.start), d0 = O.start + span * st * (n - 1 - idx) / Math.max(1, n - 1), d1 = d0 + span * (1 - st);
         e *= 1 - smooth(clamp01((u - d0) / Math.max(1e-6, d1 - d0))); }
       if (p.force_assembled) e = 1;
+      else if (p.story_lock !== false && (I || p.focus_parts)) {
+        // House story: hook assembled+opaque, then explode, isolate, reassemble for the loop.
+        const Tsec = p.master_seconds || 30;
+        const hookEnd = I ? I.start : Math.min(0.08, 1.2 / Tsec);
+        let back = 0.88;
+        const spec = p.focus_parts;
+        if (Array.isArray(spec) && spec.length) {
+          const last = spec[spec.length - 1];
+          let tu = null;
+          if (Array.isArray(last)) tu = last[0];
+          else if (last && typeof last === 'object') tu = (last.u != null) ? last.u : last.u0;
+          if (tu >= 0.45 && tu < 0.999) back = tu;
+        }
+        if (u <= hookEnd + 1e-9) e = 1;
+        else if (u >= back - 1e-9) e = 1;
+        else if (I && u >= (I.end || hookEnd) - 1e-9) e = Math.min(e, 0);
+        else if (!I && u > hookEnd && u < hookEnd + 0.03) e = 1 - burst(clamp01((u - hookEnd) / 0.03));
+      }
       const bob = T.float * (1 - Math.min(1, e)), w = 2 * Math.PI * T.float_cycles * u;   // integer cycles over u -> same pose at u=0 and u=1
       const off = [0, 0, 0], rot = [0, 0, 0], scl = [1, 1, 1]; let alpha = null, emit = null;
       for (const a of acts) if (a.tgt.includes(q)) {
@@ -831,7 +994,7 @@ export async function build(S, p) {
       S.camera.lookAt(lookTgt);
     }
     }
-    applyAutoFrame(S, parts, p);
+    applyAutoFrame(S, parts, p, u, extras);
     if (T.shake && shake > 0) { camBase.copy(S.camera.position); const a = T.shake * shake; S.camera.position.set(camBase.x + a * Math.sin(u * 4000), camBase.y, camBase.z + a * Math.cos(u * 5100)); }
   } };
 }
