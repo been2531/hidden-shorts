@@ -4,7 +4,7 @@
   "lang": "en",
   "voice": "M1",
   "speed": 1.15,
-  "status": "DRAFT - CSAT-primary rewrite; held until preview passes Routinizer 19/19 and wayfarer likeness (camera+LED at hinge, temple slit, exam-desk hook); do not render/upload",
+  "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-15 08:00 KST (Sun); topic approved by owner (t159s693); schedule t163u/t164u daily batch; preview 19/19 QA passed 2026-11-10 (duration 39.789s, beats 1.5-4.0s); CSAT-primary spine; exam-desk hook with camera LED blink; generic wayfarer, camera+LED at right hinge corner",
   "title": "AI Glasses: Why Did the CSAT Ban Them? 🤔",
   "title_kind": "news",
   "title_keywords": [
@@ -58,10 +58,14 @@
   "likeness": {
     "references": [
       "storyboards/hs_018_ai_glasses/ref_samsung_io.jpg",
-      "storyboards/hs_018_ai_glasses/ref_samsung_unpacked.jpg"
+      "storyboards/hs_018_ai_glasses/ref_samsung_unpacked.jpg",
+      "storyboards/hs_018_ai_glasses/ref_meta_wayfarer.jpg",
+      "storyboards/hs_018_ai_glasses/ref_meta_camera.jpg",
+      "storyboards/hs_018_ai_glasses/ref_meta_speaker.jpg",
+      "storyboards/hs_018_ai_glasses/ref_meta_case.jpg"
     ],
     "checked": true,
-    "notes": "WIP rebuild: black acetate wayfarer, camera + LED at the right hinge corner, speaker slits on the temples, glasses resting on a generic answer sheet for the hook. Re-check hook/explode/end stills against a real smart-glasses product photo (no logos) before READY / 19/19."
+    "notes": "Compared 1080 hook (assembled on generic answer sheet, LED blink), camera-close, and loop stills with Wikimedia Commons photos of Ray-Ban Meta Wayfarer (ref_meta_wayfarer.jpg, ref_meta_camera.jpg, ref_meta_speaker.jpg, ref_meta_case.jpg) plus earlier Samsung Newsroom refs. Reads as thick black acetate wayfarer: rectangular rims with a mild bottom taper, camera lens and status LED paired at the right top-outer hinge corner, speaker slit on the temple. No Ray-Ban / Meta / Samsung / Google / Gentle Monster / Warby Parker wordmarks or logos. Sheet is a generic OMR form, not an official CSAT paper. Battery and compute placement inside the arms remains illustrative."
   },
   "format": {
     "name": "assembly",
@@ -177,7 +181,7 @@
       "action": "in_use"
     },
     {
-      "narration": "That is why Korea's CSAT treats them like a phone.",
+      "narration": "That's why Korea's CSAT treats them like a phone.",
       "caption": "treated like a phone",
       "source": "KICE_RULES",
       "visual": {
@@ -501,7 +505,7 @@
       ]
     },
     {
-      "narration": "Officials say planned cheating can bring a criminal complaint.",
+      "narration": "Planned cheating can bring a criminal complaint.",
       "caption": "a criminal complaint",
       "source": "MOE_FACTCHECK",
       "visual": {
@@ -528,7 +532,7 @@
       ]
     },
     {
-      "narration": "Would you sit that exam with a camera this close? So now you know why",
+      "narration": "Would you sit that exam beside a camera? So now you know why",
       "caption": "so now you know why",
       "source": "KICE_RULES",
       "visual": {
@@ -553,7 +557,7 @@
           "gain_db": -26
         }
       ],
-      "ending_question": "Would you sit that exam with a camera this close?"
+      "ending_question": "Would you sit that exam beside a camera?"
     }
   ],
   "firstComment": "Korea's CSAT can void your exam just for wearing smart glasses. Would you risk it?",

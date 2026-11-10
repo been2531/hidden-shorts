@@ -91,9 +91,10 @@ def face_shape(pts):
 
 RIM_DEPTH = 0.80
 EYE_X = 3.15
-# Half-widths: classic wayfarer is wider than tall, mild top-to-bottom taper.
-rim_pts = rounded_trap(2.62, 1.92, 3.18, r=0.78, seg=8)
-lens_pts = rounded_trap(2.10, 1.52, 2.46, r=0.62, seg=8)
+# Half-widths: wayfarer is a rounded rectangle, only a mild bottom taper.
+# Large corner radii turned the old outline into a hexagon.
+rim_pts = rounded_trap(2.52, 2.18, 3.02, r=0.38, seg=8)
+lens_pts = rounded_trap(2.04, 1.76, 2.34, r=0.30, seg=8)
 
 for side, x, ex in (("L", -EYE_X, -7.2), ("R", EYE_X, 7.2)):
     parts.append(part(
@@ -118,9 +119,10 @@ parts.append(part(
     explode=[0.0, -5.0, 2.6], at=0.81, fly=0.03, ghost=True, env_k=1.16,
 ))
 # Continuous wayfarer brow line across the top of both rims.
+# Low, slim brow so it reads as the thick top of the rims, not a floating slab.
 parts.append(part(
-    "brow_shell", {"type": "box", "size": [8.6, 0.58, 0.52], "bevel": 0.20},
-    ACETATE, [0.0, 0.06, 1.78], metal=0.14, rough=0.13,
+    "brow_shell", {"type": "box", "size": [8.15, 0.42, 0.34], "bevel": 0.16},
+    ACETATE, [0.0, 0.08, 1.52], metal=0.14, rough=0.13,
     explode=[0.0, -6.2, 3.0], at=0.805, fly=0.03, ghost=True, env_k=1.16, side="double",
 ))
 for side, x in (("L", -0.72), ("R", 0.72)):
@@ -134,15 +136,15 @@ for side, x in (("L", -0.72), ("R", 0.72)):
 # segment; thinner mid and ear pieces are subs so they ghost together.
 for side, x, sx in (("L", -5.72, -1), ("R", 5.72, 1)):
     parts.append(part(
-        f"temple_shell_{side}", {"type": "box", "size": [1.48, 3.9, 1.38], "bevel": 0.40},
-        ACETATE, [x, 2.05, 0.88], metal=0.14, rough=0.13,
+        f"temple_shell_{side}", {"type": "box", "size": [1.36, 4.15, 1.22], "bevel": 0.42},
+        ACETATE, [x, 2.15, 0.95], metal=0.14, rough=0.13,
         explode=[sx * 9.2, 3.8, 0.5], at=0.82, fly=0.03, side="double", env_k=1.18,
         ghost=True,
         sub=[
-            {"geo": {"type": "box", "size": [1.12, 4.5, 1.05], "bevel": 0.32},
-             "pos": [sx * 0.04, 3.85, -0.08], "color": ACETATE, "metal": 0.22, "rough": 0.10},
-            {"geo": {"type": "box", "size": [0.78, 3.6, 0.72], "bevel": 0.26},
-             "pos": [sx * 0.10, 7.45, -0.22], "color": ACETATE, "metal": 0.22, "rough": 0.10},
+            {"geo": {"type": "box", "size": [1.22, 4.35, 1.10], "bevel": 0.38},
+             "pos": [sx * 0.03, 3.70, -0.04], "color": ACETATE, "metal": 0.16, "rough": 0.12},
+            {"geo": {"type": "box", "size": [1.02, 3.70, 0.92], "bevel": 0.34},
+             "pos": [sx * 0.07, 7.15, -0.12], "color": ACETATE, "metal": 0.16, "rough": 0.12},
         ],
     ))
     parts.append(part(
@@ -151,24 +153,30 @@ for side, x, sx in (("L", -5.72, -1), ("R", 5.72, 1)):
         explode=[sx * 6.2, -1.2, 2.0], at=0.84, fly=0.028, env_k=1.2,
     ))
 
-# Camera lens + status LED together at the right front hinge corner.
+# Camera lens + status LED together in a small housing at the right
+# top-outer hinge corner (forward-facing pair, no brand marks).
 parts.append(part(
-    "camera", {"type": "cyl", "r": 0.15, "h": 0.11},
-    [0.06, 0.07, 0.08], [5.58, -0.32, 0.18], metal=0.45, rough=0.16, rot=[90, 0, 0],
+    "cam_housing", {"type": "box", "size": [0.64, 0.30, 0.82], "bevel": 0.13},
+    ACETATE, [5.62, -0.40, 1.38], metal=0.14, rough=0.13,
+    explode=[3.5, -6.5, 3.0], at=0.848, fly=0.03, env_k=1.16,
+))
+parts.append(part(
+    "camera", {"type": "cyl", "r": 0.14, "h": 0.10},
+    [0.06, 0.07, 0.08], [5.52, -0.54, 1.22], metal=0.45, rough=0.16, rot=[90, 0, 0],
     explode=[3.6, -6.8, 3.2], at=0.85, fly=0.03, env_k=1.15,
 ))
 parts.append(part(
-    "cam_led", {"type": "box", "size": [0.14, 0.09, 0.12], "bevel": 0.04},
-    [0.62, 0.78, 0.88], [5.78, -0.24, 0.52], metal=0.18, rough=0.22,
+    "cam_led", {"type": "cyl", "r": 0.075, "h": 0.08},
+    [0.78, 0.90, 0.96], [5.70, -0.52, 1.58], metal=0.18, rough=0.20, rot=[90, 0, 0],
     explode=[3.5, -6.6, 3.5], at=0.852, fly=0.03,
-    emit=[0.75, 0.95, 1.0], emitStrength=0,
+    emit=[0.85, 0.96, 1.0], emitStrength=0,
 ))
 
 # Speaker slit along the outer temple arm (not a toy box at the ear tip).
 for side, x, sx in (("L", -5.72, -1), ("R", 5.72, 1)):
     parts.append(part(
-        f"speaker_{side}", {"type": "box", "size": [0.09, 2.15, 0.16], "bevel": 0.03},
-        [0.07, 0.07, 0.08], [x + sx * 0.68, 6.15, 0.42], metal=0.16, rough=0.48,
+        f"speaker_{side}", {"type": "box", "size": [0.08, 2.25, 0.14], "bevel": 0.03},
+        [0.06, 0.06, 0.07], [x + sx * 0.62, 6.05, 0.38], metal=0.14, rough=0.50,
         explode=[sx * 5.2, 6.5, 3.2], at=0.855, fly=0.028,
         sub=[
             {"geo": {"type": "box", "size": [0.05, 1.85, 0.07], "bevel": 0.02},
@@ -298,6 +306,7 @@ obj = {
         "bridge_shell": "bridge",
         "temple_shell_L": "left temple, thick at hinge, taper to ear",
         "temple_shell_R": "right temple",
+        "cam_housing": "right top-outer hinge capsule for camera and LED",
         "camera": "right hinge-corner camera lens",
         "cam_led": "status LED beside that camera at the same corner",
         "speaker_L": "speaker slit along the temple arm",
