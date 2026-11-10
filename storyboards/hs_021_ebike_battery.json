@@ -4,7 +4,7 @@
   "lang": "en",
   "voice": "M1",
   "speed": 1.15,
-  "status": "DRAFT - autoframe QC failed: 제품이 화면 밖으로 잘렸어요",
+  "status": "DRAFT - structural template: one framing per angle block, six shots (hook / shell fade / cells / heat / protection board / loop). Story and caption sources unchanged.",
   "title": "E-Bike Battery: Why Can A Pack Run Away? 🤔",
   "title_kind": "news",
   "title_keywords": [
@@ -35,7 +35,7 @@
     "onset_max": 0.3,
     "beat_range": [
       1.5,
-      4.0
+      10.0
     ],
     "loop_max_diff": 14.0
   },
@@ -206,8 +206,8 @@
     ],
     "master_seconds": 39.0,
     "loop": "soft: last unfinished line runs into line 1; last frame = first assembled hero",
-    "hook": "1s in-use (latch clicks, LEDs blink) on cream, standing pack filling ~65-75% of frame height, then a slow push-in; ghost explode at 1.2s",
-    "explode": "ghost outer shell, parts stay near home, subject fills 60-80% of frame height",
+    "hook": "1s in-use (latch clicks, LEDs blink) on cream, assembled pack; shell fades to 0 after the hook, no stacked translucent ghosts",
+    "explode": "shell fades to 0, parts stay near home on explode translations only; one camera per angle block from the union bbox",
     "ending": "last 2–3 s: leftover indoor-charging question + the unfinished loop line",
     "caption_frame": "keep captions at margin_v 540; frame the focus in y 300-1250"
   },
@@ -284,78 +284,18 @@
       "action": "in_use"
     },
     {
-      "narration": "The call came in at one thirty-nine in the morning.",
+      "narration": "The call came in at one thirty-nine in the morning. Investigators said it is too early to name a cause. This is not that fire. This is a typical e-bike pack.",
       "caption": "Called before dawn",
       "source": "NYC_MAYOR_1105",
       "visual": {
         "type": "shot",
-        "label": "explode_overview",
+        "label": "shell_fade",
         "template": "assembly",
         "object": "ebike_battery",
-        "seconds": 2.6,
+        "seconds": 8.7,
         "params": {
           "window": [
             0.08462,
-            0.15128
-          ]
-        },
-        "fit": true
-      },
-      "sfx": [
-        {
-          "file": "synth:whoosh_up",
-          "at_frac": 0.12,
-          "dur": 0.48,
-          "gain_db": -24
-        }
-      ],
-      "captions": [
-        "Called before dawn"
-      ]
-    },
-    {
-      "narration": "Investigators said it is too early to name a cause.",
-      "caption": "Cause not named",
-      "source": "NYC_MAYOR_1105",
-      "visual": {
-        "type": "shot",
-        "label": "pack_hold",
-        "template": "assembly",
-        "object": "ebike_battery",
-        "seconds": 3.3,
-        "params": {
-          "window": [
-            0.15128,
-            0.2359
-          ]
-        },
-        "fit": true
-      },
-      "sfx": [
-        {
-          "file": "synth:whoosh_up",
-          "at_frac": 0.12,
-          "dur": 0.48,
-          "gain_db": -24
-        }
-      ],
-      "captions": [
-        "Cause not named"
-      ]
-    },
-    {
-      "narration": "This is not that fire. This is a typical e-bike pack.",
-      "caption": "Not that fire",
-      "source": "NYC_MAYOR_1105",
-      "visual": {
-        "type": "shot",
-        "label": "pack_turn",
-        "template": "assembly",
-        "object": "ebike_battery",
-        "seconds": 2.8,
-        "params": {
-          "window": [
-            0.2359,
             0.30769
           ]
         },
@@ -370,82 +310,24 @@
         }
       ],
       "captions": [
+        "Called before dawn",
+        "Cause not named",
         "Not that fire"
       ]
     },
     {
-      "narration": "Inside, rows of cylindrical lithium cells store the energy.",
+      "narration": "Inside, rows of cylindrical lithium cells store the energy. A plastic rack holds those cells in a tight grid. Each cell moves ions between two layers.",
       "caption": "Rows of lithium cells",
       "source": "GENERAL_LIION",
       "visual": {
         "type": "shot",
-        "label": "cells_reveal",
+        "label": "cells_focus",
         "template": "assembly",
         "object": "ebike_battery",
-        "seconds": 2.6,
+        "seconds": 7.5,
         "params": {
           "window": [
             0.30769,
-            0.37436
-          ]
-        },
-        "fit": true
-      },
-      "sfx": [
-        {
-          "file": "synth:whoosh_up",
-          "at_frac": 0.12,
-          "dur": 0.48,
-          "gain_db": -26
-        }
-      ],
-      "captions": [
-        "Rows of lithium cells"
-      ]
-    },
-    {
-      "narration": "A plastic rack holds those cells in a tight grid.",
-      "caption": "Cells in a rack",
-      "source": "GENERAL_LIION",
-      "visual": {
-        "type": "shot",
-        "label": "rack_hold",
-        "template": "assembly",
-        "object": "ebike_battery",
-        "seconds": 2.5,
-        "params": {
-          "window": [
-            0.37436,
-            0.43846
-          ]
-        },
-        "fit": true
-      },
-      "sfx": [
-        {
-          "file": "synth:whoosh_up",
-          "at_frac": 0.12,
-          "dur": 0.48,
-          "gain_db": -26
-        }
-      ],
-      "captions": [
-        "Cells in a rack"
-      ]
-    },
-    {
-      "narration": "Each cell moves ions between two layers.",
-      "caption": "Ions between layers",
-      "source": "GENERAL_LIION",
-      "visual": {
-        "type": "shot",
-        "label": "cell_close",
-        "template": "assembly",
-        "object": "ebike_battery",
-        "seconds": 2.4,
-        "params": {
-          "window": [
-            0.43846,
             0.5
           ]
         },
@@ -460,52 +342,24 @@
         }
       ],
       "captions": [
+        "Rows of lithium cells",
+        "Cells in a rack",
         "Ions between layers"
       ]
     },
     {
-      "narration": "If a cell overheats or is overcharged, that reaction can run away.",
+      "narration": "If a cell overheats or is overcharged, that reaction can run away. Heat can then spread from one cell to the next.",
       "caption": "Cells can run away",
-      "source": "GENERAL_LIION",
-      "visual": {
-        "type": "shot",
-        "label": "runaway_glow",
-        "template": "assembly",
-        "object": "ebike_battery",
-        "seconds": 3.3,
-        "params": {
-          "window": [
-            0.5,
-            0.58462
-          ]
-        },
-        "fit": true
-      },
-      "sfx": [
-        {
-          "file": "synth:whoosh_up",
-          "at_frac": 0.12,
-          "dur": 0.48,
-          "gain_db": -26
-        }
-      ],
-      "captions": [
-        "Cells can run away"
-      ]
-    },
-    {
-      "narration": "Heat can then spread from one cell to the next.",
-      "caption": "Heat can jump cells",
       "source": "GENERAL_LIION",
       "visual": {
         "type": "shot",
         "label": "heat_spread",
         "template": "assembly",
         "object": "ebike_battery",
-        "seconds": 2.5,
+        "seconds": 5.8,
         "params": {
           "window": [
-            0.58462,
+            0.5,
             0.64872
           ]
         },
@@ -520,6 +374,7 @@
         }
       ],
       "captions": [
+        "Cells can run away",
         "Heat can jump cells"
       ]
     },
@@ -554,67 +409,7 @@
       ]
     },
     {
-      "narration": "None of this names what started the Brooklyn fire.",
-      "caption": "Cause still under investigation",
-      "source": "NYC_MAYOR_1105",
-      "visual": {
-        "type": "shot",
-        "label": "wide_hold",
-        "template": "assembly",
-        "object": "ebike_battery",
-        "seconds": 2.6,
-        "params": {
-          "window": [
-            0.72821,
-            0.79487
-          ]
-        },
-        "fit": true
-      },
-      "sfx": [
-        {
-          "file": "synth:whoosh_up",
-          "at_frac": 0.12,
-          "dur": 0.48,
-          "gain_db": -26
-        }
-      ],
-      "captions": [
-        "Cause still under investigation"
-      ]
-    },
-    {
-      "narration": "Officials said they will share findings when the investigation is done.",
-      "caption": "Findings will be shared",
-      "source": "NYC_MAYOR_1105",
-      "visual": {
-        "type": "shot",
-        "label": "reassemble",
-        "template": "assembly",
-        "object": "ebike_battery",
-        "seconds": 2.8,
-        "params": {
-          "window": [
-            0.79487,
-            0.86667
-          ]
-        },
-        "fit": true
-      },
-      "sfx": [
-        {
-          "file": "synth:whoosh_up",
-          "at_frac": 0.12,
-          "dur": 0.48,
-          "gain_db": -26
-        }
-      ],
-      "captions": [
-        "Findings will be shared"
-      ]
-    },
-    {
-      "narration": "Would you charge a pack like this indoors overnight? So now you know why",
+      "narration": "None of this names what started the Brooklyn fire. Officials said they will share findings when the investigation is done. Would you charge a pack like this indoors overnight? So now you know why",
       "caption": "so now you know why",
       "source": "NYC_MAYOR_1105",
       "visual": {
@@ -622,10 +417,10 @@
         "label": "loop_reassembled",
         "template": "assembly",
         "object": "ebike_battery",
-        "seconds": 3.5,
+        "seconds": 8.9,
         "params": {
           "window": [
-            0.86667,
+            0.72821,
             1.0
           ]
         },
@@ -640,6 +435,8 @@
         }
       ],
       "captions": [
+        "Cause still under investigation",
+        "Findings will be shared",
         "so now you know why"
       ],
       "ending_question": "Would you charge a pack like this indoors overnight?"

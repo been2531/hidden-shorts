@@ -2,7 +2,7 @@
 
 Every assembly/direction episode plays the same story regardless of product:
 
-  assembled hook -> translucent disassembly -> isolate focus parts ->
+  assembled hook -> shell fades to 0 -> isolate focus parts ->
   reassembly -> loop that matches the hook.
 
 The camera does one constant-speed slow push-in per shot. A new angle
@@ -16,8 +16,8 @@ from __future__ import annotations
 
 GRAMMAR = {
     "hook": "assembled, opaque, home/front",
-    "disassembly": "translucent explode after the hook window (beat 0 u1)",
-    "focus": "isolate named focus parts; same cell/module layout every beat",
+    "disassembly": "shell fades to 0 after the hook window (beat 0 u1); no stacked translucent ghosts",
+    "focus": "isolate named focus parts by hiding or sliding non-focus to 0; one camera per angle block",
     "reassembly": "outro seats parts before the loop",
     "loop": "last shot matches the hook pose and angle",
     "camera": "one constant-speed slow push-in per shot; new angles only by hard cut",

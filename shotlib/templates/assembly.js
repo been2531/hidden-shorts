@@ -32,11 +32,13 @@
 //   part/sub emit_map (image url -> emissiveMap, e.g. lit wallpaper), env_k (envMapIntensity)
 //   near (camera near plane; raise for thin layered parts), bg (default cream), env,
 //   floor{z,color}|false (house: omit — a lit disk makes a horizon / blown-out band), lights[[[x,y,z],k,[r,g,b]],...]
-//   auto_frame (default true): after authored orbit/dolly/push, recompute the camera from the
-//     projected bbox of focus parts so the dominant axis fills 70-80% of the safe box (x 8-92%,
-//     y 8-64% of 1920, above the caption band). Opt out with auto_frame:false (mask_pass / scale_view skip automatically).
-//   focus_parts: ["pcm"] or time-keyed [[u, ["cell7"]|null], ...] — per-beat focus; null = opaque parts.
-//     Without this, auto-frame uses parts with opacity >= 0.50 (not the ghosted shell).
+//   auto_frame (default true): ONE camera per angle block, computed once from the union
+//     bounding box of every object state in that block (assembled, exploded translations,
+//     authored slide offsets). Caption-safe (bottom <= 1282-24px) with side margins.
+//     Every shot in the block shares that base camera; only a constant push-in is added
+//     (capped so the end frame still fits). Opt out with auto_frame:false.
+//   focus_parts: ["pcm"] or time-keyed [[u, ["cell7"]|null], ...] — isolate visibility only;
+//     they do not reframe the camera. Non-focus parts fade to 0 or are hidden (no stacked ghosts).
 //   timeline.alive_skip_cell_emit: opt-in so heat-runaway actions own cell glow (no 0.55 wash).
 //   push_in_start_s=1, push_in_end_s=2.2, push_in_amount=0.16 (slow dolly after ~1s in-use; last frame stays first)
 //   frame_dolly (1.22 house default: pull back so the focus sits above the caption band)
@@ -318,9 +320,10 @@ function buildLiIonCell(ps, wrapMat, extraMats) {
     const cv = document.createElement('canvas'); cv.width = cv.height = 256;
     const cg = cv.getContext('2d');
     const gr = cg.createRadialGradient(128, 128, 8, 128, 128, 128);
-    gr.addColorStop(0.0, 'rgba(255, 110, 24, 1)');
-    gr.addColorStop(0.28, 'rgba(255, 64, 10, 0.70)');
-    gr.addColorStop(0.62, 'rgba(255, 32, 0, 0.22)');
+    gr.addColorStop(0.0, 'rgba(255, 248, 210, 1)');
+    gr.addColorStop(0.16, 'rgba(255, 210, 90, 0.95)');
+    gr.addColorStop(0.38, 'rgba(255, 110, 24, 0.75)');
+    gr.addColorStop(0.68, 'rgba(255, 48, 8, 0.28)');
     gr.addColorStop(1.0, 'rgba(255, 16, 0, 0)');
     cg.fillStyle = gr; cg.fillRect(0, 0, 256, 256);
     const tex = new THREE.CanvasTexture(cv);
@@ -533,17 +536,12 @@ function remapBuriedCellHeat(p, parts) {
   }
 }
 
-// AUTO-FRAMING — authored orbit/dolly/push set the view direction; we then
-// solve distance AND look-at so the focus parts' live 2D bbox fills 70-80%
-// of the safe box (x 8-92%, y 8-64% of the portrait 1080x1920 frame) and
-// never exceeds it. Caption band is y 1282-1376. Per-frame, after part
-// animation, so exploded / isolated / moving parts are where they actually
-// sit. Named p.focus_parts (or opaque parts) drive fill; a hard 2.5-unit
-// floor or 8 AABB corners projected behind the camera will crop or shrink
-// the product, so those are not used.
+// AUTO-FRAMING — kept as a fallback for camera_rules===false / scale_view.
+// The house path uses ensureBlockFrames / applyBlockFrame: one pose per
+// angle block from the union of assembled + exploded + slid states.
 const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
 const FILL_LO = 1.14, FILL_HI = 1.32, FILL_AIM = 1.20;
-const ENGINE_REV = 'hs021-v16';
+const ENGINE_REV = 'block-frame-v1';
 const CAPTION_TOP = 1282 / 1920;          // caption band starts at y 1282 of 1920
 const CAPTION_MARGIN = 24 / 1920;         // keep product this far above the band
 const CAPTION_FIT = CAPTION_TOP - CAPTION_MARGIN;
@@ -1117,6 +1115,264 @@ function applyAutoFrame(S, parts, p, u, extras) {
   }
 }
 
+
+function savePartXforms(parts) {
+  return parts.map(q => q.holder ? {
+    p: q.holder.position.clone(),
+    r: q.holder.rotation.clone(),
+    s: q.holder.scale.clone(),
+  } : null);
+}
+
+function restorePartXforms(parts, saves) {
+  parts.forEach((q, i) => {
+    if (!q.holder || !saves[i]) return;
+    q.holder.position.copy(saves[i].p);
+    q.holder.rotation.copy(saves[i].r);
+    q.holder.scale.copy(saves[i].s);
+    q.holder.updateWorldMatrix(true, true);
+  });
+}
+
+function maxSlideOf(q, p) {
+  const name = q.ps && q.ps.name;
+  let best = [0, 0, 0], bestL = 0;
+  for (const a of (p.actions || [])) {
+    if (!a.move || !(a.parts || []).includes(name)) continue;
+    for (const key of a.move) {
+      const mv = key[1];
+      if (!Array.isArray(mv)) continue;
+      const L = Math.hypot(mv[0] || 0, mv[1] || 0, mv[2] || 0);
+      if (L > bestL) { bestL = L; best = [mv[0] || 0, mv[1] || 0, mv[2] || 0]; }
+    }
+  }
+  return bestL > 1e-6 ? best : [0, 0, 0];
+}
+
+function collectStatePoints(parts, p, explodeK, useSlide) {
+  const gK = ((p.timeline && p.timeline.ghost_scale) != null) ? p.timeline.ghost_scale : 0.35;
+  const kk = explodeK * gK;
+  const saves = savePartXforms(parts);
+  const recs = [];
+  parts.forEach(q => {
+    if (!q.holder || q._absorbed) return;
+    const slide = useSlide ? maxSlideOf(q, p) : [0, 0, 0];
+    q.holder.position.set(
+      q.pos[0] + q.ex[0] * kk + slide[0],
+      q.pos[1] + q.ex[1] * kk + slide[1],
+      q.pos[2] + q.ex[2] * kk + slide[2],
+    );
+    // Explode translations only — no explode_rot, no action spin.
+    q.holder.rotation.set(q.rot[0], q.rot[1], q.rot[2], 'ZYX');
+    q.holder.updateWorldMatrix(true, true);
+    recs.push({ q, name: q.ps && q.ps.name });
+  });
+  const pts = collectWorldPoints(recs);
+  restorePartXforms(parts, saves);
+  return pts;
+}
+
+function framePointsToSafeBox(S, p, pts, viewArr, angle) {
+  if (!pts.length) return null;
+  const W = S.W || 1080, H = S.H || 1920;
+  const cam = S.camera;
+  const aspect = W / H;
+  if (!(cam.aspect > 0) || Math.abs(cam.aspect - aspect) > 1e-4) cam.aspect = aspect;
+  if (typeof cam.clearViewOffset === 'function') cam.clearViewOffset();
+  cam.updateProjectionMatrix();
+
+  const view = new THREE.Vector3(...viewArr);
+  if (view.lengthSq() < 1e-8) view.set(0, -1, 0.22);
+  view.normalize();
+
+  const box = new THREE.Box3();
+  pts.forEach(pt => box.expandByPoint(pt));
+  const center = new THREE.Vector3();
+  box.getCenter(center);
+  const size = new THREE.Vector3();
+  box.getSize(size);
+  const halfAlong = 0.5 * (Math.abs(view.x) * size.x + Math.abs(view.y) * size.y + Math.abs(view.z) * size.z);
+  center.addScaledVector(view, -halfAlong * 0.25);
+
+  const lookingDown = Math.abs(view.z) > 0.72;
+  const upArr = lookingDown ? alignedUpForTop(view, pts) : [0, 0, 1];
+  const worldUp = lookingDown ? new THREE.Vector3().fromArray(upArr) : new THREE.Vector3(0, 0, 1);
+
+  const near = Math.max(0.02, cam.near || 0.05);
+  let minDist = near * 8;
+  const right0 = new THREE.Vector3().crossVectors(view, worldUp);
+  if (right0.lengthSq() < 1e-10) right0.set(1, 0, 0);
+  right0.normalize();
+  const camUp0 = new THREE.Vector3().crossVectors(right0, view).normalize();
+  let maxAbsX = 0, maxAbsY = 0;
+  for (const pt of pts) {
+    const rel = pt.clone().sub(center);
+    minDist = Math.max(minDist, near * 6 - rel.dot(view));
+    maxAbsX = Math.max(maxAbsX, Math.abs(rel.dot(right0)));
+    maxAbsY = Math.max(maxAbsY, Math.abs(rel.dot(camUp0)));
+  }
+  const fov0 = ((cam.fov > 1 ? cam.fov : 40) * Math.PI) / 180;
+  const tanV = Math.tan(fov0 / 2);
+  const tanH = tanV * aspect;
+  const safe = { x0: SAFE_X0 * W, x1: SAFE_X1 * W, y0: SAFE_Y0 * H, y1: CAPTION_FIT * H };
+  const safeW = safe.x1 - safe.x0;
+  const safeH = safe.y1 - safe.y0;
+  const fillAim = 0.90;
+  let dist = Math.max(
+    minDist,
+    maxAbsX / Math.max(1e-6, tanH * fillAim * (safeW / W)),
+    maxAbsY / Math.max(1e-6, tanV * fillAim * (safeH / H)),
+  );
+
+  const viewP = new THREE.Vector3();
+  function place(d, tgt) {
+    cam.up.copy(worldUp);
+    cam.position.copy(tgt).addScaledVector(view, -d);
+    cam.lookAt(tgt);
+    if (!lookingDown) cam.rotateX(-Math.atan(TARGET_NDC_Y * Math.tan(fov0 / 2)));
+    cam.zoom = 1;
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld(true);
+  }
+  function projectPts(list) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, visN = 0, behind = 0;
+    const inv = cam.matrixWorldInverse;
+    for (const pt of list) {
+      viewP.copy(pt).applyMatrix4(inv);
+      const depth = -viewP.z;
+      if (!(depth > near) || !isFinite(depth)) { behind += 1; continue; }
+      viewP.copy(pt).project(cam);
+      if (!isFinite(viewP.x) || !isFinite(viewP.y)) { behind += 1; continue; }
+      const x = (viewP.x * 0.5 + 0.5) * W;
+      const y = (-viewP.y * 0.5 + 0.5) * H;
+      if (x < x0) x0 = x; if (y < y0) y0 = y;
+      if (x > x1) x1 = x; if (y > y1) y1 = y;
+      visN += 1;
+    }
+    return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0, visN, behind };
+  }
+
+  const safeCx = (safe.x0 + safe.x1) * 0.5;
+  const safeCy = (safe.y0 + safe.y1) * 0.5;
+  for (let iter = 0; iter < 14; iter++) {
+    place(dist, center);
+    const pr = projectPts(pts);
+    if (pr.behind > 0 && pr.behind >= (pr.visN || 0)) {
+      dist = Math.min(400, Math.max(minDist, dist) * 1.22);
+      continue;
+    }
+    if (!(pr.w > 0.5 && pr.h > 0.5) || !pr.visN) {
+      dist = Math.min(400, dist * 1.18);
+      continue;
+    }
+    const camRight = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0).normalize();
+    const camUp = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1).normalize();
+    const halfH = dist * Math.tan(fov0 / 2);
+    const halfW = halfH * aspect;
+    const bx = (pr.x0 + pr.x1) * 0.5, by = (pr.y0 + pr.y1) * 0.5;
+    center.addScaledVector(camRight, ((bx - safeCx) / W) * 2 * halfW);
+    center.addScaledVector(camUp, -((by - safeCy) / H) * 2 * halfH);
+
+    const overflowW = Math.max(0, safe.x0 - pr.x0, pr.x1 - safe.x1);
+    const overflowH = Math.max(0, safe.y0 - pr.y0, pr.y1 - safe.y1);
+    const fill = Math.max(pr.w / safeW, pr.h / safeH);
+    let scale = 1;
+    if (overflowW > 0 || overflowH > 0) {
+      scale = Math.max(scale, (pr.w + 2 * overflowW) / Math.max(pr.w, 1), (pr.h + 2 * overflowH) / Math.max(pr.h, 1));
+    } else if (fill > 0.98) {
+      scale = fill / fillAim;
+    } else if (fill < 0.72) {
+      scale = fill / fillAim;
+    }
+    if (pr.behind > 0) scale = Math.max(scale, 1.08);
+    if (Math.abs(scale - 1) < 0.012 && overflowW <= 0.5 && overflowH <= 0.5) break;
+    dist = Math.max(minDist, Math.min(400, dist * scale));
+  }
+  for (let guard = 0; guard < 8; guard++) {
+    place(dist, center);
+    const pr = projectPts(pts);
+    if (!(pr.w > 0.5 && pr.h > 0.5) || !pr.visN) {
+      dist = Math.min(400, Math.max(minDist, dist) * 1.15);
+      continue;
+    }
+    const overflowW = Math.max(0, safe.x0 - pr.x0, pr.x1 - safe.x1);
+    const overflowH = Math.max(0, safe.y0 - pr.y0, pr.y1 - safe.y1);
+    if (overflowW <= 0.5 && overflowH <= 0.5 && pr.behind === 0) break;
+    const scale = Math.max(1.05,
+      (pr.w + 2 * overflowW) / Math.max(pr.w, 1),
+      (pr.h + 2 * overflowH) / Math.max(pr.h, 1));
+    dist = Math.max(minDist, Math.min(400, dist * scale));
+  }
+  place(dist, center);
+  const fb = new THREE.Box3();
+  pts.forEach(pt => fb.expandByPoint(pt));
+  return {
+    look: center.toArray(),
+    dist,
+    up: worldUp.toArray(),
+    view: view.toArray(),
+    angle,
+    fov: cam.fov > 1 ? cam.fov : 40,
+    focus_box: fb.isEmpty() ? null : [fb.min.toArray(), fb.max.toArray()],
+  };
+}
+
+function assignAngleBlocks(beats) {
+  let bid = 0;
+  for (let i = 0; i < beats.length; i++) {
+    if (i > 0 && (beats[i].angle || 'front') !== (beats[i - 1].angle || 'front')) bid += 1;
+    beats[i].block_id = bid;
+    beats[i].closeup = false;
+  }
+  return bid + 1;
+}
+
+function ensureBlockFrames(S, parts, p) {
+  if (!p._cam_plan || p._cam_plan.blocks) return;
+  const beats = p._cam_plan.beats || [];
+  assignAngleBlocks(beats);
+  const blocks = {};
+  const seen = new Set();
+  for (const b of beats) {
+    if (seen.has(b.block_id)) continue;
+    seen.add(b.block_id);
+    const pts = []
+      .concat(collectStatePoints(parts, p, 0, false))
+      .concat(collectStatePoints(parts, p, 1, false))
+      .concat(collectStatePoints(parts, p, 0, true))
+      .concat(collectStatePoints(parts, p, 1, true));
+    const fr = framePointsToSafeBox(S, p, pts, b.view || [0, -1, 0.22], b.angle || 'front');
+    if (fr) blocks[b.block_id] = fr;
+  }
+  p._cam_plan.blocks = blocks;
+}
+
+function applyBlockFrame(S, p) {
+  const beat = p._cam_beat;
+  const fr = beat && p._cam_plan && p._cam_plan.blocks && p._cam_plan.blocks[beat.block_id];
+  if (!fr) return false;
+  const cam = S.camera;
+  const look = new THREE.Vector3(...fr.look);
+  const view = new THREE.Vector3(...fr.view);
+  const lookingDown = Math.abs(view.z) > 0.72;
+  cam.up.fromArray(fr.up);
+  cam.position.copy(look).addScaledVector(view, -fr.dist);
+  cam.lookAt(look);
+  if (!lookingDown) {
+    const fov = ((fr.fov || (cam.fov > 1 ? cam.fov : 40)) * Math.PI) / 180;
+    cam.rotateX(-Math.atan(TARGET_NDC_Y * Math.tan(fov / 2)));
+  }
+  cam.zoom = 1;
+  if (fr.fov) cam.fov = fr.fov;
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld(true);
+  p._cam_look = fr.look.slice();
+  p._cam_focus_box = fr.focus_box;
+  p._block_up = fr.up.slice();
+  return true;
+}
+
+
 const CAM_ANGLES = ['front', 'three_quarter', 'side', 'back', 'top'];
 const CAM_YAW = { front: 0, three_quarter: 42 * Math.PI / 180, side: Math.PI / 2, back: Math.PI, top: 0 };
 const CAM_PITCH = { front: 0.18, three_quarter: 0.20, side: 0.16, back: 0.18, top: 1.15 };
@@ -1464,7 +1720,7 @@ function applyHeatAppearance(parts) {
       const src = own.get(o) || 0;
       if (src <= 0.12) continue;
       const dx = q.pos[0] - o.pos[0], dy = q.pos[1] - o.pos[1], dz = q.pos[2] - o.pos[2];
-      if (Math.hypot(dx, dy, dz) < 2.65) amt = Math.max(amt, src * 0.45);
+      if (Math.hypot(dx, dy, dz) < 3.2) amt = Math.max(amt, src * 0.55);
     }
     shown.set(q, amt);
   }
@@ -1477,16 +1733,16 @@ function applyHeatAppearance(parts) {
       if (!m) return;
       if (m.userData && m.userData.heatHalo) {
         const gain = m.userData.haloGain == null ? 1 : m.userData.haloGain;
-        m.opacity = on ? Math.min(0.96, (0.62 + heatAmt * 0.38) * gain) : 0;
+        m.opacity = on ? Math.min(0.98, (0.72 + heatAmt * 0.28) * gain) : 0;
         m.depthTest = false;
         return;
       }
       if (!on) return;
-      // Every cell material (wrap and cap) must read as hot orange so a
-      // top-down rack plate cannot hide the glow down to <2% of the frame.
-      m.emissive.setRGB(1.0, 0.24, 0.04);
-      m.emissiveIntensity = Math.max(heatAmt * 2.2, 3.2);
-      m.color.setRGB(1.0, 0.38, 0.08);
+      // Yellow-white hot core plus orange-red wrap so both emissive
+      // bands of the heat detector fire, even from a top-down cap view.
+      m.emissive.setRGB(1.0, 0.72, 0.18);
+      m.emissiveIntensity = Math.max(heatAmt * 2.8, 4.0);
+      m.color.setRGB(1.0, 0.78, 0.28);
     });
   }
 }
@@ -1594,47 +1850,20 @@ function applyBeatPush(S, p, u, parts) {
   const base = axis.length();
   if (!(base > 1e-4)) return;
   axis.multiplyScalar(1 / base);
-  let t = clamp01((u - beat.u0) / Math.max(1e-6, beat.u1 - beat.u0));
-  const beats = p._cam_plan && p._cam_plan.beats;
-  if (beats && !beatResetsPush(beats, beat)) t = 1;
-  // cell_close is a top cell-focus beat with closeup=false (shared top
-  // excursion). A physical dolly plus flattening perspective dips the
-  // encoded silhouette mid-shot (0.894→0.876→0.918). Prefer optical zoom
-  // and a smaller dolly so scale stays non-decreasing. Skip PCM close-ups
-  // (zoom there blows layout/haze) and skip focus-null rack holds.
-  const focusN = (beat && Array.isArray(beat.focus)) ? beat.focus : [];
-  const pcbFocus = focusN.some(n => /^(pcm|bms|pcb)$/i.test(n || ''));
-  const cellish = focusN.some(n => /^cell/i.test(n || ''));
-  const topCell = !!(beat && beat.angle === 'top' && cellish && !pcbFocus);
-  const dollyK = topCell ? 0.28 : 1;
-  let dist = base * (1 + CAM_PUSH * (1 - t) * dollyK);
+  // One constant push-in across the whole angle block so cuts inside
+  // the block keep scale ~1.0. The framed pose is the END (closest);
+  // start is CAM_PUSH farther and still fits the union bbox.
+  const beats = (p._cam_plan && p._cam_plan.beats) || [];
+  const block = beats.filter(b => b.block_id === beat.block_id);
+  const u0 = block.length ? block[0].u0 : beat.u0;
+  const u1 = block.length ? block[block.length - 1].u1 : beat.u1;
+  const t = clamp01((u - u0) / Math.max(1e-6, u1 - u0));
+  const dist = base * (1 + CAM_PUSH * (1 - t));
   S.camera.position.copy(look).addScaledVector(axis, dist);
   lookAtFocus(S.camera, look, framed && framed.up);
-  const fovBase = (framed && framed.fov) || (S.camera.fov > 1 ? S.camera.fov : 40);
-  S.camera.fov = fovBase;
-  const win = p.window;
-  const tShot = (win && win.length >= 2)
-    ? clamp01((u - win[0]) / Math.max(1e-6, win[1] - win[0]))
-    : t;
-  const zoomT = topCell ? Math.pow(tShot, 0.4) : tShot;
-  S.camera.zoom = ((framed && framed.zoom) || 1) * (topCell ? (1 + CAM_PUSH * 1.45 * zoomT) : 1);
+  S.camera.fov = (framed && framed.fov) || (S.camera.fov > 1 ? S.camera.fov : 40);
+  S.camera.zoom = (framed && framed.zoom) || 1;
   S.camera.updateProjectionMatrix();
-  const W = S.W || 1080, H = S.H || 1920;
-  let sc = liveFocusScale(S.camera, parts || S.parts, p, W, H);
-  if (sc == null) {
-    const foc = projectFocusScreen(S.camera, p, W, H);
-    if (foc) sc = Math.max(foc.w, foc.h);
-  }
-  if (sc != null) {
-    if (p._push_scale0 == null || tShot <= 1e-6) p._push_scale0 = sc;
-    for (let k = 0; k < 6 && sc + 1e-6 < p._push_scale0 * 0.995; k++) {
-      const boost = Math.min(1.12, p._push_scale0 / Math.max(sc, 1e-6));
-      S.camera.fov = Math.max(16, S.camera.fov / boost);
-      S.camera.updateProjectionMatrix();
-      lookAtFocus(S.camera, look, framed && framed.up);
-      sc = liveFocusScale(S.camera, parts || S.parts, p, W, H) || sc;
-    }
-  }
 }
 
 function rememberFramedPose(S, p) {
@@ -1646,6 +1875,7 @@ function rememberFramedPose(S, p) {
   cam.updateProjectionMatrix();
   p._cam_framed = {
     idx: beat ? beat.idx : -1,
+    block_id: beat && beat.block_id != null ? beat.block_id : -1,
     pos: cam.position.toArray(),
     quat: cam.quaternion.toArray(),
     up: cam.up.toArray(),
@@ -1790,16 +2020,8 @@ function applyIsolateVisibility(S, parts, p) {
       });
       continue;
     }
-    // PCM close-up: keep the board seated on the stack. Hide every other
-    // sibling on regular close-ups — fading them to 0.08 left a ghost
-    // shape beside cell close-ups.
-    const pcbFocus = names.some(n => /^(pcm|bms|pcb)$/i.test(n || ''));
-    if (pcbFocus && (/^cell\d+$/i.test(nm) || nm === 'tray')) {
-      // Keep the module one connected ghost so a push-in cannot split
-      // three cell columns into separate layout blobs (pcm_hold 3→1).
-      fadePart(q, 0.08);
-      continue;
-    }
+    // Focus beats: non-focus parts fade to 0 or leave the frame.
+    // Never leave a partial-opacity layer overlapping the focus part.
     hidePart(q);
   }
 }
@@ -2230,8 +2452,10 @@ export async function build(S, p) {
     }
   }
   return { update(u) {
-    const spin = R.spin_deg ?? [0, 0], rr = R.rot ? K.at(R.rot, u, 'sine') : (R.rot_deg ?? [0, 0, 0]);   // root.rot [[u,[rx,ry,rz]]] keyed (hs_006 roll)
-    root.rotation.set(rr[0] * D, rr[1] * D, rr[2] * D + K.at([[0, spin[0]], [1, spin[1]]], u) * D, 'ZYX');
+    const rr = R.rot_deg ?? [0, 0, 0];
+    // House path: lock the object transform except authored explode translations.
+    // Static rest-pose rot_deg stays; no in-shot spin or keyed root roll.
+    root.rotation.set(rr[0] * D, rr[1] * D, rr[2] * D, 'ZYX');
     if (R.move) root.position.set(...K.at(R.move, u));
     if (blob && p.contact_shadow && p.contact_shadow.alpha && !p.mask_pass) { const a = K.at(p.contact_shadow.alpha, u, 'sine'); const sop = Math.min(0.18, Math.max(0.12, p.contact_shadow.opacity ?? 0.15)); blob.material.opacity = sop * a; blob.visible = a > 0.01; }
     for (const e of extras) { if (p.mask_pass) { if (e.o) e.o.visible = false; continue; } const a = e.x.alpha ? K.at(e.x.alpha, u, 'sine') : 1; const emats = e.mats || (e.m ? [e.m] : []); for (const mm of emats) { mm.opacity = a; mm.depthWrite = a > 0.98; } e.o.visible = a > 0.01;
@@ -2315,13 +2539,14 @@ export async function build(S, p) {
           // of ~0.30 dark over cream (that composite is the milky toy look).
           q._smokeAmt = 1 - e;
         } else {
-          const a0 = T.ghost_alpha0 ?? 0.30; const ga = a0 + (1 - a0) * e; alpha = alpha === null ? ga : Math.min(alpha, ga);
+          // Fade the shell all the way to 0 — no stacked translucent ghost.
+          const ga = e; alpha = alpha === null ? ga : Math.min(alpha, ga);
         }
       }
       q.holder.position.set(q.pos[0] + q.ex[0] * ex * gK + off[0], q.pos[1] + q.ex[1] * ex * gK + off[1],
         q.pos[2] + q.ex[2] * ex * gK + off[2] + bob * Math.sin(w + q.seed));
-      // No in-shot object rotation: bob/wobble read as an orbit from top.
-      q.holder.rotation.set(q.rot[0] + q.exr[0] * ex + rot[0], q.rot[1] + q.exr[1] * ex + rot[1], q.rot[2] + q.exr[2] * ex + rot[2], 'ZYX');
+      // No in-shot object rotation. Explode is translation-only.
+      q.holder.rotation.set(q.rot[0], q.rot[1], q.rot[2], 'ZYX');
       const pk = (u - q.at) / 0.02, pulse = pk > 0 && pk < 1 ? T.pulse * Math.sin(Math.PI * pk) : 0;   // "click": scale pulse just after seating
       q.holder.scale.set(q.sc[0] * scl[0] * (1 + pulse), q.sc[1] * scl[1] * (1 + pulse), q.sc[2] * scl[2] * (1 + pulse));
       if (pk > 0 && pk < 1.5) shake = Math.max(shake, (1 - pk / 1.5));
@@ -2426,14 +2651,13 @@ export async function build(S, p) {
     }
     if (p.camera_rules !== false && !p._scaleCam) {
       const beat = p._cam_beat;
-      const key = beat ? beat.idx : -1;
+      const blockId = beat && beat.block_id != null ? beat.block_id : -1;
       applyIsolateVisibility(S, parts, p);
-      if (p._cam_framed && p._cam_framed.idx === key) {
+      if (p._cam_framed && p._cam_framed.block_id === blockId) {
         restoreFramedPose(S, p);
       } else {
-        // Compose once so the focus is already readable; later frames only
-        // tighten with the constant push-in. The camera never hunts a part.
-        applyAutoFrame(S, parts, p, u, extras);
+        ensureBlockFrames(S, parts, p);
+        applyBlockFrame(S, p);
         ensureCameraOutsideVisible(S, parts);
         rememberFramedPose(S, p);
       }

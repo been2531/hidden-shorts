@@ -1048,7 +1048,7 @@ def safe_box_fill(stats):
 
 
 def emissive_fraction(im):
-    """Fraction of frame pixels that read as orange-red emissive heat."""
+    """Fraction of frame pixels that read as yellow-white or orange-red heat."""
     from PIL import Image
     import numpy as np
     if not isinstance(im, Image.Image):
@@ -1058,7 +1058,10 @@ def emissive_fraction(im):
     r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
     cream = np.array(CREAM, dtype=np.float32)
     dist = np.abs(arr - cream).sum(-1)
-    hot = (r > 150) & (r > g + 12) & (r > b + 20) & (dist > 40)
+    orange = (r > 150) & (r > g + 12) & (r > b + 20) & (dist > 40)
+    # Hot core: bright yellow-white, still distinct from cream (dist > 40).
+    yellow_white = (r > 190) & (g > 150) & (r + g > 380) & (b < g + 30) & (dist > 40)
+    hot = orange | yellow_white
     # Ignore the caption band so burnt-in orange titles cannot fake a pass.
     hot[int(h * 0.64):, :] = False
     return float(hot.mean())
