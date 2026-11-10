@@ -41,6 +41,10 @@ Renders from a detached git worktree at `/workspace/amp-f549bb3` (pinned `origin
 
 Default `render_only=True` (`HS_AUTOF_RENDER_ONLY`): record the preview mp4 path and the check result only. Do not mark READY, do not clear publish-hold pauses, do not copy a passing `summary.json` into the main AMP `out/` tree, and do not send Telegram. Storyboard captions, facts, and status are not edited.
 
+QC prefers the engine's pre-caption `autoframe` rows when `render_log.json` has them. mp4 frame samples are a fallback only; sampled product masks ignore the caption strip (y 1282–1376) so burned-in glyphs cannot inflate the bbox. Caption overlap fails only if the product mask *outside* that strip actually touches it.
+
+If `state/hidden_render_hold` is present, this watcher and `hidden_render_watch` skip starting a new render.
+
 ## hidden_topics_weekly.py: weekly topic scout (Mondays from 09:00 KST, once per ISO week)
 
 - **Free sources only**:

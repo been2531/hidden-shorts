@@ -369,6 +369,11 @@ def finish(st, item, h, code, log_path, started_ts, t0=None):
 
 
 def cycle(st, dry):
+    hold = os.path.join(rz.ROOT, "state", "hidden_render_hold")
+    if os.path.exists(hold):
+        rz.log(NAME, "hold: hidden_render_hold present")
+        st.heartbeat(result="held", reason="hidden_render_hold present", dry_run=dry)
+        return
     runs = st.data.setdefault("runs", {})
     for h, r in list(runs.items()):  # a 'running' entry from a dead watcher = interrupted render (counts as one attempt)
         if r.get("status") == "running" and r.get("pid") != os.getpid() and not _pid_alive(r.get("pid")):

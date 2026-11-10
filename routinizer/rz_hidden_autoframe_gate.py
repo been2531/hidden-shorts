@@ -45,6 +45,7 @@ MAIN = os.environ.get("HS_REPO", "/workspace/autonomous-media-pipeline")
 NOTIFY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "notify_telegram.py")
 HIDDEN_RENDER_STATE = os.path.join(rz.ROOT, "state", "hidden_render.json")
 LOG_DIR = os.path.join(rz.ROOT, "logs", "hidden_autoframe")
+HOLD_PATH = os.path.join(rz.ROOT, "state", "hidden_render_hold")
 TIMEOUT_S = int(os.environ.get("HS_RENDER_TIMEOUT", 3600))
 
 # Fixed QC bar (Hidden 2026-11-10). Do not turn these into CLI flags.
@@ -91,6 +92,24 @@ def job_done_for_engine(rec):
     if rec.get("status") not in ("pass", "fail"):
         return False
     return (rec.get("engine_commit") or "")[:12] == current_engine()
+
+
+def render_hold_reason():
+    """If state/hidden_render_hold exists, return a skip reason; else None."""
+    if not os.path.exists(HOLD_PATH):
+        return None
+    try:
+        d = json.load(open(HOLD_PATH, encoding="utf-8"))
+        return (d or {}).get("reason") or "hidden_render_hold present"
+    except (OSError, ValueError):
+        return "hidden_render_hold present"
+
+
+def select_qc_rows(engine_rows, sampled_rows):
+    """Prefer the engine's pre-caption autoframe rows; samples are fallback only."""
+    if engine_rows:
+        return list(engine_rows), "engine"
+    return list(sampled_rows or []), "sampled"
 
 
 def engine_head():
@@ -164,20 +183,17 @@ def _row_flags(row):
     whys = list(row.get("why") or [])
     no_focus = (not focus) or any("no focus" in w or "no subject" in w for w in whys)
     clipped = bool(_clip_whys(whys))
-    if focus and len(focus) == 4:
-        # explicit caption-band intersection at 1080×1920 (status-bar safe y1=0.64 is 1228)
-        if not (focus[3] <= CAPTION_Y0 or focus[1] >= CAPTION_Y1 or focus[2] <= 0 or focus[0] >= FRAME_W):
-            if focus[3] > CAPTION_Y0 and focus[1] < CAPTION_Y1:
-                # only count when the product actually enters the caption strip
-                cap_hit = True
-            else:
-                cap_hit = False
-        else:
-            cap_hit = False
+    if "caption_touch" in row:
+        cap_hit = bool(row.get("caption_touch"))
+    elif focus and len(focus) == 4:
+        # engine stills have no burned-in glyphs; a bbox that enters the strip is a real overlap
+        cap_hit = not (focus[3] <= CAPTION_Y0 or focus[1] >= CAPTION_Y1 or focus[2] <= 0 or focus[0] >= FRAME_W)
         if any("caption band" in w for w in whys):
             clipped = True
     else:
         cap_hit = False
+        if any("caption band" in w for w in whys):
+            clipped = True
     long_fail = no_focus or fill < LONG_AXIS_MIN
     empty_fail = no_focus or (empty > EMPTY_RATIO_MAX and fill < LONG_AXIS_MIN)
     return dict(long_axis=long_fail, clipped=clipped, empty=empty_fail, caption=cap_hit,
@@ -236,6 +252,65 @@ def _import_frame_check():
     return autoframe_check, focus_clear_of_caption
 
 
+def _caption_band_px(h, cap_h=FRAME_H):
+    y0 = int(round(CAPTION_Y0 * h / cap_h))
+    y1 = int(round(CAPTION_Y1 * h / cap_h))
+    return y0, y1
+
+
+def blank_caption_band(im):
+    """Paint y 1282–1376 cream so burned-in caption glyphs are not counted as product."""
+    from PIL import ImageDraw
+    extra = ENGINE
+    if extra not in sys.path:
+        sys.path.insert(0, extra)
+    from tools.frame_check import CREAM  # noqa: WPS433
+    im = im.convert("RGB")
+    w, h = im.size
+    y0, y1 = _caption_band_px(h)
+    ImageDraw.Draw(im).rectangle([0, y0, w - 1, y1], fill=tuple(CREAM))
+    return im
+
+
+def caption_band_touched(im):
+    """True only if the product mask *outside* the caption strip touches that strip."""
+    import numpy as np
+    extra = ENGINE
+    if extra not in sys.path:
+        sys.path.insert(0, extra)
+    from tools.frame_check import CREAM  # noqa: WPS433
+    arr = np.asarray(im.convert("RGB")).astype("int16")
+    h, w = arr.shape[:2]
+    y0, y1 = _caption_band_px(h)
+    cream = np.array(CREAM, dtype="int16")
+    part = np.abs(arr - cream).sum(-1) > 48
+    part[y0:y1 + 1, :] = False
+    if not part.any():
+        return False
+    above = bool(part[max(0, y0 - 1), :].any()) if y0 > 0 else False
+    below = bool(part[min(h - 1, y1 + 1), :].any()) if y1 + 1 < h else False
+    return above or below
+
+
+def sample_autoframe(fp, mid_episode=True):
+    """Run the engine autoframe_check after excluding the caption strip from the mask."""
+    from PIL import Image
+    autoframe_check, _ = _import_frame_check()
+    raw = Image.open(fp).convert("RGB")
+    blanked = blank_caption_band(raw)
+    tmp = fp + ".nocap.jpg"
+    blanked.save(tmp, quality=95)
+    try:
+        row = autoframe_check(tmp, mid_episode=mid_episode)
+    finally:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+    row["caption_touch"] = caption_band_touched(raw)
+    return row
+
+
 def sample_mp4(mp4, dest, n=SAMPLE_FRAMES):
     """Extract n mid-episode stills (skip first/last 5%). Returns frame paths."""
     os.makedirs(dest, exist_ok=True)
@@ -287,19 +362,22 @@ def qc_from_outputs(sid, started_ts):
     rows = list(qa.get("autoframe") or [])
     cap_rows = list(qa.get("focus_caption") or [])
     engine_failed = list(summary.get("qa_failed") or [])
-    # Frame-sample fallback / supplement (always; engine may have used a 40% fill bar).
-    sample_dir = os.path.join(out_dir, "_af_qc_frames")
     sampled = []
-    try:
-        autoframe_check, _ = _import_frame_check()
-        for i, fp in enumerate(sample_mp4(mp4, sample_dir)):
-            mid = 0 < i < SAMPLE_FRAMES - 1
-            sampled.append(autoframe_check(fp, mid_episode=mid))
-    except Exception as ex:  # noqa: BLE001
-        rz.log(NAME, "sample qc error:", rz.scrub(type(ex).__name__ + ": " + str(ex)[:200]))
-    qc = evaluate_qc(rows + sampled, engine_failed=engine_failed, caption_rows=cap_rows)
+    if not rows:
+        sample_dir = os.path.join(out_dir, "_af_qc_frames")
+        try:
+            frames = sample_mp4(mp4, sample_dir)
+            for i, fp in enumerate(frames):
+                mid = 0 < i < max(1, len(frames) - 1)
+                sampled.append(sample_autoframe(fp, mid_episode=mid))
+        except Exception as ex:  # noqa: BLE001
+            rz.log(NAME, "sample qc error:", rz.scrub(type(ex).__name__ + ": " + str(ex)[:200]))
+    use_rows, source = select_qc_rows(rows, sampled)
+    use_caps = cap_rows if source == "engine" else None
+    qc = evaluate_qc(use_rows, engine_failed=engine_failed, caption_rows=use_caps)
     qc["n_engine_rows"] = len(rows)
     qc["n_sampled"] = len(sampled)
+    qc["qc_source"] = source
     qc["engine_autoframe_ok"] = (qa.get("checks") or {}).get("autoframe_ok")
     return qc, summary, mp4
 
@@ -480,6 +558,27 @@ def finish_pass(st, ep, sid, qc, summary, dry):
     return "pass"
 
 
+def recheck_topic(st, tid, dry=False):
+    """Re-run QC on an already rendered preview. Does not render."""
+    ep = next((e for e in EPISODES if e["tid"] == tid), None)
+    if not ep:
+        rz.log(NAME, f"recheck skip unknown topic {tid}")
+        return None
+    sid = ep["stem"]
+    job = st.data.setdefault("jobs", {}).setdefault(tid, {})
+    job.update(stem=ep["stem"], sid=sid)
+    qc, summary, mp4 = qc_from_outputs(sid, started_ts=0)
+    job["qc"] = {k: qc.get(k) for k in ("ok", "kind", "public_reason", "long_axis_fails",
+                                        "clip_fails", "empty_fails", "caption_fails",
+                                        "min_fill", "n_rows", "n_engine_rows", "n_sampled",
+                                        "qc_source", "engine_autoframe_ok")}
+    if mp4:
+        job["preview_mp4"] = mp4
+    if not qc.get("ok"):
+        return finish_fail(st, ep, sid, qc, dry, summary)
+    return finish_pass(st, ep, sid, qc, summary, dry)
+
+
 def next_episode(st):
     jobs = st.data.setdefault("jobs", {})
     for ep in EPISODES:
@@ -491,6 +590,11 @@ def next_episode(st):
 
 
 def cycle(st, dry):
+    held = render_hold_reason()
+    if held:
+        rz.log(NAME, "hold:", held)
+        st.heartbeat(result="held", reason=held, dry_run=dry)
+        return
     ok, why = engine_ready()
     if not ok:
         rz.alert(st, "watcher_error", "engine", f"autoframe gate engine not ready: {why}",
@@ -550,9 +654,16 @@ def main():
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--interval", type=int, default=90)
+    ap.add_argument("--recheck", default="", help="comma-separated topic ids to QC without rendering")
     a = ap.parse_args()
-    with rz.SingleInstance(NAME + ("_dry" if a.dry_run else "")):
+    with rz.SingleInstance(NAME + ("_dry" if a.dry_run else "") + ("_recheck" if a.recheck else "")):
         st = rz.State(NAME + ("_dry" if a.dry_run else ""))
+        if a.recheck:
+            for tid in [t.strip() for t in a.recheck.split(",") if t.strip()]:
+                recheck_topic(st, tid, dry=a.dry_run)
+            if not a.dry_run:
+                st.save()
+            return
         while True:
             try:
                 cycle(st, a.dry_run)
