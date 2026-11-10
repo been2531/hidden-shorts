@@ -35,9 +35,11 @@ Repo they act on: `HS_REPO` (default `/workspace/autonomous-media-pipeline`).
   - The full render log is at `/home/box/routinizer/logs/hidden_render/<id>_<hash12>_<YYYYmmdd_HHMM>.log`.
 
 
-## rz_hidden_autoframe_gate.py: fixed-bar QC then hand-off (hs_021 → hs_018 → hs_019 → hs_020)
+## rz_hidden_autoframe_gate.py: fixed-bar QC of a pinned Hidden batch
 
-Renders the Hidden trending batch from a detached git worktree at `/workspace/amp-f549bb3` (`f549bb3`), not by checking out Hidden's AMP tree. One episode at a time, nice 19, behind `rz_loadgate`. QC constants live in the script: long axis ≥ 60% of the x 8–92% / y 8–64% safe box, zero clipped frames, zero empty frames, zero caption overlap (caption band y 1282–1376). Failures stay `DRAFT` and send one immediate Telegram ❌ line. Passes are copied into the main AMP `out/` tree as READY and left to `rz_auto_upload` (private upload → publish gate). `hs_018`'s publish-hold pause is cleared only on a pass. Storyboard captions and facts are not edited.
+Renders from a detached git worktree at `/workspace/amp-f549bb3` (pinned `origin/main`, currently `0608c40`), not by checking out Hidden's AMP tree. Order: hs_021 → hs_018 → hs_019 → hs_020 → hs_016 → hs_017. One episode at a time, nice 19, behind `rz_loadgate`. QC constants live in the script: long axis ≥ 60% of the x 8–92% / y 8–64% safe box, zero clipped frames, zero empty frames, zero caption overlap (caption band y 1282–1376).
+
+Default `render_only=True` (`HS_AUTOF_RENDER_ONLY`): record the preview mp4 path and the check result only. Do not mark READY, do not clear publish-hold pauses, do not copy a passing `summary.json` into the main AMP `out/` tree, and do not send Telegram. Storyboard captions, facts, and status are not edited.
 
 ## hidden_topics_weekly.py: weekly topic scout (Mondays from 09:00 KST, once per ISO week)
 

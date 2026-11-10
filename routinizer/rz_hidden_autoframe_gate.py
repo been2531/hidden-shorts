@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
-"""Hidden autoframe gate: render a pinned batch from the f549bb3 worktree, apply
-fixed QC constants, then hand passing episodes to the existing READY → private
-upload → schedule pipeline.
+"""Hidden autoframe gate: render a pinned batch from a detached AMP worktree and
+apply fixed QC constants.
 
-Order: hs_021 → hs_018 → hs_019 → hs_020. Renders run one at a time at nice 19
-behind the shared load gate, from /workspace/amp-f549bb3 (detached f549bb3), never
-by checking out Hidden's dirty AMP worktree. Storyboard captions and facts are
-not edited; only the top-level status string is updated (READY on pass, DRAFT on
-fail). hs_018's publish-hold pause is cleared only on a pass.
+Default mode is render_only=True: record the preview mp4 path and the check
+result only. Do not mark READY, do not clear publish-hold pauses, do not copy a
+passing summary into the main AMP out/ tree (so rz_auto_upload cannot pick it
+up), and do not send Telegram. Storyboard captions, facts, and status strings
+are left untouched.
+
+Order: hs_021 → hs_018 → hs_019 → hs_020 → hs_016 → hs_017. Renders run one at
+a time at nice 19 behind the shared load gate, from /workspace/amp-f549bb3
+(detached origin/main pin, currently 0608c40), never by checking out Hidden's
+dirty AMP worktree.
 
 QC constants (not tunables):
   product long axis >= 60% of the caption-safe box (x 8–92%, y 8–64%)
   clipped frames == 0, empty frames == 0, caption-overlap frames == 0
-
-Engine autoframe_ok / focus_clear_of_caption from render_log.json are used first;
-mp4 frame samples fill any gap. A fail sends one immediate Telegram ❌ line via
-notify_telegram.py (episode name + cause, no paths). A pass copies the mp4 and
-summary into the main AMP out/ tree and leaves upload to rz_auto_upload.
 
   rz_hidden_autoframe_gate.py --once [--dry-run]
   rz_hidden_autoframe_gate.py --interval 90
@@ -39,7 +38,9 @@ import rz_publish_hold as ph  # noqa: E402
 
 NAME = "rz_hidden_autoframe_gate"
 ENGINE = os.environ.get("HS_AUTOF_ENGINE", "/workspace/amp-f549bb3")
-ENGINE_COMMIT = os.environ.get("HS_AUTOF_COMMIT", "f549bb330e833ab3990010780637bd31c0060b17")
+ENGINE_COMMIT = os.environ.get("HS_AUTOF_COMMIT", "0608c40133fdf3170e20357962d7050a6ee9256e")
+# render_only is the default so a passing preview cannot enter READY → upload.
+RENDER_ONLY = os.environ.get("HS_AUTOF_RENDER_ONLY", "1").strip().lower() not in ("0", "false", "no", "off")
 MAIN = os.environ.get("HS_REPO", "/workspace/autonomous-media-pipeline")
 NOTIFY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "notify_telegram.py")
 HIDDEN_RENDER_STATE = os.path.join(rz.ROOT, "state", "hidden_render.json")
@@ -64,6 +65,8 @@ EPISODES = (
     dict(tid="hs_018", stem="hs_018_ai_glasses", label="AI 안경 편"),
     dict(tid="hs_019", stem="hs_019_usb_c_charger", label="USB-C 충전기 편"),
     dict(tid="hs_020", stem="hs_020_faa_floppy", label="플로피 편"),
+    dict(tid="hs_016", stem="hs_016_power_bank", label="파워뱅크 편"),
+    dict(tid="hs_017", stem="hs_017_macbook_logo", label="맥북 로고 편"),
 )
 
 
@@ -73,6 +76,21 @@ def sha256(path):
         for b in iter(lambda: f.read(1 << 20), b""):
             h.update(b)
     return h.hexdigest()
+
+
+def preview_mp4_path(sid):
+    return os.path.join(ENGINE, "out", sid, f"{sid}.mp4")
+
+
+def current_engine():
+    return ENGINE_COMMIT[:12]
+
+
+def job_done_for_engine(rec):
+    """True when this topic was already finished on the pinned engine commit."""
+    if rec.get("status") not in ("pass", "fail"):
+        return False
+    return (rec.get("engine_commit") or "")[:12] == current_engine()
 
 
 def engine_head():
@@ -415,41 +433,50 @@ def render_one(st, ep, dry):
 def finish_fail(st, ep, sid, qc, dry, summary=None):
     tid, stem, label = ep["tid"], ep["stem"], ep["label"]
     reason = qc.get("public_reason") or public_reason(qc.get("kind"))
-    main_sb = os.path.join(MAIN, "storyboards", stem + ".json")
+    mp4 = (summary or {}).get("mp4") if summary and os.path.isfile(str((summary or {}).get("mp4") or "")) else preview_mp4_path(sid)
     if not dry:
-        try:
-            copy_outputs(sid, summary, qc, passed=False)
-        except (OSError, ValueError) as e:
-            rz.log(NAME, "copy on fail:", type(e).__name__)
-        try:
-            set_status_preserve(main_sb, f"DRAFT - autoframe QC failed: {reason}")
-        except (OSError, ValueError) as e:
-            rz.log(NAME, "status write:", type(e).__name__)
+        if not RENDER_ONLY:
+            main_sb = os.path.join(MAIN, "storyboards", stem + ".json")
+            try:
+                copy_outputs(sid, summary, qc, passed=False)
+            except (OSError, ValueError) as e:
+                rz.log(NAME, "copy on fail:", type(e).__name__)
+            try:
+                set_status_preserve(main_sb, f"DRAFT - autoframe QC failed: {reason}")
+            except (OSError, ValueError) as e:
+                rz.log(NAME, "status write:", type(e).__name__)
+            notify_fail(label, reason, dry=dry)
         cleanup_intermediates(sid)
-        notify_fail(label, reason, dry=dry)
     job = st.data["jobs"][tid]
-    job.update(status="fail", finished=rz.iso(), public_reason=reason)
+    job.update(status="fail", finished=rz.iso(), public_reason=reason,
+               preview_mp4=mp4, engine_commit=current_engine(), render_only=RENDER_ONLY)
     st.save()
-    rz.log(NAME, f"{tid} FAIL: {reason}")
+    rz.log(NAME, f"{tid} FAIL: {reason} preview={mp4}")
     return "fail"
 
 
 def finish_pass(st, ep, sid, qc, summary, dry):
     tid, stem, label = ep["tid"], ep["stem"], ep["label"]
-    main_sb = os.path.join(MAIN, "storyboards", stem + ".json")
+    mp4 = (summary or {}).get("mp4") if summary and os.path.isfile(str((summary or {}).get("mp4") or "")) else preview_mp4_path(sid)
     pause_cleared = False
     if not dry:
-        copy_outputs(sid, summary, qc, passed=True)
-        if tid == "hs_018":
-            pause_cleared = bool(ph.clear_topic_pause("hs_018"))
-        set_status_preserve(main_sb, "READY")
-        mark_hidden_render_done(stem, main_sb)
-        cleanup_intermediates(sid)
+        if RENDER_ONLY:
+            cleanup_intermediates(sid)
+        else:
+            main_sb = os.path.join(MAIN, "storyboards", stem + ".json")
+            copy_outputs(sid, summary, qc, passed=True)
+            if tid == "hs_018":
+                pause_cleared = bool(ph.clear_topic_pause("hs_018"))
+            set_status_preserve(main_sb, "READY")
+            mark_hidden_render_done(stem, main_sb)
+            cleanup_intermediates(sid)
     job = st.data["jobs"][tid]
     job.update(status="pass", finished=rz.iso(), pause_cleared=pause_cleared,
-               public_reason="")
+               public_reason="", preview_mp4=mp4, engine_commit=current_engine(),
+               render_only=RENDER_ONLY)
     st.save()
-    rz.log(NAME, f"{tid} PASS ({label})" + (" ; hs_018 pause cleared" if pause_cleared else ""))
+    extra = " ; hs_018 pause cleared" if pause_cleared else ""
+    rz.log(NAME, f"{tid} PASS ({label}) preview={mp4}{extra}")
     return "pass"
 
 
@@ -457,7 +484,7 @@ def next_episode(st):
     jobs = st.data.setdefault("jobs", {})
     for ep in EPISODES:
         rec = jobs.get(ep["tid"]) or {}
-        if rec.get("status") in ("pass", "fail"):
+        if job_done_for_engine(rec):
             continue
         return ep
     return None
@@ -474,8 +501,10 @@ def cycle(st, dry):
     if not ep:
         done = st.data.get("jobs") or {}
         st.heartbeat(result="all_done",
-                     passed=[e["tid"] for e in EPISODES if (done.get(e["tid"]) or {}).get("status") == "pass"],
-                     failed=[e["tid"] for e in EPISODES if (done.get(e["tid"]) or {}).get("status") == "fail"],
+                     engine_commit=current_engine(),
+                     render_only=RENDER_ONLY,
+                     passed=[e["tid"] for e in EPISODES if (done.get(e["tid"]) or {}).get("status") == "pass" and job_done_for_engine(done.get(e["tid"]) or {})],
+                     failed=[e["tid"] for e in EPISODES if (done.get(e["tid"]) or {}).get("status") == "fail" and job_done_for_engine(done.get(e["tid"]) or {})],
                      dry_run=dry)
         return
     busy, why = rz.box_busy()

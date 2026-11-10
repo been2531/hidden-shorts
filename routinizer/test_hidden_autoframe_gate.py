@@ -23,7 +23,11 @@ check("caption overlap max", g.CAPTION_OVERLAP_MAX, 0)
 check("caption y0", g.CAPTION_Y0, 1282)
 check("caption y1", g.CAPTION_Y1, 1376)
 check("order starts with hs_021", g.EPISODES[0]["tid"], "hs_021")
-check("order", [e["tid"] for e in g.EPISODES], ["hs_021", "hs_018", "hs_019", "hs_020"])
+check("order", [e["tid"] for e in g.EPISODES], ["hs_021", "hs_018", "hs_019", "hs_020", "hs_016", "hs_017"])
+check("render_only default", g.RENDER_ONLY, True)
+check("engine pin", g.ENGINE_COMMIT[:7], "0608c40")
+check("old job without engine_commit is not done", g.job_done_for_engine({"status": "fail"}), False)
+check("job for this engine is done", g.job_done_for_engine({"status": "fail", "engine_commit": g.ENGINE_COMMIT[:12]}), True)
 
 # passing row: tall product filling 70% of safe height, inside the box
 safe_h = (g.SAFE_Y1 - g.SAFE_Y0) * g.FRAME_H
