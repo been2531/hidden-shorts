@@ -2,8 +2,9 @@
 
 Fails when focus drift exceeds 3%, a same-block cut jumps more than 1.5x,
 the subject clips the frame, more than 25% of the content box is haze, or
-the layout (blob count) changes inside a hold shot. The caller retries the
-render at most twice and then marks the episode DRAFT and writes an alert.
+the layout (blob count) changes inside a hold shot. The caller must not retry blindly: it writes out/<episode>/root_cause.md,
+retries only when parameters actually change, and stops if the same check
+fails twice (then marks DRAFT).
 """
 from __future__ import annotations
 
@@ -103,10 +104,17 @@ def gate(mp4, spans, angles=None, encoded=None, work_dir=None,
     for shot in encoded.get("shots") or []:
         label = shot.get("label") or ""
         paths = []
+        idx = shot.get("idx")
         for key in ("start", "mid", "end"):
-            matches = list(frame_dir.glob(f"*_{label}_{key}.jpg"))
-            if matches:
-                paths.append(matches[0])
+            exact = None
+            if idx is not None:
+                exact = frame_dir / f"{int(idx):02d}_{label}_{key}.jpg"
+            if exact is not None and exact.exists():
+                paths.append(exact)
+            else:
+                matches = sorted(frame_dir.glob(f"*_{label}_{key}.jpg"))
+                if matches:
+                    paths.append(matches[0])
         from PIL import Image
         hazes, clips, blobs = [], [], []
         for pth in paths:

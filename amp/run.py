@@ -89,13 +89,21 @@ def produce(sb_path, sb, out, dmin=45, dmax=90, verbose=False):
         t = time.time(); log["sfx"] = sfx.build(sb, windows, words, total, work / "fx.wav", ROOT)
         lufs = sfx.master(work / "vo_proc.wav", work / "fx.wav", work / "mix.wav"); final_wav = work / "mix.wav"; step("sfx+master", t)
     from tools.postrender_gate import gate as postrender_gate, write_alert
+    from .qa import write_root_cause, retry_is_allowed, failed_check_ids, same_checks_failed_twice
     attempts = []
     mp4 = out / f"{sb['id']}.mp4"
     n = 0
     spans = None
     rep = None
     post = None
+    last_params = {"pipeline": "visuals+encode", "encode": dict(sb.get("encode") or {})}
     for attempt in range(3):
+        if attempt > 0:
+            log["root_cause"] = write_root_cause(out, rep, post, attempts)
+            allowed, reason = retry_is_allowed(last_params, last_params, attempts)
+            if not allowed:
+                log["retry_stopped"] = reason
+                break
         t = time.time(); r = visuals.Renderer(sb, windows, words)
         n = render.encode(r.frames(total), final_wav, work / "captions.ass", af, mp4, **sb.get("encode", {})); step("visuals+encode", t)
         t = time.time(); spans = r.shot_spans()
@@ -137,15 +145,23 @@ def produce(sb_path, sb, out, dmin=45, dmax=90, verbose=False):
             encoded=rep.get("encoded_motion"),
             home_angle=(camera_plan or {}).get("home_angle") or "front",
         )
+        failed = failed_check_ids(rep, post)
         attempts.append({"attempt": attempt, "qa_pass": bool(rep.get("pass")),
-                         "post_ok": bool(post.get("ok")), "why": post.get("why")})
-        if post.get("ok"):
+                         "post_ok": bool(post.get("ok")), "why": post.get("why"),
+                         "failed_checks": failed, "params": dict(last_params)})
+        if post.get("ok") and rep.get("pass"):
+            break
+        if attempt > 0 and same_checks_failed_twice(attempts):
+            log["retry_stopped"] = "same check failed twice"
+            log["root_cause"] = write_root_cause(out, rep, post, attempts)
             break
     log["postrender"] = post
     log["render_attempts"] = attempts
-    if post and not post.get("ok"):
+    failed_final = (post and not post.get("ok")) or (rep and not rep.get("pass"))
+    if failed_final:
         log["publish_status"] = "DRAFT"
-        log["alert"] = write_alert(out, post.get("why"), extra=f"attempts={len(attempts)}")
+        log["root_cause"] = write_root_cause(out, rep, post, attempts)
+        log["alert"] = write_alert(out, (post or {}).get("why") or ["qa failed"], extra=f"attempts={len(attempts)}")
     from tools.video_review import write_review
     log["video_review"] = write_review(
         {"prerender": log.get("prerender"), "postrender": post, "qa": rep,

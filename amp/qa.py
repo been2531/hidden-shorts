@@ -122,3 +122,165 @@ def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, short
         c["loop_first_last_match"] = d <= shorts.get("loop_max_diff", 12.0)
     return {"file": str(mp4), **extra, "duration": round(dur, 3), "size_bytes": int(j["format"]["size"]), "integrated_lufs": I,
             "true_peak_dbfs": tp, "black_segments": blacks, "silences": sil, "checks": c, "pass": all(c.values())}
+
+
+# ---------------------------------------------------------------------------
+# Post-render root cause: never retry the same parameters or the same check.
+# ---------------------------------------------------------------------------
+
+_CAUSE_RULES = (
+    (
+        "per-beat framing",
+        (
+            "scale changes", "product bottom", "caption y=", "caption band",
+            "autoframe", "focus_fill", "focus fill", "empty_ratio", "cropped",
+            "safe box", "encoded_fill", "autoframe_ok", "composition_ok", "hook cut",
+            "subject clips",
+        ),
+        "Compute one camera per angle block from the union bounding box of every "
+        "object state (assembled, exploded, slid). Do not reframe each beat from "
+        "its current visible set (ghosts, fades, heat).",
+    ),
+    (
+        "opacity stacking",
+        ("haze", "ghost", "unoccluded", "focus contrast"),
+        "For focus beats, slide non-focus parts out of frame or fade them to 0. "
+        "Never leave partial-opacity layers overlapping the focus part.",
+    ),
+    (
+        "in-shot motion or state leak",
+        (
+            "in-plane rotation", "focus scale decreases", "reverses direction", "centroid drift",
+            "direction change", "speed change", "orbit", "layout blob",
+            "camera_path_ok", "camera_render_matches_plan",
+        ),
+        "Lock the camera and object transform inside a shot except a constant "
+        "push-in and authored explode translations. Do not let isolate or heat "
+        "change the silhouette mid-hold.",
+    ),
+    (
+        "heat or glow missing",
+        ("emissive region", "glow", "thermal", "runaway"),
+        "Count yellow-white and orange-red emissive pixels and make sure the "
+        "heat beat actually glows.",
+    ),
+)
+
+
+def _why_lists(rep, post=None):
+    rows = []
+    checks = (rep or {}).get("checks") or {}
+    for name, ok in checks.items():
+        if ok is False:
+            rows.append(str(name))
+    for key in ("encoded_motion", "camera", "camera_render", "autoframe",
+                "composition", "story", "postrender"):
+        block = (rep or {}).get(key)
+        if isinstance(block, dict):
+            for w in block.get("why") or []:
+                rows.append(str(w))
+        elif isinstance(block, list):
+            for item in block:
+                if isinstance(item, dict):
+                    for w in item.get("why") or []:
+                        rows.append(str(w))
+    if post:
+        for w in post.get("why") or []:
+            rows.append(str(w))
+    # Preserve order, drop duplicates.
+    seen, out = set(), []
+    for w in rows:
+        if w not in seen:
+            seen.add(w)
+            out.append(w)
+    return out
+
+
+def failed_check_ids(rep, post=None):
+    """Stable ids for the checks that failed on this attempt."""
+    return list(_why_lists(rep, post))
+
+
+def classify_failures(rep, post=None):
+    """Group failing checks by a shared cause and name the structural fix."""
+    items = _why_lists(rep, post)
+    grouped = []
+    used = set()
+    for cause, needles, fix in _CAUSE_RULES:
+        matched = [w for w in items if any(n.lower() in w.lower() for n in needles)]
+        if matched:
+            grouped.append({"cause": cause, "checks": matched, "structural_fix": fix})
+            used.update(matched)
+    leftover = [w for w in items if w not in used]
+    if leftover:
+        grouped.append({
+            "cause": "other",
+            "checks": leftover,
+            "structural_fix": (
+                "Identify the shared cause and apply a structural engine fix. "
+                "Do not retune the last attempt's parameters and re-render."
+            ),
+        })
+    return grouped
+
+
+def write_root_cause(out_dir, rep, post=None, attempts=None):
+    """Write out/<episode>/root_cause.md grouping failures by shared cause."""
+    from pathlib import Path
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    groups = classify_failures(rep, post)
+    lines = [
+        "# Root cause",
+        "",
+        "A failed render must not be retried blindly or patched at the gate.",
+        "Group the failing checks, name the structural fix, and only retry when",
+        "the next attempt changes something other than the last parameters.",
+        "",
+    ]
+    if not groups:
+        lines.append("No failing checks were recorded.")
+    for g in groups:
+        lines.append(f"## {g['cause']}")
+        lines.append("")
+        lines.append("Failing checks:")
+        for w in g["checks"]:
+            lines.append(f"- {w}")
+        lines.append("")
+        lines.append(f"Structural fix: {g['structural_fix']}")
+        lines.append("")
+    if attempts:
+        lines.append("## Attempts")
+        lines.append("")
+        for a in attempts:
+            n = a.get("attempt", "?")
+            fails = a.get("failed_checks") or a.get("why") or []
+            params = a.get("params")
+            lines.append(f"- attempt {n}: qa_pass={a.get('qa_pass')} post_ok={a.get('post_ok')} fails={len(fails)}")
+            if params:
+                lines.append(f"  params: {params}")
+        lines.append("")
+    path = out_dir / "root_cause.md"
+    path.write_text("\n".join(lines))
+    return str(path)
+
+
+def same_checks_failed_twice(attempts):
+    """True when any check that failed on the previous attempt failed again."""
+    if not attempts or len(attempts) < 2:
+        return False
+    prev = set(attempts[-2].get("failed_checks") or attempts[-2].get("why") or [])
+    cur = set(attempts[-1].get("failed_checks") or attempts[-1].get("why") or [])
+    return bool(prev and cur and (prev & cur))
+
+
+def retry_is_allowed(previous_params, next_params, attempts=None):
+    """A retry is allowed only when parameters actually change.
+
+    If the same check has already failed twice, stop.
+    """
+    if next_params is None or next_params == previous_params:
+        return False, "retry would reuse the last attempt's parameters"
+    if same_checks_failed_twice(attempts or []):
+        return False, "same check failed twice"
+    return True, ""

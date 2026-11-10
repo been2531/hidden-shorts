@@ -174,3 +174,14 @@ instead of a downloaded mesh.
 
 After a preview looks right, keep using the existing storyboard + object JSON
 flow so Routinizer can render the real episode.
+
+## Post-render retries
+
+When encoded-frame or QA gates fail, do not retry the same render blindly and do not patch the failing check.
+
+1. Write `out/<episode>/root_cause.md` before any retry. It groups failing checks by shared cause (per-beat framing, opacity stacking, state leak, missing heat) and names the structural fix.
+2. Retry only when the next attempt changes something other than the last attempt's parameters.
+3. If the same check fails twice, stop, mark the episode `DRAFT`, and keep the root-cause note.
+
+See `AGENTS.md` and `amp.qa.write_root_cause` / `amp.qa.retry_is_allowed`.
+

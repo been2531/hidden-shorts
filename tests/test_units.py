@@ -669,6 +669,47 @@ def test_postrender_gate():
         pth = write_alert(d, ["haze 40%"])
         assert "DRAFT" in P(pth).read_text()
 
+def test_root_cause_and_retry_guard():
+    import tempfile
+    from pathlib import Path as P
+    from amp.qa import (
+        classify_failures, write_root_cause, retry_is_allowed,
+        same_checks_failed_twice, failed_check_ids,
+    )
+    rep = {"checks": {"autoframe_ok": False, "encoded_motion_ok": False, "camera_path_ok": True},
+           "encoded_motion": {"why": [
+               "beat 4 cells_reveal mid product bottom 0.669 crosses caption y=0.668",
+               "beat 8 heat_spread emissive region 0.002 of frame (min 0.02)",
+           ]}}
+    post = {"ok": False, "why": ["pcm_hold haze 26% over 25%"]}
+    groups = {g["cause"]: g for g in classify_failures(rep, post)}
+    assert "per-beat framing" in groups
+    assert "heat or glow missing" in groups
+    assert "opacity stacking" in groups
+    ids = failed_check_ids(rep, post)
+    assert "autoframe_ok" in ids
+    with tempfile.TemporaryDirectory() as d:
+        path = P(write_root_cause(d, rep, post, attempts=[
+            {"attempt": 0, "qa_pass": False, "post_ok": False, "failed_checks": ids, "params": {"pipeline": "visuals+encode"}},
+        ]))
+        body = path.read_text()
+        assert path.name == "root_cause.md"
+        assert "per-beat framing" in body and "Structural fix:" in body
+        assert "union bounding box" in body
+    params = {"pipeline": "visuals+encode"}
+    ok, reason = retry_is_allowed(params, params, [])
+    assert not ok and "parameters" in reason
+    ok, reason = retry_is_allowed(params, {"pipeline": "visuals+encode", "fix": "block-frame"}, [])
+    assert ok
+    twice = [
+        {"failed_checks": ["autoframe_ok", "beat 4 product bottom"]},
+        {"failed_checks": ["autoframe_ok", "something new"]},
+    ]
+    assert same_checks_failed_twice(twice)
+    ok, reason = retry_is_allowed(params, {"fix": "tweak"}, twice)
+    assert not ok and "twice" in reason
+
+
 def test_video_review():
     import tempfile
     from pathlib import Path as P
