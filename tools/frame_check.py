@@ -542,8 +542,10 @@ def _path_reverses(path, eps=0.08):
 
 def camera_path_check(plan):
     """Fail a direction reversal within a beat, the same non-static move on
-    consecutive beats, an unjustified angle change, or a reused angle
-    (except the final loop shot matching the hook).
+    consecutive beats, an unjustified switch away from home (front), or a
+    non-front angle kept/changed back-to-back without justification.
+
+    Front is the home angle and may recur (front -> side -> front is expected).
     """
     if isinstance(plan, (str, Path)):
         plan = json.loads(Path(plan).read_text())
@@ -552,7 +554,7 @@ def camera_path_check(plan):
     if not beats:
         return {"ok": False, "why": ["no camera plan beats"], "beats": []}
     hook = beats[0].get("angle")
-    used = []
+    home = (plan or {}).get("home_angle") or "front"
     prev_move = None
     prev_angle = None
     rows = []
@@ -561,19 +563,18 @@ def camera_path_check(plan):
         move = b.get("move") or "static"
         reason = b.get("reason") or ""
         justified = bool(b.get("justified", True))
+        going_home = angle in {home, "front"}
         if _path_reverses(b.get("path")):
             why.append(f"beat {i} reverses direction")
         if prev_move and move != "static" and move == prev_move:
             why.append(f"beat {i} repeats {move} after beat {i - 1}")
         if prev_angle and angle != prev_angle:
-            if not justified:
+            if not justified and not going_home:
                 why.append(f"beat {i} unjustified angle {prev_angle}->{angle}: {reason}")
-            if i == len(beats) - 1:
-                if angle != hook:
-                    why.append(f"final beat angle {angle} != hook {hook}")
-            elif angle in used:
-                why.append(f"beat {i} reuses angle {angle}")
-        used.append(angle)
+            if i == len(beats) - 1 and angle != hook:
+                why.append(f"final beat angle {angle} != hook {hook}")
+        if prev_angle and angle == prev_angle and not going_home and not justified:
+            why.append(f"beat {i} keeps {angle} without justification")
         prev_move, prev_angle = move, angle
         rows.append({
             "idx": i,
@@ -586,7 +587,86 @@ def camera_path_check(plan):
             "justified": justified,
             "scores": b.get("scores"),
         })
-    return {"ok": not why, "why": why, "hook_angle": hook, "beats": rows}
+    return {"ok": not why, "why": why, "hook_angle": hook, "home_angle": home, "beats": rows}
+
+
+def _view_align(actual, planned):
+    if not actual or not planned or len(actual) < 3 or len(planned) < 3:
+        return None
+    ax, ay = float(actual[0]), float(actual[1])
+    px, py = float(planned[0]), float(planned[1])
+    al = (ax * ax + ay * ay) ** 0.5
+    pl = (px * px + py * py) ** 0.5
+    if al < 1e-6 or pl < 1e-6:
+        # one (or both) looking straight down: compare z
+        return float(actual[2]) * float(planned[2])
+    return (ax * px + ay * py) / (al * pl)
+
+
+def camera_render_check(plan, samples=None):
+    """Compare rendered camera samples to camera_plan. Fail if a sample's
+    look-direction does not match the planned beat angle at that u.
+
+    Yaw (XY) is compared so isolate look-at recentering (mostly pitch) does
+    not false-fail. A planned 'top' must look downward.
+    """
+    if isinstance(plan, (str, Path)):
+        plan = json.loads(Path(plan).read_text())
+    if samples is None:
+        samples = (plan or {}).get("samples")
+    if isinstance(samples, (str, Path)):
+        samples = json.loads(Path(samples).read_text())
+    beats = list((plan or {}).get("beats") or [])
+    why = []
+    if not beats:
+        return {"ok": False, "why": ["no camera plan beats"], "mismatches": 0, "n": 0}
+    if not samples:
+        return {"ok": False, "why": ["no rendered camera samples to compare to camera_plan"], "mismatches": 0, "n": 0}
+
+    def beat_at(u):
+        hit = beats[0]
+        for b in beats:
+            if float(u) + 1e-9 >= float(b.get("u0") or 0):
+                hit = b
+        return hit
+
+    mismatches = 0
+    rows = []
+    for s in samples:
+        u = float(s.get("u") or 0)
+        beat = beat_at(u)
+        planned = beat.get("angle")
+        actual = s.get("view")
+        planned_view = beat.get("view") or s.get("planned_view")
+        align = _view_align(actual, planned_view)
+        looking_down = bool(actual) and len(actual) >= 3 and float(actual[2]) < -0.50
+        if planned == "top":
+            ok = looking_down
+        else:
+            ok = align is not None and align >= 0.75
+        if not ok:
+            mismatches += 1
+            if len(why) < 10:
+                why.append(
+                    f"u={u:.3f} planned {planned} align={None if align is None else round(align, 3)} "
+                    f"down={looking_down} view={actual}"
+                )
+        rows.append({
+            "u": u,
+            "planned": planned,
+            "align": None if align is None else round(align, 3),
+            "looking_down": looking_down,
+            "ok": ok,
+        })
+    if mismatches:
+        why.append(f"{mismatches}/{len(samples)} samples mismatch camera_plan")
+    return {
+        "ok": not why,
+        "why": why,
+        "mismatches": mismatches,
+        "n": len(samples),
+        "rows": rows,
+    }
 
 
 def check_dir(folder: str | Path, pattern="still_*.jpg") -> list[dict]:

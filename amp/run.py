@@ -88,8 +88,26 @@ def produce(sb_path, sb, out, dmin=45, dmax=90, verbose=False):
             continue
         focus_samples.append({"path": str(frames[len(frames) // 2]), "caption_bbox": boxes[i]["bbox"],
                               "label": v.get("label", str(i))})
+    camera_plan = None
+    all_samples = []
+    for sc in sb.get("scenes") or []:
+        fd = (sc.get("visual") or {}).get("frames")
+        if not fd:
+            continue
+        pj = Path(fd) / "camera_plan.json"
+        if not pj.exists():
+            continue
+        try:
+            doc = json.loads(pj.read_text())
+        except Exception:
+            continue
+        if camera_plan is None:
+            camera_plan = {k: v for k, v in doc.items() if k != "samples"}
+        all_samples.extend(doc.get("samples") or [])
+    if camera_plan is not None:
+        camera_plan["samples"] = all_samples
     rep = qa.run(out / f"{sb['id']}.mp4", (dmin, dmax), caption_report=cap, shorts=sb.get("qa_shorts"), spans=spans,
-                 focus_samples=focus_samples); step("qa", t)
+                 focus_samples=focus_samples, camera_plan=camera_plan); step("qa", t)
     log.update(windows=windows, total=round(total, 3), frames=n, captions=cap, qa=rep, spans=spans, wall_s=round(time.time() - t0, 2))
     (out / "render_log.json").write_text(json.dumps(log, indent=2))
     if verbose: print(json.dumps(log, indent=2))

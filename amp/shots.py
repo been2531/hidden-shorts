@@ -164,6 +164,90 @@ def _enrich_camera_rhythm(params, gap_s=1.55):
     params["camera"] = cam
 
 
+
+_GENERIC_LABELS = {
+    "hold", "hook", "latch", "loop", "overview", "reveal", "spread", "glow",
+    "wide", "pack", "turn", "close", "runaway", "heat", "explode",
+    "reassemble", "reassembled", "the", "a", "an", "of", "in", "on", "to",
+}
+
+
+def _timed_focus_parts(spec):
+    """Parse authored [[u, names], ...] focus_parts into (u, names) pairs."""
+    if not (isinstance(spec, list) and spec and not isinstance(spec[0], str)):
+        return []
+    out = []
+    for k in spec:
+        if isinstance(k, (list, tuple)) and k:
+            out.append((float(k[0]), k[1] if len(k) > 1 else None))
+        elif isinstance(k, dict):
+            tu = k.get("u", k.get("u0"))
+            if tu is not None:
+                out.append((float(tu), k.get("parts")))
+    return out
+
+
+def match_focus_parts(label, part_names):
+    """Map a scene label like pcm_hold / cell_close onto object part names."""
+    import re
+    tokens = re.findall(r"[a-z0-9]+", (label or "").lower())
+    stems = []
+    for t in tokens:
+        if t in _GENERIC_LABELS:
+            continue
+        stems.append(t)
+        if t.endswith("s") and len(t) > 3:
+            stems.append(t[:-1])
+    found = []
+    for n in part_names:
+        nl = (n or "").lower()
+        if not nl:
+            continue
+        for t in stems:
+            if nl == t or nl.startswith(t) or (t.startswith(nl) and len(nl) >= 3):
+                found.append(n)
+                break
+    return found
+
+
+def ensure_focus_parts(params, sb):
+    """Make sure params.focus_parts has a beat at every storyboard scene window.
+
+    Committed object JSONs often have no focus_parts, which collapsed the
+    camera plan to a single front beat — so every full-episode shot used the
+    hook angle even when a stills run (with local dirty objects) planned
+    top/side/3-4. Scene labels map onto part names; an authored object key
+    wins when its u falls inside that scene's window.
+    """
+    if not sb:
+        return params
+    part_names = [p.get("name") for p in (params.get("parts") or []) if p.get("name")]
+    authored = _timed_focus_parts(params.get("focus_parts"))
+    beats = []
+    for sc in sb.get("scenes") or []:
+        v = sc.get("visual") or {}
+        raw = v.get("params") or {}
+        win = raw.get("window")
+        if not (isinstance(win, (list, tuple)) and len(win) >= 1):
+            continue
+        u0 = float(win[0])
+        u1 = float(win[1]) if len(win) > 1 else u0 + 1e-4
+        names = None
+        for tu, nm in authored:
+            if u0 - 1e-4 <= tu < u1 - 1e-6:
+                names = nm
+                break
+        if names is None:
+            names = match_focus_parts(v.get("label") or "", part_names) or None
+        beats.append([round(u0, 5), names])
+    if not beats:
+        return params
+    if beats[0][0] > 1e-6:
+        beats.insert(0, [0.0, None])
+    params["focus_parts"] = beats
+    return params
+
+
 def apply_house_look(params, scene, idx, visual, raw_params, sb):
     """Benchmark defaults on every assembly shot Routinizer renders via amp.make_episode.
 
@@ -176,6 +260,7 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
     Explicit storyboard params.window / timeline.ghost=false / push_in=false win.
     """
     params = dict(params)
+    ensure_focus_parts(params, sb)
     params["bg"] = list(CREAM)  # house void; do not keep an object's older cream
     if params.get("floor"):
         params["floor"] = False
@@ -328,9 +413,13 @@ def resolve(sb, log=print):
         rep["pen"] = {"shots": 0, "hits": 0, "seconds": 0.0, "frames": 0}
     for owner, slot, v, out, fps, hit in todo:
         if pen_on:   # look "pen": swap rendered frames for pen-ink frames (cached separately; the 3D render cache is reused)
+            src_plan = out / "camera_plan.json"
             pout, phit, pdt = pen.cached(out, CACHE / "pen", OW, OH, params=({"style": sb["pen_style"]} if sb.get("pen_style") else {}) | (v.get("pen") or {}) or None)
             rep["pen"]["shots"] += 1; rep["pen"]["hits"] += int(phit); rep["pen"]["seconds"] += pdt
             if not phit: rep["pen"]["frames"] += json.loads((pout / "pen.json").read_text())["frames"]
+            if src_plan.exists():
+                import shutil
+                shutil.copy2(src_plan, pout / "camera_plan.json")
             out = pout
         nv = {"type": "footage", "frames": str(out), "src_fps": fps, "fit": v.get("fit", True), "label": v.get("label", out.name)}
         for k in ("cue", "key", "offset", "speed"):

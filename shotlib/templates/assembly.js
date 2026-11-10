@@ -319,16 +319,19 @@ function applyAutoFrame(S, parts, p, u, extras) {
   }
   if (!vis.length) return;
 
-  // Size to every visible part. Named focus may zoom in only when nothing
-  // else is on screen; otherwise a macro crops ghosted siblings that QA
-  // still sees (charger USB-C, floppy shutter, battery cells).
-  const want = resolveFocusNames(p.focus_parts, u == null ? 0 : u);
+  // Named focus_parts isolate: the focus part fills the frame (BMS board,
+  // not the whole ghosted pack). Ghosted siblings may clip; they stay in
+  // view only when doing so would not shrink the focus below ~60%.
+  const beatFocus = p._cam_beat && p._cam_beat.focus;
+  const want = (Array.isArray(beatFocus) && beatFocus.length)
+    ? beatFocus
+    : resolveFocusNames(p.focus_parts, u == null ? 0 : u);
   let foc = vis;
+  let isolating = false;
   if (Array.isArray(want) && want.length) {
     const allow = new Set(want);
     const named = vis.filter(r => allow.has(r.name));
-    const extraVis = vis.filter(r => !allow.has(r.name));
-    if (named.length && !extraVis.length) foc = named;
+    if (named.length) { foc = named; isolating = true; }
   }
 
   const focPts = collectWorldPoints(foc);
@@ -378,8 +381,12 @@ function applyAutoFrame(S, parts, p, u, extras) {
     minDist);
   let dist = Math.max(minDist, need);
   // Honor a sane authored distance if it is already farther than the minimum.
-  const authored = cam.position.distanceTo(center);
-  if (authored > dist && authored < dist * 4) dist = authored;
+  // Skip this when isolating a named part: the authored pose frames the whole
+  // pack and would leave a BMS board as a faint line.
+  if (!isolating) {
+    const authored = cam.position.distanceTo(center);
+    if (authored > dist && authored < dist * 4) dist = authored;
+  }
 
   const viewP = new THREE.Vector3();
   const safe = { x0: SAFE_X0 * W, x1: SAFE_X1 * W, y0: SAFE_Y0 * H, y1: SAFE_Y1 * H };
@@ -652,15 +659,14 @@ function buildCamPlan(S, parts, p) {
   });
   if (nC) center.multiplyScalar(1 / nC);
 
-  const used = new Set();
-  let prev = hookAngle;
+  const home = 'front';
   let prevMove = null;
   const out = [];
   for (const beat of beats) {
     const pts = pointsForBeat(parts, beat, lastIdx, p);
     const scores = {};
     CAM_ANGLES.forEach(a => { scores[a] = scoreView(S.camera, views[a], center, pts); });
-    let angle = prev, justified = true, reason;
+    let angle = home, justified = true, reason;
     if (beat.idx === 0) {
       angle = hookAngle;
       reason = `hook opening (${angle})`;
@@ -668,31 +674,30 @@ function buildCamPlan(S, parts, p) {
       angle = out[0].angle;
       reason = 'loop matches hook';
     } else {
-      const prevScore = scores[prev] || 0;
-      let best = prev, bestScore = prevScore;
-      for (const a of CAM_ANGLES) {
-        if (a !== prev && used.has(a)) continue;
-        const s = scores[a] || 0;
-        if (s > bestScore) { best = a; bestScore = s; }
-      }
-      if (best !== prev && ((prevScore <= 1e-8 && bestScore > 0) || bestScore >= prevScore * CAM_CLEAR)) {
-        angle = best;
-        const ratio = prevScore > 1e-8 ? (bestScore / prevScore) : Infinity;
-        reason = `${best} shows focus ${ratio === Infinity ? 'new' : ratio.toFixed(2) + 'x'} vs ${prev}`;
+      // Front is home. Switch away only when this beat has named focus parts
+      // AND another view shows them clearly more (>= CAM_CLEAR x vs front).
+      // Wide / explode beats with no isolate stay front; the next beat
+      // returns to front unless it has its own justification.
+      const isolateFocus = Array.isArray(beat.names) && beat.names.length;
+      const homeScore = scores[home] || 0;
+      if (!isolateFocus) {
+        angle = home;
+        reason = `home ${home}; no isolate focus to justify a new angle`;
       } else {
-        angle = prev;
-        justified = true;
-        if (best !== prev) {
-          reason = `keep ${prev}; ${best} only ${(bestScore / Math.max(prevScore, 1e-8)).toFixed(2)}x (need ${CAM_CLEAR}x)`;
+        let best = home, bestScore = homeScore;
+        for (const a of CAM_ANGLES) {
+          if (a === home) continue;
+          const s = scores[a] || 0;
+          if (s > bestScore) { best = a; bestScore = s; }
+        }
+        if (best !== home && ((homeScore <= 1e-8 && bestScore > 0) || bestScore >= homeScore * CAM_CLEAR)) {
+          angle = best;
+          const ratio = homeScore > 1e-8 ? (bestScore / homeScore) : Infinity;
+          reason = `${best} shows focus ${ratio === Infinity ? 'new' : ratio.toFixed(2) + 'x'} vs ${home}`;
         } else {
-          let blocked = null, blockedScore = bestScore;
-          for (const a of CAM_ANGLES) {
-            if (a === prev) continue;
-            const s = scores[a] || 0;
-            if (s > blockedScore) { blocked = a; blockedScore = s; }
-          }
-          if (blocked && used.has(blocked)) reason = `keep ${prev}; ${blocked} scores higher but already used`;
-          else reason = `keep ${prev}; still the most visible unused angle`;
+          angle = home;
+          if (best !== home) reason = `home ${home}; ${best} only ${(bestScore / Math.max(homeScore, 1e-8)).toFixed(2)}x (need ${CAM_CLEAR}x)`;
+          else reason = `home ${home}; no other angle is ${CAM_CLEAR}x more visible`;
         }
       }
     }
@@ -703,8 +708,6 @@ function buildCamPlan(S, parts, p) {
     // slow one-way push-in, never back-to-back with the previous beat.
     if (beat.idx !== 0 && beat.idx !== lastIdx && isolate && prevMove !== 'push-in') move = 'push-in';
     prevMove = move;
-    used.add(angle);
-    prev = angle;
     const view = views[angle];
     const dist = 8;
     function posAt(k) {
@@ -727,6 +730,7 @@ function buildCamPlan(S, parts, p) {
   }
   return {
     hook_angle: hookAngle,
+    home_angle: home,
     center: center.toArray().map(v => Math.round(v * 1000) / 1000),
     beats: out,
   };
@@ -773,6 +777,26 @@ function applyBeatPush(S, p, u) {
   }
 }
 
+
+function recordCamSample(S, p, u) {
+  const view = new THREE.Vector3();
+  S.camera.getWorldDirection(view);
+  const beat = p._cam_beat;
+  const sample = {
+    u: +(+u).toFixed(5),
+    planned_angle: beat ? beat.angle : null,
+    planned_view: beat && beat.view ? beat.view : null,
+    pos: [S.camera.position.x, S.camera.position.y, S.camera.position.z].map(v => Math.round(v * 1000) / 1000),
+    view: view.toArray().map(v => Math.round(v * 1000) / 1000),
+  };
+  p._cam_samples = p._cam_samples || [];
+  p._cam_samples.push(sample);
+  if (p._cam_plan) p._cam_plan.samples = p._cam_samples;
+  if (typeof window !== 'undefined') {
+    window.__camPlan = p._cam_plan || window.__camPlan;
+    window.__camSamples = p._cam_samples;
+  }
+}
 
 export async function build(S, p) {
   // sRGB cream so rendered pixels stay about #F4EFE4 (K.col would treat the
@@ -1263,5 +1287,6 @@ export async function build(S, p) {
     applyAutoFrame(S, parts, p, u, extras);
     if (p.camera_rules !== false && !p._scaleCam) applyBeatPush(S, p, u);
     if (T.shake && shake > 0) { camBase.copy(S.camera.position); const a = T.shake * shake; S.camera.position.set(camBase.x + a * Math.sin(u * 4000), camBase.y, camBase.z + a * Math.cos(u * 5100)); }
+    if (p.camera_rules !== false && !p._scaleCam && !p.mask_pass) recordCamSample(S, p, u);
   } };
 }

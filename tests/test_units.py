@@ -305,14 +305,67 @@ def test_camera_path_check():
     u = camera_path_check(unjust)
     assert not u["ok"] and any("unjustified" in w for w in u["why"]), u
 
-    reuse = {"beats": [
-        {"idx": 0, "angle": "front", "move": "push-in", "justified": True, "path": []},
-        {"idx": 1, "angle": "side", "move": "static", "justified": True, "path": []},
-        {"idx": 2, "angle": "front", "move": "static", "justified": True, "reason": "back to front too soon", "path": []},
+    # Front is home and may recur (front -> side -> front).
+    home = {"home_angle": "front", "beats": [
+        {"idx": 0, "angle": "front", "move": "static", "justified": True, "path": []},
+        {"idx": 1, "angle": "side", "move": "static", "justified": True, "reason": "side shows focus 1.40x vs front", "path": []},
+        {"idx": 2, "angle": "front", "move": "static", "justified": True, "reason": "home front", "path": []},
         {"idx": 3, "angle": "front", "move": "static", "justified": True, "reason": "loop matches hook", "path": []},
     ]}
-    x = camera_path_check(reuse)
-    assert not x["ok"] and any("reuses" in w for w in x["why"]), x
+    h = camera_path_check(home)
+    assert h["ok"], h
+
+    # Non-front reused back-to-back without justification fails.
+    keep = {"home_angle": "front", "beats": [
+        {"idx": 0, "angle": "front", "move": "static", "justified": True, "path": []},
+        {"idx": 1, "angle": "side", "move": "static", "justified": True, "path": []},
+        {"idx": 2, "angle": "side", "move": "static", "justified": False, "reason": "lingering", "path": []},
+    ]}
+    k = camera_path_check(keep)
+    assert not k["ok"] and any("keeps" in w or "unjustified" in w for w in k["why"]), k
+
+
+def test_camera_render_check():
+    from tools.frame_check import camera_render_check
+    plan = {
+        "home_angle": "front",
+        "beats": [
+            {"idx": 0, "u0": 0.0, "u1": 0.5, "angle": "front", "view": [0, -1, 0.2], "move": "static", "justified": True},
+            {"idx": 1, "u0": 0.5, "u1": 1.0, "angle": "top", "view": [0.2, -0.3, -0.93], "move": "static", "justified": True},
+        ],
+        "samples": [
+            {"u": 0.1, "view": [0.02, -0.98, 0.18]},
+            {"u": 0.7, "view": [0.15, -0.25, -0.95]},
+        ],
+    }
+    ok = camera_render_check(plan)
+    assert ok["ok"], ok
+
+    bad = dict(plan)
+    bad["samples"] = [
+        {"u": 0.1, "view": [0.02, -0.98, 0.18]},
+        {"u": 0.7, "view": [0.02, -0.98, 0.18]},  # still front during a top beat
+    ]
+    b = camera_render_check(bad)
+    assert not b["ok"] and b["mismatches"] >= 1, b
+
+
+def test_ensure_focus_parts_from_storyboard():
+    from amp.shots import ensure_focus_parts, match_focus_parts
+    names = ["housing", "cell0", "cell7", "pcm", "tray"]
+    assert "pcm" in match_focus_parts("pcm_hold", names)
+    assert "cell7" in match_focus_parts("cell_close", names)
+    params = {"parts": [{"name": n} for n in names]}
+    sb = {"scenes": [
+        {"visual": {"label": "hook_latch", "params": {"window": [0.0, 0.1]}}},
+        {"visual": {"label": "pcm_hold", "params": {"window": [0.65, 0.73]}}},
+        {"visual": {"label": "loop_reassembled", "params": {"window": [0.87, 1.0]}}},
+    ]}
+    ensure_focus_parts(params, sb)
+    fp = params["focus_parts"]
+    assert fp[0][0] == 0.0
+    pcm = [b for b in fp if abs(b[0] - 0.65) < 1e-6][0]
+    assert pcm[1] == ["pcm"], pcm
 
 
 if __name__ == "__main__":

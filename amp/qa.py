@@ -36,7 +36,7 @@ def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, short
         import sys
         from pathlib import Path as _P
         sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-        from tools.frame_check import focus_clear_of_caption, composition_check, autoframe_check, story_structure_check, camera_path_check
+        from tools.frame_check import focus_clear_of_caption, composition_check, autoframe_check, story_structure_check, camera_path_check, camera_render_check
         rows = []
         comps = []
         autos = []
@@ -76,10 +76,13 @@ def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, short
         from pathlib import Path as _P2
         import sys as _sys
         _sys.path.insert(0, str(_P2(__file__).resolve().parents[1]))
-        from tools.frame_check import camera_path_check
+        from tools.frame_check import camera_path_check, camera_render_check
         cp = camera_path_check(camera_plan)
         c["camera_path_ok"] = bool(cp.get("ok"))
         extra["camera"] = cp
+        cr = camera_render_check(camera_plan)
+        c["camera_render_matches_plan"] = bool(cr.get("ok"))
+        extra["camera_render"] = cr
     if shorts:   # YouTube-Shorts format checks (benchmark-derived): hook timing, beat pacing, seamless loop
         sd2 = subprocess.run(["ffmpeg", "-i", str(mp4), "-vn", "-af", "silencedetect=n=-35dB:d=0.05", "-f", "null", "-"], capture_output=True, text=True).stderr
         m0 = re.search(r"silence_start: (-?[\d.]+)\s.*?silence_end: ([\d.]+)", sd2, re.S)
