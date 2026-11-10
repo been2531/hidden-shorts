@@ -77,6 +77,20 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
     if "window" not in raw_params and (idx == 0 or scene.get("action")):
         sec = float(visual.get("seconds") or 3.0)
         params["window"] = [0.0, min(1.0, sec / T)]
+    cue = scene.get("scale_cue") or visual.get("scale_cue")
+    if cue in {"coin", "hand"}:
+        extras = list(params.get("extras") or [])
+        if not any((e or {}).get("type") == cue for e in extras):
+            extras.append({"type": cue})
+        params["extras"] = extras
+    mb_win = []
+    if params.get("intro"):
+        mb_win.append([params["intro"]["start"], params["intro"]["end"]])
+    if params.get("outro"):
+        mb_win.append([params["outro"]["start"], params["outro"]["end"]])
+    if mb_win:
+        params.setdefault("motion_blur", {"shutter": 0.33, "samples": 3})
+        params["motion_blur_windows"] = mb_win
     return params
 
 def _key(d): return hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:12]

@@ -81,11 +81,25 @@ warnings so already-scheduled titles still publish.
 - Storyboard `caption_style` should be `keyword_chunks`.
 - Each scene may set `caption` or `captions` to a 2–5 word chunk. TTS /
   `narration` stays the full sourced ~38–40 s script.
-- Burned-in captions sit in the lower third, no box, no underline.
+- Burned-in captions sit in the *upper* lower third (`margin_v` 520–560,
+  text bottom near y 1360–1400 on 1080×1920) with `MarginR` ≈ 200 so they
+  clear the Shorts title/Subscribe overlay and the right button rail. No
+  box, no underline. QA/`frame_check.caption_safe` fails if a caption bbox
+  enters that unsafe zone.
 - The first scene’s hook SFX (click, key, crack, fold) must be louder than
   later whooshes (`gain_db` less negative — template uses −6 vs −18).
 - The last narration line stays unfinished so it loops into line 1
-  (the pen’s “So now you know why”).
+  (the pen’s “So now you know why”), and the last 2–3 s also carry a
+  leftover fact plus a question.
+- Every storyboard and publish JSON needs `firstComment`: a specific
+  question that invites a reply (not “like / subscribe / comment below”).
+  `tools/youtube_upload.py` logs the field but does **not** post or pin
+  it. Routinizer's Hidden upload also does not: the Hidden channel has
+  no `pending_comments` queue (that path is GlobeFlip-only), and pinning
+  is Studio-only (not in the YouTube Data API).
+- Optional `scale_cue`: `coin`, `hand`, or `in_use` — a silent scale
+  reference on the same cream void, not a boxed label.
+
 
 Routinizer only runs `amp.make_episode` from this repo — it does not
 re-implement the timeline. The production path already honors the list
@@ -118,6 +132,14 @@ up a READY commit and runs `python3 -m amp.make_episode`, this repo:
    unfinished so it reads into line 1.
 7. **Thumbnails.** Never upload or replace `out/thumbs/*_final.jpg`
    without owner approval.
+7b. **Safe-zone captions.** `margin_v` 540 and `MarginR` 200; QA fails
+    a caption bbox that hits the title bar or right rail.
+7c. **Contrast.** Stronger cooler rim; silver albedo capped below cream.
+7d. **Scale / ending / pin.** Honors `scale_cue`, leftover-fact + question
+    + loop line, and requires `firstComment`.
+7e. **Bevels and motion blur.** Default small bevels and mild roughness
+    variation (no scratches, no shallow DoF). Short-shutter motion blur
+    on explode/reassemble only.
 8. **READY gate.** If `tools/storyboard_check.py` fails a board marked
    READY (missing action tag or likeness), do not treat it as renderable.
 9. **Titles.** Use the publish JSON title as written; do not rewrite it

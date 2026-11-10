@@ -11,6 +11,8 @@ from pathlib import Path
 CREAM = (244, 239, 228)  # #F4EFE4
 MIN_FILL = 0.60
 MAX_FILL = 0.80
+# Organic Shorts overlay on 1080×1920 (title/Subscribe ~y 1520, right rail 192 px)
+SAFE_ZONE = {"top": 288, "bottom": 1520, "left": 48, "right": 888}
 
 
 def subject_bbox(im):
@@ -63,6 +65,49 @@ def fill_ratio(path: str | Path) -> dict:
         "ok": note is None or fill >= MIN_FILL,
     }
 
+
+
+def scale_safe(w, h):
+    sx, sy = w / 1080, h / 1920
+    z = SAFE_ZONE
+    return {"top": z["top"] * sy, "bottom": z["bottom"] * sy, "left": z["left"] * sx, "right": z["right"] * sx}
+
+
+def caption_safe(bbox, w=1080, h=1920):
+    """Fail if a caption bbox [x0,y0,x1,y1] enters the Shorts title bar or right rail."""
+    if not bbox or len(bbox) != 4:
+        return {"ok": False, "why": ["no bbox"]}
+    z = scale_safe(w, h)
+    x0, y0, x1, y1 = bbox
+    why = []
+    if y0 < z["top"]:
+        why.append(f"top {y0:.0f} < {z['top']:.0f}")
+    if y1 > z["bottom"]:
+        why.append(f"bottom {y1:.0f} > {z['bottom']:.0f} (title/subscribe overlay)")
+    if x0 < z["left"]:
+        why.append(f"left {x0:.0f} < {z['left']:.0f}")
+    if x1 > z["right"]:
+        why.append(f"right {x1:.0f} > {z['right']:.0f} (button rail)")
+    return {"ok": not why, "bbox": [int(x0), int(y0), int(x1), int(y1)], "why": why, "safe_zone": {k: round(v, 1) for k, v in z.items()}}
+
+
+def part_bg_contrast(path):
+    """Part-vs-background luma contrast (median) and full-frame p90-p10."""
+    from PIL import Image
+    import numpy as np
+    im = Image.open(path).convert("RGB")
+    a = np.asarray(im).astype(np.float32)
+    L = (0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]) / 255.0
+    dist = np.abs(a - np.array(CREAM, dtype=np.float32)).sum(-1)
+    bg, part = dist <= 48, dist > 48
+    out = {"path": str(path)}
+    if part.any() and bg.any():
+        out["part_median"] = round(float(np.median(L[part])), 3)
+        out["bg_median"] = round(float(np.median(L[bg])), 3)
+        out["part_vs_bg"] = round(abs(out["part_median"] - out["bg_median"]), 3)
+    flat = L.reshape(-1)
+    out["p90_p10"] = round(float(np.percentile(flat, 90) - np.percentile(flat, 10)), 3)
+    return out
 
 def check_dir(folder: str | Path, pattern="still_*.jpg") -> list[dict]:
     folder = Path(folder)

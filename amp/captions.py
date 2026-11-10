@@ -4,7 +4,12 @@ import re
 from PIL import ImageFont
 from .config import W, H, FONT_BODY, CAPTION_FONT_NAME
 
-SIZE, MARGIN_X, MARGIN_V = 76, 90, 560   # MarginV keeps captions above Shorts/Reels/TikTok bottom UI
+SIZE, MARGIN_X, MARGIN_V = 76, 90, 540   # MarginV: text bottom at y=1380 (upper lower-third)
+MARGIN_R = 200   # keep lines left of the Shorts button rail (x 888 on 1080)
+# Organic Shorts overlay on 1080×1920: title/Subscribe from ~y 1520, right rail 192 px.
+# Google vertical-ad box is stricter (bottom 672 → y 1248); we target the organic chrome
+# so captions stay in the lower third (text bottom ≈ 1360–1400) without sitting under the title.
+SAFE_ZONE = {"top": 288, "bottom": 1520, "left": 48, "right": 888}  # 1080×1920
 HILITE = "&H0000D7FF&"  # BGR -> amber
 
 def _t(s):
@@ -30,7 +35,7 @@ PEN = {"primary": "&H00221E1C", "outline_c": "&H00F2F6F7", "back": "&H00F2F6F7",
 # "premium" (assembly default since 2026-11-03 21:15 KST): phrase-aware chunks (clause boundaries, never end a chunk on a
 # function word), <= 2 balanced lines, Pretendard ExtraBold ink text with a thin paper edge, fixed size, lower third
 # (bottom of text at ~82 % of frame height, 345 px above the bottom = clear of Shorts UI), gentle fade/scale-in.
-PREMIUM = {"font": "Pretendard ExtraBold", "size": 66, "margin_v": 345, "line_chars": 22, "chunk_chars": 44, "max_px": 820, "outline": 3,
+PREMIUM = {"font": "Pretendard ExtraBold", "size": 66, "margin_v": 540, "line_chars": 22, "chunk_chars": 44, "max_px": 820, "outline": 3,
            "primary": "&H00221E1C", "outline_c": "&H00EAF0F3"}
 _FUNC = set("a an the of to in on at by for and or but so with into onto from that this it its is as".split())
 
@@ -72,7 +77,7 @@ def _build_premium(words, out_path, total_dur):
     for ci, ch in enumerate(chunks):
         text = two_lines(" ".join(x["w"] for x in ch), P["line_chars"], fits=lambda t: font.getlength(t) <= P["max_px"])
         for line in text.split("\\N"):
-            if font.getlength(line) > W - 2 * MARGIN_X: overflow.append({"text": line, "px": round(font.getlength(line))})
+            if font.getlength(line) > W - MARGIN_X - MARGIN_R: overflow.append({"text": line, "px": round(font.getlength(line))})
         end = min(ch[-1]["e"] + 0.25, chunks[ci + 1][0]["s"] if ci + 1 < len(chunks) else total_dur)
         events.append(f"Dialogue: 0,{_t(ch[0]['s'])},{_t(end)},Cap,,0,0,0,,{{\\fad(70,50)\\fscx96\\fscy96\\t(0,120,\\fscx100\\fscy100)}}" + text)
     head = f"""[Script Info]
@@ -84,7 +89,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{P["font"]},{P["size"]},{P["primary"]},&H00FFFFFF,{P["outline_c"]},&H00000000,0,0,0,0,100,100,0.5,0,1,{P["outline"]},0,2,{MARGIN_X},{MARGIN_X},{P["margin_v"]},1
+Style: Cap,{P["font"]},{P["size"]},{P["primary"]},&H00FFFFFF,{P["outline_c"]},&H00000000,0,0,0,0,100,100,0.5,0,1,{P["outline"]},0,2,{MARGIN_X},{MARGIN_R},{P["margin_v"]},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -95,7 +100,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 # "keywords" (owner 2026-11-03 22:01 KST: visuals first, captions = only key words / numbers, large): one short keyword
 # card per idea (scene "keywords": [{"text": "TEARDROP", "cue": "teardrop", "sub"?: "< 4 mm"}]), shown from its cue word
 # to the next keyword (or scene end), big Pretendard ExtraBold ink + optional smaller second line, same lower-third band.
-KEYWORDS = {"font": "Pretendard ExtraBold", "size": 118, "sub_size": 64, "margin_v": 330, "max_px": 900, "outline": 4,
+KEYWORDS = {"font": "Pretendard ExtraBold", "size": 118, "sub_size": 64, "margin_v": 540, "max_px": 780, "outline": 4,
             "primary": "&H00221E1C", "accent": "&H009C961E", "outline_c": "&H00EAF0F3"}
 
 def keyword_events(sb, windows, words):
@@ -120,7 +125,7 @@ def _build_keywords(events_in, out_path, total_dur):
     for text, sub, s, e in events_in:
         fs = P["size"]
         while fs > 70 and ImageFont.truetype(FONT_TITLE, fs).getlength(text) > P["max_px"]: fs -= 4
-        if ImageFont.truetype(FONT_TITLE, fs).getlength(text) > W - 2 * MARGIN_X: overflow.append({"text": text, "px": round(font.getlength(text))})
+        if ImageFont.truetype(FONT_TITLE, fs).getlength(text) > W - MARGIN_X - MARGIN_R: overflow.append({"text": text, "px": round(font.getlength(text))})
         body = f"{{\\fs{fs}}}" + text + (f"\\N{{\\fs{P['sub_size']}\\c{P['accent']}}}" + sub if sub else "")
         events.append(f"Dialogue: 0,{_t(s)},{_t(min(e, total_dur))},Key,,0,0,0,,{{\\fad(90,80)\\fscx92\\fscy92\\t(0,140,\\fscx100\\fscy100)}}" + body)
     head = f"""[Script Info]
@@ -132,13 +137,14 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Key,{P["font"]},{P["size"]},{P["primary"]},&H00FFFFFF,{P["outline_c"]},&H00000000,0,0,0,0,100,100,1,0,1,{P["outline"]},0,2,{MARGIN_X},{MARGIN_X},{P["margin_v"]},1
+Style: Key,{P["font"]},{P["size"]},{P["primary"]},&H00FFFFFF,{P["outline_c"]},&H00000000,0,0,0,0,100,100,1,0,1,{P["outline"]},0,2,{MARGIN_X},{MARGIN_R},{P["margin_v"]},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     out_path.write_text(head + "\n".join(events) + "\n")
-    return {"events": len(events), "chunks": len(events), "overflow": overflow, "style": "keywords"}
+    safe = check_safe_zone(events_in)
+    return {"events": len(events), "chunks": len(events), "overflow": overflow, "style": "keywords", "safe_zone": safe}
 
 def pick_keyword_chunk(text, lo=2, hi=5):
     """2–5 content words from a caption or narration line."""
@@ -174,11 +180,11 @@ def build_ass(words, out_path, total_dur, style="default", keywords=None):
     up = (lambda x: x) if z else str.upper
     font = ImageFont.truetype(FONT_BODY, size, index=1)  # KR face in ttc
     overflow, events = [], []
-    chunks = chunk(words, max_chars=ZACK["max_chars"] if z else 20, fits=lambda txt: font.getlength(txt) <= W - 2 * MARGIN_X)
+    chunks = chunk(words, max_chars=ZACK["max_chars"] if z else 20, fits=lambda txt: font.getlength(txt) <= W - MARGIN_X - MARGIN_R)
     for ci, ch in enumerate(chunks):
         text = up(" ".join(x["w"] for x in ch))
         width = font.getlength(text)
-        if width > W - 2 * MARGIN_X: overflow.append({"text": text, "px": round(width)})
+        if width > W - MARGIN_X - MARGIN_R: overflow.append({"text": text, "px": round(width)})
         end_chunk = min(ch[-1]["e"] + 0.15, chunks[ci + 1][0]["s"] if ci + 1 < len(chunks) else total_dur)
         if z:
             events.append(f"Dialogue: 0,{_t(ch[0]['s'])},{_t(end_chunk)},Cap,,0,0,0,,{{\\fscx92\\fscy92\\t(0,90,\\fscx100\\fscy100)}}" + text); continue
@@ -196,10 +202,58 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{CAPTION_FONT_NAME},{size},{PEN["primary"] if pen else "&H00FFFFFF"},&H00FFFFFF,{PEN["outline_c"] if pen else "&H00000000"},{PEN["back"] if pen else "&H80000000"},1,0,0,0,100,100,0,0,1,{PEN["outline"] if pen else ZACK["outline"] if z else 7},{PEN["shadow"] if pen else ZACK["shadow"] if z else 2},2,{MARGIN_X},{MARGIN_X},{mv},1
+Style: Cap,{CAPTION_FONT_NAME},{size},{PEN["primary"] if pen else "&H00FFFFFF"},&H00FFFFFF,{PEN["outline_c"] if pen else "&H00000000"},{PEN["back"] if pen else "&H80000000"},1,0,0,0,100,100,0,0,1,{PEN["outline"] if pen else ZACK["outline"] if z else 7},{PEN["shadow"] if pen else ZACK["shadow"] if z else 2},2,{MARGIN_X},{MARGIN_R},{mv},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     out_path.write_text(head + "\n".join(events) + "\n")
     return {"events": len(events), "chunks": len(chunks), "overflow": overflow}
+
+
+def estimate_bboxes(events_in, size=None, margin_v=None):
+    """[(text, x0, y0, x1, y1)] in 1080×1920 from keyword/chunk events."""
+    from .config import FONT_TITLE
+    P = KEYWORDS
+    size = size or P["size"]
+    mv = margin_v if margin_v is not None else P["margin_v"]
+    font = ImageFont.truetype(FONT_TITLE, size)
+    out = []
+    bottom = H - mv
+    for ev in events_in or []:
+        text = ev[0] if isinstance(ev, (list, tuple)) else ev
+        if not text:
+            continue
+        fs = size
+        while fs > 70 and ImageFont.truetype(FONT_TITLE, fs).getlength(text) > P["max_px"]:
+            fs -= 4
+        width = ImageFont.truetype(FONT_TITLE, fs).getlength(text)
+        height = fs + P.get("outline", 4) * 2
+        # Alignment 2 (bottom-center), clamped by MarginL / MarginR
+        x0 = max(MARGIN_X, min((W - width) / 2, W - MARGIN_R - width))
+        x1 = x0 + width
+        y1 = bottom
+        y0 = y1 - height
+        out.append({"text": text, "bbox": [round(x0), round(y0), round(x1), round(y1)]})
+    return out
+
+
+def check_safe_zone(events_in, size=None, margin_v=None):
+    """Fail if any caption bbox enters the Shorts title bar, top chrome, or right rail."""
+    z = SAFE_ZONE
+    boxes = estimate_bboxes(events_in, size=size, margin_v=margin_v)
+    violations = []
+    for row in boxes:
+        x0, y0, x1, y1 = row["bbox"]
+        why = []
+        if y0 < z["top"]:
+            why.append(f"top {y0} < {z['top']}")
+        if y1 > z["bottom"]:
+            why.append(f"bottom {y1} > {z['bottom']} (title/subscribe overlay)")
+        if x0 < z["left"]:
+            why.append(f"left {x0} < {z['left']}")
+        if x1 > z["right"]:
+            why.append(f"right {x1} > {z['right']} (button rail)")
+        if why:
+            violations.append({"text": row["text"], "bbox": row["bbox"], "why": why})
+    return {"ok": not violations, "boxes": boxes, "violations": violations, "safe_zone": z}

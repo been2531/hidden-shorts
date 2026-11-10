@@ -124,6 +124,40 @@ def likeness_ok(sb: dict, path: Path):
     return errors, warns
 
 
+def first_comment_ok(doc):
+    """Every publish JSON (and new storyboard) needs a question-style pinned comment."""
+    text = (doc.get("firstComment") or "").strip()
+    if not text:
+        return ["missing firstComment (a question that invites a reply, posted and pinned after publish)"], []
+    if "?" not in text:
+        return ["firstComment must be a question (include '?')"], []
+    low = text.lower()
+    if any(bad in low for bad in ("subscribe", "like and", "comment below", "comment / like")):
+        return ["firstComment should not ask for likes/subscribes/comments"], []
+    return [], []
+
+
+def ending_surprise(sb):
+    """Last 2–3 s: leftover fact + a question, while the last line still loops into line 1."""
+    scenes = sb.get("scenes") or []
+    if not scenes:
+        return ["no scenes"], []
+    last = scenes[-1]
+    narr = (last.get("narration") or "").strip()
+    errors, warns = [], []
+    # leftover fact: more than a short loop fragment
+    if len(narr) < 40:
+        errors.append("last scene needs a leftover fact in the last 2–3 s (more than the loop fragment)")
+    q = last.get("ending_question") or last.get("question") or ""
+    if isinstance(q, dict):
+        q = q.get("text") or ""
+    blob = " ".join([narr, str(q), str(sb.get("firstComment") or ""), str(last.get("ending") or "")])
+    if "?" not in blob:
+        errors.append("last 2–3 s need a question (? in last narration, ending_question, or firstComment)")
+    return errors, warns
+
+
+
 def check_storyboard(path: Path):
     sb = _load(path)
     errors, warns = [], []
@@ -150,13 +184,19 @@ def check_storyboard(path: Path):
     errors += le; warns += lw
     ke, kw = likeness_ok(sb, path)
     errors += ke; warns += kw
+    fe, fw = first_comment_ok(sb)
+    errors += fe; warns += fw
+    ee, ew = ending_surprise(sb)
+    errors += ee; warns += ew
     return errors, warns
 
 
 def check_publish(path: Path):
     meta = _load(path)
     kind = kind_from_meta(meta)
-    return check_title(meta.get("title") or "", kind=kind, keywords=meta.get("title_keywords"))
+    err, warn = check_title(meta.get("title") or "", kind=kind, keywords=meta.get("title_keywords"))
+    fe, fw = first_comment_ok(meta)
+    return err + fe, warn + fw
 
 
 def main(argv=None):

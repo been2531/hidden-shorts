@@ -62,8 +62,8 @@ BEAT_LO, BEAT_HI, BEAT_TOL = 1.5, 4.0, 0.05
 DEFAULT_BEATS = {"in_use": 1.5, "assembled": 0.0, "explode": 2.2, "hold": 1.8, "reassemble": 2.2, "working": 2.0}
 # Named house materials (benchmark item 5). Shotlib parts may set material="brass".
 MATERIALS = {
-    "brushed_steel": dict(color=(0.70, 0.72, 0.75), metal=0.88, rough=0.38),
-    "chrome": dict(color=(0.82, 0.84, 0.86), metal=1.0, rough=0.12),
+    "brushed_steel": dict(color=(0.48, 0.50, 0.54), metal=0.88, rough=0.38),
+    "chrome": dict(color=(0.52, 0.55, 0.58), metal=1.0, rough=0.22),
     "anodized_aluminum": dict(color=(0.48, 0.54, 0.58), metal=0.62, rough=0.34),
     "abs_plastic": dict(color=(0.22, 0.38, 0.55), metal=0.0, rough=0.45),
     "glass": dict(color=(0.85, 0.92, 0.95), metal=0.05, rough=0.06, alpha=0.22),
@@ -71,10 +71,10 @@ MATERIALS = {
     "brass": dict(color=(0.78, 0.62, 0.28), metal=0.85, rough=0.30),
 }
 PALETTE = [
-    dict(color=(0.70, 0.72, 0.75), metal=0.88, rough=0.38),   # brushed steel
+    dict(color=(0.48, 0.50, 0.54), metal=0.88, rough=0.38),   # brushed steel
     dict(color=(0.78, 0.62, 0.28), metal=0.85, rough=0.30),   # brass
     dict(color=(0.22, 0.38, 0.55), metal=0.0, rough=0.45),    # ABS
-    dict(color=(0.82, 0.84, 0.86), metal=1.0, rough=0.12),    # chrome
+    dict(color=(0.52, 0.55, 0.58), metal=1.0, rough=0.22),    # chrome
     dict(color=(0.14, 0.14, 0.15), metal=0.0, rough=0.78),    # rubber
     dict(color=(0.48, 0.54, 0.58), metal=0.62, rough=0.34),   # anodized aluminum
 ]
@@ -187,11 +187,17 @@ def resolve_material(spec, fallback=None, idx=0):
 def apply_spec_mat(obj, spec, fallback, idx=0):
     spec = resolve_material(spec, fallback, idx)
     color = tuple(spec.get("color") or PALETTE[idx % len(PALETTE)]["color"])
+    metal = float(spec.get("metal", fallback.get("metal", PALETTE[idx % len(PALETTE)]["metal"])))
+    if metal >= 0.55:
+        color = tuple(min(float(c), 0.56) for c in color)  # silver sits below cream #F4EFE4
+    rough0 = float(spec.get("rough", fallback.get("rough", PALETTE[idx % len(PALETTE)]["rough"])))
+    jitter = (int.from_bytes(obj.name.encode()[:8].ljust(8, b"\0")[:4], "little") % 97) / 96.0
+    rough = max(0.08, min(0.95, rough0 * (0.92 + 0.16 * jitter)))  # mild variation, no scratches
     m = mat(
         f"{obj.name}_mat",
         color=color,
-        metal=float(spec.get("metal", fallback.get("metal", PALETTE[idx % len(PALETTE)]["metal"]))),
-        rough=float(spec.get("rough", fallback.get("rough", PALETTE[idx % len(PALETTE)]["rough"]))),
+        metal=metal,
+        rough=rough,
         emit=spec.get("emit") or fallback.get("emit"),
         emit_strength=float(spec.get("emitStrength", fallback.get("emitStrength", 0.0)) or 0.0),
         alpha=float(spec.get("alpha", fallback.get("alpha", 1.0)) or 1.0),
@@ -296,7 +302,9 @@ def geo_box(name, g):
     o.name = name
     o.scale = (sx, sy, sz)
     bpy.ops.object.transform_apply(scale=True)
-    bev = g.get("bevel") or 0
+    bev = g.get("bevel")
+    if bev is None:
+        bev = min(sx, sy, sz) * 0.04  # default small bevel; skip dirt/scratches
     if bev:
         m = o.modifiers.new("bev", "BEVEL")
         m.width = float(bev)
@@ -982,8 +990,8 @@ def setup_scene(width, height, fps, samples, engine, threads=2):
         return ob
     # aim roughly at origin
     area("key", (2.6, -4.2, 5.2), 350, (1.0, 0.97, 0.92), 3.2, (math.radians(55), 0, math.radians(20)))
-    area("fill", (-3.4, -1.6, 2.4), 90, (0.96, 0.92, 0.86), 4.0, (math.radians(70), 0, math.radians(-50)))
-    area("rim", (1.4, 3.6, 2.8), 140, (1.0, 0.90, 0.80), 2.0, (math.radians(65), 0, math.radians(160)))
+    area("fill", (-3.4, -1.6, 2.4), 120, (0.88, 0.92, 0.98), 4.0, (math.radians(70), 0, math.radians(-50)))
+    area("rim", (1.4, 3.6, 2.8), 280, (0.72, 0.84, 1.0), 2.4, (math.radians(65), 0, math.radians(160)))
     hemi = bpy.data.lights.new("hemi", "SUN")
     hemi.energy = 0.35
     hemi.color = (1.0, 0.98, 0.94)
@@ -1062,29 +1070,52 @@ def validate_beats(spans):
     return True
 
 
-def render_frames(sc, frame_dir: Path, f0, f1):
+def set_motion_blur(sc, on, shutter=0.33):
+    """Short-shutter blur for explode/reassemble only. Never enable shallow DoF."""
+    sc.render.use_motion_blur = bool(on)
+    try:
+        sc.render.motion_blur_shutter = shutter
+    except Exception:
+        pass
+    try:
+        sc.eevee.use_motion_blur = bool(on)
+        sc.eevee.motion_blur_shutter = shutter
+    except Exception:
+        pass
+    # DoF stays off (crisp holds; no cycles.aperture / dof).
+
+
+def render_frames(sc, frame_dir: Path, f0, f1, blur_ranges=None, fps=15, shutter=0.33):
     import bpy
     frame_dir.mkdir(parents=True, exist_ok=True)
     sc.frame_start, sc.frame_end = f0, f1
     n = 0
+    blur_ranges = blur_ranges or []
     for f in range(f0, f1 + 1):
+        t = (f - f0) / max(fps, 1)
+        on = any(a - 1e-6 <= t <= b + 1e-6 for a, b in blur_ranges)
+        set_motion_blur(sc, on, shutter)
         sc.frame_set(f)
         sc.render.filepath = str(frame_dir / f"{f:04d}.png")
         bpy.ops.render.render(write_still=True)
         n += 1
         if n % 10 == 0:
             print(f"[engine] rendered {n}/{f1 - f0 + 1} frames", flush=True)
+    set_motion_blur(sc, False)
     return n
 
 
-def render_frame_list(sc, frame_dir: Path, frames):
+def render_frame_list(sc, frame_dir: Path, frames, blur_frames=None, shutter=0.33):
     import bpy
     frame_dir.mkdir(parents=True, exist_ok=True)
+    blur_frames = set(blur_frames or [])
     for i, f in enumerate(frames):
+        set_motion_blur(sc, f in blur_frames, shutter)
         sc.frame_set(f)
         sc.render.filepath = str(frame_dir / f"{f:04d}.png")
         bpy.ops.render.render(write_still=True)
         print(f"[engine] still {i + 1}/{len(frames)} frame {f}", flush=True)
+    set_motion_blur(sc, False)
     return len(frames)
 
 
@@ -1288,11 +1319,14 @@ def run(cfg):
     if as_bool(cfg.get("render"), True):
         frame_dir = Path(tempfile.mkdtemp(prefix="hs_expl_"))
         try:
+            blur_names = {"explode", "reassemble"}
             if stills_only:
-                wanted = [beat_still_frame(n, a, b, fps, f0=f0) for n, a, b in spans]
-                render_frame_list(sc, frame_dir, wanted)
+                wanted = [(n, beat_still_frame(n, a, b, fps, f0=f0)) for n, a, b in spans]
+                render_frame_list(sc, frame_dir, [f for _, f in wanted],
+                                 blur_frames={f for n, f in wanted if n in blur_names})
             else:
-                render_frames(sc, frame_dir, f0, f1)
+                render_frames(sc, frame_dir, f0, f1,
+                              blur_ranges=[(a, b) for n, a, b in spans if n in blur_names], fps=fps)
                 encode_mp4(frame_dir, fps, mp4, f0)
             contact_sheet(frame_dir, spans, fps, sheet, f0=f0)
             # copy stills live in out_dir (contact_sheet writes still_<name>.jpg next to dest)

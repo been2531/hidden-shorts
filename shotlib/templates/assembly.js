@@ -22,7 +22,7 @@
 //   intro{start,end,stagger?} (object starts assembled and bursts apart: hook)  outro{start,end,stagger?} (flies back out)
 //    root{pos,rot_deg | rot[[u,[rx,ry,rz]]] (keyed),spin_deg[a,b]}  camera{keys:[[u,[pos],[target]]], ease, lens}  lens
 //   root.move[[u,[x,y,z]]], contact_shadow{pos,size,opacity,color}, view_offset (frac, >0 lifts object for captions),
-//   extras[{type:'sheet',size,pos,color,alpha[[u,a]]} | {type:'stroke',pts,r,color,grow[[u,f]],alpha}]
+//   extras[{type:'sheet'| 'stroke'| 'coin'| 'hand', ...}]
 //   part/sub emit_map (image url -> emissiveMap, e.g. lit wallpaper), env_k (envMapIntensity)
 //   near (camera near plane; raise for thin layered parts), bg (default cream), env,
 //   floor{z,color}|false (house: omit — a lit disk makes a horizon / blown-out band), lights[[[x,y,z],k,[r,g,b]],...]
@@ -40,7 +40,7 @@ function geometry(g) {
   const t = g.type;
   if (t === 'cyl') { const x = new THREE.CylinderGeometry(g.r2 ?? g.r, g.r, g.h, g.seg ?? 40); x.rotateX(Math.PI / 2); x.translate(0, 0, g.h / 2); return x; }
   if (t === 'lathe') { const x = new THREE.LatheGeometry(g.pts.map(([r, z]) => new THREE.Vector2(r, z)), g.seg ?? 48); x.rotateX(Math.PI / 2); return x; }
-  if (t === 'box') return g.bevel ? new RoundedBoxGeometry(g.size[0], g.size[1], g.size[2], 2, Math.min(g.bevel, Math.min(...g.size) / 2 - 1e-3)) : new THREE.BoxGeometry(...g.size);
+  if (t === 'box') { const bev = g.bevel !== undefined ? g.bevel : Math.min(...g.size) * 0.04; return bev > 0 ? new RoundedBoxGeometry(g.size[0], g.size[1], g.size[2], 2, Math.min(bev, Math.min(...g.size) / 2 - 1e-3)) : new THREE.BoxGeometry(...g.size); }
   if (t === 'sphere') return new THREE.SphereGeometry(g.r, 32, 20);
   if (t === 'torus') return new THREE.TorusGeometry(g.r, g.tube, 12, 48);
   if (t === 'helix') {
@@ -112,10 +112,22 @@ function loft(g) {
   const x = new THREE.BufferGeometry(); x.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); x.setIndex(idx); x.computeVertexNormals(); return x;
 }
 const PENDING = [];
+let _roughNoise = null;
+function roughNoise() {
+  if (_roughNoise) return _roughNoise;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const g = cv.getContext('2d'), id = g.createImageData(64, 64);
+  for (let i = 0; i < id.data.length; i += 4) { const v = 188 + Math.floor(Math.random() * 48); id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+  g.putImageData(id, 0, 0);
+  _roughNoise = new THREE.CanvasTexture(cv); _roughNoise.wrapS = _roughNoise.wrapT = THREE.RepeatWrapping; return _roughNoise;
+}
 function material(p, fallback) {
-  const c = p.color ?? fallback.color ?? [0.7, 0.7, 0.7], a = p.alpha ?? fallback.alpha ?? 1;
-  const m = K.toon(c, { metal: p.metal ?? fallback.metal ?? 0, rough: p.rough ?? fallback.rough ?? 0.4, emit: p.emit ?? fallback.emit, emitStrength: p.emitStrength ?? fallback.emitStrength ?? 0,
+  let c = p.color ?? fallback.color ?? [0.7, 0.7, 0.7]; const a = p.alpha ?? fallback.alpha ?? 1;
+  const metal = p.metal ?? fallback.metal ?? 0;
+  if (metal >= 0.55) c = c.map(v => Math.min(v, 0.56));   // silver darker than cream #F4EFE4
+  const m = K.toon(c, { metal, rough: p.rough ?? fallback.rough ?? 0.4, emit: p.emit ?? fallback.emit, emitStrength: p.emitStrength ?? fallback.emitStrength ?? 0,
     side: (p.side ?? fallback.side) === 'double' ? THREE.DoubleSide : THREE.FrontSide });
+  if (!p.roughnessMap) { m.roughnessMap = roughNoise(); m.roughness = p.rough ?? fallback.rough ?? 0.4; }
   m.transparent = true; m.opacity = a; m.depthWrite = a > 0.98;
   if (!m.emissive || (p.emit ?? fallback.emit) === undefined) m.emissive = K.col(c);   // lets actions "highlight" any part
   if (p.emit_map) {   // emit_map: image (e.g. a lit phone wallpaper) used as emissiveMap; brightness = the part's emit keys
@@ -143,7 +155,7 @@ export async function build(S, p) {
   const bg = p.bg ?? CREAM;
   S.scene.background = new THREE.Color().setRGB(bg[0], bg[1], bg[2], THREE.SRGBColorSpace);
   K.studioEnv(S, p.env ?? 0.7);
-  const lights = p.lights ?? [[[5, -6, 9], 2.4, [1, 0.97, 0.9]], [[-6, -2, 4], 1.0, [0.6, 0.8, 1.0]], [[2, 6, -3], 0.8, [1.0, 0.85, 0.7]]];
+  const lights = p.lights ?? [[[5, -6, 9], 2.4, [1, 0.97, 0.9]], [[-6, -2, 4], 1.15, [0.7, 0.84, 1.0]], [[2, 6, -3], 1.7, [0.72, 0.84, 1.0]]];
   lights.forEach(([pos, k, c], i) => { const l = new THREE.DirectionalLight(K.col(c), k); l.position.set(...pos);
     if (i === 0 && p.shadows !== false) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); const sc = l.shadow.camera, e = p.shadow_extent ?? 12; sc.left = sc.bottom = -e; sc.right = sc.top = e; sc.near = 0.5; sc.far = 80; l.shadow.bias = -0.0004; l.shadow.normalBias = 0.02; l.position.multiplyScalar(4); }
     S.scene.add(l); });
@@ -182,6 +194,19 @@ export async function build(S, p) {
       const o = new THREE.Mesh(new THREE.BoxGeometry(...(x.size ?? [6, 4, 0.02])), m); o.position.set(...(x.pos ?? [0, 0, -0.22])); o.receiveShadow = true; S.scene.add(o); return { x, o, m }; }
     if (x.type === 'stroke') { const m = K.toon(x.color ?? [0.05, 0.12, 0.55], { rough: 0.5 }); m.transparent = true;
       const o = K.tube(S.scene, x.pts, x.r ?? 0.03, m, { seg: x.seg ?? 200, radial: 6 }); o.castShadow = false; return { x, o, m }; }
+    if (x.type === 'coin') {
+      const m = K.toon(x.color ?? [0.55, 0.48, 0.22], { metal: 0.82, rough: 0.38 }); m.transparent = true;
+      const o = new THREE.Mesh(new THREE.CylinderGeometry(x.r ?? 0.9, x.r ?? 0.9, x.h ?? 0.1, 48), m);
+      o.rotation.x = Math.PI / 2; o.position.set(...(x.pos ?? [1.7, 0.2, -0.25])); o.castShadow = true; S.scene.add(o); return { x, o, m };
+    }
+    if (x.type === 'hand') {
+      const m = K.toon(x.color ?? [0.36, 0.26, 0.22], { rough: 0.72 }); m.transparent = true;
+      const g = new THREE.Group();
+      const palm = new THREE.Mesh(new RoundedBoxGeometry(1.1, 0.32, 1.35, 2, 0.08), m); palm.position.set(0, 0, 0.65); g.add(palm);
+      for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.26, 1.05, 2, 0.06), m); f.position.set(-0.38 + i * 0.26, 0, 1.8); g.add(f); }
+      const thumb = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.26, 0.7, 2, 0.06), m); thumb.position.set(-0.72, 0, 0.65); thumb.rotation.z = 0.55; g.add(thumb);
+      g.position.set(...(x.pos ?? [-1.85, 0.25, 0])); S.scene.add(g); return { x, o: g, m };
+    }
     throw new Error('assembly: unknown extra ' + x.type);
   });
   if (p.view_offset) S.camera.setViewOffset(S.W, S.H, 0, S.H * p.view_offset, S.W, S.H);   // >0: object sits higher (room for captions)

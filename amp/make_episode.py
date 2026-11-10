@@ -11,8 +11,9 @@ from .config import ROOT, W, H
 
 def contact_sheet(mp4, spans, out_jpg, cols=6, tw=240):
     from PIL import Image, ImageDraw, ImageFont
-    th = round(tw * H / W); pts = [((a + b) / 2, lab) for a, b, lab in spans]; rows = (len(pts) + cols - 1) // cols
-    sheet = Image.new("RGB", (cols * tw, rows * th), (0, 0, 0)); d = ImageDraw.Draw(sheet); f = ImageFont.load_default(18)
+    th = round(tw * H / W); pts = [((a + b) / 2, lab) for a, b, lab in spans]
+    cols = max(1, min(cols, len(pts) or 1)); rows = (len(pts) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * tw, rows * th), (244, 239, 228)); d = ImageDraw.Draw(sheet); f = ImageFont.load_default(18)
     for i, (t, lab) in enumerate(pts):
         p = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.2f}", "-i", str(mp4), "-frames:v", "1", "-vf", f"scale={tw}:{th}", "-f", "image2pipe", "-vcodec", "mjpeg", "-"], capture_output=True)
         if p.stdout:
