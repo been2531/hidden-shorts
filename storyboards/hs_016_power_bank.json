@@ -4,7 +4,7 @@
   "lang": "en",
   "voice": "M1",
   "speed": 1.15,
-  "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-13 22:00 KST (Fri); topic approved by owner (t159s693); schedule t163u/t164u daily batch; likeness checked 2026-11-10 against CPSC HAIARA W5 PRO photo (shape only); preview 19/19 QA passed 2026-11-10 (duration 38.557s, beats 1.5-4.0s)",
+  "status": "DRAFT - held for caption rewrite and preview read-through; do not render/upload",
   "title": "Power Bank Recall: Why Can It Ignite? 🤔",
   "title_kind": "news",
   "title_keywords": [
@@ -107,7 +107,7 @@
   "scenes": [
     {
       "narration": "This pocket charger just got recalled for catching fire.",
-      "caption": "recalled for fire",
+      "caption": "Recalled for fire",
       "source": "CPSC_27056",
       "visual": {
         "type": "shot",
@@ -136,11 +136,14 @@
           "gain_db": -22
         }
       ],
-      "action": "in_use"
+      "action": "in_use",
+      "captions": [
+        "Recalled for fire"
+      ]
     },
     {
       "narration": "On October twenty-ninth, the CPSC issued a recall.",
-      "caption": "CPSC issued recall",
+      "caption": "CPSC issued a recall",
       "source": "CPSC_27056",
       "visual": {
         "type": "shot",
@@ -163,11 +166,14 @@
           "dur": 0.55,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "CPSC issued a recall"
       ]
     },
     {
       "narration": "It covered about eleven thousand HAIARA packs.",
-      "caption": "eleven thousand packs",
+      "caption": "Eleven thousand packs",
       "source": "CPSC_27056",
       "visual": {
         "type": "shot",
@@ -190,11 +196,14 @@
           "dur": 0.55,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "Eleven thousand packs"
       ]
     },
     {
       "narration": "They were sold on Amazon starting in May twenty twenty-five.",
-      "caption": "sold on Amazon",
+      "caption": "Sold on Amazon",
       "source": "CPSC_27056",
       "visual": {
         "type": "shot",
@@ -217,11 +226,14 @@
           "dur": 0.55,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "Sold on Amazon"
       ]
     },
     {
       "narration": "Those sales ran through September twenty twenty-six.",
-      "caption": "through September",
+      "caption": "Sold through September",
       "source": "CPSC_27056",
       "visual": {
         "type": "shot",
@@ -244,11 +256,14 @@
           "dur": 0.55,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "Sold through September"
       ]
     },
     {
       "narration": "Six hundred reports of fire and heat, including three burn injuries.",
-      "caption": "six hundred fire reports",
+      "caption": "Six hundred reports",
       "source": "CPSC_27056",
       "visual": {
         "type": "shot",
@@ -271,11 +286,14 @@
           "dur": 0.45,
           "gain_db": -26
         }
+      ],
+      "captions": [
+        "Six hundred reports"
       ]
     },
     {
       "narration": "Inside a typical pack, lithium cells store energy.",
-      "caption": "lithium cells inside",
+      "caption": "Lithium cells inside",
       "source": "GENERAL_LIION",
       "visual": {
         "type": "shot",
@@ -298,11 +316,14 @@
           "dur": 0.5,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "Lithium cells inside"
       ]
     },
     {
       "narration": "They do that by moving ions between two layers.",
-      "caption": "ions between layers",
+      "caption": "Ions between layers",
       "source": "GENERAL_LIION",
       "visual": {
         "type": "shot",
@@ -325,11 +346,14 @@
           "dur": 0.45,
           "gain_db": -26
         }
+      ],
+      "captions": [
+        "Ions between layers"
       ]
     },
     {
       "narration": "If a cell overheats or is overcharged, that chemical reaction can run away.",
-      "caption": "cells can run away",
+      "caption": "Cells can run away",
       "source": "GENERAL_LIION",
       "visual": {
         "type": "shot",
@@ -352,11 +376,14 @@
           "dur": 0.45,
           "gain_db": -26
         }
+      ],
+      "captions": [
+        "Cells can run away"
       ]
     },
     {
       "narration": "A protection board should cut current when voltage or heat goes too far.",
-      "caption": "protection board",
+      "caption": "A protection board",
       "source": "GENERAL_LIION",
       "visual": {
         "type": "shot",
@@ -379,11 +406,14 @@
           "dur": 0.5,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "A protection board"
       ]
     },
     {
       "narration": "The recall does not name the fault, only that these batteries can ignite.",
-      "caption": "fault not named",
+      "caption": "Cells can ignite",
       "source": "CPSC_27056",
       "visual": {
         "type": "shot",
@@ -406,11 +436,14 @@
           "dur": 0.45,
           "gain_db": -26
         }
+      ],
+      "captions": [
+        "Cells can ignite"
       ]
     },
     {
       "narration": "They sold for eighteen to twenty-two dollars.",
-      "caption": "eighteen to twenty two",
+      "caption": "Eighteen to twenty-two",
       "source": "CPSC_27056",
       "visual": {
         "type": "shot",
@@ -433,6 +466,9 @@
           "dur": 0.45,
           "gain_db": -26
         }
+      ],
+      "captions": [
+        "Eighteen to twenty-two"
       ]
     },
     {
@@ -461,7 +497,10 @@
           "gain_db": -24
         }
       ],
-      "ending_question": "Would you still toss one in a bag?"
+      "ending_question": "Would you still toss one in a bag?",
+      "captions": [
+        "so now you know why"
+      ]
     }
   ],
   "firstComment": "Would you still toss a no-name power bank in your bag?",

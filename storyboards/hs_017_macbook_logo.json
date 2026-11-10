@@ -4,7 +4,7 @@
   "lang": "en",
   "voice": "M1",
   "speed": 1.15,
-  "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-14 10:00 KST (Sat); topic approved by owner (t159s693); schedule t163u/t164u daily batch; preview 19/19 QA passed 2026-11-10 (duration 38.413s, beats 1.5-4.0s, max static run 0.833s); logo glow is a soft emissive bloom via mark_glow halo planes, not a flat white diamond",
+  "status": "DRAFT - held for caption rewrite and preview read-through; do not render/upload",
   "title": "MacBook Logo: Why Is It Glowing Again? 🤔",
   "title_kind": "news",
   "title_keywords": [
@@ -112,7 +112,7 @@
   "scenes": [
     {
       "narration": "The glowing mark on this laptop lid just came back again.",
-      "caption": "glowing mark is back",
+      "caption": "Glowing mark is back",
       "source": "HT149248",
       "visual": {
         "type": "shot",
@@ -141,11 +141,14 @@
           "gain_db": -22
         }
       ],
-      "action": "in_use"
+      "action": "in_use",
+      "captions": [
+        "Glowing mark is back"
+      ]
     },
     {
       "narration": "Apple's new MacBook Pro with a PROLED display has a lit lid mark again.",
-      "caption": "PROLED lid mark",
+      "caption": "A lit lid mark",
       "source": "HT149248",
       "visual": {
         "type": "shot",
@@ -168,11 +171,14 @@
           "dur": 0.55,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "A lit lid mark"
       ]
     },
     {
       "narration": "They come as fourteen inch and sixteen inch models.",
-      "caption": "fourteen and sixteen",
+      "caption": "Fourteen and sixteen inch",
       "source": "HT149248",
       "visual": {
         "type": "shot",
@@ -195,11 +201,14 @@
           "dur": 0.55,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "Fourteen and sixteen inch"
       ]
     },
     {
       "narration": "Apple says the mark stays on whenever the Mac is awake.",
-      "caption": "on when awake",
+      "caption": "Stays on when awake",
       "source": "HT149248",
       "visual": {
         "type": "shot",
@@ -222,11 +231,14 @@
           "dur": 0.45,
           "gain_db": -26
         }
+      ],
+      "captions": [
+        "Stays on when awake"
       ]
     },
     {
       "narration": "It dims and brightens with the screen, and with the light in the room.",
-      "caption": "dims with the room",
+      "caption": "Dims with the room",
       "source": "HT149248",
       "visual": {
         "type": "shot",
@@ -249,11 +261,14 @@
           "dur": 0.5,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "Dims with the room"
       ]
     },
     {
       "narration": "Older glowing lids often borrowed light from an LCD backlight.",
-      "caption": "borrowed LCD light",
+      "caption": "Borrowed LCD light",
       "source": "REVIEW_BACKLIGHT",
       "visual": {
         "type": "shot",
@@ -276,11 +291,14 @@
           "dur": 0.45,
           "gain_db": -26
         }
+      ],
+      "captions": [
+        "Borrowed LCD light"
       ]
     },
     {
       "narration": "Reviewers say the new OLED panel has no backlight left to borrow from.",
-      "caption": "no backlight left",
+      "caption": "No backlight left",
       "source": "REVIEW_BACKLIGHT",
       "visual": {
         "type": "shot",
@@ -303,11 +321,14 @@
           "dur": 0.45,
           "gain_db": -26
         }
+      ],
+      "captions": [
+        "No backlight left"
       ]
     },
     {
       "narration": "This new panel is a tandem OLED, so each pixel makes its own light.",
-      "caption": "tandem OLED pixels",
+      "caption": "Each pixel makes light",
       "source": "NEWSROOM_OLED",
       "visual": {
         "type": "shot",
@@ -330,11 +351,14 @@
           "dur": 0.5,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "Each pixel makes light"
       ]
     },
     {
       "narration": "Reviewers say a separate lamp now sits behind the cutout.",
-      "caption": "lamp behind cutout",
+      "caption": "Lamp behind the cutout",
       "source": "REVIEW_BACKLIGHT",
       "visual": {
         "type": "shot",
@@ -357,6 +381,9 @@
           "dur": 0.45,
           "gain_db": -26
         }
+      ],
+      "captions": [
+        "Lamp behind the cutout"
       ]
     },
     {
@@ -384,11 +411,14 @@
           "dur": 0.45,
           "gain_db": -26
         }
+      ],
+      "captions": [
+        "Terminal can switch off"
       ]
     },
     {
       "narration": "Pre-orders opened on October twenty-eighth this year.",
-      "caption": "preorders October",
+      "caption": "Pre-orders in October",
       "source": "HT149248",
       "visual": {
         "type": "shot",
@@ -411,11 +441,14 @@
           "dur": 0.55,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "Pre-orders in October"
       ]
     },
     {
       "narration": "Apple posted that command on November fifth.",
-      "caption": "November fifth note",
+      "caption": "Posted November fifth",
       "source": "HT149248",
       "visual": {
         "type": "shot",
@@ -438,6 +471,9 @@
           "dur": 0.55,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "Posted November fifth"
       ]
     },
     {
@@ -466,7 +502,10 @@
           "gain_db": -24
         }
       ],
-      "ending_question": "Would you leave the glow on?"
+      "ending_question": "Would you leave the glow on?",
+      "captions": [
+        "so now you know why"
+      ]
     }
   ],
   "firstComment": "Would you leave the glowing lid on, or kill it in Terminal?",

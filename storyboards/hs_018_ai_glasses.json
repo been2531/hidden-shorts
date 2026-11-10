@@ -149,7 +149,7 @@
   "scenes": [
     {
       "narration": "Ordinary glasses on an answer sheet — until the camera blinks.",
-      "caption": "until the camera blinks",
+      "caption": "Until the camera blinks",
       "source": "KICE_RULES",
       "visual": {
         "type": "shot",
@@ -178,11 +178,14 @@
           "gain_db": -22
         }
       ],
-      "action": "in_use"
+      "action": "in_use",
+      "captions": [
+        "Until the camera blinks"
+      ]
     },
     {
       "narration": "That's why Korea's CSAT treats them like a phone.",
-      "caption": "treated like a phone",
+      "caption": "Treated like a phone",
       "source": "KICE_RULES",
       "visual": {
         "type": "shot",
@@ -205,6 +208,9 @@
           "dur": 0.5,
           "gain_db": -26
         }
+      ],
+      "captions": [
+        "Treated like a phone"
       ]
     },
     {
@@ -232,6 +238,9 @@
           "dur": 0.5,
           "gain_db": -26
         }
+      ],
+      "captions": [
+        "Korea's all-day exam"
       ]
     },
     {
@@ -259,11 +268,14 @@
           "dur": 0.5,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "November nineteenth"
       ]
     },
     {
       "narration": "Smart glasses sit on the banned list with phones.",
-      "caption": "banned with phones",
+      "caption": "Banned at the CSAT",
       "source": "KICE_RULES",
       "visual": {
         "type": "shot",
@@ -286,11 +298,14 @@
           "dur": 0.5,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "Banned at the CSAT"
       ]
     },
     {
       "narration": "Every electronic device is banned, used or not.",
-      "caption": "banned, used or not",
+      "caption": "Banned even unused",
       "source": "KICE_RULES",
       "visual": {
         "type": "shot",
@@ -313,11 +328,14 @@
           "dur": 0.5,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "Banned even unused"
       ]
     },
     {
       "narration": "Bring them in, and hand them over before period one.",
-      "caption": "hand them over",
+      "caption": "Hand them over",
       "source": "KICE_RULES",
       "visual": {
         "type": "shot",
@@ -340,11 +358,14 @@
           "dur": 0.5,
           "gain_db": -26
         }
+      ],
+      "captions": [
+        "Hand them over"
       ]
     },
     {
       "narration": "Hidden inside: a camera that can see the paper.",
-      "caption": "camera sees the paper",
+      "caption": "Camera sees the paper",
       "source": "SAMSUNG_UNPACKED",
       "visual": {
         "type": "shot",
@@ -367,11 +388,14 @@
           "dur": 0.5,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "Camera sees the paper"
       ]
     },
     {
       "narration": "Speakers in the arms can talk privately in your ear.",
-      "caption": "speakers in the arms",
+      "caption": "Speakers in the arms",
       "source": "GOOGLE_IO",
       "visual": {
         "type": "shot",
@@ -394,11 +418,14 @@
           "dur": 0.5,
           "gain_db": -26
         }
+      ],
+      "captions": [
+        "Speakers in the arms"
       ]
     },
     {
       "narration": "Keep them, and that year's exam can be voided.",
-      "caption": "that year voided",
+      "caption": "That year is voided",
       "source": "MOE_FACTCHECK",
       "visual": {
         "type": "shot",
@@ -421,11 +448,14 @@
           "dur": 0.5,
           "gain_db": -26
         }
+      ],
+      "captions": [
+        "That year is voided"
       ]
     },
     {
       "narration": "Wear them, and next year's sitting can be lost too.",
-      "caption": "next year lost too",
+      "caption": "Next year lost too",
       "source": "MOE_FACTCHECK",
       "visual": {
         "type": "shot",
@@ -448,11 +478,14 @@
           "dur": 0.5,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "Next year lost too"
       ]
     },
     {
       "narration": "Refuse a proctor's check, and it can count as cheating.",
-      "caption": "refuse a check",
+      "caption": "Refuse a check",
       "source": "MOE_FACTCHECK",
       "visual": {
         "type": "shot",
@@ -475,11 +508,14 @@
           "dur": 0.5,
           "gain_db": -24
         }
+      ],
+      "captions": [
+        "Refuse a check"
       ]
     },
     {
       "narration": "The same checks were recommended for university exams.",
-      "caption": "university exams too",
+      "caption": "University exams too",
       "source": "MOE_FACTCHECK",
       "visual": {
         "type": "shot",
@@ -502,11 +538,14 @@
           "dur": 0.5,
           "gain_db": -26
         }
+      ],
+      "captions": [
+        "University exams too"
       ]
     },
     {
       "narration": "Planned cheating can bring a criminal complaint.",
-      "caption": "a criminal complaint",
+      "caption": "A criminal complaint",
       "source": "MOE_FACTCHECK",
       "visual": {
         "type": "shot",
@@ -529,6 +568,9 @@
           "dur": 0.5,
           "gain_db": -26
         }
+      ],
+      "captions": [
+        "A criminal complaint"
       ]
     },
     {
@@ -557,7 +599,10 @@
           "gain_db": -26
         }
       ],
-      "ending_question": "Would you sit that exam beside a camera?"
+      "ending_question": "Would you sit that exam beside a camera?",
+      "captions": [
+        "so now you know why"
+      ]
     }
   ],
   "firstComment": "Korea's CSAT can void your exam just for wearing smart glasses. Would you risk it?",

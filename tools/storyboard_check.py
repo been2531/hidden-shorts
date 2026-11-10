@@ -14,7 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT))
 from titles import check_title, kind_from_meta  # noqa: E402
+from amp.captions import authored_phrases, caption_quality_errors  # noqa: E402
 
 ACTION_TAGS = {
     "click", "key_insert", "key_turn", "crack", "fold", "cutaway", "xray",
@@ -47,16 +49,21 @@ def caption_chunks_ok(sb: dict):
     if style in {"premium", "default", ""}:
         warns.append("caption_style should be 'keyword_chunks' (2–5 words, lower third, no box/underline)")
     for i, sc in enumerate(sb.get("scenes") or []):
-        cap = sc.get("caption")
+        phrases = authored_phrases(sc)
+        cap = str(sc.get("caption") or "").strip()
         caps = sc.get("captions")
-        text = cap if isinstance(cap, str) else None
-        if caps and isinstance(caps, list):
-            text = caps[0] if not text else text
-        if not text:
+        seen = list(phrases)
+        if cap and cap not in seen:
+            seen.append(cap)
+        if isinstance(caps, list):
+            for c in caps:
+                c = str(c).strip()
+                if c and c not in seen:
+                    seen.append(c)
+        if not seen:
             continue
-        n = len(re.findall(r"[A-Za-z0-9']+", text))
-        if n < 2 or n > 5:
-            errors.append(f"scene {i} caption has {n} words (need 2–5 keyword chunks)")
+        for text in seen:
+            errors.extend(caption_quality_errors(text, label=f"scene {i} caption"))
     return errors, warns
 
 

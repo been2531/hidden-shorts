@@ -38,6 +38,107 @@ PEN = {"primary": "&H00221E1C", "outline_c": "&H00F2F6F7", "back": "&H00F2F6F7",
 PREMIUM = {"font": "Pretendard ExtraBold", "size": 66, "margin_v": 540, "line_chars": 22, "chunk_chars": 44, "max_px": 820, "outline": 3,
            "primary": "&H00221E1C", "outline_c": "&H00EAF0F3"}
 _FUNC = set("a an the of to in on at by for and or but so with into onto from that this it its is as".split())
+_PRONOUNS = set("i you he she we they me him us them my your his her our their myself yourself".split())
+# Never end a keyword card on these (function words plus the dangling tails the owner flagged).
+DANGLING_ENDS = frozenset(_FUNC | _PRONOUNS | {
+    "just", "can", "about", "each", "again", "every", "any", "than", "if",
+    "be", "been", "being", "was", "were", "are", "will", "would", "should",
+    "could", "may", "might", "do", "does", "did", "got", "get", "vs", "per",
+    "who", "which", "what", "when", "where", "how", "there", "here",
+    "very", "really", "also", "then",
+})
+_VERBS = frozenset("""
+is are was were be being been have has had do does did
+get got gets make makes made run runs ran running
+ignite ignites ignited issue issued cover covered sell sold
+report reports reported recall recalled ban banned treat treated
+hand hands handing see sees saw speak void voided lose lost
+refuse refuses check bring brings sit sits know knows
+can could will would should may might
+dim dims dimmed borrow borrowed switch switches post posted
+stay stays come came light lights cut blink blinks
+answer answers overheat overheats catch catching store stores
+move moving moved leave left open opened count counts
+recommend recommended talk talks stays dims brightens
+treats sits voids loses
+""".split())
+_ADVERBS = frozenset("just about each again very really too also then even still already only almost nearly now so why how when where".split())
+
+
+def caption_tokens(text):
+    """Words for caption QA: keep hyphenated compounds and simple possessives together."""
+    return re.findall(r"[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)?(?:-[A-Za-z0-9]+)?", text or "")
+
+
+def _norm_word(w):
+    return re.sub(r"[^a-z0-9']", "", (w or "").lower().replace("’", "'"))
+
+
+def caption_has_noun_or_verb(tokens):
+    words = [_norm_word(t) for t in tokens if _norm_word(t)]
+    if not words:
+        return False
+    has_verb = any(
+        w in _VERBS or (len(w) > 3 and w.endswith(("ed", "ing")) and w not in _FUNC)
+        for w in words
+    )
+    has_noun = any(
+        w not in _FUNC and w not in DANGLING_ENDS and w not in _ADVERBS
+        for w in words
+    )
+    return has_noun or has_verb
+
+
+def caption_quality_errors(text, label="caption"):
+    """Fail a card that is not a standalone 2–5-word phrase, ends on a function word, or has no noun/verb."""
+    toks = caption_tokens(text)
+    n = len(toks)
+    errs = []
+    if n < 2 or n > 5:
+        errs.append(f"{label} has {n} words (need 2–5): {text!r}")
+    if toks and _norm_word(toks[-1]) in DANGLING_ENDS:
+        errs.append(f"{label} ends on dangling word {toks[-1]!r}: {text!r}")
+    if toks and not caption_has_noun_or_verb(toks):
+        errs.append(f"{label} lacks a noun or verb: {text!r}")
+    return errs
+
+
+def authored_phrases(sc):
+    """Explicit scene captions, preferring a `captions` list when present."""
+    phrases = []
+    caps = sc.get("captions") if isinstance(sc, dict) else None
+    if isinstance(caps, list):
+        phrases = [str(c).strip() for c in caps if str(c).strip()]
+    elif isinstance(caps, str) and caps.strip():
+        phrases = [caps.strip()]
+    cap = ""
+    if isinstance(sc, dict):
+        cap = str(sc.get("caption") or "").strip()
+    if cap and cap not in phrases:
+        if phrases:
+            return phrases
+        phrases = [cap]
+    return phrases
+
+
+def coherent_caption(text, lo=2, hi=5):
+    """Pick a 2–5-word window that reads on its own; never strip grammar words first."""
+    toks = caption_tokens(text)
+    if not toks:
+        return ""
+    for length in range(min(hi, len(toks)), lo - 1, -1):
+        for start in range(0, len(toks) - length + 1):
+            win = toks[start:start + length]
+            if start and _norm_word(win[0]) in _FUNC:
+                continue
+            if _norm_word(win[-1]) in DANGLING_ENDS:
+                continue
+            if caption_has_noun_or_verb(win):
+                return " ".join(win)
+    win = toks[:min(hi, len(toks))]
+    while len(win) > lo and _norm_word(win[-1]) in DANGLING_ENDS:
+        win = win[:-1]
+    return " ".join(win)
 
 def phrase_chunks(words, chunk_chars=44):
     """Split at clause punctuation first; long clauses are cut into balanced pieces at word gaps whose left word is not a
@@ -79,7 +180,7 @@ def _build_premium(words, out_path, total_dur):
         for line in text.split("\\N"):
             if font.getlength(line) > W - MARGIN_X - MARGIN_R: overflow.append({"text": line, "px": round(font.getlength(line))})
         end = min(ch[-1]["e"] + 0.25, chunks[ci + 1][0]["s"] if ci + 1 < len(chunks) else total_dur)
-        events.append(f"Dialogue: 0,{_t(ch[0]['s'])},{_t(end)},Cap,,0,0,0,,{{\\fad(70,50)\\fscx96\\fscy96\\t(0,120,\\fscx100\\fscy100)}}" + text)
+        events.append(f"Dialogue: 0,{_t(ch[0]['s'])},{_t(end)},Cap,,0,0,0,,{{\fscx96\fscy96\t(0,120,\fscx100\fscy100)}}" + text)
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -126,12 +227,13 @@ def _build_keywords(events_in, out_path, total_dur):
     fitted = []
     for text, sub, s, e in events_in:
         text, fs = fit_keyword_text(text, P["size"])
-        width = ImageFont.truetype(FONT_TITLE, fs).getlength(text) if text else 0
+        font = ImageFont.truetype(FONT_TITLE, fs) if text else None
+        width = max((font.getlength(ln) for ln in _caption_lines(text)), default=0) if font else 0
         if width > max_px:
             overflow.append({"text": text, "px": round(width)})
         fitted.append((text, sub, s, e))
         body = f"{{\\fs{fs}}}" + text + (f"\\N{{\\fs{P['sub_size']}\\c{P['accent']}}}" + sub if sub else "")
-        events.append(f"Dialogue: 0,{_t(s)},{_t(min(e, total_dur))},Key,,0,0,0,,{{\\fad(90,80)\\fscx92\\fscy92\\t(0,140,\\fscx100\\fscy100)}}" + body)
+        events.append(f"Dialogue: 0,{_t(s)},{_t(min(e, total_dur))},Key,,0,0,0,,{{\\fscx92\\fscy92\\t(0,140,\\fscx100\\fscy100)}}" + body)
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -150,12 +252,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     safe = check_safe_zone(fitted)
     return {"events": len(events), "chunks": len(events), "overflow": overflow, "style": "keywords", "safe_zone": safe}
 
-def pick_keyword_chunk(text, lo=2, hi=3):
-    """2-3 content words from a caption or narration line (fits the 780 px card)."""
-    toks = re.findall(r"[A-Za-z0-9']+", text or "")
-    content = [w for w in toks if w.lower() not in _FUNC]
-    use = content if len(content) >= lo else toks
-    return " ".join(use[:hi])
+def pick_keyword_chunk(text, lo=2, hi=5):
+    """Standalone 2–5-word phrase. Kept for callers; does not strip grammar words."""
+    return coherent_caption(text, lo=lo, hi=hi)
 
 
 def _caption_max_px():
@@ -163,8 +262,12 @@ def _caption_max_px():
     return min(KEYWORDS["max_px"], W - MARGIN_X - MARGIN_R, SAFE_ZONE["right"] - MARGIN_X)
 
 
+def _caption_lines(text):
+    return [ln for ln in str(text or "").split("\\N") if ln]
+
+
 def fit_keyword_text(text, size=None):
-    """Shrink, then drop trailing words, until the card width is inside the safe rail."""
+    """Shrink the font (and wrap if needed) until the card fits. Never drop words."""
     from .config import FONT_TITLE
     P = KEYWORDS
     max_px = _caption_max_px()
@@ -172,15 +275,23 @@ def fit_keyword_text(text, size=None):
     words = [w for w in (text or "").split() if w]
     if not words:
         return "", fs
-    while True:
-        trial = " ".join(words)
-        while fs > 56 and ImageFont.truetype(FONT_TITLE, fs).getlength(trial) > max_px:
-            fs -= 4
-        if ImageFont.truetype(FONT_TITLE, fs).getlength(trial) <= max_px:
-            return trial, fs
-        if len(words) <= 1:
-            return trial, fs
-        words = words[:-1]
+    trial = " ".join(words)
+    floor = 44
+    while fs > floor and ImageFont.truetype(FONT_TITLE, fs).getlength(trial) > max_px:
+        fs -= 2
+    if ImageFont.truetype(FONT_TITLE, fs).getlength(trial) <= max_px:
+        return trial, fs
+    if len(words) >= 4:
+        for split in (2, 3, len(words) // 2):
+            if split < 1 or split >= len(words):
+                continue
+            if _norm_word(words[split - 1]) in DANGLING_ENDS:
+                continue
+            a, b = " ".join(words[:split]), " ".join(words[split:])
+            font = ImageFont.truetype(FONT_TITLE, fs)
+            if max(font.getlength(a), font.getlength(b)) <= max_px:
+                return a + "\\N" + b, fs
+    return trial, fs
 
 
 CAPTION_PHRASE_LO = 1.0
@@ -209,33 +320,37 @@ def _group_words(scene_words, lo=CAPTION_PHRASE_LO, hi=CAPTION_PHRASE_HI):
 
 
 def chunk_events(sb, windows, words):
-    """[(text, sub, start, end)] keyword cards, one spoken phrase every ~1–1.5 s."""
+    """[(text, sub, start, end)] keyword cards from authored captions, never from stripped speech."""
     ev = []
     words = words or []
     for i, sc in enumerate(sb.get("scenes") or []):
         a, b = windows[i]
+        phrases = authored_phrases(sc)
+        if phrases:
+            span = max(0.01, b - a)
+            n = len(phrases)
+            for j, text in enumerate(phrases):
+                s = a + span * j / n
+                e = a + span * (j + 1) / n
+                if j == 0:
+                    s = min(e - 0.35, a + 0.04)
+                ev.append((text, None, s, e))
+            continue
         scene_words = [w for w in words if w.get("e", 0) > a and w.get("s", 0) < b]
         groups = _group_words(scene_words)
-        fallback = sc.get("caption")
-        if not fallback and sc.get("captions"):
-            fallback = sc["captions"][0] if isinstance(sc["captions"], list) else sc["captions"]
-        if not fallback:
-            fallback = pick_keyword_chunk(sc.get("narration") or "")
-        elif len(re.findall(r"[A-Za-z0-9']+", fallback)) > 5:
-            fallback = pick_keyword_chunk(fallback)
         if not groups:
-            t = a + 0.04
-            while t < b - 0.12:
-                end = min(b, t + CAPTION_PHRASE_HI)
-                ev.append((fallback, None, t, end))
-                t = end
+            text = coherent_caption(sc.get("narration") or "")
+            if text:
+                ev.append((text, None, a + 0.04, b))
             continue
         for g in groups:
             phrase = " ".join(str(w.get("w") or "") for w in g)
-            text = pick_keyword_chunk(phrase) or fallback
+            text = coherent_caption(phrase) or coherent_caption(sc.get("narration") or "")
+            if not text:
+                continue
             s = max(a, float(g[0]["s"]))
             e = min(b, float(g[-1]["e"]) + 0.06)
-            e = min(max(e, s + 0.70), s + CAPTION_PHRASE_HI)
+            e = max(e, s + 0.70)
             ev.append((text, None, s, e))
     ev.sort(key=lambda x: x[2])
     fixed = []
@@ -267,7 +382,7 @@ def build_ass(words, out_path, total_dur, style="default", keywords=None):
             a = ch[0]["s"] if wi == 0 else w["s"]
             b = ch[wi + 1]["s"] if wi + 1 < len(ch) else end_chunk
             parts = [(f"{{\\c{HILITE}}}{x['w'].upper()}{{\\c&H00FFFFFF&}}" if k == wi else x["w"].upper()) for k, x in enumerate(ch)]
-            events.append(f"Dialogue: 0,{_t(a)},{_t(b)},Cap,,0,0,0,," + ("{\\fad(60,0)}" if wi == 0 else "") + " ".join(parts))
+            events.append(f"Dialogue: 0,{_t(a)},{_t(b)},Cap,,0,0,0,," + " ".join(parts))
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -300,8 +415,10 @@ def estimate_bboxes(events_in, size=None, margin_v=None):
         if not text:
             continue
         text, fs = fit_keyword_text(text, size)
-        width = ImageFont.truetype(FONT_TITLE, fs).getlength(text) if text else 0
-        height = fs + P.get("outline", 4) * 2
+        font = ImageFont.truetype(FONT_TITLE, fs) if text else None
+        lines = _caption_lines(text)
+        width = max((font.getlength(ln) for ln in lines), default=0) if font else 0
+        height = max(1, len(lines)) * fs + P.get("outline", 4) * 2
         # Alignment 2 (bottom-center), clamped by MarginL / MarginR
         x0 = max(MARGIN_X, min((W - width) / 2, W - MARGIN_R - width))
         x1 = x0 + width
