@@ -13,7 +13,7 @@ from pathlib import Path
 from tools.frame_check import (
     encoded_motion_check, solid_focus_stats, CREAM,
     ENCODED_DRIFT_MAX, ENCODED_CUT_SCALE_MAX,
-    is_glow_heat_label,
+    is_glow_heat_label, is_part_motion_label,
 )
 
 HAZE_MAX = 0.25
@@ -132,7 +132,7 @@ def gate(mp4, spans, angles=None, encoded=None, work_dir=None,
         if clips:
             clip_rows.append({"label": label, "frames": clips})
             why.append(f"{label} subject clips the frame ({', '.join(clips)})")
-        if blobs and not re.search(r"(?:^|_)(?:explode|reassemble)(?:_|$)", str(label), re.I):
+        if blobs and not is_part_motion_label(label):
             # Heat bloom merging separate cells is intended, not a layout jump.
             if is_glow_heat_label(label):
                 pass

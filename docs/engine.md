@@ -175,6 +175,18 @@ instead of a downloaded mesh.
 After a preview looks right, keep using the existing storyboard + object JSON
 flow so Routinizer can render the real episode.
 
+## Visible-state block framing
+
+Each angle block uses one camera framed from the union of object states that
+are actually visible in the shots of that block. The isolate/focus-dominant
+shot sets the scale. A PCM focus keeps the cell module dimmed but opaque
+instead of hiding it, so fill stays ≥ 0.65 and in-block encoded cut scale
+stays ≤ 1.5×.
+
+Encoded in-plane rotation and scale are measured on a stable reference part
+(the dark base/rail), not the whole silhouette. The last shot is a reverse
+2D push of the Blender hook still so the first and last frames match.
+
 ## Post-render retries
 
 When encoded-frame or QA gates fail, do not retry the same render blindly and do not patch the failing check.

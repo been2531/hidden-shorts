@@ -1039,6 +1039,65 @@ def solid_focus_stats(im, dist_min=SOLID_DIST, caption_clip=True):
     }
 
 
+def reference_part_mask(im, caption_clip=True):
+    """Mask of the stable main object (base/rail/module), not exploding extras.
+
+    Takes the largest connected product component after closing heat bloom
+    into the module. A sliding board or fading shell becomes a smaller
+    sibling component and is ignored. A real camera orbit still rotates
+    this component.
+    """
+    from PIL import Image
+    import numpy as np
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    cream = np.array(CREAM, dtype=np.float32)
+    dist = np.abs(arr - cream).sum(-1)
+    product = _keep_product_mask(dist > 48, caption_clip=caption_clip)
+    if product is None or not np.any(product):
+        return None
+    ref = product
+    try:
+        from scipy import ndimage as ndi
+        closed = ndi.binary_closing(product, iterations=6)
+        labeled, nlab = ndi.label(closed)
+        if nlab:
+            counts = np.bincount(labeled.ravel())
+            counts[0] = 0
+            ref = labeled == int(counts.argmax())
+        eroded = ndi.binary_erosion(ref, iterations=3)
+        if int(eroded.sum()) >= 80:
+            ref = eroded
+    except Exception:
+        pass
+    return ref if ref is not None and np.any(ref) else product
+
+
+def reference_part_stats(im, caption_clip=True):
+    """Centroid and bbox of the stable reference part, normalized 0-1."""
+    import numpy as np
+    from PIL import Image
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    mask = reference_part_mask(im, caption_clip=caption_clip)
+    if mask is None or not np.any(mask):
+        return solid_focus_stats(im, caption_clip=caption_clip)
+    h, w = mask.shape[:2]
+    ys, xs = np.nonzero(mask)
+    x0, x1 = float(xs.min()) / w, float(xs.max()) / w
+    y0, y1 = float(ys.min()) / h, float(ys.max()) / h
+    return {
+        "cx": float(xs.mean()) / max(w, 1),
+        "cy": float(ys.mean()) / max(h, 1),
+        "x0": x0, "y0": y0, "x1": x1, "y1": y1,
+        "bw": x1 - x0, "bh": y1 - y0,
+        "scale": max(x1 - x0, y1 - y0),
+        "fill": float(mask.mean()),
+        "reference": True,
+    }
+
+
 def safe_box_fill(stats):
     """Dominant-axis fill of the focus bbox inside the caption-safe box."""
     if not stats:
@@ -1100,29 +1159,54 @@ def is_glow_heat_label(label):
     return bool(re.search(r"glow|heat|runaway|thermal", str(label or ""), re.I))
 
 
+def is_part_motion_label(label):
+    """True when the shot is an authored explode/fade/reassemble, not a hold.
+
+    Silhouette changes from parts sliding or a shell fading are not a camera
+    orbit. A real orbit on a hold shot still fails the motion checks.
+    """
+    import re
+    return bool(re.search(
+        r"(?:^|_)(?:explode|reassemble(?:d)?|fade|ghost)(?:_|$)",
+        str(label or ""), re.I,
+    ))
+
+
 def is_isolate_focus_label(label):
     import re
     return bool(re.search(r"(pcm|bms|pcb|_close)", str(label or ""), re.I))
 
 
-def principal_axis_deg(im, dist_min=None, caption_clip=True):
-    """Principal-axis angle (degrees) of the product mask in the image plane."""
+def principal_axis_deg(im, dist_min=None, caption_clip=True, reference=False):
+    """Principal-axis angle (degrees) of the product mask in the image plane.
+
+    reference=True measures a stable interior part (base/rail) so explode
+    or isolate silhouette changes do not look like a camera orbit.
+    """
     from PIL import Image
     import numpy as np
     if im is None:
         return None
     if not isinstance(im, Image.Image):
         im = Image.open(im)
-    if dist_min is None:
-        # Use the full silhouette so internal fades (rack appearing,
-        # ghosted cells) do not swing the axis of a still camera.
-        dist_min = 48
-    arr = np.asarray(im.convert("RGB")).astype(np.float32)
-    h, w = arr.shape[:2]
-    dist = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1)
-    mask = _keep_product_mask(dist > dist_min, caption_clip=caption_clip)
-    if int(mask.sum()) < 80:
-        mask = _keep_product_mask(dist > 48, caption_clip=caption_clip)
+    if reference:
+        mask = reference_part_mask(im, caption_clip=caption_clip)
+        if mask is None or int(mask.sum()) < 80:
+            mask = None
+        if mask is not None:
+            dist_min = 48  # unused; keep fall-through consistent
+        else:
+            reference = False
+    if not reference:
+        if dist_min is None:
+            # Use the full silhouette so internal fades (rack appearing,
+            # ghosted cells) do not swing the axis of a still camera.
+            dist_min = 48
+        arr = np.asarray(im.convert("RGB")).astype(np.float32)
+        dist = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1)
+        mask = _keep_product_mask(dist > dist_min, caption_clip=caption_clip)
+        if int(mask.sum()) < 80:
+            mask = _keep_product_mask(dist > 48, caption_clip=caption_clip)
     if int(mask.sum()) < 80:
         return None
     try:
@@ -1564,6 +1648,11 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
         tmp_owned = True
     work_dir = Path(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
+    for stale in list(work_dir.glob("*.jpg")):
+        try:
+            stale.unlink()
+        except OSError:
+            pass
     why = []
     shots = []
     frame_rows = []
@@ -1595,9 +1684,22 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
             try:
                 extract_video_frame(mp4, t, fp, fps=fps)
                 im = Image.open(fp)
-                st = solid_focus_stats(im)
+                full = solid_focus_stats(im)
+                ref = reference_part_stats(im) or full
+                st = dict(full) if full else (dict(ref) if ref else None)
                 if st:
-                    st["safe_fill"] = safe_box_fill(st)
+                    # Fill is the whole visible subject; motion (scale /
+                    # centroid) is measured on the stable reference part.
+                    if full:
+                        st["safe_fill"] = safe_box_fill(full)
+                        st["fill"] = full.get("fill")
+                    if ref:
+                        st["scale"] = ref.get("scale")
+                        st["cx"] = ref.get("cx")
+                        st["cy"] = ref.get("cy")
+                        st["bw"] = ref.get("bw")
+                        st["bh"] = ref.get("bh")
+                        st["reference"] = True
                     sat, contrast = focus_color_quality(im)
                     st["sat"] = sat
                     st["contrast"] = contrast
@@ -1617,8 +1719,7 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
             "stats": {k: ({kk: round(vv, 4) for kk, vv in st.items()} if st else None)
                       for k, st in stats.items()},
         }
-        import re as _re
-        motion = bool(_re.search(r"(?:^|_)(?:explode|reassemble)(?:_|$)", str(label), _re.I))
+        motion = is_part_motion_label(label)
         if motion:
             rec["note"] = "part-motion shot; drift recorded but not failed"
         elif drift > drift_max + 1e-9:
@@ -1670,7 +1771,7 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
                 im = Image.open(fp)
             except Exception:
                 continue
-            axes.append(principal_axis_deg(im))
+            axes.append(principal_axis_deg(im, reference=True))
             full = product_visible_bbox(im)
             if full and not motion:
                 fy1 = full[3] / max(im.size[1], 1)

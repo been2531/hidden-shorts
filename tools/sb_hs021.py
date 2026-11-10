@@ -68,7 +68,7 @@ scenes = [
           "A protection board should cut current when voltage or heat goes too far.",
           "GENERAL_LIION", "pcm_hold"),
     scene(5, "so now you know why",
-          "None of this names what started the Brooklyn fire. Officials said they will share findings when the investigation is done. Would you charge a pack like this indoors overnight? So now you know why",
+          "None of this names that fire's cause. Officials will share findings when done. Would you charge a pack like this indoors overnight? So now you know why",
           "NYC_MAYOR_1105", "loop_reassembled",
           extra={"ending_question": "Would you charge a pack like this indoors overnight?",
                  "captions": ["Cause still under investigation", "Findings will be shared", "so now you know why"]}),

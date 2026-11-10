@@ -4,7 +4,7 @@
   "lang": "en",
   "voice": "M1",
   "speed": 1.15,
-  "status": "DRAFT - structural template: one framing per angle block, six shots (hook / shell fade / cells / heat / protection board / loop). Story and caption sources unchanged.",
+  "status": "DRAFT - visible-state block framing; PCM keeps dimmed cell context; loop ends on the Blender hook still. Caption sources unchanged.",
   "title": "E-Bike Battery: Why Can A Pack Run Away? 🤔",
   "title_kind": "news",
   "title_keywords": [
@@ -409,7 +409,7 @@
       ]
     },
     {
-      "narration": "None of this names what started the Brooklyn fire. Officials said they will share findings when the investigation is done. Would you charge a pack like this indoors overnight? So now you know why",
+      "narration": "None of this names that fire's cause. Officials will share findings when done. Would you charge a pack like this indoors overnight? So now you know why",
       "caption": "so now you know why",
       "source": "NYC_MAYOR_1105",
       "visual": {

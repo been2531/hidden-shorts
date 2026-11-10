@@ -38,7 +38,8 @@
 //     Every shot in the block shares that base camera; only a constant push-in is added
 //     (capped so the end frame still fits). Opt out with auto_frame:false.
 //   focus_parts: ["pcm"] or time-keyed [[u, ["cell7"]|null], ...] — isolate visibility only;
-//     they do not reframe the camera. Non-focus parts fade to 0 or are hidden (no stacked ghosts).
+//     they do not reframe the camera. Cell-module context under a PCM/BMS focus
+//     stays dimmed but opaque (not hidden). Other non-focus parts fade to 0.
 //   timeline.alive_skip_cell_emit: opt-in so heat-runaway actions own cell glow (no 0.55 wash).
 //   push_in_start_s=1, push_in_end_s=2.2, push_in_amount=0.16 (slow dolly after ~1s in-use; last frame stays first)
 //   frame_dolly (1.22 house default: pull back so the focus sits above the caption band)
@@ -541,7 +542,7 @@ function remapBuriedCellHeat(p, parts) {
 // angle block from the union of assembled + exploded + slid states.
 const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
 const FILL_LO = 1.14, FILL_HI = 1.32, FILL_AIM = 1.20;
-const ENGINE_REV = 'block-frame-v1';
+const ENGINE_REV = 'visible-block-frame-v2';
 const CAPTION_TOP = 1282 / 1920;          // caption band starts at y 1282 of 1920
 const CAPTION_MARGIN = 24 / 1920;         // keep product this far above the band
 const CAPTION_FIT = CAPTION_TOP - CAPTION_MARGIN;
@@ -1149,13 +1150,52 @@ function maxSlideOf(q, p) {
   return bestL > 1e-6 ? best : [0, 0, 0];
 }
 
-function collectStatePoints(parts, p, explodeK, useSlide) {
+function isCellModuleName(nm) {
+  return /^(tray|rail)$/i.test(nm || '') || /^(cell|strip)\d*$/i.test(nm || '');
+}
+
+function visibleAllowForBeat(beat, parts) {
+  const names = (beat && (beat.focus || beat.names)) || null;
+  const all = [];
+  parts.forEach(q => {
+    if (q.holder && !q._absorbed && q.ps && q.ps.name) all.push(q.ps.name);
+  });
+  if (!Array.isArray(names) || !names.length) return new Set(all);
+  const allow = new Set(names);
+  const cellFocus = names.some(n => /^cell/i.test(n));
+  const pcbFocus = names.some(n => /^(pcm|bms|pcb)$/i.test(n));
+  if (cellFocus || pcbFocus) {
+    all.forEach(nm => {
+      if (isCellModuleName(nm) || (pcbFocus && /^(pcm|bms|pcb)$/i.test(nm))) allow.add(nm);
+    });
+  }
+  return allow;
+}
+
+function pickDominantBeat(group) {
+  let best = null, score = -1;
+  for (const b of group) {
+    const names = (b && (b.focus || b.names)) || null;
+    let s = 0;
+    if (Array.isArray(names) && names.length) {
+      if (names.some(n => /^cell/i.test(n))) s = 3;
+      else if (names.some(n => /^(pcm|bms|pcb)$/i.test(n))) s = 1;
+      else s = 2;
+    }
+    if (s > score) { score = s; best = b; }
+  }
+  return score > 0 ? best : null;
+}
+
+function collectStatePoints(parts, p, explodeK, useSlide, allow) {
   const gK = ((p.timeline && p.timeline.ghost_scale) != null) ? p.timeline.ghost_scale : 0.35;
   const kk = explodeK * gK;
   const saves = savePartXforms(parts);
   const recs = [];
   parts.forEach(q => {
     if (!q.holder || q._absorbed) return;
+    const nm = q.ps && q.ps.name;
+    if (allow && !allow.has(nm)) return;
     const slide = useSlide ? maxSlideOf(q, p) : [0, 0, 0];
     q.holder.position.set(
       q.pos[0] + q.ex[0] * kk + slide[0],
@@ -1332,17 +1372,42 @@ function ensureBlockFrames(S, parts, p) {
   const beats = p._cam_plan.beats || [];
   assignAngleBlocks(beats);
   const blocks = {};
-  const seen = new Set();
+  const byBlock = {};
   for (const b of beats) {
-    if (seen.has(b.block_id)) continue;
-    seen.add(b.block_id);
-    const pts = []
-      .concat(collectStatePoints(parts, p, 0, false))
-      .concat(collectStatePoints(parts, p, 1, false))
-      .concat(collectStatePoints(parts, p, 0, true))
-      .concat(collectStatePoints(parts, p, 1, true));
-    const fr = framePointsToSafeBox(S, p, pts, b.view || [0, -1, 0.22], b.angle || 'front');
-    if (fr) blocks[b.block_id] = fr;
+    (byBlock[b.block_id] || (byBlock[b.block_id] = [])).push(b);
+  }
+  const lastIdx = beats.length - 1;
+  for (const bid of Object.keys(byBlock)) {
+    const group = byBlock[bid];
+    const dominant = pickDominantBeat(group);
+    let unionPts = [];
+    let domPts = [];
+    for (const b of group) {
+      const allow = visibleAllowForBeat(b, parts);
+      const assembled = b.idx === 0 || b.idx === lastIdx;
+      const pts = assembled
+        ? collectStatePoints(parts, p, 0, false, allow)
+        : [].concat(
+            collectStatePoints(parts, p, 1, false, allow),
+            collectStatePoints(parts, p, 1, true, allow),
+          );
+      unionPts = unionPts.concat(pts);
+      if (dominant && b === dominant) domPts = pts.slice();
+    }
+    const view = (dominant || group[0]).view || [0, -1, 0.22];
+    const angle = (dominant || group[0]).angle || 'front';
+    const uniFr = framePointsToSafeBox(S, p, unionPts, view, angle);
+    const domFr = (domPts.length && dominant)
+      ? framePointsToSafeBox(S, p, domPts, view, angle)
+      : null;
+    let fr = uniFr || domFr;
+    // Focus-dominant shot sets the scale: do not pull back farther than
+    // the ratio that would drop that shot's fill below 0.65 (fillAim is 0.90).
+    if (fr && domFr && uniFr && domFr.dist > 1e-6) {
+      const maxDist = domFr.dist * (0.90 / 0.65);
+      fr = Object.assign({}, uniFr, { dist: Math.min(uniFr.dist, maxDist) });
+    }
+    if (fr) blocks[bid] = fr;
   }
   p._cam_plan.blocks = blocks;
 }
@@ -1954,6 +2019,23 @@ function fadePart(q, a) {
   });
 }
 
+function dimPart(q, shade) {
+  // Opaque context: fully written, no alpha stacking, just darker.
+  if (!q || !q.holder) return;
+  const k = (shade == null) ? 0.48 : shade;
+  q.holder.visible = true;
+  q._smokeAmt = 0;
+  (q.mats || []).forEach((m, j) => {
+    if (!m) return;
+    if (m.userData && m.userData.heatHalo) return;
+    m.opacity = 1;
+    m.transparent = false;
+    m.depthWrite = true;
+    if (q.col0 && q.col0[j]) m.color.copy(q.col0[j]).multiplyScalar(k);
+    m.needsUpdate = true;
+  });
+}
+
 function applyIsolateVisibility(S, parts, p) {
   const beat = p._cam_beat;
   const names = beat && beat.focus;
@@ -1964,6 +2046,7 @@ function applyIsolateVisibility(S, parts, p) {
   }
   const allow = new Set(names);
   const cellFocus = names.some(n => /^cell/i.test(n));
+  const pcbFocus = names.some(n => /^(pcm|bms|pcb)$/i.test(n));
   const cam = S.camera;
   const W = S.W || 1080, H = S.H || 1920;
   cam.updateMatrixWorld(true);
@@ -2020,7 +2103,13 @@ function applyIsolateVisibility(S, parts, p) {
       });
       continue;
     }
-    // Focus beats: non-focus parts fade to 0 or leave the frame.
+    // PCM/BMS focus: keep the cell module as dimmed but opaque context
+    // so the board reads large on a filled silhouette, not a cream void.
+    if (pcbFocus && isCellModuleName(nm)) {
+      dimPart(q, 0.48);
+      continue;
+    }
+    // Focus beats: other non-focus parts fade to 0 or leave the frame.
     // Never leave a partial-opacity layer overlapping the focus part.
     hidePart(q);
   }

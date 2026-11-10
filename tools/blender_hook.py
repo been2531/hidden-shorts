@@ -476,6 +476,33 @@ def _fallback(rep, why, t0):
     return rep
 
 
+def apply_reverse_loop_frames(sb, still, still_stats, start_box, end_box,
+                             width, height, key):
+    """Write a reverse 2D push of the hook still onto the last scene.
+
+    Starts at the hook end crop and finishes on the hook start crop so the
+    last encoded frame matches the first.
+    """
+    scenes = list((sb or {}).get("scenes") or [])
+    if len(scenes) < 2:
+        return None
+    last = scenes[-1]
+    lv = last.get("visual") or {}
+    src = lv.get("frames")
+    n = len(_jpgs(src))
+    if n < 2:
+        return None
+    out = CACHE / f"{key}_looprev" / "frames"
+    write_push_frames(still, still_stats, end_box, start_box, n, width, height, out)
+    plan = Path(src) / "camera_plan.json" if src else None
+    if plan and plan.is_file():
+        shutil.copy2(plan, out / "camera_plan.json")
+    lv["frames"] = str(out)
+    if "_from" in lv:
+        lv["_from"] = {**lv["_from"], "blender_loop": True}
+    return str(out)
+
+
 def apply_hybrid_hook(sb, out_dir, budget_s=None):
     """Replace the first scene's frames with a Blender hook, or keep Three.js.
 
@@ -584,6 +611,9 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
         end_box["cy"] = CAPTION_TOP * 0.5
         start_box = push_start_box(end_box, push=0.05)
         write_push_frames(still, still_stats, start_box, end_box, n, width, height, frames_dir)
+        loop_frames = apply_reverse_loop_frames(
+            sb, still, still_stats, start_box, end_box, width, height, key,
+        )
         last = Image.open(frames_dir / f"{n:04d}.jpg")
         issues = hook_cut_issues(solid_focus_stats(last, caption_clip=False), next_stats, last, next_im)
         # Do not pull the hook toward the flat Three.js grade. A leftover
@@ -624,6 +654,7 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
             "frames": str(frames_dir),
             "thumbnail": str(draft),
             "hook_first": str(first_dest),
+            "loop_frames": loop_frames,
             "start_fill": round(safe_box_fill(start_box), 4),
             "end_fill": round(safe_box_fill(end_box), 4),
             "cut_notes": issues or [],

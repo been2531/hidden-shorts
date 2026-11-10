@@ -9,8 +9,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from tools.frame_check import (
-    solid_focus_stats, centroid_drift, scale_ratio,
-    ENCODED_DRIFT_MAX, ENCODED_CUT_SCALE_MAX,
+    solid_focus_stats, reference_part_stats, centroid_drift, scale_ratio,
+    ENCODED_DRIFT_MAX, ENCODED_CUT_SCALE_MAX, is_part_motion_label,
 )
 
 
@@ -26,9 +26,13 @@ def _shot_stills(folder: Path):
 def check_shot_stills(paths, label="shot", drift_max=ENCODED_DRIFT_MAX):
     from PIL import Image
     stats = []
+    motion = []
     for p in paths:
-        stats.append(solid_focus_stats(Image.open(p)))
-    drift = centroid_drift(stats)
+        im = Image.open(p)
+        full = solid_focus_stats(im)
+        stats.append(full)
+        motion.append(reference_part_stats(im) or full)
+    drift = centroid_drift(motion)
     why = []
     if drift > drift_max + 1e-9:
         why.append(f"{label} stills centroid drifts {drift:.3f} (max {drift_max})")
@@ -78,8 +82,7 @@ def gate_from_frame_dirs(dirs, labels=None, sb=None,
         rec = check_shot_stills(paths, label, drift_max=drift_max)
         rec["paths"] = [str(p) for p in paths]
         shots.append(rec)
-        import re as _re
-        motion = bool(_re.search(r"(?:^|_)(?:explode|reassemble)(?:_|$)", str(label), _re.I))
+        motion = is_part_motion_label(label)
         if motion:
             rec["ok"] = True
             rec["note"] = "part-motion shot; stills drift recorded but not failed"

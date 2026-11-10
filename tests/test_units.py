@@ -695,7 +695,7 @@ def test_root_cause_and_retry_guard():
         body = path.read_text()
         assert path.name == "root_cause.md"
         assert "per-beat framing" in body and "Structural fix:" in body
-        assert "union bounding box" in body
+        assert "visible in each shot" in body or "union bounding box" in body
     params = {"pipeline": "visuals+encode"}
     ok, reason = retry_is_allowed(params, params, [])
     assert not ok and "parameters" in reason
@@ -909,6 +909,49 @@ def test_thumbnail_halo_from_compose():
         assert not any("halo" in w or "bloom" in w for w in why), why
 
 
+
+def test_reference_part_motion_ignores_silhouette_change():
+    """Extra exploding/isolate blobs must not look like a camera orbit."""
+    from PIL import Image, ImageDraw
+    from tools.frame_check import (
+        principal_axis_deg, angle_delta_deg, reference_part_stats,
+        solid_focus_stats, scale_ratio,
+    )
+    cream = (244, 239, 228)
+    dark = (36, 38, 42)
+    green = (40, 130, 70)
+
+    def rail(extra=False, rotate=False):
+        im = Image.new("RGB", (200, 360), cream)
+        d = ImageDraw.Draw(im)
+        # Tall dark rail / base that stays put.
+        d.rectangle((90, 70, 110, 230), fill=dark)
+        if extra:
+            # Side blob: isolate/explode silhouette change (green board).
+            d.rectangle((140, 200, 185, 250), fill=green)
+        if rotate:
+            im = im.rotate(8, resample=Image.Resampling.BILINEAR, fillcolor=cream)
+        return im
+
+    a = rail()
+    b = rail(extra=True)
+    c = rail(rotate=True)
+    ax = principal_axis_deg(a, caption_clip=False, reference=True)
+    bx = principal_axis_deg(b, caption_clip=False, reference=True)
+    cx = principal_axis_deg(c, caption_clip=False, reference=True)
+    assert ax is not None and bx is not None and cx is not None
+    assert angle_delta_deg(ax, bx) <= 1.0
+    assert angle_delta_deg(ax, cx) > 1.0
+    sa = reference_part_stats(a, caption_clip=False)
+    sb = reference_part_stats(b, caption_clip=False)
+    assert sa and sb
+    assert scale_ratio(sa, sb) <= 1.5
+    # The full silhouette does grow when the extra blob appears.
+    fa = solid_focus_stats(a, caption_clip=False)
+    fb = solid_focus_stats(b, caption_clip=False)
+    assert scale_ratio(fa, fb) > scale_ratio(sa, sb)
+
+
 def test_blender_hook_2d_push_and_fallback():
     from PIL import Image, ImageDraw
     from tools.blender_hook import (
@@ -949,6 +992,29 @@ def test_blender_hook_2d_push_and_fallback():
         rows = [solid_focus_stats(Image.open(p)) for p in paths]
         assert scale_not_monotonic(rows) is None
         assert rows[-1]["scale"] + 1e-9 >= rows[0]["scale"]
+    # Reverse 2D push: last loop frame matches the hook start crop.
+    from tools.blender_hook import apply_reverse_loop_frames
+    with tempfile.TemporaryDirectory() as d:
+        d = P(d)
+        loop_src = d / "threejs_loop"
+        loop_src.mkdir()
+        for i in range(4):
+            Image.new("RGB", (180, 320), cream).save(loop_src / f"{i+1:04d}.jpg")
+        sb_loop = {"scenes": [
+            {"visual": {"frames": str(d / "hook")}},
+            {"visual": {"frames": str(loop_src)}},
+        ]}
+        out = apply_reverse_loop_frames(
+            sb_loop, still, still_st, start, end, 180, 320, "testhook",
+        )
+        assert out
+        frames = sorted(P(out).glob("*.jpg"))
+        assert len(frames) == 4
+        last = Image.open(frames[-1])
+        first = crop_to_target(still, still_st, start, 180, 320)
+        import numpy as np
+        delta = float(np.abs(np.asarray(last).astype(float) - np.asarray(first).astype(float)).mean())
+        assert delta < 2.0, delta
     # Budget of zero must keep the Three.js hook (no Blender launch).
     sb = {"id": "x", "scenes": [{"visual": {"type": "footage", "frames": "/tmp/missing", "label": "hook"}}]}
     with tempfile.TemporaryDirectory() as d:

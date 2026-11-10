@@ -137,9 +137,10 @@ _CAUSE_RULES = (
             "safe box", "encoded_fill", "autoframe_ok", "composition_ok", "hook cut",
             "subject clips",
         ),
-        "Compute one camera per angle block from the union bounding box of every "
-        "object state (assembled, exploded, slid). Do not reframe each beat from "
-        "its current visible set (ghosts, fades, heat).",
+        "Compute one camera per angle block from the union of states that are "
+        "visible in each shot of the block. The focus-dominant shot sets the "
+        "scale. Do not include hidden shells, and do not reframe each beat "
+        "from ghosts or fades.",
     ),
     (
         "opacity stacking",
