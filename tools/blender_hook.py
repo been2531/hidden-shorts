@@ -34,9 +34,9 @@ CACHE = ROOT / "cache" / "blender_hook"
 RENDER_SCRIPT = Path(__file__).resolve().parent / "blender_hook_render.py"
 BUDGET_S = 180
 THREADS = 2
-SAMPLES = 16
+SAMPLES = 24
 CAM_PUSH = 0.12
-HOOK_VERSION = "11"
+HOOK_VERSION = "13"
 CREAM_F = (CREAM[0] / 255.0, CREAM[1] / 255.0, CREAM[2] / 255.0)
 SHELL_HINTS = ("housing", "shell", "case", "body", "cover", "enclosure")
 
@@ -115,10 +115,16 @@ def cream_key(im, thresh=36):
     # Snap studio void and handle-hole card, but keep contact shadows
     # (those are darker than the sampled backdrop).
     # The sat/luma path keys a Filmic-gray cyclorama, but must not eat a
-    # white-yellow emissive core (low sat, high luma, far from the card).
-    backdrop = (dist < thresh) | (
-        (sat < 0.12) & (luma > bg_luma - 6) & (luma > 188) & (dist < 55)
+    # white-yellow emissive core (low sat, high luma) or its warm halo.
+    r = arr[:, :, 0].astype(np.int16)
+    g = arr[:, :, 1].astype(np.int16)
+    b = arr[:, :, 2].astype(np.int16)
+    warm = ((r > g + 8) & (r > b + 16)) | (
+        (r > b + 20) & (g > b + 12) & (luma > 160)
     )
+    backdrop = ((dist < thresh) | (
+        (sat < 0.12) & (luma > bg_luma - 6) & (luma > 188) & (dist < 55)
+    )) & ~warm
     out = arr.copy()
     out[backdrop] = CREAM
     return Image.fromarray(out)
@@ -251,10 +257,25 @@ def compose_thumbnail(still, dest, min_h=0.62):
     dest = Path(dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
     still = cream_key(still.convert("RGB"))
-    st = solid_focus_stats(still, caption_clip=False)
+    # Solid core for fill, plus any paler identifying top (glass handle/lock).
+    # Do not let a contact shadow stretch the box or the crop zooms out.
+    st_core = solid_focus_stats(still, caption_clip=False)
+    st_full = solid_focus_stats(still, dist_min=48, caption_clip=False)
+    st = st_core or st_full
     if not st:
         still.resize((1080, 1920), Image.Resampling.LANCZOS).save(dest, quality=92)
         return dest
+    if st_core and st_full:
+        st = dict(st_core)
+        st["y0"] = min(float(st_core["y0"]), float(st_full["y0"]))
+        st["x0"] = min(float(st_core["x0"]), float(st_full["x0"]))
+        st["x1"] = max(float(st_core["x1"]), float(st_full["x1"]))
+        st["y1"] = float(st_core["y1"])
+        st["bh"] = st["y1"] - st["y0"]
+        st["bw"] = st["x1"] - st["x0"]
+        st["cy"] = 0.5 * (st["y0"] + st["y1"])
+        st["cx"] = 0.5 * (st["x0"] + st["x1"])
+        st["scale"] = max(st["bw"], st["bh"])
     # Darken cream slightly and punch subject contrast for a thumbnail read.
     import numpy as np
     arr = np.array(still)
@@ -275,9 +296,8 @@ def compose_thumbnail(still, dest, min_h=0.62):
     out[warm, 1] = np.clip(out[warm, 1] * 0.72, 0, 255)
     out[warm, 2] = np.clip(out[warm, 2] * 0.38, 0, 255)
     still = Image.fromarray(out.astype(np.uint8))
-    st = solid_focus_stats(still, caption_clip=False) or st
-    top_m, bot_m = 0.055, 0.07
-    bh = max(min_h, min(0.88, float(st["bh"]) * 1.04))
+    top_m, bot_m = 0.08, 0.07
+    bh = max(min_h, min(0.78, float(st["bh"]) * 1.02))
     cy = float(st["cy"])
     top = cy - bh / 2.0
     if top < top_m:
@@ -441,16 +461,20 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
             "bw": float(next_stats["bw"]), "bh": float(next_stats["bh"]),
             "scale": float(next_stats.get("scale") or next_stats["bh"]),
         }
-        # Hero hook: the product must read big in 9:16 (raw height ~0.75)
-        # while the foot stays above the caption band.
-        min_bh = 0.75
-        if end_box["bh"] < min_bh:
-            s = min_bh / max(end_box["bh"], 1e-6)
-            end_box["bh"] *= s
-            end_box["bw"] *= s
-            end_box["scale"] = max(end_box["bw"], end_box["bh"])
-            half = end_box["bh"] / 2.0
-            end_box["cy"] = min(max(end_box["cy"], half + 0.03), 0.83 - half)
+        # Hero hook: fill the safe box tightly so the pack reads big.
+        # Raw height 0.75 of the full 9:16 frame covers the caption band
+        # (y 0.64–0.72) and crops the handle if shifted up. Cap at the
+        # largest height that keeps the foot above captions (~0.595,
+        # about 1.06× of the y 8–64% safe box).
+        caption_top, top_m = 0.64, 0.045
+        max_bh = caption_top - top_m
+        new_bh = min(max_bh, max(float(end_box["bh"]), min(0.75, max_bh)))
+        scale_h = new_bh / max(float(end_box["bh"]), 1e-6)
+        end_box["bh"] = new_bh
+        end_box["bw"] *= scale_h
+        end_box["scale"] = max(end_box["bw"], end_box["bh"])
+        half = end_box["bh"] / 2.0
+        end_box["cy"] = min(max(float(end_box["cy"]), top_m + half), caption_top - half)
         start_box = push_start_box(end_box, push=0.06)
         write_push_frames(still, still_stats, start_box, end_box, n, width, height, frames_dir)
         last = Image.open(frames_dir / f"{n:04d}.jpg")

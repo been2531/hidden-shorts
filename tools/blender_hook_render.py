@@ -111,19 +111,19 @@ def _emission_add(name, color, strength, alpha):
 
 def _ghost_glass(name):
     """Translucent glass-like shell: refraction + fresnel edges, not grey plastic."""
-    m = _principled(name, [0.62, 0.72, 0.78], metal=0.0, rough=0.045,
-                    clearcoat=1.0, clearcoat_rough=0.03, alpha=0.22)
+    m = _principled(name, [0.16, 0.22, 0.26], metal=0.0, rough=0.07,
+                    clearcoat=0.85, clearcoat_rough=0.06, alpha=0.52)
     nt = m.node_tree
     bsdf = nt.nodes.get("Principled BSDF")
     if bsdf:
         if "Transmission Weight" in bsdf.inputs:
-            _set_input(bsdf.inputs["Transmission Weight"], 0.88)
+            _set_input(bsdf.inputs["Transmission Weight"], 0.48)
         elif "Transmission" in bsdf.inputs:
-            _set_input(bsdf.inputs["Transmission"], 0.88)
+            _set_input(bsdf.inputs["Transmission"], 0.48)
         if "IOR" in bsdf.inputs:
-            _set_input(bsdf.inputs["IOR"], 1.48)
+            _set_input(bsdf.inputs["IOR"], 1.52)
         if "Alpha" in bsdf.inputs:
-            _set_input(bsdf.inputs["Alpha"], 0.22)
+            _set_input(bsdf.inputs["Alpha"], 0.52)
     try:
         m.blend_method = "BLEND"
         m.use_screen_refraction = True
@@ -582,8 +582,15 @@ def main():
         glass = _ghost_glass("GhostShell")
         foot_mat = _principled("GhostFoot", [0.08, 0.085, 0.09], metal=0.22, rough=0.38,
                                clearcoat=0.4, alpha=0.62)
+        handle_mat = _principled("GhostHandle", [0.10, 0.11, 0.12], metal=0.18, rough=0.32,
+                                  clearcoat=0.35, alpha=0.72)
         for obj in shell_objs:
-            mat = foot_mat if obj.name == "foot" else glass
+            if obj.name == "foot":
+                mat = foot_mat
+            elif obj.name.startswith("handle") or obj.name in {"latch", "top_deck"}:
+                mat = handle_mat
+            else:
+                mat = glass
             if obj.data.materials:
                 obj.data.materials[0] = mat
             else:
@@ -591,8 +598,8 @@ def main():
         if cell_objs:
             glow = max(cell_objs, key=lambda o: (o.location.z, -abs(o.location.x), -o.location.y))
             # White-yellow core, red-orange body — bloom + additive halos do the rest.
-            gm = _principled("RunawayCell", [0.85, 0.22, 0.04], metal=0.04, rough=0.22,
-                             emit=[1.0, 0.55, 0.12], emit_strength=3.2)
+            gm = _principled("RunawayCell", [0.92, 0.18, 0.03], metal=0.04, rough=0.20,
+                             emit=[1.0, 0.38, 0.06], emit_strength=4.4)
             if glow.data.materials:
                 glow.data.materials[0] = gm
             else:
@@ -600,22 +607,19 @@ def main():
             cap_name = glow.name + "_cap"
             if cap_name in bpy.data.objects:
                 cap_obj = bpy.data.objects[cap_name]
-                cm = _principled("RunawayCap", [1.0, 0.82, 0.35], metal=0.15, rough=0.18,
-                                 emit=[1.0, 0.88, 0.42], emit_strength=6.5)
+                cm = _principled("RunawayCap", [1.0, 0.78, 0.22], metal=0.12, rough=0.16,
+                                 emit=[1.0, 0.84, 0.28], emit_strength=8.0)
                 if cap_obj.data.materials:
                     cap_obj.data.materials[0] = cm
                 else:
                     cap_obj.data.materials.append(cm)
-            core = glow.location + Vector((0.0, 0.0, 2.2))
-            bpy.ops.mesh.primitive_uv_sphere_add(radius=0.55, location=core)
+            core = glow.location + Vector((0.0, 0.0, 2.35))
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=0.38, location=core)
             core_ob = bpy.context.active_object
-            core_ob.data.materials.append(_emission_add("GlowCore", (1.0, 0.92, 0.48), 8.5, 0.80))
-            bpy.ops.mesh.primitive_uv_sphere_add(radius=1.55, location=glow.location + Vector((0, 0, 1.2)))
+            core_ob.data.materials.append(_emission_add("GlowCore", (1.0, 0.84, 0.16), 16.0, 0.96))
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=0.85, location=glow.location + Vector((0, 0, 1.5)))
             mid = bpy.context.active_object
-            mid.data.materials.append(_emission_add("GlowMid", (1.0, 0.40, 0.08), 3.2, 0.18))
-            bpy.ops.mesh.primitive_uv_sphere_add(radius=2.85, location=glow.location + Vector((0, 0, 0.8)))
-            outer = bpy.context.active_object
-            outer.data.materials.append(_emission_add("GlowOuter", (1.0, 0.18, 0.04), 1.4, 0.10))
+            mid.data.materials.append(_emission_add("GlowMid", (1.0, 0.32, 0.04), 3.0, 0.30))
             for other in cell_objs:
                 if other is glow:
                     continue
@@ -635,7 +639,7 @@ def main():
             ee.bloom_color = (1.0, 0.42, 0.10)
         # Mild compositor glow only — EEVEE Next raytracing + a hot Glare
         # node washed the whole pack to white on the last dry-run.
-        _enable_bloom(scene, threshold=0.55, size=7, mix=0.16)
+        _enable_bloom(scene, threshold=0.42, size=8, mix=0.22)
         if hasattr(ee, "use_ssr_refraction"):
             ee.use_ssr_refraction = True
         try:

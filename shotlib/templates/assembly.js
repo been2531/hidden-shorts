@@ -839,7 +839,7 @@ function applyAutoFrame(S, parts, p, u, extras) {
     }
     // Keep the rendered silhouette off the frame edges (rack_hold was
     // touching x=0 even when the safe-box fill target was legal).
-    const edgePad = 0.08 * W;
+    const edgePad = 0.10 * W;
     const edgeHit = Math.max(0, edgePad - pr.x0, pr.x1 - (W - edgePad));
     if (edgeHit > 0) {
       scale = Math.max(scale, (pr.w + 2 * edgeHit) / Math.max(pr.w, 1));
@@ -884,7 +884,7 @@ function applyAutoFrame(S, parts, p, u, extras) {
     }
     const overflowW = Math.max(0, safe.x0 - pr.x0, pr.x1 - safe.x1);
     const overflowH = Math.max(0, safe.y0 - pr.y0); // top only; caption overflow is allowed
-    const edgePad = 0.08 * W;
+    const edgePad = 0.10 * W;
     const edgeHit = Math.max(0, edgePad - pr.x0, pr.x1 - (W - edgePad));
     let visEdge = 0;
     if (shellPts.length) {
@@ -901,6 +901,16 @@ function applyAutoFrame(S, parts, p, u, extras) {
   }
   place(dist, center);
   if (p) {
+    const beat = p._cam_beat;
+    const focusN = (beat && Array.isArray(beat.focus)) ? beat.focus : [];
+    const pcbFocus = focusN.some(n => /^(pcm|bms|pcb)$/i.test(n || ''));
+    // A tight autoframe fills the content box with dest-over cell/tray
+    // ghosts (pcm_hold haze 26%+). Pull back so the module occupies less
+    // of the safe box; layout then stays a connected ghost throughout.
+    if (pcbFocus) {
+      dist *= 1.11;
+      place(dist, center);
+    }
     p._cam_look = center.toArray();
     const fb = new THREE.Box3();
     pts.forEach(pt => fb.expandByPoint(pt));
@@ -1385,29 +1395,27 @@ function applyBeatPush(S, p, u, parts) {
   let t = clamp01((u - beat.u0) / Math.max(1e-6, beat.u1 - beat.u0));
   const beats = p._cam_plan && p._cam_plan.beats;
   if (beats && !beatResetsPush(beats, beat)) t = 1;
-  let dist = base * (1 + CAM_PUSH * (1 - t));
-  S.camera.position.copy(look).addScaledVector(axis, dist);
-  lookAtFocus(S.camera, look);
-  // Top-down foreshortening shrinks the silhouette as we dolly in — extra
-  // dolly makes it worse. Tighten FOV instead so focus scale stays
-  // non-decreasing (optical push-in).
-  const fovBase = (framed && framed.fov) || (S.camera.fov > 1 ? S.camera.fov : 40);
-  S.camera.fov = fovBase;
-  // Optical push-in over the SHOT window (not just beat t — module holds
-  // pin t=1 so a root-spin foreshortening would otherwise go uncompensated).
-  const win = p.window;
-  const tShot = (win && win.length >= 2)
-    ? clamp01((u - win[0]) / Math.max(1e-6, win[1] - win[0]))
-    : t;
   // cell_close is a top cell-focus beat with closeup=false (shared top
-  // excursion). Optical zoom over the shot window compensates root-spin
-  // foreshortening. Skip PCM close-ups (zoom there blows layout/haze)
-  // and skip focus-null rack holds (those are housing-edge framed).
+  // excursion). A physical dolly plus flattening perspective dips the
+  // encoded silhouette mid-shot (0.894→0.876→0.918). Prefer optical zoom
+  // and a smaller dolly so scale stays non-decreasing. Skip PCM close-ups
+  // (zoom there blows layout/haze) and skip focus-null rack holds.
   const focusN = (beat && Array.isArray(beat.focus)) ? beat.focus : [];
   const pcbFocus = focusN.some(n => /^(pcm|bms|pcb)$/i.test(n || ''));
   const cellish = focusN.some(n => /^cell/i.test(n || ''));
   const topCell = !!(beat && beat.angle === 'top' && cellish && !pcbFocus);
-  S.camera.zoom = ((framed && framed.zoom) || 1) * (topCell ? (1 + CAM_PUSH * tShot) : 1);
+  const dollyK = topCell ? 0.28 : 1;
+  let dist = base * (1 + CAM_PUSH * (1 - t) * dollyK);
+  S.camera.position.copy(look).addScaledVector(axis, dist);
+  lookAtFocus(S.camera, look);
+  const fovBase = (framed && framed.fov) || (S.camera.fov > 1 ? S.camera.fov : 40);
+  S.camera.fov = fovBase;
+  const win = p.window;
+  const tShot = (win && win.length >= 2)
+    ? clamp01((u - win[0]) / Math.max(1e-6, win[1] - win[0]))
+    : t;
+  const zoomT = topCell ? Math.pow(tShot, 0.4) : tShot;
+  S.camera.zoom = ((framed && framed.zoom) || 1) * (topCell ? (1 + CAM_PUSH * 1.45 * zoomT) : 1);
   S.camera.updateProjectionMatrix();
   const W = S.W || 1080, H = S.H || 1920;
   let sc = liveFocusScale(S.camera, parts || S.parts, p, W, H);
@@ -1416,12 +1424,13 @@ function applyBeatPush(S, p, u, parts) {
     if (foc) sc = Math.max(foc.w, foc.h);
   }
   if (sc != null) {
-    if (p._push_scale0 == null || t <= 1e-6) p._push_scale0 = sc;
-    if (sc + 1e-6 < p._push_scale0) {
-      const boost = Math.min(1.35, p._push_scale0 / Math.max(sc, 1e-6));
-      S.camera.fov = Math.max(18, fovBase / boost);
+    if (p._push_scale0 == null || tShot <= 1e-6) p._push_scale0 = sc;
+    for (let k = 0; k < 6 && sc + 1e-6 < p._push_scale0 * 0.995; k++) {
+      const boost = Math.min(1.12, p._push_scale0 / Math.max(sc, 1e-6));
+      S.camera.fov = Math.max(16, S.camera.fov / boost);
       S.camera.updateProjectionMatrix();
       lookAtFocus(S.camera, look);
+      sc = liveFocusScale(S.camera, parts || S.parts, p, W, H) || sc;
     }
   }
 }

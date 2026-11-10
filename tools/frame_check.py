@@ -1207,14 +1207,15 @@ def thumbnail_issues(im):
         if int(core.sum()) >= 12:
             core_g = float(g[core].mean())
             core_r = float(r[core].mean())
+            core_l = float(hl[core].mean())
             edge = hot & (~core)
             if int(edge.sum()) >= 12:
                 edge_g = float(g[edge].mean())
                 if core_g / max(core_r, 1) + 0.04 < edge_g / max(float(r[edge].mean()), 1):
                     # core should be yellower (higher G/R) than the red edge
                     pass
-                if core_g < 90:
-                    why.append("thumbnail: glow core is not a white-yellow hot spot")
+            if core_g < 90 or core_l < 160:
+                why.append("thumbnail: glow core is not a white-yellow hot spot")
     # Floating parts: a small connected component fully below the main body.
     # Work on a downscaled mask so a 1080x1920 subject is not a Python BFS.
     if max(h, w) > 360:
