@@ -26,6 +26,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
 import rz_common as rz  # noqa: E402
 import rz_cadence as cad  # noqa: E402
+import rz_publish_hold as ph  # noqa: E402
 
 NAME = "hidden_slot_cascade"
 PLAN_PATH = os.environ.get("HS_SLOT_PLAN", os.path.join(HERE, "hidden_slot_plan.json"))
@@ -208,10 +209,12 @@ def known_video_ids(plan=None):
             ids[it["topic_id"]] = it["video_id"]
     for p in __import__("glob").glob(os.path.join(rz.ROOT, "uploads", "hidden", "*.json")):
         r = _j(p) or {}
-        if r.get("topic_id") and r.get("video_id") and r.get("state") != "superseded":
+        if r.get("topic_id") and r.get("video_id") and r.get("state") != "superseded" and not ph.video_is_held(r["video_id"]):
             ids.setdefault(r["topic_id"], r["video_id"])
     q = (_j(os.path.join(rz.ROOT, "flipcut", "publish_queue.json")) or {}).get("items") or {}
     for vid, it in q.items():
+        if ph.video_is_held(vid) or it.get("state") in ("held", "superseded"):
+            continue
         if it.get("channel") == "hidden":
             meta = os.path.basename(str(it.get("meta") or ""))
             tid = meta.split(".")[0] if meta.startswith("hs_") else None
@@ -228,7 +231,9 @@ def current_from_state():
     cur = {}
     q = (_j(os.path.join(rz.ROOT, "flipcut", "publish_queue.json")) or {}).get("items") or {}
     for vid, it in q.items():
-        if it.get("channel") != "hidden" or it.get("state") in ("missing", "superseded", "done_external"):
+        if it.get("channel") != "hidden" or it.get("state") in ("missing", "superseded", "done_external", "held"):
+            continue
+        if ph.video_is_held(vid):
             continue
         pa = it.get("intended_publishAt")
         meta = os.path.basename(str(it.get("meta") or ""))
@@ -237,7 +242,7 @@ def current_from_state():
             cur[tid] = cad.parse(pa).astimezone(KST).strftime("%Y-%m-%dT%H:%M")
     for p in __import__("glob").glob(os.path.join(rz.ROOT, "uploads", "hidden", "*.json")):
         r = _j(p) or {}
-        if r.get("state") in ("failed", "superseded"):
+        if r.get("state") in ("failed", "superseded") or ph.video_is_held(r.get("video_id")):
             continue
         tid, pa = r.get("topic_id"), r.get("intended_publishAt")
         if tid and pa and tid not in cur:
@@ -273,6 +278,8 @@ def uploaded_scheduled(tid, ids_by_topic, youtube_cur):
 
 def put_publish_at(video_id, new_kst, dry=True):
     """Change only publishAt. Refuses public videos. dry=True never writes."""
+    if ph.video_is_held(video_id):
+        raise RuntimeError(f"{video_id} is on publish hold - will not change publishAt")
     if dry:
         return dict(ok=True, dry_run=True, video_id=video_id, publishAt=new_kst)
     sys.path.insert(0, "/home/box/routinizer/repos/flipcut-archive-routinizer/routinizer")

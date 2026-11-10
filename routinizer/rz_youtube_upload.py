@@ -483,6 +483,9 @@ def thumb_reset(a):
         r = json.load(open(os.path.join(d, f), encoding="utf-8"))
         if not r.get("video_id") or r.get("state") != "uploaded":
             continue
+        import rz_publish_hold as ph
+        if ph.video_is_held(r["video_id"]):
+            continue
         ts = r.get("thumbnail_set") or {}
         if r.get("topic_id") in MANUAL_RESET_DONE and "thumbnail_reset" not in r and ts.get("sha256"):
             r["thumbnail_reset"] = dict(result="manual", video_id=r["video_id"], sha256=ts["sha256"],

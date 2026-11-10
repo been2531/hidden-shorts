@@ -96,6 +96,7 @@ def ggt_qc_current(st, tpl):
 def candidates():
     out = []; tpl = None
     for ch, tid, a in aiq.approved_topics():
+        act = None
         hd, why = held(ch)
         if hd:
             out.append((ch, tid, None, f"upload hold ({why})")); continue
@@ -107,8 +108,13 @@ def candidates():
         if ch == "hidden":
             if not qc_pass_hidden(st):
                 out.append((ch, tid, None, "waiting for QC pass (out/<id>/summary.json qa_pass)")); continue
-            if os.path.exists(f"{aiq.HS}/publish/{tid}.main.upload.json"):
-                out.append((ch, tid, None, "already uploaded")); continue
+            import rz_publish_hold as ph
+            rec = upload_record(ch, tid)
+            act, why = ph.hidden_upload_action(tid, st.get("mp4"), rec,
+                                               upload_json_exists=os.path.exists(f"{aiq.HS}/publish/{tid}.main.upload.json"),
+                                               channel=ch)
+            if act == "skip":
+                out.append((ch, tid, None, why)); continue
             cmd = ["python3", "tools/youtube_upload.py", f"publish/{tid}.json", "--confirm-upload"]; cwd = aiq.HS
         else:
             m = aiq._j(st["meta"]) or {}
@@ -141,7 +147,10 @@ def candidates():
         if bad:
             out.append((ch, tid, None, "CADENCE " + bad)); continue
         sig = f"{os.path.getmtime(st['meta']):.0f}:{os.path.getmtime(st['mp4']):.0f}"
-        out.append((ch, tid, dict(cmd=cmd, cwd=cwd, sig=sig), "ready"))
+        job = dict(cmd=cmd, cwd=cwd, sig=sig)
+        if ch == "hidden" and act == "revision_upload":
+            job["revision_upload"] = True
+        out.append((ch, tid, job, "ready"))
     return out
 
 
@@ -158,7 +167,13 @@ def run_once(st, dry):
         if st.data.setdefault("tried", {}).get(key) == job["sig"]:
             rz.log(NAME, f"{key}: already tried with these inputs (change meta/mp4 to retry)"); continue
         if dry:
-            rz.log(NAME, f"{key}: DRY would run {' '.join(job['cmd'])}"); continue
+            rz.log(NAME, f"{key}: DRY would run {' '.join(job['cmd'])}"
+                   + (" (supersede old video first)" if job.get("revision_upload") else ""))
+            continue
+        if job.get("revision_upload"):
+            import rz_publish_hold as ph
+            vids = ph.supersede_hidden(tid, reason="new READY revision after publish hold")
+            rz.log(NAME, f"{key}: superseded old video(s) {vids} before revision upload")
         rz.log(NAME, f"{key}: uploading via {' '.join(job['cmd'])}")
         r = subprocess.run(job["cmd"], cwd=job["cwd"], capture_output=True, text=True, timeout=3600)
         st.data["tried"][key] = job["sig"]
@@ -166,6 +181,12 @@ def run_once(st, dry):
         if r.returncode == 0 and ch == "globeflip":
             after_globeflip_upload(st, tid, aiq.status(ch, tid))
         if r.returncode == 0:
+            if ch == "hidden" and job.get("revision_upload"):
+                import rz_publish_hold as ph
+                rec = upload_record(ch, tid)
+                if rec and rec.get("video_id"):
+                    ph.after_revision_uploaded(tid, rec["video_id"], channel=ch)
+                    rz.log(NAME, f"{key}: topic hold released for new video {rec['video_id']}; old videoIds stay held")
             rz.alert(st, "auto_uploaded", key, f"{key} uploaded private via unified uploader; publish gate waits for the Studio thumbnail. {tail[-300:]}",
                      severity="info", repeat_hours=24 * 365)
         else:
