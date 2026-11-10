@@ -2,18 +2,31 @@
 """Overlay a hero still against a reference-photo silhouette (no API keys).
 
     nice -n 19 python3 tools/likeness_check.py storyboards/hs_018_ai_glasses.json
+    nice -n 19 python3 tools/likeness_check.py storyboards/hs_018_ai_glasses.json --render-views
 
 Finds the hook still (contact-sheet frame, or stills_1080/named/01_hook.jpg)
 and likeness.references (or ref_*.jpg next to the storyboard). Extracts
 silhouettes with cream-distance for studio stills and corner-background
 subtraction for product photos, aligns them on the long axis, scores IoU,
-and writes an outline overlay. Exits 0 on a usable match, 2 if the shapes
-clearly disagree or a subject cannot be found.
+and writes an outline overlay.
+
+Thresholds are configurable per object via storyboard.likeness.min_iou
+(and optional warn_iou / fail_iou). When likeness.views is set, each named
+view (front, side, hook, …) is scored against its own reference; the run
+passes only if every required view meets min_iou. --render-views renders
+dedicated assembled front/side stills (sheet hidden, no hero_view rewrite).
+
+Exits 0 on a usable match, 2 if the shapes clearly disagree or a subject
+cannot be found.
 """
 from __future__ import annotations
 
 import argparse
+import copy
+import io
 import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -25,8 +38,28 @@ sys.path.insert(0, str(ROOT))
 
 CREAM = np.array((244, 239, 228), dtype=np.float32)
 CREAM_THR = 48
-FAIL_IOU = 0.12
-WARN_IOU = 0.28
+DEFAULT_FAIL_IOU = 0.12
+DEFAULT_WARN_IOU = 0.28
+DETAIL = ("_case", "_speaker", "_camera", "_box", "packaging")
+
+# Dedicated cameras for assembled likeness stills (1 unit = object units).
+# Front is head-on; side looks at the right temple from the outside.
+VIEW_CAMERAS = {
+    "front": {
+        "keys": [
+            [0.0, [0.0, -32.0, 3.15], [0.0, 0.25, 0.52]],
+            [1.0, [0.0, -32.0, 3.15], [0.0, 0.25, 0.52]],
+        ],
+        "ease": "sine",
+    },
+    "side": {
+        "keys": [
+            [0.0, [11.2, 1.85, 2.85], [5.95, 1.80, 0.50]],
+            [1.0, [11.2, 1.85, 2.85], [5.95, 1.80, 0.50]],
+        ],
+        "ease": "sine",
+    },
+}
 
 
 def _load_rgb(path: Path) -> Image.Image:
@@ -69,6 +102,26 @@ def _close(mask: np.ndarray, r: int = 2) -> np.ndarray:
     return np.array(im) > 127
 
 
+def _fill_holes(mask: np.ndarray) -> np.ndarray:
+    """Fill interior holes (sunglass lenses, specular glints) so the silhouette
+    is the outer outline. Exterior background stays empty."""
+    inv = np.logical_not(mask)
+    h, w = inv.shape
+    bg = np.zeros_like(inv)
+    stack = []
+    for y, x in ((0, 0), (0, w - 1), (h - 1, 0), (h - 1, w - 1)):
+        if inv[y, x] and not bg[y, x]:
+            stack.append((y, x))
+            bg[y, x] = True
+    while stack:
+        y, x = stack.pop()
+        for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+            if 0 <= ny < h and 0 <= nx < w and inv[ny, nx] and not bg[ny, nx]:
+                bg[ny, nx] = True
+                stack.append((ny, nx))
+    return np.logical_not(bg)
+
+
 def subject_mask(im: Image.Image) -> np.ndarray:
     """Foreground mask. Cream studio stills use cream-distance; photos use corner bg."""
     arr = np.asarray(im.convert("RGB"), dtype=np.float32)
@@ -77,6 +130,19 @@ def subject_mask(im: Image.Image) -> np.ndarray:
     if np.abs(med - CREAM).sum() < 80:
         dist = np.abs(arr - CREAM).sum(-1)
         mask = dist > CREAM_THR
+        # White bricks / paper labels sit close to studio cream; a strict
+        # threshold only keeps ports and contact-shadows. Loosen, then if
+        # the mask is still a thin detail, trace edges and fill the outline.
+        if mask.mean() < 0.08:
+            mask = dist > 22.0
+        if mask.mean() < 0.08:
+            edges = np.array(im.convert("L").filter(ImageFilter.FIND_EDGES))
+            emask = edges > 16
+            emask = _close(emask, 5)
+            emask = _largest_component(emask)
+            emask = _fill_holes(emask)
+            if emask.mean() > mask.mean():
+                mask = emask
     else:
         corners = np.stack([
             arr[:12, :12].reshape(-1, 3).mean(0),
@@ -85,10 +151,14 @@ def subject_mask(im: Image.Image) -> np.ndarray:
             arr[-12:, -12:].reshape(-1, 3).mean(0),
         ])
         d = np.min(np.abs(arr[:, :, None, :] - corners[None, None, :, :]).sum(-1), axis=2)
-        # Adaptive: far from the nearest corner colour.
         thr = max(48.0, float(np.percentile(d, 35)))
         mask = d > thr
-    # Drop a thin border (photo frames / letterbox).
+        luma = arr.mean(-1)
+        # Black acetate on a light desk/store wall: keep the dark subject.
+        if mask.mean() > 0.42 or luma[mask].mean() > 140:
+            dark = luma < min(110.0, float(np.percentile(luma, 40)))
+            if dark.any() and 0.02 < dark.mean() < 0.55:
+                mask = dark
     pad = max(2, min(h, w) // 80)
     mask[:pad, :] = False
     mask[-pad:, :] = False
@@ -96,11 +166,100 @@ def subject_mask(im: Image.Image) -> np.ndarray:
     mask[:, -pad:] = False
     mask = _close(mask, 2)
     if mask.mean() > 0.72:
-        # Background subtraction grabbed almost everything — try edges.
         edges = np.array(im.convert("L").filter(ImageFilter.FIND_EDGES))
         mask = edges > 24
         mask = _close(mask, 3)
+    mask = _close(mask, 6)  # seal the leaking left-lens rim without closing the nose notch
+    mask = _fill_holes(mask)
     mask = _largest_component(mask)
+    return mask
+
+
+def mask_from_id_image(im: Image.Image) -> np.ndarray:
+    """Threshold a black-background object-ID / silhouette render."""
+    arr = np.asarray(im.convert("L"))
+    mask = arr > 20
+    mask = _close(mask, 1)
+    mask = _fill_holes(mask)
+    return _largest_component(mask)
+
+
+def companion_id_mask(still_file: Path) -> Path | None:
+    stem = still_file.stem
+    for name in (f"{stem}_mask.png", f"{stem}_mask.jpg", f"{stem}_mask.jpeg"):
+        cand = still_file.with_name(name)
+        if cand.exists():
+            return cand
+    return None
+
+
+_REMBG_SESSION = None
+
+
+def _rembg_mask(im: Image.Image) -> np.ndarray | None:
+    """Subject matte for product photos (not cream-distance). Cached per process."""
+    global _REMBG_SESSION
+    try:
+        from rembg import new_session, remove
+    except Exception:
+        return None
+    try:
+        if _REMBG_SESSION is None:
+            _REMBG_SESSION = new_session()
+        src = im.convert("RGB")
+        out = remove(src, session=_REMBG_SESSION)
+        if not isinstance(out, Image.Image):
+            out = Image.open(io.BytesIO(out))
+        alpha = np.asarray(out.convert("RGBA").split()[-1])
+        mask = alpha > 16
+        if 0.02 < float(mask.mean()) < 0.92:
+            mask = _close(mask, 2)
+            mask = _fill_holes(mask)
+            return _largest_component(mask)
+    except Exception:
+        return None
+    return None
+
+
+def photo_mask(im: Image.Image, cache_path: Path | None = None) -> np.ndarray:
+    """Segment a reference product photo. Prefer an alpha channel, then rembg,
+    then corner-background subtraction — never cream-distance (that eats
+    white bricks and blows out light desks)."""
+    if cache_path and cache_path.exists():
+        cached = np.array(Image.open(cache_path).convert("L")) > 127
+        if cached.any():
+            return cached
+    if im.mode == "RGBA":
+        alpha = np.asarray(im.split()[-1])
+        if float(alpha.mean()) < 250 and 0.02 < float((alpha > 16).mean()) < 0.92:
+            mask = _fill_holes(_largest_component(alpha > 16))
+            if cache_path:
+                Image.fromarray(mask.astype(np.uint8) * 255).save(cache_path)
+            return mask
+    mask = _rembg_mask(im)
+    if mask is None:
+        # Corner-bg fallback (the non-cream branch of subject_mask).
+        arr = np.asarray(im.convert("RGB"), dtype=np.float32)
+        h, w, _ = arr.shape
+        corners = np.stack([
+            arr[:12, :12].reshape(-1, 3).mean(0),
+            arr[:12, -12:].reshape(-1, 3).mean(0),
+            arr[-12:, :12].reshape(-1, 3).mean(0),
+            arr[-12:, -12:].reshape(-1, 3).mean(0),
+        ])
+        d = np.min(np.abs(arr[:, :, None, :] - corners[None, None, :, :]).sum(-1), axis=2)
+        thr = max(40.0, float(np.percentile(d, 30)))
+        mask = d > thr
+        pad = max(2, min(h, w) // 80)
+        mask[:pad, :] = False
+        mask[-pad:, :] = False
+        mask[:, :pad] = False
+        mask[:, -pad:] = False
+        mask = _close(mask, 3)
+        mask = _fill_holes(mask)
+        mask = _largest_component(mask)
+    if cache_path:
+        Image.fromarray(mask.astype(np.uint8) * 255).save(cache_path)
     return mask
 
 
@@ -121,7 +280,6 @@ def align_masks(still_m: np.ndarray, ref_m: np.ndarray):
     ref_crop = ref_m[rb[1]:rb[3], rb[0]:rb[2]]
     rh, rw = ref_crop.shape
     th, tw = still_crop.shape
-    # Match the longer side so a wide pair of glasses lines up with a wide ref.
     if max(rw, rh) <= 0:
         return still_m, np.zeros_like(still_m), sb, rb
     if tw >= th:
@@ -157,13 +315,11 @@ def outline(mask: np.ndarray) -> np.ndarray:
 def overlay_image(still: Image.Image, still_m: np.ndarray, ref_m: np.ndarray) -> Image.Image:
     base = still.convert("RGBA")
     arr = np.asarray(base).copy()
-    # Only-ref = red wash, only-still = blue wash, overlap stays natural.
     only_ref = np.logical_and(ref_m, np.logical_not(still_m))
     only_still = np.logical_and(still_m, np.logical_not(ref_m))
     arr[only_ref, 0] = np.minimum(255, arr[only_ref, 0].astype(np.uint16) + 90)
     arr[only_still, 2] = np.minimum(255, arr[only_still, 2].astype(np.uint16) + 90)
     out = Image.fromarray(arr, "RGBA")
-    # Draw outlines: reference cyan, our still amber-ink.
     ys, xs = np.where(outline(ref_m))
     for y, x in zip(ys[::2], xs[::2]):
         out.putpixel((int(x), int(y)), (0, 200, 255, 255))
@@ -171,6 +327,31 @@ def overlay_image(still: Image.Image, still_m: np.ndarray, ref_m: np.ndarray) ->
     for y, x in zip(ys[::3], xs[::3]):
         out.putpixel((int(x), int(y)), (34, 30, 28, 255))
     return out.convert("RGB")
+
+
+def thresholds(sb: dict) -> tuple[float, float]:
+    """Return (fail_below, warn_below). likeness.min_iou is the pass gate when set."""
+    lk = sb.get("likeness") or {}
+    if lk.get("min_iou") is not None:
+        fail = float(lk["min_iou"])
+        warn = float(lk["warn_iou"]) if lk.get("warn_iou") is not None else fail
+        return fail, warn
+    fail = float(lk["fail_iou"]) if lk.get("fail_iou") is not None else DEFAULT_FAIL_IOU
+    warn = float(lk["warn_iou"]) if lk.get("warn_iou") is not None else DEFAULT_WARN_IOU
+    return fail, warn
+
+
+def resolve_path(raw: str | Path, sb_path: Path) -> Path | None:
+    if raw is None:
+        return None
+    cand = Path(raw)
+    if not cand.is_absolute():
+        for base in (ROOT, sb_path.parent, sb_path.parent / sb_path.stem):
+            p = base / raw
+            if p.exists():
+                return p
+        cand = ROOT / raw
+    return cand if cand.exists() else None
 
 
 def find_still(sb: dict, sb_path: Path, explicit: Path | None) -> Path | None:
@@ -199,27 +380,23 @@ def find_refs(sb: dict, sb_path: Path, explicit: Path | None) -> list[Path]:
         return [explicit] if explicit.exists() else []
     refs = []
     for r in (sb.get("likeness") or {}).get("references") or []:
-        cand = Path(r) if Path(r).is_absolute() else (ROOT / r)
-        if not cand.exists():
-            cand = sb_path.parent / r
-        if cand.exists():
+        cand = resolve_path(r, sb_path)
+        if cand and cand not in refs:
             refs.append(cand)
     folder = sb_path.parent / sb_path.stem
     if folder.is_dir():
         for p in sorted(folder.iterdir()):
             if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"} and p not in refs:
+                if p.stem.endswith("_mask") or p.stem.endswith("_rembg"):
+                    continue
                 refs.append(p)
     return refs
 
 
 def score_one(still: Image.Image, still_m: np.ndarray, ref_path: Path) -> dict:
-    ref_im = _load_rgb(ref_path)
-    # Fit the reference onto the still canvas for a fair overlay.
-    ref_fit = ImageOps.contain(ref_im, still.size, Image.LANCZOS)
-    canvas = Image.new("RGB", still.size, (244, 239, 228))
-    canvas.paste(ref_fit, ((still.size[0] - ref_fit.size[0]) // 2,
-                           (still.size[1] - ref_fit.size[1]) // 2))
-    ref_m = subject_mask(canvas)
+    ref_im = Image.open(ref_path)
+    cache = ref_path.with_name(ref_path.stem + "_rembg.png")
+    ref_m = photo_mask(ref_im, cache_path=cache)
     a, b, sb, rb = align_masks(still_m, ref_m)
     return {
         "ref": str(ref_path),
@@ -233,20 +410,138 @@ def score_one(still: Image.Image, still_m: np.ndarray, ref_path: Path) -> dict:
     }
 
 
-def run(sb_path: Path, still_path: Path | None = None, ref_path: Path | None = None) -> dict:
-    sb = json.loads(sb_path.read_text())
-    oid = sb.get("id") or sb_path.stem
-    still_file = find_still(sb, sb_path, still_path)
-    refs = find_refs(sb, sb_path, ref_path)
-    if not still_file:
-        raise FileNotFoundError("no hero still found — run tools/contact_sheet.py first or pass --still")
-    if not refs:
-        raise FileNotFoundError("no likeness references (likeness.references or storyboard folder)")
+def _object_params(sb: dict, scene: dict):
+    v = scene.get("visual") or {}
+    raw = dict(v.get("params") or {})
+    name = v.get("object")
+    if name:
+        path = ROOT / "shotlib" / "objects" / f"{name}.json"
+        base = json.loads(path.read_text())
+        return {**base, **raw}, raw
+    return raw, raw
+
+
+def render_view_stills(sb: dict, sb_path: Path, views: list[dict], dest_dir: Path) -> dict[str, Path]:
+    """Render assembled front/side (and any named camera) stills for likeness views."""
+    from amp.shots import apply_house_look
+
+    scene = sb["scenes"][0]
+    visual = scene.get("visual") or {}
+    obj, raw = _object_params(sb, scene)
+    T = float(obj.get("master_seconds") or 39.0)
+    # Assembled product after the hook unfold (~u=0.018) and before the
+    # intro burst (~u=1.2/T). 0.022 keeps folding prongs fully extended.
+    u = 0.022
+    work = dest_dir / "_work"
+    if work.exists():
+        shutil.rmmtree(work) if False else shutil.rmtree(work)
+    work.mkdir(parents=True)
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    jobs = []
+    meta = []
+    for view in views:
+        name = view.get("name") or "view"
+        if name == "hook" and not view.get("camera"):
+            # Hook uses the house-look camera; skip dedicated render unless asked.
+            continue
+        params = copy.deepcopy(obj)
+        if (visual.get("template") or "") == "assembly" or visual.get("object"):
+            params = apply_house_look(params, scene, 0, visual, raw, sb)
+        params["hero_view"] = False
+        params["frame_dolly"] = 1.0
+        params["view_offset"] = float(view.get("view_offset", 0.0))
+        params["push_in"] = False
+        params["window"] = [u, u + 0.00015]
+        # Neutral pose so front/side silhouettes are not yawed by the hook root.
+        root = dict(params.get("root") or {})
+        root.pop("rot", None)
+        root["rot_deg"] = list(view.get("rot_deg") or [0, 0, 0])
+        params["root"] = root
+        cam = view.get("camera") or VIEW_CAMERAS.get(name)
+        if cam:
+            params["camera"] = copy.deepcopy(cam)
+        if name != "hook":
+            extras = [e for e in (params.get("extras") or []) if (e or {}).get("type") != "sheet"]
+            params["extras"] = extras
+            # Soft floor blob would inflate the silhouette and ruin aspect matching.
+            params["contact_shadow"] = None
+        if name == "side":
+            keep = {"temple_shell_R", "hinge_R", "capture_btn"}
+            present = [pr for pr in (params.get("parts") or []) if pr.get("name") in keep]
+            # Glasses-only: isolate the right temple. Other objects keep every part.
+            if present:
+                params["parts"] = present
+                params["actions"] = []
+        width = int(view.get("width") or (960 if name == "side" else 540))
+        height = int(view.get("height") or (540 if name == "side" else 960))
+        out = work / name
+        jobs.append({
+            "template": visual.get("template") or "assembly",
+            "params": params,
+            "width": width,
+            "height": height,
+            "fps": 30,
+            "seconds": 0.04,
+            "out": str(out),
+        })
+        mask_params = copy.deepcopy(params)
+        mask_params["mask_pass"] = True
+        mask_params["bg"] = [0, 0, 0]
+        mask_params["contact_shadow"] = None
+        mask_params["extras"] = []
+        mask_out = work / f"{name}_mask"
+        jobs.append({
+            "template": visual.get("template") or "assembly",
+            "params": mask_params,
+            "width": width,
+            "height": height,
+            "fps": 30,
+            "seconds": 0.04,
+            "out": str(mask_out),
+        })
+        meta.append({"name": name, "out": out, "mask_out": mask_out,
+                     "width": width, "height": height})
+    if not jobs:
+        return {}
+    (work / "jobs.json").write_text(json.dumps(jobs))
+    cmd = ["taskset", "-c", "0-2", "nice", "-n", "19", "node", "runner.mjs", str(work / "jobs.json")]
+    p = subprocess.run(cmd, cwd=ROOT / "shotlib", capture_output=True, text=True)
+    if p.returncode != 0:
+        tail = (p.stdout or "")[-700:] + (p.stderr or "")[-400:]
+        raise RuntimeError(f"likeness view render failed rc={p.returncode}: {tail}")
+    written = {}
+    for row in meta:
+        frames = sorted(list(row["out"].glob("*.jpg")) + list(row["out"].glob("*.png")))
+        if not frames:
+            raise RuntimeError(f"no frame written in {row['out']}")
+        dest = dest_dir / f"{row['name']}.jpg"
+        Image.open(frames[0]).convert("RGB").save(dest, quality=90)
+        written[row["name"]] = dest
+        mask_frames = sorted(list(row["mask_out"].glob("*.jpg")) + list(row["mask_out"].glob("*.png")))
+        if mask_frames:
+            Image.open(mask_frames[0]).convert("RGB").save(
+                dest_dir / f"{row['name']}_mask.png")
+    return written
+
+
+def _status_for(score: float, fail_below: float, warn_below: float) -> str:
+    if score < fail_below:
+        return "fail"
+    if score < warn_below:
+        return "warn"
+    return "pass"
+
+
+def run_single(still_file: Path, refs: list[Path], oid: str, fail_below: float,
+               warn_below: float, overlay_name: str = "overlay.jpg") -> dict:
     still = _load_rgb(still_file)
-    still_m = subject_mask(still)
+    id_path = companion_id_mask(still_file)
+    if id_path is not None:
+        still_m = mask_from_id_image(Image.open(id_path))
+    else:
+        still_m = subject_mask(still)
     if not still_m.any():
         raise RuntimeError(f"no subject separated from background in {still_file}")
-    DETAIL = ("_case", "_speaker", "_camera", "_box", "packaging")
     rows = []
     scored = []
     for ref in refs:
@@ -258,34 +553,115 @@ def run(sb_path: Path, still_path: Path | None = None, ref_path: Path | None = N
                 if not any(tok in ref.name.lower() for tok in DETAIL)]
     if not hero_set:
         hero_set = scored
-    # Prefer the listed order's first hero ref for the overlay, but pick the
-    # highest IoU among hero-like photos (not case/speaker/camera crops).
     best_row, mask_a, mask_b, _ = max(hero_set, key=lambda x: x[0]["iou"])
-    best = {**best_row, "still_mask": mask_a, "ref_mask": mask_b}
-    overlay = overlay_image(still, best["still_mask"], best["ref_mask"])
+    overlay = overlay_image(still, mask_a, mask_b)
     out_dir = ROOT / "out" / oid / "likeness"
     out_dir.mkdir(parents=True, exist_ok=True)
-    overlay_path = out_dir / "overlay.jpg"
+    overlay_path = out_dir / overlay_name
     overlay.save(overlay_path, quality=90)
-    best_iou = best["iou"]
-    status = "pass"
-    if best_iou < FAIL_IOU:
-        status = "fail"
-    elif best_iou < WARN_IOU:
-        status = "warn"
-    report = {
-        "id": oid,
+    best_iou = best_row["iou"]
+    status = _status_for(best_iou, fail_below, warn_below)
+    return {
         "still": str(still_file),
-        "best_ref": best["ref"],
+        "best_ref": best_row["ref"],
         "best_iou": best_iou,
         "status": status,
-        "fail_below": FAIL_IOU,
-        "warn_below": WARN_IOU,
+        "fail_below": fail_below,
+        "warn_below": warn_below,
         "scores": rows,
         "overlay": str(overlay_path),
         "pass": status != "fail",
+        "still_fill": best_row.get("still_fill"),
     }
-    (out_dir / "likeness.json").write_text(json.dumps(report, indent=1))
+
+
+def run(sb_path: Path, still_path: Path | None = None, ref_path: Path | None = None,
+        render_views: bool = False) -> dict:
+    sb = json.loads(sb_path.read_text())
+    oid = sb.get("id") or sb_path.stem
+    fail_below, warn_below = thresholds(sb)
+    lk = sb.get("likeness") or {}
+    views = list(lk.get("views") or [])
+    out_dir = ROOT / "out" / oid / "likeness"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    if views:
+        if render_views:
+            written = render_view_stills(sb, sb_path, views, out_dir)
+        else:
+            written = {}
+        view_reports = []
+        all_pass = True
+        worst_iou = 1.0
+        for view in views:
+            name = view.get("name") or "view"
+            required = view.get("required", True)
+            v_fail = float(view["min_iou"]) if view.get("min_iou") is not None else fail_below
+            v_warn = float(view["warn_iou"]) if view.get("warn_iou") is not None else warn_below
+            still_file = None
+            if view.get("still"):
+                still_file = resolve_path(view["still"], sb_path)
+            if still_file is None and name in written:
+                still_file = written[name]
+            if still_file is None:
+                guess = out_dir / f"{name}.jpg"
+                if guess.exists():
+                    still_file = guess
+            if still_file is None and name == "hook":
+                still_file = find_still(sb, sb_path, still_path)
+            if still_file is None:
+                raise FileNotFoundError(
+                    f"no still for likeness view '{name}' — pass --render-views or view.still")
+            refs = []
+            if view.get("ref"):
+                r = resolve_path(view["ref"], sb_path)
+                if r:
+                    refs = [r]
+            if not refs:
+                refs = find_refs(sb, sb_path, ref_path)
+            if not refs:
+                raise FileNotFoundError(f"no reference for likeness view '{name}'")
+            vr = run_single(still_file, refs, oid, v_fail, v_warn,
+                            overlay_name=f"overlay_{name}.jpg")
+            vr["name"] = name
+            vr["required"] = required
+            view_reports.append(vr)
+            if required:
+                worst_iou = min(worst_iou, vr["best_iou"])
+                all_pass = all_pass and vr["pass"]
+        # Overall overlay = first required view (usually front).
+        hero = next((v for v in view_reports if v.get("required")), view_reports[0])
+        status = "pass" if all_pass else "fail"
+        if all_pass and any(v["status"] == "warn" for v in view_reports if v.get("required")):
+            status = "warn"
+        report = {
+            "id": oid,
+            "best_iou": round(worst_iou, 4) if view_reports else 0.0,
+            "best_ref": hero["best_ref"],
+            "still": hero["still"],
+            "status": status,
+            "fail_below": fail_below,
+            "warn_below": warn_below,
+            "overlay": hero["overlay"],
+            "pass": status != "fail",
+            "views": [{k: v[k] for k in v if k != "scores"} | {"scores": v.get("scores")}
+                      for v in view_reports],
+        }
+        # flatten view scores for a compact printout
+        (out_dir / "likeness.json").write_text(json.dumps(report, indent=1))
+        report["report"] = str(out_dir / "likeness.json")
+        return report
+
+    still_file = find_still(sb, sb_path, still_path)
+    refs = find_refs(sb, sb_path, ref_path)
+    if not still_file:
+        raise FileNotFoundError("no hero still found — run tools/contact_sheet.py first or pass --still")
+    if not refs:
+        raise FileNotFoundError("no likeness references (likeness.references or storyboard folder)")
+    report = run_single(still_file, refs, oid, fail_below, warn_below)
+    report["id"] = oid
+    (out_dir / "likeness.json").write_text(json.dumps(
+        {k: v for k, v in report.items() if k != "report"}, indent=1))
     report["report"] = str(out_dir / "likeness.json")
     return report
 
@@ -295,6 +671,8 @@ def main(argv=None):
     ap.add_argument("storyboard")
     ap.add_argument("--still", help="hero still (defaults to contact-sheet hook or stills_1080)")
     ap.add_argument("--ref", help="single reference photo (defaults to all likeness.references)")
+    ap.add_argument("--render-views", action="store_true",
+                    help="render dedicated front/side assembled stills before scoring")
     args = ap.parse_args(argv)
     path = Path(args.storyboard)
     if not path.is_absolute():
@@ -306,16 +684,23 @@ def main(argv=None):
     if ref and not ref.is_absolute():
         ref = (ROOT / ref) if (ROOT / ref).exists() else ref
     try:
-        rep = run(path, still, ref)
+        rep = run(path, still, ref, render_views=args.render_views)
     except Exception as e:
         print(json.dumps({"exit": 2, "error": str(e)[:600]}))
         return 2
     print(f"{rep['id']}: LIKENESS {rep['status'].upper()}  IoU {rep['best_iou']:.3f}  "
-          f"vs {Path(rep['best_ref']).name}")
+          f"gate {rep['fail_below']:.2f}  vs {Path(rep['best_ref']).name}")
     print(f"  still    {rep['still']}")
     print(f"  overlay  {rep['overlay']}")
-    for row in rep["scores"]:
-        print(f"  {row['iou']:.3f}  {Path(row['ref']).name}")
+    if rep.get("views"):
+        for vr in rep["views"]:
+            flag = "req" if vr.get("required", True) else "opt"
+            print(f"  [{vr['name']:8s} {flag}] {vr['status'].upper():4s}  "
+                  f"IoU {vr['best_iou']:.3f}  fill {vr.get('still_fill')}  "
+                  f"vs {Path(vr['best_ref']).name}")
+    else:
+        for row in rep.get("scores") or []:
+            print(f"  {row['iou']:.3f}  {Path(row['ref']).name}")
     return 0 if rep["pass"] else 2
 
 

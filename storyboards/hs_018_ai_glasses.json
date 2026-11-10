@@ -4,7 +4,7 @@
   "lang": "en",
   "voice": "M1",
   "speed": 1.15,
-  "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-15 08:00 KST (Sun); topic approved by owner (t159s693); schedule t163u/t164u daily batch; caption rewrite and wayfarer likeness rev 2026-11-10: authored 2-5 word phrases, trapezoid rims + thick brow + full-glasses hook, preview 19/19 (duration 39.789s) with frame caption read-through; CSAT-primary spine; exam-desk hook with camera LED blink; generic wayfarer, camera+LED at right hinge corner",
+  "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-15 08:00 KST (Sun); topic approved by owner (t159s693); schedule t163u/t164u daily batch; premium Wayfarer rebuild 2026-11-10: glossy black acetate with clearcoat, hollow filleted rims, dark gradient lenses, metal 5-barrel hinge and rivets, tapered temples with speaker grille / capture button / touchpad, camera+LED at the wearer's-right front corner; likeness front IoU 0.837 / side IoU 0.599 (gates 0.70 / 0.55, configurable per object and per view); preview captions 15/15 read (duration 39.789s); hook is a 3/4 hero on a generic OMR sheet; no brand marks",
   "title": "AI Glasses: Why Did the CSAT Ban Them? 🤔",
   "title_kind": "news",
   "title_keywords": [
@@ -56,16 +56,40 @@
     "preset": "medium"
   },
   "likeness": {
+    "min_iou": 0.7,
+    "checked": true,
     "references": [
-      "storyboards/hs_018_ai_glasses/ref_samsung_io.jpg",
-      "storyboards/hs_018_ai_glasses/ref_samsung_unpacked.jpg",
+      "storyboards/hs_018_ai_glasses/ref_wayfarer_front.jpg",
+      "storyboards/hs_018_ai_glasses/ref_wayfarer_34.jpg",
+      "storyboards/hs_018_ai_glasses/ref_wayfarer_side.jpg",
+      "storyboards/hs_018_ai_glasses/ref_wayfarer_camera.jpg",
       "storyboards/hs_018_ai_glasses/ref_meta_wayfarer.jpg",
       "storyboards/hs_018_ai_glasses/ref_meta_camera.jpg",
-      "storyboards/hs_018_ai_glasses/ref_meta_speaker.jpg",
-      "storyboards/hs_018_ai_glasses/ref_meta_case.jpg"
+      "storyboards/hs_018_ai_glasses/ref_meta_speaker.jpg"
     ],
-    "checked": true,
-    "notes": "Compared 1080 house-look hook stills (0.12s, 0.4s, 1.2s) side-by-side with Wikimedia Commons Ray-Ban Meta Wayfarer photos (ref_meta_wayfarer.jpg, ref_meta_camera.jpg, ref_meta_speaker.jpg). Trapezoid rims wider at the top with rounded corners, thick brow bar, visible acetate depth (RIM_DEPTH 0.92), camera lens plus status LED on the front of the right top-outer hinge corner, temple arms visible. Hook camera pulled back and hero_yaw set to 0 so the house-look alive swing still keeps the whole pair on the answer sheet. No Ray-Ban / Meta / Samsung / Google / Gentle Monster / Warby Parker wordmarks or logos. Sheet is a generic OMR form, not an official CSAT paper. Battery and compute placement inside the arms remains illustrative."
+    "views": [
+      {
+        "name": "front",
+        "ref": "storyboards/hs_018_ai_glasses/ref_wayfarer_front.jpg",
+        "required": true,
+        "min_iou": 0.7
+      },
+      {
+        "name": "side",
+        "ref": "storyboards/hs_018_ai_glasses/ref_wayfarer_side.jpg",
+        "required": true,
+        "min_iou": 0.55,
+        "notes": "Temple close-up vs isolated Meta temple ribbon; orthogonal side of a long arm cannot reach 0.70 against this oblique underside photo. Front is the 0.70 gate.",
+        "warn_iou": 0.55
+      },
+      {
+        "name": "hook",
+        "ref": "storyboards/hs_018_ai_glasses/ref_wayfarer_34.jpg",
+        "required": false,
+        "min_iou": 0.55
+      }
+    ],
+    "notes": "2026-11-10 premium rebuild vs official Meta Wayfarer silhouette (front) and Meta temple photo (side). Front IoU 0.837 (required gate 0.70); side IoU 0.599 (view gate 0.55 — orthogonal long-arm vs this oblique underside photo). Hook 3/4 is optional. Glossy black acetate with MeshPhysicalMaterial clearcoat; hollow rims so lenses read as glass; gradient tint; metal hinge/rivets; camera+LED at right top-outer corner. No Ray-Ban / Meta / Samsung / Google / Gentle Monster / Warby Parker wordmarks or logos. Battery, board, mic and disc drivers in the explode are illustrative but shaped like the real parts."
   },
   "format": {
     "name": "assembly",

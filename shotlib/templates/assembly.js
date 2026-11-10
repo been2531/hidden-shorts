@@ -10,7 +10,7 @@
 //          {type:'lathe', pts:[[r,z],...], seg?} (closed outline -> hollow shells/tips/buttons; axis +Z)
 //          {type:'box', size:[x,y,z], bevel?}  {type:'sphere', r}  {type:'torus', r, tube}  (torus in XY plane)
 //          {type:'helix', r, wire, h, turns}   (spring, base at z=0)
-//          {type:'extrude', shape:[[x,y],...], depth, bevel?} (XY outline extruded along +Z)
+//          {type:'extrude', shape:[[x,y],...], depth, bevel?, holes?:[[[x,y],...],...]} (XY outline extruded along +Z; optional polygonal holes)
 //          {type:'ribbon', h, thick?, keys:[[u,[x0,z0,x1,z1,...]]]} (continuous bendable strip along Y; keyed cross-section)
 //          {type:'loft', secs:[[x,hw,zb,zt,pTop?,pBot?,zbSide?]], ring?, belt?, tub?} (smooth car-like body along X)
 //          {type:'gear', r, teeth, tooth, h}   (spur gear, base at z=0)
@@ -51,7 +51,11 @@ function geometry(g) {
   }
   if (t === 'extrude') {
     const s = new THREE.Shape(g.shape.map(([x, y]) => new THREE.Vector2(x, y)));
-    return new THREE.ExtrudeGeometry(s, { depth: g.depth, bevelEnabled: !!g.bevel, bevelSize: g.bevel || 0, bevelThickness: g.bevel || 0, bevelSegments: 2 });
+    const holeList = g.holes || (g.hole_shape ? [g.hole_shape] : []);
+    for (const hp of holeList) {
+      if (hp && hp.length) s.holes.push(new THREE.Path(hp.map(([x, y]) => new THREE.Vector2(x, y))));
+    }
+    return new THREE.ExtrudeGeometry(s, { depth: g.depth, bevelEnabled: !!g.bevel, bevelSize: g.bevel || 0, bevelThickness: g.bevel || 0, bevelSegments: 3 });
   }
   if (t === 'gear') {
     const s = new THREE.Shape(), n = g.teeth, ro = g.r, ri = g.r - (g.tooth ?? 0.1 * g.r);
@@ -134,8 +138,9 @@ function material(p, fallback) {
       if (luma > 0.52) { const k = 0.52 / luma; c = c.map(v => v * k); }
     }
   }
+  const gloss = !!(p.gloss ?? fallback.gloss);
   let rough = p.rough ?? fallback.rough ?? 0.4;
-  if (metal < 0.35 && rough < 0.32) rough = 0.36;   // plastic, not chrome
+  if (!gloss && metal < 0.35 && rough < 0.32) rough = 0.36;   // plastic, not chrome
   // Translucent near-cream parts (clear barrels) vanish on #F4EFE4 — darken them.
   if (a < 0.95 && metal < 0.35) {
     const luma = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
@@ -145,9 +150,24 @@ function material(p, fallback) {
       if (rough < 0.38) rough = 0.42;
     }
   }
-  const m = K.toon(c, { metal, rough, emit: p.emit ?? fallback.emit, emitStrength: p.emitStrength ?? fallback.emitStrength ?? 0,
-    side: (p.side ?? fallback.side) === 'double' ? THREE.DoubleSide : THREE.FrontSide });
-  if (!p.roughnessMap) { m.roughnessMap = roughNoise(); m.roughness = rough; }
+  const side = (p.side ?? fallback.side) === 'double' ? THREE.DoubleSide : THREE.FrontSide;
+  const emit = p.emit ?? fallback.emit;
+  const emitStrength = p.emitStrength ?? fallback.emitStrength ?? 0;
+  let m;
+  if (gloss) {
+    // Glossy acetate / clearcoat path: skip the plastic roughness clamp and the
+    // stylized roughness noise so env reflections can read as a polished finish.
+    m = new THREE.MeshPhysicalMaterial({
+      color: K.col(c), metalness: metal, roughness: rough,
+      clearcoat: p.clearcoat ?? fallback.clearcoat ?? 0.82,
+      clearcoatRoughness: p.clearcoat_rough ?? fallback.clearcoat_rough ?? 0.16,
+      emissive: emit ? K.col(emit) : K.col(c), emissiveIntensity: emitStrength,
+      side, envMapIntensity: p.env_k ?? fallback.env_k ?? 1.35,
+    });
+  } else {
+    m = K.toon(c, { metal, rough, emit, emitStrength, side });
+    if (!p.roughnessMap) { m.roughnessMap = roughNoise(); m.roughness = rough; }
+  }
   m.transparent = true; m.opacity = a; m.depthWrite = a > 0.98;
   if (!m.emissive || (p.emit ?? fallback.emit) === undefined) m.emissive = K.col(c);   // lets actions "highlight" any part
   if (p.emit_map) {   // emit_map: image (e.g. a lit phone wallpaper) used as emissiveMap; brightness = the part's emit keys
@@ -364,12 +384,23 @@ export async function build(S, p) {
   const ribbons = []; root.traverse(o => { if (o.geometry && o.geometry.userData.ribbon) ribbons.push(o.geometry.userData.ribbon); });
   const order = [...parts].sort((a, b) => a.at - b.at);
   const camBase = new THREE.Vector3();
+  if (p.mask_pass) {
+    // Object-ID silhouette: every product mesh is flat white, background black.
+    // Glossy near-cream materials cannot disappear into the studio void.
+    S.scene.background = new THREE.Color(0x000000);
+    const idMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, transparent: false, depthWrite: true });
+    root.traverse(o => {
+      if (o.isMesh) { o.material = idMat; o.castShadow = o.receiveShadow = false; }
+    });
+    if (blob) blob.visible = false;
+    extras.forEach(e => { if (e.o) e.o.visible = false; });
+  }
   return { update(u) {
     const spin = R.spin_deg ?? [0, 0], rr = R.rot ? K.at(R.rot, u, 'sine') : (R.rot_deg ?? [0, 0, 0]);   // root.rot [[u,[rx,ry,rz]]] keyed (hs_006 roll)
     root.rotation.set(rr[0] * D, rr[1] * D, rr[2] * D + K.at([[0, spin[0]], [1, spin[1]]], u) * D, 'ZYX');
     if (R.move) root.position.set(...K.at(R.move, u));
-    if (blob && p.contact_shadow.alpha) { const a = K.at(p.contact_shadow.alpha, u, 'sine'); const sop = Math.min(0.18, Math.max(0.12, p.contact_shadow.opacity ?? 0.15)); blob.material.opacity = sop * a; blob.visible = a > 0.01; }
-    for (const e of extras) { const a = e.x.alpha ? K.at(e.x.alpha, u, 'sine') : 1; e.m.opacity = a; e.o.visible = a > 0.01; e.m.depthWrite = a > 0.98;
+    if (blob && p.contact_shadow && p.contact_shadow.alpha && !p.mask_pass) { const a = K.at(p.contact_shadow.alpha, u, 'sine'); const sop = Math.min(0.18, Math.max(0.12, p.contact_shadow.opacity ?? 0.15)); blob.material.opacity = sop * a; blob.visible = a > 0.01; }
+    for (const e of extras) { if (p.mask_pass) { if (e.o) e.o.visible = false; continue; } const a = e.x.alpha ? K.at(e.x.alpha, u, 'sine') : 1; e.m.opacity = a; e.o.visible = a > 0.01; e.m.depthWrite = a > 0.98;
       if (e.x.grow) e.o.grow(0, K.at(e.x.grow, u)); }
     let shake = 0;
     order.forEach((q, idx) => {
