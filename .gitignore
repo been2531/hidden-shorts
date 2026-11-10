@@ -38,3 +38,8 @@ assets/models/**/*.obj
 assets/models/**/*.stl
 assets/models/**/*.usdz
 assets/models/**/textures/
+
+# third-party model cache (LICENSES.json is tracked)
+assets/third_party/**
+!assets/third_party/LICENSES.json
+!assets/third_party/README.md

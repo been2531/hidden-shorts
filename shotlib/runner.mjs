@@ -5,7 +5,7 @@
 import puppeteer from 'puppeteer-core'; import fs from 'fs'; import http from 'http'; import path from 'path'; import { fileURLToPath } from 'url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const jobs = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-const MIME = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream' };
+const MIME = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream', '.stl': 'model/stl', '.obj': 'text/plain', '.mtl': 'text/plain' };
 const PROJECT = path.resolve(ROOT, '..');
 const srv = http.createServer((q, s) => {
   let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/favicon.ico') { s.statusCode = 204; return s.end(); }

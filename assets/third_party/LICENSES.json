@@ -1,0 +1,68 @@
+{
+  "policy": "Third-party meshes may be reused in Hidden Systems videos when the licence is CC0 or CC-BY (credit CC-BY in the YouTube description). Public domain and Quaternius QAL-1.0 (video OK, do not redistribute raw files) are also accepted. Recorded on download. No API keys are stored here.",
+  "assets": [
+    {
+      "name": "vintage_pocket_watch",
+      "title": "Vintage Pocket Watch",
+      "source": "polyhaven",
+      "license": "CC0",
+      "author": "Tal Swicegood",
+      "credit_required": false,
+      "credit_line": "\"Vintage Pocket Watch\" by Tal Swicegood (https://polyhaven.com/a/vintage_pocket_watch) \u2014 CC0.",
+      "source_page": "https://polyhaven.com/a/vintage_pocket_watch",
+      "download_url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_pocket_watch/vintage_pocket_watch_1k.gltf",
+      "local_path": "assets/third_party/vintage_pocket_watch/vintage_pocket_watch_1k.gltf",
+      "sha256": "6fcde30fcf4aed30c9a7618a5ff97a7f1baf632b49107fd6f107001ec8c80cc7",
+      "bytes": 2051729,
+      "downloaded_at": "2026-11-10T19:22:41+09:00",
+      "parts_separated": true,
+      "mesh_count": 4,
+      "formats": [
+        "gltf"
+      ],
+      "contact_still": "assets/third_party/vintage_pocket_watch/contact_sheet.jpg"
+    },
+    {
+      "name": "stationery_supplies",
+      "title": "Stationery Supplies",
+      "source": "polyhaven",
+      "license": "CC0",
+      "author": "Mateusz Sadek",
+      "credit_required": false,
+      "credit_line": "\"Stationery Supplies\" by Mateusz Sadek (https://polyhaven.com/a/stationery_supplies) \u2014 CC0.",
+      "source_page": "https://polyhaven.com/a/stationery_supplies",
+      "download_url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/stationery_supplies/stationery_supplies_1k.gltf",
+      "local_path": "assets/third_party/stationery_supplies/stationery_supplies_1k.gltf",
+      "sha256": "5926a6d18de5817132aef19efd4a3d2aad60ca3736a6df2f7e1b1c732c2a69ad",
+      "bytes": 2019543,
+      "downloaded_at": "2026-11-10T19:22:52+09:00",
+      "parts_separated": true,
+      "mesh_count": 9,
+      "formats": [
+        "gltf"
+      ],
+      "contact_still": "assets/third_party/stationery_supplies/contact_sheet.jpg"
+    },
+    {
+      "name": "printables_975759_cutaway_pin_tumbler_lock_easy_print_no_supports",
+      "title": "Cutaway pin tumbler lock (easy print, no supports)",
+      "source": "printables",
+      "license": "CC0",
+      "author": "Lock",
+      "credit_required": false,
+      "credit_line": "\"Cutaway pin tumbler lock (easy print, no supports)\" by Lock (https://www.printables.com/model/975759-cutaway-pin-tumbler-lock-easy-print-no-supports) \u2014 CC0.",
+      "source_page": "https://www.printables.com/model/975759-cutaway-pin-tumbler-lock-easy-print-no-supports",
+      "download_url": "https://files.printables.com/media/prints/975759/stls/7442807_1e8997bd-cc21-498d-9369-f4ceab30446a_3d7f0240-e655-462d-a47d-f8e91c8012f2/cutaway_smol-tpinspool.stl",
+      "local_path": "assets/third_party/printables_975759_cutaway_pin_tumbler_lock_easy_print_no_supports/cutaway_smol-TPinSpool.stl",
+      "sha256": "a6561cf4a6d49db3eda6d7ff684d2113ed28f78bca6b4e4eb0c1f911ed9d583f",
+      "bytes": 606476,
+      "downloaded_at": "2026-11-10T19:22:59+09:00",
+      "parts_separated": true,
+      "mesh_count": 14,
+      "formats": [
+        "stl"
+      ],
+      "contact_still": "assets/third_party/printables_975759_cutaway_pin_tumbler_lock_easy_print_no_supports/contact_sheet.jpg"
+    }
+  ]
+}
