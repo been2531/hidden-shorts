@@ -19,9 +19,14 @@ X or Twitter posts, TikTok, and X intent). A sanitizer is applied to every
 field, including the 21:00 digest and Monday weekly summary, as a safety net.
 
 Send immediately (explicit item["immediate"] or should_send_now):
-  every ❌ 실패 and 🙋 결정 필요;
+  every ❌ 실패 and 🙋 결정 필요, except cover-wait kinds below;
   X intent links (x.com/intent) as the single line "X에 바로 올리기: {URL}" (no preview);
-  buy alerts; uploaded/scheduled/cover_needed items that carry a video link.
+  buy alerts; uploaded/scheduled items that carry a video link.
+Cover-wait alerts (thumb_needed, cover_needed, thumb_unconfirmed) always go to
+the 21:00 KST digest (one per video per day), even when the status is 🙋 or a
+video link is present. The 결과 line uses a short video title
+(e.g. "Power Bank Recall 커버가 필요해요"). Held videoIds in
+state/publish_hold.json are never turned into cover-wait alerts.
 ✅ 완료 and ⚠️ 주의 with no action (render done, stats) go to the 21:00 KST digest
 (one line per bot). Weekly per-channel summary: Monday 21:00 KST.
 Bots listed in state/telegram_blocked_bots.json are never sent or digested;
@@ -82,7 +87,24 @@ SKIP_KINDS = {"watcher_reloaded"}
 # Always immediate, even when the status is ✅/⚠️.
 IMMEDIATE_KINDS = {"buy_alert", "buy", "x_intent", "x_post"}
 # Immediate only when the item carries a tap-now link (YouTube / shorts / studio / x.com/intent).
-LINK_IMMEDIATE_KINDS = {"auto_uploaded", "scheduled", "published", "cover_needed", "upload"}
+LINK_IMMEDIATE_KINDS = {"auto_uploaded", "scheduled", "published", "upload"}
+# Cover / thumbnail waiting: digest only (never immediate), one per video per KST day.
+COVER_WAIT_KINDS = {"thumb_needed", "cover_needed", "thumb_unconfirmed"}
+CHANNEL_BOTS = {
+    "hidden": "Hidden Systems",
+    "hiddensystems": "Hidden Systems",
+    "hidden_systems": "Hidden Systems",
+    "globeflip": "GlobeFlip",
+    "gymform": "GymForm/Fitness Studio",
+    "gymform3d": "GymForm/Fitness Studio",
+    "fitness": "GymForm/Fitness Studio",
+    "fitness_studio": "GymForm/Fitness Studio",
+}
+KNOWN_BOTS = {
+    "GlobeFlip", "Hidden Systems", "GymForm/Fitness Studio", "Fitness Studio",
+    "Routinizer", "Stock Manager",
+}
+YT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 INTENT_RE = re.compile(r"https?://(?:www\.)?(?:x\.com|twitter\.com)/intent", re.I)
 YT_RE = re.compile(r"https?://(?:www\.)?(?:youtu\.be/|youtube\.com/(?:watch|shorts|live))", re.I)
 AUTH_RE = re.compile(r"token|auth|oauth|invalid_grant|reauth|credential|unauthori[sz]ed", re.I)
@@ -305,7 +327,117 @@ def public_label(rec):
     return ""
 
 
+def video_id_of(rec):
+    """Best-effort YouTube video id from an alert or digest item."""
+    if not rec:
+        return ""
+    for k in ("videoId", "video_id"):
+        v = str(rec.get(k) or "").strip()
+        if YT_ID_RE.fullmatch(v):
+            return v
+    key = str(rec.get("key") or "").strip()
+    if YT_ID_RE.fullmatch(key):
+        return key
+    for p in reversed(re.split(r"[:/]", key)):
+        if YT_ID_RE.fullmatch(p):
+            return p
+    blob = " ".join(str(rec.get(k) or "") for k in ("link", "url", "studio_edit", "message", "text", "result"))
+    m = re.search(
+        r"(?:youtu\.be/|youtube\.com/(?:shorts/|watch\?v=)|studio\.youtube\.com/video/)([A-Za-z0-9_-]{11})",
+        blob,
+    )
+    return m.group(1) if m else ""
+
+
+def _looks_like_video_title(title):
+    """False for Telegram status titles like '썸네일 필요' (not a video name)."""
+    t = str(title or "").strip()
+    if not t:
+        return False
+    if t in set(KO_TITLE.values()) or t in ("알림", "일일 알림", "주간 성과"):
+        return False
+    return True
+
+
+def short_video_title(title):
+    """Owner-facing short title: text before ':' or '|', trailing emoji stripped."""
+    title = str(title or "").strip()
+    if not title or not _looks_like_video_title(title):
+        return ""
+    for sep in (":", "|", "·"):
+        if sep in title:
+            title = title.split(sep, 1)[0]
+            break
+    title = title.strip()
+    title = re.sub(
+        r"(?:[\s\u200d\ufe0f\u20e3]|[\U0001F000-\U0001FAFF]|[\u2600-\u27BF]|[\U0001F1E6-\U0001F1FF])+$",
+        "",
+        title,
+    ).strip()
+    return title
+
+
+def _queue_meta(vid):
+    """channel + title from the publish queue or an upload record, if present."""
+    if not vid:
+        return {}
+    path = os.path.join(ROOT, "flipcut", "publish_queue.json")
+    try:
+        it = (json.load(open(path, encoding="utf-8")).get("items") or {}).get(vid) or {}
+        if it:
+            return {"channel": it.get("channel"), "title": it.get("title")}
+    except (OSError, ValueError, TypeError):
+        pass
+    try:
+        for p in glob.glob(os.path.join(ROOT, "uploads", "*", "*.json")):
+            try:
+                r = json.load(open(p, encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if r.get("video_id") == vid or r.get("videoId") == vid:
+                ch = r.get("channel") or os.path.basename(os.path.dirname(p))
+                return {"channel": ch, "title": r.get("title")}
+    except OSError:
+        pass
+    return {}
+
+
+def enrich_alert(rec):
+    """Fill channel/title/videoId from the queue when an alert omitted them."""
+    rec = dict(rec or {})
+    vid = video_id_of(rec)
+    meta = _queue_meta(vid) if vid else {}
+    if meta.get("channel") and not rec.get("channel"):
+        rec["channel"] = meta["channel"]
+    if meta.get("title") and not _looks_like_video_title(rec.get("title")):
+        rec["title"] = meta["title"]
+    if vid and not rec.get("videoId"):
+        rec["videoId"] = vid
+    return rec
+
+
+def held_cover_video(rec):
+    """True when this alert's videoId is in state/publish_hold.json video_ids."""
+    vid = video_id_of(rec)
+    if not vid:
+        return False
+    path = os.path.join(ROOT, "state", "publish_hold.json")
+    try:
+        h = (json.load(open(path, encoding="utf-8")).get("video_ids") or {}).get(vid) or {}
+    except (OSError, ValueError, TypeError):
+        return False
+    if not h:
+        return False
+    if h.get("permanent"):
+        return True
+    try:
+        return float(h.get("until") or 0) > time.time()
+    except (TypeError, ValueError):
+        return True
+
+
 def humanize_result(rec):
+
     """1–3 short Korean lines from an alert record, without technical details."""
     kind = str(rec.get("kind") or "")
     label = public_label(rec)
@@ -323,7 +455,6 @@ def humanize_result(rec):
         "auto_uploaded": f"{named}영상을 올렸어요".strip(),
         "scheduled": f"{named}영상을 예약했어요".strip(),
         "published": f"{named}영상이 공개됐어요".strip(),
-        "cover_needed": f"{named}커버가 필요해요".strip(),
         "qa_fail": f"{named}QC를 통과하지 못했어요".strip(),
         "render_fail": f"{named}영상 만들기에 실패했어요".strip(),
         "upload_failed": f"{named}업로드에 실패했어요".strip(),
@@ -340,7 +471,6 @@ def humanize_result(rec):
         "gmail_token_missing": "메일 로그인이 필요해요",
         "gmail_token_refresh_failed": "메일 로그인 갱신에 실패했어요",
         "gmail_token_scope": "메일 로그인 권한이 부족해요",
-        "thumb_needed": "썸네일이 필요해요",
         "thumb_changed_needs_reapproval": "썸네일이 바뀌어서 다시 승인이 필요해요",
         "approval_stale": f"{named}승인 후 내용이 바뀌었어요".strip(),
         "approval_needed": "승인이 필요해요",
@@ -353,6 +483,9 @@ def humanize_result(rec):
         "thumb_set_quota": "썸네일 설정 한도를 넘었어요",
         "thumb_set_failed": "썸네일 설정에 실패했어요",
     }
+    if kind in COVER_WAIT_KINDS:
+        short = short_video_title(rec.get("title")) or public_label(rec)
+        return f"{short} 커버가 필요해요".strip() if short else "커버가 필요해요"
     if kind in templates:
         return templates[kind]
     raw = sanitize_result(str(rec.get("message") or rec.get("text") or ""))
@@ -405,9 +538,15 @@ def normalize_status(s):
 
 
 def bot_name(rec):
-    blob = " ".join(str(rec.get(k) or "") for k in ("watcher", "kind", "message", "channel", "bot", "key")).lower()
-    if rec.get("bot") in ("GlobeFlip", "Hidden Systems", "GymForm/Fitness Studio", "Routinizer"):
-        return rec["bot"]
+    """Prefer the queue item's channel; fall back to watcher / kind / key."""
+    rec = rec or {}
+    ch = str(rec.get("channel") or "").strip().lower()
+    if ch in CHANNEL_BOTS:
+        return CHANNEL_BOTS[ch]
+    bot = rec.get("bot")
+    if bot in KNOWN_BOTS:
+        return bot
+    blob = " ".join(str(rec.get(k) or "") for k in ("watcher", "kind", "message", "key")).lower()
     if any(x in blob for x in ("globeflip", "flipcut", "ggt", "gf_", "shorts_studio")):
         return "GlobeFlip"
     if any(x in blob for x in ("hidden", "hs_", "hiddensystems")):
@@ -478,13 +617,15 @@ def extract_link(rec):
 
 def should_send_now(item):
     """True when 중현 님 must see or tap this now (not the 21:00 digest)."""
+    kind = str(item.get("kind") or "")
+    if kind in COVER_WAIT_KINDS:
+        return False
     if item.get("immediate") is True:
         return True
     status = item.get("status")
     stt = normalize_status(status) if status else map_status(item)
     if stt in (FAIL, ASK):
         return True
-    kind = str(item.get("kind") or "")
     if kind in IMMEDIATE_KINDS:
         return True
     link = item.get("link") or extract_link(item)
@@ -509,10 +650,13 @@ def format_x_intent(link):
 
 
 def item_from_alert(rec, now=None, st=None):
+    rec = enrich_alert(rec)
+    kind = str(rec.get("kind") or "")
+    if kind in COVER_WAIT_KINDS and held_cover_video(rec):
+        return None
     status = map_status(rec, st=st, now=now)
     if not status:
         return None
-    kind = str(rec.get("kind") or "")
     title = KO_TITLE.get(kind, kind or "알림")
     result = humanize_result(rec)
     todo = ""
@@ -587,7 +731,7 @@ def active_digest_items(items=None):
         items = (_load_digest().get("items") or [])
     out = []
     for it in items:
-        if it.get("blocked") or is_blocked(it.get("bot")):
+        if it.get("blocked") or it.get("skipped_hold") or is_blocked(it.get("bot")):
             continue
         out.append(it)
     return out
@@ -597,7 +741,7 @@ def digest_result_lines(items):
     """One line per bot, in first-seen order."""
     order, by = [], {}
     for it in items:
-        if it.get("blocked") or is_blocked(it.get("bot")):
+        if it.get("blocked") or it.get("skipped_hold") or is_blocked(it.get("bot")):
             continue
         bot = it.get("bot") or "Routinizer"
         if bot not in by:
@@ -613,7 +757,7 @@ def digest_result_lines(items):
 
 def format_digest(items, when=None):
     when = when or dt.datetime.now(KST)
-    visible = [it for it in items if not (it.get("blocked") or is_blocked(it.get("bot")))]
+    visible = [it for it in items if not (it.get("blocked") or it.get("skipped_hold") or is_blocked(it.get("bot")))]
     lines = digest_result_lines(visible)
     status = WARN if any(normalize_status(it.get("status")) == WARN for it in visible) else OK
     todos = [it.get("todo") for it in visible if it.get("todo")]
@@ -720,13 +864,76 @@ def _save_digest(d):
     rz.atomic_write_json(_state_path("telegram_digest.json"), d)
 
 
+def _cover_day_key(item, now=None):
+    """kind:videoId:YYYY-MM-DD in KST, for one cover-wait alert per video per day."""
+    now = now or dt.datetime.now(KST)
+    day = None
+    at = (item or {}).get("at")
+    if at:
+        try:
+            t = dt.datetime.fromisoformat(str(at).replace("Z", "+00:00"))
+            if t.tzinfo is None:
+                t = t.replace(tzinfo=KST)
+            day = t.astimezone(KST).strftime("%Y-%m-%d")
+        except ValueError:
+            day = None
+    if not day:
+        if now.tzinfo is None:
+            now = now.replace(tzinfo=KST)
+        day = now.astimezone(KST).strftime("%Y-%m-%d")
+    vid = video_id_of(item) or str((item or {}).get("key") or "")
+    return f"{(item or {}).get('kind')}:{vid}:{day}"
+
+
 def queue_digest(item):
     if is_blocked((item or {}).get("bot")):
         return None
+    if (item or {}).get("kind") in COVER_WAIT_KINDS and held_cover_video(item):
+        return None
     d = _load_digest()
-    d.setdefault("items", []).append(item)
+    items = d.setdefault("items", [])
+    if (item or {}).get("kind") in COVER_WAIT_KINDS:
+        key = _cover_day_key(item)
+        for it in items:
+            if it.get("skipped_hold") or it.get("blocked"):
+                continue
+            if it.get("kind") in COVER_WAIT_KINDS and _cover_day_key(it) == key:
+                return it
+    items.append(item)
     _save_digest(d)
     return item
+
+
+def repair_cover_digest():
+    """Rewrite queued cover-wait items (bot + wording) and skip held videoIds. Never deletes."""
+    d = _load_digest()
+    changed = 0
+    for it in d.get("items") or []:
+        kind = str(it.get("kind") or "")
+        res = str(it.get("result") or "")
+        looks = kind in COVER_WAIT_KINDS or res == "썸네일이 필요해요" or it.get("title") in ("썸네일 필요", "커버 필요")
+        if not looks:
+            continue
+        it2 = enrich_alert(it)
+        if kind not in COVER_WAIT_KINDS:
+            it2["kind"] = kind or "thumb_needed"
+        if held_cover_video(it2):
+            if not it.get("skipped_hold"):
+                it["skipped_hold"] = True
+                it["skipped_hold_at"] = dt.datetime.now(KST).isoformat(timespec="seconds")
+                changed += 1
+            continue
+        new_bot = bot_name(it2)
+        new_res = humanize_result(it2)
+        if it.get("bot") != new_bot or it.get("result") != new_res:
+            it["bot"] = new_bot
+            it["result"] = new_res
+            if it2.get("channel"):
+                it["channel"] = it2["channel"]
+            changed += 1
+    if changed:
+        _save_digest(d)
+    return changed
 
 
 def flush_digest(dry_run=False, now=None):
@@ -735,9 +942,10 @@ def flush_digest(dry_run=False, now=None):
     d = _load_digest()
     all_items = list(d.get("items") or [])
     items = active_digest_items(all_items)
-    kept = [it for it in all_items if it.get("blocked") or is_blocked(it.get("bot"))]
+    kept = [it for it in all_items if it.get("blocked") or it.get("skipped_hold") or is_blocked(it.get("bot"))]
     for it in kept:
-        it["blocked"] = True
+        if it.get("blocked") or is_blocked(it.get("bot")):
+            it["blocked"] = True
     if not items:
         if kept and not dry_run:
             _save_digest({"items": kept, "last_flush": d.get("last_flush")})

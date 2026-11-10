@@ -80,18 +80,28 @@ class T(unittest.TestCase):
         self.assertEqual(self.NT.bot_name({"watcher": "hidden_render", "kind": "hs_016"}), "Hidden Systems")
         self.assertEqual(self.NT.bot_name({"kind": "rig3d_needs_ai"}), "GymForm/Fitness Studio")
         self.assertEqual(self.NT.bot_name({"watcher": "rz_backup"}), "Routinizer")
+        # Channel wins over a flipcut_* watcher (shared publish gate).
+        self.assertEqual(self.NT.bot_name({"watcher": "flipcut_publish_gate", "channel": "hidden"}),
+                         "Hidden Systems")
+        self.assertEqual(self.NT.bot_name({"watcher": "flipcut_publish_gate", "channel": "globeflip"}),
+                         "GlobeFlip")
+        self.assertEqual(self.NT.bot_name({"watcher": "flipcut_publish_gate"}), "GlobeFlip")
+        self.assertEqual(self.NT.bot_name({"channel": "gymform", "watcher": "flipcut_publish_gate"}),
+                         "GymForm/Fitness Studio")
 
 
 
     def test_should_send_now_kinds(self):
         NT = self.NT
         self.assertTrue(NT.should_send_now({"status": NT.FAIL, "kind": "qa_fail"}))
-        self.assertTrue(NT.should_send_now({"status": NT.ASK, "kind": "thumb_needed"}))
+        self.assertFalse(NT.should_send_now({"status": NT.ASK, "kind": "thumb_needed"}))
+        self.assertFalse(NT.should_send_now({"status": NT.ASK, "kind": "thumb_needed", "immediate": True}))
         self.assertTrue(NT.should_send_now({"status": NT.OK, "kind": "buy_alert", "result": "ONDS below_4.6"}))
         self.assertTrue(NT.should_send_now({"status": NT.OK, "kind": "auto_uploaded",
                                             "link": "https://youtu.be/abcdefghijk"}))
-        self.assertTrue(NT.should_send_now({"status": NT.OK, "kind": "cover_needed",
-                                            "url": "https://youtube.com/shorts/abcdefghijk"}))
+        self.assertFalse(NT.should_send_now({"status": NT.OK, "kind": "cover_needed",
+                                             "url": "https://youtube.com/shorts/abcdefghijk"}))
+        self.assertFalse(NT.should_send_now({"status": NT.WARN, "kind": "thumb_unconfirmed"}))
         self.assertTrue(NT.should_send_now({"status": NT.OK, "kind": "scheduled",
                                             "message": "set https://youtube.com/watch?v=abcdefghijk"}))
         self.assertTrue(NT.should_send_now({"status": NT.OK, "link": "https://x.com/intent/tweet?text=hi"}))
@@ -326,6 +336,105 @@ class T(unittest.TestCase):
         self.assertNotIn("weekly_summary", weekly)
         self.assertNotIn("파일 없음", weekly)
         self.assertNotIn("json", weekly.lower())
+
+    def test_short_video_title(self):
+        NT = self.NT
+        self.assertEqual(NT.short_video_title("Power Bank Recall: Why Can It Ignite? 🤔"),
+                         "Power Bank Recall")
+        self.assertEqual(NT.short_video_title("MacBook Logo: Why Is It Glowing Again? 🤔"),
+                         "MacBook Logo")
+        self.assertEqual(NT.short_video_title("Why 95% of Egyptians Live on Just 4% of the Land 🇪🇬"),
+                         "Why 95% of Egyptians Live on Just 4% of the Land")
+
+    def test_thumb_needed_hidden_goes_to_digest_with_short_title(self):
+        NT = self.NT
+        item = NT.item_from_alert({
+            "kind": "thumb_needed", "key": "7uzhI9UGwmY", "watcher": "flipcut_publish_gate",
+            "channel": "hidden", "title": "Power Bank Recall: Why Can It Ignite? 🤔",
+            "videoId": "7uzhI9UGwmY",
+            "studio_edit": "https://studio.youtube.com/video/7uzhI9UGwmY/edit",
+            "message": "PRIVATE and its custom thumbnail is not live yet",
+        })
+        self.assertIsNotNone(item)
+        self.assertEqual(item["bot"], "Hidden Systems")
+        self.assertEqual(item["status"], NT.ASK)
+        self.assertEqual(item["result"], "Power Bank Recall 커버가 필요해요")
+        self.assertFalse(item["immediate"])
+        self.assertFalse(NT.should_send_now(item))
+        sent = []
+        NT.send_text = lambda text, dry_run=False, creds=None, disable_preview=False: (
+            sent.append(text) or {"sent": False, "dry_run": dry_run})
+        r = NT.notify(item, dry_run=True)
+        self.assertTrue(r.get("queued"))
+        self.assertFalse(r.get("immediate"))
+        self.assertEqual(sent, [])
+        queued = NT._load_digest()["items"]
+        self.assertEqual(len(queued), 1)
+        self.assertEqual(queued[0]["bot"], "Hidden Systems")
+        self.assertEqual(queued[0]["result"], "Power Bank Recall 커버가 필요해요")
+
+    def test_cover_wait_dedupe_per_video_per_day(self):
+        NT = self.NT
+        item = {
+            "status": NT.ASK, "title": "썸네일 필요", "bot": "Hidden Systems",
+            "action": "썸네일 필요", "result": "MacBook Logo 커버가 필요해요",
+            "kind": "thumb_needed", "key": "AUZ35AL-430", "videoId": "AUZ35AL-430",
+            "at": "2026-11-10T16:57:48+09:00",
+        }
+        first = NT.queue_digest(dict(item))
+        second = NT.queue_digest(dict(item, result="again"))
+        self.assertEqual(first["result"], "MacBook Logo 커버가 필요해요")
+        self.assertEqual(len(NT._load_digest()["items"]), 1)
+        self.assertEqual(second["result"], "MacBook Logo 커버가 필요해요")
+
+    def test_held_video_skips_thumb_needed(self):
+        NT = self.NT
+        hold = os.path.join(self.d, "state", "publish_hold.json")
+        with open(hold, "w", encoding="utf-8") as f:
+            f.write('{"topics":{},"video_ids":{"kcUrilC8tdo":{"channel":"hidden","permanent":true}}}')
+        rec = {
+            "kind": "thumb_needed", "key": "kcUrilC8tdo", "watcher": "flipcut_publish_gate",
+            "channel": "hidden", "title": "Power Bank Recall: Why Can It Ignite? 🤔",
+            "videoId": "kcUrilC8tdo",
+        }
+        self.assertTrue(NT.held_cover_video(rec))
+        self.assertIsNone(NT.item_from_alert(rec))
+        self.assertIsNone(NT.queue_digest({
+            "status": NT.ASK, "kind": "thumb_needed", "bot": "Hidden Systems",
+            "key": "kcUrilC8tdo", "videoId": "kcUrilC8tdo", "result": "x",
+        }))
+        self.assertEqual(NT._load_digest().get("items") or [], [])
+
+    def test_enrich_from_queue_and_repair_digest(self):
+        NT = self.NT
+        qdir = os.path.join(self.d, "flipcut")
+        os.makedirs(qdir, exist_ok=True)
+        with open(os.path.join(qdir, "publish_queue.json"), "w", encoding="utf-8") as f:
+            f.write('{"items":{"7uzhI9UGwmY":{"channel":"hidden","title":"Power Bank Recall: Why Can It Ignite? 🤔"}}}')
+        item = NT.item_from_alert({
+            "kind": "thumb_needed", "key": "7uzhI9UGwmY", "watcher": "flipcut_publish_gate",
+        })
+        self.assertEqual(item["bot"], "Hidden Systems")
+        self.assertEqual(item["result"], "Power Bank Recall 커버가 필요해요")
+        NT._save_digest({"items": [{
+            "status": NT.ASK, "title": "썸네일 필요", "bot": "GlobeFlip",
+            "action": "썸네일 필요", "result": "썸네일이 필요해요",
+            "kind": "thumb_needed", "key": "7uzhI9UGwmY",
+        }]})
+        n = NT.repair_cover_digest()
+        self.assertEqual(n, 1)
+        fixed = NT._load_digest()["items"][0]
+        self.assertEqual(fixed["bot"], "Hidden Systems")
+        self.assertEqual(fixed["result"], "Power Bank Recall 커버가 필요해요")
+        # held item is marked skipped, not deleted
+        with open(os.path.join(self.d, "state", "publish_hold.json"), "w", encoding="utf-8") as f:
+            f.write('{"topics":{},"video_ids":{"7uzhI9UGwmY":{"permanent":true}}}')
+        n = NT.repair_cover_digest()
+        self.assertEqual(n, 1)
+        kept = NT._load_digest()["items"]
+        self.assertEqual(len(kept), 1)
+        self.assertTrue(kept[0].get("skipped_hold"))
+        self.assertEqual(NT.active_digest_items(), [])
 
 if __name__ == "__main__":
     unittest.main()

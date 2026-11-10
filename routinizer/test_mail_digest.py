@@ -83,10 +83,10 @@ class T(unittest.TestCase):
         r = self.M.tick(now=self.now, notify=self.fake)
         kinds = {i["kind"]: i for i in self.items}
         self.assertTrue(self.NT.should_send_now(kinds["auto_uploaded"]))
-        self.assertTrue(self.NT.should_send_now(kinds["cover_needed"]))
+        self.assertFalse(self.NT.should_send_now(kinds["cover_needed"]))
         self.assertFalse(self.NT.should_send_now(kinds["episode_ready"]))
-        self.assertGreaterEqual(r["immediate"], 2)
-        self.assertGreaterEqual(r["queued"], 1)
+        self.assertGreaterEqual(r["immediate"], 1)
+        self.assertGreaterEqual(r["queued"], 2)
 
 
 if __name__ == "__main__":

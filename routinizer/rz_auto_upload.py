@@ -62,6 +62,7 @@ def after_globeflip_upload(st, tid, s):
         f.write(json.dumps(line, ensure_ascii=False) + "\n")
     rz.alert(st, "cover_needed", f"globeflip:{tid}:{vid}", line["text"],
              severity="info", url=line["url"], channel="globeflip",
+             videoId=vid, title=pk.get("title") or rec.get("title"),
              studio_edit=line.get("studio_edit"), repeat_hours=24 * 365)
     return line
 

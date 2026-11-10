@@ -3,6 +3,8 @@
 Reads NEW lines of alerts.jsonl + state/alerts_for_routinizer.jsonl (byte cursors in state/rz_mail_digest.json; first run
 starts at the end, history is never notified). Maps each alert through notify_telegram:
   ❌ 실패 / 🙋 결정 필요 -> send immediately (one message each)
+  Cover-wait (thumb_needed, cover_needed, thumb_unconfirmed) -> 21:00 KST digest
+  even if the status is 🙋 (one per video per day).
   ✅ 완료 / ⚠️ 주의 -> queue, flushed as one daily digest at 21:00 KST (one line per bot)
 Weekly per-channel performance summary on Monday 21:00 KST.
 Telegram wording is owner-facing only (no paths, commits, commands, or logs);
