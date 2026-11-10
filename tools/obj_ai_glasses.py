@@ -92,15 +92,15 @@ def face_shape(pts):
 RIM_DEPTH = 0.72
 EYE_X = 3.15
 # Half-widths: classic wayfarer is wider than tall, mild top-to-bottom taper.
-rim_pts = rounded_trap(2.58, 2.18, 3.45, r=0.62, seg=8)
-lens_pts = rounded_trap(2.08, 1.74, 2.70, r=0.50, seg=8)
+rim_pts = rounded_trap(2.62, 1.92, 3.18, r=0.78, seg=8)
+lens_pts = rounded_trap(2.10, 1.52, 2.46, r=0.62, seg=8)
 
 for side, x, ex in (("L", -EYE_X, -7.2), ("R", EYE_X, 7.2)):
     parts.append(part(
         f"rim_shell_{side}",
         {"type": "extrude", "shape": face_shape(rim_pts), "depth": RIM_DEPTH, "bevel": 0.10},
-        ACETATE, [x, 0.0, 0.12], metal=0.22, rough=0.10, rot=[-90, 0, 0],
-        explode=[ex, -6.0, 0.5], at=0.80, fly=0.032, side="double", env_k=1.35,
+        ACETATE, [x, 0.0, 0.12], metal=0.14, rough=0.13, rot=[-90, 0, 0],
+        explode=[ex, -6.0, 0.5], at=0.80, fly=0.032, side="double", env_k=1.18,
         ghost=True,
     ))
     # metal 0.42 so cream-vanish rewrite does not force smoked aqua @ 0.90
@@ -114,14 +114,14 @@ for side, x, ex in (("L", -EYE_X, -7.2), ("R", EYE_X, 7.2)):
 
 parts.append(part(
     "bridge_shell", {"type": "box", "size": [1.55, 0.52, 0.72], "bevel": 0.22},
-    ACETATE, [0.0, 0.10, 0.78], metal=0.22, rough=0.10,
-    explode=[0.0, -5.0, 2.6], at=0.81, fly=0.03, ghost=True, env_k=1.3,
+    ACETATE, [0.0, 0.10, 0.78], metal=0.14, rough=0.13,
+    explode=[0.0, -5.0, 2.6], at=0.81, fly=0.03, ghost=True, env_k=1.16,
 ))
 # Continuous wayfarer brow line across the top of both rims.
 parts.append(part(
     "brow_shell", {"type": "box", "size": [8.6, 0.58, 0.52], "bevel": 0.20},
-    ACETATE, [0.0, 0.06, 1.78], metal=0.22, rough=0.10,
-    explode=[0.0, -6.2, 3.0], at=0.805, fly=0.03, ghost=True, env_k=1.32, side="double",
+    ACETATE, [0.0, 0.06, 1.78], metal=0.14, rough=0.13,
+    explode=[0.0, -6.2, 3.0], at=0.805, fly=0.03, ghost=True, env_k=1.16, side="double",
 ))
 for side, x in (("L", -0.72), ("R", 0.72)):
     parts.append(part(
@@ -135,8 +135,8 @@ for side, x in (("L", -0.72), ("R", 0.72)):
 for side, x, sx in (("L", -5.72, -1), ("R", 5.72, 1)):
     parts.append(part(
         f"temple_shell_{side}", {"type": "box", "size": [1.35, 3.8, 1.28], "bevel": 0.38},
-        ACETATE, [x, 2.05, 0.88], metal=0.22, rough=0.10,
-        explode=[sx * 9.2, 3.8, 0.5], at=0.82, fly=0.03, side="double", env_k=1.35,
+        ACETATE, [x, 2.05, 0.88], metal=0.14, rough=0.13,
+        explode=[sx * 9.2, 3.8, 0.5], at=0.82, fly=0.03, side="double", env_k=1.18,
         ghost=True,
         sub=[
             {"geo": {"type": "box", "size": [1.12, 4.5, 1.05], "bevel": 0.32},
@@ -228,17 +228,18 @@ actions = [
 
 cam = {
     "keys": [
-        [0.00,  [5.8, -15.2, 3.6], [1.4, 2.2, 0.45]],
-        [0.028, [5.8, -15.2, 3.6], [1.4, 2.2, 0.45]],
-        [0.055, [5.0, -23.5, 3.6], [0.25, 3.0, 0.50]],
-        [0.16,  [5.4, -27.5, 3.8], [0.2, 3.2, 0.50]],
-        [0.32,  [5.0, -26.0, 3.4], [0.2, 3.0, 0.45]],
-        [0.46,  [7.0, -15.5, 2.4], [5.5, 0.1, 0.25]],
-        [0.60,  [-3.4, -19.5, 2.2], [-5.5, 4.6, 0.85]],
-        [0.74,  [8.0, -17.5, 1.6], [5.7, 5.4, 0.50]],
-        [0.88,  [4.6, -20.5, 3.6], [0.3, 2.9, 0.45]],
-        [0.95,  [5.8, -15.2, 3.6], [1.4, 2.2, 0.45]],
-        [1.00,  [5.8, -15.2, 3.6], [1.4, 2.2, 0.45]],
+        [0.00,  [6.2, -20.5, 4.4], [0.8, 2.4, 0.40]],
+        [0.028, [6.2, -20.5, 4.4], [0.8, 2.4, 0.40]],
+        [0.055, [5.8, -25.0, 4.2], [0.3, 2.8, 0.45]],
+        [0.16,  [6.0, -27.0, 4.4], [0.25, 3.0, 0.45]],
+        [0.32,  [5.6, -26.0, 4.0], [0.25, 2.8, 0.40]],
+        [0.46,  [6.4, -24.5, 3.4], [2.0, 1.4, 0.35]],
+        [0.60,  [-3.2, -24.5, 3.2], [-2.0, 3.8, 0.70]],
+        [0.74,  [3.2, -31.0, 3.8], [-4.2, 2.7, 0.45]],
+        [0.775, [3.0, -32.0, 4.0], [-4.0, 2.8, 0.45]],
+        [0.88,  [5.4, -26.0, 4.4], [0.25, 2.8, 0.40]],
+        [0.95,  [6.2, -20.5, 4.4], [0.8, 2.4, 0.40]],
+        [1.00,  [6.2, -20.5, 4.4], [0.8, 2.4, 0.40]],
     ],
     "ease": "sine",
 }
@@ -251,10 +252,11 @@ obj = {
     "lens": 40,
     "near": 0.15,
     "view_offset": 0.16,
+    "frame_dolly": 1.21,
     "hero_look_down": 0.10,
     "hero_tilt": 10,
-    "hero_yaw": 32,
-    "hero_dolly": 1.10,
+    "hero_yaw": 28,
+    "hero_dolly": 1.20,
     "hemi": 0.46,
     "lights": [
         [[6, -8, 9], 2.25, [1.0, 0.97, 0.92]],
