@@ -1,0 +1,138 @@
+{
+ "id": "hs_017",
+ "brand": "hidden_systems",
+ "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-14 10:00 KST (Sat); topic approved by owner (t159s693); schedule t163u/t164u daily batch; thumbnail draft, do not set until owner approves",
+ "title": "MacBook Logo: Why Is It Glowing Again? 🤔",
+ "title_kind": "news",
+ "title_keywords": [
+  "MacBook"
+ ],
+ "title_keywords_secondary": [
+  "MacBook Pro",
+  "PROLED",
+  "illuminated logo",
+  "OLED"
+ ],
+ "title_alternatives": [
+  "MacBook Glow: Why Did the Lid Light Return? 🤔",
+  "Laptop Lid Light: Why Is It Back? 🤔"
+ ],
+ "description": "The glowing mark on a laptop lid is back. Apple Support article HT149248, published November 5, 2026, says the MacBook Pro with PROLED XDR Display has an illuminated mark on the back of the display. It stays on whenever the Mac is awake, and it automatically dims or brightens with the built-in screen and with ambient light from the computer's ambient light sensor. A Terminal command can turn the glow off; reinstalling macOS turns it back on.\nApple's October 28, 2026 Newsroom announcement of the 14- and 16-inch MacBook Pro with PROLED XDR Display describes a tandem OLED panel — two self-illuminating pixel layers — but does not mention the glowing mark. Reviewers report that older glowing lids often borrowed light from an LCD backlight, and that this OLED design needs a separate lamp behind the cutout; Apple Support does not describe that internal lamp.\n3D animation is a simplified generic aluminum laptop. The glowing mark is a rounded rectangle, not the Apple logo.\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation\n#shorts #macbook #oled #apple #proled",
+ "hashtags": [
+  "#shorts",
+  "#macbook",
+  "#oled",
+  "#apple",
+  "#proled"
+ ],
+ "tags": [
+  "MacBook",
+  "MacBook Pro",
+  "PROLED",
+  "illuminated logo",
+  "OLED",
+  "tandem OLED",
+  "Apple Support",
+  "lid light",
+  "Terminal",
+  "how it works",
+  "3d animation",
+  "hidden systems"
+ ],
+ "categoryId": "28",
+ "defaultLanguage": "en",
+ "defaultAudioLanguage": "en",
+ "made_for_kids": false,
+ "altered_content": true,
+ "publish_at_kst": "2026-11-14T10:00",
+ "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-14 10:00 KST (Sat, daily trending batch per owner t163u/t164u). Topic approved by owner (t159s693 = upload approval). Generic aluminum clamshell; glowing mark is a rounded rectangle, NOT the Apple silhouette. Glow behavior from HT149248 (accessed 2026-11-10); tandem OLED from Newsroom (does not mention the mark); lamp-behind-cutout is reviewer-reported and marked as such. No URL in description (house rule). Do not set thumbnail_file to a _final path until owner approves. Playlist Tech Uncovered.",
+ "localizations": {
+  "ar": {
+   "title": "شعار ماك بوك: لماذا يتوهج من جديد؟ 🤔",
+   "description": "علامة الغطاء المضيئة عادت. تقول مقالة دعم آبل HT149248 المنشورة في 5 نوفمبر 2026 إن MacBook Pro بشاشة PROLED XDR يحمل علامة مضيئة على ظهر الشاشة. تبقى مضاءة طالما أن الجهاز مستيقظ، وتخفت أو تسطع تلقائياً مع سطوع الشاشة ومع ضوء الغرفة عبر مستشعر الضوء المحيط. أمر واحد في Terminal يطفئ التوهج، وإعادة تثبيت macOS تعيده.\nإعلان Newsroom في 28 أكتوبر 2026 عن الجهازين قياس 14 و16 إنشاً يصف لوحة OLED مزدوجة من طبقتين مضيئتين ذاتياً، لكنه لا يذكر العلامة المضيئة. مراجعون يقولون إن الأغطية القديمة كانت تستعير ضوء الإضاءة الخلفية لشاشات LCD، وأن هذا التصميم يحتاج مصباحاً منفصلاً خلف الفتحة؛ ودعم آبل لا يصف ذلك المصباح.\nالرسوم ثلاثية الأبعاد حاسوب محمول ألومنيوم عام مبسّط. العلامة مستطيل مستدير وليست شعار آبل.\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "bn": {
+   "title": "ম্যাকবুক লোগো: কেন আবার জ্বলছে? 🤔",
+   "description": "ল্যাপটপ ঢাকনার জ্বলন্ত চিহ্ন ফিরে এসেছে। ২০২৬ সালের ৫ নভেম্বর প্রকাশিত অ্যাপল সাপোর্ট HT149248 বলে, PROLED XDR ডিসপ্লের ম্যাকবুক প্রোর ডিসপ্লের পিঠে একটি আলোকিত চিহ্ন আছে। ম্যাক জেগে থাকলেই এটি জ্বলে; পর্দার উজ্জ্বলতা ও ঘরের আলোর সেন্সর অনুসারে নিজে থেকে ম্লান বা উজ্জ্বল হয়। টার্মিনালের একটি কমান্ড আলো নিভিয়ে দিতে পারে; macOS নতুন করে বসালে তা আবার চালু হয়।\n২৮ অক্টোবর ২০২৬-এর নিউজরুম ঘোষণা ১৪ ও ১৬ ইঞ্চি মডেলের ট্যান্ডেম OLED—দুই স্ব-আলোকিত পিক্সেল স্তর—বর্ণনা করে, কিন্তু জ্বলন্ত চিহ্নের কথা বলে না। রিভিউয়ারে বলা হয়েছে পুরনো ঢাকনা LCD ব্যাকলাইট থেকে আলো নিত, আর এই OLED নকশায় কাটআউটের পেছনে আলাদা ল্যাম্প লাগে; অ্যাপল সাপোর্ট সেই ল্যাম্প বর্ণনা করে না।\n3D অ্যানিমেশন একটি সরল সাধারণ অ্যালুমিনিয়াম ল্যাপটপ। চিহ্নটি গোলাকার আয়তক্ষেত্র, অ্যাপল লোগো নয়।\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "de": {
+   "title": "MacBook-Logo: Warum leuchtet es wieder? 🤔",
+   "description": "Die leuchtende Markierung auf dem Laptopdeckel ist zurück. Apple-Support-Artikel HT149248 vom 5. November 2026 sagt, das MacBook Pro mit PROLED-XDR-Display hat eine beleuchtete Markierung auf der Rückseite des Displays. Sie bleibt an, solange der Mac wach ist, und dimmt oder hellt sich automatisch mit der Bildschirmhelligkeit und dem Umgebungslichtsensor. Ein Terminal-Befehl schaltet das Leuchten aus; eine Neuinstallation von macOS schaltet es wieder ein.\nDie Newsroom-Ankündigung vom 28. Oktober 2026 zu den 14- und 16-Zoll-Modellen beschreibt ein Tandem-OLED mit zwei selbstleuchtenden Pixellagen, erwähnt die leuchtende Markierung aber nicht. Rezensenten berichten, ältere leuchtende Deckel borgten sich Licht von einer LCD-Hintergrundbeleuchtung, und dieses OLED-Design brauche eine separate Lampe hinter dem Ausschnitt; der Apple Support beschreibt diese Lampe nicht.\nDie 3D-Animation ist ein vereinfachter generischer Aluminium-Laptop. Die Markierung ist ein abgerundetes Rechteck, nicht das Apple-Logo.\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "es": {
+   "title": "Logo del MacBook: ¿por qué vuelve a brillar? 🤔",
+   "description": "La marca luminosa en la tapa del portátil ha vuelto. El artículo de Soporte de Apple HT149248, publicado el 5 de noviembre de 2026, dice que el MacBook Pro con pantalla PROLED XDR tiene una marca iluminada en la parte trasera de la pantalla. Permanece encendida mientras el Mac está despierto y se atenúa o se ilumina con el brillo de la pantalla y con el sensor de luz ambiental. Un comando de Terminal puede apagar el brillo; reinstalar macOS lo vuelve a encender.\nEl anuncio de Newsroom del 28 de octubre de 2026 de los modelos de 14 y 16 pulgadas describe un OLED tándem —dos capas de píxeles autoiluminados— pero no menciona la marca luminosa. Críticos dicen que las tapas antiguas tomaban prestada la luz de una retroiluminación LCD y que este diseño OLED necesita una lámpara aparte detrás del recorte; Soporte de Apple no describe esa lámpara.\nLa animación 3D es un portátil de aluminio genérico simplificado. La marca es un rectángulo redondeado, no el logo de Apple.\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "fr": {
+   "title": "Logo MacBook : pourquoi brille-t-il à nouveau ? 🤔",
+   "description": "La marque lumineuse sur le capot est de retour. L'article d'assistance Apple HT149248, publié le 5 novembre 2026, indique que le MacBook Pro avec écran PROLED XDR a une marque éclairée au dos de l'écran. Elle reste allumée tant que le Mac est éveillé, et s'assombrit ou s'éclaircit avec la luminosité de l'écran et le capteur de lumière ambiante. Une commande Terminal peut éteindre la lueur ; réinstaller macOS la rallume.\nL'annonce Newsroom du 28 octobre 2026 des modèles 14 et 16 pouces décrit un OLED tandem — deux couches de pixels auto-éclairants — sans mentionner la marque lumineuse. Des critiques rapportent que les anciens capots empruntaient la lumière d'un rétroéclairage LCD, et que cette conception OLED a besoin d'une lampe séparée derrière la découpe ; l'assistance Apple ne décrit pas cette lampe.\nL'animation 3D est un ordinateur portable en aluminium générique simplifié. La marque est un rectangle arrondi, pas le logo Apple.\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "he": {
+   "title": "לוגו מקבוק: למה הוא זוהר שוב? 🤔",
+   "description": "הסימן הזוהר על מכסה המחשב הנייד חזר. מאמר התמיכה של אפל HT149248, שפורסם ב-5 בנובמבר 2026, אומר של-MacBook Pro עם צג PROLED XDR יש סימן מואר בגב הצג. הוא דולק כשהמק ער, ומעמעם או בהיר לפי בהירות המסך וחיישן האור הסביבתי. פקודת Terminal יכולה לכבות את הזוהר; התקנה מחדש של macOS מדליקה אותו שוב.\nהודעת ה-Newsroom מ-28 באוקטובר 2026 על דגמי 14 ו-16 אינץ' מתארת לוח OLED כפול — שתי שכבות פיקסלים מאירות מעצמן — אך לא מזכירה את הסימן הזוהר. מבקרים מספרים שמכסים ישנים שאלו אור מתאורת רקע של LCD, ושהעיצוב הזה צריך מנורה נפרדת מאחורי הפתח; התמיכה של אפל לא מתארת את המנורה.\nהאנימציה בתלת-ממד היא מחשב נייד אלומיניום כללי מפושט. הסימן הוא מלבן מעוגל, לא לוגו אפל.\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "hi": {
+   "title": "मैकबुक लोगो: यह फिर से क्यों चमक रहा है? 🤔",
+   "description": "लैपटॉप ढक्कन पर चमकता निशान वापस आ गया है। 5 नवंबर 2026 को प्रकाशित ऐपल सपोर्ट लेख HT149248 कहता है कि PROLED XDR डिस्प्ले वाले मैकबुक प्रो के डिस्प्ले की पीठ पर एक प्रकाशित निशान है। मैक जागा हो तो यह जलता रहता है, और स्क्रीन की चमक तथा कमरे की रोशनी के सेंसर के साथ मंद या तेज होता है। एक टर्मिनल कमांड चमक बंद कर सकता है; macOS दोबारा इंस्टॉल करने पर वह फिर चालू हो जाती है।\n28 अक्टूबर 2026 के न्यूज़रूम ऐलान में 14 और 16 इंच मॉडल के टेंडम OLED—दो स्वयं-प्रकाशित पिक्सेल परतें—का वर्णन है, लेकिन चमकते निशान का ज़िक्र नहीं। समीक्षक कहते हैं पुराने ढक्कन LCD बैकलाइट से रोशनी उधार लेते थे, और इस OLED डिज़ाइन को कटआउट के पीछे अलग लैंप चाहिए; ऐपल सपोर्ट उस लैंप का वर्णन नहीं करता।\n3D एनिमेशन एक सरल सामान्य एल्यूमिनियम लैपटॉप है। निशान गोल कोनों वाला आयत है, ऐपल लोगो नहीं।\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "id": {
+   "title": "Logo MacBook: Kenapa Menyala Lagi? 🤔",
+   "description": "Tanda bercahaya di tutup laptop kembali. Artikel Dukungan Apple HT149248, terbit 5 November 2026, menyatakan MacBook Pro dengan layar PROLED XDR punya tanda terang di punggung layar. Tanda itu menyala selama Mac terjaga, dan meredup atau terang mengikuti kecerahan layar serta sensor cahaya ruangan. Perintah Terminal bisa mematikan cahaya itu; menginstal ulang macOS menyalakannya lagi.\nPengumuman Newsroom 28 Oktober 2026 untuk model 14 dan 16 inci menjelaskan OLED tandem — dua lapisan piksel yang menyala sendiri — tetapi tidak menyebut tanda bercahaya. Pengulas bilang tutup lama meminjam cahaya dari backlight LCD, dan desain OLED ini perlu lampu terpisah di belakang potongan; Dukungan Apple tidak menjelaskan lampu itu.\nAnimasi 3D adalah laptop aluminium generik yang disederhanakan. Tandanya persegi panjang membulat, bukan logo Apple.\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "it": {
+   "title": "Logo MacBook: perché si illumina di nuovo? 🤔",
+   "description": "Il segno luminoso sul coperchio è tornato. L'articolo di Supporto Apple HT149248, pubblicato il 5 novembre 2026, dice che il MacBook Pro con display PROLED XDR ha un segno illuminato sul retro del display. Resta acceso finché il Mac è sveglio e si attenua o si illumina con la luminosità dello schermo e con il sensore di luce ambientale. Un comando Terminale può spegnere il bagliore; reinstallare macOS lo riaccende.\nL'annuncio Newsroom del 28 ottobre 2026 dei modelli da 14 e 16 pollici descrive un OLED tandem — due strati di pixel autoilluminanti — ma non menziona il segno luminoso. I recensori dicono che i vecchi coperchi prendevano in prestito la luce da una retroilluminazione LCD e che questo progetto OLED serve una lampada separata dietro il ritaglio; il Supporto Apple non descrive quella lampada.\nL'animazione 3D è un portatile in alluminio generico semplificato. Il segno è un rettangolo arrotondato, non il logo Apple.\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "ja": {
+   "title": "MacBookロゴ:なぜ再び光る？ 🤔",
+   "description": "ノートのふたを光らせるマークが戻ってきました。2026年11月5日公開のAppleサポートHT149248によると、PROLED XDRディスプレイ搭載のMacBook Proはディスプレイ背面に照明付きのマークがあります。Macが起動中は点灯し、画面の明るさと周囲光センサーに合わせて自動で暗くなったり明るくなったりします。Terminalのコマンドで消灯でき、macOSを再インストールすると再び点灯します。\n2026年10月28日のNewsroom発表は14インチと16インチモデルのタンデムOLED（自ら光る画素層が2層）を説明していますが、光るマークには触れていません。レビューでは、以前の光るふたは液晶のバックライトの光を借りており、このOLEDでは切り抜きの後ろに別のランプが必要だと報じられています。Appleサポートはそのランプを説明していません。\n3Dアニメーションは簡略化した一般的なアルミノートです。マークは角丸の長方形で、Appleロゴではありません。\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "ko": {
+   "title": "맥북 로고: 왜 다시 빛날까? 🤔",
+   "description": "노트북 덮개의 빛나는 표식이 돌아왔습니다. 2026년 11월 5일 공개된 애플 지원 문서 HT149248은 PROLED XDR 디스플레이를 갖춘 맥북 프로의 디스플레이 뒷면에 조명 표식이 있다고 말합니다. 맥이 깨어 있는 동안 켜져 있고, 화면 밝기와 주변광 센서에 맞춰 자동으로 어두워지거나 밝아집니다. 터미널 명령으로 빛을 끌 수 있고, macOS를 다시 설치하면 다시 켜집니다.\n2026년 10월 28일 뉴스룸 발표는 14·16인치 모델의 탠덤 OLED(스스로 빛나는 픽셀 층 두 장)를 설명하지만 빛나는 표식은 언급하지 않습니다. 리뷰어들은 예전 빛나는 덮개가 LCD 백라이트 빛을 빌려 썼고, 이번 OLED 설계는 컷아웃 뒤에 별도 램프가 필요하다고 전합니다. 애플 지원은 그 램프를 설명하지 않습니다.\n3D 애니메이션은 단순화한 일반 알루미늄 노트북입니다. 표식은 둥근 직사각형이며 애플 로고가 아닙니다.\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "ml": {
+   "title": "മാക്ബുക്ക് ലോഗോ: എന്തുകൊണ്ട് വീണ്ടും തിളങ്ങുന്നു? 🤔",
+   "description": "ലാപ്ടോപ്പ് മൂടിയിലെ തിളങ്ങുന്ന അടയാളം തിരിച്ചെത്തി. 2026 നവംബർ 5-ന് പ്രസിദ്ധീകരിച്ച ആപ്പിൾ സപ്പോർട്ട് HT149248 പറയുന്നത്, PROLED XDR ഡിസ്‌പ്ലേയുള്ള MacBook Pro-യുടെ ഡിസ്‌പ്ലേ പുറകില്‍ പ്രകാശിക്കുന്ന അടയാളമുണ്ടെന്നാണ്. മാക് ഉണർന്നിരിക്കുമ്പോൾ അത് കത്തുന്നു; സ്ക്രീൻ തെളിച്ചത്തിനും മുറിയിലെ വെളിച്ച സെൻസറിനും ഒപ്പം മങ്ങുകയോ തെളിയുകയോ ചെയ്യും. ഒരു ടെർമിനൽ കമാൻഡ് തിളക്കം ഓഫാക്കാം; macOS വീണ്ടും ഇൻസ്റ്റാൾ ചെയ്താൽ അത് തിരിച്ച് ഓണാകും.\n2026 ഒക്ടോബർ 28-ലെ ന്യൂസ്റൂം പ്രഖ്യാപനം 14, 16 ഇഞ്ച് മോഡലുകളുടെ ടാൻഡം OLED—സ്വയം പ്രകാശിക്കുന്ന രണ്ട് പിക്സൽ പാളികൾ—വിവരിക്കുന്നു, പക്ഷേ തിളങ്ങുന്ന അടയാളം പറയുന്നില്ല. റിവ്യൂവർമാർ പറയുന്നത് പഴയ മൂടികൾ LCD ബാക്ക്‌ലൈറ്റിൽ നിന്ന് വെളിച്ചം കടം വാങ്ങിയെന്നും ഈ OLED ഡിസൈന് കട്ട്ഔട്ടിന് പിന്നിൽ പ്രത്യേക ലാമ്പ് വേണമെന്നുമാണ്; ആപ്പിൾ സപ്പോർട്ട് ആ ലാമ്പ് വിവരിക്കുന്നില്ല.\n3D ആനിമേഷൻ ലളിതമായ ഒരു സാധാരണ അലുമിനിയം ലാപ്ടോപ്പാണ്. അടയാളം വൃത്താകൃതിയിലുള്ള ദീർഘചതുരമാണ്, ആപ്പിൾ ലോഗോ അല്ല.\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "nl": {
+   "title": "MacBook-logo: waarom gloeit het weer? 🤔",
+   "description": "Het lichtgevende teken op het laptopdeksel is terug. Apple Support-artikel HT149248 van 5 november 2026 zegt dat de MacBook Pro met PROLED XDR-display een verlicht teken op de achterkant van het scherm heeft. Het blijft aan zolang de Mac wakker is en dimt of helderder wordt met de schermhelderheid en de omgevingslichtsensor. Een Terminal-commando kan de gloed uitzetten; macOS opnieuw installeren zet hem weer aan.\nDe Newsroom-aankondiging van 28 oktober 2026 van de 14- en 16-inchmodellen beschrijft een tandem-OLED — twee zelfverlichtende pixellagen — maar noemt het lichtgevende teken niet. Reviewers zeggen dat oudere lichtgevende deksels licht leenden van een lcd-achtergrondverlichting, en dat dit oled-ontwerp een aparte lamp achter de uitsparing nodig heeft; Apple Support beschrijft die lamp niet.\nDe 3D-animatie is een vereenvoudigde generieke aluminium laptop. Het teken is een afgeronde rechthoek, niet het Apple-logo.\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "pa": {
+   "title": "ਮੈਕਬੁੱਕ ਲੋਗੋ: ਇਹ ਮੁੜ ਕਿਉਂ ਚਮਕ ਰਿਹਾ ਹੈ? 🤔",
+   "description": "ਲੈਪਟਾਪ ਢੱਕਣ ਉੱਤੇ ਚਮਕਦਾ ਨਿਸ਼ਾਨ ਵਾਪਸ ਆ ਗਿਆ ਹੈ। 5 ਨਵੰਬਰ 2026 ਨੂੰ ਛਪੇ ਐਪਲ ਸਪੋਰਟ ਲੇਖ HT149248 ਅਨੁਸਾਰ PROLED XDR ਡਿਸਪਲੇ ਵਾਲੇ ਮੈਕਬੁੱਕ ਪ੍ਰੋ ਦੇ ਡਿਸਪਲੇ ਦੀ ਪਿੱਠ ਉੱਤੇ ਇੱਕ ਰੌਸ਼ਨ ਨਿਸ਼ਾਨ ਹੈ। ਮੈਕ ਜਾਗਦਾ ਹੋਵੇ ਤਾਂ ਇਹ ਬਲਦਾ ਰਹਿੰਦਾ ਹੈ, ਅਤੇ ਸਕਰੀਨ ਦੀ ਰੌਸ਼ਨੀ ਤੇ ਕਮਰੇ ਦੀ ਰੋਸ਼ਨੀ ਦੇ ਸੈਂਸਰ ਨਾਲ ਆਪ ਮੱਧਮ ਜਾਂ ਤੇਜ਼ ਹੁੰਦਾ ਹੈ। ਇੱਕ ਟਰਮੀਨਲ ਕਮਾਂਡ ਚਮਕ ਬੰਦ ਕਰ ਸਕਦੀ ਹੈ; macOS ਮੁੜ ਇੰਸਟਾਲ ਕਰਨ ਤੇ ਉਹ ਫਿਰ ਚਾਲੂ ਹੋ ਜਾਂਦੀ ਹੈ।\n28 ਅਕਤੂਬਰ 2026 ਦੇ ਨਿਊਜ਼ਰੂਮ ਐਲਾਨ ਵਿੱਚ 14 ਤੇ 16 ਇੰਚ ਮਾਡਲਾਂ ਦੇ ਟੈਂਡਮ OLED—ਦੋ ਖੁਦ-ਚਮਕਦੀਆਂ ਪਿਕਸਲ ਪਰਤਾਂ—ਦਾ ਵਰਣਨ ਹੈ, ਪਰ ਚਮਕਦੇ ਨਿਸ਼ਾਨ ਦਾ ਜ਼ਿਕਰ ਨਹੀਂ। ਰਿਵਿਊਅਰ ਕਹਿੰਦੇ ਹਨ ਪੁਰਾਣੇ ਢੱਕਣ LCD ਬੈਕਲਾਈਟ ਤੋਂ ਰੌਸ਼ਨੀ ਉਧਾਰ ਲੈਂਦੇ ਸਨ, ਅਤੇ ਇਸ OLED ਡਿਜ਼ਾਈਨ ਨੂੰ ਕਟਆਉਟ ਪਿੱਛੇ ਵੱਖਰਾ ਲੈਂਪ ਚਾਹੀਦਾ ਹੈ; ਐਪਲ ਸਪੋਰਟ ਉਸ ਲੈਂਪ ਦਾ ਵਰਣਨ ਨਹੀਂ ਕਰਦਾ।\n3D ਐਨੀਮੇਸ਼ਨ ਇੱਕ ਸਰਲ ਆਮ ਅਲਿਊਮੀਨੀਅਮ ਲੈਪਟਾਪ ਹੈ। ਨਿਸ਼ਾਨ ਗੋਲ ਕੋਨਿਆਂ ਵਾਲਾ ਆਇਤ ਹੈ, ਐਪਲ ਲੋਗੋ ਨਹੀਂ।\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "pl": {
+   "title": "Logo MacBooka: dlaczego znowu świeci? 🤔",
+   "description": "Świecące oznaczenie na pokrywie laptopa wróciło. Artykuł Wsparcia Apple HT149248 z 5 listopada 2026 r. mówi, że MacBook Pro z wyświetlaczem PROLED XDR ma podświetlone oznaczenie na tyle wyświetlacza. Świeci, gdy Mac jest wybudzony, i ściemnia się albo rozjaśnia wraz z jasnością ekranu i czujnikiem światła otoczenia. Polecenie Terminala może wyłączyć poświatę; ponowna instalacja macOS włącza ją z powrotem.\nZapowiedź Newsroom z 28 października 2026 r. modeli 14 i 16 cali opisuje tandemowy OLED — dwie samoświecące warstwy pikseli — ale nie wspomina świecącego oznaczenia. Recenzenci piszą, że starsze świecące pokrywy pożyczały światło z podświetlenia LCD, a ta konstrukcja OLED potrzebuje osobnej lampy za wycięciem; Wsparcie Apple tej lampy nie opisuje.\nAnimacja 3D to uproszczony generyczny aluminiowy laptop. Oznaczenie to zaokrąglony prostokąt, nie logo Apple.\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "pt": {
+   "title": "Logo do MacBook: por que está brilhando de novo? 🤔",
+   "description": "A marca brilhante na tampa do notebook voltou. O artigo de Suporte da Apple HT149248, publicado em 5 de novembro de 2026, diz que o MacBook Pro com tela PROLED XDR tem uma marca iluminada na parte de trás da tela. Ela fica acesa enquanto o Mac está acordado e escurece ou clareia com o brilho da tela e com o sensor de luz ambiente. Um comando do Terminal pode apagar o brilho; reinstalar o macOS o religa.\nO anúncio da Newsroom de 28 de outubro de 2026 dos modelos de 14 e 16 polegadas descreve um OLED tandem — duas camadas de pixels autoiluminados — mas não menciona a marca brilhante. Críticos dizem que tampas antigas tomavam emprestada a luz de um backlight de LCD e que este projeto OLED precisa de uma lâmpada separada atrás do recorte; o Suporte da Apple não descreve essa lâmpada.\nA animação 3D é um notebook de alumínio genérico simplificado. A marca é um retângulo arredondado, não o logo da Apple.\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "ru": {
+   "title": "Логотип MacBook: почему он снова светится? 🤔",
+   "description": "Светящаяся метка на крышке ноутбука вернулась. Статья поддержки Apple HT149248 от 5 ноября 2026 года говорит, что у MacBook Pro с дисплеем PROLED XDR есть подсвеченная метка на обороте дисплея. Она горит, пока Mac не спит, и гаснет или ярче вместе с яркостью экрана и датчиком внешней освещённости. Команда Terminal может выключить свечение; переустановка macOS включает его снова.\nАнонс Newsroom от 28 октября 2026 года о моделях 14 и 16 дюймов описывает тандемный OLED — два самосветящихся слоя пикселей — но не упоминает светящуюся метку. Обозреватели пишут, что старые светящиеся крышки занимали свет у подсветки LCD, а этой OLED-схеме нужна отдельная лампа за вырезом; поддержка Apple эту лампу не описывает.\n3D-анимация — упрощённый типичный алюминиевый ноутбук. Метка — скруглённый прямоугольник, не логотип Apple.\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "ta": {
+   "title": "மேக்புக் சின்னம்: ஏன் மீண்டும் ஒளிர்கிறது? 🤔",
+   "description": "மடிக்கணினி மூடியில் ஒளிரும் குறி திரும்பிவிட்டது. 2026 நவம்பர் 5 அன்று வெளியான ஆப்பிள் ஆதரவு HT149248, PROLED XDR திரையுள்ள மேக்புக் ப்ரோவின் திரை பின்புறத்தில் ஒளிரும் குறி உள்ளது என்கிறது. மேக் விழித்திருக்கும்போது அது எரிகிறது; திரை ஒளிர்வு மற்றும் அறை வெளிச்ச உணர்வியுடன் தானாக மங்கி அல்லது ஒளிர்கிறது. ஒரு முனையக் கட்டளை ஒளியை அணைக்கலாம்; macOS-ஐ மீண்டும் நிறுவினால் அது மீண்டும் எரியும்.\n2026 அக்டோபர் 28 நியூஸ்ரூம் அறிவிப்பு 14 மற்றும் 16 அங்குல மாடல்களின் டேண்டம் OLED—தானே ஒளிரும் இரு பிக்சல் அடுக்குகள்—விவரிக்கிறது, ஆனால் ஒளிரும் குறியைச் சொல்லவில்லை. விமர்சகர்கள் பழைய மூடிகள் LCD பின்னொளியிலிருந்து ஒளி கடன் வாங்கியதாகவும், இந்த OLED வடிவமைப்புக்கு வெட்டின் பின்னால் தனி விளக்கு தேவை என்றும் கூறுகின்றனர்; ஆப்பிள் ஆதரவு அந்த விளக்கை விவரிக்கவில்லை.\n3D அனிமேஷன் எளிமைப்படுத்தப்பட்ட பொதுவான அலுமினிய மடிக்கணினி. குறி வட்டமான செவ்வகம், ஆப்பிள் சின்னம் அல்ல.\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "te": {
+   "title": "మ్యాక్‌బుక్ లోగో: ఇది మళ్లీ ఎందుకు మెరుస్తోంది? 🤔",
+   "description": "ల్యాప్‌టాప్ మూతపై మెరిసే గుర్తు తిరిగి వచ్చింది. 2026 నవంబర్ 5న వచ్చిన ఆపిల్ సపోర్ట్ HT149248 ప్రకారం, PROLED XDR డిస్‌ప్లే ఉన్న మ్యాక్‌బుక్ ప్రో డిస్‌ప్లే వెనుక వైపు వెలిగే గుర్తు ఉంది. మ్యాక్ మేల్కొని ఉన్నప్పుడు అది వెలుగుతుంది; స్క్రీన్ కాంతి, గది వెలుతురు సెన్సార్‌తో తనంతట తాను మసకబారుతుంది లేదా వెలుగుతుంది. ఒక టెర్మినల్ ఆదేశం మెరుపును ఆపగలదు; macOSను మళ్లీ ఇన్‌స్టాల్ చేస్తే అది మళ్లీ వెలుగుతుంది.\n2026 అక్టోబర్ 28 న్యూస్‌రూమ్ ప్రకటన 14, 16 అంగుళాల మోడళ్ల టాండమ్ OLED—స్వయంగా వెలిగే రెండు పిక్సెల్ పొరలు—వివరిస్తుంది, కానీ మెరిసే గుర్తును చెప్పదు. రివ్యూయర్లు పాత మూతలు LCD బ్యాక్‌లైట్ నుంచి వెలుతురు అరువు తెచ్చుకునేవని, ఈ OLED రూపకల్పనకు కటౌట్ వెనుక ప్రత్యేక దీపం కావాలని చెబుతారు; ఆపిల్ సపోర్ట్ ఆ దీపాన్ని వివరించదు.\n3D యానిమేషన్ సరళీకృత సాధారణ అల్యూమినియం ల్యాప్‌టాప్. గుర్తు గుండ్రని మూలల రెక్టాంగిల్, ఆపిల్ లోగో కాదు.\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  },
+  "uk": {
+   "title": "Логотип MacBook: чому він знову світиться? 🤔",
+   "description": "Світна позначка на кришці ноутбука повернулася. Стаття підтримки Apple HT149248 від 5 листопада 2026 року каже, що в MacBook Pro з дисплеєм PROLED XDR є підсвічена позначка на звороті дисплея. Вона горить, доки Mac не спить, і тьмяніє або яскравішає разом із яскравістю екрана та датчиком зовнішнього світла. Команда Terminal може вимкнути світіння; перевстановлення macOS вмикає його знову.\nАнонс Newsroom від 28 жовтня 2026 року про моделі 14 і 16 дюймів описує тандемний OLED — два шари пікселів, що світяться самі, — але не згадує світну позначку. Оглядачі пишуть, що старі світні кришки позичали світло в підсвітки LCD, а цій OLED-схемі потрібна окрема лампа за вирізом; підтримка Apple цю лампу не описує.\n3D-анімація — спрощений типовий алюмінієвий ноутбук. Позначка — заокруглений прямокутник, не логотип Apple.\nSources: Apple Support HT149248 (November 5, 2026); Apple Newsroom (October 28, 2026)\nNarration: AI voice · 3D animation"
+  }
+ },
+ "file": "out/hs_017_macbook_logo/hs_017_macbook_logo.mp4",
+ "thumbnail_file": "out/thumbs/hs_017_secret.jpg",
+ "firstComment": "Would you leave the glowing lid on, or kill it in Terminal?",
+ "playlist": [
+  "tech"
+ ],
+ "playlistId": "PLasXrCn57L4Y"
+}
