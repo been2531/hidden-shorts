@@ -23,7 +23,8 @@ def _code_version(template):
     for f in sorted(seen) + [SHOTLIB / "stage.html"]: h.update(f.name.encode()); h.update(f.read_bytes())
     return h.hexdigest()[:10]
 
-CREAM = [0.90, 0.865, 0.80]
+CREAM = [0.957, 0.937, 0.894]          # #F4EFE4
+SHADOW_TINT = [196 / 255, 187 / 255, 174 / 255]  # #C4BBAE
 
 def _walk(sb):
     for si, sc in enumerate(sb["scenes"]):
@@ -44,9 +45,14 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
     Explicit storyboard params.window / timeline.ghost=false / push_in=false win.
     """
     params = dict(params)
-    params["bg"] = list(params["bg"]) if params.get("bg") else list(CREAM)
+    params["bg"] = list(CREAM)  # house void; do not keep an object's older cream
     if params.get("floor"):
         params["floor"] = False
+    if params.get("contact_shadow"):
+        cs = dict(params["contact_shadow"])
+        cs["color"] = list(SHADOW_TINT)
+        cs["opacity"] = min(0.18, max(0.12, float(cs["opacity"]) if cs.get("opacity") is not None else 0.15))
+        params["contact_shadow"] = cs
     tl = dict(params.get("timeline") or {})
     tl["shake"] = 0
     tl.setdefault("ghost", True)

@@ -44,7 +44,10 @@ def resolve_ours(name):
     return path if path and path.exists() else None
 
 
-CREAM = (0.90, 0.865, 0.80)  # display-referred ≈ 8-bit (230, 221, 204)
+# Display-referred #F4EFE4 (benchmark 2026-11-10 §7.3). Linearized via
+# srgb_to_scene so Standard view transform writes about (244, 239, 228).
+CREAM = (0.957, 0.937, 0.894)
+SHADOW_TINT = (196 / 255, 187 / 255, 174 / 255)  # #C4BBAE
 
 
 def srgb_to_scene(c):
@@ -965,7 +968,7 @@ def setup_scene(width, height, fps, samples, engine, threads=2):
     w.use_nodes = True
     bg = w.node_tree.nodes["Background"]
     bg.inputs[0].default_value = (*CREAM_SCENE, 1)
-    bg.inputs[1].default_value = 1.0
+    bg.inputs[1].default_value = 1.0  # #F4EFE4 void, no gradient, no floor
     # studio lights (directional-ish areas), cream-friendly
     def area(name, loc, energy, color, size=2.4, rot=(0, 0, 0)):
         lamp = bpy.data.lights.new(name, "AREA")

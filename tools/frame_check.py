@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-CREAM = (230, 221, 204)  # 0.90, 0.865, 0.80 in 8-bit
+CREAM = (244, 239, 228)  # #F4EFE4
 MIN_FILL = 0.60
 MAX_FILL = 0.80
 

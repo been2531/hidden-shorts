@@ -4,7 +4,7 @@ alpha actions only; zero-alpha segments are shrunk so hidden parts cast no shado
 Usage: K = Kit(T); K.P(...); K.A(...); K.finish() -> (parts, actions)."""
 import json, math, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-CREAM = [0.90, 0.865, 0.80]
+CREAM = [0.957, 0.937, 0.894]  # #F4EFE4
 TEAL = [0.0, 0.62, 0.68]
 ORANGE = [1.0, 0.45, 0.08]
 LIGHTS = [[[6, -9, 12], 2.5, [1, 0.97, 0.92]], [[-8, -3, 5], 1.1, [0.75, 0.85, 1.0]], [[3, 8, 6], 1.3, [1.0, 0.9, 0.8]]]

@@ -31,7 +31,8 @@ import * as THREE from 'three';
 import * as K from '../core/kit.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const CREAM = [0.90, 0.865, 0.80];
+const CREAM = [0.957, 0.937, 0.894];          // #F4EFE4 sRGB (benchmark §7.3)
+const SHADOW_TINT = [196 / 255, 187 / 255, 174 / 255];  // #C4BBAE
 const SHELL_RE = /(barrel|caseback|case|housing|body|paint|wood|crystal|tape|cap|shell|cover|bezel)/i;
 const isShell = (ps) => ps.ghost === true || (ps.ghost !== false && SHELL_RE.test(ps.name || ''));
 const D = Math.PI / 180;
@@ -137,7 +138,10 @@ const smooth = (x) => x * x * (3 - 2 * x);
 const burst = (x) => 1 - Math.pow(1 - x, 3);   // fast start, soft stop
 
 export async function build(S, p) {
-  S.scene.background = K.col(p.bg ?? CREAM);
+  // sRGB cream so rendered pixels stay about #F4EFE4 (K.col would treat the
+  // tuple as linear and wash it). Same void for the 1 s in-use hook.
+  const bg = p.bg ?? CREAM;
+  S.scene.background = new THREE.Color().setRGB(bg[0], bg[1], bg[2], THREE.SRGBColorSpace);
   K.studioEnv(S, p.env ?? 0.7);
   const lights = p.lights ?? [[[5, -6, 9], 2.4, [1, 0.97, 0.9]], [[-6, -2, 4], 1.0, [0.6, 0.8, 1.0]], [[2, 6, -3], 0.8, [1.0, 0.85, 0.7]]];
   lights.forEach(([pos, k, c], i) => { const l = new THREE.DirectionalLight(K.col(c), k); l.position.set(...pos);
@@ -169,7 +173,8 @@ export async function build(S, p) {
   if (p.contact_shadow) { const c = p.contact_shadow, cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
     const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.45, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
-    const m = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), color: K.col(c.color ?? [0.12, 0.10, 0.08]), transparent: true, opacity: c.opacity ?? 0.35, depthWrite: false, toneMapped: false });
+    const sop = Math.min(0.18, Math.max(0.12, c.opacity ?? 0.15));
+    const m = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), color: K.col(c.color ?? SHADOW_TINT), transparent: true, opacity: sop, depthWrite: false, toneMapped: false });
     blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); blob.scale.set(...(c.size ?? [3, 3]), 1); blob.position.set(...(c.pos ?? [0, 0, -2])); blob.renderOrder = -1; S.scene.add(blob); }
   // extras: paper sheet + ink stroke (the "it writes" payoff), keyed alpha/grow
   const extras = (p.extras || []).map(x => {
@@ -189,7 +194,7 @@ export async function build(S, p) {
     const spin = R.spin_deg ?? [0, 0], rr = R.rot ? K.at(R.rot, u, 'sine') : (R.rot_deg ?? [0, 0, 0]);   // root.rot [[u,[rx,ry,rz]]] keyed (hs_006 roll)
     root.rotation.set(rr[0] * D, rr[1] * D, rr[2] * D + K.at([[0, spin[0]], [1, spin[1]]], u) * D, 'ZYX');
     if (R.move) root.position.set(...K.at(R.move, u));
-    if (blob && p.contact_shadow.alpha) { const a = K.at(p.contact_shadow.alpha, u, 'sine'); blob.material.opacity = (p.contact_shadow.opacity ?? 0.35) * a; blob.visible = a > 0.01; }
+    if (blob && p.contact_shadow.alpha) { const a = K.at(p.contact_shadow.alpha, u, 'sine'); const sop = Math.min(0.18, Math.max(0.12, p.contact_shadow.opacity ?? 0.15)); blob.material.opacity = sop * a; blob.visible = a > 0.01; }
     for (const e of extras) { const a = e.x.alpha ? K.at(e.x.alpha, u, 'sine') : 1; e.m.opacity = a; e.o.visible = a > 0.01; e.m.depthWrite = a > 0.98;
       if (e.x.grow) e.o.grow(0, K.at(e.x.grow, u)); }
     let shake = 0;

@@ -109,7 +109,7 @@ What it does:
    (the old 0.18·dist X offset was cropping subjects to the left). A working
    beat still pushes in on named mechanism parts, then eases back for the loop.
    `tools/frame_check.py` warns if a still’s subject is under 60% tall.
-6. House look: cream world `(0.90, 0.865, 0.80)`, studio key/fill/rim, named
+6. House look: cream world `#F4EFE4` / `(0.957, 0.937, 0.894)`, studio key/fill/rim, named
    materials (brushed steel, chrome, anodized aluminum, ABS, glass, rubber,
    brass — set `"material": "brass"` on a shotlib part), optional thin ink
    outline. No boxed labels, no captions in the engine itself.
