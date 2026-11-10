@@ -4,7 +4,7 @@
   "lang": "en",
   "voice": "M1",
   "speed": 1.15,
-  "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-13 22:00 KST (Fri); topic approved by owner (t159s693); schedule t163u/t164u daily batch; likeness checked 2026-11-10 against CPSC HAIARA W5 PRO photo (shape only); motion QA passed 2026-11-10 (preview max_static_run_s=0.633 at MAE 1.8)",
+  "status": "DRAFT - held until preview passes Routinizer 19/19 (duration 38-40s, beats 1.5-4.0s, captions safe/no overflow, composition_ok); do not render/upload",
   "title": "Power Bank Recall: Why Can It Ignite? \ud83e\udd14",
   "title_kind": "news",
   "title_keywords": [
