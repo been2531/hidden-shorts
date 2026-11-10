@@ -23,3 +23,17 @@ Official line (Mayor / FDNY, 2026-11-05): “It is still too early for us to det
 ## Visual
 - Generic e-bike battery pack (pouch or 18650s + PCM), no brand. Ghost shell.
 - Optional runaway illustration must be marked as illustration, not a depiction of the Brooklyn fire.
+
+## Verified 2026-11-10 (official wording)
+Mayor transcript (Nov 5, 2026) confirmed:
+- Call at 1:39 AM, 653 58th Street, Sunset Park, Brooklyn; intense, fast-growing three-alarm fire.
+- Six adults died (four dead on FDNY arrival, two at the hospital). Four civilians injured; three firefighters and two police officers had minor injuries.
+- Under control 4:28 AM; 74 units and 231 fire and EMS personnel.
+- Quote: “It is still too early for us to determine the cause of this fire.” Investigation findings will be shared when finalized.
+
+Gothamist (Nov 9, 2026, press — not a finding): fire marshals still investigating; officials said a lithium-ion battery was found at the scene but it was too early to tell whether it started the fire. Use only as “investigators have said a battery was found; they have not named a cause.”
+
+Do not narrate citywide e-bike / lithium-ion fire counts until they are copied from an official FDNY or NYC page opened this session. ABC7 and a pre-conference TV remark by the Mayor quote counts; those must be re-checked and attributed if used.
+
+## Slot
+2026-11-16T19:00, playlist breaks / PLRwo7bvTbNNI.
