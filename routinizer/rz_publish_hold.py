@@ -151,6 +151,9 @@ def hidden_upload_action(tid, mp4, rec, upload_json_exists=False, channel="hidde
     action: skip | upload | revision_upload
     """
     held = topic_is_held(tid, channel)
+    t = (load().get("topics") or {}).get(tid) or {}
+    if held and t.get("paused"):
+        return "skip", "paused: rejected revision; waiting for owner bot to clear the pause"
     newer = newer_revision(mp4, rec)
     if held and rec and not newer:
         return "skip", "revision hold (waiting for new READY storyboard/mp4)"
