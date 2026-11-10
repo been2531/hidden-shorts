@@ -709,6 +709,37 @@ def test_hook_cut_consistency():
     assert HOOK_CUT_SCALE_MAX <= 1.25
 
 
+def test_hook_realism_and_shadow_key():
+    from PIL import Image, ImageDraw
+    from tools.frame_check import hook_realism_issues, solid_focus_stats
+    from tools.blender_hook import cream_key, compose_thumbnail
+    import tempfile
+    from pathlib import Path as P
+    cream = (244, 239, 228)
+    flat = Image.new("RGB", (200, 360), cream)
+    ImageDraw.Draw(flat).rectangle((70, 60, 130, 220), fill=(70, 72, 76))
+    assert hook_realism_issues(flat)
+    lit = Image.new("RGB", (200, 360), cream)
+    d = ImageDraw.Draw(lit)
+    d.rectangle((70, 60, 130, 220), fill=(72, 74, 78))
+    d.polygon([(72, 62), (128, 62), (110, 90), (74, 140)], fill=(190, 188, 184))  # highlight
+    d.rectangle((68, 222, 132, 248), fill=(200, 194, 182))  # contact shadow
+    why = hook_realism_issues(lit)
+    assert why == [], why
+    # cream_key must not wipe a contact shadow darker than the backdrop
+    washed = Image.new("RGB", (80, 120), (186, 180, 172))
+    ImageDraw.Draw(washed).rectangle((28, 30, 52, 82), fill=(40, 42, 46))
+    ImageDraw.Draw(washed).rectangle((26, 84, 54, 96), fill=(160, 154, 146))
+    snapped = cream_key(washed)
+    assert snapped.getpixel((2, 2)) == cream
+    sh = snapped.getpixel((40, 90))
+    assert sh != cream and sh[0] < 200
+    with tempfile.TemporaryDirectory() as td:
+        dest = compose_thumbnail(lit, P(td) / "t.jpg", min_h=0.62)
+        st = solid_focus_stats(Image.open(dest))
+        assert st and st["bh"] >= 0.58
+
+
 def test_blender_hook_2d_push_and_fallback():
     from PIL import Image, ImageDraw
     from tools.blender_hook import (

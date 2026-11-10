@@ -264,6 +264,7 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
     Explicit storyboard params.window / timeline.ghost=false / push_in=false win.
     """
     params = dict(params)
+    params["shot_label"] = visual.get("label") or scene.get("id") or ""
     ensure_focus_parts(params, sb)
     params["bg"] = list(CREAM)  # house void; do not keep an object's older cream
     if params.get("floor"):

@@ -859,6 +859,9 @@ SCALE_MONO_TOL = 0.01
 HOOK_CUT_SCALE_MAX = 1.20
 HOOK_CUT_CENTROID_MAX = 0.06
 HOOK_CUT_COLOR_MAX = 48.0
+HOOK_LUMA_STD_MIN = 14.0
+HOOK_SPECULAR_DELTA_MIN = 26.0
+HOOK_SHADOW_DELTA_MIN = 8.0
 ENCODED_FILL_MIN = 0.65
 GLOW_AREA_MIN = 0.02
 FOCUS_SAT_MIN = 0.16
@@ -1050,6 +1053,49 @@ def hook_cut_issues(hook_end, next_start, hook_im=None, next_im=None):
                     f"hook-to-next color grade delta {delta:.1f} "
                     f"(max {HOOK_CUT_COLOR_MAX:.0f})"
                 )
+    return why
+
+
+def hook_realism_issues(im):
+    """Fail a flat, unlit hook: need luma variance, a specular highlight, and a contact shadow."""
+    from PIL import Image
+    import numpy as np
+    if im is None:
+        return ["hook realism: no image"]
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    h, w = arr.shape[:2]
+    cream = np.array(CREAM, dtype=np.float32)
+    dist = np.abs(arr - cream).sum(-1)
+    mask = dist > 48
+    mask[int(h * 0.64):, :] = False
+    why = []
+    if int(mask.sum()) < 80:
+        return ["hook realism: no subject against cream"]
+    luma = arr.mean(-1)
+    sub = luma[mask]
+    std = float(sub.std())
+    if std < HOOK_LUMA_STD_MIN:
+        why.append(f"hook realism: luma std {std:.1f} < {HOOK_LUMA_STD_MIN:.0f} (flat lighting)")
+    med = float(np.median(sub))
+    hi = float(np.percentile(sub, 98))
+    if hi - med < HOOK_SPECULAR_DELTA_MIN:
+        why.append(
+            f"hook realism: no specular highlight "
+            f"(p98-median {hi - med:.1f} < {HOOK_SPECULAR_DELTA_MIN:.0f})"
+        )
+    far = float(np.concatenate([luma[:12, :12].ravel(), luma[:12, -12:].ravel()]).mean())
+    body = mask & (luma < 140)
+    # Soft contact/raking shadow: darker than the cream void, not the dark pack itself.
+    soft = (far - luma >= HOOK_SHADOW_DELTA_MIN) & (luma > 140) & (luma < far - 2)
+    # Ignore caption band
+    soft[int(h * 0.64):, :] = False
+    if float(soft.mean()) < 0.0015:
+        why.append(
+            f"hook realism: no contact shadow "
+            f"(soft-shadow area {float(soft.mean()):.4f} of frame)"
+        )
     return why
 
 
@@ -1277,6 +1323,16 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
             }
             shots[1]["hook_cut"] = rec
         why.extend(cut_why)
+        try:
+            from PIL import Image as _Im2
+            him = (frame_rows[0]["paths"] or {}).get("start") or (frame_rows[0]["paths"] or {}).get("mid")
+            if him and Path(him).exists():
+                r_why = hook_realism_issues(_Im2.open(him))
+                if r_why:
+                    shots[0]["hook_realism"] = r_why
+                why.extend(r_why)
+        except Exception:
+            pass
     strip = None
     if strip_path or frame_rows:
         dest = Path(strip_path) if strip_path else work_dir / "scrub_strip.jpg"

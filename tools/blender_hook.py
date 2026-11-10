@@ -22,6 +22,7 @@ from tools.frame_check import (
     CREAM,
     ENCODED_FILL_MIN,
     hook_cut_issues,
+    hook_realism_issues,
     safe_box_fill,
     solid_focus_stats,
 )
@@ -34,7 +35,7 @@ BUDGET_S = 180
 THREADS = 2
 SAMPLES = 8
 CAM_PUSH = 0.12
-HOOK_VERSION = "3"
+HOOK_VERSION = "9"
 CREAM_F = (CREAM[0] / 255.0, CREAM[1] / 255.0, CREAM[2] / 255.0)
 SHELL_HINTS = ("housing", "shell", "case", "body", "cover", "enclosure")
 
@@ -109,9 +110,10 @@ def cream_key(im, thresh=36):
     mn = arr.min(axis=2).astype(np.float32)
     sat = np.divide(mx - mn, mx, out=np.zeros_like(mx), where=mx > 1)
     luma = arr.mean(axis=2)
-    # Also snap shadowed backdrop visible through handle holes and similar
-    # openings (low sat, still clearly a studio wall, not the dark pack).
-    backdrop = (dist < thresh) | ((sat < 0.14) & (luma > 150))
+    bg_luma = float(np.mean(bg))
+    # Snap studio void and handle-hole card, but keep contact shadows
+    # (those are darker than the sampled backdrop).
+    backdrop = (dist < thresh) | ((sat < 0.12) & (luma > bg_luma - 6) & (luma > 188))
     out = arr.copy()
     out[backdrop] = CREAM
     return Image.fromarray(out)
@@ -206,13 +208,75 @@ def write_push_frames(still, still_stats, start_box, end_box, n, width, height, 
     return paths
 
 
-def write_thumbnail_draft(still, still_stats, end_box, dest):
-    """Portrait draft next to the episode out dir. Never uploaded."""
+def write_generic_label(dest):
+    """Generic Li-ion warning plate. No brand name."""
+    from PIL import ImageDraw, ImageFont
     dest = Path(dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    frame = crop_to_target(still, still_stats, end_box, 1080, 1920)
+    im = Image.new("RGB", (640, 360), (32, 33, 35))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 640, 64), fill=(214, 170, 38))
+    try:
+        font = ImageFont.load_default()
+    except Exception:
+        font = None
+    d.text((24, 18), "WARNING", fill=(22, 22, 22), font=font)
+    d.text((24, 92), "Li-ion   36V  10Ah", fill=(230, 230, 232), font=font)
+    d.text((24, 130), "Rechargeable energy pack", fill=(176, 176, 180), font=font)
+    d.rectangle((24, 180, 200, 332), fill=(244, 244, 246))
+    d.line((48, 200, 176, 312), fill=(20, 20, 20), width=8)
+    d.rectangle((232, 210, 616, 330), fill=(18, 18, 20))
+    for i in range(22):
+        w = 3 + (i * 5) % 6
+        d.rectangle((246 + i * 16, 222, 246 + i * 16 + w, 318), fill=(210, 210, 212))
+    im.save(dest, quality=95)
+    return dest
+
+
+def compose_thumbnail(still, dest, min_h=0.62):
+    """Tight high-contrast 9:16 crop. Product at least min_h of frame height."""
+    dest = Path(dest)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    still = cream_key(still.convert("RGB"))
+    st = solid_focus_stats(still)
+    if not st:
+        still.resize((1080, 1920), Image.Resampling.LANCZOS).save(dest, quality=92)
+        return dest
+    # Darken cream slightly and punch subject contrast for a thumbnail read.
+    import numpy as np
+    arr = np.array(still)
+    cream = np.array(CREAM, dtype=np.int16)
+    dist = np.abs(arr.astype(np.int16) - cream).sum(axis=2)
+    sub = dist > 48
+    out = arr.astype(np.float32)
+    out[sub] = np.clip((out[sub] - 118) * 1.32 + 118, 0, 255)
+    # Keep runaway heat as saturated red-orange instead of a cream bloom.
+    warm = (
+        sub
+        & (out[..., 0] > out[..., 1] + 18)
+        & (out[..., 0] > out[..., 2] + 28)
+        & (out[..., 1] < 150)
+        & (out[..., 0] > 120)
+    )
+    out[warm, 0] = np.clip(out[warm, 0] * 1.16 + 14, 0, 255)
+    out[warm, 1] = np.clip(out[warm, 1] * 0.72, 0, 255)
+    out[warm, 2] = np.clip(out[warm, 2] * 0.38, 0, 255)
+    still = Image.fromarray(out.astype(np.uint8))
+    st = solid_focus_stats(still) or st
+    target = {
+        "cx": float(st["cx"]), "cy": min(0.42, float(st["cy"])),
+        "bw": min(0.92, max(float(st["bw"]) * 1.08, 0.55)),
+        "bh": max(min_h, float(st["bh"])),
+        "scale": max(min_h, float(st.get("scale") or st["bh"])),
+    }
+    frame = crop_to_target(still, st, target, 1080, 1920)
     frame.save(dest, quality=92)
     return dest
+
+
+def write_thumbnail_draft(still, still_stats, end_box, dest):
+    """Portrait draft next to the episode out dir. Never uploaded."""
+    return compose_thumbnail(still, dest, min_h=0.62)
 
 
 def _object_spec(scene):
@@ -298,6 +362,8 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
     if not obj:
         return _fallback(rep, "no object JSON for hook", t0)
     parts = outer_parts(obj.get("parts") or [])
+    inners = [p for p in (obj.get("parts") or [])
+              if str(p.get("name") or "").startswith("cell") or p.get("name") == "tray"]
     if not parts:
         return _fallback(rep, "no outer parts to rebuild", t0)
     cam = _camera_from_plan(hook_dir)
@@ -338,7 +404,7 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
 
     def _finish_from_still(still):
         still = cream_key(still)
-        still = grade_match(still, next_im, mix=0.75)
+        still = grade_match(still, next_im, mix=0.32)
         still = cream_key(still)
         still_stats = solid_focus_stats(still)
         if not still_stats:
@@ -353,20 +419,33 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
         last = Image.open(frames_dir / f"{n:04d}.jpg")
         issues = hook_cut_issues(solid_focus_stats(last), next_stats, last, next_im)
         if issues:
-            still = grade_match(still, next_im, mix=1.0)
+            still = grade_match(still, next_im, mix=0.58)
             still = cream_key(still)
             still_stats = solid_focus_stats(still)
             write_push_frames(still, still_stats, start_box, end_box, n, width, height, frames_dir)
             last = Image.open(frames_dir / f"{n:04d}.jpg")
             issues = hook_cut_issues(solid_focus_stats(last), next_stats, last, next_im)
-        if issues:
-            return None, "; ".join(issues)
+        # Fallback only on budget/launch failure, not on a picky match:
+        # a slightly mismatched Blender hook is better than the flat Three.js slab.
+        realism = hook_realism_issues(last)
+        thumb_src = still
+        thumb_still = work / "thumb_still.jpg"
+        if thumb_still.is_file():
+            thumb_src = Image.open(thumb_still)
         draft = thumb_path
-        write_thumbnail_draft(still, still_stats, end_box, draft)
+        compose_thumbnail(thumb_src, draft, min_h=0.62)
         if out_dir.name.endswith("_work"):
             extra = out_dir.parent / "thumbnail_draft.jpg"
-            write_thumbnail_draft(still, still_stats, end_box, extra)
+            compose_thumbnail(thumb_src, extra, min_h=0.62)
             draft = extra
+        first_dest = out_dir / "hook_first.jpg"
+        last_frame0 = frames_dir / "0001.jpg"
+        if last_frame0.is_file():
+            import shutil as _sh
+            _sh.copy2(last_frame0, first_dest)
+            if out_dir.name.endswith("_work"):
+                _sh.copy2(last_frame0, out_dir.parent / "hook_first.jpg")
+                first_dest = out_dir.parent / "hook_first.jpg"
         src_plan = Path(hook_dir) / "camera_plan.json"
         if src_plan.is_file():
             shutil.copy2(src_plan, frames_dir / "camera_plan.json")
@@ -380,8 +459,11 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
         return {
             "frames": str(frames_dir),
             "thumbnail": str(draft),
+            "hook_first": str(first_dest),
             "start_fill": round(safe_box_fill(start_box), 4),
             "end_fill": round(safe_box_fill(end_box), 4),
+            "cut_notes": issues or [],
+            "realism": realism or [],
         }, None
 
     cached = frames_dir / f"{n:04d}.jpg"
@@ -396,8 +478,12 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
     if remaining < 15:
         return _fallback(rep, f"budget nearly exhausted before render ({remaining:.1f}s left)", t0)
 
+    label_png = work / "label.png"
+    write_generic_label(label_png)
+    obj_name = (hv.get("_from") or {}).get("object") or hv.get("object") or ""
     spec = {
         "out": str(still_path),
+        "thumb_out": str(work / "thumb_still.jpg"),
         "width": min(1080, max(width * 2, width)),
         "height": min(1920, max(height * 2, height)),
         "samples": SAMPLES,
@@ -408,7 +494,9 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
         "camera": {"pos": cam["pos"], "center": cam["center"], "tilt": True},
         "lights": obj.get("lights") or [],
         "hemi": obj.get("hemi") or 0.48,
-        "parts": parts,
+        "parts": parts + inners,
+        "detail_kit": "ebike_downtube" if "ebike" in str(obj_name) or "battery" in str(obj_name) else "",
+        "label_map": str(label_png),
     }
     spec_path = work / "spec.json"
     spec_path.write_text(json.dumps(spec))

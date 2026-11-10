@@ -339,10 +339,12 @@ function buildLiIonCell(ps, wrapMat, extraMats) {
     return m;
   }
   const haloZ = capZ + insH + capH + r * 0.20;
-  const halo = new THREE.Mesh(new THREE.CircleGeometry(r * 1.05, 32), makeHaloMat(1.0));
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(r * 1.55, 32), makeHaloMat(1.0));
   halo.position.z = haloZ; grp.add(halo);
-  const haloOuter = new THREE.Mesh(new THREE.CircleGeometry(r * 1.85, 32), makeHaloMat(0.45));
+  const haloOuter = new THREE.Mesh(new THREE.CircleGeometry(r * 2.55, 32), makeHaloMat(0.50));
   haloOuter.position.z = haloZ + r * 0.04; grp.add(haloOuter);
+  const haloBloom = new THREE.Mesh(new THREE.CircleGeometry(r * 3.40, 32), makeHaloMat(0.26));
+  haloBloom.position.z = haloZ + r * 0.08; grp.add(haloBloom);
   return grp;
 }
 function heatGlowTexture() { return heatGlowTexture._tex; }
@@ -1200,17 +1202,37 @@ function buildCamPlan(S, parts, p) {
   };
 }
 
+function isHeatBeat(p) {
+  return /glow|heat|runaway|thermal/i.test(String((p && (p.shot_label || p.label)) || ''));
+}
+
 function applyHeatAppearance(parts) {
+  // Neighbor bloom: a runaway cell lights adjacent cells so the emissive
+  // footprint is a visible bloom, not a single cap.
+  const cells = (parts || []).filter(q => q && q.pos && /^cell\d+$/i.test(((q.ps && q.ps.name) || '')));
+  const own = new Map(cells.map(q => [q, q._heatAmt || 0]));
+  const shown = new Map();
+  for (const q of cells) {
+    let amt = own.get(q) || 0;
+    for (const o of cells) {
+      if (o === q) continue;
+      const src = own.get(o) || 0;
+      if (src <= 0.12) continue;
+      const dx = q.pos[0] - o.pos[0], dy = q.pos[1] - o.pos[1], dz = q.pos[2] - o.pos[2];
+      if (Math.hypot(dx, dy, dz) < 2.65) amt = Math.max(amt, src * 0.45);
+    }
+    shown.set(q, amt);
+  }
   for (const q of parts) {
     if (!q || !q.mats) continue;
     const nm = (q.ps && q.ps.name) || '';
-    const heatAmt = q._heatAmt || 0;
+    const heatAmt = shown.has(q) ? shown.get(q) : (q._heatAmt || 0);
     const on = /^cell\d+$/i.test(nm) && heatAmt > 0.12;
     q.mats.forEach((m, j) => {
       if (!m) return;
       if (m.userData && m.userData.heatHalo) {
         const gain = m.userData.haloGain == null ? 1 : m.userData.haloGain;
-        m.opacity = on ? Math.min(0.92, (0.38 + heatAmt * 0.28) * gain) : 0;
+        m.opacity = on ? Math.min(0.96, (0.55 + heatAmt * 0.42) * gain) : 0;
         return;
       }
       if (!on) return;
@@ -1941,7 +1963,6 @@ export async function build(S, p) {
         const cycles = Math.max(2, Math.round(shotSec / 1.4));
         const phase = 2 * Math.PI * cycles * uShot;
         const breath = 0.5 + 0.5 * Math.sin(phase);
-        const nm = q.ps.name || '';
         if (/led|lamp|cell|touch|mark|thermistor/i.test(nm)) {
           const base = emit ?? (q.ps.emitStrength ?? 0);
           if (/led|lamp|mark/i.test(nm)) {
@@ -1949,12 +1970,17 @@ export async function build(S, p) {
           } else if (!(T.alive_skip_cell_emit && /cell/i.test(nm))) {
             emit = base + 0.55 * breath;
           }
-          if (/cell/i.test(nm)) {
+          if (/cell/i.test(nm) && isHeatBeat(p)) {
             const swell = 1 + 0.055 * breath;
             scl[0] *= swell; scl[1] *= swell; scl[2] *= swell;
           }
         }
       }
+      // State reset between beats: AFTER keyed emit and the alive-breath
+      // overlay. A non-heat beat (pcm_hold, cell_close, rack_hold, ...)
+      // must not inherit a runaway tail or a breathing glow, or halo
+      // discs fire and layout blobs / focus scale wobble.
+      if (/^cell\d+$/i.test(nm) && !isHeatBeat(p)) emit = 0;
       const ex = 1 - e;
       const gK = T.ghost ? (T.ghost_scale ?? 0.35) : 1;
       q._smokeAmt = 0;

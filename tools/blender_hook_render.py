@@ -1,4 +1,4 @@
-"""Standalone Blender -P script: render one assembled-hook still from a JSON spec.
+"""Standalone Blender -P script: hook still + optional thumbnail still.
 
 Invoked as: blender -b -noaudio -P tools/blender_hook_render.py -- spec.json
 Does not import amp (Blender's Python is a separate interpreter).
@@ -31,6 +31,15 @@ def _set_input(sock, value):
         sock.default_value = value
     except Exception:
         pass
+
+
+def _link(scene, obj):
+    if obj.name not in scene.collection.objects:
+        try:
+            scene.collection.objects.link(obj)
+        except RuntimeError:
+            pass
+    return obj
 
 
 def _principled(name, color, metal=0.0, rough=0.4, clearcoat=0.0,
@@ -66,6 +75,45 @@ def _principled(name, color, metal=0.0, rough=0.4, clearcoat=0.0,
     return m
 
 
+def _satin_body(name, color):
+    """Satin painted polymer: roughness variation + clearcoat, not a flat slab."""
+    m = _principled(name, color, metal=0.48, rough=0.28, clearcoat=0.78, clearcoat_rough=0.09)
+    nt = m.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 34.0
+    if "Detail" in noise.inputs:
+        noise.inputs["Detail"].default_value = 10.0
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.32
+    ramp.color_ramp.elements[0].color = (0.14, 0.14, 0.14, 1)
+    ramp.color_ramp.elements[1].position = 0.78
+    ramp.color_ramp.elements[1].color = (0.40, 0.40, 0.40, 1)
+    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    if "Roughness" in bsdf.inputs:
+        nt.links.new(ramp.outputs["Color"], bsdf.inputs["Roughness"])
+    extra = nt.nodes.new("ShaderNodeTexNoise")
+    extra.inputs["Scale"].default_value = 55.0
+    mix = nt.nodes.new("ShaderNodeMixRGB") if "ShaderNodeMixRGB" in dir(bpy.types) else nt.nodes.new("ShaderNodeMix")
+    try:
+        mix.data_type = "RGBA"
+    except Exception:
+        pass
+    col = tuple(float(c) for c in color)[:3]
+    if "Color1" in mix.inputs:
+        _set_input(mix.inputs["Color1"], (*col, 1.0))
+        _set_input(mix.inputs["Color2"], (col[0] * 2.05 + 0.08, col[1] * 2.05 + 0.085, col[2] * 2.15 + 0.10, 1.0))
+        mix.inputs["Fac"].default_value = 0.28
+        nt.links.new(extra.outputs["Fac"], mix.inputs["Fac"])
+        nt.links.new(mix.outputs["Color"], bsdf.inputs["Base Color"])
+    elif "A" in mix.inputs:
+        _set_input(mix.inputs["A"], (*col, 1.0))
+        _set_input(mix.inputs["B"], (col[0] * 2.05 + 0.08, col[1] * 2.05 + 0.085, col[2] * 2.15 + 0.10, 1.0))
+        nt.links.new(extra.outputs["Fac"], mix.inputs["Factor"] if "Factor" in mix.inputs else mix.inputs[0])
+        nt.links.new(mix.outputs["Result"] if "Result" in mix.outputs else mix.outputs[0], bsdf.inputs["Base Color"])
+    return m
+
+
 def _add_box(part):
     geo = part.get("geo") or {}
     size = [float(v) for v in (geo.get("size") or [1, 1, 1])]
@@ -77,11 +125,11 @@ def _add_box(part):
     obj.scale = (size[0] / 2.0, size[1] / 2.0, size[2] / 2.0)
     obj.rotation_euler = Euler(rot, "XYZ")
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    bev = float(geo.get("bevel") or 0)
+    bev = float(geo.get("bevel") or 0) or min(size) * 0.04
     if bev > 0:
         mod = obj.modifiers.new("Bevel", "BEVEL")
         mod.width = min(bev, min(size) / 2.0 - 1e-3)
-        mod.segments = 3
+        mod.segments = 4
         mod.limit_method = "ANGLE"
     return obj
 
@@ -93,7 +141,13 @@ def _add_cyl(part):
     seg = int(geo.get("seg") or 24)
     pos = Vector(part.get("pos") or [0, 0, 0])
     rot = Euler([math.radians(float(v)) for v in (part.get("rot") or [0, 0, 0])], "XYZ")
-    offset = rot.to_matrix() @ Vector((0.0, 0.0, h / 2.0))
+    name = str(part.get("name") or "")
+    # Cells are authored as centered stacks (buildLiIonCell). Generic cyl
+    # parts (LEDs) keep the Three.js +h/2 origin shift.
+    if name.startswith("cell"):
+        offset = Vector((0.0, 0.0, 0.0))
+    else:
+        offset = rot.to_matrix() @ Vector((0.0, 0.0, h / 2.0))
     bpy.ops.mesh.primitive_cylinder_add(
         radius=r, depth=h, vertices=max(8, seg), location=pos + offset,
     )
@@ -103,7 +157,7 @@ def _add_cyl(part):
     return obj
 
 
-def _add_part(part):
+def _add_part(part, shell_names):
     geo = part.get("geo") or {}
     typ = geo.get("type")
     if typ == "box":
@@ -112,28 +166,49 @@ def _add_part(part):
         obj = _add_cyl(part)
     else:
         return None
-    mat = _principled(
-        str(part.get("name") or "mat"),
-        part.get("color"),
-        metal=part.get("metal"),
-        rough=part.get("rough"),
-        clearcoat=part.get("clearcoat"),
-        clearcoat_rough=part.get("clearcoat_rough"),
-        emit=part.get("emit"),
-        emit_strength=part.get("emitStrength") or part.get("emit_strength"),
-        alpha=part.get("alpha"),
-    )
+    name = str(part.get("name") or "p")
+    obj.name = name
+    if name in shell_names or name.startswith("handle") or name in {"housing", "foot", "top_deck", "latch"}:
+        mat = _satin_body(name + "_mat", part.get("color") or [0.07, 0.075, 0.08])
+    elif name.startswith("cell"):
+        mat = _principled(name + "_mat", [0.05, 0.09, 0.22], metal=0.08, rough=0.48)
+    elif name == "led_window" or name.endswith("_window"):
+        mat = _principled(name + "_mat", [0.035, 0.038, 0.042], metal=0.22, rough=0.12,
+                          clearcoat=0.9, clearcoat_rough=0.06)
+    elif name.startswith("led"):
+        mat = _principled(name + "_mat", part.get("color") or [0.18, 0.78, 0.42],
+                          metal=0.05, rough=0.16, emit=[0.20, 1.0, 0.38], emit_strength=2.4)
+    else:
+        mat = _principled(
+            name + "_mat", part.get("color"),
+            metal=part.get("metal"), rough=part.get("rough"),
+            clearcoat=part.get("clearcoat"), clearcoat_rough=part.get("clearcoat_rough"),
+            emit=part.get("emit"), emit_strength=part.get("emitStrength") or part.get("emit_strength"),
+            alpha=part.get("alpha"),
+        )
     if obj.data.materials:
         obj.data.materials[0] = mat
     else:
         obj.data.materials.append(mat)
+    obj.pass_index = 1 if name.startswith("cell") else 0
+    if name.startswith("cell") and typ == "cyl":
+        h = float((part.get("geo") or {}).get("h") or 6.5)
+        r = float((part.get("geo") or {}).get("r") or 0.9)
+        bpy.ops.mesh.primitive_cylinder_add(
+            radius=r * 0.72, depth=max(0.14, h * 0.035),
+            location=Vector(part.get("pos") or [0, 0, 0]) + Vector((0, 0, h / 2.0 + 0.05)),
+        )
+        cap = bpy.context.active_object
+        cap.name = name + "_cap"
+        cm = _principled(name + "_cap", [0.78, 0.80, 0.82], metal=0.86, rough=0.2)
+        cap.data.materials.append(cm)
+        cap.pass_index = 1
     return obj
 
 
 def _look_at(cam, pos, center, lens_mm, tilt):
     cam.location = Vector(pos)
     direction = (Vector(center) - Vector(pos)).normalized()
-    # Camera looks along local -Z; local Y is up. World is Z-up.
     cam.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
     cam.data.lens = float(lens_mm)
     cam.data.sensor_fit = "VERTICAL"
@@ -144,6 +219,135 @@ def _look_at(cam, pos, center, lens_mm, tilt):
         fov = 2.0 * math.atan(18.0 / max(float(lens_mm), 1.0))
         extra = -math.atan(0.28 * math.tan(fov / 2.0))
         cam.rotation_euler.rotate_axis("X", extra)
+
+
+def _add_area(scene, name, loc, size, energy, color, target, shadows=True):
+    lamp = bpy.data.lights.new(name, type="AREA")
+    lamp.shape = "RECTANGLE"
+    lamp.size = size[0]
+    lamp.size_y = size[1]
+    lamp.energy = energy
+    lamp.color = color
+    if hasattr(lamp, "use_shadow"):
+        lamp.use_shadow = bool(shadows)
+    if hasattr(lamp, "use_contact_shadow"):
+        lamp.use_contact_shadow = bool(shadows)
+        lamp.contact_shadow_distance = 2.5
+        lamp.contact_shadow_thickness = 0.22
+    ob = bpy.data.objects.new(name, lamp)
+    ob.location = Vector(loc)
+    direction = Vector(target) - Vector(loc)
+    if direction.length > 1e-6:
+        ob.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    scene.collection.objects.link(ob)
+    return ob
+
+
+def _add_downtube_details(scene, label_map=""):
+    """Keyed lock, charge port + rubber cap, mount rail, base contacts, generic label."""
+    steel = _principled("LockSteel", [0.62, 0.63, 0.65], metal=0.88, rough=0.22)
+    brass = _principled("LockBrass", [0.62, 0.48, 0.18], metal=0.9, rough=0.28)
+    rubber = _principled("PortRubber", [0.04, 0.04, 0.045], metal=0.02, rough=0.72)
+    gold = _principled("ContactGold", [0.83, 0.68, 0.28], metal=0.95, rough=0.18)
+    nick = _principled("RailNickel", [0.55, 0.56, 0.58], metal=0.86, rough=0.3)
+
+    def mesh(obj, mat):
+        if obj.data.materials:
+            obj.data.materials[0] = mat
+        else:
+            obj.data.materials.append(mat)
+        return _link(scene, obj)
+
+    # Key cylinder on the front-right of the LED window (camera looks +Y from -Y).
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.58, depth=0.72, location=(3.45, -4.58, 10.15),
+                                        rotation=(math.radians(90), 0, 0))
+    mesh(bpy.context.active_object, brass)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.28, depth=0.22, location=(3.45, -4.98, 10.15),
+                                        rotation=(math.radians(90), 0, 0))
+    mesh(bpy.context.active_object, steel)
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(3.45, -5.10, 10.15))
+    slot = bpy.context.active_object
+    slot.scale = (0.07, 0.08, 0.28)
+    mesh(slot, _principled("KeySlot", [0.02, 0.02, 0.02], rough=0.6))
+
+    # Charge port with a flipped-up rubber cap, front-left below the LED window.
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.62, depth=0.42, location=(-3.35, -4.58, 8.05),
+                                        rotation=(math.radians(90), 0, 0))
+    mesh(bpy.context.active_object, steel)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.34, depth=0.26, location=(-3.35, -4.82, 8.05),
+                                        rotation=(math.radians(90), 0, 0))
+    mesh(bpy.context.active_object, _principled("PortHole", [0.03, 0.03, 0.03], rough=0.55))
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(-3.35, -4.88, 8.72))
+    cap = bpy.context.active_object
+    cap.scale = (0.88, 0.18, 0.82)
+    cap.rotation_euler = (math.radians(-55), 0, 0)
+    mesh(cap, _principled("PortCap", [0.10, 0.055, 0.04], metal=0.02, rough=0.68))
+
+    # Mounting rails on the back (+Y).
+    for x in (-2.35, 2.35):
+        bpy.ops.mesh.primitive_cube_add(size=2, location=(x, 4.62, -1.0))
+        rail = bpy.context.active_object
+        rail.scale = (0.28, 0.16, 9.4)
+        bev = rail.modifiers.new("Bevel", "BEVEL")
+        bev.width = 0.05
+        bev.segments = 2
+        mesh(rail, nick)
+
+    # Gold contacts on the foot, facing slightly forward-down.
+    for i, x in enumerate((-1.4, 0.0, 1.4)):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(x, -3.55, -13.85))
+        pad = bpy.context.active_object
+        pad.scale = (0.55, 0.22, 0.12)
+        mesh(pad, gold)
+
+    # Phillips-ish screw heads on the handle.
+    for x in (-2.6, 2.6):
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.16, depth=0.08, location=(x, -1.35, 16.25))
+        mesh(bpy.context.active_object, steel)
+
+    # Generic warning plate on the front face (no brand). A plane keeps UVs readable.
+    bpy.ops.mesh.primitive_plane_add(size=2, location=(0.0, -4.58, -6.05),
+                                     rotation=(math.radians(90), 0, 0))
+    plate = bpy.context.active_object
+    plate.scale = (1.85, 1.08, 1.0)
+    lab = _principled("SpecLabel", [0.12, 0.12, 0.13], metal=0.04, rough=0.5)
+    if label_map and os.path.isfile(label_map):
+        img = bpy.data.images.load(label_map)
+        nt = lab.node_tree
+        bsdf = nt.nodes.get("Principled BSDF")
+        tex = nt.nodes.new("ShaderNodeTexImage")
+        tex.image = img
+        if hasattr(tex, "extension"):
+            tex.extension = "EXTEND"
+        nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    mesh(plate, lab)
+
+
+def _setup_world(scene, cream, hdri, hemi):
+    world = bpy.data.worlds.new("Studio")
+    scene.world = world
+    world.use_nodes = True
+    nt = world.node_tree
+    nt.nodes.clear()
+    out_n = nt.nodes.new("ShaderNodeOutputWorld")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    cream_bg = nt.nodes.new("ShaderNodeBackground")
+    _set_input(cream_bg.inputs["Color"], (*cream, 1.0))
+    _set_input(cream_bg.inputs["Strength"], 1.0)
+    env_bg = nt.nodes.new("ShaderNodeBackground")
+    if hdri and os.path.isfile(hdri):
+        env = nt.nodes.new("ShaderNodeTexEnvironment")
+        env.image = bpy.data.images.load(hdri)
+        nt.links.new(env.outputs["Color"], env_bg.inputs["Color"])
+        _set_input(env_bg.inputs["Strength"], 0.42)
+    else:
+        _set_input(env_bg.inputs["Color"], (*cream, 1.0))
+        _set_input(env_bg.inputs["Strength"], float(hemi or 0.45))
+    nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs["Fac"])
+    nt.links.new(env_bg.outputs["Background"], mix.inputs[1])
+    nt.links.new(cream_bg.outputs["Background"], mix.inputs[2])
+    nt.links.new(mix.outputs["Shader"], out_n.inputs["Surface"])
 
 
 def main():
@@ -171,51 +375,52 @@ def main():
     scene.render.threads_mode = "FIXED"
     scene.render.threads = int(spec.get("threads") or 2)
     scene.render.film_transparent = False
-    scene.render.use_persistent_data = False
 
     cream = tuple(float(c) for c in (spec.get("cream") or [0.957, 0.937, 0.894]))[:3]
-    world = bpy.data.worlds.new("Studio")
-    scene.world = world
-    world.use_nodes = True
-    nt = world.node_tree
-    nt.nodes.clear()
-    out_n = nt.nodes.new("ShaderNodeOutputWorld")
-    mix = nt.nodes.new("ShaderNodeMixShader")
-    lp = nt.nodes.new("ShaderNodeLightPath")
-    cream_bg = nt.nodes.new("ShaderNodeBackground")
-    _set_input(cream_bg.inputs["Color"], (*cream, 1.0))
-    _set_input(cream_bg.inputs["Strength"], 1.0)
-    env_bg = nt.nodes.new("ShaderNodeBackground")
-    hdri = spec.get("hdri") or ""
-    if hdri and os.path.isfile(hdri):
-        env = nt.nodes.new("ShaderNodeTexEnvironment")
-        env.image = bpy.data.images.load(hdri)
-        nt.links.new(env.outputs["Color"], env_bg.inputs["Color"])
-        _set_input(env_bg.inputs["Strength"], 0.72)
-    else:
-        _set_input(env_bg.inputs["Color"], (*cream, 1.0))
-        _set_input(env_bg.inputs["Strength"], float(spec.get("hemi") or 0.5))
-    # Fac=1 (camera ray) -> cream; Fac=0 -> HDRI lighting only
-    nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs["Fac"])
-    nt.links.new(env_bg.outputs["Background"], mix.inputs[1])
-    nt.links.new(cream_bg.outputs["Background"], mix.inputs[2])
-    nt.links.new(mix.outputs["Shader"], out_n.inputs["Surface"])
+    _setup_world(scene, cream, spec.get("hdri") or "", spec.get("hemi") or 0.48)
 
+    shell_names = set()
     n_parts = 0
+    cell_objs = []
+    shell_objs = []
+    min_z = 0.0
     for i, part in enumerate(spec.get("parts") or []):
         part = dict(part)
-        part.setdefault("name", f"p{i}")
-        obj = _add_part(part)
-        if obj is not None:
-            n_parts += 1
-            if obj.name not in scene.collection.objects:
-                try:
-                    scene.collection.objects.link(obj)
-                except RuntimeError:
-                    pass
+        name = str(part.get("name") or f"p{i}")
+        part["name"] = name
+        if name in {"housing", "foot", "top_deck", "latch"} or name.startswith("handle"):
+            shell_names.add(name)
+        obj = _add_part(part, shell_names)
+        if obj is None:
+            continue
+        n_parts += 1
+        _link(scene, obj)
+        if name.startswith("cell"):
+            cell_objs.append(obj)
+        if name in shell_names:
+            shell_objs.append(obj)
+        geo = part.get("geo") or {}
+        pos = part.get("pos") or [0, 0, 0]
+        if geo.get("type") == "box" and geo.get("size"):
+            min_z = min(min_z, float(pos[2]) - float(geo["size"][2]) / 2.0)
+        elif geo.get("type") == "cyl":
+            min_z = min(min_z, float(pos[2]) - float(geo.get("h") or 1) / 2.0)
 
-    # Seamless cream card behind the pack, facing the camera.
-    bpy.ops.mesh.primitive_plane_add(size=400, location=(0.0, 80.0, 0.0))
+    if spec.get("detail_kit") == "ebike_downtube":
+        _add_downtube_details(scene, spec.get("label_map") or "")
+
+    # Cream floor that receives a soft contact shadow.
+    bpy.ops.mesh.primitive_plane_add(size=240, location=(0.0, 0.0, min_z - 0.04))
+    floor = bpy.context.active_object
+    floor.name = "cream_floor"
+    fm = _principled("CreamFloor", cream, metal=0.0, rough=0.92)
+    if floor.data.materials:
+        floor.data.materials[0] = fm
+    else:
+        floor.data.materials.append(fm)
+
+    # Seamless cream card far behind the pack (camera looks +Y).
+    bpy.ops.mesh.primitive_plane_add(size=400, location=(0.0, 90.0, 0.0))
     card = bpy.context.active_object
     card.name = "cream_card"
     card.rotation_euler = (math.radians(90), 0.0, 0.0)
@@ -228,40 +433,21 @@ def main():
     _set_input(em.inputs["Color"], (*cream, 1.0))
     _set_input(em.inputs["Strength"], 1.0)
     nt.links.new(em.outputs["Emission"], out_m.inputs["Surface"])
-    if card.data.materials:
-        card.data.materials[0] = cm
-    else:
-        card.data.materials.append(cm)
+    card.data.materials.append(cm)
 
     cam_data = bpy.data.cameras.new("HookCam")
     cam = bpy.data.objects.new("HookCam", cam_data)
     scene.collection.objects.link(cam)
     scene.camera = cam
     cspec = spec.get("camera") or {}
-    _look_at(
-        cam,
-        cspec.get("pos") or [0, -12, 2],
-        cspec.get("center") or [0, 0, 1.5],
-        spec.get("lens") or 40,
-        cspec.get("tilt", True),
-    )
+    target = cspec.get("center") or [0, 0, 1.5]
+    _look_at(cam, cspec.get("pos") or [0, -12, 2], target, spec.get("lens") or 40, cspec.get("tilt", True))
 
-    for i, light in enumerate(spec.get("lights") or []):
-        if not light:
-            continue
-        loc = light[0] if isinstance(light[0], (list, tuple)) else [8, -10, 16]
-        energy = float(light[1]) if len(light) > 1 else 2.0
-        color = tuple(float(c) for c in (light[2] if len(light) > 2 else [1, 1, 1]))[:3]
-        lamp = bpy.data.lights.new(f"L{i}", type="SUN")
-        lamp.energy = energy
-        lamp.color = color
-        lamp.angle = math.radians(8)
-        ob = bpy.data.objects.new(f"L{i}", lamp)
-        ob.location = Vector(loc)
-        direction = Vector((0, 0, 1.5)) - Vector(loc)
-        if direction.length > 1e-6:
-            ob.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
-        scene.collection.objects.link(ob)
+    # Overhead-front key: short soft contact pool, not a long rake.
+    _add_area(scene, "Key", (5, -10, 90), (36, 30), 2800, (1.0, 0.97, 0.91), target, True)
+    _add_area(scene, "Fill", (-38, -42, 22), (110, 88), 1450, (0.80, 0.85, 0.96), target, False)
+    _add_area(scene, "Rim", (34, 58, 40), (18, 12), 2400, (0.90, 0.94, 1.0), target, False)
+    _add_area(scene, "Spec", (9, -64, 34), (6.5, 4.2), 1700, (1.0, 0.99, 0.96), target, False)
 
     ee = scene.eevee
     samples = int(spec.get("samples") or 8)
@@ -269,14 +455,20 @@ def main():
         ee.taa_render_samples = samples
     if hasattr(ee, "use_gtao"):
         ee.use_gtao = True
+    if hasattr(ee, "gtao_distance"):
+        ee.gtao_distance = 0.55
     if hasattr(ee, "use_bloom"):
         ee.use_bloom = True
-        ee.bloom_threshold = 1.05
-        ee.bloom_intensity = 0.06
+        ee.bloom_threshold = 1.02
+        ee.bloom_intensity = 0.08
     if hasattr(ee, "use_ssr"):
         ee.use_ssr = True
     if hasattr(ee, "use_shadows"):
         ee.use_shadows = True
+    # Do not raytrace the HDRI sun — it casts a long rake that inflates
+    # the hook bbox and fights the studio key's short contact shadow.
+    if hasattr(ee, "use_raytracing"):
+        ee.use_raytracing = False
 
     try:
         items = bpy.types.ColorManagedViewSettings.bl_rna.properties["view_transform"].enum_items.keys()
@@ -284,14 +476,72 @@ def main():
     except Exception:
         pass
     scene.view_settings.look = "None"
+    try:
+        scene.view_settings.exposure = 0.85
+    except Exception:
+        pass
 
     t0 = time.time()
     bpy.ops.render.render(write_still=True)
-    elapsed = time.time() - t0
+    hook_s = time.time() - t0
+
+    thumb_s = 0.0
+    thumb_out = spec.get("thumb_out") or ""
+    if thumb_out:
+        # Partly reveal the cells: fade the shell and punch in on the stack.
+        fade = _principled("GhostShell", [0.07, 0.075, 0.08], metal=0.18, rough=0.4,
+                           clearcoat=0.3, alpha=0.16)
+        for obj in shell_objs:
+            if obj.data.materials:
+                obj.data.materials[0] = fade
+            else:
+                obj.data.materials.append(fade)
+        if cell_objs:
+            glow = max(cell_objs, key=lambda o: (o.location.z, -abs(o.location.x), -o.location.y))
+            # Moderate emit so Filmic/AgX keeps a saturated red-orange, not white.
+            gm = _principled("RunawayCell", [0.55, 0.08, 0.02], metal=0.05, rough=0.28,
+                             emit=[1.0, 0.24, 0.035], emit_strength=1.15)
+            if glow.data.materials:
+                glow.data.materials[0] = gm
+            else:
+                glow.data.materials.append(gm)
+            cap_name = glow.name + "_cap"
+            if cap_name in bpy.data.objects:
+                cap_obj = bpy.data.objects[cap_name]
+                cm = _principled("RunawayCap", [0.9, 0.25, 0.05], metal=0.2, rough=0.22,
+                                 emit=[1.0, 0.28, 0.04], emit_strength=1.6)
+                if cap_obj.data.materials:
+                    cap_obj.data.materials[0] = cm
+                else:
+                    cap_obj.data.materials.append(cm)
+        fade = _principled("GhostShell2", [0.07, 0.075, 0.08], metal=0.15, rough=0.45, alpha=0.10)
+        for obj in shell_objs:
+            if obj.data.materials:
+                obj.data.materials[0] = fade
+        if hasattr(ee, "use_bloom"):
+            ee.use_bloom = True
+            ee.bloom_threshold = 0.32
+            ee.bloom_intensity = 0.58
+            ee.bloom_radius = 8.4
+            ee.bloom_color = (1.0, 0.32, 0.06)
+        try:
+            scene.view_settings.exposure = 0.25
+        except Exception:
+            pass
+        _look_at(cam, [6.4, -16.8, 12.2], [0.0, 0.15, 2.4], 34, True)
+        os.makedirs(os.path.dirname(thumb_out) or ".", exist_ok=True)
+        scene.render.filepath = thumb_out
+        t1 = time.time()
+        bpy.ops.render.render(write_still=True)
+        thumb_s = time.time() - t1
+
+    elapsed = hook_s + thumb_s
     meta = os.path.splitext(out)[0] + ".time.txt"
     with open(meta, "w") as fh:
-        fh.write(f"{elapsed:.4f}\nengine={scene.render.engine}\nparts={n_parts}\n")
-    print(f"BLENDER_HOOK_S={elapsed:.4f} engine={scene.render.engine} parts={n_parts} out={out}")
+        fh.write(f"{elapsed:.4f}\nengine={scene.render.engine}\nparts={n_parts}\n"
+                 f"hook_s={hook_s:.4f}\nthumb_s={thumb_s:.4f}\n")
+    print(f"BLENDER_HOOK_S={hook_s:.4f} THUMB_S={thumb_s:.4f} engine={scene.render.engine} "
+          f"parts={n_parts} out={out}")
 
 
 if __name__ == "__main__":
