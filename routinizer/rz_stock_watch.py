@@ -355,6 +355,8 @@ def enqueue(rec, now, dry=False):
         os.makedirs(os.path.dirname(QUEUE), exist_ok=True)
         with open(QUEUE, "a", encoding="utf-8") as f:
             f.write(json.dumps(line, ensure_ascii=False) + "\n")
+        if rec.get("kind") == "filing":
+            return line  # 11/11 owner: filings are queue-only (no Telegram, no Stock Manager relay)
         os.makedirs(os.path.dirname(NOTIFY_SM), exist_ok=True)
         relay = dict(at=line["ts"], to="Stock Manager", **line,
                      text=f"{line['ticker']} {line['kind']} {line['condition']}")
@@ -579,8 +581,7 @@ def scan_markets(now, st, wl, dry=False, fetch_chart_fn=fetch_chart, http=_http_
                 if k in fired:
                     continue
                 fired[k] = True
-                enqueue(rec, now, dry=dry)
-                notify_event(rec, now, dry=dry, notify=notify)
+                enqueue(rec, now, dry=dry)  # queue only, no notify
                 new.append(rec)
         except Exception as e:
             rz.log(NAME, f"edgar {t} {type(e).__name__}: {str(e)[:160]}")
