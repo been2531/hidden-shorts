@@ -274,9 +274,12 @@ def part_bg_contrast(path):
 # least 60% of that safe box on the dominant axis, and mid-episode frames
 # must not be >85% empty cream when also under-filled.
 AUTO_SAFE = {"x0": 0.08, "x1": 0.92, "y0": 0.08, "y1": 0.64}
+CAPTION_TOP = 1282 / 1920  # captions occupy y 1282-1376 of 1920
 AUTO_MIN_FILL = 0.60
 AUTO_EMPTY_MAX = 0.85
 AUTO_EDGE_SLACK = 10  # px of AA / cream-threshold slop at 1080x1920
+INPLANE_ROT_MAX = 1.0  # degrees of principal-axis change allowed in one shot
+VIEW_BLOCK_DOT = 0.98  # views closer than this count as the same angle
 SOLID_DIST = 155.0
 GHOST_LO = 48.0
 HAZE_MAX = 0.25
@@ -531,6 +534,18 @@ def autoframe_check(path, cap_size=(1080, 1920), mid_episode=True):
             why.append(f"focus fill {fill:.3f} < {AUTO_MIN_FILL:.2f} of safe box")
     else:
         why.append("no focus bbox")
+    # Hard gate: the readable product (not a full-frame haze veil) must
+    # sit entirely above y=1282. Visible ghosts count; a 0.20-alpha wash
+    # is already failed as haze.
+    if haze <= HAZE_MAX:
+        full = subject_bbox(im)
+        if full:
+            fy1 = full[3] * sy
+            cap_y = CAPTION_TOP * cap_size[1]
+            if fy1 > cap_y + 1:
+                why.append(
+                    f"product bottom {fy1:.0f} > caption top {cap_y:.0f} (caption band)"
+                )
     if occ:
         occupied = [occ[0] * sx, occ[1] * sy, occ[2] * sx, occ[3] * sy]
         area = max(1.0, (occupied[2] - occupied[0]) * (occupied[3] - occupied[1]))
@@ -541,7 +556,10 @@ def autoframe_check(path, cap_size=(1080, 1920), mid_episode=True):
             why.append("no subject separated from cream")
     if mid_episode and empty > AUTO_EMPTY_MAX and fill < AUTO_MIN_FILL:
         why.append(f"empty_ratio {empty:.3f} > {AUTO_EMPTY_MAX} mid-episode")
-    cropped = any(s in " ".join(why) for s in ("left", "right", "top"))
+    cropped = any(
+        ("focus left" in x) or ("focus right" in x) or ("focus top" in x)
+        for x in why
+    )
     caption_overlap = any("caption band" in x for x in why)
     return {
         "ok": not why,
@@ -754,6 +772,9 @@ def camera_path_check(plan):
     excursions = 0
     in_ex = False
     non_front = set()
+    non_front_blocks = []
+    prev_block_ang = None
+    prev_block_view = None
     for b in beats:
         ang = b.get("angle")
         if ang and ang not in {home, "front"}:
@@ -761,16 +782,51 @@ def camera_path_check(plan):
             if not in_ex:
                 excursions += 1
                 in_ex = True
+            view = _beat_view(b, samples)
+            new_block = prev_block_ang != ang
+            if prev_block_view and view:
+                align = _view_align(view, prev_block_view)
+                if align is not None and align < VIEW_BLOCK_DOT:
+                    new_block = True
+            if new_block:
+                non_front_blocks.append(ang)
+            prev_block_ang = ang
+            if view:
+                prev_block_view = view
         else:
             in_ex = False
+            prev_block_ang = None
+            prev_block_view = None
     if excursions > 1:
         why.append(f"{excursions} excursions away from {home}; at most one is allowed")
     if len(non_front) > 1:
         why.append(f"more than one non-front angle: {sorted(non_front)}")
+    if len(non_front_blocks) > 1:
+        why.append(
+            f"{len(non_front_blocks)} non-front angle blocks {non_front_blocks}; "
+            f"at most one is allowed"
+        )
     return {
         "ok": not why, "why": why, "hook_angle": hook, "home_angle": home,
-        "excursions": excursions, "non_front_angles": sorted(non_front), "beats": rows,
+        "excursions": excursions, "non_front_angles": sorted(non_front),
+        "non_front_blocks": non_front_blocks, "beats": rows,
     }
+
+
+def _beat_view(beat, samples=None):
+    """Preferred view for a beat: mean of recorded samples, else planned view."""
+    if samples:
+        rows = _samples_for_beat(samples, beat)
+        vs = [s.get("view") for s in rows if s.get("view") and len(s.get("view")) >= 3]
+        if vs:
+            return [
+                sum(v[i] for v in vs) / len(vs)
+                for i in range(3)
+            ]
+    v = (beat or {}).get("view")
+    if v and len(v) >= 3:
+        return [float(v[0]), float(v[1]), float(v[2])]
+    return None
 
 
 def _view_align(actual, planned):
@@ -973,6 +1029,88 @@ def focus_color_quality(im):
 def is_glow_heat_label(label):
     import re
     return bool(re.search(r"glow|heat|runaway|thermal", str(label or ""), re.I))
+
+
+def is_isolate_focus_label(label):
+    import re
+    return bool(re.search(r"(pcm|bms|pcb|_close)", str(label or ""), re.I))
+
+
+def principal_axis_deg(im, dist_min=None, caption_clip=True):
+    """Principal-axis angle (degrees) of the product mask in the image plane."""
+    from PIL import Image
+    import numpy as np
+    if im is None:
+        return None
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    if dist_min is None:
+        dist_min = SOLID_DIST
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    h, w = arr.shape[:2]
+    dist = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1)
+    mask = dist > dist_min
+    if caption_clip:
+        mask = mask.copy()
+        mask[int(h * 0.64):, :] = False
+    if int(mask.sum()) < 80:
+        mask = dist > 48
+        if caption_clip:
+            mask = mask.copy()
+            mask[int(h * 0.64):, :] = False
+    if int(mask.sum()) < 80:
+        return None
+    ys, xs = np.nonzero(mask)
+    x = xs.astype(np.float64) - xs.mean()
+    y = ys.astype(np.float64) - ys.mean()
+    cxx = float(np.mean(x * x))
+    cyy = float(np.mean(y * y))
+    cxy = float(np.mean(x * y))
+    return float(0.5 * np.degrees(np.arctan2(2.0 * cxy, cxx - cyy)))
+
+
+def angle_delta_deg(a, b):
+    """Smallest difference between two axes, treating 180° as the same axis."""
+    if a is None or b is None:
+        return None
+    d = abs(float(a) - float(b)) % 180.0
+    return min(d, 180.0 - d)
+
+
+def focus_dominance_issues(im, label=""):
+    """Fail when the isolate focus is not the highest-contrast, largest solid region."""
+    from PIL import Image
+    import numpy as np
+    if not is_isolate_focus_label(label):
+        return []
+    if im is None:
+        return [f"{label} focus dominance: no image"]
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    h, w = arr.shape[:2]
+    dist = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1)
+    solid = dist > SOLID_DIST
+    ghost = (dist > 48) & (~solid)
+    solid[int(h * 0.64):, :] = False
+    ghost[int(h * 0.64):, :] = False
+    solid_n = int(solid.sum())
+    ghost_n = int(ghost.sum())
+    why = []
+    if solid_n < 80:
+        return [f"{label} focus part has no readable solid area"]
+    if solid_n < ghost_n:
+        why.append(
+            f"{label} focus unoccluded area {solid_n} < ghost area {ghost_n}"
+        )
+    luma = arr.mean(-1)
+    sc = float(luma[solid].std()) if solid_n else 0.0
+    gc = float(luma[ghost].std()) if ghost_n else 0.0
+    if ghost_n >= 80 and sc + 1e-6 < gc:
+        why.append(
+            f"{label} focus contrast {sc:.1f} < ghost contrast {gc:.1f}"
+        )
+    return why
 
 
 def centroid_drift(stats_rows):
@@ -1453,6 +1591,38 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
                     f"{(max(glows) if glows else 0):.3f} of frame "
                     f"(min {GLOW_AREA_MIN:.2f})"
                 )
+        axes = []
+        for key in keys:
+            fp = paths.get(key)
+            if not fp or not Path(fp).exists():
+                continue
+            try:
+                im = Image.open(fp)
+            except Exception:
+                continue
+            axes.append(principal_axis_deg(im))
+            full = subject_bbox(im)
+            if full and not motion:
+                fy1 = full[3] / max(im.size[1], 1)
+                if fy1 > CAPTION_TOP + 1.0 / max(im.size[1], 1):
+                    why.append(
+                        f"beat {i} {label} {key} product bottom {fy1:.3f} "
+                        f"crosses caption y={CAPTION_TOP:.3f}"
+                    )
+            if key == "mid" or key == "end":
+                why.extend(focus_dominance_issues(im, label))
+        axis_delta = 0.0
+        valid = [a for a in axes if a is not None]
+        for a, b in zip(valid, valid[1:]):
+            d = angle_delta_deg(a, b)
+            if d is not None:
+                axis_delta = max(axis_delta, d)
+        rec["inplane_deg"] = round(axis_delta, 3)
+        if valid and not motion and axis_delta > INPLANE_ROT_MAX + 1e-9:
+            why.append(
+                f"beat {i} {label} in-plane rotation {axis_delta:.2f}° "
+                f"(max {INPLANE_ROT_MAX:.1f}°)"
+            )
         shots.append(rec)
         frame_rows.append({"label": f"{i} {label}", "paths": paths, "stats": stats})
     if angles:
@@ -1496,6 +1666,13 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
                     4,
                 ),
             }
+            try:
+                ha = subject_mean_rgb(hook_im) if hook_im is not None else None
+                nb = subject_mean_rgb(nxt_im) if nxt_im is not None else None
+                if ha is not None and nb is not None:
+                    rec["color"] = round(float(abs(ha - nb).sum()), 1)
+            except Exception:
+                pass
             shots[1]["hook_cut"] = rec
         why.extend(cut_why)
         try:

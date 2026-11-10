@@ -716,14 +716,18 @@ function applyAutoFrame(S, parts, p, u, extras) {
   // (encoded QA floor is 0.65). Invisible heatHalo meshes are skipped
   // in collectWorldPoints so they cannot inflate the focus and shrink
   // visible cells.
-  fillLo = Math.min(1.34, fillLo * (1 + CAM_PUSH));
-  fillAim = Math.min(1.34, fillAim * (1 + CAM_PUSH * 0.5));
-  fillHi = Math.min(1.38, Math.max(fillHi + 0.04, fillAim + 0.03));
+  // Framed pose is the END of the push-in. Stay inside the safe box so
+  // the extra end-zoom on top cell shots cannot spill past x 8-92%.
+  fillLo = Math.min(0.88, fillLo * (1 + CAM_PUSH));
+  fillAim = Math.min(0.94, fillAim * (1 + CAM_PUSH * 0.5));
+  fillHi = Math.min(1.00, Math.max(fillHi * 0.78, fillAim + 0.03));
   // Front assembled pack: center in the area above captions and fill
   // 70-75% of that height so the hook and shot 2 share one framing rule.
   const angleName = (beat && beat.angle) || 'front';
   const cellFocus = Array.isArray(beatFocus) && beatFocus.some(n => /^cell/i.test(n || ''));
   const frontPack = (angleName === 'front') && !closeup && !pcbFocus && !cellFocus;
+  const topCell = !!(angleName === 'top' && cellFocus && !pcbFocus);
+  const endZoom = topCell ? (1 + CAM_PUSH * 1.45) : 1;
   if (frontPack) {
     const packFill = (PACK_HEIGHT_FILL * CAPTION_TOP) / Math.max(SAFE_Y1 - SAFE_Y0, 1e-6);
     fillLo = packFill - 0.05;
@@ -740,6 +744,20 @@ function applyAutoFrame(S, parts, p, u, extras) {
     const halfAlong = 0.5 * (Math.abs(view.x) * size.x + Math.abs(view.y) * size.y + Math.abs(view.z) * size.z);
     center.addScaledVector(view, -halfAlong * 0.45);
   } else { pts.forEach(pt => center.add(pt)); center.multiplyScalar(1 / pts.length); }
+
+  // One look-at per angle block. Re-aiming at the PCM (or a cell subset)
+  // pitched the top-down camera and read as a second, angled excursion.
+  if (p && beat) {
+    if (p._block_angle !== angleName) {
+      p._block_look = null;
+      p._block_angle = angleName;
+    }
+    if (p._block_look && p._block_look.length >= 3) {
+      center.fromArray(p._block_look);
+    } else {
+      p._block_look = center.toArray();
+    }
+  }
 
   const worldUp = new THREE.Vector3(0, 0, 1);
   if (Math.abs(view.dot(worldUp)) > 0.94) {
@@ -784,11 +802,16 @@ function applyAutoFrame(S, parts, p, u, extras) {
   const safeH = safe.y1 - safe.y0;
 
   function place(d, tgt) {
-    cam.up.copy(worldUp);
+    const lookingDown = Math.abs(view.z) > 0.94;
+    cam.up.copy(lookingDown ? new THREE.Vector3(0, 1, 0) : worldUp);
     cam.position.copy(tgt).addScaledVector(view, -d);
     cam.lookAt(tgt);
     const fov = ((cam.fov > 1 ? cam.fov : 40) * Math.PI) / 180;
-    cam.rotateX(-Math.atan(TARGET_NDC_Y * Math.tan(fov / 2)));
+    // A post-lookAt pitch on a top-down camera turns the pack into a
+    // parallelogram and reads as an orbit. Shift in-plane instead.
+    if (!lookingDown) cam.rotateX(-Math.atan(TARGET_NDC_Y * Math.tan(fov / 2)));
+    cam.zoom = endZoom;
+    cam.updateProjectionMatrix();
     cam.updateMatrixWorld(true);
   }
 
@@ -847,7 +870,7 @@ function applyAutoFrame(S, parts, p, u, extras) {
     if (fill > fillHi) scale = fill / fillAim;
     else if (fill < fillLo) scale = fill / fillAim;
     const overflowW = Math.max(0, safe.x0 - pr.x0, pr.x1 - safe.x1);
-    const overflowH = Math.max(0, safe.y0 - pr.y0); // top only; caption overflow is allowed
+    const overflowH = Math.max(0, safe.y0 - pr.y0, pr.y1 - CAPTION_TOP * H);
     if (overflowW > 0 || overflowH > 0) {
       const extraW = pr.w + 2 * overflowW;
       const extraH = pr.h + 2 * overflowH;
@@ -899,7 +922,7 @@ function applyAutoFrame(S, parts, p, u, extras) {
       continue;
     }
     const overflowW = Math.max(0, safe.x0 - pr.x0, pr.x1 - safe.x1);
-    const overflowH = Math.max(0, safe.y0 - pr.y0); // top only; caption overflow is allowed
+    const overflowH = Math.max(0, safe.y0 - pr.y0, pr.y1 - CAPTION_TOP * H);
     const edgePad = 0.10 * W;
     const edgeHit = Math.max(0, edgePad - pr.x0, pr.x1 - (W - edgePad));
     let visEdge = 0;
@@ -914,6 +937,31 @@ function applyAutoFrame(S, parts, p, u, extras) {
       (pr.w + 2 * edgeHit) / Math.max(pr.w, 1),
       visEdge > 0 ? (pr.w + 2 * visEdge) / Math.max(pr.w, 1) : 1);
     dist = Math.max(minDist, Math.min(400, dist * scale));
+  }
+  // Full visible silhouette (ghosts included) must stay above y=1282
+  // and inside the side gutters. Focus-only fitting left faded cells
+  // sitting in the caption band.
+  if (visPts.length) {
+    for (let guard = 0; guard < 6; guard++) {
+      place(dist, center);
+      const vr = projectPts(visPts);
+      if (!(vr.w > 0.5 && vr.h > 0.5) || !vr.visN) break;
+      const capY = CAPTION_TOP * H;
+      const camUp = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1).normalize();
+      const fov = ((cam.fov > 1 ? cam.fov : 40) * Math.PI) / 180;
+      const halfH = dist * Math.tan(fov / 2);
+      if (vr.y1 > capY + 0.5) {
+        center.addScaledVector(camUp, ((vr.y1 - capY) / H) * 2 * halfH);
+      }
+      const side = Math.max(0, safe.x0 - vr.x0, vr.x1 - safe.x1);
+      const capHit = Math.max(0, vr.y1 - capY);
+      const topHit = Math.max(0, safe.y0 - vr.y0);
+      if (side <= 0.5 && capHit <= 0.5 && topHit <= 0.5) break;
+      const extraW = vr.w + 2 * side;
+      const extraH = vr.h + 2 * capHit + 2 * topHit;
+      const scale = Math.max(1.04, extraW / Math.max(vr.w, 1), extraH / Math.max(vr.h, 1));
+      dist = Math.max(minDist, Math.min(400, dist * scale));
+    }
   }
   place(dist, center);
   if (p) {
@@ -1303,7 +1351,8 @@ function buildCamPlan(S, parts, p) {
         if (out[i].angle !== best.angle) {
           restamp(out[i], best.angle, `same ${best.angle} excursion (${best.count} justified beats)`);
         }
-        out[i].closeup = Array.isArray(out[i].focus) && out[i].focus.length === 1;
+        const pcbOnly = Array.isArray(out[i].focus) && out[i].focus.some(n => /^(pcm|bms|pcb)$/i.test(n || ''));
+        out[i].closeup = Array.isArray(out[i].focus) && out[i].focus.length === 1 && !pcbOnly;
         out[i].block_frame = blockFrame;
       } else if (out[i].angle !== home) {
         restamp(out[i], home, `home ${home}; outside the one ${best.angle} excursion`);
@@ -1425,10 +1474,16 @@ function ndcTiltX(cam) {
   return -Math.atan(TARGET_NDC_Y * Math.tan(fov / 2));
 }
 
-function lookAtFocus(cam, look) {
-  cam.up.set(0, 0, 1);
+function lookAtFocus(cam, look, upArr) {
+  const viewGuess = cam.position.clone().sub(look);
+  const lookingDown = Math.abs(viewGuess.z) > 0.94 * Math.max(viewGuess.length(), 1e-6);
+  if (upArr && upArr.length >= 3) cam.up.fromArray(upArr);
+  else if (lookingDown) cam.up.set(0, 1, 0);
+  else cam.up.set(0, 0, 1);
   cam.lookAt(look);
-  cam.rotateX(ndcTiltX(cam));
+  // Keep a true top-down axis: pitching here is what made the pack
+  // look diagonally tilted / orbiting.
+  if (!lookingDown) cam.rotateX(ndcTiltX(cam));
   cam.updateMatrixWorld(true);
 }
 
@@ -1440,9 +1495,6 @@ function beatResetsPush(beats, beat) {
   if (!!prev.closeup !== !!beat.closeup) return true;
   const prevFocus = Array.isArray(prev.focus) ? prev.focus : [];
   const curFocus = Array.isArray(beat.focus) ? beat.focus : [];
-  const prevPcb = prevFocus.some(n => /^(pcm|bms|pcb)$/i.test(n || ''));
-  const curPcb = curFocus.some(n => /^(pcm|bms|pcb)$/i.test(n || ''));
-  if (prevPcb !== curPcb) return true;
   // Same-angle module holds share a block; restarting the 12% pull-back
   // at every cut reads as a push-in that then reverses.
   if (!beat.closeup && !prev.closeup) return false;
@@ -1515,7 +1567,7 @@ function applyBeatPush(S, p, u, parts) {
   const dollyK = topCell ? 0.28 : 1;
   let dist = base * (1 + CAM_PUSH * (1 - t) * dollyK);
   S.camera.position.copy(look).addScaledVector(axis, dist);
-  lookAtFocus(S.camera, look);
+  lookAtFocus(S.camera, look, framed && framed.up);
   const fovBase = (framed && framed.fov) || (S.camera.fov > 1 ? S.camera.fov : 40);
   S.camera.fov = fovBase;
   const win = p.window;
@@ -1537,7 +1589,7 @@ function applyBeatPush(S, p, u, parts) {
       const boost = Math.min(1.12, p._push_scale0 / Math.max(sc, 1e-6));
       S.camera.fov = Math.max(16, S.camera.fov / boost);
       S.camera.updateProjectionMatrix();
-      lookAtFocus(S.camera, look);
+      lookAtFocus(S.camera, look, framed && framed.up);
       sc = liveFocusScale(S.camera, parts || S.parts, p, W, H) || sc;
     }
   }
@@ -1703,7 +1755,7 @@ function applyIsolateVisibility(S, parts, p) {
     if (pcbFocus && (/^cell\d+$/i.test(nm) || nm === 'tray')) {
       // Keep the module one connected ghost so a push-in cannot split
       // three cell columns into separate layout blobs (pcm_hold 3→1).
-      fadePart(q, nm === 'tray' ? 0.64 : 0.28);
+      fadePart(q, 0.08);
       continue;
     }
     hidePart(q);
@@ -2224,7 +2276,8 @@ export async function build(S, p) {
       }
       q.holder.position.set(q.pos[0] + q.ex[0] * ex * gK + off[0], q.pos[1] + q.ex[1] * ex * gK + off[1],
         q.pos[2] + q.ex[2] * ex * gK + off[2] + bob * Math.sin(w + q.seed));
-      q.holder.rotation.set(q.rot[0] + q.exr[0] * ex + rot[0] + bob * 0.6 * Math.sin(w * 0.5 + q.seed * 2), q.rot[1] + q.exr[1] * ex + rot[1], q.rot[2] + q.exr[2] * ex + rot[2] + bob * 0.8 * Math.cos(w + q.seed), 'ZYX');
+      // No in-shot object rotation: bob/wobble read as an orbit from top.
+      q.holder.rotation.set(q.rot[0] + q.exr[0] * ex + rot[0], q.rot[1] + q.exr[1] * ex + rot[1], q.rot[2] + q.exr[2] * ex + rot[2], 'ZYX');
       const pk = (u - q.at) / 0.02, pulse = pk > 0 && pk < 1 ? T.pulse * Math.sin(Math.PI * pk) : 0;   // "click": scale pulse just after seating
       q.holder.scale.set(q.sc[0] * scl[0] * (1 + pulse), q.sc[1] * scl[1] * (1 + pulse), q.sc[2] * scl[2] * (1 + pulse));
       if (pk > 0 && pk < 1.5) shake = Math.max(shake, (1 - pk / 1.5));

@@ -56,7 +56,17 @@ def checklist(metrics: dict) -> str:
     lines.append(_item("Hook realism: lighting, specular, contact shadow, seamless backdrop",
                        not any(("hook realism" in w or "hook background" in w) for w in encoded_why),
                        "; ".join(w for w in encoded_why if "hook realism" in w or "hook background" in w)[:200]))
-    lines.append(_item("Camera path / one excursion", bool(checks.get("camera_path_ok", True))))
+    lines.append(_item("In-plane rotation / orbit ≤ 1° within a shot",
+                       not any("in-plane rotation" in w for w in encoded_why),
+                       "; ".join(w for w in encoded_why if "in-plane" in w)[:200]))
+    lines.append(_item("Product stays above the caption band (y 1282)",
+                       not any("caption" in w for w in encoded_why),
+                       "; ".join(w for w in encoded_why if "caption" in w)[:200]))
+    lines.append(_item("Isolate focus has top contrast and largest unoccluded area",
+                       not any(("unoccluded" in w or "focus contrast" in w or "readable solid" in w) for w in encoded_why),
+                       "; ".join(w for w in encoded_why if "unoccluded" in w or "focus contrast" in w or "readable solid" in w)[:200]))
+    lines.append(_item("Camera path / one excursion", bool(checks.get("camera_path_ok", True)),
+                       "; ".join((qa.get("camera") or {}).get("why") or [])[:200]))
     lines.append(_item("Story: assembled hook, explode, reassembled end",
                        bool(checks.get("story_hook_assembled", True)
                             and checks.get("story_has_explode", True)

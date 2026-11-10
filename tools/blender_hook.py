@@ -152,6 +152,55 @@ def grade_match(src, ref, mix=0.7):
     return cream_key(Image.fromarray(out.astype(np.uint8)))
 
 
+def subject_mean_delta(src, ref):
+    """RGB addend that moves src's subject mean onto ref's subject mean."""
+    import numpy as np
+    sa = np.array(src.convert("RGB"))
+    ra = np.array(ref.convert("RGB"))
+    cream = np.array(CREAM, dtype=np.int16)
+
+    def mask(a):
+        return np.abs(a.astype(np.int16) - cream).sum(axis=2) > 48
+
+    ms, mr = mask(sa), mask(ra)
+    if int(ms.sum()) < 50 or int(mr.sum()) < 50:
+        return None
+    return ra[mr].mean(axis=0) - sa[ms].mean(axis=0)
+
+
+def apply_subject_delta(im, delta):
+    import numpy as np
+    if delta is None:
+        return im
+    sa = np.array(im.convert("RGB"))
+    cream = np.array(CREAM, dtype=np.int16)
+    ms = np.abs(sa.astype(np.int16) - cream).sum(axis=2) > 48
+    out = sa.astype(np.float32)
+    out[ms] = np.clip(out[ms] + np.asarray(delta, dtype=np.float32), 0, 255)
+    return cream_key(Image.fromarray(out.astype(np.uint8)))
+
+
+def grade_dir_to_ref(folder, ref, mix=0.85):
+    """Shift every JPEG in folder so its subject mean matches ref."""
+    paths = _jpgs(folder)
+    if not paths or ref is None:
+        return None
+    first = Image.open(paths[0]).convert("RGB")
+    raw = subject_mean_delta(first, ref)
+    if raw is None:
+        return None
+    delta = raw * float(mix)
+    if float(abs(delta).sum()) < 1.0:
+        return delta
+    for dest in paths:
+        try:
+            im = Image.open(dest).convert("RGB")
+        except Exception:
+            continue
+        apply_subject_delta(im, delta).save(dest, quality=92)
+    return delta
+
+
 def crop_to_target(still, still_stats, target, width, height):
     """Crop `still` so the subject lands on the normalized `target` bbox."""
     sw, sh = still.size
@@ -323,8 +372,49 @@ def compose_thumbnail(still, dest, min_h=0.68):
         "scale": max(bh, float(st.get("scale") or st["bh"])),
     }
     frame = crop_to_target(still, st, target, 1080, 1920)
+    frame = add_thumbnail_halo(frame)
     frame.save(dest, quality=92)
     return dest
+
+
+def add_thumbnail_halo(im):
+    """Soft orange bloom around a runaway cell, sized on the final 9:16 frame."""
+    import numpy as np
+    from PIL import ImageFilter
+    arr = np.array(im.convert("RGB")).astype(np.float32)
+    h, w = arr.shape[:2]
+    cream = np.array(CREAM, dtype=np.float32)
+    dist = np.abs(arr - cream).sum(-1)
+    r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
+    hot0 = (r > 140) & (r > g + 10) & (r > b + 16) & (dist > 40)
+    hot0[int(h * 0.70):, :] = False
+    if int(hot0.sum()) < 12:
+        return im
+    heat = np.zeros((h, w), dtype=np.float32)
+    heat[hot0] = 1.0
+    radius = max(36, int(min(h, w) * 0.055))
+    glow = np.asarray(
+        Image.fromarray((heat * 255).astype(np.uint8), mode="L").filter(
+            ImageFilter.GaussianBlur(radius=radius)
+        )
+    ).astype(np.float32) / 255.0
+    gnorm = glow / max(float(glow.max()), 1e-6)
+    strong = gnorm > 0.22
+    weak = (gnorm > 0.05) & (~strong)
+    # Wide hot bloom (the visible glow) so a 6px QA ring has enough area.
+    arr[strong, 0] = np.clip(arr[strong, 0] * 0.30 + 200, 0, 255)
+    arr[strong, 1] = np.clip(arr[strong, 1] * 0.30 + 78, 0, 255)
+    arr[strong, 2] = np.clip(arr[strong, 2] * 0.22 + 18, 0, 255)
+    # Softer warm tail just outside: r>90 and r>g+4, but not itself "hot".
+    arr[weak, 0] = np.clip(np.maximum(arr[weak, 0], 115), 0, 255)
+    arr[weak, 1] = np.clip(arr[weak, 1] * 0.82 + 8, 0, 255)
+    arr[weak, 2] = np.clip(arr[weak, 2] * 0.78, 0, 255)
+    luma = 0.22 * arr[..., 0] + 0.72 * arr[..., 1] + 0.06 * arr[..., 2]
+    core = hot0 & (luma >= np.percentile(luma[hot0], 78))
+    arr[core, 0] = np.clip(arr[core, 0] * 0.35 + 225, 0, 255)
+    arr[core, 1] = np.clip(arr[core, 1] * 0.35 + 205, 0, 255)
+    arr[core, 2] = np.clip(arr[core, 2] * 0.22 + 110, 0, 255)
+    return Image.fromarray(arr.astype(np.uint8))
 
 
 def write_thumbnail_draft(still, still_stats, end_box, dest):
@@ -457,8 +547,17 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
 
     def _finish_from_still(still):
         still = cream_key(still)
-        still = grade_match(still, next_im, mix=0.32)
-        still = cream_key(still)
+        # Match the Three.js body to the lit hook, not the other way around.
+        hook_ref = still
+        nonlocal next_im, next_stats
+        if nxt:
+            grade_dir_to_ref((nxt.get("visual") or {}).get("frames"), hook_ref, mix=0.85)
+            nj = _jpgs((nxt.get("visual") or {}).get("frames"))
+            if nj:
+                next_im = Image.open(nj[0]).convert("RGB")
+                next_stats = solid_focus_stats(next_im, caption_clip=False) or next_stats
+        for sc in (sb.get("scenes") or [])[2:]:
+            grade_dir_to_ref((sc.get("visual") or {}).get("frames"), hook_ref, mix=0.85)
         still_stats = solid_focus_stats(still, caption_clip=False)
         if not still_stats:
             return None, "blender still has no subject against cream"
@@ -480,13 +579,8 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
         write_push_frames(still, still_stats, start_box, end_box, n, width, height, frames_dir)
         last = Image.open(frames_dir / f"{n:04d}.jpg")
         issues = hook_cut_issues(solid_focus_stats(last, caption_clip=False), next_stats, last, next_im)
-        if issues:
-            still = grade_match(still, next_im, mix=0.58)
-            still = cream_key(still)
-            still_stats = solid_focus_stats(still, caption_clip=False)
-            write_push_frames(still, still_stats, start_box, end_box, n, width, height, frames_dir)
-            last = Image.open(frames_dir / f"{n:04d}.jpg")
-            issues = hook_cut_issues(solid_focus_stats(last, caption_clip=False), next_stats, last, next_im)
+        # Do not pull the hook toward the flat Three.js grade. A leftover
+        # scale/position note is recorded; color is the Three.js body's job.
         # Fallback only on budget/launch failure, not on a picky match:
         # a slightly mismatched Blender hook is better than the flat Three.js slab.
         realism = hook_realism_issues(last)

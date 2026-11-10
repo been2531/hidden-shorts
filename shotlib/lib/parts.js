@@ -64,6 +64,18 @@ export function buildPcb(ps, boardMat, extraMats) {
     const pad = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.09, sy * 0.07, sz * 0.22), padM);
     pad.position.set(sx * x, sy * y, sz * 0.62); grp.add(pad);
   }
+  // Balance-lead connector: white JST-style housing and a gold pin row.
+  const connM = lockMat(new THREE.MeshStandardMaterial({ color: K.col([0.90, 0.90, 0.88]), roughness: 0.40, metalness: 0.06 }));
+  extraMats.push(connM);
+  const conn = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.44, sy * 0.16, sz * 1.20), connM);
+  conn.position.set(sx * -0.04, sy * 0.34, sz * 0.88); grp.add(conn);
+  const slot = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.36, sy * 0.08, sz * 0.45), chipM);
+  slot.position.set(sx * -0.04, sy * 0.34, sz * 1.28); grp.add(slot);
+  for (let i = 0; i < 6; i++) {
+    const pin = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.038, sy * 0.045, sz * 0.85), padM);
+    pin.position.set(sx * (-0.18 + i * 0.056), sy * 0.34, sz * 1.22);
+    grp.add(pin);
+  }
   return grp;
 }
 

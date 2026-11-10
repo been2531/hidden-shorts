@@ -404,6 +404,7 @@ def test_camera_path_check():
     ]}
     o = camera_path_check(one)
     assert o["ok"] and o["excursions"] == 1 and o["non_front_angles"] == ["top"], o
+    assert o.get("non_front_blocks") == ["top"], o
 
     # Two excursions away from front fail even if both are the same angle.
     two = {"home_angle": "front", "beats": [
@@ -425,6 +426,21 @@ def test_camera_path_check():
     ]}
     m = camera_path_check(mixed)
     assert not m["ok"] and any("more than one non-front" in w for w in m["why"]), m
+    assert any("angle block" in w for w in m["why"]), m
+
+    # Same planned name but a diverging view is a second angle block.
+    tilted = {"home_angle": "front", "beats": [
+        {"idx": 0, "u0": 0.0, "u1": 0.3, "angle": "front", "view": [0, -1, 0.1],
+         "move": "static", "justified": True, "path": []},
+        {"idx": 1, "u0": 0.3, "u1": 0.6, "angle": "top", "view": [0.05, 0.05, -1],
+         "move": "static", "justified": True, "path": []},
+        {"idx": 2, "u0": 0.6, "u1": 0.9, "angle": "top", "view": [0.62, -0.20, -0.76],
+         "move": "static", "justified": True, "path": []},
+        {"idx": 3, "u0": 0.9, "u1": 1.0, "angle": "front", "view": [0, -1, 0.1],
+         "move": "static", "justified": True, "path": []},
+    ]}
+    tv = camera_path_check(tilted)
+    assert not tv["ok"] and any("angle block" in w for w in tv["why"]), tv
 
     # Focus centroid may not drift more than 3% of the frame within a shot.
     drift = {"home_angle": "front", "beats": [
@@ -760,6 +776,62 @@ def test_hook_realism_and_shadow_key():
     floaty = good_t.copy()
     ImageDraw.Draw(floaty).rectangle((90, 330, 110, 350), fill=(180, 150, 60))
     assert any("floating" in w for w in thumbnail_issues(floaty))
+
+
+def test_inplane_caption_and_focus_gates():
+    from PIL import Image, ImageDraw
+    import tempfile
+    from pathlib import Path as P
+    from tools.frame_check import (
+        autoframe_check, principal_axis_deg, angle_delta_deg,
+        focus_dominance_issues, CAPTION_TOP,
+    )
+    cream = (244, 239, 228)
+    # A tall rectangle vs a clearly rotated diamond.
+    tall = Image.new("RGB", (200, 360), cream)
+    ImageDraw.Draw(tall).rectangle((80, 40, 120, 280), fill=(40, 42, 46))
+    rot = Image.new("RGB", (200, 360), cream)
+    ImageDraw.Draw(rot).polygon([(40, 80), (160, 40), (170, 200), (50, 240)], fill=(40, 42, 46))
+    a0 = principal_axis_deg(tall, caption_clip=False)
+    a1 = principal_axis_deg(rot, caption_clip=False)
+    assert a0 is not None and a1 is not None
+    assert angle_delta_deg(a0, a1) > 1.0
+    assert angle_delta_deg(a0, a0) == 0.0
+
+    # Product crossing y=1282 must fail autoframe as a hard caption overlap.
+    with tempfile.TemporaryDirectory() as td:
+        im = Image.new("RGB", (1080, 1920), cream)
+        ImageDraw.Draw(im).rectangle((300, 400, 780, 1500), fill=(40, 42, 46))
+        dest = P(td) / "low.jpg"
+        im.save(dest)
+        r = autoframe_check(dest, mid_episode=True)
+        assert not r["ok"] and r["caption_overlap"], r
+        assert any("caption" in w for w in r["why"]), r
+
+    # Isolate focus hidden behind a larger ghost veil fails dominance.
+    hid = Image.new("RGB", (200, 360), cream)
+    ImageDraw.Draw(hid).rectangle((20, 30, 180, 220), fill=(200, 196, 188))
+    ImageDraw.Draw(hid).rectangle((90, 100, 110, 130), fill=(20, 22, 24))
+    why = focus_dominance_issues(hid, "pcm_hold")
+    assert why and any("unoccluded" in w or "readable" in w for w in why), why
+
+
+def test_thumbnail_halo_from_compose():
+    from PIL import Image, ImageDraw
+    import tempfile
+    from pathlib import Path as P
+    from tools.blender_hook import compose_thumbnail
+    from tools.frame_check import thumbnail_issues
+    cream = (244, 239, 228)
+    still = Image.new("RGB", (540, 960), cream)
+    d = ImageDraw.Draw(still)
+    d.rectangle((200, 180, 340, 720), fill=(50, 52, 56))
+    d.ellipse((240, 260, 300, 360), fill=(255, 90, 20))
+    d.ellipse((255, 280, 285, 330), fill=(255, 230, 120))
+    with tempfile.TemporaryDirectory() as td:
+        dest = compose_thumbnail(still, P(td) / "t.jpg", min_h=0.62)
+        why = thumbnail_issues(Image.open(dest))
+        assert not any("halo" in w or "bloom" in w for w in why), why
 
 
 def test_blender_hook_2d_push_and_fallback():
