@@ -87,7 +87,7 @@ sb = {
     "lang": "en",
     "voice": "M1",
     "speed": 1.15,
-    "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-17 22:00 KST (Tue); topic approved as slot hs_019; preview 19/19 (duration 39.505s) with frame caption read-through; likeness checked against compact GaN cube refs (IoU 0.511 compare / 0.418 brick); whole charger in hook, no floating cable, cap inside closed shell",
+    "status": "DRAFT — owner likeness bar: IoU >= 0.70 vs front/side/3-4 refs and real materials before any full render; previous preview 19/19 used a lower IoU gate; publish_at_kst 2026-11-17 22:00 KST (Tue); topic approved as slot hs_019",
     "title": "USB-C: Why Did the EU Standardize It? 🤔",
     "title_kind": "news",
     "title_keywords": ["USB-C"],
@@ -116,7 +116,7 @@ sb = {
             "storyboards/hs_019_usb_c_charger/ref_gan_brick.jpg",
             "storyboards/hs_019_usb_c_charger/ref_teardown.jpg",
         ],
-        "checked": True,
+        "checked": False,
         "notes": "Compared house-look hook/explode/s10 stills to Wikimedia compact GaN cube photos (ref_gan_compare.jpg IoU 0.511, ref_gan_brick.jpg IoU 0.418). Generic warm-white rounded cube with folding US prongs and a single USB-C port — no Apple/Anker/TUNEWEAR marks. Hook shows the whole charger; explode has no floating cable; the capacitor stays inside the shell when it is closed.",
     },
     "format": {

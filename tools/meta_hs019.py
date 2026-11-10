@@ -73,7 +73,7 @@ assert "<" not in DESC and ">" not in DESC and "http" not in DESC.lower()
 
 meta = dict(
     id="hs_019", brand="hidden_systems",
-    status="READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-17 22:00 KST (Tue); topic approved as slot hs_019; thumbnail draft, do not set until owner approves",
+    status="DRAFT — hold upload; likeness IoU >= 0.70 and real materials required before READY; publish_at_kst 2026-11-17 22:00 KST (Tue); topic approved as slot hs_019; thumbnail draft, do not set until owner approves",
     title=TITLE, title_kind="news", title_keywords=["USB-C"],
     title_keywords_secondary=["USB-C charger", "EU common charger", "USB Power Delivery", "GaN"],
     title_alternatives=["USB-C: Why Did Europe Standardize It? 🤔", "USB-C Chargers: Why Did the EU Mandate Them? 🤔"],

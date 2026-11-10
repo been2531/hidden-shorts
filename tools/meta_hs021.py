@@ -70,7 +70,7 @@ assert "<" not in DESC and ">" not in DESC and "http" not in DESC
 
 meta = dict(
     id="hs_021", brand="hidden_systems",
-    status="READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-16 19:00 KST (Mon); topic approved as slot hs_021; thumbnail draft, do not set until owner approves",
+    status="DRAFT — hold upload; likeness IoU >= 0.70 and real materials required before READY; publish_at_kst 2026-11-16 19:00 KST (Mon); topic approved as slot hs_021; thumbnail draft, do not set until owner approves",
     title=TITLE, title_kind="news", title_keywords=["E-Bike Battery"],
     title_keywords_secondary=["e-bike battery", "Brooklyn fire", "lithium battery", "thermal runaway"],
     title_alternatives=["E-Bike Batteries: Why Can A Pack Run Away? 🤔", "E-Bike Pack: Why Can Cells Run Away? 🤔"],

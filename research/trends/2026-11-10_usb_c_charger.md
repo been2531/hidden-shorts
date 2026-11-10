@@ -1,6 +1,6 @@
 # hs_019 USB-C charger (sources, 2026-11-10)
 
-READY (preview 19/19, duration 39.505s, frame caption read-through). Likeness PASS IoU 0.511 vs gan compare, 0.418 vs brick. Whole charger in hook; no floating cable; cap inside closed shell. Slot: 2026-11-17T22:00, playlist tech / PLasXrCn57L4Y.
+DRAFT held (owner likeness bar). Prior preview was 19/19 at 39.505s but hook IoU 0.51/0.42 is below the new 0.70 gate; collect front/side/3-4 refs and a real gloss pass before the next preview. Slot: 2026-11-17T22:00, playlist tech / PLasXrCn57L4Y.
 Routinizer hint: "USB-C charger".
 
 

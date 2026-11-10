@@ -4,7 +4,7 @@
   "lang": "en",
   "voice": "M1",
   "speed": 1.15,
-  "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-16 19:00 KST (Mon); topic approved as slot hs_021; preview 19/19 (duration 38.279s) with frame caption read-through; likeness checked against handle-top pedelec refs (IoU 0.529 rack / 0.443 downtube); aligned 18650 grid and s11 handle in frame",
+  "status": "DRAFT — owner likeness bar: IoU >= 0.70 vs front/side/3-4 refs and real materials before any full render; previous preview 19/19 used a lower IoU gate; publish_at_kst 2026-11-16 19:00 KST (Mon); topic approved as slot hs_021",
   "title": "E-Bike Battery: Why Can A Pack Run Away? 🤔",
   "title_kind": "news",
   "title_keywords": [
@@ -61,7 +61,7 @@
       "storyboards/hs_021_ebike_battery/ref_downtube_pack.jpg",
       "storyboards/hs_021_ebike_battery/ref_18650_pcm.jpg"
     ],
-    "checked": true,
+    "checked": false,
     "notes": "Compared house-look hook/explode/s11 stills to Wikimedia handle-top rack (ref_rack_pack.jpg, IoU 0.529) and Yamaha-style downtube loop-handle (ref_downtube_pack.jpg, IoU 0.443) photos. Generic satin-charcoal handle-top pack: loop above the case, four LED window, gold bottom pads, no Bosch/Yamaha marks. Explode shows a tidy 3x2x3 18650 grid with nickel strips; s11 keeps the handle and top in frame."
   },
   "format": {
