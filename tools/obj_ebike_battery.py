@@ -170,10 +170,9 @@ for i, z in enumerate([z + CELL_H + 0.08 for z in zs]):
 # Protection / PCM board — opaque FR4-green PCB with chips, traces, weld pads.
 # Must read as a real board (not a glass pane) on "A protection board".
 parts.append(part(
-    "pcm", {"type": "box", "size": [6.6, 5.2, 0.40], "bevel": 0.06},
-    [0.055, 0.145, 0.085], [0, 0.05, -11.55], metal=0.04, rough=0.50,
+    "pcm", {"type": "pcb", "size": [6.6, 5.2, 0.40]},
+    [0.045, 0.16, 0.07], [0, 0.05, -11.55], metal=0.04, rough=0.62,
     explode=[0, 2.2, -2.4], at=0.79, fly=0.025,
-    emit=[0.18, 0.95, 0.38], emitStrength=0,
     sub=[
         {"geo": {"type": "box", "size": [1.55, 1.15, 0.32], "bevel": 0.04},
          "pos": [-1.7, 0.55, 0.36], "color": [0.06, 0.06, 0.07], "rough": 0.45},
@@ -334,7 +333,7 @@ actions = [
     {"parts": ["cell7"], "scale": swell, "ease": "sine"},
     {"parts": ["cell7"], "emit": heat7},
     {"parts": ["tray"], "scale": rack_pulse, "ease": "sine"},
-    {"parts": ["pcm"], "emit": [[0, 0], [0.646, 0], [0.662, 0.38], [0.718, 0.32], [0.736, 0], [1, 0]]},
+    {"parts": ["pcm"], "emit": [[0, 0], [1, 0]]},
 ]
 for group, u_on, u_hold in SPREAD:
     actions.append({

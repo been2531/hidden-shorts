@@ -25,6 +25,7 @@ from tools.frame_check import (
     hook_realism_issues,
     safe_box_fill,
     solid_focus_stats,
+    thumbnail_issues,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,9 +34,9 @@ CACHE = ROOT / "cache" / "blender_hook"
 RENDER_SCRIPT = Path(__file__).resolve().parent / "blender_hook_render.py"
 BUDGET_S = 180
 THREADS = 2
-SAMPLES = 8
+SAMPLES = 16
 CAM_PUSH = 0.12
-HOOK_VERSION = "9"
+HOOK_VERSION = "11"
 CREAM_F = (CREAM[0] / 255.0, CREAM[1] / 255.0, CREAM[2] / 255.0)
 SHELL_HINTS = ("housing", "shell", "case", "body", "cover", "enclosure")
 
@@ -113,7 +114,11 @@ def cream_key(im, thresh=36):
     bg_luma = float(np.mean(bg))
     # Snap studio void and handle-hole card, but keep contact shadows
     # (those are darker than the sampled backdrop).
-    backdrop = (dist < thresh) | ((sat < 0.12) & (luma > bg_luma - 6) & (luma > 188))
+    # The sat/luma path keys a Filmic-gray cyclorama, but must not eat a
+    # white-yellow emissive core (low sat, high luma, far from the card).
+    backdrop = (dist < thresh) | (
+        (sat < 0.12) & (luma > bg_luma - 6) & (luma > 188) & (dist < 55)
+    )
     out = arr.copy()
     out[backdrop] = CREAM
     return Image.fromarray(out)
@@ -150,7 +155,8 @@ def crop_to_target(still, still_stats, target, width, height):
     tbh = max(float(target.get("bh") or 0.2), 1e-3)
     tcx = float(target.get("cx") or 0.5)
     tcy = float(target.get("cy") or 0.36)
-    k = 0.5 * (ssw / (tbw * width) + ssh / (tbh * height))
+    # max() = less zoom, so neither axis overshoots and clips the identifying top.
+    k = max(ssw / (tbw * width), ssh / (tbh * height))
     crop_w = k * width
     crop_h = k * height
     if crop_w > sw:
@@ -161,6 +167,13 @@ def crop_to_target(still, still_stats, target, width, height):
         crop_h, crop_w = sh, crop_w * scale
     crop_x = scx - tcx * crop_w
     crop_y = scy - tcy * crop_h
+    if crop_y < 0 and tcy > 1e-6:
+        new_h = scy / tcy
+        if new_h > crop_h:
+            crop_w *= new_h / crop_h
+            crop_h = new_h
+        crop_y = 0.0
+        crop_x = scx - tcx * crop_w
     crop_x = min(max(crop_x, 0.0), max(0.0, sw - crop_w))
     crop_y = min(max(crop_y, 0.0), max(0.0, sh - crop_h))
     box = (int(crop_x), int(crop_y), int(round(crop_x + crop_w)), int(round(crop_y + crop_h)))
@@ -238,7 +251,7 @@ def compose_thumbnail(still, dest, min_h=0.62):
     dest = Path(dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
     still = cream_key(still.convert("RGB"))
-    st = solid_focus_stats(still)
+    st = solid_focus_stats(still, caption_clip=False)
     if not st:
         still.resize((1080, 1920), Image.Resampling.LANCZOS).save(dest, quality=92)
         return dest
@@ -262,12 +275,26 @@ def compose_thumbnail(still, dest, min_h=0.62):
     out[warm, 1] = np.clip(out[warm, 1] * 0.72, 0, 255)
     out[warm, 2] = np.clip(out[warm, 2] * 0.38, 0, 255)
     still = Image.fromarray(out.astype(np.uint8))
-    st = solid_focus_stats(still) or st
+    st = solid_focus_stats(still, caption_clip=False) or st
+    top_m, bot_m = 0.055, 0.07
+    bh = max(min_h, min(0.88, float(st["bh"]) * 1.04))
+    cy = float(st["cy"])
+    top = cy - bh / 2.0
+    if top < top_m:
+        cy += (top_m - top)
+    bot = cy + bh / 2.0
+    if bot > 1.0 - bot_m:
+        overflow = bot - (1.0 - bot_m)
+        cy -= overflow
+        top = cy - bh / 2.0
+        if top < top_m:
+            bh = max(0.45, (1.0 - bot_m - top_m))
+            cy = top_m + bh / 2.0
     target = {
-        "cx": float(st["cx"]), "cy": min(0.42, float(st["cy"])),
-        "bw": min(0.92, max(float(st["bw"]) * 1.08, 0.55)),
-        "bh": max(min_h, float(st["bh"])),
-        "scale": max(min_h, float(st.get("scale") or st["bh"])),
+        "cx": float(st["cx"]), "cy": cy,
+        "bw": min(0.92, max(float(st["bw"]) * 1.04, 0.50)),
+        "bh": bh,
+        "scale": max(bh, float(st.get("scale") or st["bh"])),
     }
     frame = crop_to_target(still, st, target, 1080, 1920)
     frame.save(dest, quality=92)
@@ -311,7 +338,7 @@ def _camera_from_plan(frames_dir):
         return None
     center = doc.get("center") or [0, 0, 1.5]
     pulled = [
-        center[i] + (float(pos[i]) - float(center[i])) * 1.22
+        center[i] + (float(pos[i]) - float(center[i])) * 1.05
         for i in range(3)
     ]
     return {"pos": pulled, "center": list(center), "tilt": True, "raw_pos": list(pos)}
@@ -376,10 +403,10 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
         nj = _jpgs((nxt.get("visual") or {}).get("frames"))
         if nj:
             next_im = Image.open(nj[0]).convert("RGB")
-            next_stats = solid_focus_stats(next_im)
+            next_stats = solid_focus_stats(next_im, caption_clip=False)
     if next_stats is None:
         next_im = Image.open(hook_jpgs[-1]).convert("RGB")
-        next_stats = solid_focus_stats(next_im)
+        next_stats = solid_focus_stats(next_im, caption_clip=False)
     if not next_stats:
         return _fallback(rep, "could not measure next-shot framing", t0)
 
@@ -406,7 +433,7 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
         still = cream_key(still)
         still = grade_match(still, next_im, mix=0.32)
         still = cream_key(still)
-        still_stats = solid_focus_stats(still)
+        still_stats = solid_focus_stats(still, caption_clip=False)
         if not still_stats:
             return None, "blender still has no subject against cream"
         end_box = {
@@ -414,17 +441,27 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
             "bw": float(next_stats["bw"]), "bh": float(next_stats["bh"]),
             "scale": float(next_stats.get("scale") or next_stats["bh"]),
         }
-        start_box = push_start_box(end_box)
+        # Hero hook: the product must read big in 9:16 (raw height ~0.75)
+        # while the foot stays above the caption band.
+        min_bh = 0.75
+        if end_box["bh"] < min_bh:
+            s = min_bh / max(end_box["bh"], 1e-6)
+            end_box["bh"] *= s
+            end_box["bw"] *= s
+            end_box["scale"] = max(end_box["bw"], end_box["bh"])
+            half = end_box["bh"] / 2.0
+            end_box["cy"] = min(max(end_box["cy"], half + 0.03), 0.83 - half)
+        start_box = push_start_box(end_box, push=0.06)
         write_push_frames(still, still_stats, start_box, end_box, n, width, height, frames_dir)
         last = Image.open(frames_dir / f"{n:04d}.jpg")
-        issues = hook_cut_issues(solid_focus_stats(last), next_stats, last, next_im)
+        issues = hook_cut_issues(solid_focus_stats(last, caption_clip=False), next_stats, last, next_im)
         if issues:
             still = grade_match(still, next_im, mix=0.58)
             still = cream_key(still)
-            still_stats = solid_focus_stats(still)
+            still_stats = solid_focus_stats(still, caption_clip=False)
             write_push_frames(still, still_stats, start_box, end_box, n, width, height, frames_dir)
             last = Image.open(frames_dir / f"{n:04d}.jpg")
-            issues = hook_cut_issues(solid_focus_stats(last), next_stats, last, next_im)
+            issues = hook_cut_issues(solid_focus_stats(last, caption_clip=False), next_stats, last, next_im)
         # Fallback only on budget/launch failure, not on a picky match:
         # a slightly mismatched Blender hook is better than the flat Three.js slab.
         realism = hook_realism_issues(last)
@@ -438,6 +475,7 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
             extra = out_dir.parent / "thumbnail_draft.jpg"
             compose_thumbnail(thumb_src, extra, min_h=0.62)
             draft = extra
+        thumb_notes = thumbnail_issues(Image.open(draft))
         first_dest = out_dir / "hook_first.jpg"
         last_frame0 = frames_dir / "0001.jpg"
         if last_frame0.is_file():
@@ -464,6 +502,7 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
             "end_fill": round(safe_box_fill(end_box), 4),
             "cut_notes": issues or [],
             "realism": realism or [],
+            "thumbnail_notes": thumb_notes or [],
         }, None
 
     cached = frames_dir / f"{n:04d}.jpg"

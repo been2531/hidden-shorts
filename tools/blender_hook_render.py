@@ -76,42 +76,118 @@ def _principled(name, color, metal=0.0, rough=0.4, clearcoat=0.0,
 
 
 def _satin_body(name, color):
-    """Satin painted polymer: roughness variation + clearcoat, not a flat slab."""
-    m = _principled(name, color, metal=0.48, rough=0.28, clearcoat=0.78, clearcoat_rough=0.09)
+    """Smooth satin paint: gentle clearcoat, no sparkle flake / bump noise."""
+    return _principled(name, color, metal=0.28, rough=0.34, clearcoat=0.62, clearcoat_rough=0.18)
+
+
+def _emission_add(name, color, strength, alpha):
+    """Additive emission halo (not a solid plastic sphere)."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
     nt = m.node_tree
-    bsdf = nt.nodes.get("Principled BSDF")
-    noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 34.0
-    if "Detail" in noise.inputs:
-        noise.inputs["Detail"].default_value = 10.0
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.32
-    ramp.color_ramp.elements[0].color = (0.14, 0.14, 0.14, 1)
-    ramp.color_ramp.elements[1].position = 0.78
-    ramp.color_ramp.elements[1].color = (0.40, 0.40, 0.40, 1)
-    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
-    if "Roughness" in bsdf.inputs:
-        nt.links.new(ramp.outputs["Color"], bsdf.inputs["Roughness"])
-    extra = nt.nodes.new("ShaderNodeTexNoise")
-    extra.inputs["Scale"].default_value = 55.0
-    mix = nt.nodes.new("ShaderNodeMixRGB") if "ShaderNodeMixRGB" in dir(bpy.types) else nt.nodes.new("ShaderNodeMix")
+    nt.nodes.clear()
+    out_n = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    col = tuple(float(c) for c in color)[:3]
+    _set_input(em.inputs["Color"], (*col, 1.0))
+    _set_input(em.inputs["Strength"], float(strength))
+    # Fac: 0 = emission, 1 = transparent
+    mix.inputs[0].default_value = max(0.0, min(1.0, 1.0 - float(alpha)))
+    nt.links.new(em.outputs[0], mix.inputs[1])
+    nt.links.new(tr.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out_n.inputs["Surface"])
     try:
-        mix.data_type = "RGBA"
+        m.blend_method = "BLEND"
     except Exception:
         pass
-    col = tuple(float(c) for c in color)[:3]
-    if "Color1" in mix.inputs:
-        _set_input(mix.inputs["Color1"], (*col, 1.0))
-        _set_input(mix.inputs["Color2"], (col[0] * 2.05 + 0.08, col[1] * 2.05 + 0.085, col[2] * 2.15 + 0.10, 1.0))
-        mix.inputs["Fac"].default_value = 0.28
-        nt.links.new(extra.outputs["Fac"], mix.inputs["Fac"])
-        nt.links.new(mix.outputs["Color"], bsdf.inputs["Base Color"])
-    elif "A" in mix.inputs:
-        _set_input(mix.inputs["A"], (*col, 1.0))
-        _set_input(mix.inputs["B"], (col[0] * 2.05 + 0.08, col[1] * 2.05 + 0.085, col[2] * 2.15 + 0.10, 1.0))
-        nt.links.new(extra.outputs["Fac"], mix.inputs["Factor"] if "Factor" in mix.inputs else mix.inputs[0])
-        nt.links.new(mix.outputs["Result"] if "Result" in mix.outputs else mix.outputs[0], bsdf.inputs["Base Color"])
+    try:
+        m.shadow_method = "NONE"
+    except Exception:
+        pass
     return m
+
+
+def _ghost_glass(name):
+    """Translucent glass-like shell: refraction + fresnel edges, not grey plastic."""
+    m = _principled(name, [0.62, 0.72, 0.78], metal=0.0, rough=0.045,
+                    clearcoat=1.0, clearcoat_rough=0.03, alpha=0.22)
+    nt = m.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    if bsdf:
+        if "Transmission Weight" in bsdf.inputs:
+            _set_input(bsdf.inputs["Transmission Weight"], 0.88)
+        elif "Transmission" in bsdf.inputs:
+            _set_input(bsdf.inputs["Transmission"], 0.88)
+        if "IOR" in bsdf.inputs:
+            _set_input(bsdf.inputs["IOR"], 1.48)
+        if "Alpha" in bsdf.inputs:
+            _set_input(bsdf.inputs["Alpha"], 0.22)
+    try:
+        m.blend_method = "BLEND"
+        m.use_screen_refraction = True
+        m.refraction_depth = 0.8
+    except Exception:
+        pass
+    return m
+
+
+def _add_cyclorama(scene, cream, floor_z):
+    """One-piece studio cove: floor curves into the backdrop so there is no horizon seam."""
+    radius = 64.0
+    floor_len = 160.0
+    cove_y0 = 14.0
+    width = 320.0
+    wall_h = 220.0
+    segs = 28
+    profile = [(-floor_len, floor_z), (cove_y0, floor_z)]
+    for i in range(1, segs + 1):
+        a = (math.pi / 2.0) * (i / segs)
+        profile.append((cove_y0 + radius * math.sin(a), floor_z + radius * (1.0 - math.cos(a))))
+    profile.append((cove_y0 + radius, floor_z + radius + wall_h))
+    xs = (-width * 0.5, width * 0.5)
+    verts = []
+    for y, z in profile:
+        verts.append((xs[0], y, z))
+        verts.append((xs[1], y, z))
+    faces = []
+    for i in range(len(profile) - 1):
+        a = i * 2
+        faces.append((a, a + 1, a + 3, a + 2))
+    mesh = bpy.data.meshes.new("cyclorama")
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    try:
+        mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
+    except Exception:
+        pass
+    obj = bpy.data.objects.new("cyclorama", mesh)
+    scene.collection.objects.link(obj)
+    # One-piece shadeless cream: a lit principled cove goes gray and
+    # cream_key then punches holes in glass. Emission has no horizon seam
+    # because the floor, cove, and wall share this single material.
+    mat = bpy.data.materials.new("CycCream")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out_n = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    _set_input(em.inputs["Color"], (*tuple(float(c) for c in cream[:3]), 1.0))
+    _set_input(em.inputs["Strength"], 1.0)
+    nt.links.new(em.outputs[0], out_n.inputs["Surface"])
+    if obj.data.materials:
+        obj.data.materials[0] = mat
+    else:
+        obj.data.materials.append(mat)
+    for attr, val in (("visible_shadow", False), ("visible_diffuse", False),
+                      ("visible_glossy", False), ("visible_transmission", False)):
+        if hasattr(obj, attr):
+            try:
+                setattr(obj, attr, val)
+            except Exception:
+                pass
+    return obj
 
 
 def _add_box(part):
@@ -293,12 +369,8 @@ def _add_downtube_details(scene, label_map=""):
         bev.segments = 2
         mesh(rail, nick)
 
-    # Gold contacts on the foot, facing slightly forward-down.
-    for i, x in enumerate((-1.4, 0.0, 1.4)):
-        bpy.ops.mesh.primitive_cube_add(size=1, location=(x, -3.55, -13.85))
-        pad = bpy.context.active_object
-        pad.scale = (0.55, 0.22, 0.12)
-        mesh(pad, gold)
+    # Foot contacts live on the authored contact0/contact1 parts (front of
+    # the foot). Extra pads here read as floating once the shell is ghosted.
 
     # Phillips-ish screw heads on the handle.
     for x in (-2.6, 2.6):
@@ -348,6 +420,37 @@ def _setup_world(scene, cream, hdri, hemi):
     nt.links.new(env_bg.outputs["Background"], mix.inputs[1])
     nt.links.new(cream_bg.outputs["Background"], mix.inputs[2])
     nt.links.new(mix.outputs["Shader"], out_n.inputs["Surface"])
+
+
+def _enable_bloom(scene, threshold=0.28, size=8, mix=0.32):
+    """EEVEE Next dropped ee.use_bloom; drive a compositor Glare node."""
+    scene.use_nodes = True
+    scene.render.use_compositing = True
+    tree = scene.node_tree
+    tree.nodes.clear()
+    rl = tree.nodes.new("CompositorNodeRLayers")
+    glare = tree.nodes.new("CompositorNodeGlare")
+    for kind in ("BLOOM", "FOG_GLOW"):
+        try:
+            glare.glare_type = kind
+            break
+        except Exception:
+            continue
+    for attr, val in (("threshold", float(threshold)), ("mix", float(mix)), ("size", int(size))):
+        if hasattr(glare, attr):
+            try:
+                setattr(glare, attr, val)
+            except Exception:
+                pass
+    for sock, val in (("Threshold", float(threshold)), ("Mix", float(mix)), ("Size", float(size))):
+        if sock in glare.inputs:
+            try:
+                glare.inputs[sock].default_value = val
+            except Exception:
+                pass
+    comp = tree.nodes.new("CompositorNodeComposite")
+    tree.links.new(rl.outputs["Image"], glare.inputs["Image"])
+    tree.links.new(glare.outputs["Image"], comp.inputs["Image"])
 
 
 def main():
@@ -409,31 +512,7 @@ def main():
     if spec.get("detail_kit") == "ebike_downtube":
         _add_downtube_details(scene, spec.get("label_map") or "")
 
-    # Cream floor that receives a soft contact shadow.
-    bpy.ops.mesh.primitive_plane_add(size=240, location=(0.0, 0.0, min_z - 0.04))
-    floor = bpy.context.active_object
-    floor.name = "cream_floor"
-    fm = _principled("CreamFloor", cream, metal=0.0, rough=0.92)
-    if floor.data.materials:
-        floor.data.materials[0] = fm
-    else:
-        floor.data.materials.append(fm)
-
-    # Seamless cream card far behind the pack (camera looks +Y).
-    bpy.ops.mesh.primitive_plane_add(size=400, location=(0.0, 90.0, 0.0))
-    card = bpy.context.active_object
-    card.name = "cream_card"
-    card.rotation_euler = (math.radians(90), 0.0, 0.0)
-    cm = bpy.data.materials.new("CreamCard")
-    cm.use_nodes = True
-    nt = cm.node_tree
-    nt.nodes.clear()
-    out_m = nt.nodes.new("ShaderNodeOutputMaterial")
-    em = nt.nodes.new("ShaderNodeEmission")
-    _set_input(em.inputs["Color"], (*cream, 1.0))
-    _set_input(em.inputs["Strength"], 1.0)
-    nt.links.new(em.outputs["Emission"], out_m.inputs["Surface"])
-    card.data.materials.append(cm)
+    _add_cyclorama(scene, cream, min_z - 0.04)
 
     cam_data = bpy.data.cameras.new("HookCam")
     cam = bpy.data.objects.new("HookCam", cam_data)
@@ -450,7 +529,7 @@ def main():
     _add_area(scene, "Spec", (9, -64, 34), (6.5, 4.2), 1700, (1.0, 0.99, 0.96), target, False)
 
     ee = scene.eevee
-    samples = int(spec.get("samples") or 8)
+    samples = int(spec.get("samples") or 16)
     if hasattr(ee, "taa_render_samples"):
         ee.taa_render_samples = samples
     if hasattr(ee, "use_gtao"):
@@ -463,6 +542,16 @@ def main():
         ee.bloom_intensity = 0.08
     if hasattr(ee, "use_ssr"):
         ee.use_ssr = True
+    if hasattr(ee, "use_ssr_refraction"):
+        ee.use_ssr_refraction = True
+    if hasattr(ee, "use_taa_reprojection"):
+        ee.use_taa_reprojection = True
+    # Smooth satin: temporal AA is EEVEE's denoise; also kill sparkle from
+    # low-quality normals (the body used to read as grainy flake).
+    if hasattr(scene.render, "use_high_quality_normals"):
+        scene.render.use_high_quality_normals = True
+    if hasattr(ee, "use_shadow_jitter_viewport"):
+        ee.use_shadow_jitter_viewport = False
     if hasattr(ee, "use_shadows"):
         ee.use_shadows = True
     # Do not raytrace the HDRI sun — it casts a long rake that inflates
@@ -488,19 +577,22 @@ def main():
     thumb_s = 0.0
     thumb_out = spec.get("thumb_out") or ""
     if thumb_out:
-        # Partly reveal the cells: fade the shell and punch in on the stack.
-        fade = _principled("GhostShell", [0.07, 0.075, 0.08], metal=0.18, rough=0.4,
-                           clearcoat=0.3, alpha=0.16)
+        # Reveal the stack through a glass-like shell; keep the foot readable
+        # so base contacts stay seated instead of floating in cream.
+        glass = _ghost_glass("GhostShell")
+        foot_mat = _principled("GhostFoot", [0.08, 0.085, 0.09], metal=0.22, rough=0.38,
+                               clearcoat=0.4, alpha=0.62)
         for obj in shell_objs:
+            mat = foot_mat if obj.name == "foot" else glass
             if obj.data.materials:
-                obj.data.materials[0] = fade
+                obj.data.materials[0] = mat
             else:
-                obj.data.materials.append(fade)
+                obj.data.materials.append(mat)
         if cell_objs:
             glow = max(cell_objs, key=lambda o: (o.location.z, -abs(o.location.x), -o.location.y))
-            # Moderate emit so Filmic/AgX keeps a saturated red-orange, not white.
-            gm = _principled("RunawayCell", [0.55, 0.08, 0.02], metal=0.05, rough=0.28,
-                             emit=[1.0, 0.24, 0.035], emit_strength=1.15)
+            # White-yellow core, red-orange body — bloom + additive halos do the rest.
+            gm = _principled("RunawayCell", [0.85, 0.22, 0.04], metal=0.04, rough=0.22,
+                             emit=[1.0, 0.55, 0.12], emit_strength=3.2)
             if glow.data.materials:
                 glow.data.materials[0] = gm
             else:
@@ -508,27 +600,51 @@ def main():
             cap_name = glow.name + "_cap"
             if cap_name in bpy.data.objects:
                 cap_obj = bpy.data.objects[cap_name]
-                cm = _principled("RunawayCap", [0.9, 0.25, 0.05], metal=0.2, rough=0.22,
-                                 emit=[1.0, 0.28, 0.04], emit_strength=1.6)
+                cm = _principled("RunawayCap", [1.0, 0.82, 0.35], metal=0.15, rough=0.18,
+                                 emit=[1.0, 0.88, 0.42], emit_strength=6.5)
                 if cap_obj.data.materials:
                     cap_obj.data.materials[0] = cm
                 else:
                     cap_obj.data.materials.append(cm)
-        fade = _principled("GhostShell2", [0.07, 0.075, 0.08], metal=0.15, rough=0.45, alpha=0.10)
-        for obj in shell_objs:
-            if obj.data.materials:
-                obj.data.materials[0] = fade
+            core = glow.location + Vector((0.0, 0.0, 2.2))
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=0.55, location=core)
+            core_ob = bpy.context.active_object
+            core_ob.data.materials.append(_emission_add("GlowCore", (1.0, 0.92, 0.48), 8.5, 0.80))
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=1.55, location=glow.location + Vector((0, 0, 1.2)))
+            mid = bpy.context.active_object
+            mid.data.materials.append(_emission_add("GlowMid", (1.0, 0.40, 0.08), 3.2, 0.18))
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=2.85, location=glow.location + Vector((0, 0, 0.8)))
+            outer = bpy.context.active_object
+            outer.data.materials.append(_emission_add("GlowOuter", (1.0, 0.18, 0.04), 1.4, 0.10))
+            for other in cell_objs:
+                if other is glow:
+                    continue
+                if (other.location - glow.location).length > 2.9:
+                    continue
+                nm = _principled(other.name + "_warm", [0.35, 0.10, 0.04], metal=0.05, rough=0.36,
+                                 emit=[1.0, 0.28, 0.06], emit_strength=0.55)
+                if other.data.materials:
+                    other.data.materials[0] = nm
+                else:
+                    other.data.materials.append(nm)
         if hasattr(ee, "use_bloom"):
             ee.use_bloom = True
-            ee.bloom_threshold = 0.32
-            ee.bloom_intensity = 0.58
-            ee.bloom_radius = 8.4
-            ee.bloom_color = (1.0, 0.32, 0.06)
+            ee.bloom_threshold = 0.55
+            ee.bloom_intensity = 0.28
+            ee.bloom_radius = 7.5
+            ee.bloom_color = (1.0, 0.42, 0.10)
+        # Mild compositor glow only — EEVEE Next raytracing + a hot Glare
+        # node washed the whole pack to white on the last dry-run.
+        _enable_bloom(scene, threshold=0.55, size=7, mix=0.16)
+        if hasattr(ee, "use_ssr_refraction"):
+            ee.use_ssr_refraction = True
         try:
-            scene.view_settings.exposure = 0.25
+            scene.view_settings.exposure = 0.35
         except Exception:
             pass
-        _look_at(cam, [6.4, -16.8, 12.2], [0.0, 0.15, 2.4], 34, True)
+        # Whole pack in frame, identifying top (handle / lock / gauge) visible.
+        # No TARGET_NDC tilt — that shove put the handle off the top edge.
+        _look_at(cam, [6.8, -42.0, 1.2], [0.0, 0.0, 1.2], 36, False)
         os.makedirs(os.path.dirname(thumb_out) or ".", exist_ok=True)
         scene.render.filepath = thumb_out
         t1 = time.time()

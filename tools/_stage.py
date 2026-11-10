@@ -53,19 +53,27 @@ def hold_keys(beats, step=0.028):
     return keys
 
 
-def isolate_actions(part_names, beats, ghost=0.20, fade=0.014):
+def isolate_actions(part_names, beats, ghost=0.20, fade=0.014, ghost_for=None):
     """One alpha action per part. beats: (u0, u1, featured_set|None).
 
     featured_set is None -> everyone fully visible (assembled / overview).
     Otherwise featured parts stay at 1.0 and the rest fade to `ghost`.
+    ghost_for(name, feat, u0, u1), if set, overrides the off-target alpha
+    so a close-up can hide the shell while leaving sibling parts faintly visible.
     """
     names = list(part_names)
     actions = []
     for name in names:
         ks = []
-        for u0, u1, feat in beats:
+        for item in beats:
+            u0, u1, feat = item[0], item[1], item[2]
             on = feat is None or name in feat
-            target = 1.0 if on else ghost
+            if on:
+                target = 1.0
+            elif ghost_for is not None:
+                target = ghost_for(name, feat, u0, u1)
+            else:
+                target = ghost
             a = round(float(u0) + fade, 4)
             b = round(max(a + 0.004, float(u1) - fade * 0.5), 4)
             ks.append([a, target])
@@ -78,3 +86,27 @@ def isolate_actions(part_names, beats, ghost=0.20, fade=0.014):
             ks.append([1.0, 1.0])
         actions.append({"parts": [name], "alpha": ks, "ease": "sine"})
     return actions
+
+
+def focus_part_keys(beats):
+    """Time-keyed focus_parts list for assembly.js applyAutoFrame.
+
+    beats: iterable of (u0, u1, names|None) or (u0, names|None).
+    None = default framing (opaque parts). Consecutive identical targets
+    are coalesced. One key is emitted at each change, starting at u=0.
+    """
+    keys = []
+    for item in beats:
+        item = tuple(item)
+        if len(item) >= 3:
+            u0, _u1, feat = item[0], item[1], item[2]
+        else:
+            u0, feat = item[0], item[-1]
+        names = None if feat is None else sorted(feat)
+        if keys and keys[-1][1] == names:
+            continue
+        keys.append([round(float(u0), 5), names])
+    if keys and keys[0][0] > 0:
+        keys.insert(0, [0.0, keys[0][1]])
+    return keys
+

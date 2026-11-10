@@ -8,6 +8,12 @@ Run: python3 tools/obj_ai_glasses.py
 import json
 import math
 from pathlib import Path
+import sys
+
+_TOOLS = Path(__file__).resolve().parent
+if str(_TOOLS) not in sys.path:
+    sys.path.insert(0, str(_TOOLS))
+from _stage import focus_part_keys
 
 import numpy as np
 
@@ -694,6 +700,17 @@ cam = {
     "ease": "sine",
 }
 
+# Per-beat auto-frame: camera module / lens-stack cutaway / speakers.
+# Other beats default to the opaque assembled (or exploded) glasses.
+_FOCUS = [
+    (0.00000, 0.47277, None),
+    (0.47277, 0.52200, {"camera", "cam_ring", "cam_led"}),
+    (0.52200, 0.55693, {"cam_lens_1", "cam_lens_2", "cam_sensor", "cam_ir_led"}),
+    (0.55693, 0.61386, {"speaker_L", "speaker_R", "driver_L", "driver_R",
+                        "temple_shell_L", "temple_shell_R"}),
+    (0.61386, 1.00000, None),
+]
+
 obj = {
     "_doc": "traced wayfarer-like smart glasses, glossy #0b0b0c acetate, no brand; tools/obj_ai_glasses.py; 1 unit = 10 mm",
     "master_seconds": T,
@@ -727,6 +744,7 @@ obj = {
     "actions": actions,
     "extras": extras,
     "camera": cam,
+    "focus_parts": focus_part_keys(_FOCUS),
     "stage": {"bloom": False},
     "parts_index": {
         "front_shell": "traced wayfarer front (splined outer minus lens openings, 8 deg panto)",

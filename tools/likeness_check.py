@@ -32,6 +32,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter, ImageOps
+import cv2
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -52,19 +53,19 @@ VIEW_CAMERAS = {
         ],
         "ease": "sine",
     },
-    # Match official Meta "left side view" (3/4-from-side, temples readable).
+    # Official Meta Seitenansicht: front-right ~54° from head-on, ~14° pitch down.
     "side": {
         "keys": [
-            [0.0, [-15.3, -10.7, 11.8], [0.25, 3.20, 0.12]],
-            [1.0, [-15.3, -10.7, 11.8], [0.25, 3.20, 0.12]],
+            [0.0, [15.95, -5.41, 5.04], [0.25, 6.00, 0.20]],
+            [1.0, [15.95, -5.41, 5.04], [0.25, 6.00, 0.20]],
         ],
         "ease": "sine",
     },
-    # Official front-left 3/4 product angle (pulled back to show the full pair).
+    # Official 3/4: front-right ~48° from head-on, ~15° pitch down.
     "hook": {
         "keys": [
-            [0.0, [-11.6, -13.8, 12.6], [0.25, 2.80, 0.12]],
-            [1.0, [-11.6, -13.8, 12.6], [0.25, 2.80, 0.12]],
+            [0.0, [14.61, -7.33, 5.35], [0.25, 5.60, 0.18]],
+            [1.0, [14.61, -7.33, 5.35], [0.25, 5.60, 0.18]],
         ],
         "ease": "sine",
     },
@@ -279,14 +280,19 @@ def _bbox(mask: np.ndarray):
     return int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
 
 
-def align_masks(still_m: np.ndarray, ref_m: np.ndarray):
-    """Scale the reference silhouette to the still subject's long axis and centre it."""
+def align_masks(still_m: np.ndarray, ref_m: np.ndarray, ref_payload: np.ndarray | None = None):
+    """Scale the reference silhouette to the still subject's long axis and centre it.
+
+    If ref_payload is given (e.g. a lens mask of the same photo), it is warped
+    with the transform implied by still_m vs ref_m so holes stay registered.
+    """
     sb, rb = _bbox(still_m), _bbox(ref_m)
     if not sb or not rb:
         return still_m, np.zeros_like(still_m), sb, rb
     sh, sw = still_m.shape
     still_crop = still_m[sb[1]:sb[3], sb[0]:sb[2]]
-    ref_crop = ref_m[rb[1]:rb[3], rb[0]:rb[2]]
+    payload = ref_m if ref_payload is None else ref_payload
+    ref_crop = payload[rb[1]:rb[3], rb[0]:rb[2]]
     rh, rw = ref_crop.shape
     th, tw = still_crop.shape
     if max(rw, rh) <= 0:
@@ -314,6 +320,91 @@ def iou(a: np.ndarray, b: np.ndarray) -> float:
     inter = np.logical_and(a, b).sum()
     union = np.logical_or(a, b).sum()
     return float(inter / union) if union else 0.0
+
+
+def _two_largest(mask: np.ndarray) -> np.ndarray:
+    """Keep up to two largest connected components (the two lenses)."""
+    m = mask.astype(np.uint8)
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(m, 8)
+    if n <= 1:
+        return mask.astype(bool)
+    order = np.argsort(stats[1:, cv2.CC_STAT_AREA])[::-1] + 1
+    keep = np.zeros_like(m, dtype=bool)
+    for i in order[:2]:
+        keep |= lab == i
+    return keep
+
+
+def extract_lens_regions(outer: np.ndarray) -> np.ndarray:
+    """Inset a filled frame silhouette by ~6.1 mm (thicker at the brow).
+
+    Used to recover the official lens openings from a product photo whose
+    dark glass would otherwise merge with the acetate in a cream-distance mask.
+    """
+    ys, xs = np.where(outer)
+    if len(xs) == 0:
+        return np.zeros_like(outer, dtype=bool)
+    x0, x1 = int(xs.min()), int(xs.max())
+    y0, y1 = int(ys.min()), int(ys.max())
+    width = max(1, x1 - x0)
+    px_per_mm = width / 142.0
+    r = max(3, int(round(6.1 * px_per_mm)))
+    ker = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+    er = cv2.erode(outer.astype(np.uint8), ker)
+    dt = cv2.distanceTransform(outer.astype(np.uint8), cv2.DIST_L2, 5)
+    yy = np.arange(outer.shape[0])[:, None]
+    t = np.clip((yy - y0) / max(1, y1 - y0), 0, 1)
+    extra = np.clip((0.42 - t) / 0.42, 0, 1) * (2.8 * px_per_mm)
+    needed = r + extra
+    lenses = (er > 0) & (dt >= needed)
+    return _two_largest(lenses)
+
+
+def load_lens_mask(path: Path | None) -> np.ndarray | None:
+    if path is None or not path.exists():
+        return None
+    arr = np.asarray(Image.open(path).convert("L"))
+    mask = arr > 20
+    if not mask.any():
+        return None
+    mask = _close(mask, 1)
+    return _two_largest(mask)
+
+
+def score_lenses(still: Image.Image, still_outer: np.ndarray, ref_im: Image.Image,
+                 ref_outer: np.ndarray, still_lens: np.ndarray | None,
+                 min_iou: float, ratio_tol: float) -> dict:
+    """IoU of lens openings plus lens-area / frame-area ratio vs the ref."""
+    ref_lens = extract_lens_regions(ref_outer)
+    if still_lens is None:
+        # Fallback: geometric inset of the rebuilt silhouette (weaker than a
+        # dedicated lens-id pass, but keeps the check defined).
+        still_lens = extract_lens_regions(still_outer)
+    _, ref_lens_a, _, _ = align_masks(still_outer, ref_outer, ref_payload=ref_lens)
+    # Clip lenses to their frames so stray pixels don't inflate the union.
+    still_l = np.logical_and(still_lens, still_outer)
+    ref_l = np.logical_and(ref_lens_a, still_outer)
+    lens_iou = iou(still_l, ref_l)
+    still_ratio = float(still_l.sum() / still_outer.sum()) if still_outer.any() else 0.0
+    ref_ratio = float(ref_lens.sum() / ref_outer.sum()) if ref_outer.any() else 0.0
+    if ref_ratio > 0:
+        rel = abs(still_ratio - ref_ratio) / ref_ratio
+    else:
+        rel = 1.0
+    ratio_ok = rel <= ratio_tol
+    passed = (lens_iou >= min_iou) and ratio_ok
+    return {
+        "lens_iou": round(lens_iou, 4),
+        "lens_min_iou": min_iou,
+        "still_lens_ratio": round(still_ratio, 4),
+        "ref_lens_ratio": round(ref_ratio, 4),
+        "lens_ratio_err": round(rel, 4),
+        "lens_ratio_tol": ratio_tol,
+        "lens_ratio_ok": ratio_ok,
+        "pass": passed,
+        "still_lens": still_l,
+        "ref_lens": ref_l,
+    }
 
 
 def outline(mask: np.ndarray) -> np.ndarray:
@@ -458,6 +549,12 @@ def render_view_stills(sb: dict, sb_path: Path, views: list[dict], dest_dir: Pat
         params["hero_view"] = False
         params["frame_dolly"] = 1.0
         params["view_offset"] = float(view.get("view_offset", 0.0))
+        if view.get("lens") is not None:
+            params["lens"] = view["lens"]
+        elif name in ("side", "hook"):
+            params["lens"] = 52
+        if view.get("cam_roll") is not None:
+            params["cam_roll"] = view["cam_roll"]
         params["push_in"] = False
         params["window"] = [u, u + 0.00015]
         # Neutral pose so front/side silhouettes are not yawed by the hook root.
@@ -499,8 +596,24 @@ def render_view_stills(sb: dict, sb_path: Path, views: list[dict], dest_dir: Pat
             "seconds": 0.04,
             "out": str(mask_out),
         })
+        lens_out = None
+        if view.get("lens_min_iou") is not None or name == "front":
+            lens_params = copy.deepcopy(mask_params)
+            lens_params["mask_parts"] = list(view.get("lens_parts") or [
+                "lens_L", "lens_R", "lens_grad_L", "lens_grad_R",
+            ])
+            lens_out = work / f"{name}_lenses"
+            jobs.append({
+                "template": visual.get("template") or "assembly",
+                "params": lens_params,
+                "width": width,
+                "height": height,
+                "fps": 30,
+                "seconds": 0.04,
+                "out": str(lens_out),
+            })
         meta.append({"name": name, "out": out, "mask_out": mask_out,
-                     "width": width, "height": height})
+                     "lens_out": lens_out, "width": width, "height": height})
     if not jobs:
         return {}
     (work / "jobs.json").write_text(json.dumps(jobs))
@@ -521,6 +634,11 @@ def render_view_stills(sb: dict, sb_path: Path, views: list[dict], dest_dir: Pat
         if mask_frames:
             Image.open(mask_frames[0]).convert("RGB").save(
                 dest_dir / f"{row['name']}_mask.png")
+        if row.get("lens_out"):
+            lens_frames = sorted(list(row["lens_out"].glob("*.jpg")) + list(row["lens_out"].glob("*.png")))
+            if lens_frames:
+                Image.open(lens_frames[0]).convert("RGB").save(
+                    dest_dir / f"{row['name']}_lenses.png")
     return written
 
 
@@ -625,6 +743,41 @@ def run(sb_path: Path, still_path: Path | None = None, ref_path: Path | None = N
                             overlay_name=f"overlay_{name}.jpg")
             vr["name"] = name
             vr["required"] = required
+            lens_min = view.get("lens_min_iou")
+            if lens_min is None and name == "front" and (lk.get("lens") or {}).get("min_iou") is not None:
+                lens_min = (lk.get("lens") or {}).get("min_iou")
+            if lens_min is not None:
+                ratio_tol = float(view.get("lens_ratio_tol")
+                                  or (lk.get("lens") or {}).get("ratio_tol")
+                                  or 0.10)
+                still_im = _load_rgb(still_file)
+                id_path = companion_id_mask(still_file)
+                still_outer = mask_from_id_image(Image.open(id_path)) if id_path else subject_mask(still_im)
+                ref_im = Image.open(refs[0])
+                ref_cache = refs[0].with_name(refs[0].stem + "_rembg.png")
+                ref_outer = photo_mask(ref_im, cache_path=ref_cache)
+                still_lens = load_lens_mask(still_file.with_name(f"{name}_lenses.png"))
+                lr = score_lenses(still_im, still_outer, ref_im, ref_outer,
+                                  still_lens, float(lens_min), ratio_tol)
+                # Save a lens-mask overlay (ref cyan / rebuild magenta) for compare_ref.
+                sl, rl = lr.pop("still_lens"), lr.pop("ref_lens")
+                overlay = still_im.convert("RGBA")
+                arr = np.asarray(overlay).copy()
+                only_s = np.logical_and(sl, np.logical_not(rl))
+                only_r = np.logical_and(rl, np.logical_not(sl))
+                both = np.logical_and(sl, rl)
+                arr[only_s] = (arr[only_s] * 0.45 + np.array([200, 40, 160, 255]) * 0.55).astype(np.uint8)
+                arr[only_r] = (arr[only_r] * 0.45 + np.array([30, 170, 230, 255]) * 0.55).astype(np.uint8)
+                arr[both] = (arr[both] * 0.40 + np.array([40, 200, 90, 255]) * 0.60).astype(np.uint8)
+                lens_overlay = out_dir / f"overlay_{name}_lenses.jpg"
+                Image.fromarray(arr).convert("RGB").save(lens_overlay, quality=90)
+                lr["overlay"] = str(lens_overlay)
+                vr["lens"] = lr
+                if vr.get("required", True):
+                    all_pass = all_pass and lr["pass"]
+                    if not lr["pass"]:
+                        vr["status"] = "fail"
+                        vr["pass"] = False
             view_reports.append(vr)
             if required:
                 worst_iou = min(worst_iou, vr["best_iou"])
@@ -698,6 +851,12 @@ def main(argv=None):
             print(f"  [{vr['name']:8s} {flag}] {vr['status'].upper():4s}  "
                   f"IoU {vr['best_iou']:.3f}  fill {vr.get('still_fill')}  "
                   f"vs {Path(vr['best_ref']).name}")
+            if vr.get("lens"):
+                ln = vr["lens"]
+                print(f"           lens IoU {ln['lens_iou']:.3f} (gate {ln['lens_min_iou']:.2f})  "
+                      f"ratio {ln['still_lens_ratio']:.3f} vs ref {ln['ref_lens_ratio']:.3f}  "
+                      f"{'OK' if ln['lens_ratio_ok'] else 'RATIO FAIL'}  "
+                      f"{'PASS' if ln['pass'] else 'FAIL'}")
     else:
         for row in rep.get("scores") or []:
             print(f"  {row['iou']:.3f}  {Path(row['ref']).name}")

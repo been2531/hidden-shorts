@@ -870,11 +870,13 @@ SAFE_W_FRAC = 0.84   # x 8-92%
 SAFE_H_FRAC = 0.56   # y 8-64%
 
 
-def solid_focus_stats(im, dist_min=SOLID_DIST):
+def solid_focus_stats(im, dist_min=SOLID_DIST, caption_clip=True):
     """Centroid and bbox of solid (non-ghost) subject pixels, normalized 0-1.
 
     Pixels farther than dist_min from cream count as the focus mask. Faint
     ghost siblings (opacity ~0.08) sit well below this threshold.
+    caption_clip hides the lower 36% (burnt-in captions / Shorts rail) —
+    turn it off for uncaptioned Blender stills and thumbnail drafts.
     """
     from PIL import Image
     import numpy as np
@@ -887,7 +889,8 @@ def solid_focus_stats(im, dist_min=SOLID_DIST):
         m = m.copy()
         # Encoded mp4s include burnt-in captions in the lower band and the
         # Shorts button rail. Those must not drive the focus centroid.
-        m[int(h * 0.64):, :] = False
+        if caption_clip:
+            m[int(h * 0.64):, :] = False
         m[:, :max(1, int(w * 0.04))] = False
         m[:, int(w * 0.96):] = False
         return m
@@ -1096,6 +1099,161 @@ def hook_realism_issues(im):
             f"hook realism: no contact shadow "
             f"(soft-shadow area {float(soft.mean()):.4f} of frame)"
         )
+    why.extend(hook_background_issues(im))
+    return why
+
+
+def hook_background_issues(im):
+    """Fail a visible horizon / banding line across the cream cyclorama."""
+    from PIL import Image
+    import numpy as np
+    if im is None:
+        return ["hook background: no image"]
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    h, w = arr.shape[:2]
+    luma = arr.mean(-1)
+    cream = np.array(CREAM, dtype=np.float32)
+    dist = np.abs(arr - cream).sum(-1)
+    # Void + near-cream bands (a leftover horizon is slightly off-cream).
+    # Exclude the dark product itself.
+    bg = (dist < 140) & (luma > 155)
+    d = np.abs(np.diff(luma, axis=0))
+    both = bg[:-1] & bg[1:]
+    gutter = max(8, int(w * 0.16))
+    best = 0.0
+    best_y = 0
+    best_span = 0.0
+    for y in range(h - 1):
+        m = both[y]
+        n = int(m.sum())
+        if n < w * 0.40:
+            continue
+        left = m[:gutter]
+        right = m[-gutter:]
+        if int(left.sum()) < gutter * 0.55 or int(right.sum()) < gutter * 0.55:
+            continue
+        left_d = float(d[y, :gutter][left].mean()) if left.any() else 0.0
+        right_d = float(d[y, -gutter:][right].mean()) if right.any() else 0.0
+        # A true cyclorama seam crosses both side gutters. A contact shadow
+        # sits under the product in the center and must not trip this.
+        step = min(left_d, right_d)
+        if step > best:
+            best = step
+            best_y = y
+            best_span = n / float(w)
+    if best >= 5.5:
+        return [
+            f"hook background: horizontal seam/band at y={best_y / max(h, 1):.2f} "
+            f"(row delta {best:.1f}, span {best_span:.2f})"
+        ]
+    return []
+
+
+
+def thumbnail_issues(im):
+    """Draft-thumbnail gates: top not cropped, glow halo present, no floaters."""
+    from PIL import Image
+    import numpy as np
+    if im is None:
+        return ["thumbnail: no image"]
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    h, w = arr.shape[:2]
+    cream = np.array(CREAM, dtype=np.float32)
+    dist = np.abs(arr - cream).sum(-1)
+    mask = dist > 48
+    why = []
+    if int(mask.sum()) < 80:
+        return ["thumbnail: no subject against cream"]
+    ys, xs = np.nonzero(mask)
+    # A real cut puts a wide slice of the subject on the top edge.
+    # A single bloom/glass pixel at y=0 is not a crop of the identifying top.
+    top_px = max(2, int(h * 0.02))
+    inset = max(1, int(w * 0.08))
+    top_mid = mask[:top_px, inset:max(inset + 1, w - inset)]
+    if float(top_mid.mean()) > 0.06:
+        why.append("thumbnail: subject cropped at top (identifying top cut off)")
+    y0 = float(ys.min()) / h
+    y1 = float(ys.max()) / h
+    if y0 < 0.012 and (y1 - y0) > 0.25 and float(top_mid.mean()) > 0.03:
+        why.append("thumbnail: top 10% of the product is cropped")
+    r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
+    hot = (r > 140) & (r > g + 10) & (r > b + 16) & (dist > 40)
+    hot[int(h * 0.70):, :] = False
+    if float(hot.mean()) < 0.004:
+        why.append("thumbnail: no runaway glow")
+    else:
+        hl = luma = (0.22 * r + 0.72 * g + 0.06 * b)
+        core = hot & (hl >= np.percentile(hl[hot], 80))
+        # Halo: warm pixels just outside the hot core.
+        try:
+            from scipy import ndimage as ndi
+            dil = ndi.binary_dilation(hot, iterations=6)
+        except Exception:
+            dil = hot.copy()
+            dil[1:-1, 1:-1] = dil[1:-1, 1:-1] | hot[:-2, 1:-1] | hot[2:, 1:-1] | hot[1:-1, :-2] | hot[1:-1, 2:]
+            for _ in range(5):
+                nxt = dil.copy()
+                nxt[1:-1, 1:-1] = (
+                    nxt[1:-1, 1:-1] | dil[:-2, 1:-1] | dil[2:, 1:-1] | dil[1:-1, :-2] | dil[1:-1, 2:]
+                )
+                dil = nxt
+        ring = dil & (~hot) & (r > g + 4) & (r > 90)
+        if float(ring.mean()) < 0.003:
+            why.append("thumbnail: glow has no bloom/halo around the hot cell")
+        if int(core.sum()) >= 12:
+            core_g = float(g[core].mean())
+            core_r = float(r[core].mean())
+            edge = hot & (~core)
+            if int(edge.sum()) >= 12:
+                edge_g = float(g[edge].mean())
+                if core_g / max(core_r, 1) + 0.04 < edge_g / max(float(r[edge].mean()), 1):
+                    # core should be yellower (higher G/R) than the red edge
+                    pass
+                if core_g < 90:
+                    why.append("thumbnail: glow core is not a white-yellow hot spot")
+    # Floating parts: a small connected component fully below the main body.
+    # Work on a downscaled mask so a 1080x1920 subject is not a Python BFS.
+    if max(h, w) > 360:
+        step = max(1, int(round(max(h, w) / 320.0)))
+        sm = mask[::step, ::step]
+        hs, ws = sm.shape
+    else:
+        sm = mask
+        hs, ws = h, w
+        step = 1
+    seen = np.zeros_like(sm, dtype=bool)
+    blobs = []
+    ys, xs = np.nonzero(sm)
+    h, w = hs, ws
+    mask = sm
+    for y, x in zip(ys.tolist(), xs.tolist()):
+        if seen[y, x]:
+            continue
+        stack = [(y, x)]
+        seen[y, x] = True
+        cells = [(y, x)]
+        while stack:
+            cy, cx = stack.pop()
+            for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
+                if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not seen[ny, nx]:
+                    seen[ny, nx] = True
+                    stack.append((ny, nx))
+                    cells.append((ny, nx))
+        ys_b = [c[0] for c in cells]
+        blobs.append((len(cells), min(ys_b), max(ys_b)))
+        if len(blobs) > 24:
+            break
+    if blobs:
+        blobs.sort(reverse=True)
+        main = blobs[0]
+        for area, by0, by1 in blobs[1:]:
+            if area < 0.12 * main[0] and by0 > main[2] + max(3, int(h * 0.012)):
+                why.append("thumbnail: floating part below the product")
+                break
     return why
 
 

@@ -13,7 +13,7 @@ from pathlib import Path
 _TOOLS = Path(__file__).resolve().parent
 if str(_TOOLS) not in sys.path:
     sys.path.insert(0, str(_TOOLS))
-from _stage import exploded_pos, hold_keys, isolate_actions
+from _stage import exploded_pos, hold_keys, isolate_actions, focus_part_keys
 
 T = 39.0
 CREAM = [0.957, 0.937, 0.894]
@@ -275,6 +275,7 @@ obj = {
     "parts": parts,
     "actions": actions,
     "camera": cam,
+    "focus_parts": focus_part_keys((a, b, f) for (a, b), f in zip(W, FEAT)),
     "stage": {"bloom": False},
     "parts_index": {
         "housing": "black 3.5-inch plastic shell (ghost)",

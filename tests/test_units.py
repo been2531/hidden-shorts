@@ -736,8 +736,30 @@ def test_hook_realism_and_shadow_key():
     assert sh != cream and sh[0] < 200
     with tempfile.TemporaryDirectory() as td:
         dest = compose_thumbnail(lit, P(td) / "t.jpg", min_h=0.62)
-        st = solid_focus_stats(Image.open(dest))
+        st = solid_focus_stats(Image.open(dest), caption_clip=False)
         assert st and st["bh"] >= 0.58
+
+    # Horizontal backdrop seam must fail the background gate.
+    from tools.frame_check import hook_background_issues, thumbnail_issues
+    seam = Image.new("RGB", (200, 360), cream)
+    ImageDraw.Draw(seam).rectangle((70, 60, 130, 220), fill=(72, 74, 78))
+    ImageDraw.Draw(seam).line((0, 140, 199, 140), fill=(210, 204, 192), width=3)
+    assert hook_background_issues(seam), "expected a seam to be detected"
+    assert not hook_background_issues(lit)
+
+    # Thumbnail: cropped top, flat orange block, floating nugget.
+    crop = Image.new("RGB", (200, 360), cream)
+    ImageDraw.Draw(crop).rectangle((40, 0, 160, 300), fill=(70, 72, 76))
+    assert any("cropped" in w for w in thumbnail_issues(crop))
+    good_t = Image.new("RGB", (200, 360), cream)
+    ImageDraw.Draw(good_t).rectangle((50, 40, 150, 300), fill=(70, 72, 76))
+    ImageDraw.Draw(good_t).ellipse((85, 90, 115, 160), fill=(255, 230, 120))
+    ImageDraw.Draw(good_t).ellipse((70, 80, 130, 190), fill=(255, 80, 20))
+    # redraw core on top so the hottest spot is white-yellow
+    ImageDraw.Draw(good_t).ellipse((88, 100, 112, 140), fill=(255, 230, 120))
+    floaty = good_t.copy()
+    ImageDraw.Draw(floaty).rectangle((90, 330, 110, 350), fill=(180, 150, 60))
+    assert any("floating" in w for w in thumbnail_issues(floaty))
 
 
 def test_blender_hook_2d_push_and_fallback():
