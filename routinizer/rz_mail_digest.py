@@ -132,7 +132,7 @@ def tick(dry=False, now=None, send=None, notify=None):
     if st.get("pending"):
         for rec in list(st["pending"]):
             item = NT.item_from_alert(rec, now=now, st={})
-            if item and item["status"] not in NT.IMMEDIATE:
+            if item and not NT.should_send_now(item):
                 NT.queue_digest(item)
         st["pending"] = []
     new = read_new(st)
@@ -144,12 +144,13 @@ def tick(dry=False, now=None, send=None, notify=None):
         item = NT.item_from_alert(rec, now=now, st=st)
         if not item: continue
         k = f"{rec.get('kind')}:{rec.get('key', rec.get('message', '')[:80])}"
-        if k in seen and item["status"] not in NT.IMMEDIATE: continue
-        if item["status"] in NT.IMMEDIATE and seen.get(k) == item["status"]: continue
+        now_flag = NT.should_send_now(item)
+        if k in seen and not now_flag: continue
+        if now_flag and seen.get(k) == item["status"]: continue
         seen[k] = item["status"]
         if notify:
             notify(item)
-        if item["status"] in NT.IMMEDIATE:
+        if now_flag:
             if not skip_net:
                 NT.notify(item, dry_run=dry)
             immediate += 1

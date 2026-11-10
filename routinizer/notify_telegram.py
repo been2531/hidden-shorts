@@ -10,9 +10,12 @@ logged, or committed.
   notify_telegram.py weekly [--dry-run]
   notify_telegram.py retry-fallback [--dry-run]
 
-❌ 실패 and 🙋 결정 필요 are sent immediately. ✅ 완료 and ⚠️ 주의 are queued and
-flushed as one daily digest at 21:00 KST (one line per bot). A weekly per-channel
-performance summary is sent Monday 21:00 KST from existing stats files.
+Send immediately (explicit item["immediate"] or should_send_now):
+  every ❌ 실패 and 🙋 결정 필요;
+  X intent links (x.com/intent) as the single line "X에 바로 올리기: {URL}" (no preview);
+  buy alerts; uploaded/scheduled/cover_needed items that carry a video link.
+✅ 완료 and ⚠️ 주의 with no action (render done, stats) go to the 21:00 KST digest
+(one line per bot). Weekly per-channel summary: Monday 21:00 KST.
 """
 from __future__ import annotations
 
@@ -50,9 +53,16 @@ ASK_KINDS = {
     "rig3d_ready_for_review",
 }
 OK_KINDS = {
-    "episode_ready", "gf_episode_ready", "auto_uploaded", "scheduled", "weekly_stats_ready",
+    "episode_ready", "gf_episode_ready", "auto_uploaded", "scheduled", "published",
+    "weekly_stats_ready", "cover_needed",
 }
 SKIP_KINDS = {"watcher_reloaded"}
+# Always immediate, even when the status is ✅/⚠️.
+IMMEDIATE_KINDS = {"buy_alert", "buy", "x_intent", "x_post"}
+# Immediate only when the item carries a tap-now link (YouTube / shorts / studio / x.com/intent).
+LINK_IMMEDIATE_KINDS = {"auto_uploaded", "scheduled", "published", "cover_needed", "upload"}
+INTENT_RE = re.compile(r"https?://(?:www\.)?(?:x\.com|twitter\.com)/intent", re.I)
+YT_RE = re.compile(r"https?://(?:www\.)?(?:youtu\.be/|youtube\.com/(?:watch|shorts|live))", re.I)
 AUTH_RE = re.compile(r"token|auth|oauth|invalid_grant|reauth|credential|unauthori[sz]ed", re.I)
 FAIL_HINT = re.compile(r"upload_fail|upload_refused|qa_fail|qc fail|publish_fail|render_fail", re.I)
 ASK_HINT = re.compile(r"approval|승인|thumb_needed|결정", re.I)
@@ -68,6 +78,8 @@ KO_TITLE = {
     "rig3d_ready_for_review": "GymForm 검토", "rig3d_needs_ai": "GymForm QC 실패",
     "watcher_error": "워처 오류", "watcher_restarted": "워처 재시작",
     "ggt_template_drift": "템플릿 불일치",
+    "cover_needed": "커버 필요", "published": "공개", "buy_alert": "매수 알림",
+    "x_intent": "X 업로드", "x_post": "X 업로드",
 }
 
 
@@ -187,6 +199,38 @@ def extract_link(rec):
     return m.group(0) if m else ""
 
 
+def should_send_now(item):
+    """True when 중현 님 must see or tap this now (not the 21:00 digest)."""
+    if item.get("immediate") is True:
+        return True
+    status = item.get("status")
+    stt = normalize_status(status) if status else map_status(item)
+    if stt in (FAIL, ASK):
+        return True
+    kind = str(item.get("kind") or "")
+    if kind in IMMEDIATE_KINDS:
+        return True
+    link = item.get("link") or extract_link(item)
+    blob = " ".join(str(item.get(k) or "") for k in ("link", "url", "message", "result", "text"))
+    if INTENT_RE.search(link or "") or INTENT_RE.search(blob):
+        return True
+    if kind in LINK_IMMEDIATE_KINDS and (link or YT_RE.search(blob)):
+        return True
+    return False
+
+
+def is_x_intent_item(item):
+    kind = str(item.get("kind") or "")
+    if kind in ("x_intent", "x_post") or item.get("x_intent"):
+        return True
+    link = item.get("link") or extract_link(item)
+    return bool(INTENT_RE.search(link or ""))
+
+
+def format_x_intent(link):
+    return f"X에 바로 올리기: {link}"
+
+
 def item_from_alert(rec, now=None, st=None):
     status = map_status(rec, st=st, now=now)
     if not status:
@@ -201,12 +245,16 @@ def item_from_alert(rec, now=None, st=None):
         todo = "승인 또는 확인"
     elif status == FAIL and kind == "disk_critical":
         todo = "디스크 정리"
-    return {
+    item = {
         "status": status, "title": title, "bot": bot_name(rec),
         "action": title, "result": result, "link": extract_link(rec),
         "todo": todo, "kind": kind, "key": rec.get("key"),
         "at": (now or dt.datetime.now(KST)).isoformat(timespec="seconds"),
     }
+    item["immediate"] = should_send_now(item)
+    if item["immediate"] and not item.get("todo") and item["kind"] in LINK_IMMEDIATE_KINDS:
+        item["todo"] = "링크 확인"
+    return item
 
 
 def digest_result_lines(items):
@@ -249,20 +297,23 @@ def _http(req, timeout=30):
         return 0, {"error": type(e).__name__}
 
 
-def send_text(text, dry_run=False, creds=None):
+def send_text(text, dry_run=False, creds=None, disable_preview=False):
     """POST sendMessage. Never logs token or chat_id. Retries 429/5xx; else queues."""
     text = (text or "").strip()
     if len(text) > MAX_LEN:
         text = text[:MAX_LEN - 20] + "\n…(잘림)"
     if dry_run:
-        return {"sent": False, "dry_run": True, "chars": len(text)}
+        return {"sent": False, "dry_run": True, "chars": len(text), "disable_preview": bool(disable_preview)}
     try:
         creds = creds or load_creds()
     except FileNotFoundError as e:
         _fallback({"text": text, "reason": "creds_missing"})
         return {"sent": False, "error": "creds_missing", "queued": True}
     url = f"https://api.telegram.org/bot{creds['token']}/sendMessage"
-    payload = json.dumps({"chat_id": creds["chat_id"], "text": text}).encode()
+    body = {"chat_id": creds["chat_id"], "text": text}
+    if disable_preview:
+        body["disable_web_page_preview"] = True
+    payload = json.dumps(body).encode()
     wait = 1.0
     last = {}
     for attempt in range(5):
@@ -354,14 +405,22 @@ def flush_digest(dry_run=False, now=None):
 
 
 def notify(item, dry_run=False, force=False):
-    """Send immediately if ❌/🙋 (or force); otherwise queue for the 21:00 digest."""
+    """Send immediately if should_send_now/force; X intent is a single-line message."""
     status = normalize_status(item.get("status"))
     item = dict(item, status=status)
+    if is_x_intent_item(item):
+        link = item.get("link") or extract_link(item)
+        text = format_x_intent(link)
+        r = send_text(text, dry_run=dry_run, disable_preview=True)
+        r["immediate"] = True
+        r["x_intent"] = True
+        r["text"] = text if dry_run else None
+        return r
     text = format_message(status, item.get("title") or item.get("action") or "알림",
                           item.get("bot") or "Routinizer", item.get("action") or item.get("title") or "알림",
                           result=item.get("result") or "", link=item.get("link") or "",
                           todo=item.get("todo") or "")
-    if force or status in IMMEDIATE:
+    if force or should_send_now(item):
         r = send_text(text, dry_run=dry_run)
         r["immediate"] = True
         r["text"] = text if dry_run else None

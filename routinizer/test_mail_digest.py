@@ -73,5 +73,21 @@ class T(unittest.TestCase):
         self.assertNotIn("ya29.abcdefghij", self.items[0]["result"])
 
 
+
+    def test_upload_and_cover_with_link_immediate(self):
+        self.add(kind="auto_uploaded", key="a", severity="info", message="uploaded https://youtu.be/abcdefghijk",
+                 watcher="rz_auto_upload", url="https://youtu.be/abcdefghijk")
+        self.add(kind="cover_needed", key="c", severity="info", message="set cover",
+                 watcher="rz_auto_upload", url="https://youtube.com/shorts/abcdefghijk")
+        self.add(kind="episode_ready", key="e", severity="info", message="rendered", watcher="hidden_render")
+        r = self.M.tick(now=self.now, notify=self.fake)
+        kinds = {i["kind"]: i for i in self.items}
+        self.assertTrue(self.NT.should_send_now(kinds["auto_uploaded"]))
+        self.assertTrue(self.NT.should_send_now(kinds["cover_needed"]))
+        self.assertFalse(self.NT.should_send_now(kinds["episode_ready"]))
+        self.assertGreaterEqual(r["immediate"], 2)
+        self.assertGreaterEqual(r["queued"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

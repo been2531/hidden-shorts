@@ -82,5 +82,52 @@ class T(unittest.TestCase):
         self.assertEqual(self.NT.bot_name({"watcher": "rz_backup"}), "Routinizer")
 
 
+
+    def test_should_send_now_kinds(self):
+        NT = self.NT
+        self.assertTrue(NT.should_send_now({"status": NT.FAIL, "kind": "qa_fail"}))
+        self.assertTrue(NT.should_send_now({"status": NT.ASK, "kind": "thumb_needed"}))
+        self.assertTrue(NT.should_send_now({"status": NT.OK, "kind": "buy_alert", "result": "ONDS below_4.6"}))
+        self.assertTrue(NT.should_send_now({"status": NT.OK, "kind": "auto_uploaded",
+                                            "link": "https://youtu.be/abcdefghijk"}))
+        self.assertTrue(NT.should_send_now({"status": NT.OK, "kind": "cover_needed",
+                                            "url": "https://youtube.com/shorts/abcdefghijk"}))
+        self.assertTrue(NT.should_send_now({"status": NT.OK, "kind": "scheduled",
+                                            "message": "set https://youtube.com/watch?v=abcdefghijk"}))
+        self.assertTrue(NT.should_send_now({"status": NT.OK, "link": "https://x.com/intent/tweet?text=hi"}))
+        self.assertFalse(NT.should_send_now({"status": NT.OK, "kind": "auto_uploaded", "message": "uploaded"}))
+        self.assertFalse(NT.should_send_now({"status": NT.OK, "kind": "episode_ready"}))
+        self.assertFalse(NT.should_send_now({"status": NT.OK, "kind": "weekly_stats_ready"}))
+        self.assertFalse(NT.should_send_now({"status": NT.WARN, "kind": "ggt_template_drift"}))
+        item = NT.item_from_alert({"kind": "auto_uploaded", "message": "up", "url": "https://youtu.be/abcdefghijk",
+                                   "watcher": "rz_auto_upload"})
+        self.assertTrue(item["immediate"])
+
+    def test_x_intent_dry_run_format(self):
+        sent = []
+        self.NT.send_text = lambda text, dry_run=False, creds=None, disable_preview=False: (
+            sent.append((text, disable_preview)) or {"sent": False, "dry_run": dry_run})
+        url = "https://x.com/intent/tweet?text=hello"
+        r = self.NT.notify({"status": self.NT.OK, "kind": "x_intent", "link": url,
+                            "title": "should not appear", "bot": "Routinizer",
+                            "result": "card"}, dry_run=True)
+        self.assertTrue(r.get("immediate")); self.assertTrue(r.get("x_intent"))
+        self.assertEqual(sent, [("X에 바로 올리기: " + url, True)])
+        self.assertNotIn("봇:", sent[0][0]); self.assertNotIn("card", sent[0][0])
+
+    def test_notify_upload_link_immediate_dry(self):
+        sent = []
+        self.NT.send_text = lambda text, dry_run=False, creds=None, disable_preview=False: (
+            sent.append(text) or {"sent": False, "dry_run": dry_run})
+        r = self.NT.notify({"status": self.NT.OK, "kind": "auto_uploaded", "title": "업로드",
+                            "bot": "Hidden Systems", "action": "업로드", "result": "hs_016",
+                            "link": "https://youtu.be/abcdefghijk"}, dry_run=True)
+        self.assertTrue(r.get("immediate")); self.assertEqual(len(sent), 1)
+        self.assertIn("https://youtu.be/abcdefghijk", sent[0])
+        r2 = self.NT.notify({"status": self.NT.OK, "kind": "episode_ready", "title": "에피소드 준비",
+                             "bot": "Hidden Systems", "action": "렌더", "result": "hs_016"}, dry_run=True)
+        self.assertTrue(r2.get("queued")); self.assertEqual(len(sent), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
