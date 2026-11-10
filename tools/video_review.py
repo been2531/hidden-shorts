@@ -50,6 +50,9 @@ def checklist(metrics: dict) -> str:
     lines.append(_item("Focus contrast/saturation against cream",
                        not any("washed-out" in w for w in encoded_why),
                        "; ".join(w for w in encoded_why if "washed-out" in w)[:200]))
+    lines.append(_item("Hook-to-next-shot scale, position, and grade",
+                       not any("hook-to-next" in w for w in encoded_why),
+                       "; ".join(w for w in encoded_why if "hook-to-next" in w)[:200]))
     lines.append(_item("Camera path / one excursion", bool(checks.get("camera_path_ok", True))))
     lines.append(_item("Story: assembled hook, explode, reassembled end",
                        bool(checks.get("story_hook_assembled", True)

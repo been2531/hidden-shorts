@@ -856,6 +856,9 @@ SOLID_DIST = 155
 ENCODED_DRIFT_MAX = 0.03
 ENCODED_CUT_SCALE_MAX = 1.50
 SCALE_MONO_TOL = 0.01
+HOOK_CUT_SCALE_MAX = 1.20
+HOOK_CUT_CENTROID_MAX = 0.06
+HOOK_CUT_COLOR_MAX = 48.0
 ENCODED_FILL_MIN = 0.65
 GLOW_AREA_MIN = 0.02
 FOCUS_SAT_MIN = 0.16
@@ -992,6 +995,62 @@ def scale_ratio(a, b):
     if min(sa, sb) <= 1e-6:
         return 1.0
     return max(sa, sb) / min(sa, sb)
+
+
+def subject_mean_rgb(im, dist_min=48):
+    """Mean RGB of pixels that are not the cream studio backdrop."""
+    from PIL import Image
+    import numpy as np
+    if im is None:
+        return None
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB"))
+    dist = np.abs(arr.astype(np.int16) - np.array(CREAM, dtype=np.int16)).sum(axis=2)
+    mask = dist > dist_min
+    if int(mask.sum()) < 50:
+        return None
+    return arr[mask].mean(axis=0)
+
+
+def hook_cut_issues(hook_end, next_start, hook_im=None, next_im=None):
+    """Reasons the Blender/Three.js hook cut onto beat 2 is jarring.
+
+    Empty list means scale, position, fill and grade all match.
+    """
+    why = []
+    if not hook_end or not next_start:
+        return ["hook-to-next: missing focus stats"]
+    ratio = scale_ratio(hook_end, next_start)
+    if ratio > HOOK_CUT_SCALE_MAX + 1e-9:
+        why.append(
+            f"hook-to-next scale changes {ratio:.2f}x (max {HOOK_CUT_SCALE_MAX:.2f}x)"
+        )
+    dxy = ((float(hook_end.get("cx") or 0) - float(next_start.get("cx") or 0)) ** 2
+           + (float(hook_end.get("cy") or 0) - float(next_start.get("cy") or 0)) ** 2) ** 0.5
+    if dxy > HOOK_CUT_CENTROID_MAX + 1e-9:
+        why.append(
+            f"hook-to-next centroid jumps {dxy:.3f} of frame "
+            f"(max {HOOK_CUT_CENTROID_MAX})"
+        )
+    hf = hook_end.get("safe_fill")
+    if hf is None:
+        hf = safe_box_fill(hook_end)
+    if hf < ENCODED_FILL_MIN - 1e-9:
+        why.append(
+            f"hook-to-next hook fill {hf:.3f} < {ENCODED_FILL_MIN:.2f}"
+        )
+    if hook_im is not None and next_im is not None:
+        a = subject_mean_rgb(hook_im)
+        b = subject_mean_rgb(next_im)
+        if a is not None and b is not None:
+            delta = float(abs(a - b).sum())
+            if delta > HOOK_CUT_COLOR_MAX + 1e-9:
+                why.append(
+                    f"hook-to-next color grade delta {delta:.1f} "
+                    f"(max {HOOK_CUT_COLOR_MAX:.0f})"
+                )
+    return why
 
 
 def extract_video_frame(mp4, t, path, fps=24):
@@ -1192,6 +1251,32 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
                     f"cut {i - 1}->{i} ({prev['label']}->{cur['label']}) "
                     f"encoded scale changes {ratio:.2f}x (max {cut_scale_max}x)"
                 )
+    if len(frame_rows) >= 2:
+        hook_end = (frame_rows[0]["stats"] or {}).get("end")
+        nxt_start = (frame_rows[1]["stats"] or {}).get("start")
+        him = (frame_rows[0]["paths"] or {}).get("end")
+        nim = (frame_rows[1]["paths"] or {}).get("start")
+        hook_im = nxt_im = None
+        try:
+            from PIL import Image as _Im
+            if him and Path(him).exists():
+                hook_im = _Im.open(him)
+            if nim and Path(nim).exists():
+                nxt_im = _Im.open(nim)
+        except Exception:
+            hook_im = nxt_im = None
+        cut_why = hook_cut_issues(hook_end, nxt_start, hook_im, nxt_im)
+        if hook_end and nxt_start:
+            rec = {
+                "scale": round(scale_ratio(hook_end, nxt_start), 3),
+                "centroid": round(
+                    ((float(hook_end.get("cx") or 0) - float(nxt_start.get("cx") or 0)) ** 2
+                     + (float(hook_end.get("cy") or 0) - float(nxt_start.get("cy") or 0)) ** 2) ** 0.5,
+                    4,
+                ),
+            }
+            shots[1]["hook_cut"] = rec
+        why.extend(cut_why)
     strip = None
     if strip_path or frame_rows:
         dest = Path(strip_path) if strip_path else work_dir / "scrub_strip.jpg"

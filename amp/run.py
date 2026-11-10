@@ -31,6 +31,10 @@ def produce(sb_path, sb, out, dmin=45, dmax=90, verbose=False):
         if verbose: print(json.dumps(log, indent=2, default=str))
         return log
     t = time.time(); log["shots"] = shots.resolve(sb); step("shots", t)
+    t = time.time()
+    from tools.blender_hook import apply_hybrid_hook
+    log["blender_hook"] = apply_hybrid_hook(sb, out)
+    step("blender_hook", t)
     # Mechanism beats (scene "beat": "mechanism") explain the principle: slower read + a held pause after the line, so the
     # viewer sees each state (press -> cam turns -> locks -> press again -> retracts). Defaults MECH_SPEED / MECH_PAUSE;
     # storyboard "mechanism": {"speed_factor": .., "pause_s": ..} or per-scene "speed" / "pause_after" override.

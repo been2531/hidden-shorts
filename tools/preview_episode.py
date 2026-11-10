@@ -62,6 +62,7 @@ def main():
         "publish_status": log.get("publish_status"),
         "alert": log.get("alert"),
         "video_review": log.get("video_review"),
+        "blender_hook": log.get("blender_hook"),
         "steps": log.get("steps"),
         "spans": log.get("spans"),
         "word_timing_source": log.get("word_timing_source"),

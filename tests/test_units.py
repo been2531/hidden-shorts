@@ -679,6 +679,82 @@ def test_focus_quality_qa():
     tiny = [{"scale": 1.00}, {"scale": 0.995}]
     assert scale_not_monotonic(tiny) is None  # within 1%
 
+
+def test_hook_cut_consistency():
+    from PIL import Image, ImageDraw
+    from tools.frame_check import hook_cut_issues, solid_focus_stats, HOOK_CUT_SCALE_MAX
+    cream = (244, 239, 228)
+    def pack(scale=0.40, color=(40, 42, 46)):
+        im = Image.new("RGB", (200, 360), cream)
+        d = ImageDraw.Draw(im)
+        w, h = 200 * scale, 360 * scale
+        x0, y0 = 100 - w / 2, 130 - h / 2
+        d.rectangle((x0, y0, x0 + w, y0 + h), fill=color)
+        st = solid_focus_stats(im)
+        st["safe_fill"] = max(st["bw"] / 0.84, st["bh"] / 0.56)
+        return im, st
+    a_im, a = pack(0.42)
+    b_im, b = pack(0.42)
+    assert hook_cut_issues(a, b, a_im, b_im) == []
+    far_im, far = pack(0.22)
+    why = hook_cut_issues(a, far, a_im, far_im)
+    assert any("scale" in w for w in why)
+    shifted = dict(b)
+    shifted["cx"] = b["cx"] + 0.15
+    why2 = hook_cut_issues(a, shifted, a_im, b_im)
+    assert any("centroid" in w for w in why2)
+    tint_im, tint = pack(0.42, color=(180, 40, 30))
+    why3 = hook_cut_issues(a, tint, a_im, tint_im)
+    assert any("color" in w for w in why3)
+    assert HOOK_CUT_SCALE_MAX <= 1.25
+
+
+def test_blender_hook_2d_push_and_fallback():
+    from PIL import Image, ImageDraw
+    from tools.blender_hook import (
+        apply_hybrid_hook, cream_key, push_start_box, write_push_frames,
+        crop_to_target, grade_match,
+    )
+    from tools.frame_check import solid_focus_stats, scale_not_monotonic, safe_box_fill
+    import tempfile
+    from pathlib import Path as P
+    cream = (244, 239, 228)
+    # Gray studio leftover must snap to house cream.
+    washed = Image.new("RGB", (80, 120), (186, 180, 172))
+    ImageDraw.Draw(washed).rectangle((28, 30, 52, 82), fill=(40, 42, 46))
+    snapped = cream_key(washed)
+    assert snapped.getpixel((2, 2)) == cream
+    # Grade match pulls a dark subject toward a lighter reference.
+    src = Image.new("RGB", (80, 120), cream)
+    ImageDraw.Draw(src).rectangle((28, 30, 52, 82), fill=(20, 22, 24))
+    ref = Image.new("RGB", (80, 120), cream)
+    ImageDraw.Draw(ref).rectangle((28, 30, 52, 82), fill=(80, 82, 86))
+    matched = grade_match(src, ref, mix=1.0)
+    sm = solid_focus_stats(matched)
+    assert sm is not None
+    # Monotonic 2D push-in on a tall pack, fill-safe start.
+    still = Image.new("RGB", (540, 960), cream)
+    ImageDraw.Draw(still).rectangle((210, 180, 330, 520), fill=(36, 38, 42))
+    still_st = solid_focus_stats(still)
+    end = {"cx": 0.50, "cy": 0.36, "bw": 0.30, "bh": 0.42, "scale": 0.42}
+    # Force a legal fill so the helper does not shrink the push away.
+    end_fill = safe_box_fill(end)
+    assert end_fill > 0.65
+    start = push_start_box(end)
+    assert start["bw"] <= end["bw"] + 1e-9
+    assert start["bh"] <= end["bh"] + 1e-9
+    with tempfile.TemporaryDirectory() as d:
+        paths = write_push_frames(still, still_st, start, end, 5, 180, 320, d)
+        assert len(paths) == 5
+        rows = [solid_focus_stats(Image.open(p)) for p in paths]
+        assert scale_not_monotonic(rows) is None
+        assert rows[-1]["scale"] + 1e-9 >= rows[0]["scale"]
+    # Budget of zero must keep the Three.js hook (no Blender launch).
+    sb = {"id": "x", "scenes": [{"visual": {"type": "footage", "frames": "/tmp/missing", "label": "hook"}}]}
+    with tempfile.TemporaryDirectory() as d:
+        rep = apply_hybrid_hook(sb, P(d), budget_s=0)
+    assert rep["used"] == "threejs" and rep["fallback"] is True
+
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for f in fs: f(); print("PASS", f.__name__)

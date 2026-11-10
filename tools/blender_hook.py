@@ -1,0 +1,458 @@
+"""Hybrid hook: Blender still + 2D push-in for the first assembled scene.
+
+Video stays on the Three.js engine. Blender is used only for the hook shot
+and a thumbnail draft, under a hard wall-clock budget (default 180 s, 2
+threads, nice -n 10). Over budget or any failure falls back to the Three.js
+hook already in the cache. The draft thumbnail is a local file only — this
+module never calls YouTube or ytupload.set_thumbnail.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+from PIL import Image
+
+from tools.frame_check import (
+    CREAM,
+    ENCODED_FILL_MIN,
+    hook_cut_issues,
+    safe_box_fill,
+    solid_focus_stats,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+SHOTLIB = ROOT / "shotlib"
+CACHE = ROOT / "cache" / "blender_hook"
+RENDER_SCRIPT = Path(__file__).resolve().parent / "blender_hook_render.py"
+BUDGET_S = 180
+THREADS = 2
+SAMPLES = 8
+CAM_PUSH = 0.12
+HOOK_VERSION = "3"
+CREAM_F = (CREAM[0] / 255.0, CREAM[1] / 255.0, CREAM[2] / 255.0)
+SHELL_HINTS = ("housing", "shell", "case", "body", "cover", "enclosure")
+
+
+def find_blender():
+    candidates = [
+        os.environ.get("BLENDER"),
+        "/tmp/blender-dist/opt/blender-4.2.8-linux-x64/blender",
+        str(ROOT / "cache/blender/blender-4.2.8-linux-x64/blender"),
+        shutil.which("blender"),
+    ]
+    for c in candidates:
+        if c and Path(c).is_file() and os.access(c, os.X_OK):
+            return c
+    return None
+
+
+def find_hdri():
+    for c in (
+        ROOT / "cache/blender/studio.hdr",
+        Path("/tmp/compare_blender/studio.hdr"),
+        Path("/tmp/hdr/studio.hdr"),
+    ):
+        if c.is_file():
+            return str(c)
+    return ""
+
+
+def _jpgs(folder):
+    return sorted(Path(folder).glob("*.jpg")) if folder and Path(folder).is_dir() else []
+
+
+def _hook_and_next(sb):
+    scenes = list(sb.get("scenes") or [])
+    if not scenes:
+        return None, None
+    return scenes[0], (scenes[1] if len(scenes) > 1 else None)
+
+
+def outer_parts(parts):
+    """Assembled opaque shell group: parts that share the housing explode vector."""
+    parts = list(parts or [])
+    shell = next(
+        (p for p in parts if any(h in str(p.get("name") or "").lower() for h in SHELL_HINTS)),
+        None,
+    )
+    if not shell:
+        return [p for p in parts if not p.get("ghost")]
+    exp = list(shell.get("explode") or [0, 0, 0])
+
+    def same(p):
+        e = list(p.get("explode") or [0, 0, 0])
+        return len(e) == len(exp) and all(abs(float(a) - float(b)) < 1e-6 for a, b in zip(e, exp))
+
+    return [p for p in parts if same(p)]
+
+
+def cream_key(im, thresh=36):
+    """Replace the studio backdrop (corner-sampled) with seamless #F4EFE4."""
+    import numpy as np
+
+    arr = np.array(im.convert("RGB"))
+    border = np.concatenate([
+        arr[:16].reshape(-1, 3),
+        arr[-16:].reshape(-1, 3),
+        arr[:, :16].reshape(-1, 3),
+        arr[:, -16:].reshape(-1, 3),
+    ])
+    bg = np.median(border, axis=0)
+    dist = np.abs(arr.astype(np.int16) - bg.astype(np.int16)).sum(axis=2)
+    mx = arr.max(axis=2).astype(np.float32)
+    mn = arr.min(axis=2).astype(np.float32)
+    sat = np.divide(mx - mn, mx, out=np.zeros_like(mx), where=mx > 1)
+    luma = arr.mean(axis=2)
+    # Also snap shadowed backdrop visible through handle holes and similar
+    # openings (low sat, still clearly a studio wall, not the dark pack).
+    backdrop = (dist < thresh) | ((sat < 0.14) & (luma > 150))
+    out = arr.copy()
+    out[backdrop] = CREAM
+    return Image.fromarray(out)
+
+
+def grade_match(src, ref, mix=0.7):
+    """Shift the source subject mean toward the reference subject mean."""
+    import numpy as np
+
+    sa = np.array(src.convert("RGB"))
+    ra = np.array(ref.convert("RGB"))
+    cream = np.array(CREAM, dtype=np.int16)
+
+    def mask(a):
+        return np.abs(a.astype(np.int16) - cream).sum(axis=2) > 48
+
+    ms, mr = mask(sa), mask(ra)
+    if int(ms.sum()) < 50 or int(mr.sum()) < 50:
+        return src
+    delta = (ra[mr].mean(axis=0) - sa[ms].mean(axis=0)) * float(mix)
+    out = sa.astype(np.float32)
+    out[ms] = np.clip(out[ms] + delta, 0, 255)
+    return cream_key(Image.fromarray(out.astype(np.uint8)))
+
+
+def crop_to_target(still, still_stats, target, width, height):
+    """Crop `still` so the subject lands on the normalized `target` bbox."""
+    sw, sh = still.size
+    scx = float(still_stats["cx"]) * sw
+    scy = float(still_stats["cy"]) * sh
+    ssw = max(float(still_stats["bw"]) * sw, 1.0)
+    ssh = max(float(still_stats["bh"]) * sh, 1.0)
+    tbw = max(float(target.get("bw") or 0.2), 1e-3)
+    tbh = max(float(target.get("bh") or 0.2), 1e-3)
+    tcx = float(target.get("cx") or 0.5)
+    tcy = float(target.get("cy") or 0.36)
+    k = 0.5 * (ssw / (tbw * width) + ssh / (tbh * height))
+    crop_w = k * width
+    crop_h = k * height
+    if crop_w > sw:
+        scale = sw / crop_w
+        crop_w, crop_h = sw, crop_h * scale
+    if crop_h > sh:
+        scale = sh / crop_h
+        crop_h, crop_w = sh, crop_w * scale
+    crop_x = scx - tcx * crop_w
+    crop_y = scy - tcy * crop_h
+    crop_x = min(max(crop_x, 0.0), max(0.0, sw - crop_w))
+    crop_y = min(max(crop_y, 0.0), max(0.0, sh - crop_h))
+    box = (int(crop_x), int(crop_y), int(round(crop_x + crop_w)), int(round(crop_y + crop_h)))
+    if box[2] <= box[0] + 1 or box[3] <= box[1] + 1:
+        return still.resize((width, height), Image.Resampling.LANCZOS)
+    return still.crop(box).resize((width, height), Image.Resampling.LANCZOS)
+
+
+def push_start_box(end_box, push=CAM_PUSH, min_fill=ENCODED_FILL_MIN):
+    """Start bbox for a monotonic 2D push-in that keeps start fill legal."""
+    end_fill = safe_box_fill(end_box)
+    max_push = max(0.0, (end_fill / max(min_fill, 1e-3)) - 1.0 - 0.01)
+    p = min(float(push), max_push)
+    s = 1.0 / (1.0 + p)
+    return {
+        "cx": float(end_box.get("cx") or 0.5),
+        "cy": float(end_box.get("cy") or 0.36),
+        "bw": float(end_box.get("bw") or 0.2) * s,
+        "bh": float(end_box.get("bh") or 0.2) * s,
+        "scale": float(end_box.get("scale") or max(end_box.get("bw") or 0.2, end_box.get("bh") or 0.2)) * s,
+    }
+
+
+def lerp_box(a, b, t):
+    t = min(max(float(t), 0.0), 1.0)
+    out = {}
+    for k in ("cx", "cy", "bw", "bh", "scale"):
+        av, bv = float(a.get(k) or 0), float(b.get(k) or 0)
+        out[k] = av + (bv - av) * t
+    return out
+
+
+def write_push_frames(still, still_stats, start_box, end_box, n, width, height, out_dir):
+    """Write n JPEG frames of a constant-speed, monotonic 2D crop/zoom."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths = []
+    denom = max(n - 1, 1)
+    for i in range(n):
+        box = lerp_box(start_box, end_box, i / denom)
+        frame = crop_to_target(still, still_stats, box, width, height)
+        dest = out_dir / f"{i + 1:04d}.jpg"
+        frame.save(dest, quality=92)
+        paths.append(dest)
+    return paths
+
+
+def write_thumbnail_draft(still, still_stats, end_box, dest):
+    """Portrait draft next to the episode out dir. Never uploaded."""
+    dest = Path(dest)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    frame = crop_to_target(still, still_stats, end_box, 1080, 1920)
+    frame.save(dest, quality=92)
+    return dest
+
+
+def _object_spec(scene):
+    v = scene.get("visual") or {}
+    src = v.get("_from") or {}
+    name = src.get("object") or v.get("object")
+    if not name:
+        return None
+    path = SHOTLIB / "objects" / f"{name}.json"
+    if not path.is_file():
+        return None
+    return json.loads(path.read_text())
+
+
+def _camera_from_plan(frames_dir):
+    plan_path = Path(frames_dir) / "camera_plan.json" if frames_dir else None
+    if not plan_path or not plan_path.is_file():
+        return None
+    try:
+        doc = json.loads(plan_path.read_text())
+    except Exception:
+        return None
+    # Prefer recorded samples (autoframed). Authored beat.path is the
+    # pre-frame pose and sits an order of magnitude too close.
+    samples = doc.get("samples") or []
+    pos = (samples[0] or {}).get("pos") if samples else None
+    if not pos:
+        beat = (doc.get("beats") or [None])[0] or {}
+        path = beat.get("path") or []
+        pos = (path[0] or {}).get("pos") if path else None
+    if not pos:
+        return None
+    center = doc.get("center") or [0, 0, 1.5]
+    pulled = [
+        center[i] + (float(pos[i]) - float(center[i])) * 1.22
+        for i in range(3)
+    ]
+    return {"pos": pulled, "center": list(center), "tilt": True, "raw_pos": list(pos)}
+
+
+def _fallback(rep, why, t0):
+    rep["ok"] = True
+    rep["used"] = "threejs"
+    rep["fallback"] = True
+    rep["why"] = list(rep.get("why") or []) + [why]
+    rep["seconds"] = round(time.time() - t0, 2)
+    return rep
+
+
+def apply_hybrid_hook(sb, out_dir, budget_s=None):
+    """Replace the first scene's frames with a Blender hook, or keep Three.js.
+
+    Mutates sb['scenes'][0]['visual']['frames'] on success. Always returns a
+    status dict; never raises into produce().
+    """
+    t0 = time.time()
+    if budget_s is None:
+        env_b = os.environ.get("AMP_BLENDER_BUDGET_S")
+        budget_s = float(env_b) if env_b else BUDGET_S
+    budget_s = float(budget_s)
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rep = {
+        "ok": True, "used": "threejs", "fallback": False, "why": [],
+        "budget_s": budget_s, "seconds": 0.0, "render_s": None,
+        "thumbnail": None, "frames": None, "version": HOOK_VERSION,
+    }
+    off = os.environ.get("AMP_BLENDER_HOOK", "").strip().lower()
+    if off in {"0", "false", "no", "off"}:
+        return _fallback(rep, "disabled by AMP_BLENDER_HOOK", t0)
+    if budget_s <= 0:
+        return _fallback(rep, "budget_s<=0", t0)
+
+    hook, nxt = _hook_and_next(sb)
+    if not hook:
+        return _fallback(rep, "no hook scene", t0)
+    hv = hook.get("visual") or {}
+    hook_dir = hv.get("frames")
+    hook_jpgs = _jpgs(hook_dir)
+    if not hook_jpgs:
+        return _fallback(rep, "hook frames missing", t0)
+    obj = _object_spec(hook)
+    if not obj:
+        return _fallback(rep, "no object JSON for hook", t0)
+    parts = outer_parts(obj.get("parts") or [])
+    if not parts:
+        return _fallback(rep, "no outer parts to rebuild", t0)
+    cam = _camera_from_plan(hook_dir)
+    if not cam:
+        return _fallback(rep, "no camera_plan for hook", t0)
+
+    next_im = None
+    next_stats = None
+    if nxt:
+        nj = _jpgs((nxt.get("visual") or {}).get("frames"))
+        if nj:
+            next_im = Image.open(nj[0]).convert("RGB")
+            next_stats = solid_focus_stats(next_im)
+    if next_stats is None:
+        next_im = Image.open(hook_jpgs[-1]).convert("RGB")
+        next_stats = solid_focus_stats(next_im)
+    if not next_stats:
+        return _fallback(rep, "could not measure next-shot framing", t0)
+
+    sample = Image.open(hook_jpgs[0])
+    width, height = sample.size
+    n = len(hook_jpgs)
+    blender = find_blender()
+    if not blender:
+        return _fallback(rep, "blender binary not found", t0)
+
+    key_src = {
+        "v": HOOK_VERSION, "object": (hv.get("_from") or {}).get("object") or hv.get("object"),
+        "cam": cam, "n": n, "w": width, "h": height,
+        "end": {k: round(float(next_stats.get(k) or 0), 4) for k in ("cx", "cy", "bw", "bh")},
+    }
+    key = hashlib.sha1(json.dumps(key_src, sort_keys=True).encode()).hexdigest()[:12]
+    work = CACHE / key
+    work.mkdir(parents=True, exist_ok=True)
+    frames_dir = work / "frames"
+    still_path = work / "still.jpg"
+    thumb_path = out_dir / "thumbnail_draft.jpg"
+
+    def _finish_from_still(still):
+        still = cream_key(still)
+        still = grade_match(still, next_im, mix=0.75)
+        still = cream_key(still)
+        still_stats = solid_focus_stats(still)
+        if not still_stats:
+            return None, "blender still has no subject against cream"
+        end_box = {
+            "cx": float(next_stats["cx"]), "cy": float(next_stats["cy"]),
+            "bw": float(next_stats["bw"]), "bh": float(next_stats["bh"]),
+            "scale": float(next_stats.get("scale") or next_stats["bh"]),
+        }
+        start_box = push_start_box(end_box)
+        write_push_frames(still, still_stats, start_box, end_box, n, width, height, frames_dir)
+        last = Image.open(frames_dir / f"{n:04d}.jpg")
+        issues = hook_cut_issues(solid_focus_stats(last), next_stats, last, next_im)
+        if issues:
+            still = grade_match(still, next_im, mix=1.0)
+            still = cream_key(still)
+            still_stats = solid_focus_stats(still)
+            write_push_frames(still, still_stats, start_box, end_box, n, width, height, frames_dir)
+            last = Image.open(frames_dir / f"{n:04d}.jpg")
+            issues = hook_cut_issues(solid_focus_stats(last), next_stats, last, next_im)
+        if issues:
+            return None, "; ".join(issues)
+        draft = thumb_path
+        write_thumbnail_draft(still, still_stats, end_box, draft)
+        if out_dir.name.endswith("_work"):
+            extra = out_dir.parent / "thumbnail_draft.jpg"
+            write_thumbnail_draft(still, still_stats, end_box, extra)
+            draft = extra
+        src_plan = Path(hook_dir) / "camera_plan.json"
+        if src_plan.is_file():
+            shutil.copy2(src_plan, frames_dir / "camera_plan.json")
+        (work / "hook.json").write_text(json.dumps({
+            "n": n, "width": width, "height": height, "start": start_box,
+            "end": end_box, "key": key,
+        }, indent=2))
+        hv["frames"] = str(frames_dir)
+        if "_from" in hv:
+            hv["_from"] = {**hv["_from"], "blender_hook": True}
+        return {
+            "frames": str(frames_dir),
+            "thumbnail": str(draft),
+            "start_fill": round(safe_box_fill(start_box), 4),
+            "end_fill": round(safe_box_fill(end_box), 4),
+        }, None
+
+    cached = frames_dir / f"{n:04d}.jpg"
+    if cached.is_file() and still_path.is_file() and len(_jpgs(frames_dir)) >= n:
+        info, err = _finish_from_still(Image.open(still_path))
+        if info and not err:
+            rep.update(ok=True, used="blender", fallback=False, cache_hit=True, **info)
+            rep["seconds"] = round(time.time() - t0, 2)
+            return rep
+
+    remaining = budget_s - (time.time() - t0)
+    if remaining < 15:
+        return _fallback(rep, f"budget nearly exhausted before render ({remaining:.1f}s left)", t0)
+
+    spec = {
+        "out": str(still_path),
+        "width": min(1080, max(width * 2, width)),
+        "height": min(1920, max(height * 2, height)),
+        "samples": SAMPLES,
+        "threads": THREADS,
+        "cream": list(CREAM_F),
+        "hdri": find_hdri(),
+        "lens": obj.get("lens") or 40,
+        "camera": {"pos": cam["pos"], "center": cam["center"], "tilt": True},
+        "lights": obj.get("lights") or [],
+        "hemi": obj.get("hemi") or 0.48,
+        "parts": parts,
+    }
+    spec_path = work / "spec.json"
+    spec_path.write_text(json.dumps(spec))
+    cmd = [
+        "nice", "-n", "10", blender, "-b", "-noaudio",
+        "-P", str(RENDER_SCRIPT), "--", str(spec_path),
+    ]
+    try:
+        proc = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=max(10.0, remaining),
+            cwd=str(ROOT),
+        )
+    except subprocess.TimeoutExpired:
+        return _fallback(rep, f"blender exceeded budget ({budget_s:.0f}s)", t0)
+    except Exception as e:
+        return _fallback(rep, f"blender launch failed: {e}", t0)
+
+    render_s = None
+    time_txt = still_path.with_suffix(".time.txt")
+    if time_txt.is_file():
+        try:
+            render_s = float(time_txt.read_text().splitlines()[0])
+        except Exception:
+            render_s = None
+    rep["render_s"] = render_s
+    if proc.returncode != 0 or not still_path.is_file():
+        tail = (proc.stderr or proc.stdout or "")[-400:]
+        return _fallback(rep, f"blender render failed rc={proc.returncode}: {tail}", t0)
+
+    try:
+        info, err = _finish_from_still(Image.open(still_path))
+    except Exception as e:
+        return _fallback(rep, f"hook postprocess failed: {e}", t0)
+    if err or not info:
+        return _fallback(rep, f"hook failed consistency: {err}", t0)
+
+    rep.update(ok=True, used="blender", fallback=False, cache_hit=False, **info)
+    rep["seconds"] = round(time.time() - t0, 2)
+    rep["blender_log"] = ((proc.stdout or "")[-240:])
+    return rep
+
+
+if __name__ == "__main__":
+    import sys
+    print(json.dumps({"blender": find_blender(), "hdri": find_hdri()}, indent=2))
+    if len(sys.argv) > 1:
+        print("pass a storyboard through amp.produce to apply the hook")
