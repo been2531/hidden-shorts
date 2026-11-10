@@ -76,6 +76,9 @@ def _hook_push_from_frame_zero(params):
     look = list(k0[2])
     rel = _vsub(k0[1], look)
     keys[0] = [k0[0], _vadd(look, _vmul(rel, 1.12)), look]
+    # Keep the loop pose in sync: last key must match the (widened) first key.
+    if abs(float(keys[-1][0]) - 1.0) < 1e-6:
+        keys[-1] = [keys[-1][0], keys[0][1], keys[0][2]]
     cam = dict(cam)
     cam["keys"] = keys
     cam["ease"] = "sine"
@@ -106,8 +109,8 @@ def _callout_pose(part, i):
     # Medium alternate angle of the whole assembly, inset from the frame edges.
     look = [look[j] * 0.25 for j in range(3)]
     look[2] = look[2] * 0.4 + 0.35
-    side = 6.4 if i % 2 == 0 else -6.4
-    pos = [look[0] + side, look[1] - 25.5, look[2] + 5.8]
+    side = 6.6 if i % 2 == 0 else -6.6
+    pos = [look[0] + side, look[1] - 28.5, look[2] + 6.0]
     return pos, look
 
 
