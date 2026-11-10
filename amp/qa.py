@@ -83,6 +83,23 @@ def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, short
         cr = camera_render_check(camera_plan)
         c["camera_render_matches_plan"] = bool(cr.get("ok"))
         extra["camera_render"] = cr
+    if mp4 and spans:
+        from pathlib import Path as _P3
+        import sys as _sys3
+        _sys3.path.insert(0, str(_P3(__file__).resolve().parents[1]))
+        from tools.frame_check import encoded_motion_check
+        angles = None
+        home = "front"
+        if camera_plan:
+            beats = list((camera_plan or {}).get("beats") or [])
+            angles = [b.get("angle") for b in beats]
+            home = (camera_plan or {}).get("home_angle") or "front"
+        em = encoded_motion_check(
+            mp4, spans, angles=angles, home_angle=home,
+            work_dir=_P3(mp4).with_name(_P3(mp4).stem + "_encoded_motion"),
+        )
+        c["encoded_motion_ok"] = bool(em.get("ok"))
+        extra["encoded_motion"] = em
     if shorts:   # YouTube-Shorts format checks (benchmark-derived): hook timing, beat pacing, seamless loop
         sd2 = subprocess.run(["ffmpeg", "-i", str(mp4), "-vn", "-af", "silencedetect=n=-35dB:d=0.05", "-f", "null", "-"], capture_output=True, text=True).stderr
         m0 = re.search(r"silence_start: (-?[\d.]+)\s.*?silence_end: ([\d.]+)", sd2, re.S)

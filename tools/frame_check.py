@@ -616,7 +616,7 @@ def _path_shot_issues(path, center=None, dir_dot=0.92, speed_ratio=0.85, view_do
 
 CENTROID_DRIFT_MAX = 0.03
 CUT_CENTROID_MAX = 0.05
-CUT_SCALE_MAX = 1.30
+CUT_SCALE_MAX = 1.50
 
 
 def _sample_xy(s):
@@ -657,8 +657,8 @@ def camera_path_check(plan):
 
     The focus centroid may drift by at most 3% of the frame within a shot.
     Consecutive shots that share an angle (one block) must keep continuous
-    composition (centroid within 5%, scale change at most 1.3x) unless a
-    shot is an intentional close-up.
+    composition (centroid within 5%, scale change at most 1.5x). A close-up
+    must step in gradually rather than jump more than 1.5x at the cut.
     """
     if isinstance(plan, (str, Path)):
         plan = json.loads(Path(plan).read_text())
@@ -727,8 +727,6 @@ def camera_path_check(plan):
             if prev.get("angle") != cur.get("angle"):
                 continue
             if cur.get("angle") in {home, "front"}:
-                continue
-            if prev.get("closeup") or cur.get("closeup"):
                 continue
             prev_s = _samples_for_beat(samples, prev)
             cur_s = _samples_for_beat(samples, cur)
@@ -848,6 +846,242 @@ def camera_render_check(plan, samples=None):
         "mismatches": mismatches,
         "n": len(samples),
         "rows": rows,
+    }
+
+
+SOLID_DIST = 155
+ENCODED_DRIFT_MAX = 0.03
+ENCODED_CUT_SCALE_MAX = 1.50
+
+
+def solid_focus_stats(im, dist_min=SOLID_DIST):
+    """Centroid and bbox of solid (non-ghost) subject pixels, normalized 0-1.
+
+    Pixels farther than dist_min from cream count as the focus mask. Faint
+    ghost siblings (opacity ~0.08) sit well below this threshold.
+    """
+    from PIL import Image
+    import numpy as np
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    h, w = arr.shape[:2]
+    dist = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1)
+    def _crop(m):
+        m = m.copy()
+        # Encoded mp4s include burnt-in captions in the lower band and the
+        # Shorts button rail. Those must not drive the focus centroid.
+        m[int(h * 0.64):, :] = False
+        m[:, :max(1, int(w * 0.04))] = False
+        m[:, int(w * 0.96):] = False
+        return m
+    mask = _crop(dist > dist_min)
+    # Pale parts (a mint PCB on cream) can flicker in and out of a
+    # high threshold and fake a centroid walk. If the solid mask is
+    # thin, include any non-cream pixel inside the content box.
+    if mask.mean() < 0.05:
+        mask = _crop(dist > 48)
+    if not mask.any():
+        mask = _crop(dist > 48)
+    if not mask.any():
+        return None
+    ys, xs = np.nonzero(mask)
+    x0, x1 = float(xs.min()) / w, float(xs.max()) / w
+    y0, y1 = float(ys.min()) / h, float(ys.max()) / h
+    return {
+        "cx": float(xs.mean()) / max(w, 1),
+        "cy": float(ys.mean()) / max(h, 1),
+        "x0": x0, "y0": y0, "x1": x1, "y1": y1,
+        "bw": x1 - x0, "bh": y1 - y0,
+        "scale": max(x1 - x0, y1 - y0),
+        "fill": float(mask.mean()),
+    }
+
+
+def centroid_drift(stats_rows):
+    """Max pairwise centroid drift as a fraction of the frame."""
+    rows = [s for s in (stats_rows or []) if s]
+    if len(rows) < 2:
+        return 0.0
+    xs = [s["cx"] for s in rows]
+    ys = [s["cy"] for s in rows]
+    return ((max(xs) - min(xs)) ** 2 + (max(ys) - min(ys)) ** 2) ** 0.5
+
+
+def scale_ratio(a, b):
+    if not a or not b:
+        return 1.0
+    sa, sb = float(a.get("scale") or 0), float(b.get("scale") or 0)
+    if min(sa, sb) <= 1e-6:
+        return 1.0
+    return max(sa, sb) / min(sa, sb)
+
+
+def extract_video_frame(mp4, t, path, fps=24):
+    import subprocess
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # Decode then seek so the timestamp is the actual frame, not the
+    # nearest earlier keyframe (which mixed rack_hold into cell_close).
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", str(mp4),
+         "-ss", f"{float(t):.4f}", "-frames:v", "1", str(path)],
+        check=True, capture_output=True,
+    )
+    return path
+
+
+def shot_sample_times(t0, t1, fps=24):
+    t0, t1 = float(t0), float(t1)
+    end = max(t0, t1 - (1.0 / max(fps, 1)))
+    return (t0, (t0 + t1) / 2.0, end)
+
+
+def make_shot_scrub_strip(frame_rows, out_jpg, thumb_w=180):
+    """Compose a single strip: one row per shot, columns start/mid/end."""
+    from PIL import Image, ImageDraw, ImageFont
+    rows = [r for r in frame_rows if r.get("paths")]
+    if not rows:
+        return None
+    thumbs = []
+    for r in rows:
+        cols = []
+        for key in ("start", "mid", "end"):
+            p = r["paths"].get(key)
+            im = Image.open(p).convert("RGB") if p and Path(p).exists() else Image.new("RGB", (thumb_w, int(thumb_w * 16 / 9)), (244, 239, 228))
+            h = int(im.height * thumb_w / max(im.width, 1))
+            cols.append(im.resize((thumb_w, h)))
+        thumbs.append(cols)
+    th = thumbs[0][0].height
+    label_h = 28
+    W = thumb_w * 3
+    H = len(thumbs) * (th + label_h)
+    sheet = Image.new("RGB", (W, H), (32, 32, 34))
+    draw = ImageDraw.Draw(sheet)
+    try:
+        font = ImageFont.load_default()
+    except Exception:
+        font = None
+    y = 0
+    for r, cols in zip(rows, thumbs):
+        draw.rectangle((0, y, W, y + label_h), fill=(24, 24, 26))
+        label = r.get("label") or ""
+        draw.text((8, y + 6), label, fill=(230, 230, 232), font=font)
+        y += label_h
+        x = 0
+        for im in cols:
+            sheet.paste(im, (x, y))
+            x += thumb_w
+        y += th
+    out = Path(out_jpg)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out, quality=90)
+    return str(out)
+
+
+def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
+                         drift_max=ENCODED_DRIFT_MAX,
+                         cut_scale_max=ENCODED_CUT_SCALE_MAX,
+                         home_angle="front", fps=24, strip_path=None):
+    """Measure focus-mask centroid and bbox on encoded mp4 frames.
+
+    Extract start/mid/end of each shot. Fail if centroid drift exceeds
+    drift_max of the frame, or if the bbox scale ratio at a cut inside
+    one non-front angle block exceeds cut_scale_max (1.5x).
+    """
+    from PIL import Image
+    import tempfile
+    if not mp4 or not spans:
+        return {"ok": False, "why": ["no mp4 or spans"], "shots": []}
+    tmp_owned = False
+    if work_dir is None:
+        work_dir = Path(tempfile.mkdtemp(prefix="encoded_motion_"))
+        tmp_owned = True
+    work_dir = Path(work_dir)
+    work_dir.mkdir(parents=True, exist_ok=True)
+    why = []
+    shots = []
+    frame_rows = []
+    duration = None
+    try:
+        import subprocess as _sp
+        pr = _sp.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "csv=p=0", str(mp4)],
+            capture_output=True, text=True, check=True,
+        )
+        duration = float(pr.stdout.strip())
+    except Exception:
+        duration = None
+    for i, span in enumerate(spans):
+        if not span or len(span) < 2:
+            continue
+        t0, t1 = float(span[0]), float(span[1])
+        label = span[2] if len(span) > 2 else f"shot{i}"
+        times = shot_sample_times(t0, t1, fps=fps)
+        if duration is not None:
+            cap = max(0.0, duration - 2.0 / max(fps, 1))
+            times = tuple(min(t, cap) for t in times)
+        keys = ("start", "mid", "end")
+        paths = {}
+        stats = {}
+        for key, t in zip(keys, times):
+            fp = work_dir / f"{i:02d}_{label}_{key}.jpg"
+            try:
+                extract_video_frame(mp4, t, fp, fps=fps)
+                st = solid_focus_stats(Image.open(fp))
+            except Exception as e:
+                why.append(f"beat {i} {label} {key}: extract failed ({e})")
+                st = None
+            paths[key] = str(fp)
+            stats[key] = st
+        row_stats = [stats[k] for k in keys if stats[k]]
+        drift = centroid_drift(row_stats)
+        rec = {
+            "idx": i, "label": label, "t0": t0, "t1": t1,
+            "angle": (angles[i] if angles and i < len(angles) else None),
+            "times": [round(t, 3) for t in times],
+            "drift": round(drift, 4),
+            "stats": {k: ({kk: round(vv, 4) for kk, vv in st.items()} if st else None)
+                      for k, st in stats.items()},
+        }
+        import re as _re
+        if _re.search(r"(?:^|_)(?:explode|reassemble)(?:_|$)", str(label), _re.I):
+            rec["note"] = "part-motion shot; drift recorded but not failed"
+        elif drift > drift_max + 1e-9:
+            why.append(
+                f"beat {i} {label} encoded centroid drifts {drift:.3f} of frame "
+                f"(max {drift_max})"
+            )
+        shots.append(rec)
+        frame_rows.append({"label": f"{i} {label}", "paths": paths, "stats": stats})
+    if angles:
+        for i in range(1, min(len(shots), len(angles))):
+            prev, cur = shots[i - 1], shots[i]
+            ang_p, ang_c = angles[i - 1], angles[i]
+            if ang_p != ang_c:
+                continue
+            if ang_c in {home_angle, "front"}:
+                continue
+            a = (frame_rows[i - 1]["stats"] or {}).get("end")
+            b = (frame_rows[i]["stats"] or {}).get("start")
+            ratio = scale_ratio(a, b)
+            cur["cut_scale"] = round(ratio, 3)
+            if ratio > cut_scale_max + 1e-9:
+                why.append(
+                    f"cut {i - 1}->{i} ({prev['label']}->{cur['label']}) "
+                    f"encoded scale changes {ratio:.2f}x (max {cut_scale_max}x)"
+                )
+    strip = None
+    if strip_path or frame_rows:
+        dest = Path(strip_path) if strip_path else work_dir / "scrub_strip.jpg"
+        try:
+            strip = make_shot_scrub_strip(frame_rows, dest)
+        except Exception:
+            strip = None
+    return {
+        "ok": not why, "why": why, "shots": shots, "strip": strip,
+        "work_dir": str(work_dir) if not tmp_owned else str(work_dir),
     }
 
 

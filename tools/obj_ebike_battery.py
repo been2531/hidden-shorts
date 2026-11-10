@@ -14,7 +14,7 @@ from pathlib import Path
 _TOOLS = Path(__file__).resolve().parent
 if str(_TOOLS) not in sys.path:
     sys.path.insert(0, str(_TOOLS))
-from _stage import exploded_pos, hold_keys, isolate_actions
+from _stage import exploded_pos, hold_keys, isolate_actions, focus_part_keys
 
 T = 39.0
 CREAM = [0.957, 0.937, 0.894]
@@ -129,11 +129,11 @@ for i, x in enumerate(led_xs):
         emit=[0.25, 1.0, 0.45], emitStrength=0,
     ))
 
-# Inner plastic tray / cell rack
+# Inner plastic cell holder (engine builds socket plates + nickel strips)
 parts.append(part(
-    "tray", {"type": "box", "size": [7.55, 6.35, 22.4], "bevel": 0.18},
-    [0.22, 0.23, 0.24], [0, 0.08, -0.4], metal=0.04, rough=0.70,
-    explode=[0, 2.4, 0.4], at=0.79, fly=0.03, alpha=0.50, side="double", ghost=True,
+    "tray", {"type": "cell_holder", "size": [7.55, 6.35, 22.4]},
+    [0.045, 0.046, 0.048], [0, 0.08, -0.4], metal=0.05, rough=0.74,
+    at=0.79, fly=0.03,
 ))
 
 # 3 x 2 x 3 rack of 18650-class cells (illustrative count). Cylinders stand
@@ -148,39 +148,22 @@ for iz, z in enumerate(zs):
         for ix, x in enumerate(xs):
             # tidy expanded grid — no tilt. Offsets stay axis-aligned so
             # rows remain parallel with the nickel strips.
-            ex = (ix - 1) * 1.55
-            ey = (iy * 2 - 1) * 1.15
-            ez = (iz - 1) * 1.35
-            cap_col = [0.78, 0.80, 0.82]
-            wrap = [0.20, 0.21, 0.23]  # generic dark wrap, no print
+            # Seated layout stays put — the engine locks cell/holder explode
+            # so a 2x3 face does not rearrange into a hex cluster.
+            wrap = [0.07, 0.22, 0.42]  # dark-blue PVC shrink wrap
             parts.append(part(
-                f"cell{n}", {"type": "cyl", "r": CELL_R, "h": CELL_H, "seg": 22},
-                wrap, [x, y, z], metal=0.18, rough=0.48,
-                explode=[ex, ey, ez],
+                f"cell{n}", {"type": "cell", "r": CELL_R, "h": CELL_H, "seg": 48},
+                wrap, [x, y, z], metal=0.10, rough=0.46,
                 at=0.78 + n * 0.002, fly=0.024, env_k=1.08,
                 emit=[1.0, 0.14, 0.02], emitStrength=0,
-                sub=[
-                    # steel positive cap / button
-                    {"geo": {"type": "cyl", "r": 0.62, "h": 0.16, "seg": 18},
-                     "pos": [0, 0, CELL_H / 2 + 0.04],
-                     "color": cap_col, "metal": 0.82, "rough": 0.22},
-                    {"geo": {"type": "cyl", "r": 0.28, "h": 0.14, "seg": 14},
-                     "pos": [0, 0, CELL_H / 2 + 0.14],
-                     "color": cap_col, "metal": 0.86, "rough": 0.18},
-                    # negative can rim
-                    {"geo": {"type": "cyl", "r": 0.78, "h": 0.10, "seg": 18},
-                     "pos": [0, 0, -CELL_H / 2 - 0.02],
-                     "color": [0.70, 0.72, 0.74], "metal": 0.80, "rough": 0.28},
-                ],
             ))
             n += 1
 
-# Nickel strips across the top of each layer (simple welded bus, illustrative)
-for i, z in enumerate([z + CELL_H / 2 + 0.12 for z in zs]):
+# Nickel strips (engine absorbs these into the holder as ribbons + welds)
+for i, z in enumerate([z + CELL_H + 0.08 for z in zs]):
     parts.append(part(
-        f"strip{i}", {"type": "box", "size": [6.15, 3.05, 0.08], "bevel": 0.02},
+        f"strip{i}", {"type": "box", "size": [6.15, 0.30, 0.05], "bevel": 0.01},
         [0.86, 0.87, 0.89], [0, 0.0, z], metal=0.92, rough=0.22,
-        explode=[0.0, 1.6, (i - 1) * 1.35],
         at=0.785, fly=0.022,
     ))
 
@@ -272,6 +255,8 @@ W = [
     (0.86667, 1.00000),  # so now you know why
 ]
 CELLS = {f"cell{i}" for i in range(18)}
+SHELL_PARTS = {"housing", "handle_top", "handle_l", "handle_r", "top_deck",
+               "foot", "latch", "led_window", "led0", "led1", "led2", "led3", "rail"}
 STRIPS = {"strip0", "strip1", "strip2"}
 FEAT = [
     None,
@@ -283,7 +268,7 @@ FEAT = [
     {"cell7"},
     {"cell7"},
     CELLS | STRIPS,
-    {"pcm", "contact0", "contact1"},
+    {"pcm"},  # board only — cells stay ghosted so auto-frame can push in
     {"housing", "handle_top", "handle_l", "handle_r", "top_deck", "foot", "latch"},
     CELLS | STRIPS | {"tray", "pcm"},
     None,
@@ -316,6 +301,23 @@ SPREAD = [
     (["cell3", "cell5", "cell9", "cell11", "cell0", "cell2", "cell12", "cell14"], 0.610, 0.632),
     (["cell15", "cell16", "cell17"], 0.628, 0.646),
 ]
+HOT = {"cell7"} | {n for group, *_ in SPREAD for n in group}
+# Auto-frame focus per beat: cells, hot cells, BMS board. None = opaque pack.
+FOCUS = [
+    None,            # hook — standing pack
+    None,            # explode overview
+    None,            # cause not named
+    None,            # not that fire
+    CELLS | STRIPS,  # rows of lithium cells
+    CELLS | STRIPS | {"tray"},  # cells in a rack
+    {"cell7"},       # ions between layers
+    {"cell7"},       # cells can run away
+    HOT,             # heat can jump cells
+    {"pcm"},         # protection board
+    None,            # cause still under investigation
+    None,            # findings will be shared
+    None,            # loop
+]
 rack_pulse = [
     [0.00, [1, 1, 1]],
     [0.374, [1, 1, 1]],
@@ -340,9 +342,20 @@ for group, u_on, u_hold in SPREAD:
         "emit": [[0, 0], [round(u_on - 0.008, 4), 0], [round(u_on, 4), 1.85],
                  [round(u_hold, 4), 1.55], [0.662, 0], [1, 0]],
     })
+# On single-part macros, almost hide the shell so auto-frame can push in
+# on the cell/board without cropping a ghosted housing, and QA sees the focus.
+_MACRO_U0 = {round(W[i][0], 5) for i in (6, 7, 9)}  # cell close, runaway, BMS
+
+
+def _ghost_for(name, feat, u0, u1):
+    if name in SHELL_PARTS and round(float(u0), 5) in _MACRO_U0:
+        return 0.05
+    return 0.20
+
+
 actions += isolate_actions([p["name"] for p in parts],
                            [(a, b, f) for (a, b), f in zip(W, FEAT)],
-                           ghost=0.20)
+                           ghost=0.20, ghost_for=_ghost_for)
 
 def _e(name):
     p = next(x for x in parts if x["name"] == name)
@@ -410,6 +423,7 @@ obj = {
     "parts": parts,
     "actions": actions,
     "camera": cam,
+    "focus_parts": focus_part_keys((a, b, f) for (a, b), f in zip(W, FOCUS)),
     "stage": {"bloom": False},
     "parts_index": {
         "housing": "satin charcoal rounded case (ghost) with rim-light catch",

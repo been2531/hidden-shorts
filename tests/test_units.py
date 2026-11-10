@@ -449,7 +449,7 @@ def test_camera_path_check():
     st = camera_path_check(steady)
     assert st["ok"], st
 
-    # Same-angle block: centroid/scale must stay continuous unless a close-up.
+    # Same-angle block: centroid/scale must stay continuous (close-ups included).
     jump = {"home_angle": "front", "beats": [
         {"idx": 0, "u0": 0.0, "u1": 0.3, "angle": "front", "move": "push-in", "justified": True, "path": []},
         {"idx": 1, "u0": 0.3, "u1": 0.6, "angle": "top", "move": "push-in", "justified": True, "path": []},
@@ -466,6 +466,7 @@ def test_camera_path_check():
     j = camera_path_check(jump)
     assert not j["ok"] and any("centroid jumps" in w for w in j["why"]), j
 
+    # A close-up that jumps more than 1.5x at the cut still fails.
     closeup = {"home_angle": "front", "beats": [
         {"idx": 0, "u0": 0.0, "u1": 0.4, "angle": "front", "move": "push-in", "justified": True, "path": []},
         {"idx": 1, "u0": 0.4, "u1": 0.7, "angle": "top", "move": "push-in", "justified": True, "path": []},
@@ -478,7 +479,22 @@ def test_camera_path_check():
         {"u": 0.99, "focus_xy": [0.50, 0.36], "focus_wh": [0.72, 0.72]},
     ]}
     cu = camera_path_check(closeup)
-    assert cu["ok"], cu
+    assert not cu["ok"] and any("scale" in w for w in cu["why"]), cu
+
+    # A gradual close-up step under 1.5x is allowed.
+    step = {"home_angle": "front", "beats": [
+        {"idx": 0, "u0": 0.0, "u1": 0.4, "angle": "front", "move": "push-in", "justified": True, "path": []},
+        {"idx": 1, "u0": 0.4, "u1": 0.7, "angle": "top", "move": "push-in", "justified": True, "path": []},
+        {"idx": 2, "u0": 0.7, "u1": 1.0, "angle": "top", "move": "push-in", "justified": True, "closeup": True, "path": []},
+    ], "samples": [
+        {"u": 0.2, "focus_xy": [0.50, 0.36], "focus_wh": [0.40, 0.40]},
+        {"u": 0.45, "focus_xy": [0.50, 0.36], "focus_wh": [0.40, 0.40]},
+        {"u": 0.69, "focus_xy": [0.50, 0.36], "focus_wh": [0.50, 0.50]},
+        {"u": 0.71, "focus_xy": [0.50, 0.36], "focus_wh": [0.68, 0.68]},
+        {"u": 0.99, "focus_xy": [0.50, 0.36], "focus_wh": [0.70, 0.70]},
+    ]}
+    st2 = camera_path_check(step)
+    assert st2["ok"], st2
 
 
 def test_camera_render_check():
@@ -525,8 +541,33 @@ def test_ensure_focus_parts_from_storyboard():
     pcm = [b for b in fp if abs(b[0] - 0.65) < 1e-6][0]
     assert pcm[1] == ["pcm"], pcm
 
+def test_encoded_motion_helpers():
+    from PIL import Image, ImageDraw
+    from tools.frame_check import solid_focus_stats, centroid_drift, scale_ratio
+
+    cream = (244, 239, 228)
+    def blob(cx, cy, rw, rh, color=(20, 70, 140)):
+        im = Image.new("RGB", (200, 200), cream)
+        d = ImageDraw.Draw(im)
+        d.ellipse((cx - rw, cy - rh, cx + rw, cy + rh), fill=color)
+        return solid_focus_stats(im)
+
+    a = blob(100, 80, 40, 40)
+    b = blob(102, 82, 42, 42)
+    c = blob(140, 130, 40, 40)
+    assert a and b and c
+    assert centroid_drift([a, b]) < 0.03
+    assert centroid_drift([a, c]) > 0.03
+    tight = blob(100, 100, 20, 20)
+    wide = blob(100, 100, 50, 50)
+    assert scale_ratio(tight, wide) > 1.5
+    mid = blob(100, 100, 25, 25)
+    assert scale_ratio(tight, mid) < 1.5
+
+
 
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for f in fs: f(); print("PASS", f.__name__)
     print(f"{len(fs)} passed")
+
