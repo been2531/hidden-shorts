@@ -855,6 +855,7 @@ def camera_render_check(plan, samples=None):
 SOLID_DIST = 155
 ENCODED_DRIFT_MAX = 0.03
 ENCODED_CUT_SCALE_MAX = 1.50
+SCALE_MONO_TOL = 0.01
 ENCODED_FILL_MIN = 0.65
 GLOW_AREA_MIN = 0.02
 FOCUS_SAT_MIN = 0.16
@@ -973,6 +974,15 @@ def centroid_drift(stats_rows):
     xs = [s["cx"] for s in rows]
     ys = [s["cy"] for s in rows]
     return ((max(xs) - min(xs)) ** 2 + (max(ys) - min(ys)) ** 2) ** 0.5
+
+
+def scale_not_monotonic(stats_rows, tol=SCALE_MONO_TOL):
+    """Return (prev, next) if focus scale decreases more than tol."""
+    scales = [float(s.get("scale") or 0) for s in (stats_rows or []) if s]
+    for prev, nxt in zip(scales, scales[1:]):
+        if nxt + 1e-9 < prev * (1.0 - tol):
+            return prev, nxt
+    return None
 
 
 def scale_ratio(a, b):
@@ -1127,6 +1137,14 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
             why.append(
                 f"beat {i} {label} encoded centroid drifts {drift:.3f} of frame "
                 f"(max {drift_max})"
+            )
+        scales = [s.get("scale") or 0 for s in row_stats]
+        rec["scales"] = [round(v, 4) for v in scales]
+        dip = scale_not_monotonic(row_stats)
+        if dip and not motion:
+            why.append(
+                f"beat {i} {label} focus scale decreases {dip[0]:.3f}->{dip[1]:.3f} "
+                f"(must be non-decreasing within {SCALE_MONO_TOL:.0%})"
             )
         fills = [s.get("safe_fill", 0) for s in row_stats]
         rec["fill"] = round(min(fills), 4) if fills else 0.0

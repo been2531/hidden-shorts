@@ -28,7 +28,7 @@ def checklist(metrics: dict) -> str:
     lines.append(_item("Encoded-frame drift ≤ 3%", not any("drifts" in w for w in encoded.get("why") or []),
                        "; ".join(w for w in encoded.get("why") or [] if "drift" in w)[:200]))
     lines.append(_item("Cut scale ≤ 1.5× inside an angle block",
-                       not any("scale" in w for w in encoded.get("why") or []),
+                       not any("scale changes" in w for w in encoded.get("why") or []),
                        "; ".join(w for w in encoded.get("why") or [] if "scale" in w)[:200]))
     lines.append(_item("No clipping", not (post.get("clip") or []),
                        ", ".join(r.get("label", "") for r in (post.get("clip") or []))))
@@ -38,6 +38,9 @@ def checklist(metrics: dict) -> str:
                        not any("layout" in w for w in post.get("why") or []),
                        "; ".join(w for w in post.get("why") or [] if "layout" in w)[:200]))
     encoded_why = list(encoded.get("why") or []) + list(post.get("why") or [])
+    lines.append(_item("Focus scale monotonic non-decreasing within a shot (1%)",
+                       not any("scale decreases" in w for w in encoded_why),
+                       "; ".join(w for w in encoded_why if "scale decreases" in w)[:200]))
     lines.append(_item("Focus fill ≥ 0.65 of the safe box",
                        not any("focus fill" in w for w in encoded_why),
                        "; ".join(w for w in encoded_why if "focus fill" in w)[:200]))

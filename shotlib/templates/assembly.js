@@ -281,9 +281,12 @@ function buildLiIonCell(ps, wrapMat, extraMats) {
   const negM = material({ color: [0.58, 0.60, 0.63], metal: 0.82, rough: 0.30 }, {});
   extraMats.push(steelM, buttonM, insM, negM);
   const baseH = Math.max(0.10, h * 0.028);
-  const insH = Math.max(0.08, h * 0.018);
+  const insH = Math.max(0.045, h * 0.010);
   const capH = Math.max(0.10, h * 0.026);
-  const wrapH = Math.max(h * 0.80, h - baseH - insH - capH);
+  // Wrap runs almost to the cap so a navy rim stays visible around the
+  // white insulator from a top view (a full-radius white cylinder read as
+  // a white cell).
+  const wrapH = Math.max(h * 0.82, h - baseH - capH - insH * 0.35);
   function addCyl(mat, ra, rb, hh, zMid) {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(ra, rb, hh, seg), mat);
     m.rotation.x = Math.PI / 2;
@@ -292,30 +295,57 @@ function buildLiIonCell(ps, wrapMat, extraMats) {
     grp.add(m);
     return m;
   }
+  steelM.userData.cellCap = true;
+  buttonM.userData.cellCap = true;
   addCyl(negM, r * 0.90, r * 0.84, baseH, baseH / 2);
   addCyl(wrapMat, r, r, wrapH, baseH + wrapH / 2);
   addCyl(wrapMat, r, r * 0.96, Math.max(0.06, h * 0.012), baseH + 0.03);
   addCyl(wrapMat, r * 0.97, r, Math.max(0.06, h * 0.012), baseH + wrapH - 0.03);
-  addCyl(insM, r * 1.015, r * 0.98, Math.max(insH, r * 0.12), baseH + wrapH + insH / 2);
-  const capZ = baseH + wrapH + insH;
-  addCyl(steelM, r * 0.70, r * 0.70, capH, capZ + capH / 2);
+  const capZ = baseH + wrapH;
+  // Thin white washer: outer < wrap radius so the navy wrap edge shows.
+  const washer = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.86, r * 0.72, insH, seg), insM);
+  washer.rotation.x = Math.PI / 2;
+  washer.position.z = capZ + insH / 2;
+  washer.castShadow = washer.receiveShadow = true;
+  grp.add(washer);
+  addCyl(steelM, r * 0.70, r * 0.70, capH, capZ + insH + capH / 2);
   const vent = new THREE.Mesh(new THREE.TorusGeometry(r * 0.46, r * 0.07, 10, 32), steelM);
-  vent.position.z = capZ + capH + r * 0.025;
+  vent.position.z = capZ + insH + capH + r * 0.025;
   vent.castShadow = true;
   grp.add(vent);
-  addCyl(buttonM, r * 0.34, r * 0.30, r * 0.20, capZ + capH + r * 0.10);
-  const haloM = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(1.0, 0.22, 0.04),
-    transparent: true, opacity: 0, depthWrite: false,
-    blending: THREE.NormalBlending, toneMapped: false,
-  });
-  haloM.userData.heatHalo = true;
-  extraMats.push(haloM);
-  const halo = new THREE.Mesh(new THREE.CircleGeometry(r * 1.45, 28), haloM);
-  halo.position.z = capZ + capH + r * 0.22;
-  grp.add(halo);
+  addCyl(buttonM, r * 0.34, r * 0.30, r * 0.20, capZ + insH + capH + r * 0.10);
+  if (!heatGlowTexture._tex) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    const cg = cv.getContext('2d');
+    const gr = cg.createRadialGradient(128, 128, 8, 128, 128, 128);
+    gr.addColorStop(0.0, 'rgba(255, 110, 24, 1)');
+    gr.addColorStop(0.28, 'rgba(255, 64, 10, 0.70)');
+    gr.addColorStop(0.62, 'rgba(255, 32, 0, 0.22)');
+    gr.addColorStop(1.0, 'rgba(255, 16, 0, 0)');
+    cg.fillStyle = gr; cg.fillRect(0, 0, 256, 256);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    heatGlowTexture._tex = tex;
+  }
+  function makeHaloMat(gain) {
+    const m = new THREE.MeshBasicMaterial({
+      map: heatGlowTexture._tex, color: new THREE.Color(1.0, 0.45, 0.10),
+      transparent: true, opacity: 0, depthWrite: false,
+      blending: THREE.AdditiveBlending, toneMapped: false,
+    });
+    m.userData.heatHalo = true;
+    m.userData.haloGain = gain;
+    extraMats.push(m);
+    return m;
+  }
+  const haloZ = capZ + insH + capH + r * 0.20;
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(r * 1.05, 32), makeHaloMat(1.0));
+  halo.position.z = haloZ; grp.add(halo);
+  const haloOuter = new THREE.Mesh(new THREE.CircleGeometry(r * 1.85, 32), makeHaloMat(0.45));
+  haloOuter.position.z = haloZ + r * 0.04; grp.add(haloOuter);
   return grp;
 }
+function heatGlowTexture() { return heatGlowTexture._tex; }
 function buildCellHolder(ps, _mat, extraMats, layout) {
   const grp = new THREE.Group();
   const plas = material({ color: [0.035, 0.036, 0.038], metal: 0.03, rough: 0.82, alpha: 1 }, {});
@@ -640,6 +670,18 @@ function applyAutoFrame(S, parts, p, u, extras) {
         if (!foc.includes(r)) foc.push(r);
       }
     }
+  }
+  // PCM close-up: keep the board seated on the cell stack (do not frame
+  // the board alone in a cream void).
+  const pcbFocus = Array.isArray(beatFocus) && beatFocus.some(n => /^(pcm|bms|pcb)$/i.test(n || ''));
+  if (closeup && pcbFocus) {
+    for (const r of vis) {
+      const n = String(r.name || '');
+      if (/^cell\d+$/i.test(n) || n === 'tray') {
+        if (!foc.includes(r)) foc.push(r);
+      }
+    }
+    foc = facingCellLayer(foc, viewDir);
   }
 
   const focPts = collectWorldPoints(foc);
@@ -1158,6 +1200,33 @@ function buildCamPlan(S, parts, p) {
   };
 }
 
+function applyHeatAppearance(parts) {
+  for (const q of parts) {
+    if (!q || !q.mats) continue;
+    const nm = (q.ps && q.ps.name) || '';
+    const heatAmt = q._heatAmt || 0;
+    const on = /^cell\d+$/i.test(nm) && heatAmt > 0.12;
+    q.mats.forEach((m, j) => {
+      if (!m) return;
+      if (m.userData && m.userData.heatHalo) {
+        const gain = m.userData.haloGain == null ? 1 : m.userData.haloGain;
+        m.opacity = on ? Math.min(0.92, (0.38 + heatAmt * 0.28) * gain) : 0;
+        return;
+      }
+      if (!on) return;
+      if (m.userData && m.userData.cellCap) {
+        m.emissive.setRGB(1.0, 0.22, 0.04);
+        m.emissiveIntensity = Math.max(heatAmt * 1.5, 2.6);
+        if (q.col0 && q.col0[j]) m.color.copy(q.col0[j]);
+      } else {
+        m.emissive.setRGB(1.0, 0.16, 0.03);
+        m.emissiveIntensity = Math.min(0.45, heatAmt * 0.28);
+        if (q.col0 && q.col0[j]) m.color.copy(q.col0[j]);
+      }
+    });
+  }
+}
+
 function applyBeatCamera(S, parts, p, u) {
   if (!p._cam_plan) {
     p._cam_plan = buildCamPlan(S, parts, p);
@@ -1190,6 +1259,25 @@ function lookAtFocus(cam, look) {
   cam.updateMatrixWorld(true);
 }
 
+function beatResetsPush(beats, beat) {
+  if (!beat || !beats || !beats.length) return true;
+  const prev = beats[beat.idx - 1];
+  if (!prev) return true;
+  if ((prev.angle || 'front') !== (beat.angle || 'front')) return true;
+  if (!!prev.closeup !== !!beat.closeup) return true;
+  const prevFocus = Array.isArray(prev.focus) ? prev.focus : [];
+  const curFocus = Array.isArray(beat.focus) ? beat.focus : [];
+  const prevPcb = prevFocus.some(n => /^(pcm|bms|pcb)$/i.test(n || ''));
+  const curPcb = curFocus.some(n => /^(pcm|bms|pcb)$/i.test(n || ''));
+  if (prevPcb !== curPcb) return true;
+  // Same-angle module holds share a block; restarting the 12% pull-back
+  // at every cut reads as a push-in that then reverses.
+  if (!beat.closeup && !prev.closeup) return false;
+  const a = prevFocus.slice().sort().join(',');
+  const b = curFocus.slice().sort().join(',');
+  return a !== b;
+}
+
 function applyBeatPush(S, p, u) {
   const beat = p._cam_beat;
   if (!beat || p.camera_rules === false) return;
@@ -1206,7 +1294,9 @@ function applyBeatPush(S, p, u) {
   const base = axis.length();
   if (!(base > 1e-4)) return;
   axis.multiplyScalar(1 / base);
-  const t = clamp01((u - beat.u0) / Math.max(1e-6, beat.u1 - beat.u0));
+  let t = clamp01((u - beat.u0) / Math.max(1e-6, beat.u1 - beat.u0));
+  const beats = p._cam_plan && p._cam_plan.beats;
+  if (beats && !beatResetsPush(beats, beat)) t = 1;
   const dist = base * (1 + CAM_PUSH * (1 - t));
   S.camera.position.copy(look).addScaledVector(axis, dist);
   lookAtFocus(S.camera, look);
@@ -1357,8 +1447,14 @@ function applyIsolateVisibility(S, parts, p) {
       });
       continue;
     }
-    // Hide every other sibling. Fading them to 0.08 left a ghost shape
-    // beside close-ups; a shadow-catcher blob is already hidden above.
+    // PCM close-up: keep the board seated on the stack. Hide every other
+    // sibling on regular close-ups — fading them to 0.08 left a ghost
+    // shape beside cell close-ups.
+    const pcbFocus = names.some(n => /^(pcm|bms|pcb)$/i.test(n || ''));
+    if (pcbFocus && (/^cell\d+$/i.test(nm) || nm === 'tray')) {
+      fadePart(q, nm === 'tray' ? 0.40 : 0.34);
+      continue;
+    }
     hidePart(q);
   }
 }
@@ -1443,12 +1539,14 @@ export async function build(S, p) {
   // tuple as linear and wash it). Same void for the 1 s in-use hook.
   const bg = p.bg ?? CREAM;
   S.scene.background = new THREE.Color().setRGB(bg[0], bg[1], bg[2], THREE.SRGBColorSpace);
-  K.studioEnv(S, p.env ?? 0.7);
-  const lights = p.lights ?? [[[5, -6, 9], 2.4, [1, 0.97, 0.9]], [[-6, -2, 4], 1.15, [0.7, 0.84, 1.0]], [[2, 6, -3], 1.7, [0.72, 0.84, 1.0]]];
+  K.studioEnv(S, p.env ?? (p.quality_rig ? 1.05 : 0.7));
+  const lights = p.lights ?? (p.quality_rig
+    ? [[[6, -8, 11], 2.8, [1.0, 0.96, 0.88]], [[-7, -3, 5], 0.55, [0.62, 0.74, 0.95]], [[3, 9, 2], 1.9, [0.85, 0.90, 1.0]]]
+    : [[[5, -6, 9], 2.4, [1, 0.97, 0.9]], [[-6, -2, 4], 1.15, [0.7, 0.84, 1.0]], [[2, 6, -3], 1.7, [0.72, 0.84, 1.0]]]);
   lights.forEach(([pos, k, c], i) => { const l = new THREE.DirectionalLight(K.col(c), k); l.position.set(...pos);
     if (i === 0 && p.shadows !== false) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); const sc = l.shadow.camera, e = p.shadow_extent ?? 12; sc.left = sc.bottom = -e; sc.right = sc.top = e; sc.near = 0.5; sc.far = 80; l.shadow.bias = -0.0004; l.shadow.normalBias = 0.02; l.position.multiplyScalar(4); }
     S.scene.add(l); });
-  S.scene.add(new THREE.HemisphereLight(K.col([0.85, 0.92, 1.0]), K.col([0.5, 0.45, 0.4]), p.hemi ?? 0.5));
+  S.scene.add(new THREE.HemisphereLight(K.col([0.85, 0.92, 1.0]), K.col([0.5, 0.45, 0.4]), p.hemi ?? (p.quality_rig ? 0.22 : 0.5)));
   const R = p.root ?? {}, root = new THREE.Group(); root.position.set(...(R.pos ?? [0, 0, 0])); S.scene.add(root);
   // Visible floor disk disabled unless floor.force: a large lit circle of a different
   // value than the world reads as a horizon, and studio lights blow it toward white.
@@ -1878,21 +1976,15 @@ export async function build(S, p) {
       q.mats.forEach((m, j) => {
         const a = alpha === null ? q.alpha0[j] : Math.min(q.alpha0[j], alpha);
         const heatAmt = emit ?? (q.ps.emitStrength ?? 0);
-        let heatLit = false;
+        q._heatAmt = isPcbPart(q.ps) ? 0 : heatAmt;
         if (isPcbPart(q.ps)) {
           m.emissive.setRGB(0, 0, 0);
           m.emissiveIntensity = 0;
         } else if (m.userData && m.userData.heatHalo) {
-          const on = heatAmt > 0.12;
-          m.opacity = on ? Math.min(0.88, 0.52 + heatAmt * 0.18) : 0;
-          m.color.setRGB(1.0, 0.22, 0.04);
-          heatLit = true;
+          // Opacity and gradient applied after isolate so focus-color
+          // resets cannot wipe the glow back to a flat orange swap.
         } else if (/^cell\d+$/i.test(nm) && heatAmt > 0.12) {
-          const hot = Math.min(1, 0.72 + heatAmt * 0.20);
-          m.emissive.setRGB(1.0, 0.14, 0.02);
-          m.emissiveIntensity = Math.max(heatAmt * 1.05, 2.2);
-          if (q.col0 && q.col0[j]) m.color.copy(q.col0[j]).lerp(new THREE.Color(1.0, 0.20, 0.03), hot);
-          heatLit = true;
+          // Emissive set in applyHeatAppearance after isolate.
         } else {
           m.emissiveIntensity = heatAmt;
         }
@@ -1929,10 +2021,7 @@ export async function build(S, p) {
           }
           if (!(m.userData && m.userData.heatHalo)) {
             m.opacity = a; m.depthWrite = a > 0.98 || (m.transmission || 0) > 0.05;
-            if (heatLit) {
-              // keep the orange-red heat albedo; col0 would wipe it back
-              // to navy wrap / silver caps and leave only a pale ring.
-            } else if (T.ghost && q.shell && q.col0) { const shade = 0.88 + 0.12 * e; m.color.copy(q.col0[j]).multiplyScalar(shade); }
+            if (T.ghost && q.shell && q.col0) { const shade = 0.88 + 0.12 * e; m.color.copy(q.col0[j]).multiplyScalar(shade); }
             else if (q.col0) m.color.copy(q.col0[j]);
           }
         }
@@ -1998,8 +2087,10 @@ export async function build(S, p) {
       }
       applyBeatPush(S, p, u);
       applyIsolateVisibility(S, parts, p);
+      applyHeatAppearance(parts);
     } else {
       applyAutoFrame(S, parts, p, u, extras);
+      applyHeatAppearance(parts);
     }
     if (T.shake && shake > 0 && (p.camera_rules === false || p._scaleCam)) { camBase.copy(S.camera.position); const a = T.shake * shake; S.camera.position.set(camBase.x + a * Math.sin(u * 4000), camBase.y, camBase.z + a * Math.cos(u * 5100)); }
     if (p.camera_rules !== false && !p._scaleCam && !p.mask_pass) recordCamSample(S, p, u);

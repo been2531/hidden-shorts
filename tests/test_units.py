@@ -650,7 +650,7 @@ def test_focus_quality_qa():
     from PIL import Image, ImageDraw
     from tools.frame_check import (
         safe_box_fill, emissive_fraction, focus_color_quality,
-        is_glow_heat_label, ENCODED_FILL_MIN, GLOW_AREA_MIN,
+        is_glow_heat_label, scale_not_monotonic, ENCODED_FILL_MIN, GLOW_AREA_MIN,
     )
     cream = (244, 239, 228)
     small = {"bw": 0.30, "bh": 0.20}
@@ -672,6 +672,12 @@ def test_focus_quality_qa():
     assert is_glow_heat_label("runaway_glow")
     assert is_glow_heat_label("heat_spread")
     assert not is_glow_heat_label("pcm_hold")
+    rising = [{"scale": 0.40}, {"scale": 0.44}, {"scale": 0.48}]
+    falling = [{"scale": 0.48}, {"scale": 0.40}, {"scale": 0.50}]
+    assert scale_not_monotonic(rising) is None
+    assert scale_not_monotonic(falling) is not None
+    tiny = [{"scale": 1.00}, {"scale": 0.995}]
+    assert scale_not_monotonic(tiny) is None  # within 1%
 
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
