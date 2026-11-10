@@ -158,3 +158,17 @@ The unified uploader reproduces what the old uploaders sent. Defaults are per ch
 
 ## AI queue / auto-upload / backup (2026-11-04, owner pt21u)
 See OPERATIONS.md (Korean). `rz_ai_queue.py` (scan/pending/status/loop, 30 min), `rz_auto_upload.py` (10 min), `rz_backup.py` (daily mirror to the store, no secrets), `restore.sh`. hidden_render_watch also renders topic-approved storyboards once rz_ai_queue reports script+assets ready. Tests: `test_ai_queue.py`, `test_pending_unified.py`.
+
+## rz_stock_screen.py: weekly first-pass US stock screen (Saturday ~22:00 KST)
+
+Numeric pre-filter for Stock Manager. Does not place orders or wake Stock Manager.
+
+- **Schedule**: supervisor loop (`--interval 3600`), runs once per ISO week on Saturday at 22:00 KST, with a Sunday-before-10:00 catch-up so the file exists before the Sunday 10:00 routine. `--once` runs immediately and does **not** mark the week done.
+- **Sources**: SEC EDGAR frames (User-Agent required, ~5 req/s) for revenue (`RevenueFromContractWithCustomerExcludingAssessedTax`, `Revenues`, `RevenueFromContractWithCustomerIncludingAssessedTax`), RPO, shares outstanding, and annual OCF/capex/NI. Companyfacts only for (A)-passers with no frame RPO. 8-K Item 2.02 / EX-99.1 text only when (A) passed and RPO did not rise. Yahoo chart v8 (same endpoint as `rz_stock_watch.py`) for prices.
+- **Two kinds** in the same file, each item tagged `kind`: `growth` or `preboom`. Ranked and capped at about 15 each.
+- **growth pass** = (A) latest-quarter revenue YoY ≥ +20% and (accelerated vs the prior quarter or two consecutive quarters ≥ +25% YoY), latest quarter ≥ $20M; AND (B) RPO/backlog up QoQ or guidance-raise language in a trailing-90-day 8-K. (C) is a score bonus: annual OCF or FCF positive, or NI/FCF turned profitable within a year. Market cap below $1B is dropped when the estimate exists.
+- **preboom pass** = mcap $300M–$10B; close / 52-week high ≤ 0.70 (strong ≤ 0.50, from Yahoo chart v8 `range=1y`); latest-quarter YoY ≥ +30% on 75–110 day `RevenueFromContractWithCustomerExcludingAssessedTax` or `Revenues` facts (same $20M floor); RPO / trailing-4Q revenue ≥ 0.5 or RPO up ≥ 15% QoQ; cash+STI ≥ 4× quarterly OCF burn or ≥ 15% of mcap, or quarterly OCF ≥ 0. Acceleration vs the YoY from two quarters earlier by ≥ 10pp is a score bonus. 8-K Item 1.01/8.01 (180 days) and share-count +25% YoY are flags only.
+- **Exclusions**: `state/stock_screen_exclude.json` (hard + rejected, including NET/KTOS/KRMN; Stock Manager may append) union `state/stock_watchlist.json` (holdings/watch/rules) union NVDA. Shared by both kinds.
+- **Output**: `state/stock_screen_YYYY-MM-DD.json` (run date KST, atomic write), top 10–15 per kind plus run metadata. Stock Manager reads this file directly. This watcher does not append `state/notify_stock_manager.jsonl`.
+- **Notify**: success is a ✅ digest item; failure is ❌ immediate. Both go through `notify_telegram.py`.
+- **Load**: `nice -n 19`, behind `rz_loadgate`. Tests: `test_stock_screen.py`.

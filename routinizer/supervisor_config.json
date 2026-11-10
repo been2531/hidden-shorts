@@ -203,6 +203,24 @@
    "log": "logs/rz_stock_watch.log",
    "heartbeat": "state/rz_stock_watch.heartbeat.json",
    "max_awake_hb_age_s": 1800
+  },
+  {
+   "name": "rz_stock_screen",
+   "cwd": "/home/box/routinizer",
+   "match": "rz_stock_screen.py --interval",
+   "argv": [
+    "nice",
+    "-n",
+    "19",
+    "python3",
+    "-u",
+    "repos/hidden-shorts-routinizer/routinizer/rz_stock_screen.py",
+    "--interval",
+    "3600"
+   ],
+   "log": "logs/rz_stock_screen.log",
+   "heartbeat": "state/rz_stock_screen.heartbeat.json",
+   "max_awake_hb_age_s": 14400
   }
  ],
  "crashloop_max_restarts_per_hour": 3,
