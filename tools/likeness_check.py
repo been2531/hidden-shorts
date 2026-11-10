@@ -47,15 +47,24 @@ DETAIL = ("_case", "_speaker", "_camera", "_box", "packaging")
 VIEW_CAMERAS = {
     "front": {
         "keys": [
-            [0.0, [0.0, -32.0, 3.15], [0.0, 0.25, 0.52]],
-            [1.0, [0.0, -32.0, 3.15], [0.0, 0.25, 0.52]],
+            [0.0, [0.0, -34.0, 0.45], [0.0, 0.12, 0.32]],
+            [1.0, [0.0, -34.0, 0.45], [0.0, 0.12, 0.32]],
         ],
         "ease": "sine",
     },
+    # Match official Meta "left side view" (3/4-from-side, temples readable).
     "side": {
         "keys": [
-            [0.0, [11.2, 1.85, 2.85], [5.95, 1.80, 0.50]],
-            [1.0, [11.2, 1.85, 2.85], [5.95, 1.80, 0.50]],
+            [0.0, [-15.3, -10.7, 11.8], [0.25, 3.20, 0.12]],
+            [1.0, [-15.3, -10.7, 11.8], [0.25, 3.20, 0.12]],
+        ],
+        "ease": "sine",
+    },
+    # Official front-left 3/4 product angle (pulled back to show the full pair).
+    "hook": {
+        "keys": [
+            [0.0, [-11.6, -13.8, 12.6], [0.25, 2.80, 0.12]],
+            [1.0, [-11.6, -13.8, 12.6], [0.25, 2.80, 0.12]],
         ],
         "ease": "sine",
     },
@@ -205,7 +214,7 @@ def _rembg_mask(im: Image.Image) -> np.ndarray | None:
         return None
     try:
         if _REMBG_SESSION is None:
-            _REMBG_SESSION = new_session()
+            _REMBG_SESSION = new_session("u2net")
         src = im.convert("RGB")
         out = remove(src, session=_REMBG_SESSION)
         if not isinstance(out, Image.Image):
@@ -441,8 +450,7 @@ def render_view_stills(sb: dict, sb_path: Path, views: list[dict], dest_dir: Pat
     meta = []
     for view in views:
         name = view.get("name") or "view"
-        if name == "hook" and not view.get("camera"):
-            # Hook uses the house-look camera; skip dedicated render unless asked.
+        if name == "hook" and not view.get("camera") and "hook" not in VIEW_CAMERAS:
             continue
         params = copy.deepcopy(obj)
         if (visual.get("template") or "") == "assembly" or visual.get("object"):
@@ -460,18 +468,10 @@ def render_view_stills(sb: dict, sb_path: Path, views: list[dict], dest_dir: Pat
         cam = view.get("camera") or VIEW_CAMERAS.get(name)
         if cam:
             params["camera"] = copy.deepcopy(cam)
-        if name != "hook":
-            extras = [e for e in (params.get("extras") or []) if (e or {}).get("type") != "sheet"]
-            params["extras"] = extras
-            # Soft floor blob would inflate the silhouette and ruin aspect matching.
-            params["contact_shadow"] = None
-        if name == "side":
-            keep = {"temple_shell_R", "hinge_R", "capture_btn"}
-            present = [pr for pr in (params.get("parts") or []) if pr.get("name") in keep]
-            # Glasses-only: isolate the right temple. Other objects keep every part.
-            if present:
-                params["parts"] = present
-                params["actions"] = []
+        extras = [e for e in (params.get("extras") or []) if (e or {}).get("type") != "sheet"]
+        params["extras"] = extras
+        # Soft floor blob would inflate the silhouette and ruin aspect matching.
+        params["contact_shadow"] = None
         width = int(view.get("width") or (960 if name == "side" else 540))
         height = int(view.get("height") or (540 if name == "side" else 960))
         out = work / name

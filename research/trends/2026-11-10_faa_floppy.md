@@ -1,6 +1,6 @@
 # hs_020 FAA floppy disks (sources, 2026-11-10)
 
-NOT YET BUILT. Slot: 2026-11-18T10:00, playlist mechanical or tech.
+BUILT as DRAFT (precheck PASS 38.64s; contact sheet + likeness IoU 0.59 vs 3.5-inch floppy; hook fill 58% with whole disk in frame). Slot: 2026-11-18T10:00, playlist tech / PLasXrCn57L4Y.
 Routinizer hint: "FAA floppy".
 
 

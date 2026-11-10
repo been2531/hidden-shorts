@@ -57,12 +57,137 @@
   },
   "likeness": {
     "references": [
+      "storyboards/hs_021_ebike_battery/ref_front.jpg",
+      "storyboards/hs_021_ebike_battery/ref_34.jpg",
       "storyboards/hs_021_ebike_battery/ref_rack_pack.jpg",
-      "storyboards/hs_021_ebike_battery/ref_downtube_pack.jpg",
-      "storyboards/hs_021_ebike_battery/ref_18650_pcm.jpg"
+      "storyboards/hs_021_ebike_battery/ref_downtube_pack.jpg"
     ],
     "checked": false,
-    "notes": "Compared house-look hook/explode/s11 stills to Wikimedia handle-top rack (ref_rack_pack.jpg, IoU 0.529) and Yamaha-style downtube loop-handle (ref_downtube_pack.jpg, IoU 0.443) photos. Generic satin-charcoal handle-top pack: loop above the case, four LED window, gold bottom pads, no Bosch/Yamaha marks. Explode shows a tidy 3x2x3 18650 grid with nickel strips; s11 keeps the handle and top in frame."
+    "notes": "Owner bar: front/side/3-4 refs required; IoU >= 0.70 or clearly matched silhouette for each view. 'Barely passes' is a fail. Materials must look real (gloss/metal where the product has it).",
+    "min_iou": 0.7,
+    "warn_iou": 0.7,
+    "views": [
+      {
+        "name": "front",
+        "min_iou": 0.7,
+        "ref": "storyboards/hs_021_ebike_battery/ref_front.jpg",
+        "camera": {
+          "keys": [
+            [
+              0.0,
+              [
+                0.0,
+                -62.0,
+                1.6
+              ],
+              [
+                0.0,
+                0.0,
+                1.2
+              ]
+            ],
+            [
+              1.0,
+              [
+                0.0,
+                -62.0,
+                1.6
+              ],
+              [
+                0.0,
+                0.0,
+                1.2
+              ]
+            ]
+          ],
+          "ease": "sine"
+        },
+        "width": 540,
+        "height": 960
+      },
+      {
+        "name": "side",
+        "min_iou": 0.7,
+        "ref": "storyboards/hs_021_ebike_battery/ref_34.jpg",
+        "camera": {
+          "keys": [
+            [
+              0.0,
+              [
+                38.0,
+                -22.0,
+                8.5
+              ],
+              [
+                0.0,
+                0.0,
+                1.15
+              ]
+            ],
+            [
+              1.0,
+              [
+                38.0,
+                -22.0,
+                8.5
+              ],
+              [
+                0.0,
+                0.0,
+                1.15
+              ]
+            ]
+          ],
+          "ease": "sine"
+        },
+        "width": 540,
+        "height": 960
+      },
+      {
+        "name": "three_quarter",
+        "min_iou": 0.7,
+        "ref": "storyboards/hs_021_ebike_battery/ref_34.jpg",
+        "camera": {
+          "keys": [
+            [
+              0.0,
+              [
+                34.0,
+                -50.0,
+                14.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.4
+              ]
+            ],
+            [
+              1.0,
+              [
+                34.0,
+                -50.0,
+                14.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.4
+              ]
+            ]
+          ],
+          "ease": "sine"
+        },
+        "width": 540,
+        "height": 960
+      },
+      {
+        "name": "hook",
+        "min_iou": 0.7,
+        "required": false,
+        "ref": "storyboards/hs_021_ebike_battery/ref_34.jpg"
+      }
+    ]
   },
   "format": {
     "name": "assembly",

@@ -17,7 +17,8 @@ SHADOW = [196 / 255, 187 / 255, 174 / 255]
 
 def part(name, geo, color, pos, *, metal=0, rough=0.4, alpha=None, explode=None,
          explode_rot=None, at=0.2, fly=0.03, rot=None, emit=None, emitStrength=None,
-         side=None, ghost=None, sub=None, env_k=None):
+         side=None, ghost=None, sub=None, env_k=None, gloss=None,
+         clearcoat=None, clearcoat_rough=None):
     d = {"name": name, "geo": geo, "color": color, "pos": pos, "at": round(at, 5), "fly": fly}
     if metal:
         d["metal"] = metal
@@ -43,6 +44,12 @@ def part(name, geo, color, pos, *, metal=0, rough=0.4, alpha=None, explode=None,
         d["sub"] = sub
     if env_k is not None:
         d["env_k"] = env_k
+    if gloss:
+        d["gloss"] = True
+    if clearcoat is not None:
+        d["clearcoat"] = clearcoat
+    if clearcoat_rough is not None:
+        d["clearcoat_rough"] = clearcoat_rough
     return d
 
 
@@ -51,34 +58,59 @@ parts = []
 # Satin charcoal rounded case — glossy-black family like many downtube packs,
 # no silver/blue brand graphic.
 parts.append(part(
-    "housing", {"type": "box", "size": [8.6, 7.4, 26.0], "bevel": 0.72},
-    [0.11, 0.12, 0.13], [0, 0, 0], metal=0.34, rough=0.38,
-    explode=[0, -11.5, 0], at=0.80, fly=0.035, side="double", env_k=1.22,
+    "housing", {"type": "box", "size": [9.6, 9.0, 24.5], "bevel": 0.95},
+    [0.07, 0.075, 0.08], [0, 0, 0], metal=0.22, rough=0.20,
+    explode=[0, -11.5, 0], at=0.80, fly=0.035, side="double", env_k=1.45,
+    gloss=True, clearcoat=0.78, clearcoat_rough=0.18,
 ))
 
 # Carry handle: three rounded bars forming a loop (no cutout boolean needed).
 # Loop sits ON TOP of the case and slightly toward camera so the hole reads.
 parts.append(part(
-    "handle_top", {"type": "box", "size": [6.4, 2.05, 1.50], "bevel": 0.52},
-    [0.11, 0.12, 0.13], [0, -2.85, 16.20], metal=0.34, rough=0.38,
-    explode=[0, -11.5, 0], at=0.80, fly=0.03, env_k=1.22,
+    "handle_top", {"type": "box", "size": [9.15, 2.70, 1.95], "bevel": 0.85},
+    [0.07, 0.075, 0.08], [0, -1.35, 15.40], metal=0.22, rough=0.20,
+    explode=[0, -11.5, 0], at=0.80, fly=0.03, env_k=1.45,
+    gloss=True, clearcoat=0.78, clearcoat_rough=0.18,
 ))
 parts.append(part(
-    "handle_l", {"type": "box", "size": [1.40, 2.05, 3.70], "bevel": 0.40},
-    [0.11, 0.12, 0.13], [-2.50, -2.85, 14.45], metal=0.34, rough=0.38,
-    explode=[0, -11.5, 0], at=0.80, fly=0.03, env_k=1.22,
+    "handle_l", {"type": "box", "size": [2.20, 2.70, 4.55], "bevel": 0.70},
+    [0.07, 0.075, 0.08], [-3.48, -1.35, 13.20], metal=0.22, rough=0.20,
+    explode=[0, -11.5, 0], at=0.80, fly=0.03, env_k=1.45,
+    gloss=True, clearcoat=0.78, clearcoat_rough=0.18,
 ))
 parts.append(part(
-    "handle_r", {"type": "box", "size": [1.40, 2.05, 3.70], "bevel": 0.40},
-    [0.11, 0.12, 0.13], [2.50, -2.85, 14.45], metal=0.34, rough=0.38,
-    explode=[0, -11.5, 0], at=0.80, fly=0.03, env_k=1.22,
+    "handle_r", {"type": "box", "size": [2.20, 2.70, 4.55], "bevel": 0.70},
+    [0.07, 0.075, 0.08], [3.48, -1.35, 13.20], metal=0.22, rough=0.20,
+    explode=[0, -11.5, 0], at=0.80, fly=0.03, env_k=1.45,
+    gloss=True, clearcoat=0.78, clearcoat_rough=0.18,
+))
+# Opaque top deck under the handle so internals never read through the hole
+parts.append(part(
+    "top_deck", {"type": "box", "size": [9.35, 8.7, 0.62], "bevel": 0.28},
+    [0.07, 0.075, 0.08], [0, 0.05, 12.22], metal=0.22, rough=0.20,
+    explode=[0, -11.5, 0], at=0.80, fly=0.03, env_k=1.45,
+    gloss=True, clearcoat=0.78, clearcoat_rough=0.18,
+))
+# Stepped foot like a real downtube / rack pack
+parts.append(part(
+    "foot", {"type": "box", "size": [8.6, 8.15, 2.35], "bevel": 0.55},
+    [0.065, 0.068, 0.072], [0, 0.20, -13.30], metal=0.22, rough=0.22,
+    explode=[0, -11.5, 0], at=0.80, fly=0.03, env_k=1.4,
+    gloss=True, clearcoat=0.6, clearcoat_rough=0.24,
 ))
 
 # Sliding latch under the handle (hook click).
 parts.append(part(
-    "latch", {"type": "box", "size": [2.4, 1.15, 1.55], "bevel": 0.22},
-    [0.07, 0.075, 0.08], [0, -3.05, 11.55], metal=0.18, rough=0.48,
+    "latch", {"type": "box", "size": [2.6, 1.20, 1.40], "bevel": 0.22},
+    [0.06, 0.062, 0.065], [0, -4.15, 12.05], metal=0.18, rough=0.35,
     explode=[0, -11.5, 0], at=0.80, fly=0.028,
+    gloss=True, clearcoat=0.4, clearcoat_rough=0.28,
+))
+# Recessed LED window like a real handle-top pack
+parts.append(part(
+    "led_window", {"type": "box", "size": [5.6, 0.14, 1.85], "bevel": 0.06},
+    [0.22, 0.23, 0.24], [0, -4.52, 10.15], metal=0.35, rough=0.32,
+    explode=[0, -11.5, 0], at=0.80, fly=0.02,
 ))
 
 # Four status LEDs in a small window under the handle — no numerals or text.
@@ -86,7 +118,7 @@ led_xs = [-1.35, -0.45, 0.45, 1.35]
 for i, x in enumerate(led_xs):
     parts.append(part(
         f"led{i}", {"type": "cyl", "r": 0.16, "h": 0.12, "seg": 16},
-        [0.18, 0.78, 0.42], [x, -3.68, 10.35], metal=0.05, rough=0.22,
+        [0.18, 0.78, 0.42], [x, -4.58, 10.15], metal=0.08, rough=0.16,
         rot=[90, 0, 0], explode=[0, -11.5, 0], at=0.80, fly=0.02,
         emit=[0.25, 1.0, 0.45], emitStrength=0,
     ))
@@ -103,7 +135,7 @@ parts.append(part(
 CELL_R, CELL_H = 0.90, 6.50
 xs = [-2.05, 0.0, 2.05]
 ys = [-1.15, 1.15]
-zs = [-7.4, -0.4, 6.6]
+zs = [-7.6, -0.6, 5.9]
 n = 0
 for iz, z in enumerate(zs):
     for iy, y in enumerate(ys):
