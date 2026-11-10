@@ -152,6 +152,98 @@ class T(unittest.TestCase):
         self.assertEqual(self.NT.map_status({"kind": "watcher_restarted"}), self.NT.WARN)
         self.assertEqual(self.NT.map_status({"kind": "watcher_restart_failed", "severity": "error"}), self.NT.FAIL)
 
+    def test_blocked_bots_aliases(self):
+        for name in (
+            "Influencer Manager", "influencer manager",
+            "Posture", "POSTURE", "Posture (daily25311)", "Posture Manager",
+            "Would the Legends Buy It?", "Would the Legends Buy It",
+            "6대 거장", "Legends",
+        ):
+            self.assertTrue(self.NT.is_blocked(name), name)
+        self.assertFalse(self.NT.is_blocked("Hidden Systems"))
+        self.assertFalse(self.NT.is_blocked("GlobeFlip"))
+        self.assertFalse(self.NT.is_blocked("GymForm/Fitness Studio"))
+        self.assertFalse(self.NT.is_blocked("Routinizer"))
+
+    def test_notify_blocked_never_sends_or_queues(self):
+        sent = []
+        self.NT.send_text = lambda text, dry_run=False, creds=None, disable_preview=False: (
+            sent.append(text) or {"sent": True})
+        r = self.NT.notify({"status": self.NT.FAIL, "title": "실패", "bot": "Influencer Manager",
+                            "action": "업로드", "result": "x"}, dry_run=True)
+        self.assertTrue(r.get("blocked"))
+        self.assertFalse(r.get("sent")); self.assertFalse(r.get("queued"))
+        self.assertEqual(sent, [])
+        r2 = self.NT.notify({"status": self.NT.OK, "title": "완료", "bot": "Posture Manager",
+                             "action": "업로드", "result": "x", "immediate": True}, dry_run=True)
+        self.assertTrue(r2.get("blocked")); self.assertEqual(sent, [])
+        self.assertEqual(self.NT._load_digest().get("items") or [], [])
+
+    def test_purge_marks_without_deleting_and_skips_digest(self):
+        items = [
+            {"status": self.NT.OK, "title": "업로드", "bot": "Hidden Systems", "result": "hs_016"},
+            {"status": self.NT.WARN, "title": "토큰", "bot": "Influencer Manager", "result": "seori", "todo": "재인증"},
+            {"status": self.NT.OK, "title": "포스팅", "bot": "6대 거장", "result": "card"},
+        ]
+        d = {"items": [dict(it) for it in items]}
+        self.NT._save_digest(d)
+        n = self.NT.purge_blocked_digest()
+        self.assertEqual(n, 2)
+        saved = self.NT._load_digest()["items"]
+        self.assertEqual(len(saved), 3)
+        self.assertTrue(saved[1].get("blocked") and saved[1]["bot"] == "Influencer Manager")
+        self.assertTrue(saved[2].get("blocked") and saved[2]["bot"] == "6대 거장")
+        self.assertFalse(saved[0].get("blocked"))
+        text = self.NT.format_digest(saved, when=self.now.replace(hour=21))
+        self.assertIn("Hidden Systems:", text)
+        self.assertNotIn("Influencer Manager", text)
+        self.assertNotIn("6대 거장", text)
+        self.assertNotIn("seori", text)
+        self.assertNotIn("재인증", text)
+        flush = self.NT.flush_digest(dry_run=True, now=self.now.replace(hour=21))
+        self.assertEqual(flush.get("count"), 1)
+        self.assertEqual(flush.get("bots"), ["Hidden Systems"])
+        self.assertEqual(flush.get("blocked_kept"), 2)
+        after = self.NT._load_digest()["items"]
+        self.assertEqual(len(after), 3)  # dry-run does not rewrite
+
+    def test_flush_keeps_blocked_items(self):
+        self.NT._save_digest({"items": [
+            {"status": self.NT.OK, "title": "포스팅", "bot": "Legends", "result": "x"},
+            {"status": self.NT.OK, "title": "업로드", "bot": "GlobeFlip", "result": "ok"},
+        ]})
+        sent = []
+        self.NT.send_text = lambda text, dry_run=False, creds=None, disable_preview=False: (
+            sent.append(text) or {"sent": True})
+        r = self.NT.flush_digest(dry_run=False, now=self.now.replace(hour=21))
+        self.assertTrue(r.get("sent"))
+        self.assertEqual(r.get("count"), 1)
+        self.assertEqual(r.get("blocked_kept"), 1)
+        self.assertEqual(len(sent), 1)
+        self.assertIn("GlobeFlip:", sent[0])
+        self.assertNotIn("Legends", sent[0])
+        kept = self.NT._load_digest()["items"]
+        self.assertEqual(len(kept), 1)
+        self.assertTrue(kept[0].get("blocked"))
+        self.assertEqual(kept[0]["bot"], "Legends")
+
+    def test_cli_prints_blocked(self):
+        import subprocess
+        exe = os.path.join(HERE, "notify_telegram.py")
+        env = dict(os.environ)
+        env["ROUTINIZER_HOME"] = self.d
+        def run(*args):
+            return subprocess.run([sys.executable, exe, *args], capture_output=True, text=True, env=env, cwd=self.d)
+        for bot in ("Influencer Manager", "Posture", "Posture (daily25311)", "Would the Legends Buy It?", "6대 거장"):
+            r = run("--status", "❌", "--title", "x", "--bot", bot, "--task", "t", "--result", "r", "--dry-run")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(r.stdout.strip(), "blocked", bot)
+            r = run("--status", "✅", "--title", "x", "--bot", bot, "--task", "t", "--result", "r",
+                    "--immediate", "--dry-run")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(r.stdout.strip(), "blocked", bot)
+
+
 
 if __name__ == "__main__":
     unittest.main()

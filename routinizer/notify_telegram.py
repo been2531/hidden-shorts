@@ -17,6 +17,9 @@ Send immediately (explicit item["immediate"] or should_send_now):
   buy alerts; uploaded/scheduled/cover_needed items that carry a video link.
 ✅ 완료 and ⚠️ 주의 with no action (render done, stats) go to the 21:00 KST digest
 (one line per bot). Weekly per-channel summary: Monday 21:00 KST.
+Bots listed in state/telegram_blocked_bots.json are never sent or digested;
+the CLI prints `blocked` and exits 0. Queued items from those bots are marked
+`blocked` (not deleted) and stay out of the digest and weekly summary.
 """
 from __future__ import annotations
 
@@ -29,6 +32,17 @@ import rz_common as rz  # noqa: E402
 KST = rz.KST
 ROOT = rz.ROOT
 ENV_PRIMARY = os.environ.get("TELEGRAM_ENV", "/home/box/.telegram/env")
+BLOCKED_PATH = os.environ.get("TELEGRAM_BLOCKED", os.path.join(ROOT, "state", "telegram_blocked_bots.json"))
+DEFAULT_BLOCKED_BOTS = [
+    "Influencer Manager",
+    "Posture",
+    "Posture (daily25311)",
+    "Posture Manager",
+    "Would the Legends Buy It?",
+    "6대 거장",
+    "Legends",
+]
+
 DIGEST_HOUR = 21
 WEEKLY_WEEKDAY = 1  # Monday
 MAX_LEN = 3900
@@ -253,10 +267,71 @@ def item_from_alert(rec, now=None, st=None):
     return item
 
 
+
+def normalize_bot(name):
+    s = " ".join(str(name or "").strip().lower().split())
+    return s.rstrip("?.!").strip()
+
+
+def load_blocked_bots():
+    """Editable block list; re-read each call. Seeds defaults only if the file is missing."""
+    try:
+        data = json.load(open(BLOCKED_PATH, encoding="utf-8"))
+        raw = data.get("bots") if isinstance(data, dict) else data
+        if isinstance(raw, list):
+            return [str(x) for x in raw if str(x).strip()]
+    except FileNotFoundError:
+        try:
+            os.makedirs(os.path.dirname(BLOCKED_PATH), exist_ok=True)
+            rz.atomic_write_json(BLOCKED_PATH, {"bots": list(DEFAULT_BLOCKED_BOTS)})
+        except OSError:
+            pass
+    except (OSError, ValueError):
+        pass
+    return list(DEFAULT_BLOCKED_BOTS)
+
+
+def is_blocked(bot):
+    target = normalize_bot(bot)
+    if not target:
+        return False
+    return any(normalize_bot(n) == target for n in load_blocked_bots())
+
+
+def purge_blocked_digest():
+    """Mark queued items from blocked bots; never delete them."""
+    d = _load_digest()
+    n = 0
+    for it in d.get("items") or []:
+        if it.get("blocked"):
+            continue
+        if is_blocked(it.get("bot")):
+            it["blocked"] = True
+            it["blocked_at"] = dt.datetime.now(KST).isoformat(timespec="seconds")
+            n += 1
+    if n:
+        _save_digest(d)
+    return n
+
+
+def active_digest_items(items=None):
+    purge_blocked_digest()
+    if items is None:
+        items = (_load_digest().get("items") or [])
+    out = []
+    for it in items:
+        if it.get("blocked") or is_blocked(it.get("bot")):
+            continue
+        out.append(it)
+    return out
+
+
 def digest_result_lines(items):
     """One line per bot, in first-seen order."""
     order, by = [], {}
     for it in items:
+        if it.get("blocked") or is_blocked(it.get("bot")):
+            continue
         bot = it.get("bot") or "Routinizer"
         if bot not in by:
             order.append(bot)
@@ -271,9 +346,10 @@ def digest_result_lines(items):
 
 def format_digest(items, when=None):
     when = when or dt.datetime.now(KST)
-    lines = digest_result_lines(items)
-    status = WARN if any(normalize_status(it.get("status")) == WARN for it in items) else OK
-    todos = [it.get("todo") for it in items if it.get("todo")]
+    visible = [it for it in items if not (it.get("blocked") or is_blocked(it.get("bot")))]
+    lines = digest_result_lines(visible)
+    status = WARN if any(normalize_status(it.get("status")) == WARN for it in visible) else OK
+    todos = [it.get("todo") for it in visible if it.get("todo")]
     return format_message(status, "일일 알림", "Routinizer", "일일 다이제스트",
                           when=when, result="\n".join(lines) or "오늘 알림 없음",
                           todo="; ".join(dict.fromkeys(todos)) if todos else "")
@@ -378,6 +454,8 @@ def _save_digest(d):
 
 
 def queue_digest(item):
+    if is_blocked((item or {}).get("bot")):
+        return None
     d = _load_digest()
     d.setdefault("items", []).append(item)
     _save_digest(d)
@@ -386,17 +464,25 @@ def queue_digest(item):
 
 def flush_digest(dry_run=False, now=None):
     now = now or dt.datetime.now(KST)
+    purge_blocked_digest()
     d = _load_digest()
-    items = list(d.get("items") or [])
+    all_items = list(d.get("items") or [])
+    items = active_digest_items(all_items)
+    kept = [it for it in all_items if it.get("blocked") or is_blocked(it.get("bot"))]
+    for it in kept:
+        it["blocked"] = True
     if not items:
-        return {"sent": False, "empty": True}
+        if kept and not dry_run:
+            _save_digest({"items": kept, "last_flush": d.get("last_flush")})
+        return {"sent": False, "empty": True, "blocked_kept": len(kept)}
     text = format_digest(items, when=now)
     r = send_text(text, dry_run=dry_run)
     if r.get("sent") or dry_run:
         if not dry_run:
-            _save_digest({"items": [], "last_flush": now.isoformat(timespec="seconds")})
+            _save_digest({"items": kept, "last_flush": now.isoformat(timespec="seconds")})
         r["count"] = len(items)
         r["bots"] = sorted({it.get("bot") for it in items})
+        r["blocked_kept"] = len(kept)
     return r
 
 
@@ -404,6 +490,8 @@ def notify(item, dry_run=False, force=False):
     """Send immediately if should_send_now/force; X intent is a single-line message."""
     status = normalize_status(item.get("status"))
     item = dict(item, status=status)
+    if is_blocked(item.get("bot")):
+        return {"sent": False, "blocked": True, "queued": False}
     if is_x_intent_item(item):
         link = item.get("link") or extract_link(item)
         text = format_x_intent(link)
@@ -475,7 +563,7 @@ def maybe_flush(now=None, dry_run=False, st=None):
     out = {}
     day = now.strftime("%Y-%m-%d")
     if now.hour >= DIGEST_HOUR and st.get("last_digest_day") != day:
-        items = (_load_digest().get("items") or [])
+        items = active_digest_items()
         if items:
             out["digest"] = flush_digest(dry_run=dry_run, now=now)
             if out["digest"].get("sent") or dry_run:
@@ -493,6 +581,9 @@ def maybe_flush(now=None, dry_run=False, st=None):
 
 def _cli_report(item, dry_run=False, force=False):
     r = notify(item, dry_run=dry_run, force=force)
+    if r.get("blocked"):
+        print("blocked")
+        return 0
     word = "sent" if (r.get("immediate") or r.get("sent")) else "queued"
     print(word)
     return 0
@@ -532,7 +623,7 @@ def main():
     ap = argparse.ArgumentParser(description="Notify 중현 님 via the shared Telegram bot.")
     ap.add_argument("--status", required=True, help="✅ 완료 | ⚠️ 주의 | ❌ 실패 | 🙋 결정 필요")
     ap.add_argument("--title", required=True)
-    ap.add_argument("--bot", default="Routinizer", help="GlobeFlip | Hidden Systems | GymForm/Fitness Studio | Routinizer")
+    ap.add_argument("--bot", default="Routinizer", help="GlobeFlip | Hidden Systems | GymForm/Fitness Studio | Influencer Manager | Routinizer")
     ap.add_argument("--task", default="")
     ap.add_argument("--action", default="", help=argparse.SUPPRESS)
     ap.add_argument("--result", default="")

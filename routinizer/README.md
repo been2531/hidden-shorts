@@ -94,11 +94,12 @@ Other bots should not send their own mail or chat reports. Call the shared CLI (
 python3 /home/box/routinizer/notify_telegram.py --status ✅|⚠️|❌|🙋 --title <제목> --bot <봇 이름> --task <무엇> --result <한 줄> [--link <URL>] [--todo <할 일>] [--immediate]
 ```
 
-- Prints `sent` or `queued` and exits 0.
+- Prints `sent`, `queued`, or `blocked` and exits 0.
 - Sends immediately for ❌, 🙋, `--immediate`, or any `--link` (something to view or tap).
 - Otherwise queues a line in the 21:00 KST digest.
-- `--bot` should be `GlobeFlip`, `Hidden Systems`, `GymForm/Fitness Studio`, or `Routinizer`.
-- `--dry-run` is allowed (still prints `sent`/`queued`, does not call Telegram).
+- `--bot` should be `GlobeFlip`, `Hidden Systems`, `GymForm/Fitness Studio`, `Influencer Manager`, or `Routinizer`.
+- Bots listed in `state/telegram_blocked_bots.json` (defaults: Influencer Manager; Posture / Posture (daily25311) / Posture Manager; Would the Legends Buy It? / 6대 거장 / Legends) are never sent, queued, or shown in the 21:00 digest or weekly summary. The CLI prints `blocked`. Already-queued items from those bots are marked `blocked` (not deleted).
+- `--dry-run` is allowed (still prints `sent`/`queued`/`blocked`, does not call Telegram).
 
 # Shared load gate
 
