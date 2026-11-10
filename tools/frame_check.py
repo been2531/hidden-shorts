@@ -91,6 +91,78 @@ def caption_safe(bbox, w=1080, h=1920):
     return {"ok": not why, "bbox": [int(x0), int(y0), int(x1), int(y1)], "why": why, "safe_zone": {k: round(v, 1) for k, v in z.items()}}
 
 
+def boxes_intersect(a, b):
+    """True if axis-aligned boxes [x0,y0,x1,y1] overlap."""
+    if not a or not b or len(a) != 4 or len(b) != 4:
+        return False
+    return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
+
+
+def focus_part_bbox(im):
+    """Main-mass / focus bbox of a cream-studio subject.
+
+    Uses the thick core around the peak row density (the visual heart).
+    A long object may extend a thinner tail behind the caption band; that
+    tail is not the focus.
+    """
+    from PIL import Image
+    import numpy as np
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    h, w = arr.shape[:2]
+    dist = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1)
+    part = dist > 48
+    if not part.any():
+        return None
+    row = part.mean(1)
+    mx = float(row.max())
+    if mx <= 0:
+        return None
+    peak = int(np.argmax(row))
+    thr = 0.78 * mx
+    cy0 = peak
+    while cy0 > 0 and row[cy0 - 1] >= thr:
+        cy0 -= 1
+    cy1 = peak
+    while cy1 < h - 1 and row[cy1 + 1] >= thr:
+        cy1 += 1
+    band = part[cy0:cy1 + 1]
+    if not band.any():
+        return None
+    by, bx = np.where(band)
+    return [int(bx.min()), int(cy0 + by.min()), int(bx.max()), int(cy0 + by.max())]
+
+
+def focus_clear_of_caption(path, caption_bbox, cap_size=(1080, 1920)):
+    """Fail if the focus-part bbox intersects the caption bbox.
+
+    `path` may be a raw shot frame at any resolution; boxes are compared in
+    the caption's coordinate system (default 1080×1920).
+    """
+    from PIL import Image
+    im = Image.open(path).convert("RGB")
+    w, h = im.size
+    fb = focus_part_bbox(im)
+    if not fb:
+        return {"ok": False, "why": ["no subject separated from cream"], "path": str(path)}
+    sx, sy = cap_size[0] / w, cap_size[1] / h
+    focus = [fb[0] * sx, fb[1] * sy, fb[2] * sx, fb[3] * sy]
+    hit = boxes_intersect(focus, caption_bbox)
+    why = []
+    if hit:
+        why.append(
+            f"focus {[int(v) for v in focus]} intersects caption {list(map(int, caption_bbox))}"
+        )
+    return {
+        "ok": not hit,
+        "path": str(path),
+        "focus_bbox": [int(round(v)) for v in focus],
+        "caption_bbox": [int(v) for v in caption_bbox],
+        "why": why,
+    }
+
+
 def part_bg_contrast(path):
     """Part-vs-background luma contrast (median) and full-frame p90-p10."""
     from PIL import Image

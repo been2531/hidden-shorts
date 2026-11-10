@@ -75,7 +75,21 @@ def produce(sb_path, sb, out, dmin=45, dmax=90, verbose=False):
         lufs = sfx.master(work / "vo_proc.wav", work / "fx.wav", work / "mix.wav"); final_wav = work / "mix.wav"; step("sfx+master", t)
     t = time.time(); r = visuals.Renderer(sb, windows, words)
     n = render.encode(r.frames(total), final_wav, work / "captions.ass", af, out / f"{sb['id']}.mp4", **sb.get("encode", {})); step("visuals+encode", t)
-    t = time.time(); spans = r.shot_spans(); rep = qa.run(out / f"{sb['id']}.mp4", (dmin, dmax), caption_report=cap, shorts=sb.get("qa_shorts"), spans=spans); step("qa", t)
+    t = time.time(); spans = r.shot_spans()
+    focus_samples = []
+    boxes = ((cap.get("safe_zone") or {}).get("boxes") or [])
+    for i, sc in enumerate(sb.get("scenes") or []):
+        v = sc.get("visual") or {}
+        fd = v.get("frames")
+        if not fd or i >= len(boxes):
+            continue
+        frames = sorted(Path(fd).glob("*.jpg"))
+        if not frames:
+            continue
+        focus_samples.append({"path": str(frames[len(frames) // 2]), "caption_bbox": boxes[i]["bbox"],
+                              "label": v.get("label", str(i))})
+    rep = qa.run(out / f"{sb['id']}.mp4", (dmin, dmax), caption_report=cap, shorts=sb.get("qa_shorts"), spans=spans,
+                 focus_samples=focus_samples); step("qa", t)
     log.update(windows=windows, total=round(total, 3), frames=n, captions=cap, qa=rep, spans=spans, wall_s=round(time.time() - t0, 2))
     (out / "render_log.json").write_text(json.dumps(log, indent=2))
     if verbose: print(json.dumps(log, indent=2))

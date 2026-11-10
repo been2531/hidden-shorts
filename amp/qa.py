@@ -6,7 +6,7 @@ def _probe(p):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(p)], capture_output=True, text=True, check=True)
     return json.loads(r.stdout)
 
-def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, shorts=None, spans=None):
+def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, shorts=None, spans=None, focus_samples=None):
     j = _probe(mp4); v = next(s for s in j["streams"] if s["codec_type"] == "video")
     a = next((s for s in j["streams"] if s["codec_type"] == "audio"), None)
     dur = float(j["format"]["duration"]); num, den = map(int, v["r_frame_rate"].split("/"))
@@ -32,6 +32,21 @@ def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, short
         if caption_report.get("safe_zone") is not None:
             c["captions_in_safe_zone"] = bool(caption_report["safe_zone"].get("ok"))
     extra = {}
+    if focus_samples:
+        import sys
+        from pathlib import Path as _P
+        sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
+        from tools.frame_check import focus_clear_of_caption
+        rows = []
+        all_ok = True
+        for sample in focus_samples:
+            r = focus_clear_of_caption(sample["path"], sample["caption_bbox"])
+            r["label"] = sample.get("label")
+            rows.append(r)
+            if not r.get("ok"):
+                all_ok = False
+        c["focus_clear_of_caption"] = all_ok
+        extra["focus_caption"] = rows
     if shorts:   # YouTube-Shorts format checks (benchmark-derived): hook timing, beat pacing, seamless loop
         sd2 = subprocess.run(["ffmpeg", "-i", str(mp4), "-vn", "-af", "silencedetect=n=-35dB:d=0.05", "-f", "null", "-"], capture_output=True, text=True).stderr
         m0 = re.search(r"silence_start: (-?[\d.]+)\s.*?silence_end: ([\d.]+)", sd2, re.S)

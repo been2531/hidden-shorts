@@ -49,7 +49,8 @@
     "hook": "1s in-use action on cream, then a slow push-in; explode/x-ray by 1.0-1.5s",
     "explode": "ghost outer shell, parts stay near home, subject fills 60-80% of frame height",
     "scale": "optional beat scale_cue=coin|hand|in_use on the same cream (no boxed label)",
-    "ending": "last 2–3 s: leftover fact + a question, then the unfinished loop line"
+    "ending": "last 2–3 s: leftover fact + a question, then the unfinished loop line",
+    "caption_frame": "keep captions at margin_v 520-560; frame the focus in y 300-1250 so it does not sit under the caption (a long object may extend behind the band)"
   },
   "scenes": [
     {

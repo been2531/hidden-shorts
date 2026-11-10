@@ -27,6 +27,7 @@
 //   near (camera near plane; raise for thin layered parts), bg (default cream), env,
 //   floor{z,color}|false (house: omit — a lit disk makes a horizon / blown-out band), lights[[[x,y,z],k,[r,g,b]],...]
 //   push_in_start_s=1, push_in_end_s=2.2, push_in_amount=0.16 (slow dolly after ~1s in-use; last frame stays first)
+//   frame_dolly (1.22 house default: pull back so the focus sits above the caption band)
 import * as THREE from 'three';
 import * as K from '../core/kit.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -124,10 +125,20 @@ function roughNoise() {
 function material(p, fallback) {
   let c = p.color ?? fallback.color ?? [0.7, 0.7, 0.7]; const a = p.alpha ?? fallback.alpha ?? 1;
   const metal = p.metal ?? fallback.metal ?? 0;
-  if (metal >= 0.55) c = c.map(v => Math.min(v, 0.56));   // silver darker than cream #F4EFE4
-  const m = K.toon(c, { metal, rough: p.rough ?? fallback.rough ?? 0.4, emit: p.emit ?? fallback.emit, emitStrength: p.emitStrength ?? fallback.emitStrength ?? 0,
+  // Darken silvery (low-chroma) metals so they sit below cream. Do not
+  // per-channel-clamp brass/gold — that washed the tip into the backdrop.
+  if (metal >= 0.55) {
+    const chroma = Math.max(...c) - Math.min(...c);
+    if (chroma < 0.22) {
+      const luma = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      if (luma > 0.52) { const k = 0.52 / luma; c = c.map(v => v * k); }
+    }
+  }
+  let rough = p.rough ?? fallback.rough ?? 0.4;
+  if (metal < 0.35 && rough < 0.32) rough = 0.36;   // plastic, not chrome
+  const m = K.toon(c, { metal, rough, emit: p.emit ?? fallback.emit, emitStrength: p.emitStrength ?? fallback.emitStrength ?? 0,
     side: (p.side ?? fallback.side) === 'double' ? THREE.DoubleSide : THREE.FrontSide });
-  if (!p.roughnessMap) { m.roughnessMap = roughNoise(); m.roughness = p.rough ?? fallback.rough ?? 0.4; }
+  if (!p.roughnessMap) { m.roughnessMap = roughNoise(); m.roughness = rough; }
   m.transparent = true; m.opacity = a; m.depthWrite = a > 0.98;
   if (!m.emissive || (p.emit ?? fallback.emit) === undefined) m.emissive = K.col(c);   // lets actions "highlight" any part
   if (p.emit_map) {   // emit_map: image (e.g. a lit phone wallpaper) used as emissiveMap; brightness = the part's emit keys
@@ -164,8 +175,9 @@ export async function build(S, p) {
   // Visible floor disk disabled unless floor.force: a large lit circle of a different
   // value than the world reads as a horizon, and studio lights blow it toward white.
   if (p.floor && p.floor.force) { const f = new THREE.Mesh(new THREE.CircleGeometry(p.floor.radius ?? 30, 64), K.toon(p.floor.color ?? p.bg ?? CREAM, { rough: 0.9 })); f.position.z = p.floor.z ?? -3; f.receiveShadow = true; S.scene.add(f); }
-  const T = { fly: 0.03, overshoot: 1.6, float: 0.12, float_cycles: 2, pulse: 0.04, shake: 0, ghost: true, ghost_scale: 0.35, ...(p.timeline || {}) };
+  const T = { fly: 0.03, overshoot: 1.6, float: 0, float_cycles: 2, pulse: 0.04, shake: 0, ghost: true, ghost_scale: 0.35, ghost_alpha0: 0.48, ...(p.timeline || {}) };
   T.shake = 0;   // house: never shake
+  T.float = 0;   // house: no bobbing
   T.float_cycles = Math.round(T.float_cycles || 2);
   const parts = (p.parts || []).map((ps, i) => {
     const mat = material(ps, {}), o = mesh(ps, mat), mats = [mat];
@@ -173,7 +185,7 @@ export async function build(S, p) {
       const so = mesh(sb, m2); so.position.set(...(sb.pos ?? [0, 0, 0])); const r = sb.rot ?? [0, 0, 0]; so.rotation.set(r[0] * D, r[1] * D, r[2] * D, 'ZYX'); o.add(so); }
     const holder = new THREE.Group(); holder.add(o); root.add(holder);
     const at = ps.at ?? (0.1 + 0.6 * i / Math.max(1, (p.parts.length - 1)));
-    return { ps, holder, mats, alpha0: mats.map(m => m.opacity), at, fly: ps.fly ?? T.fly, seed: i * 1.7 + 0.3, shell: isShell(ps),
+    return { ps, holder, mats, alpha0: mats.map(m => m.opacity), col0: mats.map(m => m.color.clone()), at, fly: ps.fly ?? T.fly, seed: i * 1.7 + 0.3, shell: isShell(ps),
       pos: ps.pos ?? [0, 0, 0], rot: (ps.rot ?? [0, 0, 0]).map(v => v * D), ex: ps.explode ?? [0, 0, 0], exr: (ps.explode_rot ?? [0, 0, 0]).map(v => v * D), sc: ps.scale ?? [1, 1, 1] };
   });
   const byName = Object.fromEntries(parts.map(q => [q.ps.name, q]));
@@ -195,9 +207,9 @@ export async function build(S, p) {
     if (x.type === 'stroke') { const m = K.toon(x.color ?? [0.05, 0.12, 0.55], { rough: 0.5 }); m.transparent = true;
       const o = K.tube(S.scene, x.pts, x.r ?? 0.03, m, { seg: x.seg ?? 200, radial: 6 }); o.castShadow = false; return { x, o, m }; }
     if (x.type === 'coin') {
-      const m = K.toon(x.color ?? [0.55, 0.48, 0.22], { metal: 0.82, rough: 0.38 }); m.transparent = true;
-      const o = new THREE.Mesh(new THREE.CylinderGeometry(x.r ?? 0.9, x.r ?? 0.9, x.h ?? 0.1, 48), m);
-      o.rotation.x = Math.PI / 2; o.position.set(...(x.pos ?? [1.7, 0.2, -0.25])); o.castShadow = true; S.scene.add(o); return { x, o, m };
+      const m = K.toon(x.color ?? [0.28, 0.24, 0.10], { metal: 0.88, rough: 0.32 }); m.transparent = true;
+      const o = new THREE.Mesh(new THREE.CylinderGeometry(x.r ?? 0.7, x.r ?? 0.7, x.h ?? 0.12, 48), m);
+      o.rotation.x = Math.PI / 2; o.position.set(...(x.pos ?? [0.9, 0.3, 0.4])); o.castShadow = true; S.scene.add(o); return { x, o, m };
     }
     if (x.type === 'hand') {
       const m = K.toon(x.color ?? [0.36, 0.26, 0.22], { rough: 0.72 }); m.transparent = true;
@@ -242,14 +254,16 @@ export async function build(S, p) {
       }
       const ex = 1 - e;
       const gK = T.ghost ? (T.ghost_scale ?? 0.35) : 1;
-      if (T.ghost && q.shell) { const ga = 0.28 + 0.72 * e; alpha = alpha === null ? ga : Math.min(alpha, ga); }
+      if (T.ghost && q.shell) { const a0 = T.ghost_alpha0 ?? 0.48; const ga = a0 + (1 - a0) * e; alpha = alpha === null ? ga : Math.min(alpha, ga); }
       q.holder.position.set(q.pos[0] + q.ex[0] * ex * gK + off[0], q.pos[1] + q.ex[1] * ex * gK + off[1],
         q.pos[2] + q.ex[2] * ex * gK + off[2] + bob * Math.sin(w + q.seed));
       q.holder.rotation.set(q.rot[0] + q.exr[0] * ex + rot[0] + bob * 0.6 * Math.sin(w * 0.5 + q.seed * 2), q.rot[1] + q.exr[1] * ex + rot[1], q.rot[2] + q.exr[2] * ex + rot[2] + bob * 0.8 * Math.cos(w + q.seed), 'ZYX');
       const pk = (u - q.at) / 0.02, pulse = pk > 0 && pk < 1 ? T.pulse * Math.sin(Math.PI * pk) : 0;   // "click": scale pulse just after seating
       q.holder.scale.set(q.sc[0] * scl[0] * (1 + pulse), q.sc[1] * scl[1] * (1 + pulse), q.sc[2] * scl[2] * (1 + pulse));
       if (pk > 0 && pk < 1.5) shake = Math.max(shake, (1 - pk / 1.5));
-      q.mats.forEach((m, j) => { const a = alpha === null ? q.alpha0[j] : Math.min(q.alpha0[j], alpha); m.opacity = a; m.depthWrite = a > 0.98; m.emissiveIntensity = emit ?? (q.ps.emitStrength ?? 0); });
+      q.mats.forEach((m, j) => { const a = alpha === null ? q.alpha0[j] : Math.min(q.alpha0[j], alpha); m.opacity = a; m.depthWrite = a > 0.98; m.emissiveIntensity = emit ?? (q.ps.emitStrength ?? 0);
+        if (T.ghost && q.shell && q.col0) { const shade = 0.66 + 0.34 * e; m.color.copy(q.col0[j]).multiplyScalar(shade); }
+      });
     });
     for (const r of ribbons) r(u);
     K.moveCamera(S, cam, u);
@@ -267,6 +281,11 @@ export async function build(S, p) {
           S.camera.lookAt(tgt);
         }
       }
+    }
+    if (p.frame_dolly && cam && cam.keys) {
+      const tgt = new THREE.Vector3(...K.at(cam.keys.map(x => [x[0], x[2]]), u, cam.ease || 'linear'));
+      S.camera.position.sub(tgt).multiplyScalar(p.frame_dolly).add(tgt);
+      S.camera.lookAt(tgt);
     }
     if (T.shake && shake > 0) { camBase.copy(S.camera.position); const a = T.shake * shake; S.camera.position.set(camBase.x + a * Math.sin(u * 4000), camBase.y, camBase.z + a * Math.cos(u * 5100)); }
   } };

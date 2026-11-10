@@ -55,9 +55,22 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
         params["contact_shadow"] = cs
     tl = dict(params.get("timeline") or {})
     tl["shake"] = 0
+    tl["float"] = 0  # no bobbing: exploded parts keep a readable layout
     tl.setdefault("ghost", True)
     tl.setdefault("ghost_scale", 0.35)
+    tl.setdefault("ghost_alpha0", 0.48)
     params["timeline"] = tl
+    # Reserve the caption band: lift the subject and pull back so a long
+    # object (a pen) can extend behind the caption while the focus stays
+    # in roughly y 300-1250 and still fills ~60-80% of the frame height.
+    if "view_offset" not in raw_params:
+        params["view_offset"] = max(float(params.get("view_offset") or 0), 0.18)
+    if "frame_dolly" not in raw_params:
+        params.setdefault("frame_dolly", 1.75)
+    st = dict(params.get("stage") or {})
+    if "bloom" not in st:
+        st["bloom"] = {"strength": 0.14, "radius": 0.28, "threshold": 0.93, "scale": 0.5}
+    params["stage"] = st
     T = float(params.get("master_seconds") or 30.0) or 30.0
     expl = scene.get("explode_starts_s", sb.get("explode_starts_s"))
     I = dict(params["intro"]) if params.get("intro") else None
@@ -81,8 +94,23 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
     if cue in {"coin", "hand"}:
         extras = list(params.get("extras") or [])
         if not any((e or {}).get("type") == cue for e in extras):
-            extras.append({"type": cue})
+            if cue == "coin":
+                extras.append({
+                    "type": "coin",
+                    "pos": [0.9, 0.3, 0.4],
+                    "color": [0.28, 0.24, 0.10],
+                    "r": 0.7,
+                    "h": 0.12,
+                })
+            else:
+                extras.append({"type": cue})
         params["extras"] = extras
+        # Close-up scale beats already sit above the caption; a full hero
+        # lift would crop neighboring exploded parts at the top of the frame.
+        if "view_offset" not in raw_params:
+            params["view_offset"] = 0.10
+        if "frame_dolly" not in raw_params:
+            params["frame_dolly"] = 1.28
     mb_win = []
     if params.get("intro"):
         mb_win.append([params["intro"]["start"], params["intro"]["end"]])

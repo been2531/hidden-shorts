@@ -85,7 +85,11 @@ warnings so already-scheduled titles still publish.
   text bottom near y 1360–1400 on 1080×1920) with `MarginR` ≈ 200 so they
   clear the Shorts title/Subscribe overlay and the right button rail. No
   box, no underline. QA/`frame_check.caption_safe` fails if a caption bbox
-  enters that unsafe zone.
+  enters that unsafe zone. Do not move the caption down to dodge the
+  subject: frame the subject so its focus / main mass sits in roughly
+  y 300–1250 (a long object may extend *behind* the caption band). QA /
+  `frame_check.focus_clear_of_caption` fails if that focus bbox intersects
+  the caption bbox.
 - The first scene’s hook SFX (click, key, crack, fold) must be louder than
   later whooshes (`gain_db` less negative — template uses −6 vs −18).
 - The last narration line stays unfinished so it loops into line 1
@@ -133,7 +137,10 @@ up a READY commit and runs `python3 -m amp.make_episode`, this repo:
 7. **Thumbnails.** Never upload or replace `out/thumbs/*_final.jpg`
    without owner approval.
 7b. **Safe-zone captions.** `margin_v` 540 and `MarginR` 200; QA fails
-    a caption bbox that hits the title bar or right rail.
+    a caption bbox that hits the title bar or right rail. House look
+    lifts the subject (`view_offset` ≥ 0.18, `frame_dolly` 1.75; milder on
+    close-up `scale_cue` beats) so the focus sits above the caption; QA
+    fails a focus/caption overlap.
 7c. **Contrast.** Stronger cooler rim; silver albedo capped below cream.
 7d. **Scale / ending / pin.** Honors `scale_cue`, leftover-fact + question
     + loop line, and requires `firstComment`.
