@@ -17,15 +17,18 @@
 //          {type:'poly', verts, faces, flat?}  (explicit faceted mesh; flat -> per-face normals)
 //          {type:'array', count, radius, geo:{...}, rot?}  (copies of geo around Z at radius; each faces outward)
 //   timeline{fly=0.03, overshoot=1.6, float=0.12 (bob amplitude), float_cycles=2 (integer -> loop-safe), pulse=0.04,
-//            shake=0 (house: always off), ghost=true, ghost_scale=0.35 (shell fades, parts stay near home)}
+//            shake=0 (house: always off), ghost=true, ghost_scale=0.35 (shell fades, parts stay near home),
+//            ghost_smoked=false (opt-in: dark transmissive acetate instead of dest-over milk)}
+//   force_assembled (opt-in: keep every part seated regardless of intro/window — camera macros)
 //   actions[{parts:[names], move?:[[u,[dx,dy,dz],[rx,ry,rz deg]?],...], alpha?:[[u,a],...], emit?:[[u,k],...], scale?:[[u,[sx,sy,sz]],...], ease?}]
 //   intro{start,end,stagger?} (object starts assembled and bursts apart: hook)  outro{start,end,stagger?} (flies back out)
 //    root{pos,rot_deg | rot[[u,[rx,ry,rz]]] (keyed),spin_deg[a,b]}  camera{keys:[[u,[pos],[target]]], ease, lens}  lens
 //   root.move[[u,[x,y,z]]], contact_shadow{pos,size,opacity,color}, view_offset (frac, >0 lifts object for captions),
-//   extras[{type:'sheet'| 'stroke'| 'coin'| 'hand', ...}]
+//   extras[{type:'sheet'| 'stroke'| 'coin'| 'hand'| 'pen', ...}]  sheet.omr: CSAT-like OMR canvas
 //   part/sub emit_map (image url -> emissiveMap, e.g. lit wallpaper), env_k (envMapIntensity)
 //   near (camera near plane; raise for thin layered parts), bg (default cream), env,
 //   floor{z,color}|false (house: omit — a lit disk makes a horizon / blown-out band), lights[[[x,y,z],k,[r,g,b]],...]
+//   timeline.alive_skip_cell_emit: opt-in so heat-runaway actions own cell glow (no 0.55 wash).
 //   push_in_start_s=1, push_in_end_s=2.2, push_in_amount=0.16 (slow dolly after ~1s in-use; last frame stays first)
 //   frame_dolly (1.22 house default: pull back so the focus sits above the caption band)
 import * as THREE from 'three';
@@ -55,7 +58,17 @@ function geometry(g) {
     for (const hp of holeList) {
       if (hp && hp.length) s.holes.push(new THREE.Path(hp.map(([x, y]) => new THREE.Vector2(x, y))));
     }
-    return new THREE.ExtrudeGeometry(s, { depth: g.depth, bevelEnabled: !!g.bevel, bevelSize: g.bevel || 0, bevelThickness: g.bevel || 0, bevelSegments: 3 });
+    const ex = new THREE.ExtrudeGeometry(s, {
+      depth: g.depth,
+      bevelEnabled: !!g.bevel,
+      bevelSize: (g.bevel_size != null) ? g.bevel_size : (g.bevel || 0),
+      bevelThickness: (g.bevel_thickness != null) ? g.bevel_thickness : (g.bevel || 0),
+      bevelSegments: Math.max(4, g.bevel_segments ?? 8),
+      curveSegments: g.curve_segments ?? 16,
+      steps: g.steps ?? 1,
+    });
+    ex.computeVertexNormals();
+    return ex;
   }
   if (t === 'gear') {
     const s = new THREE.Shape(), n = g.teeth, ro = g.r, ri = g.r - (g.tooth ?? 0.1 * g.r);
@@ -65,8 +78,9 @@ function geometry(g) {
   }
   if (t === 'ribbon') return ribbon(g);
   if (t === 'loft') return loft(g);
-  if (t === 'poly') {   // {type:'poly', verts:[[x,y,z],...], faces:[[a,b,c],...], flat?}: explicit faceted mesh (hard-surface bodies, e.g. Cybertruck)
+  if (t === 'poly') {   // {type:'poly', verts:[[x,y,z],...], faces:[[a,b,c],...], colors?:[[r,g,b],...], flat?}
     const x = new THREE.BufferGeometry(); x.setAttribute('position', new THREE.Float32BufferAttribute(g.verts.flat(), 3)); x.setIndex(g.faces.flat());
+    if (g.colors && g.colors.length) x.setAttribute('color', new THREE.Float32BufferAttribute(g.colors.flat(), 3));
     if (g.flat) { const y = x.toNonIndexed(); y.computeVertexNormals(); return y; }
     x.computeVertexNormals(); return x; }
   throw new Error('assembly: unknown geo type ' + t);
@@ -163,12 +177,21 @@ function material(p, fallback) {
       clearcoatRoughness: p.clearcoat_rough ?? fallback.clearcoat_rough ?? 0.16,
       emissive: emit ? K.col(emit) : K.col(c), emissiveIntensity: emitStrength,
       side, envMapIntensity: p.env_k ?? fallback.env_k ?? 1.35,
+      vertexColors: !!p.vertex_colors,
+      transmission: p.transmission ?? fallback.transmission ?? 0,
+      thickness: p.thickness ?? fallback.thickness ?? 0.2,
+      ior: p.ior ?? fallback.ior ?? 1.5,
+      attenuationColor: K.col(p.attenuation_color ?? fallback.attenuation_color ?? c),
+      attenuationDistance: p.attenuation_distance ?? fallback.attenuation_distance ?? 2.0,
     });
   } else {
     m = K.toon(c, { metal, rough, emit, emitStrength, side });
     if (!p.roughnessMap) { m.roughnessMap = roughNoise(); m.roughness = rough; }
   }
-  m.transparent = true; m.opacity = a; m.depthWrite = a > 0.98;
+  m.transparent = true; m.opacity = a;
+  m.depthWrite = (p.depth_write ?? fallback.depth_write) != null
+    ? !!(p.depth_write ?? fallback.depth_write)
+    : (a > 0.98 || (p.transmission ?? fallback.transmission ?? 0) > 0.05);
   if (!m.emissive || (p.emit ?? fallback.emit) === undefined) m.emissive = K.col(c);   // lets actions "highlight" any part
   if (p.emit_map) {   // emit_map: image (e.g. a lit phone wallpaper) used as emissiveMap; brightness = the part's emit keys
     PENDING.push(new THREE.TextureLoader().loadAsync(p.emit_map).then(t => { t.colorSpace = THREE.SRGBColorSpace; m.emissiveMap = t; m.emissive = new THREE.Color(1, 1, 1); m.needsUpdate = true; })); }
@@ -188,6 +211,8 @@ const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const backOut = (x, s) => { const c = s + 1; return 1 + c * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); };
 const smooth = (x) => x * x * (3 - 2 * x);
 const burst = (x) => 1 - Math.pow(1 - x, 3);   // fast start, soft stop
+
+
 
 export async function build(S, p) {
   // sRGB cream so rendered pixels stay about #F4EFE4 (K.col would treat the
@@ -214,7 +239,15 @@ export async function build(S, p) {
       const so = mesh(sb, m2); so.position.set(...(sb.pos ?? [0, 0, 0])); const r = sb.rot ?? [0, 0, 0]; so.rotation.set(r[0] * D, r[1] * D, r[2] * D, 'ZYX'); o.add(so); }
     const holder = new THREE.Group(); holder.add(o); root.add(holder);
     const at = ps.at ?? (0.1 + 0.6 * i / Math.max(1, (p.parts.length - 1)));
-    return { ps, holder, mats, alpha0: mats.map(m => m.opacity), col0: mats.map(m => m.color.clone()), at, fly: ps.fly ?? T.fly, seed: i * 1.7 + 0.3, shell: isShell(ps),
+    return { ps, holder, mats, alpha0: mats.map(m => m.opacity), col0: mats.map(m => m.color.clone()),
+      phys0: mats.map(m => ({
+        transmission: m.transmission || 0, thickness: m.thickness || 0,
+        attenuationColor: m.attenuationColor ? m.attenuationColor.clone() : new THREE.Color(1, 1, 1),
+        attenuationDistance: m.attenuationDistance || 2, roughness: m.roughness,
+        clearcoat: m.clearcoat || 0, clearcoatRoughness: m.clearcoatRoughness || 0,
+        envMapIntensity: m.envMapIntensity, ior: m.ior || 1.5,
+      })),
+      at, fly: ps.fly ?? T.fly, seed: i * 1.7 + 0.3, shell: isShell(ps),
       pos: ps.pos ?? [0, 0, 0], rot: (ps.rot ?? [0, 0, 0]).map(v => v * D), ex: ps.explode ?? [0, 0, 0], exr: (ps.explode_rot ?? [0, 0, 0]).map(v => v * D), sc: ps.scale ?? [1, 1, 1] };
   });
   const byName = Object.fromEntries(parts.map(q => [q.ps.name, q]));
@@ -231,8 +264,81 @@ export async function build(S, p) {
     blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); blob.scale.set(...(c.size ?? [3, 3]), 1); blob.position.set(...(c.pos ?? [0, 0, -2])); blob.renderOrder = -1; S.scene.add(blob); }
   // extras: paper sheet + ink stroke (the "it writes" payoff), keyed alpha/grow
   const extras = (p.extras || []).map(x => {
-    if (x.type === 'sheet') { const m = K.toon(x.color ?? [0.97, 0.96, 0.93], { rough: 0.9 }); m.transparent = true;
-      if (x.ruled) {
+    if (x.type === 'sheet') { const m = K.toon(x.color ?? [0.97, 0.96, 0.93], { rough: 0.92 }); m.transparent = true;
+      if (x.omr) {
+        const W = x.map_w || 2048, H = x.map_h || 2896;
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        const cg = cv.getContext('2d');
+        cg.fillStyle = '#F3EEE4'; cg.fillRect(0, 0, W, H);
+        const img = cg.getImageData(0, 0, W, H), px = img.data;
+        for (let i = 0; i < px.length; i += 16) {
+          const n = ((i * 13) % 17) - 8;
+          px[i] = Math.min(255, Math.max(0, px[i] + n));
+          px[i + 1] = Math.min(255, Math.max(0, px[i + 1] + n - 1));
+          px[i + 2] = Math.min(255, Math.max(0, px[i + 2] + n - 2));
+        }
+        cg.putImageData(img, 0, 0);
+        cg.translate(0, H); cg.scale(1, -1);
+        const ink = '#C2475C', inkSoft = '#D47988', inkDeep = '#A3384C';
+        const kr = '"NanumGothic","Noto Sans CJK KR","Noto Sans KR","Gothic A1",sans-serif';
+        cg.fillStyle = '#1a1a1a';
+        for (let i = 0; i < 42; i++) {
+          const y = 80 + i * (H - 160) / 41;
+          cg.fillRect(18, y, 28, 18); cg.fillRect(W - 46, y, 28, 18);
+        }
+        cg.fillStyle = '#E8A8B2'; cg.fillRect(56, 36, W - 112, 168);
+        cg.fillStyle = '#F7F2EA'; cg.fillRect(68, 48, W - 136, 144);
+        cg.lineWidth = 3; cg.textBaseline = 'middle';
+        cg.font = `500 ${Math.round(W * 0.016)}px ${kr}`;
+        for (const [bx, by, bw, bh, lab] of [[80, 60, 300, 58, '성명'], [400, 60, 460, 58, '번호'], [880, 60, 320, 58, '과목']]) {
+          cg.strokeStyle = ink; cg.strokeRect(bx, by, bw, bh);
+          cg.fillStyle = inkDeep; cg.textAlign = 'left'; cg.fillText(lab, bx + 14, by + bh / 2);
+          cg.strokeStyle = inkSoft; cg.beginPath();
+          cg.moveTo(bx + 90, by + bh - 14); cg.lineTo(bx + bw - 16, by + bh - 14); cg.stroke();
+        }
+        cg.font = `600 ${Math.round(W * 0.015)}px ${kr}`;
+        cg.fillStyle = inkDeep; cg.textAlign = 'left'; cg.fillText('답안 작성란', 80, 150);
+        const nCol = 3, nRow = 28, left = 70, right = W - 70, top = 230, bot = H - 70;
+        const colW = (right - left) / nCol, rowH = (bot - top) / nRow;
+        const circled = ['①', '②', '③', '④', '⑤'];
+        for (let c = 0; c < nCol; c++) {
+          const x0 = left + c * colW;
+          cg.fillStyle = '#E39AA6'; cg.fillRect(x0 + 8, top - 48, colW - 16, 40);
+          cg.fillStyle = '#F7F2EA'; cg.fillRect(x0 + 12, top - 44, colW - 24, 32);
+          cg.fillStyle = inkDeep;
+          cg.font = `600 ${Math.round(W * 0.014)}px ${kr}`;
+          cg.textAlign = 'left'; cg.fillText('문번', x0 + 22, top - 28);
+          cg.fillText('답란', x0 + 100, top - 28);
+          cg.font = `${Math.round(W * 0.013)}px ${kr}`; cg.textAlign = 'center';
+          const bubbleX0 = x0 + 118, gap = (colW - 150) / 5;
+          for (let b = 0; b < 5; b++) { cg.fillStyle = inkDeep; cg.fillText(circled[b], bubbleX0 + b * gap, top - 28); }
+          for (let r = 0; r < nRow; r++) {
+            const y = top + r * rowH, qn = c * nRow + r + 1;
+            if (r % 5 === 0) { cg.fillStyle = 'rgba(196, 71, 92, 0.06)'; cg.fillRect(x0 + 8, y, colW - 16, rowH); }
+            cg.fillStyle = ink;
+            cg.font = `600 ${Math.round(rowH * 0.48)}px ${kr}`;
+            cg.textAlign = 'right'; cg.textBaseline = 'middle';
+            cg.fillText(String(qn), x0 + 78, y + rowH * 0.52);
+            const which = (c * 31 + r * 17 + 7) % 11;
+            const filled = which < 2 ? -1 : (c * 3 + r * 2 + 1) % 5;
+            for (let b = 0; b < 5; b++) {
+              const cx = bubbleX0 + b * gap, cy = y + rowH * 0.52;
+              const rx = Math.min(gap * 0.26, rowH * 0.22), ry = rowH * 0.36;
+              cg.beginPath(); cg.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+              if (b === filled) { cg.fillStyle = '#1c1c1c'; cg.fill(); }
+              else { cg.strokeStyle = ink; cg.lineWidth = Math.max(2, W / 900); cg.stroke(); }
+            }
+          }
+          if (c > 0) {
+            cg.strokeStyle = inkSoft; cg.lineWidth = 2;
+            cg.beginPath(); cg.moveTo(x0, top - 48); cg.lineTo(x0, bot); cg.stroke();
+          }
+        }
+        cg.strokeStyle = ink; cg.lineWidth = 3; cg.strokeRect(56, 28, W - 112, H - 56);
+        const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace;
+        map.anisotropy = 8; map.generateMipmaps = true; map.minFilter = THREE.LinearMipmapLinearFilter;
+        m.map = map;
+      } else if (x.ruled) {
         const cv = document.createElement('canvas'); cv.width = 512; cv.height = 768;
         const cg = cv.getContext('2d');
         cg.fillStyle = '#f3eee3'; cg.fillRect(0, 0, 512, 768);
@@ -301,6 +407,30 @@ export async function build(S, p) {
       for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.26, 1.05, 2, 0.06), m); f.position.set(-0.38 + i * 0.26, 0, 1.8); g.add(f); }
       const thumb = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.26, 0.7, 2, 0.06), m); thumb.position.set(-0.72, 0, 0.65); thumb.rotation.z = 0.55; g.add(thumb);
       g.position.set(...(x.pos ?? [-1.85, 0.25, 0])); S.scene.add(g); return { x, o: g, m };
+    }
+    if (x.type === 'pen') {
+      const L = x.length ?? 13.4, r = x.r ?? 0.18;
+      const m = K.toon(x.color ?? [0.06, 0.06, 0.07], { rough: 0.42, metal: 0.12 }); m.transparent = true;
+      const capM = K.toon(x.cap_color ?? [0.04, 0.04, 0.045], { rough: 0.38, metal: 0.16 }); capM.transparent = true;
+      const tipM = K.toon([0.14, 0.14, 0.15], { rough: 0.34, metal: 0.22 }); tipM.transparent = true;
+      const clipM = K.toon([0.08, 0.08, 0.09], { metal: 0.55, rough: 0.28 }); clipM.transparent = true;
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.96, L * 0.62, 22), m);
+      g.add(body);
+      const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.70, r * 0.96, L * 0.06, 22), m);
+      shoulder.position.y = -L * 0.34; g.add(shoulder);
+      const tip = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.20, r * 0.52, L * 0.085, 16), tipM);
+      tip.position.y = -L * 0.405; g.add(tip);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.06, r * 1.06, L * 0.28, 22), capM);
+      cap.position.y = L * 0.36; g.add(cap);
+      const capEnd = new THREE.Mesh(new THREE.SphereGeometry(r * 1.06, 16, 12), capM);
+      capEnd.scale.set(1, 0.55, 1); capEnd.position.y = L * 0.50; g.add(capEnd);
+      const clip = new THREE.Mesh(new THREE.BoxGeometry(r * 0.22, L * 0.20, r * 0.10), clipM);
+      clip.position.set(0, L * 0.38, r * 1.18); g.add(clip);
+      g.position.set(...(x.pos ?? [8, 3, -2.1]));
+      if (x.rot) g.rotation.set(x.rot[0] * D, x.rot[1] * D, x.rot[2] * D, 'ZYX');
+      g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      S.scene.add(g); return { x, o: g, m, mats: [m, capM, tipM, clipM] };
     }
     throw new Error('assembly: unknown extra ' + x.type);
   });
@@ -394,13 +524,17 @@ export async function build(S, p) {
     });
     if (blob) blob.visible = false;
     extras.forEach(e => { if (e.o) e.o.visible = false; });
+    if (Array.isArray(p.mask_parts) && p.mask_parts.length) {
+      const allow = new Set(p.mask_parts);
+      parts.forEach(q => { if (!allow.has(q.ps.name)) q.holder.visible = false; });
+    }
   }
   return { update(u) {
     const spin = R.spin_deg ?? [0, 0], rr = R.rot ? K.at(R.rot, u, 'sine') : (R.rot_deg ?? [0, 0, 0]);   // root.rot [[u,[rx,ry,rz]]] keyed (hs_006 roll)
     root.rotation.set(rr[0] * D, rr[1] * D, rr[2] * D + K.at([[0, spin[0]], [1, spin[1]]], u) * D, 'ZYX');
     if (R.move) root.position.set(...K.at(R.move, u));
     if (blob && p.contact_shadow && p.contact_shadow.alpha && !p.mask_pass) { const a = K.at(p.contact_shadow.alpha, u, 'sine'); const sop = Math.min(0.18, Math.max(0.12, p.contact_shadow.opacity ?? 0.15)); blob.material.opacity = sop * a; blob.visible = a > 0.01; }
-    for (const e of extras) { if (p.mask_pass) { if (e.o) e.o.visible = false; continue; } const a = e.x.alpha ? K.at(e.x.alpha, u, 'sine') : 1; e.m.opacity = a; e.o.visible = a > 0.01; e.m.depthWrite = a > 0.98;
+    for (const e of extras) { if (p.mask_pass) { if (e.o) e.o.visible = false; continue; } const a = e.x.alpha ? K.at(e.x.alpha, u, 'sine') : 1; const emats = e.mats || (e.m ? [e.m] : []); for (const mm of emats) { mm.opacity = a; mm.depthWrite = a > 0.98; } e.o.visible = a > 0.01;
       if (e.x.grow) e.o.grow(0, K.at(e.x.grow, u)); }
     let shake = 0;
     order.forEach((q, idx) => {
@@ -413,6 +547,7 @@ export async function build(S, p) {
       if (p.scale_view && q._scaleGroup) e = 0;   // scale beat: keep a readable exploded lineup
       if (O && u > O.start) { const n = order.length, st = O.stagger ?? 0.4, span = (O.end - O.start), d0 = O.start + span * st * (n - 1 - idx) / Math.max(1, n - 1), d1 = d0 + span * (1 - st);
         e *= 1 - smooth(clamp01((u - d0) / Math.max(1e-6, d1 - d0))); }
+      if (p.force_assembled) e = 1;
       const bob = T.float * (1 - Math.min(1, e)), w = 2 * Math.PI * T.float_cycles * u;   // integer cycles over u -> same pose at u=0 and u=1
       const off = [0, 0, 0], rot = [0, 0, 0], scl = [1, 1, 1]; let alpha = null, emit = null;
       for (const a of acts) if (a.tgt.includes(q)) {
@@ -435,7 +570,7 @@ export async function build(S, p) {
           const base = emit ?? (q.ps.emitStrength ?? 0);
           if (/led|lamp|mark/i.test(nm)) {
             emit = base + 0.85 * ((Math.sin(phase) > 0.12) ? 1 : 0.12);
-          } else {
+          } else if (!(T.alive_skip_cell_emit && /cell/i.test(nm))) {
             emit = base + 0.55 * breath;
           }
           if (/cell/i.test(nm)) {
@@ -446,15 +581,60 @@ export async function build(S, p) {
       }
       const ex = 1 - e;
       const gK = T.ghost ? (T.ghost_scale ?? 0.35) : 1;
-      if (T.ghost && q.shell) { const a0 = T.ghost_alpha0 ?? 0.30; const ga = a0 + (1 - a0) * e; alpha = alpha === null ? ga : Math.min(alpha, ga); }
+      q._smokeAmt = 0;
+      if (T.ghost && q.shell) {
+        if (T.ghost_smoked) {
+          // See-through comes from transmission + dark attenuation, not dest-over
+          // of ~0.30 dark over cream (that composite is the milky toy look).
+          q._smokeAmt = 1 - e;
+        } else {
+          const a0 = T.ghost_alpha0 ?? 0.30; const ga = a0 + (1 - a0) * e; alpha = alpha === null ? ga : Math.min(alpha, ga);
+        }
+      }
       q.holder.position.set(q.pos[0] + q.ex[0] * ex * gK + off[0], q.pos[1] + q.ex[1] * ex * gK + off[1],
         q.pos[2] + q.ex[2] * ex * gK + off[2] + bob * Math.sin(w + q.seed));
       q.holder.rotation.set(q.rot[0] + q.exr[0] * ex + rot[0] + bob * 0.6 * Math.sin(w * 0.5 + q.seed * 2), q.rot[1] + q.exr[1] * ex + rot[1], q.rot[2] + q.exr[2] * ex + rot[2] + bob * 0.8 * Math.cos(w + q.seed), 'ZYX');
       const pk = (u - q.at) / 0.02, pulse = pk > 0 && pk < 1 ? T.pulse * Math.sin(Math.PI * pk) : 0;   // "click": scale pulse just after seating
       q.holder.scale.set(q.sc[0] * scl[0] * (1 + pulse), q.sc[1] * scl[1] * (1 + pulse), q.sc[2] * scl[2] * (1 + pulse));
       if (pk > 0 && pk < 1.5) shake = Math.max(shake, (1 - pk / 1.5));
-      q.mats.forEach((m, j) => { const a = alpha === null ? q.alpha0[j] : Math.min(q.alpha0[j], alpha); m.opacity = a; m.depthWrite = a > 0.98; m.emissiveIntensity = emit ?? (q.ps.emitStrength ?? 0);
-        if (T.ghost && q.shell && q.col0) { const shade = 0.88 + 0.12 * e; m.color.copy(q.col0[j]).multiplyScalar(shade); }
+      q.mats.forEach((m, j) => {
+        const a = alpha === null ? q.alpha0[j] : Math.min(q.alpha0[j], alpha);
+        m.emissiveIntensity = emit ?? (q.ps.emitStrength ?? 0);
+        if (T.ghost && T.ghost_smoked && q.shell && q.phys0 && m.transmission !== undefined) {
+          const amt = q._smokeAmt || 0;
+          const P = q.phys0[j];
+          // Dark smoked acetate: keep near-black. The previous lift toward
+          // (0.24,0.24,0.26) at 0.82, transmission 0.88, clearcoat 0.95 and
+          // env 1.25 let cream show through thin temple walls as white/grey bands.
+          const smoke = new THREE.Color(0.06, 0.06, 0.07);
+          const trans = P.transmission + (0.58 - P.transmission) * amt;
+          m.transmission = trans;
+          m.thickness = (P.thickness || 0.2) + (0.42 - (P.thickness || 0.2)) * amt;
+          m.attenuationColor.copy(P.attenuationColor).lerp(smoke, amt);
+          m.attenuationDistance = (P.attenuationDistance || 2) + (0.48 - (P.attenuationDistance || 2)) * amt;
+          m.ior = (P.ior || 1.5) + (1.52 - (P.ior || 1.5)) * amt;
+          m.roughness = P.roughness + (0.38 - P.roughness) * amt;
+          m.clearcoat = (P.clearcoat || 0) + (0.45 - (P.clearcoat || 0)) * amt;
+          m.clearcoatRoughness = (P.clearcoatRoughness || 0.2) + (0.22 - (P.clearcoatRoughness || 0.2)) * amt;
+          m.envMapIntensity = (P.envMapIntensity || 1) + (0.85 - (P.envMapIntensity || 1)) * amt;
+          m.color.copy(q.col0[j]).lerp(new THREE.Color(0.08, 0.08, 0.09), 0.18 * amt);
+          m.transparent = true;
+          m.opacity = 1.0;
+          if (amt <= 0.02) m.opacity = a; // seated: honor cutaway alpha
+          m.depthWrite = amt > 0.02 ? false : (a > 0.98);
+          m.needsUpdate = true;
+        } else {
+          if (q.phys0 && m.transmission !== undefined) {
+            const P = q.phys0[j];
+            m.transmission = P.transmission; m.thickness = P.thickness;
+            m.attenuationColor.copy(P.attenuationColor); m.attenuationDistance = P.attenuationDistance;
+            m.roughness = P.roughness; m.clearcoat = P.clearcoat; m.clearcoatRoughness = P.clearcoatRoughness;
+            m.envMapIntensity = P.envMapIntensity; m.ior = P.ior;
+          }
+          m.opacity = a; m.depthWrite = a > 0.98 || (m.transmission || 0) > 0.05;
+          if (T.ghost && q.shell && q.col0) { const shade = 0.88 + 0.12 * e; m.color.copy(q.col0[j]).multiplyScalar(shade); }
+          else if (q.col0) m.color.copy(q.col0[j]);
+        }
       });
     });
     for (const r of ribbons) r(u);
@@ -481,6 +661,12 @@ export async function build(S, p) {
     } else if (p.frame_dolly && cam && cam.keys) {
       S.camera.position.sub(lookTgt).multiplyScalar(p.frame_dolly).add(lookTgt);
       S.camera.lookAt(lookTgt);
+    }
+    // Optional camera roll around the view axis (pose fitter / likeness views).
+    const rollDeg = (p.cam_roll != null) ? p.cam_roll : (cam && cam.roll);
+    if (lookTgt && rollDeg) {
+      S.camera.lookAt(lookTgt);
+      S.camera.rotateZ(rollDeg * D);
     }
     // Hook motion from frame 0: eased push-in on every shot, including hero_view.
     // Window is in master seconds so u=0 and u=1 stay identical outside it.

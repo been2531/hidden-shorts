@@ -4,7 +4,7 @@
   "lang": "en",
   "voice": "M1",
   "speed": 1.15,
-  "status": "DRAFT - owner side-by-side review FAILED 17:45 KST (boxy, grey, floating pads, stick temples)",
+  "status": "DRAFT - staging pass; likeness accepted (do not mark READY)",
   "title": "AI Glasses: Why Did the CSAT Ban Them? 🤔",
   "title_kind": "news",
   "title_keywords": [
@@ -60,36 +60,145 @@
     "checked": false,
     "references": [
       "storyboards/hs_018_ai_glasses/ref_wayfarer_front.jpg",
-      "storyboards/hs_018_ai_glasses/ref_wayfarer_34.jpg",
       "storyboards/hs_018_ai_glasses/ref_wayfarer_side.jpg",
-      "storyboards/hs_018_ai_glasses/ref_wayfarer_camera.jpg",
-      "storyboards/hs_018_ai_glasses/ref_meta_wayfarer.jpg",
-      "storyboards/hs_018_ai_glasses/ref_meta_camera.jpg",
-      "storyboards/hs_018_ai_glasses/ref_meta_speaker.jpg"
+      "storyboards/hs_018_ai_glasses/ref_wayfarer_34_official.jpg",
+      "storyboards/hs_018_ai_glasses/ref_wayfarer_34.jpg"
     ],
     "views": [
       {
         "name": "front",
         "ref": "storyboards/hs_018_ai_glasses/ref_wayfarer_front.jpg",
         "required": true,
-        "min_iou": 0.7
+        "min_iou": 0.7,
+        "lens_min_iou": 0.7,
+        "lens_ratio_tol": 0.1
       },
       {
         "name": "side",
         "ref": "storyboards/hs_018_ai_glasses/ref_wayfarer_side.jpg",
         "required": true,
-        "min_iou": 0.55,
-        "notes": "Temple close-up vs isolated Meta temple ribbon; orthogonal side of a long arm cannot reach 0.70 against this oblique underside photo. Front is the 0.70 gate.",
-        "warn_iou": 0.55
+        "min_iou": 0.7,
+        "width": 960,
+        "height": 540,
+        "camera": {
+          "keys": [
+            [
+              0.0,
+              [
+                66.2524,
+                -44.9364,
+                27.3126
+              ],
+              [
+                0.25,
+                4.8,
+                0.46
+              ]
+            ],
+            [
+              1.0,
+              [
+                66.2524,
+                -44.9364,
+                27.3126
+              ],
+              [
+                0.25,
+                4.8,
+                0.46
+              ]
+            ]
+          ],
+          "ease": "sine",
+          "roll": 2.0
+        },
+        "lens": 180,
+        "cam_roll": 2.0,
+        "fitted": {
+          "yaw": 53.0,
+          "pitch": 18.0,
+          "roll": 2.0,
+          "lens": 180,
+          "dist": 86.897,
+          "look": [
+            0.25,
+            4.8,
+            0.46
+          ],
+          "pos": [
+            66.2524,
+            -44.9364,
+            27.3126
+          ],
+          "iou_fit": 0.70712
+        }
       },
       {
         "name": "hook",
-        "ref": "storyboards/hs_018_ai_glasses/ref_wayfarer_34.jpg",
-        "required": false,
-        "min_iou": 0.55
+        "ref": "storyboards/hs_018_ai_glasses/ref_wayfarer_34_official.jpg",
+        "required": true,
+        "min_iou": 0.7,
+        "width": 960,
+        "height": 540,
+        "camera": {
+          "keys": [
+            [
+              0.0,
+              [
+                59.6519,
+                -40.7626,
+                24.5073
+              ],
+              [
+                0.25,
+                4.0,
+                0.34
+              ]
+            ],
+            [
+              1.0,
+              [
+                59.6519,
+                -40.7626,
+                24.5073
+              ],
+              [
+                0.25,
+                4.0,
+                0.34
+              ]
+            ]
+          ],
+          "ease": "sine",
+          "roll": 1.0
+        },
+        "lens": 180,
+        "cam_roll": 1.0,
+        "fitted": {
+          "yaw": 53.0,
+          "pitch": 18.0,
+          "roll": 1.0,
+          "lens": 180,
+          "dist": 78.207,
+          "look": [
+            0.25,
+            4.0,
+            0.34
+          ],
+          "pos": [
+            59.6519,
+            -40.7626,
+            24.5073
+          ],
+          "iou_fit": 0.70677
+        }
       }
     ],
-    "notes": "2026-11-10 premium rebuild vs official Meta Wayfarer silhouette (front) and Meta temple photo (side). Front IoU 0.837 (required gate 0.70); side IoU 0.599 (view gate 0.55 — orthogonal long-arm vs this oblique underside photo). Hook 3/4 is optional. Glossy black acetate with MeshPhysicalMaterial clearcoat; hollow rims so lenses read as glass; gradient tint; metal hinge/rivets; camera+LED at right top-outer corner. No Ray-Ban / Meta / Samsung / Google / Gentle Monster / Warby Parker wordmarks or logos. Battery, board, mic and disc drivers in the explode are illustrative but shaped like the real parts."
+    "notes": "Rebuild after owner rejection of boxy/grey/floating-pad/stick-temple model. Gates stay at 0.70 for front, side and 3/4. Status remains DRAFT until owner review.",
+    "lens": {
+      "min_iou": 0.7,
+      "ratio_tol": 0.1
+    }
   },
   "format": {
     "name": "assembly",
@@ -119,7 +228,7 @@
       "id": "KICE_RULES",
       "url": "https://www.suneung.re.kr/sub/info.do?m=0104&s=suneung",
       "accessed": "2026-11-10",
-      "used_for": "KICE student instructions: every electronic device is principally banned from the exam hall regardless of whether it is used during the test. Items with communication (including Bluetooth) or payment functions include phones, smartwatches, smart glasses (스마트안경), tablets, earphones, and similar devices. If unavoidably brought in, they must be submitted before period 1 starts; not submitting is treated as cheating. Returned after all chosen subjects end. Entry by 08:10."
+      "used_for": "KICE 대학수학능력시험 수험생 유의사항 (https://www.suneung.re.kr/sub/info.do?m=0104&s=suneung), the live student-instructions page that points to the 2027학년도 수험생 유의사항. Every electronic device is principally banned from the exam hall regardless of whether it is used during the test and regardless of function (시험 중 활용 여부 및 기능과 무관하게 모든 전자기기는 원칙적으로 시험장 반입이 금지됨). Items with communication (including Bluetooth) or payment functions include phones, smartwatches, smart glasses (스마트안경), tablets, earphones, and similar devices. If unavoidably brought in, they must be submitted before period 1 starts on the supervisor's instruction; not submitting is treated as cheating (1교시 시작 전에 감독관의 지시에 따라 제출해야 하며 (미제출 시 부정행위로 간주)). Returned after all chosen subjects end. Entry by 08:10."
     },
     {
       "id": "KICE_PLAN",
@@ -131,7 +240,7 @@
       "id": "MOE_FACTCHECK",
       "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148974728",
       "accessed": "2026-11-10",
-      "used_for": "Korea.kr Ministry of Education policy briefing, 2026-11-02, '스마트 안경, 착용만 해도 부정행위일까?': wearing smart glasses during the test even without using them voids that year's exam and revokes next year's eligibility; mere possession or bringing them in voids that year's exam; refusing a proctor's request to check the glasses can, after review, void that year's exam and next year's eligibility; planned cheating can lead to a criminal complaint or referral for investigation; the same strengthened measures are recommended for university-specific exams."
+      "used_for": "Korea.kr Ministry of Education policy briefing / fact-check card, 2026-11-02, newsId=148974728, '스마트 안경, 착용만 해도 부정행위일까?': wearing smart glasses during the test even without using them voids that year's exam and revokes next year's eligibility (당해 시험 무효와 다음 해 응시자격 박탈); mere possession or bringing them in voids that year's exam only (당해 시험이 무효); refusing a proctor's request to check the glasses can, after review (심의), void that year's exam and next year's eligibility; planned/intentional cheating (고의적·계획적 시험 운영 방해) can lead to a criminal complaint or referral for investigation (고발·수사의뢰 등 형사 처벌까지 이루어질 수 있습니다); the same strengthened criminal and disciplinary measures are recommended for university-specific exams (대학별 고사에도 형사 처벌 및 제재 강화 조치 적용이 권고됩니다) — recommended, not already required everywhere."
     },
     {
       "id": "SAMSUNG_UNPACKED",
@@ -150,6 +259,24 @@
       "url": "https://news.samsung.com/global/samsung-and-google-give-first-look-at-new-intelligent-eyewear",
       "accessed": "2026-11-10",
       "used_for": "Samsung Newsroom May 20, 2026: Samsung and Google unveiled intelligent eyewear at Google I/O 2026. Kept as background; not the spine of this episode."
+    },
+    {
+      "id": "HEA_34",
+      "url": "https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&joBrNo=00&joNo=0034&lsiSeq=283883&urlMode=lsScJoRltInfoR",
+      "accessed": "2026-11-10",
+      "used_for": "고등교육법 제34조 제5항 (법률 제21423호, 시행 2026.9.11.): cheating on the minister-run entrance exam (the CSAT) voids that test and suspends eligibility for one year in the following calendar year. Proviso: minor violations the Minister defines — including possessing or bringing in banned items, or not following a supervisor's instructions — void that test only, with no suspension. 제34조 제6항: a suspended person may not sit during the suspension. 제34조 제7항: after a suspension, up to 20 hours of 인성교육 before sitting again. This is the statute behind 'that year voided' vs 'next year lost too'. It does not authorize a 3-year CSAT ban."
+    },
+    {
+      "id": "CSAT_MGMT",
+      "url": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000275496",
+      "accessed": "2026-11-10",
+      "used_for": "대학수학능력시험 관리규정, 교육부훈령 제558호, 시행 2026.3.5. (국가법령정보센터). The administrative rule that implements 고등교육법 제34조 제5항 for CSAT cheating sanctions. Specific type numbers (which acts get a 1-year suspension vs that-year void only) are applied in the official MOE briefings cited as MOE_FACTCHECK and MOE_NOV9; those briefings, not a news paraphrase of an older 훈령, are what this episode follows."
+    },
+    {
+      "id": "MOE_NOV9",
+      "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148975290",
+      "accessed": "2026-11-10",
+      "used_for": "Korea.kr Ministry of Education policy news, 2026-11-09, '수능 당일 스마트안경 착용하면 내년까지 시험자격 박탈': 2027 CSAT student-notice briefing. All electronic devices including AI smart glasses are banned from the hall. If brought in, submit them during the banned-item collection before period 1 starts, on the supervisor's instruction; they are returned after the exam. Not submitting and being caught is cheating and voids that year's exam. Wearing AI glasses during the test also revokes next year's eligibility. Planned/intentional smart-glasses cheating can lead to a criminal complaint or referral for investigation (고발·수사 의뢰 등 법적 대응을 적극 추진할 예정). Students must cooperate with a supervisor's check of smart glasses."
     }
   ],
   "fact_notes": [
@@ -162,12 +289,12 @@
     "'Hand them over before period one' = KICE_RULES (1교시 시작 전에 제출; 미제출 시 부정행위).",
     "'A camera that can see the paper' = SAMSUNG_UNPACKED (built-in camera) plus a capability reading from placement. Do not claim a specific cheating incident.",
     "'Speakers in the arms can talk privately in your ear' = GOOGLE_IO (over-ear speakers). Placement illustrative.",
-    "'Keep them, and that year's exam can be voided' = MOE_FACTCHECK (반입·단순 소지 시 당해 시험 무효). Also follows KICE_RULES (not submitting before period 1 is cheating).",
-    "'Wear them, and next year's sitting can be lost too' = MOE_FACTCHECK (착용 포함 사용 시 당해 시험 무효와 다음 해 응시자격 박탈).",
-    "'Refuse a proctor's check, and it can count as cheating' = MOE_FACTCHECK (확인 요구 불응 시 심의를 통해 당해 시험 무효 및 다음 해 응시자격 박탈).",
-    "'Same checks were recommended for university exams' = MOE_FACTCHECK (대학별 고사에도 적용이 권고). Say recommended, not already required everywhere.",
-    "'Planned cheating can bring a criminal complaint' = MOE_FACTCHECK (고발·수사의뢰 등 형사 처벌까지 이루어질 수 있습니다). Use 'can', not 'will'.",
-    "Do not state that the cheating ban has already been lengthened from one year to three. Yonhap (2026-10-29) reported the ministry is seeking / pushing that change; it is not treated here as in force.",
+    "'Keep them, and that year's exam can be voided' / caption 'That year's exam voided' = MOE_FACTCHECK and MOE_NOV9 (반입·단순 소지 or not submitting before period 1 → 당해 시험 무효) and HEA_34 proviso (possessing/bringing banned items is a minor violation: void that test only, no 1-year suspension). Also KICE_RULES (미제출 시 부정행위로 간주). Do not imply next-year loss for mere possession.",
+    "'Wear them, and next year's sitting can be lost too' / caption 'Wear them, next year too' = MOE_FACTCHECK (시험 중 사용·착용 포함 시 당해 시험 무효와 다음 해 응시자격 박탈) and MOE_NOV9 (착용하면 다음 해 수능 응시 자격까지 박탈). HEA_34 sets that suspension at one year in the following calendar year, not three. Caption names wearing so it does not over-apply next-year loss to possession.",
+    "'Refuse a proctor's check, and it can count as cheating' / caption 'Refuse a check' = MOE_FACTCHECK (확인 요구 불응 시 심의를 통해 당해 시험 무효 및 다음 해 응시자격 박탈) and MOE_NOV9 (수험생은 시험 감독관의 스마트안경 등 스마트기기 확인에 협조해야 한다). Conservative 'can' is correct because the official card says this is decided through review (심의).",
+    "'The same checks were recommended for university exams' / caption 'Recommended for universities' = MOE_FACTCHECK (대학별 고사에도 형사 처벌 및 제재 강화 조치 적용이 권고됩니다). Say recommended, not already required at every university.",
+    "'Planned cheating can bring a criminal complaint' / caption 'Can bring a complaint' = MOE_FACTCHECK (고의적·계획적 시험 운영 방해로 간주하여 고발·수사의뢰 등 형사 처벌까지 이루어질 수 있습니다) and MOE_NOV9 (스마트안경 등을 활용한 계획적·고의적 부정행위는 … 고발·수사 의뢰 등 법적 대응을 적극 추진할 예정). Official MOE language, not a news inference. Use 'can', not 'will'. Do not claim every unused-glasses case is a criminal matter.",
+    "Do not state that the CSAT cheating suspension has been lengthened from one year to three, and never assert a 3-year CSAT ban. HEA_34 currently sets a 1-year suspension (with a void-only exception for minor violations). The MOE 2026-10-29 '스마트안경 활용 부정행위 관련 대응계획' (boardSeq=107520) proposes expanding that statutory suspension to three years; it is a plan, not in force, and would need a statute change. A campus 3-year ban at one university essay exam is a university rule, not the CSAT rule.",
     "Do not claim the first shipping models have a display/HUD. Do not invent prices. Visual: generic dark frames; no brand wordmarks."
   ],
   "scenes": [
@@ -401,7 +528,20 @@
           "window": [
             0.47277,
             0.55693
-          ]
+          ],
+          "force_assembled": true,
+          "timeline": {
+            "overshoot": 1.4,
+            "float": 0,
+            "float_cycles": 2,
+            "pulse": 0.03,
+            "shake": 0,
+            "ghost": true,
+            "ghost_scale": 0.35,
+            "ghost_alpha0": 0.3,
+            "ghost_smoked": true,
+            "alive": false
+          }
         },
         "fit": true
       },
@@ -431,7 +571,20 @@
           "window": [
             0.55693,
             0.61386
-          ]
+          ],
+          "force_assembled": true,
+          "timeline": {
+            "overshoot": 1.4,
+            "float": 0,
+            "float_cycles": 2,
+            "pulse": 0.03,
+            "shake": 0,
+            "ghost": true,
+            "ghost_scale": 0.35,
+            "ghost_alpha0": 0.3,
+            "ghost_smoked": true,
+            "alive": false
+          }
         },
         "fit": true
       },
@@ -449,7 +602,7 @@
     },
     {
       "narration": "Keep them, and that year's exam can be voided.",
-      "caption": "That year is voided",
+      "caption": "That year's exam voided",
       "source": "MOE_FACTCHECK",
       "visual": {
         "type": "shot",
@@ -474,12 +627,12 @@
         }
       ],
       "captions": [
-        "That year is voided"
+        "That year's exam voided"
       ]
     },
     {
       "narration": "Wear them, and next year's sitting can be lost too.",
-      "caption": "Next year lost too",
+      "caption": "Wear them, next year too",
       "source": "MOE_FACTCHECK",
       "visual": {
         "type": "shot",
@@ -504,7 +657,7 @@
         }
       ],
       "captions": [
-        "Next year lost too"
+        "Wear them, next year too"
       ]
     },
     {
@@ -539,7 +692,7 @@
     },
     {
       "narration": "The same checks were recommended for university exams.",
-      "caption": "University exams too",
+      "caption": "Recommended for universities",
       "source": "MOE_FACTCHECK",
       "visual": {
         "type": "shot",
@@ -564,12 +717,12 @@
         }
       ],
       "captions": [
-        "University exams too"
+        "Recommended for universities"
       ]
     },
     {
       "narration": "Planned cheating can bring a criminal complaint.",
-      "caption": "A criminal complaint",
+      "caption": "Can bring a complaint",
       "source": "MOE_FACTCHECK",
       "visual": {
         "type": "shot",
@@ -594,7 +747,7 @@
         }
       ],
       "captions": [
-        "A criminal complaint"
+        "Can bring a complaint"
       ]
     },
     {
