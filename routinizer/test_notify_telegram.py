@@ -129,5 +129,29 @@ class T(unittest.TestCase):
         self.assertTrue(r2.get("queued")); self.assertEqual(len(sent), 1)
 
 
+
+    def test_cli_prints_sent_or_queued(self):
+        import subprocess
+        exe = os.path.join(HERE, "notify_telegram.py")
+        env = dict(os.environ)
+        env["ROUTINIZER_HOME"] = self.d
+        def run(*args):
+            return subprocess.run([sys.executable, exe, *args], capture_output=True, text=True, env=env, cwd=self.d)
+        r = run("--status", "⚠️", "--title", "렌더 완료", "--bot", "Hidden Systems", "--task", "렌더", "--result", "hs_016", "--dry-run")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.strip(), "queued")
+        r = run("--status", "❌", "--title", "QC 실패", "--bot", "Hidden Systems", "--task", "QC", "--result", "hs_016", "--dry-run")
+        self.assertEqual(r.returncode, 0)
+        self.assertEqual(r.stdout.strip(), "sent")
+        r = run("--status", "✅", "--title", "업로드", "--bot", "GlobeFlip", "--task", "업로드",
+                "--result", "ok", "--link", "https://youtu.be/abcdefghijk", "--dry-run")
+        self.assertEqual(r.returncode, 0)
+        self.assertEqual(r.stdout.strip(), "sent")
+
+    def test_watcher_restarted_is_warn(self):
+        self.assertEqual(self.NT.map_status({"kind": "watcher_restarted"}), self.NT.WARN)
+        self.assertEqual(self.NT.map_status({"kind": "watcher_restart_failed", "severity": "error"}), self.NT.FAIL)
+
+
 if __name__ == "__main__":
     unittest.main()

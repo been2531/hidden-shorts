@@ -140,12 +140,17 @@ def stale(w, pid):
 
 
 def start(w):
-    os.makedirs(os.path.dirname(os.path.join(ROOT, w["log"])), exist_ok=True)
-    lf = open(os.path.join(ROOT, w["log"]), "a")
-    p = subprocess.Popen(["nice", "-n", "10"] + w["argv"], cwd=w["cwd"], stdin=subprocess.DEVNULL, stdout=lf,
-                         stderr=subprocess.STDOUT, start_new_session=True, close_fds=True, preexec_fn=_child_signals)
-    lf.close()
-    return p.pid
+    try:
+        os.makedirs(os.path.dirname(os.path.join(ROOT, w["log"])), exist_ok=True)
+        lf = open(os.path.join(ROOT, w["log"]), "a")
+        p = subprocess.Popen(["nice", "-n", "10"] + w["argv"], cwd=w["cwd"], stdin=subprocess.DEVNULL, stdout=lf,
+                             stderr=subprocess.STDOUT, start_new_session=True, close_fds=True, preexec_fn=_child_signals)
+        lf.close()
+        return p.pid
+    except Exception as e:  # noqa: BLE001
+        alert("watcher_restart_failed", w["name"], f"{w['name']} restart failed: {type(e).__name__}: {str(e)[:160]}",
+              severity="error", log=w.get("log"))
+        return None
 
 
 def _child_signals():
@@ -226,6 +231,9 @@ def pass_once(st, awake_dt):
             pid = start(w)
             s["restarts"].append(now)
             s["awake_since_hb"] = 0
+            if not pid:
+                rows.append((w["name"], "start-failed", [], hb))
+                continue
             alert("watcher_restarted", w["name"], f"{w['name']} was {why}; restarted as pid {pid}", pid=pid, reason=why, log=w["log"])
             rows.append((w["name"], f"restarted({why.split(' ')[0]})", [pid], hb))
         else:

@@ -60,6 +60,9 @@ def after_globeflip_upload(st, tid, s):
                      f"never thumbnails.set. The publish gate schedules {rec.get('intended_publishAt')} once the served thumbnail matches that file.")
     with open(NOTIFY_GF, "a", encoding="utf-8") as f:
         f.write(json.dumps(line, ensure_ascii=False) + "\n")
+    rz.alert(st, "cover_needed", f"globeflip:{tid}:{vid}", line["text"],
+             severity="info", url=line["url"], channel="globeflip",
+             studio_edit=line.get("studio_edit"), repeat_hours=24 * 365)
     return line
 
 

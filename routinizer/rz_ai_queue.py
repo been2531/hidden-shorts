@@ -8,6 +8,7 @@ No AI, no network. Scripts do everything else (TTS, subtitles/srt, render, QC, u
   rz_ai_queue.py loop --interval 1800    # supervisor watcher (scan every 30 min)
 
 Queue: /home/box/routinizer/ai_queue/<bot>.jsonl, one line per item
+Items stay until status is done/dropped (never expired or deleted; keep at least 8 days so a Tuesday 11:40 KST usage reset can retry a failed wake).
   {id, bot, channel, topic_id, step, needs:[...], paths:{...}, created_at, done_marker, status: pending|done, done_at}
 AI-only steps: script (narration/storyboard text), assets (new 3D object JSON the storyboard references, Hidden), metadata
 (title/description/tags), translations (GlobeFlip 24 / Hidden 20, real, title+description), thumbnail (image file).
@@ -255,7 +256,7 @@ def add_cover_item(tid, vid, cover, title=None, cover_t=None):
 
 
 def drop_items(bot, ids, reason):
-    """Mark queue items dropped (never deleted)."""
+    """Mark queue items dropped (never deleted; keep >= 8 days for usage-week retries)."""
     items = load(bot); n = 0
     for i in ids:
         if i in items and items[i].get("status") != "dropped":

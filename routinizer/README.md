@@ -82,12 +82,23 @@ hidden_render, hidden_topics (this worktree).
 - Adopts live processes by unique cmdline (`match`); dry-run/once copies are ignored. Missing -> restart detached + `watcher_restarted` alert.
 - Hung = heartbeat unchanged for `max_awake_hb_age_s` of supervisor-awake time (box freeze/suspend gaps count as <= 2 min)
   AND no child process (a running render is never killed) -> SIGTERM/SIGKILL + restart.
-- > 3 restarts/hour -> stops restarting that watcher, one `watcher_crashloop` alert.
+- Missing/hung loop -> restart + `watcher_restarted` (⚠️, 21:00 digest). Restart failure -> `watcher_restart_failed` (❌ immediate). > 3 restarts/hour -> stop restarting that watcher, one `watcher_crashloop` (❌ immediate).
 - CLI: `supervisor.py --ensure` (start if not running; silent, idempotent), `--status`, `--once`.
-- Boot survival: `~/.bashrc` line 6 (before the interactive guard) runs `supervisor.py --ensure` in the background. Every agent
-  Shell session on this box is initialised from a login+interactive bash snapshot (~/.profile -> ~/.bashrc), so the first agent
-  shell after a box restart brings the supervisor (and it the watchers) back. Limit: nothing runs until some agent opens a shell.
-  Backup of the previous file: `/home/box/routinizer/dryrun/bashrc.bak_20261104`.
+- Boot survival: no cron or systemd on this box. `~/.bashrc` (before the interactive guard) runs `rz_guardian.py --ensure` and `supervisor.py --ensure`. The first agent shell after a reboot starts both. `rz_guardian.py` then restarts supervisor if it dies (⚠️ digest on success, ❌ immediately on failure or a crash loop).
+
+# Telegram notify for other bots
+
+Other bots should not send their own mail or chat reports. Call the shared CLI (stdlib, loads `/home/box/.telegram/env` at runtime — never print the token):
+
+```bash
+python3 /home/box/routinizer/notify_telegram.py --status ✅|⚠️|❌|🙋 --title <제목> --bot <봇 이름> --task <무엇> --result <한 줄> [--link <URL>] [--todo <할 일>] [--immediate]
+```
+
+- Prints `sent` or `queued` and exits 0.
+- Sends immediately for ❌, 🙋, `--immediate`, or any `--link` (something to view or tap).
+- Otherwise queues a line in the 21:00 KST digest.
+- `--bot` should be `GlobeFlip`, `Hidden Systems`, `GymForm/Fitness Studio`, or `Routinizer`.
+- `--dry-run` is allowed (still prints `sent`/`queued`, does not call Telegram).
 
 # Shared load gate
 

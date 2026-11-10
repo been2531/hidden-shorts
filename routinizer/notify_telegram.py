@@ -5,7 +5,8 @@ Creds are loaded at runtime from /home/box/.telegram/env (TELEGRAM_BOT_TOKEN,
 TELEGRAM_CHAT_ID). Backup: /cursor/stores/*/backups/telegram/env. Never printed,
 logged, or committed.
 
-  notify_telegram.py send --status 완료 --title T --bot Routinizer --action A --result R [--link URL] [--todo X] [--now]
+  notify_telegram.py --status ✅|⚠️|❌|🙋 --title T --bot B --task T --result R [--link URL] [--todo X] [--immediate]
+  notify_telegram.py send ...   # legacy subcommand (same routing)
   notify_telegram.py flush-digest [--dry-run]
   notify_telegram.py weekly [--dry-run]
   notify_telegram.py retry-fallback [--dry-run]
@@ -44,7 +45,7 @@ STATUS_ALIASES = {
 
 FAIL_KINDS = {
     "qa_fail", "upload_failed", "upload_refused", "render_fail", "other_fail", "bad_storyboard",
-    "watcher_crashloop", "disk_critical", "token_expired", "gmail_token_expired", "gmail_token_missing",
+    "watcher_crashloop", "watcher_restart_failed", "disk_critical", "token_expired", "gmail_token_expired", "gmail_token_missing",
     "gmail_token_refresh_failed", "gmail_token_scope", "webgl_unavailable", "thumb_reset_failed",
     "thumb_set_quota", "rig3d_needs_ai",
 }
@@ -148,14 +149,9 @@ def map_status(rec, st=None, now=None):
     if rec.get("dry_run") or rec.get("mail") is False or kind in SKIP_KINDS:
         return None
     if kind == "watcher_restarted":
-        now = now or dt.datetime.now(KST)
-        st = st if st is not None else {}
-        r = st.setdefault("restarts", {})
-        key = rec.get("key", "?")
-        ts = [t for t in r.get(key, []) if now.timestamp() - t < 3600]
-        ts.append(now.timestamp())
-        r[key] = ts
-        return FAIL if len(ts) >= 3 else None
+        return WARN
+    if kind == "watcher_restart_failed":
+        return FAIL
     text = f"{kind} {rec.get('message', '')}"
     if kind in FAIL_KINDS or FAIL_HINT.search(kind) or (sev == "error" and AUTH_RE.search(text)):
         return FAIL
@@ -495,36 +491,59 @@ def maybe_flush(now=None, dry_run=False, st=None):
     return out
 
 
+def _cli_report(item, dry_run=False, force=False):
+    r = notify(item, dry_run=dry_run, force=force)
+    word = "sent" if (r.get("immediate") or r.get("sent")) else "queued"
+    print(word)
+    return 0
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("send")
-    s.add_argument("--status", default="완료")
-    s.add_argument("--title", required=True)
-    s.add_argument("--bot", default="Routinizer")
-    s.add_argument("--action", default="")
-    s.add_argument("--result", default="")
-    s.add_argument("--link", default="")
-    s.add_argument("--todo", default="")
-    s.add_argument("--now", action="store_true", help="send immediately even if status is ✅/⚠️")
-    s.add_argument("--dry-run", action="store_true")
-    sub.add_parser("flush-digest").add_argument("--dry-run", action="store_true")
-    sub.add_parser("weekly").add_argument("--dry-run", action="store_true")
-    sub.add_parser("retry-fallback").add_argument("--dry-run", action="store_true")
+    # Subcommands kept for Routinizer internals (flush-digest / weekly / retry-fallback / send).
+    if len(sys.argv) > 1 and sys.argv[1] in ("send", "flush-digest", "weekly", "retry-fallback"):
+        ap = argparse.ArgumentParser()
+        sub = ap.add_subparsers(dest="cmd", required=True)
+        s = sub.add_parser("send")
+        s.add_argument("--status", default="완료")
+        s.add_argument("--title", required=True)
+        s.add_argument("--bot", default="Routinizer")
+        s.add_argument("--action", default="")
+        s.add_argument("--task", default="")
+        s.add_argument("--result", default="")
+        s.add_argument("--link", default="")
+        s.add_argument("--todo", default="")
+        s.add_argument("--now", action="store_true")
+        s.add_argument("--immediate", action="store_true")
+        s.add_argument("--dry-run", action="store_true")
+        sub.add_parser("flush-digest").add_argument("--dry-run", action="store_true")
+        sub.add_parser("weekly").add_argument("--dry-run", action="store_true")
+        sub.add_parser("retry-fallback").add_argument("--dry-run", action="store_true")
+        a = ap.parse_args()
+        if a.cmd == "send":
+            item = dict(status=normalize_status(a.status), title=a.title, bot=a.bot,
+                        action=a.task or a.action or a.title, result=a.result, link=a.link, todo=a.todo)
+            sys.exit(_cli_report(item, dry_run=a.dry_run, force=a.now or a.immediate or bool(a.link)))
+        if a.cmd == "flush-digest":
+            print(json.dumps(flush_digest(dry_run=a.dry_run), ensure_ascii=False)); return
+        if a.cmd == "weekly":
+            print(json.dumps(send_weekly(dry_run=a.dry_run), ensure_ascii=False)); return
+        print(json.dumps(retry_fallback(dry_run=a.dry_run), ensure_ascii=False)); return
+
+    ap = argparse.ArgumentParser(description="Notify 중현 님 via the shared Telegram bot.")
+    ap.add_argument("--status", required=True, help="✅ 완료 | ⚠️ 주의 | ❌ 실패 | 🙋 결정 필요")
+    ap.add_argument("--title", required=True)
+    ap.add_argument("--bot", default="Routinizer", help="GlobeFlip | Hidden Systems | GymForm/Fitness Studio | Routinizer")
+    ap.add_argument("--task", default="")
+    ap.add_argument("--action", default="", help=argparse.SUPPRESS)
+    ap.add_argument("--result", default="")
+    ap.add_argument("--link", default="")
+    ap.add_argument("--todo", default="")
+    ap.add_argument("--immediate", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
-    if a.cmd == "send":
-        item = dict(status=normalize_status(a.status), title=a.title, bot=a.bot,
-                    action=a.action or a.title, result=a.result, link=a.link, todo=a.todo)
-        r = notify(item, dry_run=a.dry_run, force=a.now)
-        # never dump creds; text is ok
-        print(json.dumps({k: r.get(k) for k in ("sent", "id", "queued", "digest", "dry_run", "immediate", "error", "http") if k in r},
-                         ensure_ascii=False))
-        sys.exit(0 if r.get("sent") or r.get("queued") or r.get("dry_run") else 1)
-    if a.cmd == "flush-digest":
-        print(json.dumps(flush_digest(dry_run=a.dry_run), ensure_ascii=False)); return
-    if a.cmd == "weekly":
-        print(json.dumps(send_weekly(dry_run=a.dry_run), ensure_ascii=False)); return
-    print(json.dumps(retry_fallback(dry_run=a.dry_run), ensure_ascii=False))
+    item = dict(status=normalize_status(a.status), title=a.title, bot=a.bot,
+                action=a.task or a.action or a.title, result=a.result, link=a.link, todo=a.todo)
+    sys.exit(_cli_report(item, dry_run=a.dry_run, force=a.immediate or bool(a.link)))
 
 
 if __name__ == "__main__":
