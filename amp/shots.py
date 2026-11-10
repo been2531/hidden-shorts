@@ -384,9 +384,9 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
 
 def _key(d): return hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:12]
 
-def resolve(sb, log=print):
+def resolve(sb, log=print, stills_only=False):
     d = sb.get("shot_defaults", {}); W, H, FPS = d.get("width", 1080), d.get("height", 1920), d.get("fps", 30)
-    jobs, rep, t0 = [], {"shots": [], "cache_hits": 0, "rendered": 0}, time.time()
+    jobs, rep, t0 = [], {"shots": [], "cache_hits": 0, "rendered": 0, "stills_only": bool(stills_only)}, time.time()
     todo = []
     for scene, si, owner, slot, v in list(_walk(sb)):
         if v.get("type") == "shot":
@@ -396,7 +396,11 @@ def resolve(sb, log=print):
             if (v.get("template") or "") in {"assembly", "direction"} or v.get("object"):
                 v["params"] = apply_house_look(v.get("params") or {}, scene, si, v, raw_params, sb)
             spec = {"template": v["template"], "params": v.get("params", {}), "seconds": v.get("seconds", 3.0), "width": v.get("width", W), "height": v.get("height", H), "fps": v.get("fps", FPS)}
-            spec["version"] = _code_version(v["template"]); out = CACHE / "shots" / f"{v['template']}_{_key(spec)}"
+            if stills_only:
+                spec["sample_us"] = [0.0, 0.5, 1.0]
+            spec["version"] = _code_version(v["template"])
+            cache_root = CACHE / ("prerender" if stills_only else "shots")
+            out = cache_root / f"{v['template']}_{_key(spec)}"
             hit = (out / "shot.json").exists() and json.loads((out / "shot.json").read_text())["timing"].get("ok")
             if not hit and not any(j["out"] == str(out) for j in jobs): jobs.append({**spec, "out": str(out)})
             todo.append((owner, slot, v, out, spec["fps"], hit))

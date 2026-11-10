@@ -588,6 +588,26 @@ def test_parts_lib():
     assert logo_plate()[0]["type"] == "logo_plate"
     assert "cell_holder" in TYPES
 
+def test_prerender_gate():
+    from PIL import Image, ImageDraw
+    import tempfile
+    from pathlib import Path as P
+    from tools.prerender_gate import check_shot_stills, gate_from_frame_dirs
+    cream = (244, 239, 228)
+    def mk(folder, cx):
+        folder.mkdir(parents=True, exist_ok=True)
+        for i, name in enumerate(("0001.jpg", "0002.jpg", "0003.jpg")):
+            im = Image.new("RGB", (200, 200), cream)
+            ImageDraw.Draw(im).ellipse((cx - 30, 70, cx + 30, 130), fill=(20, 70, 140))
+            im.save(folder / name)
+    with tempfile.TemporaryDirectory() as d:
+        a = P(d) / "a"; mk(a, 100)
+        rec = check_shot_stills(sorted(a.glob("*.jpg")), "a")
+        assert rec["ok"], rec
+        b = P(d) / "b"; mk(b, 160)
+        g = gate_from_frame_dirs([a, b], labels=["a", "b"])
+        assert not g["ok"]  # second stills jump to the right
+
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for f in fs: f(); print("PASS", f.__name__)

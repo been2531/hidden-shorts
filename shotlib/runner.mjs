@@ -27,9 +27,14 @@ for (const job of jobs) {
   try { await pg.evaluate(j => window.setup(j), job); }
   catch (e) { console.log(JSON.stringify({ out: job.out, ok: false, error: String(e), errs })); process.exitCode = 3; await pg.close().catch(() => {}); continue; }
   const tb = Date.now(); fs.mkdirSync(job.out, { recursive: true });
-  for (let i = 0; i < job.frames; i++) {
+  const sample = Array.isArray(job.sample_us) && job.sample_us.length ? job.sample_us : null;
+  const indexes = sample
+    ? sample.map(u => Math.max(0, Math.min(job.frames - 1, Math.round(u * (job.frames - 1)))))
+    : Array.from({ length: job.frames }, (_, i) => i);
+  let written = 0;
+  for (const i of indexes) {
     const d = await pg.evaluate(i => window.frame(i), i);
-    fs.writeFileSync(path.join(job.out, String(i + 1).padStart(4, '0') + '.jpg'), Buffer.from(d.slice(d.indexOf(',') + 1), 'base64'));
+    fs.writeFileSync(path.join(job.out, String(++written).padStart(4, '0') + '.jpg'), Buffer.from(d.slice(d.indexOf(',') + 1), 'base64'));
   }
   const te = Date.now(); total += job.frames;
   let camPlan = null;

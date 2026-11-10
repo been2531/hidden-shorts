@@ -19,6 +19,17 @@ def produce(sb_path, sb, out, dmin=45, dmax=90, verbose=False):
     out = Path(out); out.mkdir(parents=True, exist_ok=True); work = out / "work"; work.mkdir(exist_ok=True)
     log = {"storyboard": str(sb_path), "steps": {}}; t0 = time.time()
     def step(name, t): log["steps"][name] = round(time.time() - t, 2)
+    t = time.time()
+    from tools.prerender_gate import run as prerender_run
+    pre = prerender_run(sb)
+    log["prerender"] = pre
+    step("prerender", t)
+    if not pre.get("ok"):
+        log["publish_status"] = "DRAFT"
+        log["qa"] = {"pass": False, "why": pre.get("why"), "checks": {"prerender_ok": False}}
+        (out / "render_log.json").write_text(json.dumps(log, indent=2, default=str))
+        if verbose: print(json.dumps(log, indent=2, default=str))
+        return log
     t = time.time(); log["shots"] = shots.resolve(sb); step("shots", t)
     # Mechanism beats (scene "beat": "mechanism") explain the principle: slower read + a held pause after the line, so the
     # viewer sees each state (press -> cam turns -> locks -> press again -> retracts). Defaults MECH_SPEED / MECH_PAUSE;
