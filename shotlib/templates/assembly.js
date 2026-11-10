@@ -184,7 +184,7 @@ export async function build(S, p) {
   // Visible floor disk disabled unless floor.force: a large lit circle of a different
   // value than the world reads as a horizon, and studio lights blow it toward white.
   if (p.floor && p.floor.force) { const f = new THREE.Mesh(new THREE.CircleGeometry(p.floor.radius ?? 30, 64), K.toon(p.floor.color ?? p.bg ?? CREAM, { rough: 0.9 })); f.position.z = p.floor.z ?? -3; f.receiveShadow = true; S.scene.add(f); }
-  const T = { fly: 0.03, overshoot: 1.6, float: 0, float_cycles: 2, pulse: 0.04, shake: 0, ghost: true, ghost_scale: 0.35, ghost_alpha0: 0.48, ...(p.timeline || {}) };
+  const T = { fly: 0.03, overshoot: 1.6, float: 0, float_cycles: 2, pulse: 0.04, shake: 0, ghost: true, ghost_scale: 0.35, ghost_alpha0: 0.30, alive: true, ...(p.timeline || {}) };
   T.shake = 0;   // house: never shake
   T.float = 0;   // house: no bobbing
   T.float_cycles = Math.round(T.float_cycles || 2);
@@ -372,9 +372,31 @@ export async function build(S, p) {
         if (a.alpha) alpha = K.at(a.alpha, u, 'sine');
         if (a.emit) emit = K.at(a.emit, u, 'sine');
       }
+      if (T.alive !== false) {
+        const Tsec = p.master_seconds || 30;
+        const w = p.window;
+        const uShot = w ? (u - w[0]) / Math.max(1e-6, w[1] - w[0]) : u;
+        const shotSec = w ? Math.abs(w[1] - w[0]) * Tsec : Tsec;
+        const cycles = Math.max(2, Math.round(shotSec / 1.4));
+        const phase = 2 * Math.PI * cycles * uShot;
+        const breath = 0.5 + 0.5 * Math.sin(phase);
+        const nm = q.ps.name || '';
+        if (/led|lamp|cell|touch|mark|thermistor|pcm/i.test(nm)) {
+          const base = emit ?? (q.ps.emitStrength ?? 0);
+          if (/led|lamp|mark/i.test(nm)) {
+            emit = base + 0.85 * ((Math.sin(phase) > 0.12) ? 1 : 0.12);
+          } else {
+            emit = base + 0.55 * breath;
+          }
+          if (/cell/i.test(nm)) {
+            const swell = 1 + 0.055 * breath;
+            scl[0] *= swell; scl[1] *= swell; scl[2] *= swell;
+          }
+        }
+      }
       const ex = 1 - e;
       const gK = T.ghost ? (T.ghost_scale ?? 0.35) : 1;
-      if (T.ghost && q.shell) { const a0 = T.ghost_alpha0 ?? 0.48; const ga = a0 + (1 - a0) * e; alpha = alpha === null ? ga : Math.min(alpha, ga); }
+      if (T.ghost && q.shell) { const a0 = T.ghost_alpha0 ?? 0.30; const ga = a0 + (1 - a0) * e; alpha = alpha === null ? ga : Math.min(alpha, ga); }
       q.holder.position.set(q.pos[0] + q.ex[0] * ex * gK + off[0], q.pos[1] + q.ex[1] * ex * gK + off[1],
         q.pos[2] + q.ex[2] * ex * gK + off[2] + bob * Math.sin(w + q.seed));
       q.holder.rotation.set(q.rot[0] + q.exr[0] * ex + rot[0] + bob * 0.6 * Math.sin(w * 0.5 + q.seed * 2), q.rot[1] + q.exr[1] * ex + rot[1], q.rot[2] + q.exr[2] * ex + rot[2] + bob * 0.8 * Math.cos(w + q.seed), 'ZYX');
@@ -382,7 +404,7 @@ export async function build(S, p) {
       q.holder.scale.set(q.sc[0] * scl[0] * (1 + pulse), q.sc[1] * scl[1] * (1 + pulse), q.sc[2] * scl[2] * (1 + pulse));
       if (pk > 0 && pk < 1.5) shake = Math.max(shake, (1 - pk / 1.5));
       q.mats.forEach((m, j) => { const a = alpha === null ? q.alpha0[j] : Math.min(q.alpha0[j], alpha); m.opacity = a; m.depthWrite = a > 0.98; m.emissiveIntensity = emit ?? (q.ps.emitStrength ?? 0);
-        if (T.ghost && q.shell && q.col0) { const shade = 0.66 + 0.34 * e; m.color.copy(q.col0[j]).multiplyScalar(shade); }
+        if (T.ghost && q.shell && q.col0) { const shade = 0.88 + 0.12 * e; m.color.copy(q.col0[j]).multiplyScalar(shade); }
       });
     });
     for (const r of ribbons) r(u);
@@ -392,38 +414,54 @@ export async function build(S, p) {
       S.camera.lookAt(...p._scaleCam.tgt);
     } else {
     K.moveCamera(S, cam, u);
-    // ~1 s in-use, then a slow push-in along the view. Applied only during
-    // [push_in_start_s, push_in_end_s] of the master timeline so u=0 and u=1 stay identical.
-    if (cam && cam.keys && p.push_in !== false && !p.hero_view) {
-      const Tsec = p.master_seconds || 0;
-      if (Tsec > 0) {
-        const a = (p.push_in_start_s ?? 1.0) / Tsec, b = (p.push_in_end_s ?? 2.2) / Tsec;
-        if (u >= a && u <= b) {
-          const k = smooth(clamp01((u - a) / Math.max(1e-6, b - a)));
-          const tgt = new THREE.Vector3(...K.at(cam.keys.map(x => [x[0], x[2]]), u, cam.ease || 'linear'));
-          const to = new THREE.Vector3().subVectors(tgt, S.camera.position);
-          S.camera.position.addScaledVector(to, k * (p.push_in_amount ?? 0.16));
-          S.camera.lookAt(tgt);
-        }
-      }
-    }
+    let lookTgt = null;
+    if (cam && cam.keys) lookTgt = new THREE.Vector3(...K.at(cam.keys.map(x => [x[0], x[2]]), u, cam.ease || 'sine'));
     if (p.hero_view && cam && cam.keys) {
-      const tgt = new THREE.Vector3(...K.at(cam.keys.map(x => [x[0], x[2]]), u, cam.ease || 'linear'));
-      tgt.z -= (p.hero_look_down ?? 1.5);
-      const rel = S.camera.position.clone().sub(tgt);
+      lookTgt.z -= (p.hero_look_down ?? 1.5);
+      const rel = S.camera.position.clone().sub(lookTgt);
       const yaw = (p.hero_yaw ?? 34) * D;
       const rx = rel.x * Math.cos(yaw) - rel.y * Math.sin(yaw);
       const ry = rel.x * Math.sin(yaw) + rel.y * Math.cos(yaw);
       rel.x = rx; rel.y = ry;
       rel.multiplyScalar(p.hero_dolly ?? 0.68);
-      S.camera.position.copy(tgt).add(rel);
+      S.camera.position.copy(lookTgt).add(rel);
       const tilt = (p.hero_tilt ?? 16) * D;
       S.camera.up.set(Math.sin(tilt), 0, Math.cos(tilt));
-      S.camera.lookAt(tgt);
+      S.camera.lookAt(lookTgt);
     } else if (p.frame_dolly && cam && cam.keys) {
-      const tgt = new THREE.Vector3(...K.at(cam.keys.map(x => [x[0], x[2]]), u, cam.ease || 'linear'));
-      S.camera.position.sub(tgt).multiplyScalar(p.frame_dolly).add(tgt);
-      S.camera.lookAt(tgt);
+      S.camera.position.sub(lookTgt).multiplyScalar(p.frame_dolly).add(lookTgt);
+      S.camera.lookAt(lookTgt);
+    }
+    // Hook motion from frame 0: eased push-in on every shot, including hero_view.
+    // Window is in master seconds so u=0 and u=1 stay identical outside it.
+    if (lookTgt && p.push_in !== false) {
+      const Tsec = p.master_seconds || 0;
+      if (Tsec > 0) {
+        const a = (p.push_in_start_s ?? 0.0) / Tsec, b = (p.push_in_end_s ?? 1.6) / Tsec;
+        if (u >= a && u <= b) {
+          const k = smooth(clamp01((u - a) / Math.max(1e-6, b - a)));
+          const to = new THREE.Vector3().subVectors(lookTgt, S.camera.position);
+          S.camera.position.addScaledVector(to, k * (p.push_in_amount ?? 0.14));
+          S.camera.lookAt(lookTgt);
+        }
+      }
+    }
+    if (T.alive !== false && lookTgt) {
+      // Shot-local so every beat (including the loop hero) keeps moving,
+      // while uShot=0 and uShot=1 stay identical for a seamless loop.
+      const Tsec = p.master_seconds || 30;
+      const w = p.window;
+      const uShot = w ? (u - w[0]) / Math.max(1e-6, w[1] - w[0]) : u;
+      const shotSec = w ? Math.abs(w[1] - w[0]) * Tsec : Tsec;
+      const cycles = Math.max(2, Math.round(shotSec / 2.4));
+      const ang = 0.30 * Math.sin(2 * Math.PI * cycles * uShot);          // ~17°, 0 at ends
+      const zoom = 1 - 0.09 * (1 - Math.cos(2 * Math.PI * cycles * uShot)); // complementary push, 1 at ends
+      const rel = S.camera.position.clone().sub(lookTgt);
+      const c = Math.cos(ang), s = Math.sin(ang);
+      rel.set(rel.x * c - rel.y * s, rel.x * s + rel.y * c, rel.z);
+      rel.multiplyScalar(zoom);
+      S.camera.position.copy(lookTgt).add(rel);
+      S.camera.lookAt(lookTgt);
     }
     }
     if (T.shake && shake > 0) { camBase.copy(S.camera.position); const a = T.shake * shake; S.camera.position.set(camBase.x + a * Math.sin(u * 4000), camBase.y, camBase.z + a * Math.cos(u * 5100)); }

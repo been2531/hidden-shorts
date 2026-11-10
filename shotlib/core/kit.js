@@ -47,7 +47,7 @@ export const step = (keys, u) => { let v = keys[0][1]; for (const [k, x] of keys
 // camera move: {keys:[[u,[pos],[target]],...], ease, lens}
 export function moveCamera(S, move, u) {
   const pk = move.keys.map(k => [k[0], k[1]]), tk = move.keys.map(k => [k[0], k[2]]);
-  const p = at(pk, u, move.ease || 'linear'), t = at(tk, u, move.ease || 'linear');
+  const p = at(pk, u, move.ease || 'sine'), t = at(tk, u, move.ease || 'sine');
   S.camera.position.set(...p); S.camera.lookAt(...t);
   if (move.lens) S.setLens(Array.isArray(move.lens) ? at(move.lens, u) : move.lens);
 }

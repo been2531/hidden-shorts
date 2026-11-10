@@ -28,7 +28,7 @@ def main():
         **sb.get("shot_defaults", {}),
         "width": args.width, "height": args.height, "fps": args.fps,
     }
-    sb["encode"] = {**sb.get("encode", {}), "crf": 26, "preset": "veryfast"}
+    sb["encode"] = {**sb.get("encode", {}), "crf": 20, "preset": "veryfast"}
 
     mp4_path = Path(args.mp4)
     if not mp4_path.is_absolute():

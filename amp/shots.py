@@ -2,7 +2,7 @@
 into cached frame directories, then rewrite them as `footage` so visuals.py needs no changes.
 Cache key = template + params + seconds + size/fps + shotlib code version -> unchanged shots are free on re-runs/other episodes.
 CLI: python3 -m amp.shots storyboards/x.json   (renders/caches only, prints JSON summary)"""
-import hashlib, json, os, subprocess, sys, time
+import hashlib, json, math, os, re, subprocess, sys, time
 from pathlib import Path
 from .config import ROOT, NICE
 
@@ -33,15 +33,137 @@ def _walk(sb):
             for k, x in enumerate(v["shots"]): yield sc, si, v["shots"], k, x
         else: yield sc, si, sc, "visual", v
 
+def _vsub(a, b):
+    return [a[i] - b[i] for i in range(3)]
+
+def _vadd(a, b):
+    return [a[i] + b[i] for i in range(3)]
+
+def _vmul(a, s):
+    return [a[i] * s for i in range(3)]
+
+def _vdist(a, b):
+    return math.sqrt(sum((a[i] - b[i]) ** 2 for i in range(3)))
+
+
+def _clamp_explode(params, max_len=4.0):
+    """Keep exploded parts near home so nothing flies off as a stray orb."""
+    parts = params.get("parts")
+    if not parts:
+        return
+    out = []
+    for part in parts:
+        part = dict(part)
+        ex = part.get("explode")
+        if ex and len(ex) >= 3:
+            L = math.sqrt(sum(float(v) ** 2 for v in ex[:3]))
+            if L > max_len:
+                s = max_len / L
+                part["explode"] = [round(float(v) * s, 4) for v in ex[:3]]
+        out.append(part)
+    params["parts"] = out
+
+
+def _hook_push_from_frame_zero(params):
+    """If the first camera keys are a static hold, start wider so frame 0 already moves in."""
+    cam = params.get("camera") or {}
+    keys = list(cam.get("keys") or [])
+    if len(keys) < 2:
+        return
+    k0, k1 = keys[0], keys[1]
+    if _vdist(k0[1], k1[1]) > 0.15:
+        return
+    look = list(k0[2])
+    rel = _vsub(k0[1], look)
+    keys[0] = [k0[0], _vadd(look, _vmul(rel, 1.12)), look]
+    cam = dict(cam)
+    cam["keys"] = keys
+    cam["ease"] = "sine"
+    params["camera"] = cam
+
+
+def _callout_targets(params):
+    """Internal parts to cut to — skip shells so callouts show the mechanism."""
+    skip = re.compile(
+        r"(barrel|caseback|case|housing|body|paint|wood|crystal|tape|"
+        r"cap|shell|cover|bezel|rim|temple|bridge|finger|plug)",
+        re.I,
+    )
+    out = []
+    for part in params.get("parts") or []:
+        if not part.get("pos"):
+            continue
+        if skip.search(part.get("name") or ""):
+            continue
+        out.append(part)
+    return out
+
+
+def _callout_pose(part, i):
+    look = [float(v) for v in part["pos"]]
+    ex = part.get("explode") or [0, 0, 0]
+    look = [look[j] + float(ex[j]) * 0.35 for j in range(3)]
+    side = 4.4 if i % 2 == 0 else -4.4
+    pos = [look[0] + side, look[1] - 14.8, look[2] + 4.2]
+    return pos, look
+
+
+def _enrich_camera_rhythm(params, gap_s=1.55):
+    """Insert a cut or new pose every ~1.8 s so nothing sits still longer than 2 s.
+
+    Large gaps become an alternating pattern: hard cut to a part callout,
+    then an eased return toward the wide interpolated path.
+    """
+    cam = dict(params.get("camera") or {})
+    keys = [list(k) for k in (cam.get("keys") or [])]
+    if len(keys) < 2:
+        return
+    T = float(params.get("master_seconds") or 30.0) or 30.0
+    max_gap = gap_s / T
+    targets = _callout_targets(params)
+    intro_end = float((params.get("intro") or {}).get("end") or 0.0)
+    # do not cut during the hook or the loop-back hero (last ~20% of the master)
+    hold_lo, hold_hi = intro_end, 0.91
+    new = [keys[0]]
+    callout_i = 0
+    for prev, nxt in zip(keys, keys[1:]):
+        gap = float(nxt[0]) - float(prev[0])
+        in_hold = float(prev[0]) >= hold_lo - 0.01 and float(nxt[0]) <= hold_hi + 0.01
+        if in_hold and gap > max_gap + 1e-6:
+            n = max(2, int(math.ceil(gap / max_gap)))
+            for i in range(1, n):
+                u = i / n
+                t = float(prev[0]) + gap * u
+                base_pos = [prev[1][j] + (nxt[1][j] - prev[1][j]) * u for j in range(3)]
+                base_look = [prev[2][j] + (nxt[2][j] - prev[2][j]) * u for j in range(3)]
+                # odd steps: hard cut to a close-up of the next internal part
+                if targets and i % 2 == 1:
+                    pos, look = _callout_pose(targets[callout_i % len(targets)], callout_i)
+                    callout_i += 1
+                    new.append([round(t - 0.0008, 5),
+                                [round(v, 4) for v in base_pos],
+                                [round(v, 4) for v in base_look]])
+                    new.append([round(t, 5),
+                                [round(v, 4) for v in pos],
+                                [round(v, 4) for v in look]])
+                else:
+                    new.append([round(t, 5),
+                                [round(v, 4) for v in base_pos],
+                                [round(v, 4) for v in base_look]])
+        new.append(nxt)
+    cam["keys"] = new
+    cam["ease"] = "sine"
+    params["camera"] = cam
+
+
 def apply_house_look(params, scene, idx, visual, raw_params, sb):
     """Benchmark defaults on every assembly shot Routinizer renders via amp.make_episode.
 
-    1. Even cream void (no floor disk / horizon).
-    2. No camera shake; ghost shell + near-place explode (60-80% fill by not
-       fitting the camera to a huge exploded bbox).
-    3. Honor first-beat `action` + `explode_starts_s` ≤ 1.5 s: play the start
-       of the master timeline 1:1 and burst after ~1 s of in-use.
-    4. Slow push-in after that in-use hold; last frame stays first (u=0 == u=1).
+    1. Even cream void (no floor disk / horizon). No default bloom (it greys cream).
+    2. No camera shake; clearer ghost shell; explode travel clamped so parts stay anchored.
+    3. Hook motion starts at frame 0 (push-in + in-use action). Explode still starts by 1.5 s.
+    4. A new eased camera move every ~2-3 s; secondary 'alive' pulse so nothing sits still >2 s.
+    5. Last frame stays first (u=0 == u=1).
     Explicit storyboard params.window / timeline.ghost=false / push_in=false win.
     """
     params = dict(params)
@@ -58,7 +180,9 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
     tl["float"] = 0  # no bobbing: exploded parts keep a readable layout
     tl.setdefault("ghost", True)
     tl.setdefault("ghost_scale", 0.35)
-    tl.setdefault("ghost_alpha0", 0.48)
+    tl.setdefault("alive", True)
+    if "ghost_alpha0" not in (raw_params.get("timeline") or {}):
+        tl["ghost_alpha0"] = 0.30
     params["timeline"] = tl
     # Reserve the caption band: lift the subject and pull back so a long
     # object (a pen) can extend behind the caption while the focus stays
@@ -69,7 +193,7 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
         params.setdefault("frame_dolly", 1.0)
     st = dict(params.get("stage") or {})
     if "bloom" not in st:
-        st["bloom"] = {"strength": 0.14, "radius": 0.28, "threshold": 0.93, "scale": 0.5}
+        st["bloom"] = False
     params["stage"] = st
     T = float(params.get("master_seconds") or 30.0) or 30.0
     expl = scene.get("explode_starts_s", sb.get("explode_starts_s"))
@@ -85,8 +209,8 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
                                "stagger": (I or {}).get("stagger", 0.3)}
     elif I is None:
         params["intro"] = {"start": 1.2 / T, "end": min(1.0, 2.1 / T), "stagger": 0.3}
-    params.setdefault("push_in_start_s", 1.0)
-    params.setdefault("push_in_end_s", 2.2)
+    params.setdefault("push_in_start_s", 0.0)
+    params.setdefault("push_in_end_s", 1.6)
     if "window" not in raw_params and (idx == 0 or scene.get("action")):
         sec = float(visual.get("seconds") or 3.0)
         params["window"] = [0.0, min(1.0, sec / T)]
@@ -149,6 +273,9 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
     if mb_win:
         params.setdefault("motion_blur", {"shutter": 0.33, "samples": 3})
         params["motion_blur_windows"] = mb_win
+    _clamp_explode(params)
+    _hook_push_from_frame_zero(params)
+    _enrich_camera_rhythm(params)
     return params
 
 def _key(d): return hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:12]

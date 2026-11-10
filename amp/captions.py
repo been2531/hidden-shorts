@@ -154,22 +154,68 @@ def pick_keyword_chunk(text, lo=2, hi=5):
     return " ".join(use[:hi])
 
 
+CAPTION_PHRASE_LO = 1.0
+CAPTION_PHRASE_HI = 1.55
+
+
+def _group_words(scene_words, lo=CAPTION_PHRASE_LO, hi=CAPTION_PHRASE_HI):
+    """Split timed words into spoken phrases of about 1–1.5 s."""
+    if not scene_words:
+        return []
+    groups, cur = [], [scene_words[0]]
+    start = scene_words[0]["s"]
+    for w in scene_words[1:]:
+        dur = w["e"] - start
+        gap = w["s"] - cur[-1]["e"]
+        punct = str(cur[-1].get("w") or "").endswith((".", ",", ";", ":", "?", "!"))
+        if dur >= hi or (dur >= lo and (gap > 0.18 or punct)):
+            groups.append(cur)
+            cur = [w]
+            start = w["s"]
+        else:
+            cur.append(w)
+    if cur:
+        groups.append(cur)
+    return groups
+
+
 def chunk_events(sb, windows, words):
-    """[(text, sub, start, end)] — scene caption / captions fields, else 2–5 words from narration."""
+    """[(text, sub, start, end)] keyword cards, one spoken phrase every ~1–1.5 s."""
     ev = []
+    words = words or []
     for i, sc in enumerate(sb.get("scenes") or []):
         a, b = windows[i]
-        text = sc.get("caption")
-        if not text and sc.get("captions"):
-            text = sc["captions"][0] if isinstance(sc["captions"], list) else sc["captions"]
-        if not text:
-            text = pick_keyword_chunk(sc.get("narration") or "")
-        else:
-            n = len(re.findall(r"[A-Za-z0-9']+", text))
-            if n > 5:
-                text = pick_keyword_chunk(text)
-        ev.append((text, None, a + 0.05, b))
-    return ev
+        scene_words = [w for w in words if w.get("e", 0) > a and w.get("s", 0) < b]
+        groups = _group_words(scene_words)
+        fallback = sc.get("caption")
+        if not fallback and sc.get("captions"):
+            fallback = sc["captions"][0] if isinstance(sc["captions"], list) else sc["captions"]
+        if not fallback:
+            fallback = pick_keyword_chunk(sc.get("narration") or "")
+        elif len(re.findall(r"[A-Za-z0-9']+", fallback)) > 5:
+            fallback = pick_keyword_chunk(fallback)
+        if not groups:
+            t = a + 0.04
+            while t < b - 0.12:
+                end = min(b, t + CAPTION_PHRASE_HI)
+                ev.append((fallback, None, t, end))
+                t = end
+            continue
+        for g in groups:
+            phrase = " ".join(str(w.get("w") or "") for w in g)
+            text = pick_keyword_chunk(phrase) or fallback
+            s = max(a, float(g[0]["s"]))
+            e = min(b, float(g[-1]["e"]) + 0.06)
+            e = min(max(e, s + 0.70), s + CAPTION_PHRASE_HI)
+            ev.append((text, None, s, e))
+    ev.sort(key=lambda x: x[2])
+    fixed = []
+    for i, (text, sub, s, e) in enumerate(ev):
+        nxt = ev[i + 1][2] if i + 1 < len(ev) else e
+        e = min(e, max(s + 0.65, nxt - 0.04))
+        if e > s + 0.35:
+            fixed.append((text, sub, s, e))
+    return fixed
 
 
 def build_ass(words, out_path, total_dur, style="default", keywords=None):
