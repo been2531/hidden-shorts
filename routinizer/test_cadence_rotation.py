@@ -3,6 +3,8 @@ import datetime as dt, json, os, sys, tempfile, types
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rz_cadence as c, hidden_slot_stats as hss
 T = tempfile.mkdtemp(); c.HS = T; c.ROOT = T; c.GF = T + "/gf"; os.makedirs(T + "/publish")
+# isolate from the one-off trending slot plan (tests the global Tue/Thu/Sat cadence)
+os.environ["HS_SLOT_PLAN"] = T + "/no_plan.json"; json.dump({}, open(T + "/no_plan.json", "w"))
 def meta(tid, kst): json.dump(dict(id=tid, publish_at_kst=kst), open(f"{T}/publish/{tid}.json", "w"))
 meta("hs_004", "2026-11-12T22:00")
 assert c.check("hidden", "2026-11-14T10:00", "hs_009") is None

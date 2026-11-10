@@ -53,7 +53,7 @@ def fetch(ids):
     p = up.profile("hidden"); at, _ = up.access_token(p)
     out = {}
     for i in range(0, len(ids), 50):
-        q = urllib.parse.urlencode(dict(part="statistics,status", id=",".join(ids[i:i + 50]), maxResults=50))
+        q = urllib.parse.urlencode(dict(part="statistics,status,snippet", id=",".join(ids[i:i + 50]), maxResults=50))
         st, _, r = up.http("GET", f"{up.Y}/videos?{q}", at=at, ok=(200,))
         if st != 200:
             raise RuntimeError(f"videos.list HTTP {st}")
@@ -63,7 +63,8 @@ def fetch(ids):
 
 
 def summarize(videos, hours):
-    by = {h: [v["v72"]["views"] for v in videos.values() if v.get("hour_kst") == h and v.get("v72")] for h in hours}
+    by = {h: [v["v72"]["views"] for v in videos.values()
+              if v.get("hour_kst") == h and v.get("v72") and not v.get("excluded")] for h in hours}
     if not all(len(by[h]) >= 2 for h in hours):
         return None
     rank = sorted(hours, key=lambda h: -statistics.median(by[h]))
@@ -71,27 +72,73 @@ def summarize(videos, hours):
             + " > ".join(f"{h} KST ({statistics.median(by[h]):.0f}, n={len(by[h])})" for h in rank))
 
 
+def _apply_api_status(rec, it, now, start):
+    """Trust YouTube privacyStatus + publishedAt so a public video cannot keep a stale future publishAt."""
+    stt = it.get("status") or {}
+    priv = stt.get("privacyStatus")
+    if priv:
+        rec["privacyStatus"] = priv
+    if priv == "public":
+        published = (it.get("snippet") or {}).get("publishedAt")
+        if published:
+            rec["publishAt"] = published
+            rec["hour_kst"] = rz_cadence.parse(published).astimezone(KST).strftime("%H:%M")
+            rec["publishAt_source"] = "youtube_publishedAt"
+            rec["listed_at"] = rz.iso(now)
+            if start and rz_cadence.parse(published) < start:
+                rec["excluded"] = "published_before_rotation_start"
+        return
+    if priv == "private" and stt.get("publishAt"):
+        rec["publishAt"] = stt["publishAt"]
+        rec["hour_kst"] = rz_cadence.parse(stt["publishAt"]).astimezone(KST).strftime("%H:%M")
+        rec["publishAt_source"] = "youtube_scheduled"
+
+
 def run(st, a, now=None, fetcher=fetch):
     now = now or dt.datetime.now(UTC)
     vids = st.data.setdefault("videos", {})
+    c = rz_cadence.cadence("hidden") or {}
+    start = rz_cadence.parse(c.get("rotation_start_kst")) if c.get("rotation_start_kst") else None
     for vid, info in rotation_videos().items():
-        vids.setdefault(vid, {}).update(info)
+        cur = vids.setdefault(vid, {})
+        if cur.get("privacyStatus") == "public" and cur.get("publishAt_source") == "youtube_publishedAt":
+            if not cur.get("topic_id") and info.get("topic_id"):
+                cur["topic_id"] = info["topic_id"]
+            continue  # do not overwrite an API-confirmed public timestamp with a stale intended_publishAt
+        cur.update(info)
     due = {}
+    sync = []
     for vid, v in vids.items():
         if v.get("gone"):
             continue
-        age_h = (now - rz_cadence.parse(v["publishAt"])).total_seconds() / 3600
+        pa = v.get("publishAt")
+        if not pa:
+            continue
+        age_h = (now - rz_cadence.parse(pa)).total_seconds() / 3600
+        if age_h < 0 and v.get("privacyStatus") != "public":
+            sync.append(vid)  # future intended slot: confirm it is not already public
+        if v.get("excluded"):
+            continue
         for k, h in MARKS:
             if age_h >= h and not v.get(k):
                 due.setdefault(vid, []).append(k)
-    if due and not a.dry_run:
-        items = fetcher(sorted(due))
-        for vid, ks in due.items():
+    fetch_ids = sorted(set(due) | set(sync))
+    if fetch_ids and not a.dry_run:
+        items = fetcher(fetch_ids)
+        for vid in fetch_ids:
             it = items.get(vid)
             if not it:
-                vids[vid]["gone"] = rz.iso(now); continue
+                if vid in due:
+                    vids[vid]["gone"] = rz.iso(now)
+                continue
+            _apply_api_status(vids[vid], it, now, start)
+            if vids[vid].get("excluded"):
+                continue
             if (it.get("status") or {}).get("privacyStatus") != "public":
                 continue   # not live yet (gate pending / still private): try again next cycle
+            ks = due.get(vid) or []
+            if not ks:
+                continue
             views = int((it.get("statistics") or {}).get("viewCount", 0))
             for k in ks:
                 vids[vid][k] = dict(views=views, at=rz.iso(now),
@@ -113,7 +160,8 @@ def main():
     if a.show:
         d = _j(os.path.join(ROOT, "state", NAME + ".json")) or {}
         for vid, v in sorted((d.get("videos") or {}).items(), key=lambda x: x[1].get("publishAt", "")):
-            print(v.get("topic_id"), vid, v.get("hour_kst"), "24h:", (v.get("v24") or {}).get("views"), "72h:", (v.get("v72") or {}).get("views"))
+            extra = (" EXCLUDED "+v["excluded"] if v.get("excluded") else "") + ((" "+v.get("privacyStatus")) if v.get("privacyStatus") else "")
+            print(v.get("topic_id"), vid, v.get("hour_kst"), "24h:", (v.get("v24") or {}).get("views"), "72h:", (v.get("v72") or {}).get("views"), extra.strip())
         print(d.get("summary") or "summary: need >=2 videos with 72h views per rotation hour")
         return
     with rz.SingleInstance(NAME + ("_dry" if a.dry_run else "")):

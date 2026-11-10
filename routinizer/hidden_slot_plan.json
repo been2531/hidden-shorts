@@ -1,0 +1,28 @@
+{
+  "_doc": "One-off Hidden Systems trending batch (중현 님 2026-11-10). This batch publishes daily 11/13–11/18 KST, then cadence returns to Tue/Thu/Sat. Non-Tue/Thu/Sat days listed here are allowed for these topic_ids only — not a global cadence change. Readiness cutoff: a trending episode must be uploaded and scheduled at least readiness_cutoff_hours before its slot, or the evergreen keeps that date and the trending episode takes the next free day (daily through batch_daily_until_kst, then Tue/Thu/Sat).",
+  "channel": "hidden",
+  "approved_by": "중현 님",
+  "approved_at_kst": "2026-11-10T10:24",
+  "approved_msg": "Hidden Systems chat 2026-11-10: \"화제성 있을 때 화제성있는 콘텐츠가 바로 나와야하니까 이전에 업로드한거랑 봐서 날짜를 바꾸던지해\"; then \"날짜 다 매일매일로\" / \"이번만\". The topic pick is upload approval.",
+  "readiness_cutoff_hours": 6,
+  "batch_daily_until_kst": "2026-11-18",
+  "keep": {
+    "hs_004": "2026-11-12T22:00"
+  },
+  "trending": [
+    {"topic_id": "hs_016", "hint": "power bank fire", "slot_kst": "2026-11-13T22:00", "displaces": null},
+    {"topic_id": "hs_017", "hint": "MacBook logo", "slot_kst": "2026-11-14T10:00", "displaces": "hs_009"},
+    {"topic_id": "hs_018", "hint": "AI glasses", "slot_kst": "2026-11-15T08:00", "displaces": null},
+    {"topic_id": "hs_021", "hint": "e-bike battery", "slot_kst": "2026-11-16T19:00", "displaces": null},
+    {"topic_id": "hs_019", "hint": "USB-C charger", "slot_kst": "2026-11-17T22:00", "displaces": "hs_010"},
+    {"topic_id": "hs_020", "hint": "FAA floppy", "slot_kst": "2026-11-18T10:00", "displaces": null}
+  ],
+  "evergreen": [
+    {"topic_id": "hs_009", "slot_kst": "2026-11-19T08:00", "video_id": "BBlKK3GfIN8"},
+    {"topic_id": "hs_010", "slot_kst": "2026-11-21T19:00", "video_id": "TVLzXZ7b40M"},
+    {"topic_id": "hs_011", "slot_kst": "2026-11-24T22:00", "video_id": "vz8H8SBYxSI"},
+    {"topic_id": "hs_012", "slot_kst": "2026-11-26T10:00", "video_id": "QtMwV-x5GGw"},
+    {"topic_id": "hs_013", "slot_kst": "2026-11-28T08:00", "video_id": "539y-GUC4I8"},
+    {"topic_id": "hs_015", "slot_kst": "2026-12-01T19:00", "video_id": "z24RlT7BfCY"}
+  ]
+}

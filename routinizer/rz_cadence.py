@@ -14,6 +14,7 @@ CHANNELS = os.environ.get("RZ_CHANNELS", os.path.join(HERE, "channels.json"))
 KST = dt.timezone(dt.timedelta(hours=9)); UTC = dt.timezone.utc
 HS = os.environ.get("HS_REPO", "/workspace/autonomous-media-pipeline")
 GF = os.environ.get("GF_EP_ROOT", "/workspace/next6/eng_test/country")
+PLAN_PATH = os.environ.get("HS_SLOT_PLAN", os.path.join(HERE, "hidden_slot_plan.json"))
 
 
 def _j(p):
@@ -25,6 +26,50 @@ def _j(p):
 
 def cadence(ch):
     return (_j(CHANNELS) or {}).get(ch, {}).get("cadence")
+
+
+def load_slot_plan():
+    return _j(os.environ.get("HS_SLOT_PLAN", PLAN_PATH)) or {}
+
+
+def plan_item(topic):
+    p = load_slot_plan()
+    if not topic:
+        return None
+    keep = p.get("keep") or {}
+    if topic in keep:
+        return {"topic_id": topic, "kind": "keep", "slot_kst": keep[topic], "displaces": None}
+    for group in ("trending", "evergreen"):
+        for it in p.get(group) or []:
+            if it.get("topic_id") == topic:
+                return it
+    return None
+
+
+def plan_slot(ch, topic):
+    p = load_slot_plan()
+    if (p.get("channel") or "hidden") != ch:
+        return None
+    it = plan_item(topic)
+    return parse(it["slot_kst"]) if it and it.get("slot_kst") else None
+
+
+def plan_displaces(ch, topic):
+    """If topic is a planned trending item, the evergreen it replaces (or None)."""
+    if (load_slot_plan().get("channel") or "hidden") != ch:
+        return None
+    return (plan_item(topic) or {}).get("displaces")
+
+
+def plan_displaced_by(ch, topic):
+    """If topic is an evergreen that a trending item will replace, that trending id."""
+    p = load_slot_plan()
+    if (p.get("channel") or "hidden") != ch:
+        return None
+    for it in p.get("trending") or []:
+        if it.get("displaces") == topic:
+            return it.get("topic_id")
+    return None
 
 
 def parse(s):
@@ -75,7 +120,10 @@ def approval_slot(ch, topic):
 
 
 def assigned(ch, topic):
-    """Planned slot: cadence.rotation_assign (KST 'YYYY-MM-DDTHH:MM'), else the topic approval's planned_slot_kst."""
+    """Planned slot: hidden_slot_plan.json, else cadence.rotation_assign, else the topic approval's planned_slot_kst."""
+    ps = plan_slot(ch, topic)
+    if ps:
+        return ps
     a = ((cadence(ch) or {}).get("rotation_assign") or {}).get(str(topic or "")) if topic else None
     a = a or approval_slot(ch, topic)
     return parse(a) if a and "T" in a else None
@@ -93,7 +141,12 @@ def conflicts(ch, t, topic=None, booked=None):
         if k == keyt or (c.get("one_per_date") and _kdate(k) == d):
             if topic and topic_matches(ents, topic):
                 continue
-            out += [(tp, src, k) for tp, src in ents if not (topic and topic in tp)]
+            disp = plan_displaces(ch, topic)
+            replaced_by = plan_displaced_by(ch, topic)
+            out += [(tp, src, k) for tp, src in ents
+                    if not (topic and topic in tp)
+                    and not (disp and disp in tp)
+                    and not (replaced_by and replaced_by in tp)]
     return out
 
 
@@ -132,7 +185,7 @@ def taken(ch):
             out.setdefault(t.strftime("%Y-%m-%dT%H:%M:%SZ"), []).append((str(topic), src))
     q = (_j(f"{ROOT}/flipcut/publish_queue.json") or {}).get("items", {})
     for vid, it in q.items():
-        if it.get("channel", "globeflip") == ch and it.get("state") not in ("missing", "superseded"):
+        if it.get("channel", "globeflip") == ch and it.get("state") not in ("missing", "superseded", "done_external"):
             add(it.get("intended_publishAt"), (it.get("meta") or vid), f"gate queue {vid}")
     for p in glob.glob(f"{ROOT}/uploads/{ch}/*.json"):
         r = _j(p) or {}
@@ -158,6 +211,13 @@ def taken(ch):
     for p in sorted(glob.glob(f"{ROOT}/dryrun/live_settings_*.json"))[-1:]:
         for v in ((_j(p) or {}).get(ch) or {}).get("videos", []):
             add((v.get("status") or {}).get("publishAt"), v.get("id"), "live read-back")
+    p = load_slot_plan()
+    if (p.get("channel") or "hidden") == ch:
+        for tid, sl in (p.get("keep") or {}).items():
+            add(sl, tid, "hidden slot plan keep")
+        for group in ("trending", "evergreen"):
+            for it in p.get(group) or []:
+                add(it.get("slot_kst"), it.get("topic_id"), "hidden slot plan")
     return out
 
 
@@ -192,10 +252,12 @@ def check(ch, when, topic=None):
         return (f"publish time {t.astimezone(KST):%a %Y-%m-%d %H:%M} KST uses a retired hour for {ch} (no dawn hours); "
                 f"set it to {(a or next_slot(ch, topic)).astimezone(KST):%a %Y-%m-%dT%H:%M} KST")
     if not on_cadence(ch, t):
-        c = cadence(ch)
-        return (f"publish time {t.astimezone(KST):%a %Y-%m-%d %H:%M} KST is off-cadence for {ch} "
-                f"({'/'.join('MonTueWedThuFriSatSun'[3*(d-1):3*d] for d in c['days_iso'])} {'|'.join(times(c))} KST); next free slot "
-                f"{next_slot(ch, topic):%a %Y-%m-%dT%H:%M} KST")
+        ps = plan_slot(ch, topic)
+        if not (ps and abs((ps - t).total_seconds()) < 60):
+            c = cadence(ch)
+            return (f"publish time {t.astimezone(KST):%a %Y-%m-%d %H:%M} KST is off-cadence for {ch} "
+                    f"({'/'.join('MonTueWedThuFriSatSun'[3*(d-1):3*d] for d in c['days_iso'])} {'|'.join(times(c))} KST); next free slot "
+                    f"{next_slot(ch, topic):%a %Y-%m-%dT%H:%M} KST")
     other = conflicts(ch, t, topic)
     if other:
         return f"slot {t.astimezone(KST):%a %Y-%m-%d %H:%M} KST already booked (one per {'date' if (cadence(ch) or {}).get('one_per_date') else 'slot'}) by {other[:3]}; next free slot {next_slot(ch, topic):%a %Y-%m-%dT%H:%M} KST"

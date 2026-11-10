@@ -173,6 +173,14 @@ def run_once(st, dry):
                             "thumb-reset", "--channel", "hidden"], capture_output=True, text=True, timeout=900)
         if r.stdout.strip() or r.returncode:
             rz.log(NAME, "thumb-reset: " + rz.scrub((r.stdout + r.stderr)[-400:]))
+    try:
+        import hidden_slot_cascade as hsc
+        r2 = hsc.run(dry=dry)
+        n = sum(1 for a in (r2.get("actions") or []) if a.get("op") == "move_evergreen")
+        if n or r2.get("applied"):
+            rz.log(NAME, f"slot cascade: {n} evergreen move(s) planned, applied={len(r2.get('applied') or [])} dry={dry}")
+    except Exception as e:  # noqa: BLE001
+        rz.log(NAME, f"slot cascade error {type(e).__name__}: {rz.scrub(str(e))[:200]}")
     st.save()
     return did
 
