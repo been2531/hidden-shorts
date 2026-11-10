@@ -64,9 +64,9 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
     # object (a pen) can extend behind the caption while the focus stays
     # in roughly y 300-1250 and still fills ~60-80% of the frame height.
     if "view_offset" not in raw_params:
-        params["view_offset"] = max(float(params.get("view_offset") or 0), 0.18)
+        params["view_offset"] = max(float(params.get("view_offset") or 0), 0.14)
     if "frame_dolly" not in raw_params:
-        params.setdefault("frame_dolly", 1.75)
+        params.setdefault("frame_dolly", 1.0)
     st = dict(params.get("stage") or {})
     if "bloom" not in st:
         st["bloom"] = {"strength": 0.14, "radius": 0.28, "threshold": 0.93, "scale": 0.5}
@@ -91,26 +91,53 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
         sec = float(visual.get("seconds") or 3.0)
         params["window"] = [0.0, min(1.0, sec / T)]
     cue = scene.get("scale_cue") or visual.get("scale_cue")
+    n_scenes = len(sb.get("scenes") or [])
+    is_scale = cue in {"coin", "hand"}
+    is_hero = (idx == 0 or idx == n_scenes - 1) and not is_scale
+    if is_hero:
+        params["hero_view"] = True
+        params.setdefault("hero_yaw", 28)
+        params.setdefault("hero_dolly", 1.22)
+        params.setdefault("hero_look_down", 1.05)
+        params.setdefault("hero_tilt", 14)
+        if "view_offset" not in raw_params:
+            params["view_offset"] = 0.15
     if cue in {"coin", "hand"}:
         extras = list(params.get("extras") or [])
         if not any((e or {}).get("type") == cue for e in extras):
             if cue == "coin":
+                ball_r = 0.095
+                for part in params.get("parts") or []:
+                    if (part.get("name") or "") != "tip":
+                        continue
+                    for sbp in part.get("sub") or []:
+                        geo = sbp.get("geo") or {}
+                        if geo.get("type") == "sphere" and geo.get("r"):
+                            ball_r = float(geo["r"])
+                # Model ball diameter (0.19 wu) = 0.7 mm; a 24 mm coin → r ≈ 3.26 wu.
+                coin_r = (24.0 / 2.0) / 0.7 * (2.0 * ball_r)
                 extras.append({
                     "type": "coin",
-                    "pos": [0.9, 0.3, 0.4],
-                    "color": [0.28, 0.24, 0.10],
-                    "r": 0.7,
-                    "h": 0.12,
+                    "pos": [2.8, 0.2, 0.0],
+                    "color": [0.82, 0.64, 0.20],
+                    "rim_color": [0.55, 0.42, 0.14],
+                    "r": round(coin_r, 3),
+                    "h": 0.18,
                 })
             else:
                 extras.append({"type": cue})
         params["extras"] = extras
-        # Close-up scale beats already sit above the caption; a full hero
-        # lift would crop neighboring exploded parts at the top of the frame.
+        params["scale_view"] = True
+        params["explode_layout"] = "axis"
+        params.setdefault("explode_gap", 0.90)
+        params.setdefault("scale_fill", 0.42)
+        params.setdefault("scale_yaw", 16)
+        tl["ghost_scale"] = 1.0
+        params["timeline"] = tl
         if "view_offset" not in raw_params:
-            params["view_offset"] = 0.10
-        if "frame_dolly" not in raw_params:
-            params["frame_dolly"] = 1.28
+            params["view_offset"] = 0.08
+        params["frame_dolly"] = 1.0
+        params["hero_view"] = False
     mb_win = []
     if params.get("intro"):
         mb_win.append([params["intro"]["start"], params["intro"]["end"]])

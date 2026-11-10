@@ -123,7 +123,7 @@ function roughNoise() {
   _roughNoise = new THREE.CanvasTexture(cv); _roughNoise.wrapS = _roughNoise.wrapT = THREE.RepeatWrapping; return _roughNoise;
 }
 function material(p, fallback) {
-  let c = p.color ?? fallback.color ?? [0.7, 0.7, 0.7]; const a = p.alpha ?? fallback.alpha ?? 1;
+  let c = p.color ?? fallback.color ?? [0.7, 0.7, 0.7]; let a = p.alpha ?? fallback.alpha ?? 1;
   const metal = p.metal ?? fallback.metal ?? 0;
   // Darken silvery (low-chroma) metals so they sit below cream. Do not
   // per-channel-clamp brass/gold — that washed the tip into the backdrop.
@@ -136,6 +136,15 @@ function material(p, fallback) {
   }
   let rough = p.rough ?? fallback.rough ?? 0.4;
   if (metal < 0.35 && rough < 0.32) rough = 0.36;   // plastic, not chrome
+  // Translucent near-cream parts (clear barrels) vanish on #F4EFE4 — darken them.
+  if (a < 0.95 && metal < 0.35) {
+    const luma = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    if (luma > 0.55) {
+      c = [0.16, 0.36, 0.44];   // smoked aqua that still reads on #F4EFE4
+      a = Math.max(a, 0.90);
+      if (rough < 0.38) rough = 0.42;
+    }
+  }
   const m = K.toon(c, { metal, rough, emit: p.emit ?? fallback.emit, emitStrength: p.emitStrength ?? fallback.emitStrength ?? 0,
     side: (p.side ?? fallback.side) === 'double' ? THREE.DoubleSide : THREE.FrontSide });
   if (!p.roughnessMap) { m.roughnessMap = roughNoise(); m.roughness = rough; }
@@ -207,9 +216,21 @@ export async function build(S, p) {
     if (x.type === 'stroke') { const m = K.toon(x.color ?? [0.05, 0.12, 0.55], { rough: 0.5 }); m.transparent = true;
       const o = K.tube(S.scene, x.pts, x.r ?? 0.03, m, { seg: x.seg ?? 200, radial: 6 }); o.castShadow = false; return { x, o, m }; }
     if (x.type === 'coin') {
-      const m = K.toon(x.color ?? [0.28, 0.24, 0.10], { metal: 0.88, rough: 0.32 }); m.transparent = true;
-      const o = new THREE.Mesh(new THREE.CylinderGeometry(x.r ?? 0.7, x.r ?? 0.7, x.h ?? 0.12, 48), m);
-      o.rotation.x = Math.PI / 2; o.position.set(...(x.pos ?? [0.9, 0.3, 0.4])); o.castShadow = true; S.scene.add(o); return { x, o, m };
+      const r = x.r ?? 2.28, h = x.h ?? 0.16, col = x.color ?? [0.72, 0.55, 0.18];
+      const m = K.toon(col, { metal: 0.92, rough: 0.22 }); m.transparent = true; m.envMapIntensity = 1.45;
+      const rimM = K.toon(x.rim_color ?? [0.55, 0.42, 0.14], { metal: 0.96, rough: 0.16 }); rimM.transparent = true; rimM.envMapIntensity = 1.6;
+      const g = new THREE.Group();
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 64), m);
+      disc.castShadow = true; g.add(disc);   // default axis +Y so group can face the camera
+      const fieldM = K.toon(x.field_color ?? [0.70, 0.54, 0.16], { metal: 0.9, rough: 0.28 });
+      fieldM.transparent = true; fieldM.envMapIntensity = 1.3;
+      const field = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.88, r * 0.88, h * 0.06, 48), fieldM);
+      field.position.y = h / 2 - h * 0.04; g.add(field);   // slightly recessed face
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.97, Math.max(0.06, h * 0.62), 16, 64), rimM);
+      rim.rotation.x = Math.PI / 2; rim.position.y = h / 2; rim.castShadow = true; g.add(rim);
+      const inner = new THREE.Mesh(new THREE.TorusGeometry(r * 0.52, Math.max(0.045, h * 0.32), 12, 48), rimM);
+      inner.rotation.x = Math.PI / 2; inner.position.y = h / 2; g.add(inner);
+      g.position.set(...(x.pos ?? [2.6, 0.2, 0])); S.scene.add(g); return { x, o: g, m };
     }
     if (x.type === 'hand') {
       const m = K.toon(x.color ?? [0.36, 0.26, 0.22], { rough: 0.72 }); m.transparent = true;
@@ -221,6 +242,61 @@ export async function build(S, p) {
     }
     throw new Error('assembly: unknown extra ' + x.type);
   });
+  if (p.explode_layout === 'axis') {
+    const gK = Math.max(0.25, T.ghost ? (T.ghost_scale ?? 0.35) : 1);
+    let group = parts;
+    if (p.scale_view) {
+      const zs = parts.map(q => q.pos[2]);
+      const z0 = Math.min(...zs), z1 = Math.max(...zs);
+      const cut = z0 + 0.38 * Math.max(0.01, z1 - z0);
+      group = parts.filter(q => q.pos[2] <= cut + 1e-6 || /^(tip|spring|refill|front_barrel)$/i.test(q.ps.name || ''));
+    }
+    const ordered = [...group].sort((a, b) => a.pos[2] - b.pos[2]);
+    const gap = p.explode_gap ?? 1.65;
+    const partH = (q) => { const g = q.ps.geo || {}; if (g.h) return +g.h; if (g.pts) return Math.max(...g.pts.map(pt => pt[1])); return 0.8; };
+    const visible = ordered.filter(q => !(p.scale_view && partH(q) >= 3.2));
+    if (p.scale_view) parts.forEach(q => { q._hideInScale = true; q._scaleGroup = false; });
+    visible.forEach(q => { q._scaleGroup = true; q._hideInScale = false; });
+    // Origins sit at the base of each part (Z-up). Pack bodies with even gaps,
+    // then frame the true [base, base+h] extents so short parts are not cropped.
+    const visH = visible.map(q => partH(q));
+    let cursor = 0;
+    const dests = visH.map(h => { const z = cursor; cursor += h + gap; return z; });
+    const totalH = cursor - (visible.length ? gap : 0);
+    const shift = -totalH / 2;
+    visible.forEach((q, i) => {
+      const destZ = dests[i] + shift;
+      q.ex = [-q.pos[0] / gK, -q.pos[1] / gK, (destZ - q.pos[2]) / gK];
+    });
+    if (p.scale_view) {
+      const exploded = visible.map((q, i) => {
+        const destZ = dests[i] + shift;
+        return { q, p: [q.pos[0] + q.ex[0] * gK, q.pos[1] + q.ex[1] * gK, destZ], h: visH[i] };
+      });
+      const use = exploded.length ? exploded : ordered.map(q => ({ q, p: q.pos, h: partH(q) }));
+      const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+      use.forEach(x => {
+        mn[0] = Math.min(mn[0], x.p[0] - 0.25); mx[0] = Math.max(mx[0], x.p[0] + 0.25);
+        mn[1] = Math.min(mn[1], x.p[1] - 0.25); mx[1] = Math.max(mx[1], x.p[1] + 0.25);
+        mn[2] = Math.min(mn[2], x.p[2] - 0.15); mx[2] = Math.max(mx[2], x.p[2] + x.h + 0.15);
+      });
+      const c = mn.map((a, i) => (a + mx[i]) / 2);
+      const size = Math.max(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2], 2.2);
+      const fov = (S.camera.fov || 40) * Math.PI / 180;
+      const fill = p.scale_fill ?? 0.42;
+      const dist = (size * 0.5) / Math.tan(fov / 2) / fill;
+      const yaw = (p.scale_yaw ?? 18) * Math.PI / 180;
+      p._scaleCam = { pos: [c[0] + dist * Math.sin(yaw), c[1] - dist * Math.cos(yaw), c[2]], tgt: [c[0], c[1], c[2]] };
+      const coinEx = extras.find(e => e.x && e.x.type === 'coin');
+      if (coinEx) {
+        const r = coinEx.x.r ?? 2.28;
+        const cx = mx[0] + 0.55 + r, cy = c[1] + 0.15, cz = c[2];
+        coinEx.o.position.set(cx, cy, cz);
+        const dir = new THREE.Vector3().subVectors(new THREE.Vector3(...p._scaleCam.pos), new THREE.Vector3(cx, cy, cz)).normalize();
+        coinEx.o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+      }
+    }
+  }
   if (p.view_offset) S.camera.setViewOffset(S.W, S.H, 0, S.H * p.view_offset, S.W, S.H);   // >0: object sits higher (room for captions)
 
   await Promise.all(PENDING.splice(0));
@@ -241,6 +317,8 @@ export async function build(S, p) {
       let e = k <= 0 ? 0 : k >= 1 ? 1 : backOut(k, T.overshoot);
       if (I && u < s0) { const n = order.length, d0 = I.start + (I.end - I.start) * (I.stagger ?? 0.3) * idx / Math.max(1, n - 1);   // intro: finished object bursts apart
         e = 1 - burst(clamp01((u - d0) / Math.max(1e-6, I.end - d0))); }
+      if (p.scale_view && (q._hideInScale || !q._scaleGroup)) { q.holder.visible = false; return; }
+      if (p.scale_view && q._scaleGroup) e = 0;   // scale beat: keep a readable exploded lineup
       if (O && u > O.start) { const n = order.length, st = O.stagger ?? 0.4, span = (O.end - O.start), d0 = O.start + span * st * (n - 1 - idx) / Math.max(1, n - 1), d1 = d0 + span * (1 - st);
         e *= 1 - smooth(clamp01((u - d0) / Math.max(1e-6, d1 - d0))); }
       const bob = T.float * (1 - Math.min(1, e)), w = 2 * Math.PI * T.float_cycles * u;   // integer cycles over u -> same pose at u=0 and u=1
@@ -266,10 +344,15 @@ export async function build(S, p) {
       });
     });
     for (const r of ribbons) r(u);
+    if (p._scaleCam) {
+      S.camera.up.set(0, 0, 1);
+      S.camera.position.set(...p._scaleCam.pos);
+      S.camera.lookAt(...p._scaleCam.tgt);
+    } else {
     K.moveCamera(S, cam, u);
     // ~1 s in-use, then a slow push-in along the view. Applied only during
     // [push_in_start_s, push_in_end_s] of the master timeline so u=0 and u=1 stay identical.
-    if (cam && cam.keys && p.push_in !== false) {
+    if (cam && cam.keys && p.push_in !== false && !p.hero_view) {
       const Tsec = p.master_seconds || 0;
       if (Tsec > 0) {
         const a = (p.push_in_start_s ?? 1.0) / Tsec, b = (p.push_in_end_s ?? 2.2) / Tsec;
@@ -282,10 +365,24 @@ export async function build(S, p) {
         }
       }
     }
-    if (p.frame_dolly && cam && cam.keys) {
+    if (p.hero_view && cam && cam.keys) {
+      const tgt = new THREE.Vector3(...K.at(cam.keys.map(x => [x[0], x[2]]), u, cam.ease || 'linear'));
+      tgt.z -= (p.hero_look_down ?? 1.5);
+      const rel = S.camera.position.clone().sub(tgt);
+      const yaw = (p.hero_yaw ?? 34) * D;
+      const rx = rel.x * Math.cos(yaw) - rel.y * Math.sin(yaw);
+      const ry = rel.x * Math.sin(yaw) + rel.y * Math.cos(yaw);
+      rel.x = rx; rel.y = ry;
+      rel.multiplyScalar(p.hero_dolly ?? 0.68);
+      S.camera.position.copy(tgt).add(rel);
+      const tilt = (p.hero_tilt ?? 16) * D;
+      S.camera.up.set(Math.sin(tilt), 0, Math.cos(tilt));
+      S.camera.lookAt(tgt);
+    } else if (p.frame_dolly && cam && cam.keys) {
       const tgt = new THREE.Vector3(...K.at(cam.keys.map(x => [x[0], x[2]]), u, cam.ease || 'linear'));
       S.camera.position.sub(tgt).multiplyScalar(p.frame_dolly).add(tgt);
       S.camera.lookAt(tgt);
+    }
     }
     if (T.shake && shake > 0) { camBase.copy(S.camera.position); const a = T.shake * shake; S.camera.position.set(camBase.x + a * Math.sin(u * 4000), camBase.y, camBase.z + a * Math.cos(u * 5100)); }
   } };

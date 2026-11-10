@@ -137,10 +137,17 @@ up a READY commit and runs `python3 -m amp.make_episode`, this repo:
 7. **Thumbnails.** Never upload or replace `out/thumbs/*_final.jpg`
    without owner approval.
 7b. **Safe-zone captions.** `margin_v` 540 and `MarginR` 200; QA fails
-    a caption bbox that hits the title bar or right rail. House look
-    lifts the subject (`view_offset` ≥ 0.18, `frame_dolly` 1.75; milder on
-    close-up `scale_cue` beats) so the focus sits above the caption; QA
-    fails a focus/caption overlap.
+    a caption bbox that hits the title bar or right rail. Do not move
+    captions to dodge the subject. House look frames it instead:
+    `hero_view` (3/4 yaw, slight tilt, modest dolly) on the first/last
+    assembled shots, and `scale_view` (axial lineup of short parts, a
+    true-scale coin entering from the right) on a `scale_cue` beat, so
+    the focus sits in y 300–1250 above the caption. A long object may
+    extend behind the caption or be cropped at the bottom; a partial
+    scale cue may exit the right edge. QA fails a focus/caption overlap
+    (`focus_clear_of_caption`) and a composition miss (`composition_check`:
+    focus inset from the top and left edges, occupied centre in
+    y 450–1100, empty-area ratio under the threshold).
 7c. **Contrast.** Stronger cooler rim; silver albedo capped below cream.
 7d. **Scale / ending / pin.** Honors `scale_cue`, leftover-fact + question
     + loop line, and requires `firstComment`.

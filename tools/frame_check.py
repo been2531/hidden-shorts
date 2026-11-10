@@ -163,6 +163,65 @@ def focus_clear_of_caption(path, caption_bbox, cap_size=(1080, 1920)):
     }
 
 
+CENTER_Y = (450, 1100)
+EMPTY_MAX = 0.86
+EDGE_MARGIN = 12  # px at 1080×1920
+
+
+def composition_check(path, cap_size=(1080, 1920)):
+    """House composition: focus inset from edges, occupied centre in band, not mostly empty."""
+    from PIL import Image
+    import numpy as np
+    path = Path(path)
+    im = Image.open(path).convert("RGB")
+    w, h = im.size
+    sx, sy = cap_size[0] / w, cap_size[1] / h
+    arr = np.asarray(im).astype(np.float32)
+    part = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1) > 48
+    occ = subject_bbox(im)
+    foc = focus_part_bbox(im)
+    why = []
+    occupied = None
+    focus = None
+    if occ:
+        occupied = [occ[0] * sx, occ[1] * sy, occ[2] * sx, occ[3] * sy]
+        cy = (occupied[1] + occupied[3]) / 2
+        if cy < CENTER_Y[0] or cy > CENTER_Y[1]:
+            why.append(f"occupied center y {cy:.0f} outside {CENTER_Y[0]}-{CENTER_Y[1]}")
+        area = max(1.0, (occupied[2] - occupied[0]) * (occupied[3] - occupied[1]))
+        empty = 1.0 - area / (cap_size[0] * cap_size[1])
+        if empty > EMPTY_MAX:
+            why.append(f"empty_ratio {empty:.3f} > {EMPTY_MAX}")
+    else:
+        why.append("no subject separated from cream")
+        empty = 1.0
+        cy = None
+    if foc:
+        focus = [foc[0] * sx, foc[1] * sy, foc[2] * sx, foc[3] * sy]
+        em = EDGE_MARGIN
+        if focus[0] <= em:
+            why.append("focus touches left edge")
+        if focus[1] <= em:
+            why.append("focus touches top edge")
+        # Right/bottom may be an intentional crop (partial scale cue, or a long
+        # object continuing behind the caption / off the frame).
+        if focus[3] >= cap_size[1] - em:
+            why.append("focus touches bottom edge")
+    else:
+        why.append("no focus bbox")
+        empty = empty if occ else 1.0
+    return {
+        "ok": not why,
+        "path": str(path),
+        "focus_bbox": [int(round(v)) for v in focus] if focus else None,
+        "occupied_bbox": [int(round(v)) for v in occupied] if occupied else None,
+        "occupied_center_y": round(cy, 1) if cy is not None else None,
+        "empty_ratio": round(empty, 3) if occ else 1.0,
+        "part_frac": round(float(part.mean()), 3) if part.size else 0.0,
+        "why": why,
+    }
+
+
 def part_bg_contrast(path):
     """Part-vs-background luma contrast (median) and full-frame p90-p10."""
     from PIL import Image
