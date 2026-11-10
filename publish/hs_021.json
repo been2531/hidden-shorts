@@ -1,0 +1,138 @@
+{
+ "id": "hs_021",
+ "brand": "hidden_systems",
+ "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-16 19:00 KST (Mon); topic approved as slot hs_021; thumbnail draft, do not set until owner approves",
+ "title": "E-Bike Battery: Why Can A Pack Run Away? 🤔",
+ "title_kind": "news",
+ "title_keywords": [
+  "E-Bike Battery"
+ ],
+ "title_keywords_secondary": [
+  "e-bike battery",
+  "Brooklyn fire",
+  "lithium battery",
+  "thermal runaway"
+ ],
+ "title_alternatives": [
+  "E-Bike Batteries: Why Can A Pack Run Away? 🤔",
+  "E-Bike Pack: Why Can Cells Run Away? 🤔"
+ ],
+ "description": "A three-alarm fire in Sunset Park, Brooklyn, killed six adults on November 5, 2026. The FDNY was called at 1:39 a.m. to 653 58th Street. The fire was under control at 4:28 a.m., with 74 units and 231 fire and EMS personnel on scene. Mayor Zohran Mamdani said it is still too early to determine the cause. Fire marshals are investigating, and the city said it will share findings when that investigation is finalized.\nThis episode does not name a cause for that fire. It shows how a typical e-bike lithium-ion pack is built: rows of cylindrical cells store energy by moving ions between two layers. If a cell overheats or is overcharged, that chemical reaction can run away, and heat can spread from cell to cell. A protection board is meant to cut current when voltage or temperature goes too far. Those are general lithium-ion facts, not findings about Brooklyn.\n3D animation is a simplified generic e-bike pack with no brand marks; cell count and board layout are illustrative.\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation\n#shorts #ebike #battery #brooklyn #lithium",
+ "hashtags": [
+  "#shorts",
+  "#ebike",
+  "#battery",
+  "#brooklyn",
+  "#lithium"
+ ],
+ "tags": [
+  "e-bike battery",
+  "e-bike fire",
+  "Brooklyn fire",
+  "Sunset Park",
+  "lithium battery",
+  "thermal runaway",
+  "protection board",
+  "18650",
+  "why it breaks",
+  "how it works",
+  "3d animation",
+  "hidden systems"
+ ],
+ "categoryId": "28",
+ "defaultLanguage": "en",
+ "defaultAudioLanguage": "en",
+ "made_for_kids": false,
+ "altered_content": true,
+ "publish_at_kst": "2026-11-16T19:00",
+ "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-16 19:00 KST (Mon). NEVER assert the Sunset Park fire's cause. Generic handle-top e-bike pack, no brand marks. Official facts from NYC mayor transcript accessed 2026-11-10; mechanism lines are general Li-ion, and the script states this is not that fire. No URL in description. Sources: research/trends/2026-11-10_ebike_fire.md. Do not set thumbnail_file to a _final path until owner approves. Playlist Why It Breaks.",
+ "localizations": {
+  "ar": {
+   "title": "بطارية الدراجة الكهربائية: لماذا قد تنفلت الحزمة؟ 🤔",
+   "description": "أودت حريق بثلاثة إنذارات في سانست بارك ببروكلين بحياة ستة بالغين في 5 نوفمبر 2026. استُدعيت إدارة إطفاء نيويورك عند الساعة 1:39 صباحاً إلى 653 شارع 58. سيطروا على الحريق عند 4:28 صباحاً بمشاركة 74 وحدة و231 من عناصر الإطفاء والإسعاف. قال العمدة زوهران ممداني إنه ما يزال مبكراً جداً لتحديد السبب. يحقق محققو الحرائق وستعلن المدينة النتائج عند اكتمال التحقيق.\nهذه الحلقة لا تسمّي سبب ذلك الحريق. تعرض كيف تُبنى حزمة دراجة كهربائية نموذجية: صفوف من الخلايا الأسطوانية تخزّن الطاقة بنقل الأيونات بين طبقتين. إذا سخنت الخلية أو شُحنت زيادة فقد تنفلت التفاعلات وتنتقل الحرارة من خلية إلى أخرى. يُفترض أن لوحة الحماية تقطع التيار إذا تجاوز الجهد أو الحرارة حداً. هذه حقائق عامة عن أيون الليثيوم، لا نتائج عن بروكلين.\nالرسوم ثلاثية الأبعاد توضيح مبسّط لحزمة عامة بلا شعار؛ عدد الخلايا وتخطيط اللوحة تقديري.\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "bn": {
+   "title": "ই-বাইক ব্যাটারি: একটি প্যাক কেন নিয়ন্ত্রণহীন হতে পারে? 🤔",
+   "description": "২০২৬ সালের ৫ নভেম্বর ব্রুকলিনের সানসেট পার্কে তিন-অ্যালার্মের আগুনে ছয়জন প্রাপ্তবয়স্ক মারা যান। ফায়ার ডিপার্টমেন্টকে ভোর ১:৩৯-এ ৬৫৩ ফিফটি-এইটথ স্ট্রিটে ডাকা হয়। আগুন সকাল ৪:২৮-এ নিয়ন্ত্রণে আসে; ৭৪টি ইউনিট ও ২৩১ জন ফায়ার ও ইএমএস কর্মী ঘটনাস্থলে ছিলেন। মেয়র জোহরান মামদানি বলেন, কারণ নির্ধারণ করতে এখনও খুব তাড়াতাড়ি। ফায়ার মার্শাল তদন্ত করছেন, এবং শহর বলেছে তদন্ত শেষ হলে ফলাফল জানাবে।\nএই পর্ব সেই আগুনের কারণ নাম করে না। এটি দেখায় একটি সাধারণ ই-বাইক লিথিয়াম-আয়ন প্যাক কীভাবে তৈরি: নলাকার সেলের সারি দুই স্তরের মধ্যে আয়ন সরিয়ে শক্তি রাখে। সেল অতিরিক্ত গরম বা চার্জ হলে সেই রাসায়নিক বিক্রিয়া নিয়ন্ত্রণহীন হতে পারে এবং তাপ সেল থেকে সেলে ছড়াতে পারে। ভোল্টেজ বা তাপ বাড়লে প্রোটেকশন বোর্ড কারেন্ট কাটার কথা। এগুলো সাধারণ লিথিয়াম-আয়ন তথ্য, ব্রুকলিনের তদন্তের ফল নয়।\n3D অ্যানিমেশন লোগোহীন একটি সাধারণ ই-বাইক প্যাকের সরলীকৃত চিত্র; সেল সংখ্যা ও বোর্ড বিন্যাস আনুমানিক।\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "de": {
+   "title": "E-Bike-Akku: Warum kann ein Pack durchgehen? 🤔",
+   "description": "Ein Dreialarm-Brand in Sunset Park, Brooklyn, tötete am 5. November 2026 sechs Erwachsene. Die Feuerwehr wurde um 1:39 Uhr zu 653 58th Street gerufen. Das Feuer war um 4:28 Uhr unter Kontrolle; 74 Einheiten und 231 Feuer- und Rettungskräfte waren vor Ort. Bürgermeister Zohran Mamdani sagte, es sei noch zu früh, die Ursache zu nennen. Brandermittler untersuchen den Fall; die Stadt will die Ergebnisse mitteilen, wenn die Untersuchung abgeschlossen ist.\nDiese Folge nennt keine Ursache für jenes Feuer. Sie zeigt, wie ein typischer E-Bike-Lithium-Ionen-Pack aufgebaut ist: Reihen zylindrischer Zellen speichern Energie, indem Ionen zwischen zwei Schichten wandern. Wird eine Zelle zu heiß oder überladen, kann die Reaktion durchgehen, und Hitze kann von Zelle zu Zelle springen. Eine Schutzplatine soll den Strom unterbrechen, wenn Spannung oder Temperatur zu weit gehen. Das sind allgemeine Lithium-Ionen-Fakten, keine Erkenntnisse über Brooklyn.\nDie 3D-Animation ist ein vereinfachter generischer E-Bike-Pack ohne Markenzeichen; Zellenzahl und Platinenlayout sind illustrativ.\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "es": {
+   "title": "Batería de e-bike: ¿por qué puede descontrolarse un pack? 🤔",
+   "description": "Un incendio de tres alarmas en Sunset Park, Brooklyn, mató a seis adultos el 5 de noviembre de 2026. El cuerpo de bomberos fue llamado a la 1:39 a. m. al 653 de la calle 58. El fuego quedó controlado a las 4:28 a. m., con 74 unidades y 231 efectivos de bomberos y emergencias. El alcalde Zohran Mamdani dijo que aún es demasiado pronto para determinar la causa. Los mariscales de incendios investigan y la ciudad dijo que compartirá los hallazgos cuando termine esa investigación.\nEste episodio no nombra una causa de ese incendio. Muestra cómo se construye un pack típico de ion-litio para e-bike: filas de celdas cilíndricas guardan energía moviendo iones entre dos capas. Si una celda se sobrecalienta o se sobrecarga, esa reacción química puede descontrolarse y el calor puede pasar de celda a celda. Una placa de protección debería cortar la corriente si el voltaje o la temperatura se pasan. Son hechos generales del ion-litio, no conclusiones sobre Brooklyn.\nLa animación 3D es un pack genérico simplificado, sin marcas; el número de celdas y el diseño de la placa son ilustrativos.\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "fr": {
+   "title": "Batterie de vélo électrique : pourquoi un pack peut-il s'emballer ? 🤔",
+   "description": "Un incendie à trois alarmes à Sunset Park, Brooklyn, a tué six adultes le 5 novembre 2026. Les pompiers ont été appelés à 1 h 39 au 653 58th Street. L'incendie était maîtrisé à 4 h 28, avec 74 unités et 231 pompiers et secouristes. Le maire Zohran Mamdani a dit qu'il est encore trop tôt pour déterminer la cause. Les enquêteurs incendie travaillent, et la ville a dit qu'elle partagera les conclusions quand l'enquête sera terminée.\nCet épisode ne nomme pas de cause pour cet incendie. Il montre comment un pack lithium-ion typique de vélo électrique est construit : des rangées de cellules cylindriques stockent l'énergie en déplaçant des ions entre deux couches. Si une cellule surchauffe ou est trop chargée, la réaction peut s'emballer et la chaleur peut passer d'une cellule à l'autre. Une carte de protection doit couper le courant si la tension ou la température va trop loin. Ce sont des faits généraux sur le lithium-ion, pas des conclusions sur Brooklyn.\nL'animation 3D est un pack générique simplifié, sans marque ; le nombre de cellules et le schéma de la carte sont illustratifs.\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "he": {
+   "title": "סוללת אופניים חשמליים: למה מארז עלול לצאת משליטה? 🤔",
+   "description": "שריפה בת שלוש אזעקות בסאנסט פארק שבברוקלין הרגה שישה מבוגרים ב-5 בנובמבר 2026. מכבי האש נקראו ב-1:39 לפנות בוקר ל-653 רחוב 58. האש הייתה בשליטה ב-4:28, עם 74 יחידות ו-231 אנשי כיבוי וחירום. ראש העיר זוהרן ממדאני אמר שעדיין מוקדם מדי לקבוע את הסיבה. חוקרי השריפות בודקים, והעיר אמרה שתשתף את הממצאים כשהחקירה תושלם.\nהפרק הזה אינו נוקב בסיבה לשריפה ההיא. הוא מראה כיצד בנוי מארז ליתיום-יון טיפוסי לאופניים חשמליים: שורות של תאים גליליים אוגרות אנרגיה בהעברת יונים בין שתי שכבות. אם תא מתחמם או נטען יתר על המידה, התגובה עלולה לצאת משליטה והחום יכול לעבור מתא לתא. לוח הגנה אמור לנתק את הזרם כשהמתח או החום חורגים. אלה עובדות כלליות על ליתיום-יון, לא ממצאים על ברוקלין.\nהאנימציה בתלת-ממד היא מארז כללי מפושט בלי סימן מסחרי; מספר התאים ותכנון הלוח להמחשה בלבד.\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "hi": {
+   "title": "ई-बाइक बैटरी: एक पैक बेकाबू क्यों हो सकता है? 🤔",
+   "description": "5 नवंबर 2026 को ब्रुकलीन के सनसेट पार्क में तीन-अलार्म की आग में छह वयस्क मारे गए। फायर विभाग को सुबह 1:39 पर 653 58वीं स्ट्रीट बुलाया गया। आग सुबह 4:28 पर काबू में आई; 74 यूनिट और 231 फायर व ईएमएस कर्मी मौके पर थे। मेयर जोहरान मामदानी ने कहा कि कारण बताना अभी जल्दबाजी है। फायर मार्शल जांच कर रहे हैं, और शहर ने कहा है कि जांच पूरी होने पर निष्कर्ष साझा करेगा।\nयह एपिसोड उस आग का कारण नहीं बताता। यह दिखाता है कि एक आम ई-बाइक लिथियम-आयन पैक कैसे बनता है: बेलनाकार सेलों की पंक्तियाँ दो परतों के बीच आयन घुमाकर ऊर्जा रखती हैं। सेल ज़्यादा गरम या ओवरचार्ज हो जाए तो वह प्रतिक्रिया बेकाबू हो सकती है और गर्मी सेल से सेल तक फैल सकती है। वोल्टेज या तापमान बढ़ने पर प्रोटेक्शन बोर्ड को करंट काटना चाहिए। ये सामान्य लिथियम-आयन तथ्य हैं, ब्रुकलीन के निष्कर्ष नहीं।\n3D एनिमेशन बिना ब्रांड के एक सामान्य ई-बाइक पैक का सरल चित्रण है; सेल संख्या और बोर्ड लेआउट अनुमानित हैं।\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "id": {
+   "title": "Baterai e-bike: kenapa sebuah pak bisa lepas kendali? 🤔",
+   "description": "Kebakaran tiga alarm di Sunset Park, Brooklyn, menewaskan enam orang dewasa pada 5 November 2026. Petugas pemadam dipanggil pukul 01.39 ke 653 58th Street. Api terkendali pukul 04.28, dengan 74 unit dan 231 personel pemadam dan darurat. Wali kota Zohran Mamdani mengatakan masih terlalu dini untuk menentukan penyebabnya. Petugas investigasi kebakaran sedang menyelidiki, dan kota bilang akan membagikan temuan setelah penyelidikan selesai.\nEpisode ini tidak menyebut penyebab kebakaran itu. Ini menunjukkan bagaimana pak lithium-ion e-bike tipikal dibangun: barisan sel silinder menyimpan energi dengan memindahkan ion di antara dua lapisan. Jika sel kepanasan atau kelebihan muatan, reaksi itu bisa lepas kendali dan panas bisa berpindah dari sel ke sel. Papan proteksi seharusnya memutus arus jika tegangan atau suhu terlalu jauh. Itu fakta umum lithium-ion, bukan temuan tentang Brooklyn.\nAnimasi 3D adalah pak e-bike generik yang disederhanakan, tanpa merek; jumlah sel dan tata letak papan bersifat ilustratif.\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "it": {
+   "title": "Batteria per e-bike: perché un pack può andare fuori controllo? 🤔",
+   "description": "Un incendio a tre allarmi a Sunset Park, Brooklyn, ha ucciso sei adulti il 5 novembre 2026. I pompieri sono stati chiamati all'1:39 al 653 di 58th Street. L'incendio è stato sotto controllo alle 4:28, con 74 unità e 231 vigili del fuoco e soccorritori. Il sindaco Zohran Mamdani ha detto che è ancora troppo presto per determinare la causa. I vigili investigatori stanno indagando e la città ha detto che condividerà i risultati a indagine conclusa.\nQuesto episodio non nomina una causa di quell'incendio. Mostra come è costruito un tipico pack al litio-ione per e-bike: file di celle cilindriche accumulano energia spostando ioni tra due strati. Se una cella si surriscalda o viene sovraccaricata, la reazione può sfuggire di mano e il calore può passare da cella a cella. Una scheda di protezione dovrebbe tagliare la corrente se tensione o temperatura vanno troppo oltre. Sono fatti generali sul litio-ione, non conclusioni su Brooklyn.\nL'animazione 3D è un pack generico semplificato, senza marchi; il numero di celle e il layout della scheda sono illustrativi.\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "ja": {
+   "title": "電動バイクの電池:なぜパックは暴走する？ 🤔",
+   "description": "2026年11月5日、ブルックリンのサンセットパークで三段階警報の火災により成人6人が死亡しました。消防は午前1時39分、58丁目653番地へ出動。火災は午前4時28分に鎮圧され、74部隊・231人の消防と救急が現場に入りました。ゾハラン・マムダニ市長は、原因を特定するにはまだ早いと述べました。火災調査官が調べており、市は調査がまとまり次第結果を公表するとしました。\nこの回は、その火災の原因を名指ししません。典型的な電動バイク用リチウムイオンパックの仕組みを示します。円筒形セルの列が、2層の間でイオンを動かしてエネルギーを蓄えます。セルが過熱したり過充電されたりすると反応が暴走し、熱が隣のセルへ移ることがあります。保護基板は電圧や温度が行き過ぎると電流を切る役割です。これらは一般的なリチウムイオンの事実であり、ブルックリンの調査結果ではありません。\n3Dアニメーションはロゴのない一般的なパックの簡易イラストで、セル数や基板レイアウトはイメージです。\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "ko": {
+   "title": "전기자전거 배터리: 왜 팩이 폭주할 수 있을까? 🤔",
+   "description": "2026년 11월 5일 브루클린 선셋파크에서 3단계 경보 화재로 성인 6명이 숨졌습니다. 소방은 오전 1시 39분 58번가 653번지로 출동했습니다. 화재는 오전 4시 28분에 통제되었고, 74개 대와 소방·응급 인력 231명이 현장에 있었습니다. 조흐란 맘다니 시장은 원인을 밝히기에는 아직 이르다고 말했습니다. 화재 조사관이 수사 중이며, 시는 조사가 끝나면 결과를 공개하겠다고 했습니다.\n이 영상은 그 화재의 원인을 지목하지 않습니다. 흔한 전기자전거 리튬이온 팩이 어떻게 만들어지는지를 보여 줍니다. 원통형 셀들이 두 층 사이로 이온을 옮기며 에너지를 저장합니다. 셀이 과열되거나 과충전되면 그 반응이 폭주할 수 있고, 열이 옆 셀로 옮을 수 있습니다. 보호 보드는 전압이나 온도가 지나치면 전류를 끊어야 합니다. 이는 일반적인 리튬이온 사실이지, 브루클린 조사 결과가 아닙니다.\n3D 애니메이션은 상표 없는 일반 전기자전거 팩의 단순 일러스트이며, 셀 개수와 보드 배치는 예시입니다.\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "ml": {
+   "title": "ഇ-ബൈക്ക് ബാറ്ററി: ഒരു പാക്ക് എന്തുകൊണ്ട് നിയന്ത്രണം വിടും? 🤔",
+   "description": "2026 നവംബർ 5-ന് ബ്രൂക്ലിനിലെ സൺസെറ്റ് പാർക്കിൽ മൂന്ന് അലാറം തീപിടിത്തത്തിൽ ആറ് മുതിർന്നവർ മരിച്ചു. അഗ്നിശമന സേനയെ അർധരാത്രി 1:39-ന് 653 58-ാം സ്ട്രീറ്റിലേക്ക് വിളിച്ചു. തീ 4:28-ന് നിയന്ത്രണത്തിലായി; 74 യൂണിറ്റുകളും 231 അഗ്നിശമന-അത്യാഹിത പ്രവർത്തകരും സ്ഥലത്തുണ്ടായിരുന്നു. മേയർ സോഹ്‌റാൻ മംദാനി കാരണം നിർണയിക്കാൻ ഇനിയും നേരത്തെയാണെന്ന് പറഞ്ഞു. ഫയർ മാർഷലുകൾ അന്വേഷിക്കുന്നു; അന്വേഷണം കഴിയുമ്പോൾ നഗരം കണ്ടെത്തലുകൾ പങ്കുവെക്കുമെന്ന് പറഞ്ഞു.\nഈ എപ്പിസോഡ് ആ തീയുടെ കാരണം പേരുനൽകുന്നില്ല. ഒരു സാധാരണ ഇ-ബൈക്ക് ലിഥിയം-അയൺ പാക്ക് എങ്ങനെ നിർമ്മിക്കുന്നുവെന്ന് കാണിക്കുന്നു: സിലിണ്ടർ സെല്ലുകളുടെ നിരകൾ രണ്ട് പാളികൾക്കിടയിൽ അയോണുകളെ നീക്കി ഊർജം സൂക്ഷിക്കുന്നു. ഒരു സെൽ അമിതമായി ചൂടാകുകയോ ചാർജ് ചെയ്യപ്പെടുകയോ ചെയ്താൽ ആ പ്രതികരണം നിയന്ത്രണം വിട്ടേക്കാം; ചൂട് സെല്ലിൽ നിന്ന് സെല്ലിലേക്ക് പടരാം. വോൾട്ടേജോ താപനിലയോ കൂടിയാൽ പ്രൊട്ടക്ഷൻ ബോർഡ് കറന്റ് മുറിക്കണം. ഇവ പൊതുവായ ലിഥിയം-അയൺ വസ്തുതകളാണ്, ബ്രൂക്ലിൻ കണ്ടെത്തലുകളല്ല.\n3D ആനിമേഷൻ ലോഗോയില്ലാത്ത ഒരു സാധാരണ ഇ-ബൈക്ക് പാക്കിന്റെ ലളിത ചിത്രീകരണമാണ്; സെൽ എണ്ണവും ബോർഡ് ലേഔട്ടും ഉദാഹരണം മാത്രം.\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "nl": {
+   "title": "E-bike-accu: waarom kan een pack op hol slaan? 🤔",
+   "description": "Een brand met drie alarmen in Sunset Park, Brooklyn, kostte op 5 november 2026 zes volwassenen het leven. De brandweer werd om 1.39 uur naar 653 58th Street geroepen. Het vuur was om 4.28 uur onder controle, met 74 eenheden en 231 brandweer- en hulpdiensten ter plaatse. Burgemeester Zohran Mamdani zei dat het nog te vroeg is om de oorzaak te bepalen. Onderzoekers van de brandweer zoeken verder; de stad zei de bevindingen te delen wanneer dat onderzoek klaar is.\nDeze aflevering noemt geen oorzaak van die brand. Ze toont hoe een typische lithium-ionpack voor e-bikes is opgebouwd: rijen cilindrische cellen slaan energie op door ionen tussen twee lagen te verplaatsen. Als een cel oververhit of te vol wordt geladen, kan die reactie op hol slaan en kan hitte van cel naar cel springen. Een beveiligingsprint moet de stroom onderbreken als spanning of temperatuur te ver gaat. Dat zijn algemene lithium-ionfeiten, geen conclusies over Brooklyn.\nDe 3D-animatie is een vereenvoudigde generieke e-bikepack zonder merktekens; celantal en boardlayout zijn ter illustratie.\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "pa": {
+   "title": "ਈ-ਬਾਈਕ ਬੈਟਰੀ: ਇੱਕ ਪੈਕ ਕਾਬੂ ਤੋਂ ਬਾਹਰ ਕਿਉਂ ਹੋ ਸਕਦਾ ਹੈ? 🤔",
+   "description": "5 ਨਵੰਬਰ 2026 ਨੂੰ ਬਰੁਕਲਿਨ ਦੇ ਸਨਸੈੱਟ ਪਾਰਕ ਵਿੱਚ ਤਿੰਨ-ਅਲਾਰਮ ਅੱਗ ਨਾਲ ਛੇ ਬਾਲਗ ਮਰ ਗਏ। ਫਾਇਰ ਵਿਭਾਗ ਨੂੰ ਸਵੇਰੇ 1:39 ਵਜੇ 653 58ਵੀਂ ਸਟਰੀਟ ਬੁਲਾਇਆ ਗਿਆ। ਅੱਗ ਸਵੇਰੇ 4:28 ਵਜੇ ਕਾਬੂ ਹੋਈ; 74 ਯੂਨਿਟਾਂ ਅਤੇ 231 ਫਾਇਰ ਤੇ ਈਐਮਐਸ ਕਰਮਚਾਰੀ ਮੌਕੇ ਉੱਤੇ ਸਨ। ਮੇਅਰ ਜ਼ੋਹਰਾਨ ਮਾਮਦਾਨੀ ਨੇ ਕਿਹਾ ਕਿ ਕਾਰਨ ਦੱਸਣਾ ਹਾਲੇ ਛੇਤੀ ਹੈ। ਫਾਇਰ ਮਾਰਸ਼ਲ ਜਾਂਚ ਕਰ ਰਹੇ ਹਨ, ਅਤੇ ਸ਼ਹਿਰ ਨੇ ਕਿਹਾ ਹੈ ਕਿ ਜਾਂਚ ਮੁਕੰਮਲ ਹੋਣ ਤੇ ਨਤੀਜੇ ਸਾਂਝੇ ਕਰੇਗਾ।\nਇਹ ਐਪੀਸੋਡ ਉਸ ਅੱਗ ਦਾ ਕਾਰਨ ਨਹੀਂ ਦੱਸਦਾ। ਇਹ ਦਿਖਾਉਂਦਾ ਹੈ ਕਿ ਇੱਕ ਆਮ ਈ-ਬਾਈਕ ਲਿਥੀਅਮ-ਆਇਨ ਪੈਕ ਕਿਵੇਂ ਬਣਦਾ ਹੈ: ਬੇਲਨਾਕਾਰ ਸੈੱਲਾਂ ਦੀਆਂ ਕਤਾਰਾਂ ਦੋ ਪਰਤਾਂ ਵਿਚਕਾਰ ਆਇਨ ਘੁਮਾ ਕੇ ਊਰਜਾ ਰੱਖਦੀਆਂ ਹਨ। ਸੈੱਲ ਵੱਧ ਗਰਮ ਜਾਂ ਓਵਰਚਾਰਜ ਹੋ ਜਾਵੇ ਤਾਂ ਉਹ ਪ੍ਰਤੀਕਿਰਿਆ ਕਾਬੂ ਤੋਂ ਬਾਹਰ ਹੋ ਸਕਦੀ ਹੈ ਅਤੇ ਗਰਮੀ ਸੈੱਲ ਤੋਂ ਸੈੱਲ ਤੱਕ ਫੈਲ ਸਕਦੀ ਹੈ। ਵੋਲਟੇਜ ਜਾਂ ਤਾਪਮਾਨ ਵੱਧਣ ਤੇ ਪ੍ਰੋਟੈਕਸ਼ਨ ਬੋਰਡ ਨੂੰ ਕਰੰਟ ਕੱਟਣਾ ਚਾਹੀਦਾ ਹੈ। ਇਹ ਆਮ ਲਿਥੀਅਮ-ਆਇਨ ਤੱਥ ਹਨ, ਬਰੁਕਲਿਨ ਦੇ ਨਤੀਜੇ ਨਹੀਂ।\n3D ਐਨੀਮੇਸ਼ਨ ਬਿਨਾਂ ਬ੍ਰਾਂਡ ਦੇ ਇੱਕ ਆਮ ਈ-ਬਾਈਕ ਪੈਕ ਦਾ ਸਰਲ ਚਿੱਤਰ ਹੈ; ਸੈੱਲ ਗਿਣਤੀ ਅਤੇ ਬੋਰਡ ਖਾਕਾ ਉਦਾਹਰਨ ਵਜੋਂ ਹੈ।\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "pl": {
+   "title": "Bateria do e-roweru: dlaczego pakiet może wymknąć się spod kontroli? 🤔",
+   "description": "Pożar na trzy alarmy w Sunset Park na Brooklynie zabił sześcioro dorosłych 5 listopada 2026 r. Straż została wezwana o 1:39 pod 653 58th Street. Ogień opanowano o 4:28; na miejscu było 74 jednostek i 231 strażaków oraz ratowników. Burmistrz Zohran Mamdani powiedział, że jest jeszcze za wcześnie, by wskazać przyczynę. Marszałkowie pożarni prowadzą śledztwo, a miasto zapowiedziało, że poda ustalenia po zakończeniu dochodzenia.\nTen odcinek nie wskazuje przyczyny tamtego pożaru. Pokazuje, jak zbudowany jest typowy pakiet litowo-jonowy do e-roweru: rzędy cylindrycznych ogniw magazynują energię, przesuwając jony między dwiema warstwami. Jeśli ogniwo się przegrzeje albo zostanie przeładowane, reakcja może wymknąć się spod kontroli, a ciepło może przejść z ogniwa na ogniwo. Płytka zabezpieczająca powinna odciąć prąd, gdy napięcie albo temperatura zajdą za daleko. To ogólne fakty o litowo-jonie, nie ustalenia dotyczące Brooklynu.\nAnimacja 3D to uproszczony generyczny pakiet bez znaków firmowych; liczba ogniw i układ płytki są poglądowe.\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "pt": {
+   "title": "Bateria de e-bike: por que um pacote pode disparar? 🤔",
+   "description": "Um incêndio de três alarmes em Sunset Park, Brooklyn, matou seis adultos em 5 de novembro de 2026. Os bombeiros foram chamados às 1h39 para o 653 da 58th Street. O fogo ficou sob controle às 4h28, com 74 unidades e 231 bombeiros e socorristas no local. O prefeito Zohran Mamdani disse que ainda é cedo demais para determinar a causa. Os investigadores do fogo apuram o caso, e a cidade disse que divulgará as conclusões quando a investigação terminar.\nEste episódio não nomeia uma causa daquele incêndio. Mostra como um pacote típico de íon-lítio para e-bike é construído: fileiras de células cilíndricas guardam energia movendo íons entre duas camadas. Se uma célula superaquece ou é sobrecarregada, essa reação pode disparar e o calor pode passar de célula a célula. Uma placa de proteção deve cortar a corrente se a tensão ou a temperatura forem longe demais. São fatos gerais do íon-lítio, não conclusões sobre o Brooklyn.\nA animação 3D é um pacote genérico simplificado, sem marcas; o número de células e o layout da placa são ilustrativos.\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "ru": {
+   "title": "Батарея электровелосипеда: почему блок может пойти вразнос? 🤔",
+   "description": "Пожар с тремя сигналами тревоги в Сансет-парке в Бруклине 5 ноября 2026 года унёс жизни шести взрослых. Пожарную службу вызвали в 1:39 ночи на 653-й дом 58-й улицы. Огонь взяли под контроль к 4:28; на месте работали 74 подразделения и 231 пожарный и спасатель. Мэр Зохран Мамдани сказал, что определять причину ещё слишком рано. Следователи пожарной службы ведут расследование, и город пообещал обнародовать выводы, когда следствие завершится.\nЭтот выпуск не называет причину того пожара. Он показывает, как устроен типичный литий-ионный блок электровелосипеда: ряды цилиндрических ячеек хранят энергию, перенося ионы между двумя слоями. Если ячейка перегревается или перезаряжается, реакция может пойти вразнос, и тепло может перейти на соседние ячейки. Плата защиты должна отключать ток, когда напряжение или температура заходят слишком далеко. Это общие факты о литий-ионе, а не выводы по Бруклину.\n3D-анимация — упрощённый типичный блок без товарных знаков; число ячеек и схема платы условны.\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "ta": {
+   "title": "மின்சைக்கிள் மின்கலம்: ஒரு பொதி ஏன் கட்டுக்கடங்காமல் போகும்? 🤔",
+   "description": "2026 நவம்பர் 5 அன்று புரூக்லினின் சன்செட் பார்க்கில் மூன்று அலாரம் தீயில் ஆறு பெரியவர்கள் இறந்தனர். தீயணைப்புப் படை அதிகாலை 1:39க்கு 653 58ஆம் தெருவுக்கு அழைக்கப்பட்டது. தீ காலை 4:28க்கு கட்டுப்பாட்டில் வந்தது; 74 அலகுகளும் 231 தீயணைப்பு மற்றும் அவசரப் பணியாளர்களும் இடத்தில் இருந்தனர். மேயர் ஜோஹ்ரான் மாம்தானி காரணத்தைக் கூற இன்னும் முந்தையது என்றார். தீ விசாரணையாளர்கள் ஆய்வு செய்கின்றனர்; விசாரணை முடிந்ததும் நகரம் கண்டுபிடிப்புகளைப் பகிரும் என்றது.\nஇந்த அத்தியாயம் அந்தத் தீயின் காரணத்தைப் பெயரிடவில்லை. ஒரு பொதுவான மின்சைக்கிள் லித்தியம்-அயன் பொதி எப்படி அமைக்கப்படுகிறது என்பதைக் காட்டுகிறது: உருளைச் செல்களின் வரிசைகள் இரு அடுக்குகளுக்கு இடையே அயனிகளை நகர்த்தி ஆற்றலைச் சேமிக்கின்றன. ஒரு செல் அதிக வெப்பமடைந்தாலோ அதிகமாக மின்னூட்டப்பட்டாலோ அந்த வினை கட்டுக்கடங்காமல் போகலாம்; வெப்பம் செல்லிலிருந்து செல்லுக்குப் பரவலாம். மின்னழுத்தம் அல்லது வெப்பநிலை மிஞ்சினால் பாதுகாப்பு பலகை மின்னோட்டத்தை வெட்ட வேண்டும். இவை பொதுவான லித்தியம்-அயன் உண்மைகள், புரூக்லின் முடிவுகள் அல்ல.\n3D அனிமேஷன் சின்னம் இல்லாத ஒரு பொதுவான மின்சைக்கிள் பொதியின் எளிய விளக்கம்; செல் எண்ணிக்கையும் பலகை அமைப்பும் எடுத்துக்காட்டு மட்டுமே.\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "te": {
+   "title": "ఈ-బైక్ బ్యాటరీ: ఒక ప్యాక్ ఎందుకు నియంత్రణ తప్పుతుంది? 🤔",
+   "description": "2026 నవంబర్ 5న బ్రూక్లిన్‌లోని సన్‌సెట్ పార్క్‌లో మూడు-అలారం అగ్నిప్రమాదంలో ఆరుగురు పెద్దలు మరణించారు. అగ్నిమాపక దళాన్ని తెల్లవారుజామున 1:39కు 653 58వ స్ట్రీట్‌కు పిలిచారు. అగ్ని ఉదయం 4:28కు అదుపులోకి వచ్చింది; 74 యూనిట్లు, 231 అగ్నిమాపక, అత్యవసర సిబ్బంది విధుల్లో ఉన్నారు. మేయర్ జోహ్రాన్ మామ్దానీ కారణం చెప్పడానికి ఇంకా తొందర అన్నారు. ఫైర్ మార్షల్స్ దర్యాప్తు చేస్తున్నారు; దర్యాప్తు పూర్తయితే నగరం తేల్చిన విషయాలు పంచుకుంటుందని చెప్పింది.\nఈ ఎపిసోడ్ ఆ అగ్నికి కారణం పేర్కొనదు. ఒక సాధారణ ఈ-బైక్ లిథియం-అయాన్ ప్యాక్ ఎలా నిర్మించబడుతుందో చూపిస్తుంది: సిలిండర్ సెల్స్ వరుసలు రెండు పొరల మధ్య అయాన్లను కదిలించి శక్తిని నిల్వ చేస్తాయి. సెల్ వేడెక్కితే లేదా ఓవర్‌చార్జ్ అయితే ఆ చర్య నియంత్రణ తప్పవచ్చు; వేడి సెల్ నుంచి సెల్‌కు వ్యాపించవచ్చు. వోల్టేజ్ లేదా ఉష్ణోగ్రత మించితే ప్రొటెక్షన్ బోర్డు కరెంట్‌ను కోయాలి. ఇవి సాధారణ లిథియం-అయాన్ వాస్తవాలు, బ్రూక్లిన్ నిర్ధారణలు కావు.\n3D యానిమేషన్ బ్రాండ్ గుర్తులు లేని సాధారణ ఈ-బైక్ ప్యాక్ యొక్క సరళీకృత చిత్రం; సెల్ సంఖ్య, బోర్డు లేఅవుట్ ఉదాహరణ మాత్రమే.\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  },
+  "uk": {
+   "title": "Батарея електровелосипеда: чому блок може вийти з-під контролю? 🤔",
+   "description": "Пожежа з трьома сигналами тривоги в Сансет-парку в Брукліні 5 листопада 2026 року забрала життя шестеро дорослих. Пожежну службу викликали о 1:39 ночі на 653-й будинок 58-ї вулиці. Вогонь взяли під контроль о 4:28; на місці працювали 74 підрозділи та 231 пожежник і рятувальник. Мер Зохран Мамдані сказав, що визначати причину ще зарано. Слідчі пожежної служби ведуть розслідування, і місто пообіцяло оприлюднити висновки, коли слідство завершиться.\nЦей випуск не називає причину тієї пожежі. Він показує, як влаштований типовий літій-іонний блок електровелосипеда: ряди циліндричних комірок зберігають енергію, переносячи йони між двома шарами. Якщо комірка перегрівається або перезаряджається, реакція може вийти з-під контролю, і тепло може перейти на сусідні комірки. Плата захисту має вимикати струм, коли напруга чи температура заходять надто далеко. Це загальні факти про літій-іон, а не висновки щодо Брукліна.\n3D-анімація — спрощений типовий блок без торгових марок; кількість комірок і схема плати умовні.\nSources: NYC Mayor's Office transcript, November 5, 2026\nNarration: AI voice · 3D animation"
+  }
+ },
+ "file": "out/hs_021_ebike_battery/hs_021_ebike_battery.mp4",
+ "thumbnail_file": "out/thumbs/hs_021_secret.jpg",
+ "firstComment": "Would you charge an e-bike pack indoors overnight?",
+ "playlist": [
+  "breaks"
+ ],
+ "playlistId": "PLRwo7bvTbNNI"
+}

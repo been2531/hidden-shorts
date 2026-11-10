@@ -1,6 +1,6 @@
 # hs_021 e-bike battery fire (sources, 2026-11-10)
 
-NOT YET BUILT. Slot: 2026-11-16T19:00, playlist breaks / PLRwo7bvTbNNI.
+READY (preview 19/19, duration 38.279s, frame caption read-through). Likeness PASS IoU 0.529 vs rack pack, 0.443 vs downtube. Aligned 18650 grid; s11 handle in frame. Slot: 2026-11-16T19:00, playlist breaks / PLRwo7bvTbNNI.
 
 
 ## Story spine
