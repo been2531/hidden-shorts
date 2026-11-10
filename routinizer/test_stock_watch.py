@@ -72,8 +72,9 @@ class T(unittest.TestCase):
         self.assertLess(self.SW.form4_sale_value(FORM4_SMALL), 1_000_000)
         self.assertTrue(self.SW.match_form("8-K"))
         self.assertTrue(self.SW.match_form("424B5"))
-        self.assertTrue(self.SW.match_form("SC 13G/A"))
-        self.assertTrue(self.SW.match_form("SCHEDULE 13G/A"))
+        self.assertFalse(self.SW.match_form("SC 13G/A"))
+        self.assertFalse(self.SW.match_form("SCHEDULE 13G/A"))
+        self.assertFalse(self.SW.match_form("SC 13G"))
         self.assertTrue(self.SW.match_form("SCHEDULE 13D"))
         self.assertTrue(self.SW.match_form("SCHEDULE 13D/A"))
         self.assertEqual(self.SW.canonical_form("SCHEDULE 13G/A"), "SC 13G/A")
@@ -165,7 +166,7 @@ class T(unittest.TestCase):
         now = dt.datetime(2026, 11, 11, 7, 0, tzinfo=self.SW.KST)
         submissions = {
             "filings": {"recent": {
-                "form": ["10-K", "8-K", "8-K", "SCHEDULE 13G/A", "S-1", "8-K"],
+                "form": ["10-K", "8-K", "8-K", "SCHEDULE 13D/A", "S-1", "8-K"],
                 "accessionNumber": [
                     "0000000000-19-000001",
                     "0000000000-26-000111",
@@ -220,7 +221,7 @@ class T(unittest.TestCase):
         self.assertEqual(accns.count("0000000000-26-000222"), 1)
         self.assertEqual(accns.count("0000000000-26-000333"), 1)
         self.assertEqual(len(filings), 3)
-        self.assertTrue(any(l.get("condition") == "form_SC 13G/A" for l in filings))
+        self.assertTrue(any(l.get("condition") == "form_SC 13D/A" for l in filings))
         fresh = [l for l in filings if l.get("accession") in ("0000000000-26-000222", "0000000000-26-000333")]
         self.assertTrue(all("filed" in l and l["filed"] for l in fresh))
         self.assertTrue(all(l["filed"].startswith("2026-11-11") for l in fresh))

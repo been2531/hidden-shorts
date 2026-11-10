@@ -38,7 +38,7 @@ SEC_UA = (os.environ.get("SEC_UA") or "Routinizer/1.0 (daily25310@gmail.com)").s
 YH_UA = "Mozilla/5.0 (compatible; Routinizer/1.0; +https://finance.yahoo.com)"
 FORM_KEEP = {
     "8-K", "8-K/A", "10-Q", "10-Q/A", "10-K", "10-K/A", "S-1", "S-1/A", "S-3", "S-3/A",
-    "SC 13D", "SC 13D/A", "SC 13G/A",
+    "SC 13D", "SC 13D/A",
 }
 FORM4_TICKERS = {"ONDS", "PLTR"}
 FORM4_MIN = 1_000_000.0
