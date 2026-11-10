@@ -12,6 +12,7 @@ from pathlib import Path
 from tools.frame_check import (
     encoded_motion_check, solid_focus_stats, CREAM,
     ENCODED_DRIFT_MAX, ENCODED_CUT_SCALE_MAX,
+    is_glow_heat_label,
 )
 
 HAZE_MAX = 0.25
@@ -26,11 +27,16 @@ def haze_fraction(im):
     arr = np.asarray(im.convert("RGB")).astype(np.float32)
     h, w = arr.shape[:2]
     dist = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1)
+    r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
+    # Intended orange-red heat/glow must not count as washed-out haze.
+    warm = (r > 140) & (r > g + 8) & (r > b + 12)
     y0, y1 = int(h * 0.08), int(h * 0.64)
-    box = dist[y0:y1, int(w * 0.04):int(w * 0.96)]
+    x0c, x1c = int(w * 0.04), int(w * 0.96)
+    box = dist[y0:y1, x0c:x1c]
+    warm_box = warm[y0:y1, x0c:x1c]
     if box.size == 0:
         return 0.0
-    haze = (box > HAZE_LO) & (box < HAZE_HI)
+    haze = (box > HAZE_LO) & (box < HAZE_HI) & ~warm_box
     return float(haze.mean())
 
 
@@ -119,9 +125,16 @@ def gate(mp4, spans, angles=None, encoded=None, work_dir=None,
             clip_rows.append({"label": label, "frames": clips})
             why.append(f"{label} subject clips the frame ({', '.join(clips)})")
         if blobs and not re.search(r"(?:^|_)(?:explode|reassemble)(?:_|$)", str(label), re.I):
-            if min(blobs) > 0 and max(blobs) / max(min(blobs), 1) > 2.0 + 1e-9:
-                layout_rows.append({"label": label, "blobs": blobs})
-                why.append(f"{label} layout blob count {blobs[0]}->{blobs[-1]}")
+            # Heat bloom merging separate cells is intended, not a layout jump.
+            if is_glow_heat_label(label):
+                pass
+            else:
+                # Compare start vs end only: a mid frame at 90x160 can
+                # flicker-merge nearby chips (pcm 3->1->3) without a real cut.
+                a, b = blobs[0], blobs[-1]
+                if min(a, b) > 0 and max(a, b) / max(min(a, b), 1) > 2.0 + 1e-9:
+                    layout_rows.append({"label": label, "blobs": blobs})
+                    why.append(f"{label} layout blob count {a}->{b}")
     return {
         "ok": not why,
         "why": why,

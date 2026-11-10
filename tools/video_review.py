@@ -37,6 +37,16 @@ def checklist(metrics: dict) -> str:
     lines.append(_item("Layout unchanged inside hold shots",
                        not any("layout" in w for w in post.get("why") or []),
                        "; ".join(w for w in post.get("why") or [] if "layout" in w)[:200]))
+    encoded_why = list(encoded.get("why") or []) + list(post.get("why") or [])
+    lines.append(_item("Focus fill ≥ 0.65 of the safe box",
+                       not any("focus fill" in w for w in encoded_why),
+                       "; ".join(w for w in encoded_why if "focus fill" in w)[:200]))
+    lines.append(_item("Glow/heat emissive region ≥ 2% of frame",
+                       not any("emissive" in w for w in encoded_why),
+                       "; ".join(w for w in encoded_why if "emissive" in w)[:200]))
+    lines.append(_item("Focus contrast/saturation against cream",
+                       not any("washed-out" in w for w in encoded_why),
+                       "; ".join(w for w in encoded_why if "washed-out" in w)[:200]))
     lines.append(_item("Camera path / one excursion", bool(checks.get("camera_path_ok", True))))
     lines.append(_item("Story: assembled hook, explode, reassembled end",
                        bool(checks.get("story_hook_assembled", True)

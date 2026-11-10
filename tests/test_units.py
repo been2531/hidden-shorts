@@ -606,7 +606,8 @@ def test_prerender_gate():
         assert rec["ok"], rec
         b = P(d) / "b"; mk(b, 160)
         g = gate_from_frame_dirs([a, b], labels=["a", "b"])
-        assert not g["ok"]  # second stills jump to the right
+        assert g["ok"], g  # inter-shot jumps are recorded, not gate failures
+        assert g["shots"][1].get("cut_drift", 0) > 0.05
 
 def test_postrender_gate():
     from PIL import Image
@@ -644,6 +645,33 @@ def test_video_review():
         path = write_review({"postrender": {"ok": False, "why": ["haze 40%"]}}, P(d) / "r.md")
         body = P(path).read_text()
         assert "FAIL" in body and "Haze" in body
+
+def test_focus_quality_qa():
+    from PIL import Image, ImageDraw
+    from tools.frame_check import (
+        safe_box_fill, emissive_fraction, focus_color_quality,
+        is_glow_heat_label, ENCODED_FILL_MIN, GLOW_AREA_MIN,
+    )
+    cream = (244, 239, 228)
+    small = {"bw": 0.30, "bh": 0.20}
+    big = {"bw": 0.72, "bh": 0.48}
+    assert safe_box_fill(small) < ENCODED_FILL_MIN
+    assert safe_box_fill(big) > ENCODED_FILL_MIN
+    washed = Image.new("RGB", (200, 200), cream)
+    ImageDraw.Draw(washed).rectangle((40, 30, 160, 90), fill=(214, 216, 208))
+    sat, contrast = focus_color_quality(washed)
+    assert sat < 0.16 and contrast < 80
+    board = Image.new("RGB", (200, 200), cream)
+    ImageDraw.Draw(board).rectangle((40, 30, 160, 90), fill=(18, 72, 32))
+    sat2, contrast2 = focus_color_quality(board)
+    assert sat2 >= 0.16 or contrast2 >= 80
+    glow = Image.new("RGB", (200, 200), cream)
+    ImageDraw.Draw(glow).ellipse((60, 30, 150, 90), fill=(230, 70, 20))
+    assert emissive_fraction(glow) > GLOW_AREA_MIN
+    assert emissive_fraction(board) < 0.005
+    assert is_glow_heat_label("runaway_glow")
+    assert is_glow_heat_label("heat_spread")
+    assert not is_glow_heat_label("pcm_hold")
 
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]

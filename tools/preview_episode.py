@@ -28,6 +28,12 @@ def main():
         **sb.get("shot_defaults", {}),
         "width": args.width, "height": args.height, "fps": args.fps,
     }
+    for sc in sb.get("scenes") or []:
+        vis = sc.get("visual") or {}
+        if vis.get("type") == "shot":
+            vis["width"] = args.width
+            vis["height"] = args.height
+            vis["fps"] = args.fps
     sb["encode"] = {**sb.get("encode", {}), "crf": 20, "preset": "veryfast"}
 
     mp4_path = Path(args.mp4)
@@ -38,14 +44,24 @@ def main():
     dmin, dmax = (sb.get("duration_range") or [38, 40])[:2]
     log = produce(args.sb, sb, out_dir, dmin, dmax, verbose=True)
     src = out_dir / f"{sb['id']}.mp4"
-    if not src.exists():
-        raise SystemExit(f"preview encode missing: {src}")
+    if not log.get("shots") or not src.exists():
+        (mp4_path.parent / f"{mp4_path.stem}_log.json").write_text(json.dumps({
+            "mp4": str(mp4_path), "src": str(src), "qa": log.get("qa"),
+            "prerender": log.get("prerender"), "postrender": log.get("postrender"),
+            "publish_status": log.get("publish_status"),
+        }, indent=1, default=str))
+        raise SystemExit(f"preview encode missing: {src} prerender={log.get('prerender', {}).get('ok')} why={log.get('prerender', {}).get('why')}")
     shutil.copy2(src, mp4_path)
     summary = {
         "mp4": str(mp4_path),
         "src": str(src),
         "duration_s": log.get("total"),
         "qa": log.get("qa"),
+        "prerender": log.get("prerender"),
+        "postrender": log.get("postrender"),
+        "publish_status": log.get("publish_status"),
+        "alert": log.get("alert"),
+        "video_review": log.get("video_review"),
         "steps": log.get("steps"),
         "spans": log.get("spans"),
         "word_timing_source": log.get("word_timing_source"),

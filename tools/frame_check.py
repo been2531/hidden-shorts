@@ -305,7 +305,10 @@ def solid_focus_and_haze(im):
     im, dist = _cream_dist(im)
     h, w = dist.shape
     frame = max(1, h * w)
-    ghost = (dist > GHOST_LO) & (dist <= SOLID_DIST)
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
+    warm = (r > 140) & (r > g + 8) & (r > b + 12)
+    ghost = (dist > GHOST_LO) & (dist <= SOLID_DIST) & ~warm
     solid = dist > SOLID_DIST
     solid = solid.copy()
     solid[int(h * 0.80):, int(w * 0.40):] = False
@@ -852,6 +855,12 @@ def camera_render_check(plan, samples=None):
 SOLID_DIST = 155
 ENCODED_DRIFT_MAX = 0.03
 ENCODED_CUT_SCALE_MAX = 1.50
+ENCODED_FILL_MIN = 0.65
+GLOW_AREA_MIN = 0.02
+FOCUS_SAT_MIN = 0.16
+FOCUS_CONTRAST_MIN = 80.0
+SAFE_W_FRAC = 0.84   # x 8-92%
+SAFE_H_FRAC = 0.56   # y 8-64%
 
 
 def solid_focus_stats(im, dist_min=SOLID_DIST):
@@ -896,6 +905,64 @@ def solid_focus_stats(im, dist_min=SOLID_DIST):
         "scale": max(x1 - x0, y1 - y0),
         "fill": float(mask.mean()),
     }
+
+
+def safe_box_fill(stats):
+    """Dominant-axis fill of the focus bbox inside the caption-safe box."""
+    if not stats:
+        return 0.0
+    return max(float(stats.get("bw") or 0) / SAFE_W_FRAC,
+               float(stats.get("bh") or 0) / SAFE_H_FRAC)
+
+
+def emissive_fraction(im):
+    """Fraction of frame pixels that read as orange-red emissive heat."""
+    from PIL import Image
+    import numpy as np
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    h, w = arr.shape[:2]
+    r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
+    cream = np.array(CREAM, dtype=np.float32)
+    dist = np.abs(arr - cream).sum(-1)
+    hot = (r > 150) & (r > g + 12) & (r > b + 20) & (dist > 40)
+    # Ignore the caption band so burnt-in orange titles cannot fake a pass.
+    hot[int(h * 0.64):, :] = False
+    return float(hot.mean())
+
+
+def focus_color_quality(im):
+    """Mean saturation and cream-contrast of solid focus pixels.
+
+    Washed-out / ghosted focus fails both a saturation floor and a
+    contrast floor against #F4EFE4. A deep-green board or a dark module
+    passes on contrast even if saturation is modest.
+    """
+    from PIL import Image
+    import numpy as np
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    h, w = arr.shape[:2]
+    dist = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1)
+    mask = dist > 48
+    mask[int(h * 0.64):, :] = False
+    mask[:, :max(1, int(w * 0.04))] = False
+    mask[:, int(w * 0.96):] = False
+    if not mask.any():
+        return 0.0, 0.0
+    pix = arr[mask]
+    mx = pix.max(-1)
+    mn = pix.min(-1)
+    sat = float(np.divide(mx - mn, mx, out=np.zeros_like(mx), where=mx > 1.0).mean())
+    contrast = float(np.abs(pix - np.array(CREAM, dtype=np.float32)).sum(-1).mean())
+    return sat, contrast
+
+
+def is_glow_heat_label(label):
+    import re
+    return bool(re.search(r"glow|heat|runaway|thermal", str(label or ""), re.I))
 
 
 def centroid_drift(stats_rows):
@@ -1029,7 +1096,14 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
             fp = work_dir / f"{i:02d}_{label}_{key}.jpg"
             try:
                 extract_video_frame(mp4, t, fp, fps=fps)
-                st = solid_focus_stats(Image.open(fp))
+                im = Image.open(fp)
+                st = solid_focus_stats(im)
+                if st:
+                    st["safe_fill"] = safe_box_fill(st)
+                    sat, contrast = focus_color_quality(im)
+                    st["sat"] = sat
+                    st["contrast"] = contrast
+                    st["glow"] = emissive_fraction(im)
             except Exception as e:
                 why.append(f"beat {i} {label} {key}: extract failed ({e})")
                 st = None
@@ -1046,13 +1120,41 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
                       for k, st in stats.items()},
         }
         import re as _re
-        if _re.search(r"(?:^|_)(?:explode|reassemble)(?:_|$)", str(label), _re.I):
+        motion = bool(_re.search(r"(?:^|_)(?:explode|reassemble)(?:_|$)", str(label), _re.I))
+        if motion:
             rec["note"] = "part-motion shot; drift recorded but not failed"
         elif drift > drift_max + 1e-9:
             why.append(
                 f"beat {i} {label} encoded centroid drifts {drift:.3f} of frame "
                 f"(max {drift_max})"
             )
+        fills = [s.get("safe_fill", 0) for s in row_stats]
+        rec["fill"] = round(min(fills), 4) if fills else 0.0
+        if fills and min(fills) < ENCODED_FILL_MIN - 1e-9 and not motion:
+            why.append(
+                f"beat {i} {label} focus fill {min(fills):.3f} < {ENCODED_FILL_MIN:.2f}"
+            )
+        if row_stats and not motion:
+            washed = all(
+                (s.get("sat") or 0) < FOCUS_SAT_MIN
+                and (s.get("contrast") or 0) < FOCUS_CONTRAST_MIN
+                for s in row_stats
+            )
+            if washed:
+                why.append(
+                    f"beat {i} {label} washed-out focus "
+                    f"(sat {row_stats[0].get('sat', 0):.3f} < {FOCUS_SAT_MIN}, "
+                    f"contrast {row_stats[0].get('contrast', 0):.1f} < {FOCUS_CONTRAST_MIN})"
+                )
+        if is_glow_heat_label(label):
+            glows = [s.get("glow") or 0 for s in row_stats]
+            rec["glow"] = round(max(glows), 4) if glows else 0.0
+            if not glows or max(glows) < GLOW_AREA_MIN - 1e-9:
+                why.append(
+                    f"beat {i} {label} emissive region "
+                    f"{(max(glows) if glows else 0):.3f} of frame "
+                    f"(min {GLOW_AREA_MIN:.2f})"
+                )
         shots.append(rec)
         frame_rows.append({"label": f"{i} {label}", "paths": paths, "stats": stats})
     if angles:

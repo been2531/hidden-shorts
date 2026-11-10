@@ -214,6 +214,12 @@ function isLiIonCell(ps) {
   if (t === 'cell' || t === '18650' || t === '21700') return true;
   return t === 'cyl' && /^cell\d+$/i.test(ps.name || '');
 }
+function isPcbPart(ps) {
+  if (!ps) return false;
+  const t = (ps.geo && ps.geo.type) || '';
+  if (t === 'pcb' || t === 'fr4' || t === 'board') return true;
+  return /^(pcm|bms)$/i.test(ps.name || '');
+}
 function wrapLooksGenericGray(c) {
   if (!c || c.length < 3) return true;
   const chroma = Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]);
@@ -298,6 +304,16 @@ function buildLiIonCell(ps, wrapMat, extraMats) {
   vent.castShadow = true;
   grp.add(vent);
   addCyl(buttonM, r * 0.34, r * 0.30, r * 0.20, capZ + capH + r * 0.10);
+  const haloM = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(1.0, 0.22, 0.04),
+    transparent: true, opacity: 0, depthWrite: false,
+    blending: THREE.NormalBlending, toneMapped: false,
+  });
+  haloM.userData.heatHalo = true;
+  extraMats.push(haloM);
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(r * 1.45, 28), haloM);
+  halo.position.z = capZ + capH + r * 0.22;
+  grp.add(halo);
   return grp;
 }
 function buildCellHolder(ps, _mat, extraMats, layout) {
@@ -405,6 +421,10 @@ function mesh(spec, mat, extraMats) {
   extraMats = extraMats || [];
   if (isLiIonCell(spec)) return buildLiIonCell(spec, mat, extraMats);
   if (spec.geo && spec.geo.type === 'cell_holder') return buildCellHolder(spec, mat, extraMats, spec.geo.cells || []);
+  if (isPcbPart(spec)) {
+    const g = spec.geo || {};
+    return buildNamedPart({ ...spec, geo: { ...g, type: 'pcb' }, color: spec.color && (0.2126 * spec.color[0] + 0.7152 * spec.color[1] + 0.0722 * spec.color[2]) < 0.28 ? spec.color : [0.045, 0.16, 0.07] }, mat, extraMats);
+  }
   const named = spec.geo ? buildNamedPart(spec, mat, extraMats) : null;
   if (named) return named;
   if (spec.geo.type === 'array') {
@@ -420,6 +440,66 @@ const backOut = (x, s) => { const c = s + 1; return 1 + c * Math.pow(x - 1, 3) +
 const smooth = (x) => x * x * (3 - 2 * x);
 const burst = (x) => 1 - Math.pow(1 - x, 3);   // fast start, soft stop
 
+
+function facingCellLayer(recs, view) {
+  const cells = recs.filter(r => /^cell\d+$/i.test(r.name || '') && r.center);
+  if (cells.length < 4) return recs;
+  const ax = (Math.abs(view.z) >= Math.abs(view.x) && Math.abs(view.z) >= Math.abs(view.y)) ? 'z'
+    : (Math.abs(view.y) >= Math.abs(view.x) ? 'y' : 'x');
+  const sign = view[ax] < 0 ? 1 : -1;
+  let best = -Infinity;
+  const scored = cells.map(r => {
+    const s = sign * r.center[ax];
+    if (s > best) best = s;
+    return { r, s };
+  });
+  const layer = new Set(scored.filter(x => best - x.s < 1.2).map(x => x.r.name));
+  if (layer.size < 2) return recs;
+  return recs.filter(r => !/^cell\d+$/i.test(r.name || '') || layer.has(r.name));
+}
+
+function remapBuriedCellHeat(p, parts) {
+  const cells = parts.filter(q => /^cell\d+$/i.test((q.ps && q.ps.name) || '') && q.pos);
+  if (cells.length < 4) return;
+  const toTop = {};
+  for (const q of cells) {
+    const col = cells.filter(o => Math.abs(o.pos[0] - q.pos[0]) < 0.4 && Math.abs(o.pos[1] - q.pos[1]) < 0.4);
+    const top = col.slice().sort((a, b) => b.pos[2] - a.pos[2])[0] || q;
+    toTop[q.ps.name] = top.ps.name;
+  }
+  const rewrite = (names) => {
+    if (!Array.isArray(names)) return names;
+    const out = [];
+    for (const n of names) {
+      const nn = toTop[n] || n;
+      if (!out.includes(nn)) out.push(nn);
+    }
+    return out;
+  };
+  const heatSrc = new Set();
+  for (const a of (p.actions || [])) {
+    if (!a.emit) continue;
+    for (const n of (a.parts || [])) if (toTop[n]) heatSrc.add(n);
+  }
+  for (const a of (p.actions || [])) {
+    if (!a.emit || !Array.isArray(a.parts) || !a.parts.some(n => toTop[n])) continue;
+    a.parts = rewrite(a.parts);
+  }
+  const fp = p.focus_parts;
+  if (Array.isArray(fp)) {
+    p.focus_parts = fp.map(k => {
+      let u, list;
+      if (Array.isArray(k)) { u = k[0]; list = k[1]; }
+      else if (k && typeof k === 'object') { list = k.parts; u = k.u; }
+      else return k;
+      if (!Array.isArray(list) || list.length > 3) return k;
+      if (!list.some(n => heatSrc.has(n))) return k;
+      const next = rewrite(list);
+      if (Array.isArray(k)) return [u, next];
+      return { ...k, parts: next };
+    });
+  }
+}
 
 // AUTO-FRAMING — authored orbit/dolly/push set the view direction; we then
 // solve distance AND look-at so the focus parts' live 2D bbox fills 70-80%
@@ -461,6 +541,8 @@ function collectWorldPoints(recs) {
     if (holder) {
       holder.updateWorldMatrix(true, true);
       holder.traverse(o => {
+        const mats = [].concat(o.material || []);
+        if (mats.some(m => m && m.userData && m.userData.heatHalo)) return;
         const pos = o.geometry && o.geometry.attributes && o.geometry.attributes.position;
         if (!pos || !o.matrixWorld) return;
         const step = Math.max(1, Math.floor(pos.count / 80));
@@ -541,6 +623,24 @@ function applyAutoFrame(S, parts, p, u, extras) {
     const named = vis.filter(r => allow.has(r.name));
     if (named.length) { foc = named; isolating = true; }
   }
+  const viewDir = new THREE.Vector3();
+  if (beat && Array.isArray(beat.view) && beat.view.length >= 3) viewDir.set(...beat.view);
+  else cam.getWorldDirection(viewDir);
+  if (viewDir.lengthSq() < 1e-8) viewDir.set(0, -1, 0);
+  viewDir.normalize();
+  foc = facingCellLayer(foc, viewDir);
+  // Seated module shots: the tray is part of the visible subject.
+  // Framing cells alone lets the holder overshoot the safe box
+  // (encoded fill > 1.0) and inflates the cut into a cell close-up.
+  if (!closeup) {
+    for (const r of vis) {
+      const n = String(r.name || '');
+      const typ = (r.q && r.q.ps && ((r.q.ps.geo && r.q.ps.geo.type) || r.q.ps.type)) || '';
+      if (/^(tray|holder|rack)$/i.test(n) || /cell_holder|holder|tray/i.test(String(typ))) {
+        if (!foc.includes(r)) foc.push(r);
+      }
+    }
+  }
 
   const focPts = collectWorldPoints(foc);
   const visPts = collectWorldPoints(vis);
@@ -560,22 +660,16 @@ function applyAutoFrame(S, parts, p, u, extras) {
   }
 
   let fillLo = FILL_LO, fillAim = FILL_AIM, fillHi = FILL_HI;
-  if (closeup && isolating && Array.isArray(beatFocus) && beatFocus.length
-      && beatFocus.every(n => /^cell/i.test(n || ''))) {
-    if (beatFocus.length === 1) {
-      fillLo = 0.60; fillAim = 0.65; fillHi = 0.70;
-    } else if (beatFocus.length <= 3) {
-      fillLo = 0.78; fillAim = 0.84; fillHi = 0.90;
-    }
-  }
+  // The framed pose is the END of the 12% push-in. Raise the band so
+  // the farthest (start) frame still fills 0.70-0.80 of the safe box
+  // (encoded QA floor is 0.65). Invisible heatHalo meshes are skipped
+  // in collectWorldPoints so they cannot inflate the focus and shrink
+  // visible cells.
+  fillLo = Math.min(0.95, fillLo * (1 + CAM_PUSH));
+  fillAim = Math.min(0.95, fillAim * (1 + CAM_PUSH * 0.5));
+  fillHi = Math.min(0.95, Math.max(fillHi + 0.04, fillAim + 0.03));
 
-  const view = new THREE.Vector3();
-  // Lock orientation to the planned beat view so a close-up cannot flatten
-  // into a more top-down angle than the rest of the block.
-  if (beat && Array.isArray(beat.view) && beat.view.length >= 3) view.set(...beat.view);
-  else cam.getWorldDirection(view);
-  if (view.lengthSq() < 1e-8) view.set(0, -1, 0);
-  view.normalize();
+  const view = viewDir;
 
   if (haveBox && !focBox.isEmpty()) {
     focBox.getCenter(center);
@@ -617,13 +711,8 @@ function applyAutoFrame(S, parts, p, u, extras) {
     maxAbsY / Math.max(1e-6, tanV * fillAim * (safeNdcH / 2)),
     minDist);
   let dist = Math.max(minDist, need);
-  // Honor a sane authored distance if it is already farther than the minimum.
-  // Skip this when isolating a named part: the authored pose frames the whole
-  // pack and would leave a BMS board as a faint line.
-  if (!isolating) {
-    const authored = cam.position.distanceTo(center);
-    if (authored > dist && authored < dist * 4) dist = authored;
-  }
+  // Do not honor a farther authored camera: that left modules at ~35% of
+  // frame width. Fill of the safe box (0.70-0.80) always wins.
 
   const viewP = new THREE.Vector3();
   const safe = { x0: SAFE_X0 * W, x1: SAFE_X1 * W, y0: SAFE_Y0 * H, y1: SAFE_Y1 * H };
@@ -1228,6 +1317,7 @@ function applyIsolateVisibility(S, parts, p) {
     q._smokeAmt = 0;
     (q.mats || []).forEach((m, j) => {
       if (!m) return;
+      if (m.userData && m.userData.heatHalo) return;
       m.opacity = 1;
       m.transparent = false;
       m.depthWrite = true;
@@ -1377,11 +1467,20 @@ export async function build(S, p) {
       o = buildLiIonCell(ps, mat, extraMats);
     } else if ((ps.geo && ps.geo.type === 'cell_holder') || (ps.name === 'tray' && hasCellModule)) {
       o = buildCellHolder(ps, mat, extraMats, cellLayout);
+    } else if (isPcbPart(ps)) {
+      const luma = (ps.color || [1, 1, 1]);
+      const L = 0.2126 * luma[0] + 0.7152 * luma[1] + 0.0722 * luma[2];
+      const pcb = { ...ps, geo: { ...(ps.geo || {}), type: 'pcb' }, color: L < 0.28 ? ps.color : [0.045, 0.16, 0.07] };
+      delete pcb.emit;
+      o = buildNamedPart(pcb, mat, extraMats) || mesh(pcb, mat, extraMats);
+      mat.emissive.setRGB(0, 0, 0);
+      mat.emissiveIntensity = 0;
+      mat.transparent = false; mat.opacity = 1; mat.depthWrite = true;
     } else {
       o = mesh(ps, mat, extraMats);
     }
     const mats = [mat, ...extraMats];
-    if (!isLiIonCell(ps)) {
+    if (!isLiIonCell(ps) && !isPcbPart(ps)) {
       for (const sb of ps.sub || []) { const m2 = sb.color || sb.alpha !== undefined || sb.metal !== undefined ? material(sb, ps) : mat; if (m2 !== mat) mats.push(m2);
         const so = mesh(sb, m2); so.position.set(...(sb.pos ?? [0, 0, 0])); const r = sb.rot ?? [0, 0, 0]; so.rotation.set(r[0] * D, r[1] * D, r[2] * D, 'ZYX'); o.add(so); }
     }
@@ -1407,6 +1506,7 @@ export async function build(S, p) {
       sc: ps.scale ?? [1, 1, 1] };
   });
   parts.forEach(q => { if (q._absorbed) hidePart(q); });
+  remapBuriedCellHeat(p, parts);
   const byName = Object.fromEntries(parts.map(q => [q.ps.name, q]));
   const acts = (p.actions || []).map(a => ({ ...a, tgt: (a.parts || []).map(n => { if (!byName[n]) throw new Error('assembly: action part ' + n); return byName[n]; }) }));
   const O = p.outro, I = p.intro, cam = p.camera; S.setLens(p.lens ?? 40);
@@ -1695,6 +1795,7 @@ export async function build(S, p) {
       if (e.x.grow) e.o.grow(0, K.at(e.x.grow, u)); }
     let shake = 0;
     order.forEach((q, idx) => {
+      const nm = (q.ps && q.ps.name) || '';
       const s0 = q.at - q.fly, k = clamp01((u - s0) / q.fly);
       // assembly progress (0 = exploded, 1 = seated); outro reverses it with a stagger (last seated leaves first)
       let e = k <= 0 ? 0 : k >= 1 ? 1 : backOut(k, T.overshoot);
@@ -1729,7 +1830,10 @@ export async function build(S, p) {
           if (a.move[0][2]) { const r = K.at(a.move.map(x => [x[0], x[2] ?? [0, 0, 0]]), u, a.ease || 'sine'); for (let j = 0; j < 3; j++) rot[j] += r[j] * D; } }
         if (a.scale) { const s = K.at(a.scale, u, a.ease || 'sine'); for (let j = 0; j < 3; j++) scl[j] *= s[j]; }
         if (a.alpha) alpha = K.at(a.alpha, u, 'sine');
-        if (a.emit) emit = K.at(a.emit, u, 'sine');
+        if (a.emit) {
+          const ev = K.at(a.emit, u, 'sine');
+          emit = emit == null ? ev : Math.max(emit, ev);
+        }
       }
       if (T.alive !== false) {
         const Tsec = p.master_seconds || 30;
@@ -1740,7 +1844,7 @@ export async function build(S, p) {
         const phase = 2 * Math.PI * cycles * uShot;
         const breath = 0.5 + 0.5 * Math.sin(phase);
         const nm = q.ps.name || '';
-        if (/led|lamp|cell|touch|mark|thermistor|pcm/i.test(nm)) {
+        if (/led|lamp|cell|touch|mark|thermistor/i.test(nm)) {
           const base = emit ?? (q.ps.emitStrength ?? 0);
           if (/led|lamp|mark/i.test(nm)) {
             emit = base + 0.85 * ((Math.sin(phase) > 0.12) ? 1 : 0.12);
@@ -1773,7 +1877,25 @@ export async function build(S, p) {
       if (pk > 0 && pk < 1.5) shake = Math.max(shake, (1 - pk / 1.5));
       q.mats.forEach((m, j) => {
         const a = alpha === null ? q.alpha0[j] : Math.min(q.alpha0[j], alpha);
-        m.emissiveIntensity = emit ?? (q.ps.emitStrength ?? 0);
+        const heatAmt = emit ?? (q.ps.emitStrength ?? 0);
+        let heatLit = false;
+        if (isPcbPart(q.ps)) {
+          m.emissive.setRGB(0, 0, 0);
+          m.emissiveIntensity = 0;
+        } else if (m.userData && m.userData.heatHalo) {
+          const on = heatAmt > 0.12;
+          m.opacity = on ? Math.min(0.88, 0.52 + heatAmt * 0.18) : 0;
+          m.color.setRGB(1.0, 0.22, 0.04);
+          heatLit = true;
+        } else if (/^cell\d+$/i.test(nm) && heatAmt > 0.12) {
+          const hot = Math.min(1, 0.72 + heatAmt * 0.20);
+          m.emissive.setRGB(1.0, 0.14, 0.02);
+          m.emissiveIntensity = Math.max(heatAmt * 1.05, 2.2);
+          if (q.col0 && q.col0[j]) m.color.copy(q.col0[j]).lerp(new THREE.Color(1.0, 0.20, 0.03), hot);
+          heatLit = true;
+        } else {
+          m.emissiveIntensity = heatAmt;
+        }
         if (T.ghost && T.ghost_smoked && q.shell && q.phys0 && m.transmission !== undefined) {
           const amt = q._smokeAmt || 0;
           const P = q.phys0[j];
@@ -1805,9 +1927,14 @@ export async function build(S, p) {
             m.roughness = P.roughness; m.clearcoat = P.clearcoat; m.clearcoatRoughness = P.clearcoatRoughness;
             m.envMapIntensity = P.envMapIntensity; m.ior = P.ior;
           }
-          m.opacity = a; m.depthWrite = a > 0.98 || (m.transmission || 0) > 0.05;
-          if (T.ghost && q.shell && q.col0) { const shade = 0.88 + 0.12 * e; m.color.copy(q.col0[j]).multiplyScalar(shade); }
-          else if (q.col0) m.color.copy(q.col0[j]);
+          if (!(m.userData && m.userData.heatHalo)) {
+            m.opacity = a; m.depthWrite = a > 0.98 || (m.transmission || 0) > 0.05;
+            if (heatLit) {
+              // keep the orange-red heat albedo; col0 would wipe it back
+              // to navy wrap / silver caps and leave only a pale ring.
+            } else if (T.ghost && q.shell && q.col0) { const shade = 0.88 + 0.12 * e; m.color.copy(q.col0[j]).multiplyScalar(shade); }
+            else if (q.col0) m.color.copy(q.col0[j]);
+          }
         }
       });
     });

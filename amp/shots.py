@@ -424,7 +424,9 @@ def resolve(sb, log=print, stills_only=False):
     for owner, slot, v, out, fps, hit in todo:
         if pen_on:   # look "pen": swap rendered frames for pen-ink frames (cached separately; the 3D render cache is reused)
             src_plan = out / "camera_plan.json"
-            pout, phit, pdt = pen.cached(out, CACHE / "pen", OW, OH, params=({"style": sb["pen_style"]} if sb.get("pen_style") else {}) | (v.get("pen") or {}) or None)
+            pw = v.get("width", W) or W
+            ph = v.get("height", H) or H
+            pout, phit, pdt = pen.cached(out, CACHE / "pen", pw, ph, params=({"style": sb["pen_style"]} if sb.get("pen_style") else {}) | (v.get("pen") or {}) or None)
             rep["pen"]["shots"] += 1; rep["pen"]["hits"] += int(phit); rep["pen"]["seconds"] += pdt
             if not phit: rep["pen"]["frames"] += json.loads((pout / "pen.json").read_text())["frames"]
             if src_plan.exists():

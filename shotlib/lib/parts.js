@@ -16,33 +16,53 @@ export function buildPcb(ps, boardMat, extraMats) {
   const [sx, sy, sz] = g.size || [6.6, 5.2, 0.4];
   const grp = new THREE.Group();
   const fr4 = boardMat;
-  fr4.color.copy(K.col(ps.color || [0.06, 0.22, 0.10]));
-  fr4.roughness = Math.max(fr4.roughness || 0.4, 0.48);
+  // Force deep green FR4. Authored sage / mint (even luma < 0.28) lifts to
+  // a washed board under the cream studio lights.
+  const DEEP_FR4 = [0.012, 0.050, 0.022];
+  fr4.color.copy(K.col(DEEP_FR4));
+  fr4.roughness = 0.46;
+  fr4.metalness = 0.05;
+  if (fr4.envMapIntensity !== undefined) fr4.envMapIntensity = 0.22;
+  if (fr4.emissive) { fr4.emissive.setRGB(0, 0, 0); fr4.emissiveIntensity = 0; }
   lockMat(fr4);
   const board = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), fr4);
   board.castShadow = board.receiveShadow = true;
   grp.add(board);
-  const chipM = lockMat(new THREE.MeshStandardMaterial({ color: K.col([0.08, 0.08, 0.09]), roughness: 0.5, metalness: 0.05 }));
-  const padM = lockMat(new THREE.MeshStandardMaterial({ color: K.col([0.78, 0.79, 0.81]), roughness: 0.28, metalness: 0.88 }));
-  const traceM = lockMat(new THREE.MeshStandardMaterial({ color: K.col([0.48, 0.36, 0.14]), roughness: 0.4, metalness: 0.45 }));
-  extraMats.push(chipM, padM, traceM);
-  const chips = [
-    [sx * -0.22, sy * 0.12, sz * 0.7, sx * 0.24, sy * 0.20, sz * 0.8],
-    [sx * 0.24, sy * -0.16, sz * 0.65, sx * 0.16, sy * 0.14, sz * 0.65],
-    [sx * 0.28, sy * 0.28, sz * 0.55, sx * 0.11, sy * 0.12, sz * 0.5],
-    [sx * -0.02, sy * -0.28, sz * 0.5, sx * 0.13, sy * 0.10, sz * 0.45],
-  ];
-  for (const [x, y, z, w, h, d] of chips) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), chipM);
-    m.position.set(x, y, z); grp.add(m);
+  const chipM = lockMat(new THREE.MeshStandardMaterial({ color: K.col([0.02, 0.02, 0.022]), roughness: 0.52, metalness: 0.04 }));
+  const fetM = lockMat(new THREE.MeshStandardMaterial({ color: K.col([0.025, 0.025, 0.028]), roughness: 0.45, metalness: 0.10 }));
+  const tabM = lockMat(new THREE.MeshStandardMaterial({ color: K.col([0.72, 0.73, 0.75]), roughness: 0.28, metalness: 0.82 }));
+  const padM = lockMat(new THREE.MeshStandardMaterial({ color: K.col([0.78, 0.62, 0.22]), roughness: 0.32, metalness: 0.78 }));
+  const copperM = lockMat(new THREE.MeshStandardMaterial({ color: K.col([0.72, 0.42, 0.14]), roughness: 0.38, metalness: 0.62 }));
+  extraMats.push(chipM, fetM, tabM, padM, copperM);
+  // Controller IC (large black QFP) plus two MOSFETs with metal tabs.
+  const ctrl = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.28, sy * 0.22, sz * 0.95), chipM);
+  ctrl.position.set(sx * -0.16, sy * 0.08, sz * 0.72); grp.add(ctrl);
+  const fetA = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.16, sy * 0.12, sz * 0.7), fetM);
+  fetA.position.set(sx * 0.26, sy * 0.18, sz * 0.62); grp.add(fetA);
+  const tabA = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.07, sy * 0.10, sz * 0.22), tabM);
+  tabA.position.set(sx * 0.36, sy * 0.18, sz * 0.55); grp.add(tabA);
+  const fetB = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.16, sy * 0.12, sz * 0.7), fetM);
+  fetB.position.set(sx * 0.26, sy * -0.10, sz * 0.62); grp.add(fetB);
+  const tabB = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.07, sy * 0.10, sz * 0.22), tabM);
+  tabB.position.set(sx * 0.36, sy * -0.10, sz * 0.55); grp.add(tabB);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.10, sy * 0.08, sz * 0.55), chipM);
+  cap.position.set(sx * -0.02, sy * -0.28, sz * 0.55); grp.add(cap);
+  // Copper traces + gold solder pads.
+  for (const [w, h, x, y] of [
+    [sx * 0.52, sy * 0.028, sx * 0.02, sy * 0.22],
+    [sx * 0.028, sy * 0.42, sx * -0.08, sy * -0.02],
+    [sx * 0.36, sy * 0.024, sx * 0.10, sy * -0.18],
+    [sx * 0.024, sy * 0.28, sx * 0.18, sy * 0.04],
+    [sx * 0.22, sy * 0.022, sx * -0.22, sy * -0.16],
+    [sx * 0.30, sy * 0.020, sx * -0.18, sy * 0.30],
+    [sx * 0.020, sy * 0.24, sx * 0.08, sy * -0.08],
+  ]) {
+    const tr = new THREE.Mesh(new THREE.BoxGeometry(w, h, sz * 0.14), copperM);
+    tr.position.set(x, y, sz * 0.56); grp.add(tr);
   }
-  const trace = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.42, sy * 0.018, sz * 0.12), traceM);
-  trace.position.set(sx * 0.04, sy * 0.18, sz * 0.55); grp.add(trace);
-  const trace2 = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.018, sy * 0.38, sz * 0.12), traceM);
-  trace2.position.set(sx * -0.06, 0, sz * 0.55); grp.add(trace2);
-  for (const [x, y] of [[-0.36, -0.38], [0.36, -0.38], [-0.36, 0.38], [0.36, 0.38]]) {
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.08, sy * 0.06, sz * 0.2), padM);
-    pad.position.set(sx * x, sy * y, sz * 0.6); grp.add(pad);
+  for (const [x, y] of [[-0.38, -0.40], [0.38, -0.40], [-0.38, 0.40], [0.38, 0.40], [-0.18, -0.40], [0.18, 0.40]]) {
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.09, sy * 0.07, sz * 0.22), padM);
+    pad.position.set(sx * x, sy * y, sz * 0.62); grp.add(pad);
   }
   return grp;
 }

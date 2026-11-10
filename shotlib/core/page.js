@@ -11,8 +11,10 @@ window.setup = async (job) => {
   return { frames: job.frames };
 };
 window.frame = (i) => {
-  let u = J.frames > 1 ? i / (J.frames - 1) : 0;         // normalized shot time 0..1
-  const w = J.params.window; if (w) u = w[0] + (w[1] - w[0]) * u;   // show only part of a template's timeline
+  // Half-open shot time: the last frame stays just inside this beat so
+  // i/(frames-1)==1 does not land on the next beat's u0 (and swap isolate).
+  let t = J.frames > 1 ? i / J.frames : 0;
+  const w = J.params.window; let u = w ? w[0] + (w[1] - w[0]) * t : t;
   const mb = J.params.motion_blur, wins = J.params.motion_blur_windows || [];
   const blur = mb && wins.some(([a, b]) => u >= a && u <= b);
   if (blur && J.frames > 2) {
