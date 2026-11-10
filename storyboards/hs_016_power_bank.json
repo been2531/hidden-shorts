@@ -101,7 +101,8 @@
   "'A protection board should cut the current' = general PCM/BMS role. Do not say these packs lacked one.",
   "'The recall does not name the exact fault, only that these batteries can ignite' = CPSC_27056 (hazard stated; no internal-fault diagnosis).",
   "'They sold for eighteen to twenty-two dollars' = CPSC_27056 ($18–$22).",
-  "Visual: generic rounded black brick; no 20W / brand / model text. Layout of cells and board is illustrative."
+  "Visual: generic rounded black brick; no 20W / brand / model text. Layout of cells and board is illustrative.",
+  "A slight swell and warm glow on one pouch during the runaway beat is an illustration of thermal runaway, not a CPSC finding about these units."
  ],
  "scenes": [
   {
