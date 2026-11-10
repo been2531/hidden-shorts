@@ -6,7 +6,7 @@ def _probe(p):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(p)], capture_output=True, text=True, check=True)
     return json.loads(r.stdout)
 
-def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, shorts=None, spans=None, focus_samples=None):
+def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, shorts=None, spans=None, focus_samples=None, camera_plan=None):
     j = _probe(mp4); v = next(s for s in j["streams"] if s["codec_type"] == "video")
     a = next((s for s in j["streams"] if s["codec_type"] == "audio"), None)
     dur = float(j["format"]["duration"]); num, den = map(int, v["r_frame_rate"].split("/"))
@@ -36,7 +36,7 @@ def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, short
         import sys
         from pathlib import Path as _P
         sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-        from tools.frame_check import focus_clear_of_caption, composition_check, autoframe_check, story_structure_check
+        from tools.frame_check import focus_clear_of_caption, composition_check, autoframe_check, story_structure_check, camera_path_check
         rows = []
         comps = []
         autos = []
@@ -72,6 +72,14 @@ def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, short
         c["story_has_explode"] = bool(struct.get("explode_ok"))
         c["story_end_reassembled"] = bool(struct.get("end_ok"))
         extra["story"] = struct
+    if camera_plan:
+        from pathlib import Path as _P2
+        import sys as _sys
+        _sys.path.insert(0, str(_P2(__file__).resolve().parents[1]))
+        from tools.frame_check import camera_path_check
+        cp = camera_path_check(camera_plan)
+        c["camera_path_ok"] = bool(cp.get("ok"))
+        extra["camera"] = cp
     if shorts:   # YouTube-Shorts format checks (benchmark-derived): hook timing, beat pacing, seamless loop
         sd2 = subprocess.run(["ffmpeg", "-i", str(mp4), "-vn", "-af", "silencedetect=n=-35dB:d=0.05", "-f", "null", "-"], capture_output=True, text=True).stderr
         m0 = re.search(r"silence_start: (-?[\d.]+)\s.*?silence_end: ([\d.]+)", sd2, re.S)

@@ -517,6 +517,78 @@ def autoframe_check(path, cap_size=(1080, 1920), mid_episode=True):
     }
 
 
+
+def _path_reverses(path, eps=0.08):
+    """True if successive camera-position deltas flip direction (dot < 0)."""
+    pts = []
+    for step in path or []:
+        pos = step.get("pos") if isinstance(step, dict) else step
+        if pos and len(pos) >= 3:
+            pts.append([float(pos[0]), float(pos[1]), float(pos[2])])
+    if len(pts) < 3:
+        return False
+    prev = None
+    for a, b in zip(pts, pts[1:]):
+        d = [b[i] - a[i] for i in range(3)]
+        mag = sum(v * v for v in d) ** 0.5
+        if mag < 1e-6:
+            continue
+        d = [v / mag for v in d]
+        if prev is not None and (prev[0] * d[0] + prev[1] * d[1] + prev[2] * d[2]) < -eps:
+            return True
+        prev = d
+    return False
+
+
+def camera_path_check(plan):
+    """Fail a direction reversal within a beat, the same non-static move on
+    consecutive beats, an unjustified angle change, or a reused angle
+    (except the final loop shot matching the hook).
+    """
+    if isinstance(plan, (str, Path)):
+        plan = json.loads(Path(plan).read_text())
+    beats = list((plan or {}).get("beats") or [])
+    why = []
+    if not beats:
+        return {"ok": False, "why": ["no camera plan beats"], "beats": []}
+    hook = beats[0].get("angle")
+    used = []
+    prev_move = None
+    prev_angle = None
+    rows = []
+    for i, b in enumerate(beats):
+        angle = b.get("angle")
+        move = b.get("move") or "static"
+        reason = b.get("reason") or ""
+        justified = bool(b.get("justified", True))
+        if _path_reverses(b.get("path")):
+            why.append(f"beat {i} reverses direction")
+        if prev_move and move != "static" and move == prev_move:
+            why.append(f"beat {i} repeats {move} after beat {i - 1}")
+        if prev_angle and angle != prev_angle:
+            if not justified:
+                why.append(f"beat {i} unjustified angle {prev_angle}->{angle}: {reason}")
+            if i == len(beats) - 1:
+                if angle != hook:
+                    why.append(f"final beat angle {angle} != hook {hook}")
+            elif angle in used:
+                why.append(f"beat {i} reuses angle {angle}")
+        used.append(angle)
+        prev_move, prev_angle = move, angle
+        rows.append({
+            "idx": i,
+            "u0": b.get("u0"),
+            "u1": b.get("u1"),
+            "focus": b.get("focus"),
+            "angle": angle,
+            "move": move,
+            "reason": reason,
+            "justified": justified,
+            "scores": b.get("scores"),
+        })
+    return {"ok": not why, "why": why, "hook_angle": hook, "beats": rows}
+
+
 def check_dir(folder: str | Path, pattern="still_*.jpg") -> list[dict]:
     folder = Path(folder)
     rows = []

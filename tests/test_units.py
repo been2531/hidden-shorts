@@ -270,6 +270,51 @@ def test_autoframe_and_story_structure():
         assert not bad_end["end_ok"], bad_end
 
 
+
+def test_camera_path_check():
+    from tools.frame_check import camera_path_check
+    good = {"beats": [
+        {"idx": 0, "angle": "front", "move": "push-in", "justified": True, "reason": "hook opening (front)",
+         "path": [{"pos": [0, -10, 2]}, {"pos": [0, -9.4, 2]}, {"pos": [0, -8.8, 2]}]},
+        {"idx": 1, "angle": "side", "move": "static", "justified": True, "reason": "side shows focus 1.40x vs front",
+         "path": [{"pos": [8, 0, 2]}, {"pos": [8, 0, 2]}, {"pos": [8, 0, 2]}]},
+        {"idx": 2, "angle": "front", "move": "static", "justified": True, "reason": "loop matches hook",
+         "path": [{"pos": [0, -10, 2]}, {"pos": [0, -10, 2]}, {"pos": [0, -10, 2]}]},
+    ]}
+    ok = camera_path_check(good)
+    assert ok["ok"], ok
+
+    reverse = {"beats": [
+        {"idx": 0, "angle": "front", "move": "push-in", "justified": True,
+         "path": [{"pos": [0, 0, 0]}, {"pos": [0, 1, 0]}, {"pos": [0, 0, 0]}]},
+        {"idx": 1, "angle": "front", "move": "static", "justified": True, "path": [{"pos": [0, 0, 0]}]},
+    ]}
+    assert not camera_path_check(reverse)["ok"]
+
+    repeat = {"beats": [
+        {"idx": 0, "angle": "front", "move": "push-in", "justified": True, "path": []},
+        {"idx": 1, "angle": "side", "move": "push-in", "justified": True, "reason": "side shows focus 1.50x vs front", "path": []},
+    ]}
+    r = camera_path_check(repeat)
+    assert not r["ok"] and any("repeats" in w for w in r["why"]), r
+
+    unjust = {"beats": [
+        {"idx": 0, "angle": "front", "move": "static", "justified": True, "path": []},
+        {"idx": 1, "angle": "top", "move": "static", "justified": False, "reason": "whim", "path": []},
+    ]}
+    u = camera_path_check(unjust)
+    assert not u["ok"] and any("unjustified" in w for w in u["why"]), u
+
+    reuse = {"beats": [
+        {"idx": 0, "angle": "front", "move": "push-in", "justified": True, "path": []},
+        {"idx": 1, "angle": "side", "move": "static", "justified": True, "path": []},
+        {"idx": 2, "angle": "front", "move": "static", "justified": True, "reason": "back to front too soon", "path": []},
+        {"idx": 3, "angle": "front", "move": "static", "justified": True, "reason": "loop matches hook", "path": []},
+    ]}
+    x = camera_path_check(reuse)
+    assert not x["ok"] and any("reuses" in w for w in x["why"]), x
+
+
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for f in fs: f(); print("PASS", f.__name__)

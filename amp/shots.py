@@ -115,11 +115,13 @@ def _callout_pose(part, i):
 
 
 def _enrich_camera_rhythm(params, gap_s=1.55):
-    """Insert a cut or new pose every ~1.8 s so nothing sits still longer than 2 s.
+    """No-op: within-beat orbit/callout cuts made the camera swing back and forth.
 
-    Large gaps become an alternating pattern: hard cut to a part callout,
-    then an eased return toward the wide interpolated path.
+    Angle changes and the single optional push-in are handled in assembly.js
+    (applyBeatCamera / applyBeatPush) from focus_parts beat boundaries.
     """
+    return
+    # original body kept below for reference but unreachable
     cam = dict(params.get("camera") or {})
     keys = [list(k) for k in (cam.get("keys") or [])]
     if len(keys) < 2:
@@ -168,7 +170,8 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
     1. Even cream void (no floor disk / horizon). No default bloom (it greys cream).
     2. No camera shake; clearer ghost shell; explode travel clamped so parts stay anchored.
     3. Hook motion starts at frame 0 (push-in + in-use action). Explode still starts by 1.5 s.
-    4. A new eased camera move every ~2-3 s; secondary 'alive' pulse so nothing sits still >2 s.
+    4. Camera is static within a beat, or one slow one-way push-in; angles change only at beat
+       boundaries and only when the new view shows the focus parts more clearly.
     5. Last frame stays first (u=0 == u=1).
     Explicit storyboard params.window / timeline.ghost=false / push_in=false win.
     """

@@ -32,6 +32,9 @@ for (const job of jobs) {
     fs.writeFileSync(path.join(job.out, String(i + 1).padStart(4, '0') + '.jpg'), Buffer.from(d.slice(d.indexOf(',') + 1), 'base64'));
   }
   const te = Date.now(); total += job.frames;
+  let camPlan = null;
+  try { camPlan = await pg.evaluate(() => window.__camPlan || null); } catch (e) { camPlan = null; }
+  if (camPlan) fs.writeFileSync(path.join(job.out, 'camera_plan.json'), JSON.stringify(camPlan, null, 2));
   const info = { out: job.out, ok: errs.length === 0, template: job.template, frames: job.frames, build_s: (tb - t0) / 1000, render_s: (te - tb) / 1000, s_per_frame: +((te - tb) / 1000 / job.frames).toFixed(3), errs };
   fs.writeFileSync(path.join(job.out, 'shot.json'), JSON.stringify({ job, timing: info }, null, 1));
   console.log(JSON.stringify(info)); if (errs.length) process.exitCode = 3;

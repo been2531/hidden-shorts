@@ -490,6 +490,290 @@ function applyAutoFrame(S, parts, p, u, extras) {
   place(dist, center);
 }
 
+const CAM_ANGLES = ['front', 'three_quarter', 'side', 'back', 'top'];
+const CAM_YAW = { front: 0, three_quarter: 42 * Math.PI / 180, side: Math.PI / 2, back: Math.PI, top: 0 };
+const CAM_PITCH = { front: 0.18, three_quarter: 0.20, side: 0.16, back: 0.18, top: 1.15 };
+const CAM_CLEAR = 1.25;   // new angle must be this much more visible
+const CAM_PUSH = 0.12;    // one-way push-in: start 12% farther, end on the framed pose
+
+function resolveBeats(p) {
+  const spec = p.focus_parts;
+  const beats = [];
+  if (Array.isArray(spec) && spec.length && typeof spec[0] !== 'string') {
+    const keys = [];
+    for (const k of spec) {
+      let tu, names;
+      if (Array.isArray(k)) { tu = k[0]; names = k[1]; }
+      else if (k && typeof k === 'object') { tu = (k.u != null) ? k.u : k.u0; names = k.parts; }
+      else continue;
+      if (tu >= 0 || tu === 0) keys.push({ u: tu, names });
+    }
+    keys.sort((a, b) => a.u - b.u);
+    for (let i = 0; i < keys.length; i++) {
+      beats.push({ idx: i, u0: keys[i].u, u1: (i + 1 < keys.length) ? keys[i + 1].u : 1, names: keys[i].names });
+    }
+  }
+  if (!beats.length) beats.push({ idx: 0, u0: 0, u1: 1, names: null });
+  return beats;
+}
+
+function hookViewFromAuthored(p) {
+  const keys = p.camera && p.camera.keys;
+  if (keys && keys.length) {
+    const k = keys[0];
+    const pos = k[1], tgt = k[2];
+    if (pos && tgt) {
+      const v = new THREE.Vector3(tgt[0] - pos[0], tgt[1] - pos[1], tgt[2] - pos[2]);
+      if (v.lengthSq() > 1e-8) return v.normalize();
+    }
+  }
+  return new THREE.Vector3(0, -1, 0.22).normalize();
+}
+
+function viewFromAngle(angle, horiz, right, up) {
+  if (angle === 'top') {
+    return horiz.clone().multiplyScalar(0.28).addScaledVector(up, -1).normalize();
+  }
+  const yaw = CAM_YAW[angle] || 0;
+  const h = horiz.clone().multiplyScalar(Math.cos(yaw)).addScaledVector(right, Math.sin(yaw));
+  const pitch = CAM_PITCH[angle] || 0.18;
+  return h.multiplyScalar(Math.cos(pitch)).addScaledVector(up, -Math.sin(pitch)).normalize();
+}
+
+function classifyView(view, horiz, right) {
+  if (-view.z > 0.72) return 'top';
+  const hx = view.x * horiz.x + view.y * horiz.y;
+  const rx = view.x * right.x + view.y * right.y;
+  const yaw = Math.atan2(rx, hx);
+  const opts = [
+    [0, 'front'], [42 * D, 'three_quarter'], [-42 * D, 'three_quarter'],
+    [Math.PI / 2, 'side'], [-Math.PI / 2, 'side'],
+    [Math.PI, 'back'], [-Math.PI, 'back'],
+  ];
+  let best = 'front', bestD = Infinity;
+  for (const [a, name] of opts) {
+    let d = Math.abs(yaw - a);
+    while (d > Math.PI) d = Math.abs(d - 2 * Math.PI);
+    if (d < bestD) { bestD = d; best = name; }
+  }
+  return best;
+}
+
+function scoreView(cam, view, center, pts) {
+  const saved = { pos: cam.position.clone(), quat: cam.quaternion.clone(), up: cam.up.clone() };
+  const dist = Math.max(4, cam.position.distanceTo(center) || 8);
+  cam.up.set(0, 0, 1);
+  cam.position.copy(center).addScaledVector(view, -dist);
+  cam.lookAt(center);
+  cam.updateMatrixWorld(true);
+  const inv = cam.matrixWorldInverse;
+  const v = new THREE.Vector3();
+  let n = 0, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const pt of pts) {
+    v.copy(pt).applyMatrix4(inv);
+    if (!(-v.z > (cam.near || 0.05))) continue;
+    v.copy(pt).project(cam);
+    if (!isFinite(v.x) || !isFinite(v.y)) continue;
+    if (v.x < -1.3 || v.x > 1.3 || v.y < -1.3 || v.y > 1.3) continue;
+    n += 1;
+    if (v.x < x0) x0 = v.x; if (v.y < y0) y0 = v.y;
+    if (v.x > x1) x1 = v.x; if (v.y > y1) y1 = v.y;
+  }
+  cam.position.copy(saved.pos); cam.quaternion.copy(saved.quat); cam.up.copy(saved.up);
+  cam.updateMatrixWorld(true);
+  if (n < 2) return 0;
+  return Math.max(0, x1 - x0) * Math.max(0, y1 - y0) * (n / Math.max(1, pts.length));
+}
+
+function pointsForBeat(parts, beat, lastIdx, p) {
+  const assembled = beat.idx === 0 || beat.idx === lastIdx;
+  const gK = assembled ? 0 : ((p.timeline && p.timeline.ghost_scale) || 0.35);
+  const saves = parts.map(q => ({
+    p: q.holder.position.clone(),
+    r: q.holder.rotation.clone(),
+    s: q.holder.scale.clone(),
+  }));
+  const recs = [];
+  parts.forEach(q => {
+    if (!q.holder) return;
+    q.holder.position.set(
+      q.pos[0] + q.ex[0] * gK,
+      q.pos[1] + q.ex[1] * gK,
+      q.pos[2] + q.ex[2] * gK,
+    );
+    q.holder.rotation.set(
+      q.rot[0] + q.exr[0] * (assembled ? 0 : 1),
+      q.rot[1] + q.exr[1] * (assembled ? 0 : 1),
+      q.rot[2] + q.exr[2] * (assembled ? 0 : 1),
+      'ZYX',
+    );
+    q.holder.updateWorldMatrix(true, true);
+    recs.push({ q, name: q.ps && q.ps.name });
+  });
+  let foc = recs;
+  if (Array.isArray(beat.names) && beat.names.length) {
+    const allow = new Set(beat.names);
+    const named = recs.filter(r => allow.has(r.name));
+    if (named.length) foc = named;
+  }
+  const pts = collectWorldPoints(foc);
+  parts.forEach((q, i) => {
+    q.holder.position.copy(saves[i].p);
+    q.holder.rotation.copy(saves[i].r);
+    q.holder.scale.copy(saves[i].s);
+    q.holder.updateWorldMatrix(true, true);
+  });
+  return pts;
+}
+
+function buildCamPlan(S, parts, p) {
+  const beats = resolveBeats(p);
+  const lastIdx = beats.length - 1;
+  const hookView = hookViewFromAuthored(p);
+  const worldUp = new THREE.Vector3(0, 0, 1);
+  const horiz = new THREE.Vector3(hookView.x, hookView.y, 0);
+  if (horiz.lengthSq() < 1e-8) horiz.set(0, -1, 0);
+  horiz.normalize();
+  const right = new THREE.Vector3().crossVectors(worldUp, horiz);
+  if (right.lengthSq() < 1e-8) right.set(1, 0, 0);
+  right.normalize();
+  const views = {};
+  CAM_ANGLES.forEach(a => { views[a] = viewFromAngle(a, horiz, right, worldUp); });
+  const hookAngle = classifyView(hookView, horiz, right);
+  // Hook (and the matching final loop shot) keep the authored look-direction.
+  // Snapping to a canonical "front" flattened the glasses desk shot and made the
+  // OMR sheet explode in projection, so auto-frame zoomed out.
+  views[hookAngle] = hookView.clone();
+  const center = new THREE.Vector3();
+  let nC = 0;
+  parts.forEach(q => {
+    if (!q.pos) return;
+    center.x += q.pos[0]; center.y += q.pos[1]; center.z += q.pos[2]; nC += 1;
+  });
+  if (nC) center.multiplyScalar(1 / nC);
+
+  const used = new Set();
+  let prev = hookAngle;
+  let prevMove = null;
+  const out = [];
+  for (const beat of beats) {
+    const pts = pointsForBeat(parts, beat, lastIdx, p);
+    const scores = {};
+    CAM_ANGLES.forEach(a => { scores[a] = scoreView(S.camera, views[a], center, pts); });
+    let angle = prev, justified = true, reason;
+    if (beat.idx === 0) {
+      angle = hookAngle;
+      reason = `hook opening (${angle})`;
+    } else if (beat.idx === lastIdx) {
+      angle = out[0].angle;
+      reason = 'loop matches hook';
+    } else {
+      const prevScore = scores[prev] || 0;
+      let best = prev, bestScore = prevScore;
+      for (const a of CAM_ANGLES) {
+        if (a !== prev && used.has(a)) continue;
+        const s = scores[a] || 0;
+        if (s > bestScore) { best = a; bestScore = s; }
+      }
+      if (best !== prev && ((prevScore <= 1e-8 && bestScore > 0) || bestScore >= prevScore * CAM_CLEAR)) {
+        angle = best;
+        const ratio = prevScore > 1e-8 ? (bestScore / prevScore) : Infinity;
+        reason = `${best} shows focus ${ratio === Infinity ? 'new' : ratio.toFixed(2) + 'x'} vs ${prev}`;
+      } else {
+        angle = prev;
+        justified = true;
+        if (best !== prev) {
+          reason = `keep ${prev}; ${best} only ${(bestScore / Math.max(prevScore, 1e-8)).toFixed(2)}x (need ${CAM_CLEAR}x)`;
+        } else {
+          let blocked = null, blockedScore = bestScore;
+          for (const a of CAM_ANGLES) {
+            if (a === prev) continue;
+            const s = scores[a] || 0;
+            if (s > blockedScore) { blocked = a; blockedScore = s; }
+          }
+          if (blocked && used.has(blocked)) reason = `keep ${prev}; ${blocked} scores higher but already used`;
+          else reason = `keep ${prev}; still the most visible unused angle`;
+        }
+      }
+    }
+    let move = 'static';
+    const isolate = Array.isArray(beat.names) && beat.names.length;
+    // Hook and final loop shot stay static so the loop matches and auto-frame
+    // fill is not undercut by a 12% wide start. Isolate beats get at most one
+    // slow one-way push-in, never back-to-back with the previous beat.
+    if (beat.idx !== 0 && beat.idx !== lastIdx && isolate && prevMove !== 'push-in') move = 'push-in';
+    prevMove = move;
+    used.add(angle);
+    prev = angle;
+    const view = views[angle];
+    const dist = 8;
+    function posAt(k) {
+      const scale = (move === 'push-in') ? (1 + CAM_PUSH * (1 - k)) : 1;
+      return center.clone().addScaledVector(view, -dist * scale).toArray().map(v => Math.round(v * 1000) / 1000);
+    }
+    const path = [
+      { u: +beat.u0.toFixed(5), pos: posAt(0) },
+      { u: +((beat.u0 + beat.u1) / 2).toFixed(5), pos: posAt(0.5) },
+      { u: +beat.u1.toFixed(5), pos: posAt(1) },
+    ];
+    out.push({
+      idx: beat.idx, u0: +beat.u0.toFixed(5), u1: +beat.u1.toFixed(5),
+      focus: beat.names == null ? null : beat.names,
+      angle, reason, move, justified,
+      view: view.toArray().map(v => Math.round(v * 1000) / 1000),
+      scores: Object.fromEntries(CAM_ANGLES.map(a => [a, Math.round((scores[a] || 0) * 1000) / 1000])),
+      path,
+    });
+  }
+  return {
+    hook_angle: hookAngle,
+    center: center.toArray().map(v => Math.round(v * 1000) / 1000),
+    beats: out,
+  };
+}
+
+function applyBeatCamera(S, parts, p, u) {
+  if (!p._cam_plan) {
+    p._cam_plan = buildCamPlan(S, parts, p);
+    if (typeof window !== 'undefined') window.__camPlan = p._cam_plan;
+  }
+  const beats = p._cam_plan.beats;
+  let beat = beats[0];
+  for (const b of beats) if (u + 1e-9 >= b.u0) beat = b;
+  p._cam_beat = beat;
+  const view = new THREE.Vector3(...beat.view);
+  const center = new THREE.Vector3(...(p._cam_plan.center || [0, 0, 0]));
+  let dist = S.camera.position.distanceTo(center);
+  if (!(dist > 0.5 && dist < 200)) dist = 8;
+  S.camera.up.set(0, 0, 1);
+  S.camera.position.copy(center).addScaledVector(view, -dist);
+  S.camera.lookAt(center);
+  S.camera.updateMatrixWorld(true);
+}
+
+function applyBeatPush(S, p, u) {
+  const beat = p._cam_beat;
+  if (!beat || p.camera_rules === false) return;
+  const view = new THREE.Vector3();
+  S.camera.getWorldDirection(view);
+  const center = new THREE.Vector3(...((p._cam_plan && p._cam_plan.center) || [0, 0, 0]));
+  const d = S.camera.position.distanceTo(center);
+  if (!(d > 1e-4)) return;
+  let extra = 0;
+  const last = p._cam_plan.beats[p._cam_plan.beats.length - 1];
+  if (beat.move === 'push-in') {
+    const t = smooth(clamp01((u - beat.u0) / Math.max(1e-6, beat.u1 - beat.u0)));
+    extra = d * CAM_PUSH * (1 - t);
+  } else if (p._cam_plan.beats[0] && p._cam_plan.beats[0].move === 'push-in' && last && beat.idx === last.idx) {
+    extra = d * CAM_PUSH;
+  }
+  if (extra > 1e-6) {
+    S.camera.position.addScaledVector(view, -extra);
+    S.camera.updateMatrixWorld(true);
+  }
+}
+
+
 export async function build(S, p) {
   // sRGB cream so rendered pixels stay about #F4EFE4 (K.col would treat the
   // tuple as linear and wash it). Same void for the 1 s in-use hook.
@@ -936,7 +1220,7 @@ export async function build(S, p) {
       S.camera.up.set(0, 0, 1);
       S.camera.position.set(...p._scaleCam.pos);
       S.camera.lookAt(...p._scaleCam.tgt);
-    } else {
+    } else if (p.camera_rules === false) {
     K.moveCamera(S, cam, u);
     let lookTgt = null;
     if (cam && cam.keys) lookTgt = new THREE.Vector3(...K.at(cam.keys.map(x => [x[0], x[2]]), u, cam.ease || 'sine'));
@@ -956,14 +1240,11 @@ export async function build(S, p) {
       S.camera.position.sub(lookTgt).multiplyScalar(p.frame_dolly).add(lookTgt);
       S.camera.lookAt(lookTgt);
     }
-    // Optional camera roll around the view axis (pose fitter / likeness views).
     const rollDeg = (p.cam_roll != null) ? p.cam_roll : (cam && cam.roll);
     if (lookTgt && rollDeg) {
       S.camera.lookAt(lookTgt);
       S.camera.rotateZ(rollDeg * D);
     }
-    // Hook motion from frame 0: eased push-in on every shot, including hero_view.
-    // Window is in master seconds so u=0 and u=1 stay identical outside it.
     if (lookTgt && p.push_in !== false) {
       const Tsec = p.master_seconds || 0;
       if (Tsec > 0) {
@@ -976,25 +1257,11 @@ export async function build(S, p) {
         }
       }
     }
-    if (T.alive !== false && lookTgt) {
-      // Shot-local so every beat (including the loop hero) keeps moving,
-      // while uShot=0 and uShot=1 stay identical for a seamless loop.
-      const Tsec = p.master_seconds || 30;
-      const w = p.window;
-      const uShot = w ? (u - w[0]) / Math.max(1e-6, w[1] - w[0]) : u;
-      const shotSec = w ? Math.abs(w[1] - w[0]) * Tsec : Tsec;
-      const cycles = Math.max(2, Math.round(shotSec / 2.4));
-      const ang = 0.30 * Math.sin(2 * Math.PI * cycles * uShot);          // ~17°, 0 at ends
-      const zoom = 1 - 0.09 * (1 - Math.cos(2 * Math.PI * cycles * uShot)); // complementary push, 1 at ends
-      const rel = S.camera.position.clone().sub(lookTgt);
-      const c = Math.cos(ang), s = Math.sin(ang);
-      rel.set(rel.x * c - rel.y * s, rel.x * s + rel.y * c, rel.z);
-      rel.multiplyScalar(zoom);
-      S.camera.position.copy(lookTgt).add(rel);
-      S.camera.lookAt(lookTgt);
-    }
+    } else {
+      applyBeatCamera(S, parts, p, u);
     }
     applyAutoFrame(S, parts, p, u, extras);
+    if (p.camera_rules !== false && !p._scaleCam) applyBeatPush(S, p, u);
     if (T.shake && shake > 0) { camBase.copy(S.camera.position); const a = T.shake * shake; S.camera.position.set(camBase.x + a * Math.sin(u * 4000), camBase.y, camBase.z + a * Math.cos(u * 5100)); }
   } };
 }
