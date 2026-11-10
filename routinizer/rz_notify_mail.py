@@ -115,7 +115,13 @@ def build_message(subject, body, attachments, cfg):
 
 
 def send(subject, body, attachments=(), dry_run=False):
-    """Send to notify_to only. Returns a dict; never raises for auth/API problems (writes an alert instead)."""
+    """Send to notify_to only. Returns a dict; never raises for auth/API problems (writes an alert instead).
+
+    Owner reports moved to Telegram (2026-11-10). Live Gmail sends stay disabled unless
+    RZ_MAIL_SENDS=1 (kept for unit tests and emergency). dry_run still builds the message.
+    """
+    if os.environ.get("RZ_MAIL_SENDS") != "1" and not dry_run:
+        return {"backend": "gmail_api", "sent": False, "disabled": "replaced_by_telegram"}
     cfg = load_cfg(); m, files, notes = build_message(subject, body, list(attachments or ()), cfg)
     raw = m.as_bytes(); res = {"backend": "gmail_api", "to": cfg["notify_to"], "bytes": len(raw), "attachments": [f[0] for f in files], "notes": notes}
     if dry_run: return {**res, "dry_run": True}

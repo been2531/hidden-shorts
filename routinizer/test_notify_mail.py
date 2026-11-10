@@ -1,6 +1,7 @@
 """Offline tests for rz_notify_mail + rz_gmail_auth (no network, nothing sent)."""
 import io, json, os, sys, tempfile, urllib.parse
-T = tempfile.mkdtemp(); os.environ.update(RZ_NOTIFY_CFG=f"{T}/notify.json", RZ_GMAIL_TOKEN=f"{T}/gmail_token.json", RZ_ALERTS=f"{T}/alerts.jsonl",
+T = tempfile.mkdtemp(); os.environ["RZ_MAIL_SENDS"] = "1"  # exercise the kept Gmail implementation
+os.environ.update(RZ_NOTIFY_CFG=f"{T}/notify.json", RZ_GMAIL_TOKEN=f"{T}/gmail_token.json", RZ_ALERTS=f"{T}/alerts.jsonl",
                                           GYMFORM_DIR=f"{T}/gym", GYMFORM_BACKUP=f"{T}/bk")
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import rz_notify_mail as M, rz_gmail_auth as A

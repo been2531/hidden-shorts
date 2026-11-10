@@ -1,0 +1,472 @@
+#!/usr/bin/env python3
+"""Shared Telegram notify for every Routinizer watcher (stdlib only).
+
+Creds are loaded at runtime from /home/box/.telegram/env (TELEGRAM_BOT_TOKEN,
+TELEGRAM_CHAT_ID). Backup: /cursor/stores/*/backups/telegram/env. Never printed,
+logged, or committed.
+
+  notify_telegram.py send --status 완료 --title T --bot Routinizer --action A --result R [--link URL] [--todo X] [--now]
+  notify_telegram.py flush-digest [--dry-run]
+  notify_telegram.py weekly [--dry-run]
+  notify_telegram.py retry-fallback [--dry-run]
+
+❌ 실패 and 🙋 결정 필요 are sent immediately. ✅ 완료 and ⚠️ 주의 are queued and
+flushed as one daily digest at 21:00 KST (one line per bot). A weekly per-channel
+performance summary is sent Monday 21:00 KST from existing stats files.
+"""
+from __future__ import annotations
+
+import argparse, datetime as dt, glob, json, os, re, sys, time, urllib.error, urllib.request
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, HERE)
+import rz_common as rz  # noqa: E402
+
+KST = rz.KST
+ROOT = rz.ROOT
+ENV_PRIMARY = os.environ.get("TELEGRAM_ENV", "/home/box/.telegram/env")
+DIGEST_HOUR = 21
+WEEKLY_WEEKDAY = 1  # Monday
+MAX_LEN = 3900
+URL_RE = re.compile(r"https?://[^\s>)\]]+")
+
+OK, WARN, FAIL, ASK = "✅ 완료", "⚠️ 주의", "❌ 실패", "🙋 결정 필요"
+IMMEDIATE = {FAIL, ASK}
+STATUS_ALIASES = {
+    "완료": OK, "ok": OK, "done": OK, "✅": OK, OK: OK,
+    "주의": WARN, "warn": WARN, "warning": WARN, "⚠️": WARN, WARN: WARN,
+    "실패": FAIL, "fail": FAIL, "error": FAIL, "❌": FAIL, FAIL: FAIL,
+    "결정": ASK, "ask": ASK, "need": ASK, "🙋": ASK, ASK: ASK, "결정 필요": ASK,
+}
+
+FAIL_KINDS = {
+    "qa_fail", "upload_failed", "upload_refused", "render_fail", "other_fail", "bad_storyboard",
+    "watcher_crashloop", "disk_critical", "token_expired", "gmail_token_expired", "gmail_token_missing",
+    "gmail_token_refresh_failed", "gmail_token_scope", "webgl_unavailable", "thumb_reset_failed",
+    "thumb_set_quota", "rig3d_needs_ai",
+}
+ASK_KINDS = {
+    "thumb_needed", "thumb_changed_needs_reapproval", "approval_stale", "approval_needed",
+    "rig3d_ready_for_review",
+}
+OK_KINDS = {
+    "episode_ready", "gf_episode_ready", "auto_uploaded", "scheduled", "weekly_stats_ready",
+}
+SKIP_KINDS = {"watcher_reloaded"}
+AUTH_RE = re.compile(r"token|auth|oauth|invalid_grant|reauth|credential|unauthori[sz]ed", re.I)
+FAIL_HINT = re.compile(r"upload_fail|upload_refused|qa_fail|qc fail|publish_fail|render_fail", re.I)
+ASK_HINT = re.compile(r"approval|승인|thumb_needed|결정", re.I)
+KO_TITLE = {
+    "qa_fail": "QC 실패", "upload_failed": "업로드 실패", "upload_refused": "업로드 거부",
+    "render_fail": "렌더 실패", "other_fail": "작업 실패", "bad_storyboard": "스토리보드 거부",
+    "watcher_crashloop": "워처 반복 충돌", "disk_critical": "디스크 부족",
+    "token_expired": "토큰 만료", "gmail_token_expired": "메일 토큰 만료",
+    "episode_ready": "에피소드 준비", "gf_episode_ready": "GlobeFlip 준비",
+    "auto_uploaded": "업로드", "scheduled": "예약", "weekly_stats_ready": "주간 통계",
+    "thumb_needed": "썸네일 필요", "thumb_changed_needs_reapproval": "썸네일 재승인",
+    "approval_stale": "승인 만료", "approval_needed": "승인 필요",
+    "rig3d_ready_for_review": "GymForm 검토", "rig3d_needs_ai": "GymForm QC 실패",
+    "watcher_error": "워처 오류", "watcher_restarted": "워처 재시작",
+    "ggt_template_drift": "템플릿 불일치",
+}
+
+
+def _state_path(*parts):
+    return os.path.join(ROOT, "state", *parts)
+
+
+def _backup_env_paths():
+    return sorted(glob.glob("/cursor/stores/*/backups/telegram/env"))
+
+
+def load_creds():
+    """Return {token, chat_id, source}. Never log the values."""
+    paths = [ENV_PRIMARY] + _backup_env_paths()
+    extra = os.environ.get("TELEGRAM_ENV_BACKUP")
+    if extra:
+        paths.append(extra)
+    seen = set()
+    for path in paths:
+        if not path or path in seen or not os.path.isfile(path):
+            continue
+        seen.add(path)
+        data = {}
+        for line in open(path, encoding="utf-8"):
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, _, v = line.partition("=")
+            data[k.strip()] = v.strip().strip('"').strip("'")
+        tok, chat = data.get("TELEGRAM_BOT_TOKEN"), data.get("TELEGRAM_CHAT_ID")
+        if tok and chat:
+            return {"token": tok, "chat_id": chat, "source": "env-file"}
+    raise FileNotFoundError("Telegram creds missing (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID)")
+
+
+def normalize_status(s):
+    if not s:
+        return OK
+    s = str(s).strip()
+    if s in STATUS_ALIASES:
+        return STATUS_ALIASES[s]
+    low = s.lower()
+    for k, v in STATUS_ALIASES.items():
+        if k.lower() == low or k in s:
+            return v
+    return OK
+
+
+def bot_name(rec):
+    blob = " ".join(str(rec.get(k) or "") for k in ("watcher", "kind", "message", "channel", "bot", "key")).lower()
+    if rec.get("bot") in ("GlobeFlip", "Hidden Systems", "GymForm/Fitness Studio", "Routinizer"):
+        return rec["bot"]
+    if any(x in blob for x in ("globeflip", "flipcut", "ggt", "gf_", "shorts_studio")):
+        return "GlobeFlip"
+    if any(x in blob for x in ("hidden", "hs_", "hiddensystems")):
+        return "Hidden Systems"
+    if any(x in blob for x in ("gymform", "rig3d", "fitness")):
+        return "GymForm/Fitness Studio"
+    return "Routinizer"
+
+
+def map_status(rec, st=None, now=None):
+    """Map an alert record to a status string, or None to skip."""
+    kind = str(rec.get("kind") or "")
+    sev = rec.get("severity") or "info"
+    if rec.get("dry_run") or rec.get("mail") is False or kind in SKIP_KINDS:
+        return None
+    if kind == "watcher_restarted":
+        now = now or dt.datetime.now(KST)
+        st = st if st is not None else {}
+        r = st.setdefault("restarts", {})
+        key = rec.get("key", "?")
+        ts = [t for t in r.get(key, []) if now.timestamp() - t < 3600]
+        ts.append(now.timestamp())
+        r[key] = ts
+        return FAIL if len(ts) >= 3 else None
+    text = f"{kind} {rec.get('message', '')}"
+    if kind in FAIL_KINDS or FAIL_HINT.search(kind) or (sev == "error" and AUTH_RE.search(text)):
+        return FAIL
+    if kind in ASK_KINDS or ASK_HINT.search(kind):
+        return ASK
+    if kind in OK_KINDS:
+        return OK
+    if sev == "error":
+        return FAIL
+    if sev == "warn":
+        return WARN
+    return OK
+
+
+def format_message(status, title, bot, action, when=None, result="", link="", todo=""):
+    status = normalize_status(status)
+    when = when or dt.datetime.now(KST)
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=KST)
+    when = when.astimezone(KST)
+    lines = [
+        f"{status} {title}".strip(),
+        f"봇: {bot}",
+        f"작업: {action}",
+        f"시각: {when:%m/%d %H:%M} KST",
+        f"결과: {result or '-'}",
+    ]
+    if link:
+        lines.append(f"링크: {link}")
+    lines.append(f"할 일: {todo or '없음'}")
+    return "\n".join(lines)
+
+
+def extract_link(rec):
+    for k in ("link", "url", "studio_edit"):
+        v = rec.get(k)
+        if isinstance(v, str) and v.startswith("http"):
+            return v.split()[0]
+    blob = " ".join(str(rec.get(k) or "") for k in ("message", "text"))
+    m = URL_RE.search(blob)
+    return m.group(0) if m else ""
+
+
+def item_from_alert(rec, now=None, st=None):
+    status = map_status(rec, st=st, now=now)
+    if not status:
+        return None
+    kind = str(rec.get("kind") or "")
+    title = KO_TITLE.get(kind, kind or "알림")
+    result = rz.scrub(str(rec.get("message") or rec.get("text") or title))[:240]
+    todo = ""
+    if status == FAIL and AUTH_RE.search(f"{kind} {result}"):
+        todo = "토큰 재인증"
+    elif status == ASK:
+        todo = "승인 또는 확인"
+    elif status == FAIL and kind == "disk_critical":
+        todo = "디스크 정리"
+    return {
+        "status": status, "title": title, "bot": bot_name(rec),
+        "action": title, "result": result, "link": extract_link(rec),
+        "todo": todo, "kind": kind, "key": rec.get("key"),
+        "at": (now or dt.datetime.now(KST)).isoformat(timespec="seconds"),
+    }
+
+
+def digest_result_lines(items):
+    """One line per bot, in first-seen order."""
+    order, by = [], {}
+    for it in items:
+        bot = it.get("bot") or "Routinizer"
+        if bot not in by:
+            order.append(bot)
+            by[bot] = []
+        bit = f"{it.get('status', OK).split()[0]} {it.get('title') or it.get('action') or ''}".strip()
+        res = (it.get("result") or "").strip()
+        if res and res not in bit:
+            bit = f"{bit} {res}" if len(bit) + len(res) < 180 else bit
+        by[bot].append(bit)
+    return [f"{bot}: " + " · ".join(by[bot]) for bot in order]
+
+
+def format_digest(items, when=None):
+    when = when or dt.datetime.now(KST)
+    lines = digest_result_lines(items)
+    status = WARN if any(normalize_status(it.get("status")) == WARN for it in items) else OK
+    todos = [it.get("todo") for it in items if it.get("todo")]
+    return format_message(status, "일일 알림", "Routinizer", "일일 다이제스트",
+                          when=when, result="\n".join(lines) or "오늘 알림 없음",
+                          todo="; ".join(dict.fromkeys(todos)) if todos else "")
+
+
+def _http(req, timeout=30):
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        try:
+            body = json.loads(e.read() or b"{}")
+        except ValueError:
+            body = {}
+        return e.code, body
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        return 0, {"error": type(e).__name__}
+
+
+def send_text(text, dry_run=False, creds=None):
+    """POST sendMessage. Never logs token or chat_id. Retries 429/5xx; else queues."""
+    text = (text or "").strip()
+    if len(text) > MAX_LEN:
+        text = text[:MAX_LEN - 20] + "\n…(잘림)"
+    if dry_run:
+        return {"sent": False, "dry_run": True, "chars": len(text)}
+    try:
+        creds = creds or load_creds()
+    except FileNotFoundError as e:
+        _fallback({"text": text, "reason": "creds_missing"})
+        return {"sent": False, "error": "creds_missing", "queued": True}
+    url = f"https://api.telegram.org/bot{creds['token']}/sendMessage"
+    payload = json.dumps({"chat_id": creds["chat_id"], "text": text}).encode()
+    wait = 1.0
+    last = {}
+    for attempt in range(5):
+        req = urllib.request.Request(url, data=payload, method="POST",
+                                     headers={"Content-Type": "application/json"})
+        code, body = _http(req, 30)
+        if code == 200 and body.get("ok"):
+            return {"sent": True, "id": ((body.get("result") or {}).get("message_id"))}
+        last = {"http": code, "error": (body.get("description") or body.get("error") or "")[:120]}
+        if code == 429:
+            retry = ((body.get("parameters") or {}).get("retry_after")) or wait
+            time.sleep(min(float(retry), 30))
+            wait = min(wait * 2, 30)
+            continue
+        if code >= 500 or code == 0:
+            time.sleep(wait)
+            wait = min(wait * 2, 30)
+            continue
+        break
+    _fallback({"text": text, "reason": last.get("error") or f"http {last.get('http')}"})
+    return {"sent": False, "queued": True, **last}
+
+
+def _fallback(rec):
+    path = _state_path("telegram_fallback.jsonl")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    rec = dict(rec, at=dt.datetime.now(KST).isoformat(timespec="seconds"))
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+
+def retry_fallback(dry_run=False):
+    path = _state_path("telegram_fallback.jsonl")
+    try:
+        lines = [l for l in open(path, encoding="utf-8") if l.strip()]
+    except FileNotFoundError:
+        return {"retried": 0}
+    left, n = [], 0
+    for line in lines:
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            continue
+        text = rec.get("text") or ""
+        if not text:
+            continue
+        r = send_text(text, dry_run=dry_run)
+        if r.get("sent") or dry_run:
+            n += 1
+        else:
+            left.append(rec)
+    if not dry_run:
+        with open(path, "w", encoding="utf-8") as f:
+            for rec in left:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    return {"retried": n, "remaining": len(left)}
+
+
+def _load_digest():
+    p = _state_path("telegram_digest.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.isfile(p) else {"items": []}
+
+
+def _save_digest(d):
+    rz.atomic_write_json(_state_path("telegram_digest.json"), d)
+
+
+def queue_digest(item):
+    d = _load_digest()
+    d.setdefault("items", []).append(item)
+    _save_digest(d)
+    return item
+
+
+def flush_digest(dry_run=False, now=None):
+    now = now or dt.datetime.now(KST)
+    d = _load_digest()
+    items = list(d.get("items") or [])
+    if not items:
+        return {"sent": False, "empty": True}
+    text = format_digest(items, when=now)
+    r = send_text(text, dry_run=dry_run)
+    if r.get("sent") or dry_run:
+        if not dry_run:
+            _save_digest({"items": [], "last_flush": now.isoformat(timespec="seconds")})
+        r["count"] = len(items)
+        r["bots"] = sorted({it.get("bot") for it in items})
+    return r
+
+
+def notify(item, dry_run=False, force=False):
+    """Send immediately if ❌/🙋 (or force); otherwise queue for the 21:00 digest."""
+    status = normalize_status(item.get("status"))
+    item = dict(item, status=status)
+    text = format_message(status, item.get("title") or item.get("action") or "알림",
+                          item.get("bot") or "Routinizer", item.get("action") or item.get("title") or "알림",
+                          result=item.get("result") or "", link=item.get("link") or "",
+                          todo=item.get("todo") or "")
+    if force or status in IMMEDIATE:
+        r = send_text(text, dry_run=dry_run)
+        r["immediate"] = True
+        r["text"] = text if dry_run else None
+        return r
+    queue_digest(item)
+    return {"sent": False, "queued": True, "digest": True, "text": text if dry_run else None}
+
+
+def _latest_weekly_summary():
+    paths = sorted(glob.glob("/workspace/next6/weekly_summary_*.json"))
+    return json.load(open(paths[-1], encoding="utf-8")) if paths else None, (paths[-1] if paths else None)
+
+
+def compose_weekly(now=None):
+    now = now or dt.datetime.now(KST)
+    parts = []
+    summary, path = _latest_weekly_summary()
+    if summary:
+        t = (summary.get("totals") or {})
+        cur, prev, pct = t.get("this") or {}, t.get("prev") or {}, t.get("change_pct") or {}
+        week = summary.get("week") or {}
+        top = (summary.get("top_videos_this_week") or [{}])[0]
+        parts.append(
+            f"GlobeFlip {week.get('startDate', '')}~{week.get('endDate', '')} "
+            f"조회 {cur.get('views')} (전주 {prev.get('views')}, {pct.get('views')}%) "
+            f"구독+{cur.get('subscribersGained')} 좋아요 {cur.get('likes')} "
+            f"평균시청 {cur.get('averageViewPercentage')}% "
+            f"상위 {(top.get('title') or '')[:40]} {top.get('week_views')}"
+        )
+    hs = {}
+    try:
+        hs = json.load(open(os.path.join(ROOT, "state", "hidden_slot_stats.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        hs = {}
+    if hs.get("summary"):
+        parts.append(hs["summary"])
+    else:
+        vids = hs.get("videos") or {}
+        n_pub = sum(1 for v in vids.values() if v.get("privacyStatus") == "public")
+        n_ex = sum(1 for v in vids.values() if v.get("excluded"))
+        parts.append(f"Hidden Systems 추적 {len(vids)}편 공개확인 {n_pub} 회전제외 {n_ex}")
+    if not parts:
+        parts.append("주간 통계 파일 없음")
+    return format_message(OK, "주간 성과", "Routinizer", "채널 주간 요약",
+                          when=now, result="\n".join(parts))
+
+
+def send_weekly(dry_run=False, now=None):
+    return send_text(compose_weekly(now=now), dry_run=dry_run)
+
+
+def maybe_flush(now=None, dry_run=False, st=None):
+    """If local time is past 21:00 KST and today's digest is pending, flush. Weekly on Monday after 21:00."""
+    now = now or dt.datetime.now(KST)
+    st = st if st is not None else {}
+    out = {}
+    day = now.strftime("%Y-%m-%d")
+    if now.hour >= DIGEST_HOUR and st.get("last_digest_day") != day:
+        items = (_load_digest().get("items") or [])
+        if items:
+            out["digest"] = flush_digest(dry_run=dry_run, now=now)
+            if out["digest"].get("sent") or dry_run:
+                st["last_digest_day"] = day
+        else:
+            st["last_digest_day"] = day
+            out["digest"] = {"empty": True}
+    week = now.strftime("%G-W%V")
+    if now.isoweekday() == WEEKLY_WEEKDAY and now.hour >= DIGEST_HOUR and st.get("last_weekly") != week:
+        out["weekly"] = send_weekly(dry_run=dry_run, now=now)
+        if out["weekly"].get("sent") or dry_run:
+            st["last_weekly"] = week
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("send")
+    s.add_argument("--status", default="완료")
+    s.add_argument("--title", required=True)
+    s.add_argument("--bot", default="Routinizer")
+    s.add_argument("--action", default="")
+    s.add_argument("--result", default="")
+    s.add_argument("--link", default="")
+    s.add_argument("--todo", default="")
+    s.add_argument("--now", action="store_true", help="send immediately even if status is ✅/⚠️")
+    s.add_argument("--dry-run", action="store_true")
+    sub.add_parser("flush-digest").add_argument("--dry-run", action="store_true")
+    sub.add_parser("weekly").add_argument("--dry-run", action="store_true")
+    sub.add_parser("retry-fallback").add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    if a.cmd == "send":
+        item = dict(status=normalize_status(a.status), title=a.title, bot=a.bot,
+                    action=a.action or a.title, result=a.result, link=a.link, todo=a.todo)
+        r = notify(item, dry_run=a.dry_run, force=a.now)
+        # never dump creds; text is ok
+        print(json.dumps({k: r.get(k) for k in ("sent", "id", "queued", "digest", "dry_run", "immediate", "error", "http") if k in r},
+                         ensure_ascii=False))
+        sys.exit(0 if r.get("sent") or r.get("queued") or r.get("dry_run") else 1)
+    if a.cmd == "flush-digest":
+        print(json.dumps(flush_digest(dry_run=a.dry_run), ensure_ascii=False)); return
+    if a.cmd == "weekly":
+        print(json.dumps(send_weekly(dry_run=a.dry_run), ensure_ascii=False)); return
+    print(json.dumps(retry_fallback(dry_run=a.dry_run), ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

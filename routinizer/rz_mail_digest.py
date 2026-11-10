@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Owner reporting by Gmail only (중현 님 t71u: "Gmail로만 보내면 될거같은데? 심각한 것만 아니면").
+"""Owner reporting via Telegram (중현 님 2026-11-10: "텔레그램으로 다하는건 어때?").
 Reads NEW lines of alerts.jsonl + state/alerts_for_routinizer.jsonl (byte cursors in state/rz_mail_digest.json; first run
-starts at the end, history is never mailed). info/warn/error items -> ONE batched mail per >= 30 min via rz_notify_mail.
-Serious items -> appended to state/serious_for_chat.jsonl (the bot relays those in chat) AND mailed immediately.
-Serious = auth/token failure or expiry | upload/publish failure whose slot is within 48 h | watcher_crashloop or
->= 3 watcher_restarted of one watcher within 1 h | disk critical (free < 5 GB or >= 96 % used, or a disk/space alert).
-Skipped: dry_run lines, watcher_reloaded, single watcher_restarted, mail:false (e.g. rig3d --no-email), own gymform_mail
-send failures are serious but never re-mailed in a loop. Dedupe by kind:key. Bodies pass rz_common.scrub (no tokens).
+starts at the end, history is never notified). Maps each alert through notify_telegram:
+  ❌ 실패 / 🙋 결정 필요 -> send immediately (one message each)
+  ✅ 완료 / ⚠️ 주의 -> queue, flushed as one daily digest at 21:00 KST (one line per bot)
+Weekly per-channel performance summary on Monday 21:00 KST (GlobeFlip weekly_summary_*.json + hidden_slot_stats).
+Gmail (rz_notify_mail) and serious_for_chat writes are disabled, not deleted.
+Skipped: dry_run lines, watcher_reloaded, single watcher_restarted, mail:false.
+Dedupe by kind:key. Bodies pass rz_common.scrub (no tokens).
 CLI: rz_mail_digest.py [--interval 300] [--once] [--dry-run]"""
 import argparse, datetime as dt, json, os, re, shutil, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -115,46 +116,51 @@ def subject_for(recs, serious):
 
 
 def mail(subject, recs, dry, send=None):
-    import rz_notify_mail
-    send = send or rz_notify_mail.send
-    body = "\n".join(line_of(r) for r in recs) + "\n\n(자동 발송 · Routinizer. 심각한 건 채팅으로도 알려 드려요.)"
-    res = send(C.scrub(subject), body, attachments(recs), dry_run=dry)
-    print("MAIL", json.dumps({k: res.get(k) for k in ("sent", "id", "dry_run", "error", "attachments")}, ensure_ascii=False), flush=True)
-    return res
+    """Kept but unused: Gmail owner-reports are replaced by Telegram. Does not send."""
+    print("MAIL disabled (replaced_by_telegram)", str(subject)[:80], flush=True)
+    return {"sent": False, "disabled": "replaced_by_telegram"}
 
 
-def tick(dry=False, now=None, send=None):
+def tick(dry=False, now=None, send=None, notify=None):
+    """Process new alerts into Telegram. send= is ignored (Gmail disabled).
+
+    notify=, if given, is called with each item dict (tests). When notify is set,
+    live Telegram sends are skipped (digest flush runs dry) so unit tests never hit the network.
+    """
+    import notify_telegram as NT
     now = now or dt.datetime.now(C.KST); st = load_state(); seen = st.setdefault("seen", {})
-    pend = st.setdefault("pending", []); serious_now = []
+    if st.get("pending"):
+        for rec in list(st["pending"]):
+            item = NT.item_from_alert(rec, now=now, st={})
+            if item and item["status"] not in NT.IMMEDIATE:
+                NT.queue_digest(item)
+        st["pending"] = []
     new = read_new(st)
     d = disk_check(st, now)
     if d: new.append(("disk", d))
+    immediate = queued = 0
+    skip_net = notify is not None
     for src, rec in new:
-        cls = classify(rec, st, now)
-        if not cls: continue
+        item = NT.item_from_alert(rec, now=now, st=st)
+        if not item: continue
         k = f"{rec.get('kind')}:{rec.get('key', rec.get('message', '')[:80])}"
-        if k in seen and cls != "serious": continue
-        if cls == "serious":
-            if seen.get(k) == "serious": continue
-            serious_now.append(rec)
-        else: pend.append(rec)
-        seen[k] = cls
+        if k in seen and item["status"] not in NT.IMMEDIATE: continue
+        if item["status"] in NT.IMMEDIATE and seen.get(k) == item["status"]: continue
+        seen[k] = item["status"]
+        if notify:
+            notify(item)
+        if item["status"] in NT.IMMEDIATE:
+            if not skip_net:
+                NT.notify(item, dry_run=dry)
+            immediate += 1
+        else:
+            NT.queue_digest(item)
+            queued += 1
     if len(seen) > 5000: st["seen"] = dict(list(seen.items())[-3000:])
-    if serious_now:
-        if not dry:
-            with open(SERIOUS, "a", encoding="utf-8") as f:
-                for r in serious_now:
-                    f.write(json.dumps({"at": now.isoformat(timespec="seconds"), "relayed": False, "text": line_of(r),
-                                        "kind": r.get("kind"), "key": r.get("key"), "watcher": r.get("watcher")}, ensure_ascii=False) + "\n")
-        # never loop on our own mail failures
-        if not all(str(r.get("watcher")) == "rz_notify_mail" for r in serious_now):
-            mail(subject_for(serious_now, True), serious_now, dry, send)
-    if pend and now.timestamp() - st.get("last_mail", 0) >= BATCH_S:
-        res = mail(subject_for(pend, False), pend, dry, send)
-        if res.get("sent") or dry:
-            if not dry: st["last_mail"] = now.timestamp(); st["pending"] = []
+    flush = NT.maybe_flush(now=now, dry_run=(dry or skip_net), st=st)
     if not dry: save_state(st)
-    return {"new": len(new), "serious": len(serious_now), "pending": len(st.get("pending", []))}
+    return {"new": len(new), "immediate": immediate, "queued": queued, "flush": flush}
+
 
 
 def main():

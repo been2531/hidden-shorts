@@ -1,0 +1,86 @@
+"""Formatter + digest-batching tests for notify_telegram (dry-run, no network)."""
+import datetime as dt, importlib, os, sys, tempfile, unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+class T(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp(); os.makedirs(os.path.join(self.d, "state"))
+        os.environ["ROUTINIZER_HOME"] = self.d
+        sys.path.insert(0, HERE)
+        import rz_common, notify_telegram
+        importlib.reload(rz_common)
+        self.NT = importlib.reload(notify_telegram)
+        self.now = dt.datetime(2026, 11, 10, 10, 37, tzinfo=self.NT.KST)
+
+    def test_format_omits_missing_link(self):
+        t = self.NT.format_message(self.NT.OK, "알림 전환 완료", "Routinizer", "알림 전환",
+                                   when=self.now, result="Routinizer 알림 → 텔레그램 전환")
+        self.assertEqual(t.splitlines()[0], "✅ 완료 알림 전환 완료")
+        self.assertIn("봇: Routinizer", t)
+        self.assertIn("작업: 알림 전환", t)
+        self.assertIn("시각: 11/10 10:37 KST", t)
+        self.assertIn("결과: Routinizer 알림 → 텔레그램 전환", t)
+        self.assertIn("할 일: 없음", t)
+        self.assertNotIn("링크:", t)
+
+    def test_format_includes_link(self):
+        t = self.NT.format_message(self.NT.FAIL, "업로드 실패", "Hidden Systems", "업로드",
+                                   when=self.now, result="hs_016", link="https://youtu.be/x", todo="확인")
+        self.assertIn("❌ 실패 업로드 실패", t)
+        self.assertIn("봇: Hidden Systems", t)
+        self.assertIn("링크: https://youtu.be/x", t)
+        self.assertIn("할 일: 확인", t)
+
+    def test_digest_one_line_per_bot(self):
+        items = [
+            {"status": self.NT.OK, "title": "업로드", "bot": "Hidden Systems", "result": "hs_016"},
+            {"status": self.NT.WARN, "title": "템플릿", "bot": "GlobeFlip", "result": "drift"},
+            {"status": self.NT.OK, "title": "예약", "bot": "Hidden Systems", "result": "hs_017"},
+        ]
+        lines = self.NT.digest_result_lines(items)
+        self.assertEqual(len(lines), 2)
+        self.assertTrue(lines[0].startswith("Hidden Systems:"))
+        self.assertIn("업로드", lines[0]); self.assertIn("예약", lines[0]); self.assertIn("hs_016", lines[0])
+        self.assertTrue(lines[1].startswith("GlobeFlip:"))
+        text = self.NT.format_digest(items, when=self.now.replace(hour=21, minute=0))
+        self.assertIn("⚠️ 주의 일일 알림", text)
+        self.assertIn("Hidden Systems:", text)
+        self.assertIn("GlobeFlip:", text)
+        self.assertIn("시각: 11/10 21:00 KST", text)
+
+    def test_map_status(self):
+        self.assertEqual(self.NT.map_status({"kind": "upload_failed", "severity": "error"}), self.NT.FAIL)
+        self.assertEqual(self.NT.map_status({"kind": "qa_fail"}), self.NT.FAIL)
+        self.assertEqual(self.NT.map_status({"kind": "gmail_token_expired", "severity": "error", "message": "token"}), self.NT.FAIL)
+        self.assertEqual(self.NT.map_status({"kind": "thumb_needed"}), self.NT.ASK)
+        self.assertEqual(self.NT.map_status({"kind": "auto_uploaded"}), self.NT.OK)
+        self.assertEqual(self.NT.map_status({"kind": "ggt_template_drift", "severity": "warn"}), self.NT.WARN)
+        self.assertIsNone(self.NT.map_status({"kind": "auto_uploaded", "mail": False}))
+        self.assertIsNone(self.NT.map_status({"kind": "watcher_reloaded"}))
+
+    def test_notify_dry_queues_ok_sends_fail(self):
+        sent = []
+        self.NT.send_text = lambda text, dry_run=False, creds=None: sent.append(text) or {"sent": False, "dry_run": dry_run}
+        r = self.NT.notify({"status": self.NT.OK, "title": "업로드", "bot": "Hidden Systems",
+                            "action": "업로드", "result": "hs_016"}, dry_run=True)
+        self.assertTrue(r.get("queued")); self.assertEqual(sent, [])
+        self.assertEqual(len(self.NT._load_digest()["items"]), 1)
+        r = self.NT.notify({"status": self.NT.FAIL, "title": "업로드 실패", "bot": "Hidden Systems",
+                            "action": "업로드", "result": "boom"}, dry_run=True)
+        self.assertTrue(r.get("immediate")); self.assertEqual(len(sent), 1)
+        self.assertIn("❌ 실패 업로드 실패", sent[0])
+        flush = self.NT.flush_digest(dry_run=True, now=self.now.replace(hour=21))
+        self.assertTrue(flush.get("dry_run")); self.assertEqual(flush.get("count"), 1)
+        self.assertEqual(len(self.NT._load_digest()["items"]), 1)  # dry does not clear
+
+    def test_bot_name(self):
+        self.assertEqual(self.NT.bot_name({"watcher": "globeflip_render"}), "GlobeFlip")
+        self.assertEqual(self.NT.bot_name({"watcher": "hidden_render", "kind": "hs_016"}), "Hidden Systems")
+        self.assertEqual(self.NT.bot_name({"kind": "rig3d_needs_ai"}), "GymForm/Fitness Studio")
+        self.assertEqual(self.NT.bot_name({"watcher": "rz_backup"}), "Routinizer")
+
+
+if __name__ == "__main__":
+    unittest.main()
