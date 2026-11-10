@@ -84,44 +84,67 @@ def produce(sb_path, sb, out, dmin=45, dmax=90, verbose=False):
     if any(s.get("sfx") for s in sb["scenes"]) or sb.get("ambience") or sb.get("music"):
         t = time.time(); log["sfx"] = sfx.build(sb, windows, words, total, work / "fx.wav", ROOT)
         lufs = sfx.master(work / "vo_proc.wav", work / "fx.wav", work / "mix.wav"); final_wav = work / "mix.wav"; step("sfx+master", t)
-    t = time.time(); r = visuals.Renderer(sb, windows, words)
-    n = render.encode(r.frames(total), final_wav, work / "captions.ass", af, out / f"{sb['id']}.mp4", **sb.get("encode", {})); step("visuals+encode", t)
-    t = time.time(); spans = r.shot_spans()
-    focus_samples = []
-    boxes = ((cap.get("safe_zone") or {}).get("boxes") or [])
-    for i, sc in enumerate(sb.get("scenes") or []):
-        v = sc.get("visual") or {}
-        fd = v.get("frames")
-        if not fd or i >= len(boxes):
-            continue
-        frames = sorted(Path(fd).glob("*.jpg"))
-        if not frames:
-            continue
-        focus_samples.append({"path": str(frames[len(frames) // 2]), "caption_bbox": boxes[i]["bbox"],
-                              "label": v.get("label", str(i))})
-    camera_plan = None
-    all_samples = []
-    for sc in sb.get("scenes") or []:
-        fd = (sc.get("visual") or {}).get("frames")
-        if not fd:
-            continue
-        pj = Path(fd) / "camera_plan.json"
-        if not pj.exists():
-            continue
-        try:
-            doc = json.loads(pj.read_text())
-        except Exception:
-            continue
-        if camera_plan is None:
-            camera_plan = {k: v for k, v in doc.items() if k != "samples"}
-        all_samples.extend(doc.get("samples") or [])
-    if camera_plan is not None:
-        camera_plan["samples"] = all_samples
-    rep = qa.run(out / f"{sb['id']}.mp4", (dmin, dmax), caption_report=cap, shorts=sb.get("qa_shorts"), spans=spans,
-                 focus_samples=focus_samples, camera_plan=camera_plan); step("qa", t)
+    from tools.postrender_gate import gate as postrender_gate, write_alert
+    attempts = []
+    mp4 = out / f"{sb['id']}.mp4"
+    n = 0
+    spans = None
+    rep = None
+    post = None
+    for attempt in range(3):
+        t = time.time(); r = visuals.Renderer(sb, windows, words)
+        n = render.encode(r.frames(total), final_wav, work / "captions.ass", af, mp4, **sb.get("encode", {})); step("visuals+encode", t)
+        t = time.time(); spans = r.shot_spans()
+        focus_samples = []
+        boxes = ((cap.get("safe_zone") or {}).get("boxes") or [])
+        for i, sc in enumerate(sb.get("scenes") or []):
+            v = sc.get("visual") or {}
+            fd = v.get("frames")
+            if not fd or i >= len(boxes):
+                continue
+            frames = sorted(Path(fd).glob("*.jpg"))
+            if not frames:
+                continue
+            focus_samples.append({"path": str(frames[len(frames) // 2]), "caption_bbox": boxes[i]["bbox"],
+                                  "label": v.get("label", str(i))})
+        camera_plan = None
+        all_samples = []
+        for sc in sb.get("scenes") or []:
+            fd = (sc.get("visual") or {}).get("frames")
+            if not fd:
+                continue
+            pj = Path(fd) / "camera_plan.json"
+            if not pj.exists():
+                continue
+            try:
+                doc = json.loads(pj.read_text())
+            except Exception:
+                continue
+            if camera_plan is None:
+                camera_plan = {k: v for k, v in doc.items() if k != "samples"}
+            all_samples.extend(doc.get("samples") or [])
+        if camera_plan is not None:
+            camera_plan["samples"] = all_samples
+        rep = qa.run(mp4, (dmin, dmax), caption_report=cap, shorts=sb.get("qa_shorts"), spans=spans,
+                     focus_samples=focus_samples, camera_plan=camera_plan); step("qa", t)
+        angles = [b.get("angle") for b in (camera_plan or {}).get("beats") or []] or None
+        post = postrender_gate(
+            mp4, spans, angles=angles,
+            encoded=rep.get("encoded_motion"),
+            home_angle=(camera_plan or {}).get("home_angle") or "front",
+        )
+        attempts.append({"attempt": attempt, "qa_pass": bool(rep.get("pass")),
+                         "post_ok": bool(post.get("ok")), "why": post.get("why")})
+        if post.get("ok"):
+            break
+    log["postrender"] = post
+    log["render_attempts"] = attempts
+    if post and not post.get("ok"):
+        log["publish_status"] = "DRAFT"
+        log["alert"] = write_alert(out, post.get("why"), extra=f"attempts={len(attempts)}")
     log.update(windows=windows, total=round(total, 3), frames=n, captions=cap, qa=rep, spans=spans, wall_s=round(time.time() - t0, 2))
-    (out / "render_log.json").write_text(json.dumps(log, indent=2))
-    if verbose: print(json.dumps(log, indent=2))
+    (out / "render_log.json").write_text(json.dumps(log, indent=2, default=str))
+    if verbose: print(json.dumps(log, indent=2, default=str))
     return log
 
 if __name__ == "__main__": raise SystemExit(main())

@@ -608,6 +608,29 @@ def test_prerender_gate():
         g = gate_from_frame_dirs([a, b], labels=["a", "b"])
         assert not g["ok"]  # second stills jump to the right
 
+def test_postrender_gate():
+    from PIL import Image
+    from tools.postrender_gate import haze_fraction, is_clipped, blob_count, write_alert
+    import tempfile
+    from pathlib import Path as P
+    cream = Image.new("RGB", (200, 200), (244, 239, 228))
+    assert haze_fraction(cream) < 0.05
+    wash = Image.new("RGB", (200, 200), (200, 196, 186))
+    assert haze_fraction(wash) > 0.25
+    assert is_clipped({"x0": 0.0, "x1": 0.4, "y0": 0.2, "y1": 0.4})
+    assert not is_clipped({"x0": 0.2, "x1": 0.7, "y0": 0.2, "y1": 0.5})
+    two = Image.new("RGB", (200, 200), (244, 239, 228))
+    px = two.load()
+    for y in range(40, 70):
+        for x in range(30, 60):
+            px[x, y] = (20, 40, 80)
+        for x in range(120, 150):
+            px[x, y] = (20, 40, 80)
+    assert blob_count(two) >= 2
+    with tempfile.TemporaryDirectory() as d:
+        pth = write_alert(d, ["haze 40%"])
+        assert "DRAFT" in P(pth).read_text()
+
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for f in fs: f(); print("PASS", f.__name__)
