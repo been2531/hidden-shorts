@@ -16,18 +16,24 @@
 //          {type:'gear', r, teeth, tooth, h}   (spur gear, base at z=0)
 //          {type:'poly', verts, faces, flat?}  (explicit faceted mesh; flat -> per-face normals)
 //          {type:'array', count, radius, geo:{...}, rot?}  (copies of geo around Z at radius; each faces outward)
-//   timeline{fly=0.03, overshoot=1.6, float=0.12 (bob amplitude), float_cycles=2 (integer -> loop-safe), pulse=0.04, shake=0}
+//   timeline{fly=0.03, overshoot=1.6, float=0.12 (bob amplitude), float_cycles=2 (integer -> loop-safe), pulse=0.04,
+//            shake=0 (house: always off), ghost=true, ghost_scale=0.35 (shell fades, parts stay near home)}
 //   actions[{parts:[names], move?:[[u,[dx,dy,dz],[rx,ry,rz deg]?],...], alpha?:[[u,a],...], emit?:[[u,k],...], scale?:[[u,[sx,sy,sz]],...], ease?}]
 //   intro{start,end,stagger?} (object starts assembled and bursts apart: hook)  outro{start,end,stagger?} (flies back out)
 //    root{pos,rot_deg | rot[[u,[rx,ry,rz]]] (keyed),spin_deg[a,b]}  camera{keys:[[u,[pos],[target]]], ease, lens}  lens
 //   root.move[[u,[x,y,z]]], contact_shadow{pos,size,opacity,color}, view_offset (frac, >0 lifts object for captions),
 //   extras[{type:'sheet',size,pos,color,alpha[[u,a]]} | {type:'stroke',pts,r,color,grow[[u,f]],alpha}]
 //   part/sub emit_map (image url -> emissiveMap, e.g. lit wallpaper), env_k (envMapIntensity)
-//   near (camera near plane; raise for thin layered parts), bg, env, floor{z,color}|false, lights[[[x,y,z],k,[r,g,b]],...]
+//   near (camera near plane; raise for thin layered parts), bg (default cream), env,
+//   floor{z,color}|false (house: omit — a lit disk makes a horizon / blown-out band), lights[[[x,y,z],k,[r,g,b]],...]
+//   push_in_start_s=1, push_in_end_s=2.2, push_in_amount=0.16 (slow dolly after ~1s in-use; last frame stays first)
 import * as THREE from 'three';
 import * as K from '../core/kit.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
+const CREAM = [0.90, 0.865, 0.80];
+const SHELL_RE = /(barrel|caseback|case|housing|body|paint|wood|crystal|tape|cap|shell|cover|bezel)/i;
+const isShell = (ps) => ps.ghost === true || (ps.ghost !== false && SHELL_RE.test(ps.name || ''));
 const D = Math.PI / 180;
 function geometry(g) {
   const t = g.type;
@@ -131,7 +137,7 @@ const smooth = (x) => x * x * (3 - 2 * x);
 const burst = (x) => 1 - Math.pow(1 - x, 3);   // fast start, soft stop
 
 export async function build(S, p) {
-  S.scene.background = K.col(p.bg ?? [0.80, 0.86, 0.88]);
+  S.scene.background = K.col(p.bg ?? CREAM);
   K.studioEnv(S, p.env ?? 0.7);
   const lights = p.lights ?? [[[5, -6, 9], 2.4, [1, 0.97, 0.9]], [[-6, -2, 4], 1.0, [0.6, 0.8, 1.0]], [[2, 6, -3], 0.8, [1.0, 0.85, 0.7]]];
   lights.forEach(([pos, k, c], i) => { const l = new THREE.DirectionalLight(K.col(c), k); l.position.set(...pos);
@@ -139,15 +145,19 @@ export async function build(S, p) {
     S.scene.add(l); });
   S.scene.add(new THREE.HemisphereLight(K.col([0.85, 0.92, 1.0]), K.col([0.5, 0.45, 0.4]), p.hemi ?? 0.5));
   const R = p.root ?? {}, root = new THREE.Group(); root.position.set(...(R.pos ?? [0, 0, 0])); S.scene.add(root);
-  if (p.floor) { const f = new THREE.Mesh(new THREE.CircleGeometry(p.floor.radius ?? 30, 64), K.toon(p.floor.color ?? [0.75, 0.78, 0.8], { rough: 0.9 })); f.position.z = p.floor.z ?? -3; f.receiveShadow = true; S.scene.add(f); }
-  const T = { fly: 0.03, overshoot: 1.6, float: 0.12, float_cycles: 2, pulse: 0.04, shake: 0, ...(p.timeline || {}) };
+  // Visible floor disk disabled unless floor.force: a large lit circle of a different
+  // value than the world reads as a horizon, and studio lights blow it toward white.
+  if (p.floor && p.floor.force) { const f = new THREE.Mesh(new THREE.CircleGeometry(p.floor.radius ?? 30, 64), K.toon(p.floor.color ?? p.bg ?? CREAM, { rough: 0.9 })); f.position.z = p.floor.z ?? -3; f.receiveShadow = true; S.scene.add(f); }
+  const T = { fly: 0.03, overshoot: 1.6, float: 0.12, float_cycles: 2, pulse: 0.04, shake: 0, ghost: true, ghost_scale: 0.35, ...(p.timeline || {}) };
+  T.shake = 0;   // house: never shake
+  T.float_cycles = Math.round(T.float_cycles || 2);
   const parts = (p.parts || []).map((ps, i) => {
     const mat = material(ps, {}), o = mesh(ps, mat), mats = [mat];
     for (const sb of ps.sub || []) { const m2 = sb.color || sb.alpha !== undefined || sb.metal !== undefined ? material(sb, ps) : mat; if (m2 !== mat) mats.push(m2);
       const so = mesh(sb, m2); so.position.set(...(sb.pos ?? [0, 0, 0])); const r = sb.rot ?? [0, 0, 0]; so.rotation.set(r[0] * D, r[1] * D, r[2] * D, 'ZYX'); o.add(so); }
     const holder = new THREE.Group(); holder.add(o); root.add(holder);
     const at = ps.at ?? (0.1 + 0.6 * i / Math.max(1, (p.parts.length - 1)));
-    return { ps, holder, mats, alpha0: mats.map(m => m.opacity), at, fly: ps.fly ?? T.fly, seed: i * 1.7 + 0.3,
+    return { ps, holder, mats, alpha0: mats.map(m => m.opacity), at, fly: ps.fly ?? T.fly, seed: i * 1.7 + 0.3, shell: isShell(ps),
       pos: ps.pos ?? [0, 0, 0], rot: (ps.rot ?? [0, 0, 0]).map(v => v * D), ex: ps.explode ?? [0, 0, 0], exr: (ps.explode_rot ?? [0, 0, 0]).map(v => v * D), sc: ps.scale ?? [1, 1, 1] };
   });
   const byName = Object.fromEntries(parts.map(q => [q.ps.name, q]));
@@ -201,8 +211,10 @@ export async function build(S, p) {
         if (a.emit) emit = K.at(a.emit, u, 'sine');
       }
       const ex = 1 - e;
-      q.holder.position.set(q.pos[0] + q.ex[0] * ex + off[0], q.pos[1] + q.ex[1] * ex + off[1],
-        q.pos[2] + q.ex[2] * ex + off[2] + bob * Math.sin(w + q.seed));
+      const gK = T.ghost ? (T.ghost_scale ?? 0.35) : 1;
+      if (T.ghost && q.shell) { const ga = 0.28 + 0.72 * e; alpha = alpha === null ? ga : Math.min(alpha, ga); }
+      q.holder.position.set(q.pos[0] + q.ex[0] * ex * gK + off[0], q.pos[1] + q.ex[1] * ex * gK + off[1],
+        q.pos[2] + q.ex[2] * ex * gK + off[2] + bob * Math.sin(w + q.seed));
       q.holder.rotation.set(q.rot[0] + q.exr[0] * ex + rot[0] + bob * 0.6 * Math.sin(w * 0.5 + q.seed * 2), q.rot[1] + q.exr[1] * ex + rot[1], q.rot[2] + q.exr[2] * ex + rot[2] + bob * 0.8 * Math.cos(w + q.seed), 'ZYX');
       const pk = (u - q.at) / 0.02, pulse = pk > 0 && pk < 1 ? T.pulse * Math.sin(Math.PI * pk) : 0;   // "click": scale pulse just after seating
       q.holder.scale.set(q.sc[0] * scl[0] * (1 + pulse), q.sc[1] * scl[1] * (1 + pulse), q.sc[2] * scl[2] * (1 + pulse));
@@ -211,6 +223,21 @@ export async function build(S, p) {
     });
     for (const r of ribbons) r(u);
     K.moveCamera(S, cam, u);
+    // ~1 s in-use, then a slow push-in along the view. Applied only during
+    // [push_in_start_s, push_in_end_s] of the master timeline so u=0 and u=1 stay identical.
+    if (cam && cam.keys && p.push_in !== false) {
+      const Tsec = p.master_seconds || 0;
+      if (Tsec > 0) {
+        const a = (p.push_in_start_s ?? 1.0) / Tsec, b = (p.push_in_end_s ?? 2.2) / Tsec;
+        if (u >= a && u <= b) {
+          const k = smooth(clamp01((u - a) / Math.max(1e-6, b - a)));
+          const tgt = new THREE.Vector3(...K.at(cam.keys.map(x => [x[0], x[2]]), u, cam.ease || 'linear'));
+          const to = new THREE.Vector3().subVectors(tgt, S.camera.position);
+          S.camera.position.addScaledVector(to, k * (p.push_in_amount ?? 0.16));
+          S.camera.lookAt(tgt);
+        }
+      }
+    }
     if (T.shake && shake > 0) { camBase.copy(S.camera.position); const a = T.shake * shake; S.camera.position.set(camBase.x + a * Math.sin(u * 4000), camBase.y, camBase.z + a * Math.cos(u * 5100)); }
   } };
 }

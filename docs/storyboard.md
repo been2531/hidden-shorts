@@ -1,9 +1,13 @@
 # Storyboard and publish defaults (2026-11-10 benchmark)
 
-These rules apply to every new Hidden Systems episode. The explode engine
-(`tools/explode_engine.py`) ships them as defaults. Check a board with
-`python3 tools/storyboard_check.py storyboards/<id>.json`. Copy
-`storyboards/_template.json` when starting a new one.
+These rules apply to every new Hidden Systems episode. Routinizer renders
+READY boards with `amp.make_episode` from this repo (Three.js `assembly`
+timeline + captions + audio mix). `amp/shots.py` (`apply_house_look`),
+`shotlib/templates/assembly.js`, `amp/captions.py`, `amp/sfx.py` and
+`amp/run.py` ship the defaults below. The explode engine
+(`tools/explode_engine.py`) uses the same rules for Blender previews.
+Check a board with `python3 tools/storyboard_check.py storyboards/<id>.json`.
+Copy `storyboards/_template.json` when starting a new one.
 
 Existing house rules stay: no camera shake, no boxed labels or underlines,
 captions in the lower third, clean crisp 3D on cream, slow mechanism holds,
@@ -83,32 +87,35 @@ warnings so already-scheduled titles still publish.
 - The last narration line stays unfinished so it loops into line 1
   (the pen’s “So now you know why”).
 
-If Routinizer burns captions and TTS itself from the Three.js timeline,
-honor this spec (see the list below). This repo’s `amp/captions.py` already
-understands `keyword_chunks` when our own `amp.run` path is used.
+Routinizer only runs `amp.make_episode` from this repo — it does not
+re-implement the timeline. The production path already honors the list
+below (`caption_style` defaults to `keyword_chunks` if omitted; hook SFX
+is lifted at least 6 dB above any whoosh; house look is applied when the
+object JSON is merged in `amp.shots.resolve`).
 
-## What Routinizer must change
+## What `amp.make_episode` implements
 
-Do not edit the Routinizer repo from this pipeline. When Routinizer next
-picks up a READY commit it should:
+Do not edit the Routinizer repo from this pipeline. When Routinizer picks
+up a READY commit and runs `python3 -m amp.make_episode`, this repo:
 
-1. **Captions.** Read `caption_style: "keyword_chunks"` and each scene’s
-   `caption` / `captions` (2–5 words). Burn those in the lower third with
-   no box and no underline. Do not burn the full narration sentence.
-   Keep TTS on the full `narration` field (~38–40 s).
-2. **Hook SFX.** Play the first scene’s action SFX at the written
-   `gain_db` (hotter than later whooshes). Do not normalize hook and
-   whoosh to the same level.
-3. **First 1.5 s.** Honor `action` and the in-use visual so frame 0–1.5 s
-   is not a static hero. Start explode / x-ray by `explode_starts_s`
-   (≤ 1.5 s).
-4. **Ghost explode.** Prefer a ghosted shell and local part motion over a
-   fly-away burst. Keep the subject at 60–80% of frame height; do not
-   fit the camera to a huge exploded bounding box.
-5. **Opening camera.** After the ~1 s in-use action, slow push-in. Never
-   enable `timeline.shake`.
-6. **Loop.** Last video frame equals the first (assembled / in-use rest).
-   Last spoken line stays unfinished so it reads into line 1.
+1. **Captions.** Reads `caption_style: "keyword_chunks"` (the default) and
+   each scene’s `caption` / `captions` (2–5 words) via `amp/captions.py`.
+   Burns those in the lower third with no box and no underline. Does not
+   burn the full narration sentence. TTS stays on the full `narration`
+   field (~38–40 s).
+2. **Hook SFX.** Plays the first scene’s action SFX at least 6 dB hotter
+   than later whooshes (`amp/sfx.py`), even if a board wrote them equal.
+3. **First 1.5 s.** Honors `action` and `explode_starts_s` (≤ 1.5 s): the
+   hook shot windows the start of the master timeline 1:1 and the
+   assembly intro bursts after ~1 s of in-use.
+4. **Ghost explode.** `timeline.ghost` fades the outer shell and scales
+   explode travel (`ghost_scale` 0.35) so parts stay near home and the
+   subject keeps 60–80% of frame height.
+5. **Opening camera.** After the ~1 s in-use action, a slow push-in
+   (`push_in_start_s` / `push_in_end_s`). `timeline.shake` is forced off.
+6. **Loop.** Last video frame equals the first (assembled / in-use rest;
+   push-in does not apply at u=0 or u=1). Last spoken line stays
+   unfinished so it reads into line 1.
 7. **Thumbnails.** Never upload or replace `out/thumbs/*_final.jpg`
    without owner approval.
 8. **READY gate.** If `tools/storyboard_check.py` fails a board marked

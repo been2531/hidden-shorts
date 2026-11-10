@@ -1,0 +1,127 @@
+{
+  "_doc": "Low-res amp.make_episode smoke test derived from _template.json. DRAFT \u2014 Routinizer should ignore. No look:pen so the Three.js cream path is what gets rendered.",
+  "id": "hs_000_amp_dryrun",
+  "brand": "hidden_systems",
+  "lang": "en",
+  "voice": "M1",
+  "speed": 1.1,
+  "status": "DRAFT \u2014 amp house-look dry run, not for publish",
+  "title": "What's Inside A Clicky Pen? \ud83e\udd14",
+  "title_kind": "everyday",
+  "title_keywords": [
+    "Clicky Pen"
+  ],
+  "caption_style": "keyword_chunks",
+  "explode_starts_s": 1.2,
+  "chrome": false,
+  "xfade": 0.0,
+  "scrim": 0,
+  "pads": {
+    "lead": 0.08,
+    "gap": 0.1,
+    "tail": 0.08
+  },
+  "qa_shorts": {
+    "onset_max": 0.3,
+    "beat_range": [
+      1.5,
+      4.0
+    ],
+    "loop_max_diff": 14.0
+  },
+  "duration_range": [
+    5,
+    30
+  ],
+  "shot_defaults": {
+    "width": 360,
+    "height": 640,
+    "fps": 12
+  },
+  "likeness": {
+    "references": [
+      "storyboards/hs_000_example/ref_official.jpg"
+    ],
+    "checked": false,
+    "notes": "Dry-run fixture; not READY."
+  },
+  "format": {
+    "name": "assembly",
+    "object": "shotlib/objects/ballpoint_pen.json",
+    "loop": "last line runs into first; last frame = first frame",
+    "hook": "1s in-use action on cream, then a slow push-in; explode/x-ray by 1.0-1.5s",
+    "explode": "ghost outer shell, parts stay near home, subject fills 60-80% of frame height"
+  },
+  "scenes": [
+    {
+      "action": "click",
+      "caption": "two clicks",
+      "narration": "this pen makes two clicks every time you press it.",
+      "visual": {
+        "type": "shot",
+        "label": "hook_in_use",
+        "template": "assembly",
+        "object": "ballpoint_pen",
+        "seconds": 1.6,
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+          "at_frac": 0.05,
+          "gain_db": -6
+        },
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.45,
+          "dur": 0.5,
+          "gain_db": -18
+        }
+      ]
+    },
+    {
+      "caption": "brass tip",
+      "narration": "Inside the brass tip sits a metal ball, about one millimeter wide.",
+      "visual": {
+        "type": "shot",
+        "label": "tip",
+        "template": "assembly",
+        "object": "ballpoint_pen",
+        "seconds": 2.0,
+        "fit": true,
+        "params": {
+          "window": [
+            0.07784,
+            0.1377
+          ]
+        }
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.2,
+          "dur": 0.6,
+          "gain_db": -20
+        }
+      ]
+    },
+    {
+      "caption": "so now you know why",
+      "narration": "The spring pushes the tip back in. So now you know why",
+      "visual": {
+        "type": "shot",
+        "label": "loop_back",
+        "template": "assembly",
+        "object": "ballpoint_pen",
+        "seconds": 1.6,
+        "fit": true,
+        "params": {
+          "window": [
+            0.982,
+            1.0
+          ]
+        }
+      }
+    }
+  ]
+}

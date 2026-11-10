@@ -44,7 +44,16 @@ def resolve_ours(name):
     return path if path and path.exists() else None
 
 
-CREAM = (0.90, 0.865, 0.80)
+CREAM = (0.90, 0.865, 0.80)  # display-referred ≈ 8-bit (230, 221, 204)
+
+
+def srgb_to_scene(c):
+    """Inverse sRGB OETF. Standard view transform encodes scene values for display,
+    so a display-referred cream must be linearized before it hits the world shader."""
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+CREAM_SCENE = tuple(srgb_to_scene(c) for c in CREAM)
 INK = (0.10, 0.08, 0.06)
 BEAT_LO, BEAT_HI, BEAT_TOL = 1.5, 4.0, 0.05
 DEFAULT_BEATS = {"in_use": 1.5, "assembled": 0.0, "explode": 2.2, "hold": 1.8, "reassemble": 2.2, "working": 2.0}
@@ -955,8 +964,8 @@ def setup_scene(width, height, fps, samples, engine, threads=2):
     sc.world = w
     w.use_nodes = True
     bg = w.node_tree.nodes["Background"]
-    bg.inputs[0].default_value = (*CREAM, 1)
-    bg.inputs[1].default_value = 0.85
+    bg.inputs[0].default_value = (*CREAM_SCENE, 1)
+    bg.inputs[1].default_value = 1.0
     # studio lights (directional-ish areas), cream-friendly
     def area(name, loc, energy, color, size=2.4, rot=(0, 0, 0)):
         lamp = bpy.data.lights.new(name, "AREA")
@@ -970,7 +979,7 @@ def setup_scene(width, height, fps, samples, engine, threads=2):
         return ob
     # aim roughly at origin
     area("key", (2.6, -4.2, 5.2), 350, (1.0, 0.97, 0.92), 3.2, (math.radians(55), 0, math.radians(20)))
-    area("fill", (-3.4, -1.6, 2.4), 90, (0.75, 0.85, 1.0), 4.0, (math.radians(70), 0, math.radians(-50)))
+    area("fill", (-3.4, -1.6, 2.4), 90, (0.96, 0.92, 0.86), 4.0, (math.radians(70), 0, math.radians(-50)))
     area("rim", (1.4, 3.6, 2.8), 140, (1.0, 0.90, 0.80), 2.0, (math.radians(65), 0, math.radians(160)))
     hemi = bpy.data.lights.new("hemi", "SUN")
     hemi.energy = 0.35
@@ -1026,15 +1035,10 @@ def setup_camera(sc, objects, explode, lens=40, fill=0.70):
     c.target = tgt
     c.track_axis = "TRACK_NEGATIVE_Z"
     c.up_axis = "UP_Y"
-    bpy.ops.mesh.primitive_plane_add(size=20, location=(center.x, center.y, mins.z - extra.z * 0.02 - 0.02))
-    ground = bpy.context.object
-    ground.name = "hs_ground"
-    gm = mat("hs_ground", color=CREAM, metal=0.0, rough=1.0)
-    ground.data.materials.append(gm)
-    try:
-        ground.is_shadow_catcher = True
-    except Exception:
-        pass
+    # No visible ground plane. Eevee often ignores is_shadow_catcher, so a cream
+    # disk stayed opaque: the key light blew the lower field to 255,255,255 and
+    # the plane met the world as a horizon band. A cream world (strength 1.0,
+    # Standard view transform) is an even void; contact shadows are optional.
     return cam, tgt, {
         "loc": cam_pose(center, dist),
         "opening_loc": cam_pose(center, dist_open),

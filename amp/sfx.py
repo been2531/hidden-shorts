@@ -61,8 +61,18 @@ def _master_time(sb, i, a, b, words, at_master, root):
         if u0 - 1e-6 <= x <= u1 + 1e-6: return bounds[j] + (bounds[j + 1] - bounds[j]) * (x - u0) / (u1 - u0)
     return a
 
+_HOOK = re.compile(r"(click|switch|snap|pop|tap|press|crack|fold|key)", re.I)
+_WHOOSH = re.compile(r"whoosh", re.I)
+
+def _hook_floor(sb, margin=6.0):
+    """First-scene hook SFX (click/switch/…) must be at least `margin` dB hotter than any whoosh."""
+    whoosh = [float(e.get("gain_db", -12)) for sc in sb.get("scenes") or [] for e in sc.get("sfx") or []
+              if _WHOOSH.search(e.get("file") or "")]
+    return (max(whoosh) + margin) if whoosh else None
+
 def build(sb, windows, words, total, out_wav, root):
     n = int(total * SR) + SR; mix = np.zeros(n, np.float32); log = []
+    hook_floor = _hook_floor(sb)
     def put(x, t, gdb, label):
         i = max(0, int(t * SR)); x = x[: n - i] * (10 ** (gdb / 20)); mix[i:i + len(x)] += x; log.append({"t": round(t, 2), "what": label, "gain_db": gdb})
     amb = sb.get("ambience")
@@ -80,7 +90,10 @@ def build(sb, windows, words, total, out_wav, root):
             x = synth(f.split(":", 1)[1], e.get("dur", 0.6), seed=i * 10 + k) if f.startswith("synth:") else _load(root / f)
             if "dur" in e and not f.startswith("synth:"): x = x[: int(e["dur"] * SR)]
             if f.startswith("synth:") and e.get("center"): t -= e.get("dur", 0.6) / 2
-            put(x, t, e.get("gain_db", -12), f)
+            gdb = float(e.get("gain_db", -12))
+            if i == 0 and hook_floor is not None and not _WHOOSH.search(f) and (_HOOK.search(f) or k == 0):
+                gdb = max(gdb, hook_floor)
+            put(x, t, gdb, f)
     mix = mix[: int(total * SR)]
     with wave.open(str(out_wav), "wb") as fh:
         fh.setnchannels(1); fh.setsampwidth(2); fh.setframerate(SR); fh.writeframes((np.clip(mix, -1, 1) * 32767).astype(np.int16).tobytes())

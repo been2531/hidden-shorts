@@ -23,12 +23,55 @@ def _code_version(template):
     for f in sorted(seen) + [SHOTLIB / "stage.html"]: h.update(f.name.encode()); h.update(f.read_bytes())
     return h.hexdigest()[:10]
 
+CREAM = [0.90, 0.865, 0.80]
+
 def _walk(sb):
-    for s in sb["scenes"]:
-        v = s["visual"]
+    for si, sc in enumerate(sb["scenes"]):
+        v = sc["visual"]
         if v.get("type") == "sequence":
-            for k, x in enumerate(v["shots"]): yield v["shots"], k, x
-        else: yield s, "visual", v
+            for k, x in enumerate(v["shots"]): yield sc, si, v["shots"], k, x
+        else: yield sc, si, sc, "visual", v
+
+def apply_house_look(params, scene, idx, visual, raw_params, sb):
+    """Benchmark defaults on every assembly shot Routinizer renders via amp.make_episode.
+
+    1. Even cream void (no floor disk / horizon).
+    2. No camera shake; ghost shell + near-place explode (60-80% fill by not
+       fitting the camera to a huge exploded bbox).
+    3. Honor first-beat `action` + `explode_starts_s` ≤ 1.5 s: play the start
+       of the master timeline 1:1 and burst after ~1 s of in-use.
+    4. Slow push-in after that in-use hold; last frame stays first (u=0 == u=1).
+    Explicit storyboard params.window / timeline.ghost=false / push_in=false win.
+    """
+    params = dict(params)
+    params["bg"] = list(params["bg"]) if params.get("bg") else list(CREAM)
+    if params.get("floor"):
+        params["floor"] = False
+    tl = dict(params.get("timeline") or {})
+    tl["shake"] = 0
+    tl.setdefault("ghost", True)
+    tl.setdefault("ghost_scale", 0.35)
+    params["timeline"] = tl
+    T = float(params.get("master_seconds") or 30.0) or 30.0
+    expl = scene.get("explode_starts_s", sb.get("explode_starts_s"))
+    I = dict(params["intro"]) if params.get("intro") else None
+    start_s = (I["start"] * T) if I and "start" in I else None
+    if expl is not None:
+        expl = float(expl)
+        # Delay a too-early burst so the first second can play the in-use action,
+        # or pull in a burst that would start after 1.5 s.
+        if start_s is None or start_s > 1.5 + 1e-6 or start_s < 0.85:
+            new_start = min(max(expl, 0.8), 1.5)
+            params["intro"] = {"start": new_start / T, "end": min(1.0, (new_start + 0.9) / T),
+                               "stagger": (I or {}).get("stagger", 0.3)}
+    elif I is None:
+        params["intro"] = {"start": 1.2 / T, "end": min(1.0, 2.1 / T), "stagger": 0.3}
+    params.setdefault("push_in_start_s", 1.0)
+    params.setdefault("push_in_end_s", 2.2)
+    if "window" not in raw_params and (idx == 0 or scene.get("action")):
+        sec = float(visual.get("seconds") or 3.0)
+        params["window"] = [0.0, min(1.0, sec / T)]
+    return params
 
 def _key(d): return hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:12]
 
@@ -36,10 +79,13 @@ def resolve(sb, log=print):
     d = sb.get("shot_defaults", {}); W, H, FPS = d.get("width", 1080), d.get("height", 1920), d.get("fps", 30)
     jobs, rep, t0 = [], {"shots": [], "cache_hits": 0, "rendered": 0}, time.time()
     todo = []
-    for owner, slot, v in list(_walk(sb)):
+    for scene, si, owner, slot, v in list(_walk(sb)):
         if v.get("type") == "shot":
+            raw_params = dict(v.get("params") or {})
             if v.get("object"):   # reusable object/scene JSON (e.g. shotlib/objects/<name>.json for `assembly`); inline params override
-                v["params"] = {**json.loads((SHOTLIB / "objects" / f"{v['object']}.json").read_text()), **v.get("params", {})}
+                v["params"] = {**json.loads((SHOTLIB / "objects" / f"{v['object']}.json").read_text()), **raw_params}
+            if (v.get("template") or "") == "assembly" or v.get("object"):
+                v["params"] = apply_house_look(v.get("params") or {}, scene, si, v, raw_params, sb)
             spec = {"template": v["template"], "params": v.get("params", {}), "seconds": v.get("seconds", 3.0), "width": v.get("width", W), "height": v.get("height", H), "fps": v.get("fps", FPS)}
             spec["version"] = _code_version(v["template"]); out = CACHE / "shots" / f"{v['template']}_{_key(spec)}"
             hit = (out / "shot.json").exists() and json.loads((out / "shot.json").read_text())["timing"].get("ok")

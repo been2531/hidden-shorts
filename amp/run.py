@@ -1,6 +1,6 @@
 """End-to-end: storyboard JSON -> TTS -> align -> captions -> visuals -> mp4 -> QA.
 Usage: python3 -m amp.run storyboards/x.json [--out DIR] [--min 45 --max 90]"""
-import argparse, json, time
+import argparse, json, os, time, wave
 from pathlib import Path
 from . import storyboard, tts, align, audio, captions, visuals, render, qa, sfx
 from .config import ROOT
@@ -28,16 +28,33 @@ def produce(sb_path, sb, out, dmin=45, dmax=90, verbose=False):
     t = time.time(); items = [{"text": s["narration"], "out": str(work / f"vo_{i:02d}.wav"),
                                **({"speed": round(s.get("speed", sb["speed"] * mech["speed_factor"]), 3)} if is_mech[i] or "speed" in s else {})}
                               for i, s in enumerate(sb["scenes"])]
-    tts.synthesize(items, sb["voice"], sb["lang"], sb["speed"], work); step("tts", t)
+    skip_tts = bool(sb.get("skip_tts")) or os.environ.get("AMP_SKIP_TTS", "").strip() in {"1", "true", "yes"}
+    if skip_tts:
+        from .audio import SR
+        for i, sc in enumerate(sb["scenes"]):
+            dur = max(1.6, min(3.6, len(sc["narration"].split()) / 2.6))
+            n = int(dur * SR)
+            with wave.open(items[i]["out"], "wb") as fh:
+                fh.setnchannels(1); fh.setsampwidth(2); fh.setframerate(SR); fh.writeframes(b"\x00\x00" * n)
+        log["tts"] = "skipped"
+    else:
+        tts.synthesize(items, sb["voice"], sb["lang"], sb["speed"], work)
+    step("tts", t)
     pads = sb.get("pads", {})
     extra = [s.get("pause_after", mech["pause_s"] if is_mech[i] else 0.0) for i, s in enumerate(sb["scenes"])]
     t = time.time(); windows, total = audio.build_track([x["out"] for x in items], work / "vo.wav", extra=extra, **{k: pads[k] for k in ("lead", "gap", "tail") if k in pads}); step("audio_track", t)
     spans = audio.build_track.spans
-    t = time.time(); words, wsrc = align.words(work / "vo.wav", work / "words.json", work, sb["lang"],
-        fallback_scenes=[(s["narration"], *spans[i]) for i, s in enumerate(sb["scenes"])]); step("align", t)
+    fallback = [(s["narration"], *spans[i]) for i, s in enumerate(sb["scenes"])]
+    t = time.time()
+    if skip_tts:
+        words = align.spread_words(fallback); (work / "words.json").write_text(json.dumps(words)); wsrc = "skip_tts"
+    else:
+        words, wsrc = align.words(work / "vo.wav", work / "words.json", work, sb["lang"],
+            fallback_scenes=fallback)
+    step("align", t)
     log["word_timing_source"] = wsrc
     if not words: raise RuntimeError("no word timings - captions would be empty; refusing to render")
-    cap_style = sb.get("caption_style", "default")
+    cap_style = sb.get("caption_style") or "keyword_chunks"
     if cap_style == "keywords":
         cap_kw = captions.keyword_events(sb, windows, words)
     elif cap_style in {"keyword_chunks", "chunks"}:
@@ -46,7 +63,12 @@ def produce(sb_path, sb, out, dmin=45, dmax=90, verbose=False):
         cap_kw = None
     t = time.time(); cap = captions.build_ass(words, work / "captions.ass", total, style=cap_style, keywords=cap_kw)
     cap["words"] = len(words); cap["script_words"] = sum(len(s["narration"].split()) for s in sb["scenes"]); step("captions", t)
-    t = time.time(); lufs = audio.voice_process(work / "vo.wav", work / "vo_proc.wav"); af = "anull"; step("voice_fx+loudness", t)
+    t = time.time()
+    if skip_tts:
+        import shutil; shutil.copyfile(work / "vo.wav", work / "vo_proc.wav"); lufs = None
+    else:
+        lufs = audio.voice_process(work / "vo.wav", work / "vo_proc.wav")
+    af = "anull"; step("voice_fx+loudness", t)
     final_wav = work / "vo_proc.wav"
     if any(s.get("sfx") for s in sb["scenes"]) or sb.get("ambience") or sb.get("music"):
         t = time.time(); log["sfx"] = sfx.build(sb, windows, words, total, work / "fx.wav", ROOT)
