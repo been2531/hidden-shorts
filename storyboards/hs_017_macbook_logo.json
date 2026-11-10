@@ -4,7 +4,7 @@
  "lang": "en",
  "voice": "M1",
  "speed": 1.15,
- "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-14 10:00 KST (Sat); topic approved by owner (t159s693); schedule t163u/t164u daily batch; likeness checked 2026-11-10 against Apple Newsroom product photo (body shape only; mark is a rounded rectangle, not the Apple silhouette)",
+ "status": "DRAFT - hook likeness failed QA; held from Routinizer render while the hero is rebuilt",
  "title": "MacBook Logo: Why Is It Glowing Again? \ud83e\udd14",
  "title_kind": "news",
  "title_keywords": [
