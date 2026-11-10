@@ -20,8 +20,20 @@ Pattern reused from wt-pair1/packages/upload (resumable chunks) and GlobeFlip up
 import argparse, datetime as dt, json, os, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path as _TitlesPath
 import sys as _sys
-_sys.path.insert(0, str(_TitlesPath(__file__).resolve().parent))
+_TOOLS = _TitlesPath(__file__).resolve().parent
+_sys.path.insert(0, str(_TOOLS))
+_sys.path.insert(0, str(_TOOLS.parent))
 from titles import check_title, kind_from_meta
+from ytupload import (  # shared API layer; this file stays the Hidden CLI wrapper
+    Fail,
+    http as _http,
+    refresh_access_token,
+    check_channel as _yt_check_channel,
+    parse_publish_at,
+    build_video_body,
+    resumable_insert as _yt_resumable_insert,
+    upload_captions,
+)
 
 # Settings the Data API cannot set (or this token cannot): done by hand in YouTube Studio, same as Shorts Studio does
 STUDIO_ONLY = ["auto-dubbing: Settings > Channel > Advanced settings > 'Allow automatic dubbing' ON (+ optional 'Review before publishing') - channel-wide, not in the API",
@@ -42,54 +54,15 @@ VALID_CATEGORIES = {"1", "2", "10", "15", "17", "19", "20", "22", "23", "24", "2
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-class Fail(Exception):
-    def __init__(self, code, msg): super().__init__(msg); self.code = code
-
-
 def log(*a): print(*a, flush=True)
 
 
-# ---------- auth (no secret ever printed) ----------
-def _http(method, url, params=None, body=None, headers=None, raw=None, timeout=60):
-    if params: url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
-    data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
-    h = dict(headers or {})
-    if body is not None and raw is None: h.setdefault("content-type", "application/json; charset=UTF-8")
-    r = urllib.request.Request(url, data=data, method=method, headers=h)
-    try:
-        with urllib.request.urlopen(r, timeout=timeout) as resp:
-            txt = resp.read(); return resp.status, dict(resp.headers), (json.loads(txt) if txt else {})
-    except urllib.error.HTTPError as e:
-        txt = e.read()
-        try: j = json.loads(txt)
-        except Exception: j = {"raw": txt[:300].decode("utf-8", "replace")}
-        return e.code, dict(e.headers), j
-
-
 def access_token():
-    if not os.path.exists(TOKEN): raise Fail(3, f"token missing: {TOKEN}")
-    if not os.path.exists(CLIENT): raise Fail(3, f"OAuth client missing: {CLIENT}")
-    t = json.load(open(TOKEN)); j = json.load(open(CLIENT)); c = j.get("installed") or j.get("web") or j
-    if "refresh_token" not in t: raise Fail(3, "token file has no refresh_token")
-    form = urllib.parse.urlencode({"client_id": c["client_id"], "client_secret": c["client_secret"],
-                                   "refresh_token": t["refresh_token"], "grant_type": "refresh_token"}).encode()
-    st, _, r = _http("POST", "https://oauth2.googleapis.com/token", raw=form,
-                     headers={"content-type": "application/x-www-form-urlencoded"})
-    if st != 200 or "access_token" not in r:
-        raise Fail(3, f"token refresh failed: {r.get('error')} {r.get('error_description', '')} (re-auth: python3 tools/youtube_auth.py url)")
-    scopes = (r.get("scope") or t.get("scope") or "").split()
-    info = {"saved_at": t.get("savedAt"), "refresh_token_expires_in_days_at_save":
-            (int(t["refresh_token_expires_in"]) // 86400 if t.get("refresh_token_expires_in") else None)}
-    return r["access_token"], scopes, info
+    return refresh_access_token(TOKEN, CLIENT, reauth_hint="re-auth: python3 tools/youtube_auth.py url")
 
 
 def check_channel(at):
-    st, _, r = _http("GET", f"{API}/channels", {"part": "snippet", "mine": "true"}, headers={"authorization": "Bearer " + at})
-    if st != 200: raise Fail(5, f"channels.list failed: {st} {str(r)[:200]}")
-    ids = [(i["id"], i["snippet"]["title"]) for i in r.get("items", [])]
-    if not ids or ids[0][0] != EXPECT_CHANNEL_ID or len(ids) != 1:
-        raise Fail(4, f"CHANNEL CHECK FAIL: expected {EXPECT_CHANNEL_ID}, token has {ids} - aborting, nothing uploaded")
-    return ids[0]
+    return _yt_check_channel(at, EXPECT_CHANNEL_ID)
 
 
 # ---------- validation ----------
@@ -115,18 +88,6 @@ def validate_video(path, errors, warns):
     if not a: errors.append("no audio stream")
     if not (1 <= dur <= 180): errors.append(f"duration {dur:.1f}s outside Shorts range (<=180 s)")
     return info
-
-
-def parse_publish_at(kst_str, errors):
-    """'2026-11-05T22:00' (KST, no offset) or any ISO with offset -> UTC 'YYYY-MM-DDTHH:MM:SSZ'."""
-    if not kst_str: return None, None
-    try: t = dt.datetime.fromisoformat(kst_str.replace("Z", "+00:00"))
-    except ValueError: errors.append(f"publish_at not ISO: {kst_str!r}"); return None, None
-    if t.tzinfo is None: t = t.replace(tzinfo=KST)
-    utc = t.astimezone(dt.timezone.utc)
-    if utc < dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=30):
-        errors.append(f"publish_at {t.astimezone(KST):%Y-%m-%d %H:%M} KST is not >=30 min in the future")
-    return utc.strftime("%Y-%m-%dT%H:%M:%SZ"), t.astimezone(KST).strftime("%Y-%m-%d %H:%M KST")
 
 
 def validate_meta(m, errors, warns):
@@ -171,52 +132,12 @@ def validate_meta(m, errors, warns):
 
 
 def build_body(m, publish_utc):
-    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True,
-              "embeddable": True, "publicStatsViewable": True, "license": "youtube"}
-    if publish_utc: status["publishAt"] = publish_utc
-    snippet = {"title": m["title"], "description": m.get("description", ""), "tags": m.get("tags", []),
-               "categoryId": str(m["categoryId"]), "defaultLanguage": m.get("defaultLanguage", "en"),
-               "defaultAudioLanguage": m.get("defaultAudioLanguage", "en")}
-    body = {"snippet": snippet, "status": status}
-    if m.get("localizations"): body["localizations"] = m["localizations"]   # localized title/description (same set as the auto-dub languages)
-    return body
+    """Identical request body to the pre-extraction uploader (Routinizer diffs import this)."""
+    return build_video_body(m, publish_at_utc=publish_utc)
 
 
-# ---------- upload ----------
 def resumable_insert(at, path, body):
-    size = os.path.getsize(path)
-    st, h, r = _http("POST", f"{UPLOAD_API}/videos", {"uploadType": "resumable", "part": "snippet,status" + (",localizations" if "localizations" in body else "")}, body=body,
-                     headers={"authorization": "Bearer " + at, "x-upload-content-length": str(size), "x-upload-content-type": "video/mp4"})
-    loc = {k.lower(): v for k, v in h.items()}.get("location")
-    if st != 200 or not loc: raise Fail(5, f"upload init failed: {st} {str(r)[:300]}")
-    offset, attempt = 0, 0
-    with open(path, "rb") as f:
-        while True:
-            f.seek(offset); chunk = f.read(CHUNK)
-            st, h, r = _http("PUT", loc, raw=chunk, timeout=600, headers={
-                "authorization": "Bearer " + at, "content-length": str(len(chunk)),
-                "content-range": f"bytes {offset}-{offset + len(chunk) - 1}/{size}"})
-            if st in (200, 201): return r
-            if st == 308:
-                rng = {k.lower(): v for k, v in h.items()}.get("range")
-                offset = int(rng.split("-")[1]) + 1 if rng else 0; attempt = 0
-                log(f"  uploaded {100 * offset // size}%"); continue
-            if st >= 500 and attempt < 5:
-                attempt += 1; time.sleep(2 ** attempt)
-                st2, h2, _ = _http("PUT", loc, raw=b"", headers={"authorization": "Bearer " + at, "content-range": f"bytes */{size}"})
-                rng = {k.lower(): v for k, v in h2.items()}.get("range")
-                offset = int(rng.split("-")[1]) + 1 if (st2 == 308 and rng) else 0; continue
-            raise Fail(5, f"upload failed: {st} {str(r)[:300]}")
-
-
-def upload_captions(at, vid, srt_path, lang):
-    import uuid
-    bd = uuid.uuid4().hex; meta = json.dumps({"snippet": {"videoId": vid, "language": lang, "name": "English" if lang == "en" else lang, "isDraft": False}}).encode()
-    payload = (f"--{bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n".encode() + meta +
-               f"\r\n--{bd}\r\nContent-Type: application/x-subrip\r\n\r\n".encode() + open(srt_path, "rb").read() + f"\r\n--{bd}--\r\n".encode())
-    st, _, r = _http("POST", f"{UPLOAD_API}/captions", {"uploadType": "multipart", "part": "snippet"}, raw=payload,
-                     headers={"authorization": "Bearer " + at, "content-type": f"multipart/related; boundary={bd}"})
-    return r.get("id") if st == 200 else f"ERROR {st} {str(r)[:200]}"
+    return _yt_resumable_insert(at, path, body, log=log)
 
 
 def main():
