@@ -378,6 +378,8 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
     _clamp_explode(params)
     _hook_push_from_frame_zero(params)
     _enrich_camera_rhythm(params)
+    from .direction import apply_direction
+    apply_direction(params)
     return params
 
 def _key(d): return hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:12]
@@ -391,7 +393,7 @@ def resolve(sb, log=print):
             raw_params = dict(v.get("params") or {})
             if v.get("object"):   # reusable object/scene JSON (e.g. shotlib/objects/<name>.json for `assembly`); inline params override
                 v["params"] = {**json.loads((SHOTLIB / "objects" / f"{v['object']}.json").read_text()), **raw_params}
-            if (v.get("template") or "") == "assembly" or v.get("object"):
+            if (v.get("template") or "") in {"assembly", "direction"} or v.get("object"):
                 v["params"] = apply_house_look(v.get("params") or {}, scene, si, v, raw_params, sb)
             spec = {"template": v["template"], "params": v.get("params", {}), "seconds": v.get("seconds", 3.0), "width": v.get("width", W), "height": v.get("height", H), "fps": v.get("fps", FPS)}
             spec["version"] = _code_version(v["template"]); out = CACHE / "shots" / f"{v['template']}_{_key(spec)}"

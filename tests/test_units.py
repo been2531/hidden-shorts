@@ -566,6 +566,18 @@ def test_encoded_motion_helpers():
 
 
 
+def test_direction_defaults():
+    from amp.direction import apply_direction, GRAMMAR, check_direction
+    assert "hook" in GRAMMAR and "excursion" in GRAMMAR
+    p = apply_direction({"intro": {"start": 0.05, "end": 0.12, "stagger": 0.3}})
+    assert p["auto_frame"] is True and p["camera_rules"] is True
+    assert p["timeline"]["shake"] == 0 and p.get("outro")
+    plan = {"home_angle": "front", "beats": [
+        {"idx": 0, "angle": "front", "move": "push-in", "justified": True,
+         "path": [{"pos": [0, -10, 2]}, {"pos": [0, -9.4, 2]}, {"pos": [0, -8.8, 2]}]},
+    ]}
+    assert check_direction(plan)["ok"]
+
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for f in fs: f(); print("PASS", f.__name__)
