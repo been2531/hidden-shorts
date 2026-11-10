@@ -631,6 +631,20 @@ def test_postrender_gate():
         pth = write_alert(d, ["haze 40%"])
         assert "DRAFT" in P(pth).read_text()
 
+def test_video_review():
+    import tempfile
+    from pathlib import Path as P
+    from tools.video_review import checklist, write_review
+    text = checklist({"postrender": {"ok": True, "why": []},
+                      "qa": {"pass": True, "checks": {"camera_path_ok": True,
+                             "story_hook_assembled": True, "story_has_explode": True,
+                             "story_end_reassembled": True}}})
+    assert "PASS" in text and "Encoded-frame drift" in text
+    with tempfile.TemporaryDirectory() as d:
+        path = write_review({"postrender": {"ok": False, "why": ["haze 40%"]}}, P(d) / "r.md")
+        body = P(path).read_text()
+        assert "FAIL" in body and "Haze" in body
+
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for f in fs: f(); print("PASS", f.__name__)

@@ -142,6 +142,13 @@ def produce(sb_path, sb, out, dmin=45, dmax=90, verbose=False):
     if post and not post.get("ok"):
         log["publish_status"] = "DRAFT"
         log["alert"] = write_alert(out, post.get("why"), extra=f"attempts={len(attempts)}")
+    from tools.video_review import write_review
+    log["video_review"] = write_review(
+        {"prerender": log.get("prerender"), "postrender": post, "qa": rep,
+         "encoded_motion": (rep or {}).get("encoded_motion"),
+         "publish_status": log.get("publish_status")},
+        out / "video_review.md",
+    )
     log.update(windows=windows, total=round(total, 3), frames=n, captions=cap, qa=rep, spans=spans, wall_s=round(time.time() - t0, 2))
     (out / "render_log.json").write_text(json.dumps(log, indent=2, default=str))
     if verbose: print(json.dumps(log, indent=2, default=str))
