@@ -179,11 +179,87 @@ def form4_sale_value(xml_text):
     return total
 
 
+def normalize_form(form):
+    """Canonical SEC form id: 'SCHEDULE 13G/A' -> 'SC 13G/A'. Compare both sides with this."""
+    s = re.sub(r"\s+", " ", (form or "").strip())
+    s = re.sub(r"(?i)^SCHEDULE\s+", "SC ", s)
+    return s
+
+
+def canonical_form(form):
+    n = normalize_form(form)
+    if n.upper().startswith("424B"):
+        return n.upper()
+    for keep in FORM_KEEP:
+        if normalize_form(keep).casefold() == n.casefold():
+            return keep
+    return n
+
+
 def match_form(form):
-    form = (form or "").strip()
-    if form.startswith("424B"):
+    n = normalize_form(form)
+    if n.upper().startswith("424B"):
         return True
-    return form in FORM_KEEP
+    return any(normalize_form(k).casefold() == n.casefold() for k in FORM_KEEP)
+
+
+def normalize_accession(accn):
+    s = (accn or "").strip()
+    if re.fullmatch(r"\d{18}", s):
+        return f"{s[:10]}-{s[10:12]}-{s[12:]}"
+    return s
+
+
+def accession_from_url(url):
+    m = re.search(r"/edgar/data/\d+/(\d{18})(?:/|$)", url or "")
+    if m:
+        return normalize_accession(m.group(1))
+    m = re.search(r"/edgar/data/\d+/(\d{10}-\d{2}-\d{6})(?:/|$)", url or "")
+    if m:
+        return m.group(1)
+    return ""
+
+
+def edgar_cutoff_date(now, st):
+    """Inclusive filingDate floor: last successful EDGAR check's date, or now-7 days on first run."""
+    raw = st.get("last_edgar_check")
+    if raw:
+        try:
+            when = dt.datetime.fromisoformat(str(raw))
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=KST)
+            return when.astimezone(KST).date()
+        except ValueError:
+            pass
+    return now.astimezone(KST).date() - dt.timedelta(days=7)
+
+
+def seed_seen_filings(st, queue_path=None, notify_path=None):
+    """Mark accessions already in the queue (or notify log) as fired so they are not re-queued."""
+    if st.get("fired_accessions_seeded"):
+        return st
+    fired = st.setdefault("fired", {})
+    for path in (queue_path or QUEUE, notify_path or NOTIFY_SM):
+        try:
+            fh = open(path, encoding="utf-8")
+        except OSError:
+            continue
+        with fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    rec = json.loads(line)
+                except ValueError:
+                    continue
+                if rec.get("kind") != "filing":
+                    continue
+                accn = normalize_accession(rec.get("accession") or "") or accession_from_url(rec.get("url") or "")
+                if accn:
+                    fired[f"filing:{accn}"] = True
+    st["fired_accessions_seeded"] = True
+    return st
 
 
 def cik_for(ticker, table):
@@ -199,17 +275,27 @@ def filing_url(cik, accn, doc):
     return f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accn_fs}/{doc}"
 
 
-def eval_filings(ticker, cik, submissions, fetch_xml=None):
+def eval_filings(ticker, cik, submissions, fetch_xml=None, cutoff_date=None):
     recent = (submissions or {}).get("filings", {}).get("recent") or {}
     forms = recent.get("form") or []
     accns = recent.get("accessionNumber") or []
     docs = recent.get("primaryDocument") or []
+    dates = recent.get("filingDate") or []
     out = []
     for i, form in enumerate(forms):
-        accn = accns[i] if i < len(accns) else ""
+        accn = normalize_accession(accns[i] if i < len(accns) else "")
         doc = docs[i] if i < len(docs) else ""
+        filed = dates[i] if i < len(dates) else ""
+        if cutoff_date is not None:
+            try:
+                fd = dt.date.fromisoformat(str(filed)[:10])
+            except ValueError:
+                continue
+            if fd < cutoff_date:
+                continue
         url = filing_url(cik, accn, doc)
-        if form == "4":
+        rec_extra = {"filed": filed or None, "accession": accn or None}
+        if normalize_form(form) == "4" or (form or "").strip() == "4":
             if ticker.upper() not in FORM4_TICKERS or not fetch_xml:
                 continue
             try:
@@ -219,11 +305,12 @@ def eval_filings(ticker, cik, submissions, fetch_xml=None):
                 continue
             if val >= FORM4_MIN:
                 out.append({"ticker": ticker, "kind": "filing", "condition": f"form4_sale_{int(val)}",
-                            "price": None, "change_pct": None, "url": url})
+                            "price": None, "change_pct": None, "url": url, **rec_extra})
             continue
         if match_form(form):
-            out.append({"ticker": ticker, "kind": "filing", "condition": f"form_{form}",
-                        "price": None, "change_pct": None, "url": url})
+            canon = canonical_form(form)
+            out.append({"ticker": ticker, "kind": "filing", "condition": f"form_{canon}",
+                        "price": None, "change_pct": None, "url": url, **rec_extra})
     return out
 
 
@@ -248,6 +335,10 @@ def eval_earnings(wl, now):
 
 
 def fire_key(now, rec):
+    if rec.get("kind") == "filing":
+        accn = normalize_accession(rec.get("accession") or "") or accession_from_url(rec.get("url") or "")
+        if accn:
+            return f"filing:{accn}"
     return f"{now:%Y-%m-%d}:{rec['ticker']}:{rec['kind']}:{rec['condition']}"
 
 
@@ -257,6 +348,9 @@ def enqueue(rec, now, dry=False):
         "ticker": rec["ticker"], "kind": rec["kind"], "condition": rec["condition"],
         "price": rec.get("price"), "change_pct": rec.get("change_pct"), "url": rec.get("url"),
     }
+    if rec.get("kind") == "filing":
+        line["filed"] = rec.get("filed")
+        line["accession"] = rec.get("accession") or accession_from_url(rec.get("url") or "") or None
     if not dry:
         os.makedirs(os.path.dirname(QUEUE), exist_ok=True)
         with open(QUEUE, "a", encoding="utf-8") as f:
@@ -456,6 +550,8 @@ def scan_markets(now, st, wl, dry=False, fetch_chart_fn=fetch_chart, http=_http_
         notify_event(rec, now, dry=dry, notify=notify)
         new.append(rec)
     table = None
+    cutoff = edgar_cutoff_date(now, st)
+    edgar_ok = False
     for t in tickers_of(wl):
         snap = fetch_chart_fn(t)
         for rec in eval_price(snap, wl):
@@ -477,7 +573,8 @@ def scan_markets(now, st, wl, dry=False, fetch_chart_fn=fetch_chart, http=_http_
             scode, submissions = http(f"https://data.sec.gov/submissions/CIK{cik:010d}.json", SEC_UA, 30)
             if scode != 200:
                 continue
-            for rec in eval_filings(t, cik, submissions, fetch_xml=fetch_xml or _http_text):
+            edgar_ok = True
+            for rec in eval_filings(t, cik, submissions, fetch_xml=fetch_xml or _http_text, cutoff_date=cutoff):
                 k = fire_key(now, rec)
                 if k in fired:
                     continue
@@ -487,6 +584,8 @@ def scan_markets(now, st, wl, dry=False, fetch_chart_fn=fetch_chart, http=_http_
                 new.append(rec)
         except Exception as e:
             rz.log(NAME, f"edgar {t} {type(e).__name__}: {str(e)[:160]}")
+    if edgar_ok:
+        st["last_edgar_check"] = now.isoformat(timespec="seconds")
     return new
 
 
@@ -501,6 +600,7 @@ def tick(dry=False, now=None, notify=None, fetch_chart_fn=None, http=None, fetch
         st = json.load(open(state_path, encoding="utf-8"))
     except (OSError, ValueError):
         st = {}
+    seed_seen_filings(st)
     xsent = process_xposts(now, st, root=xposts_root or XPOSTS, dry=dry, notify=notify, gap_h=gap_h)
     scanned = []
     slot = due_scan_slot(now, st)

@@ -73,6 +73,10 @@ class T(unittest.TestCase):
         self.assertTrue(self.SW.match_form("8-K"))
         self.assertTrue(self.SW.match_form("424B5"))
         self.assertTrue(self.SW.match_form("SC 13G/A"))
+        self.assertTrue(self.SW.match_form("SCHEDULE 13G/A"))
+        self.assertTrue(self.SW.match_form("SCHEDULE 13D"))
+        self.assertTrue(self.SW.match_form("SCHEDULE 13D/A"))
+        self.assertEqual(self.SW.canonical_form("SCHEDULE 13G/A"), "SC 13G/A")
         self.assertFalse(self.SW.match_form("4"))
         recs = self.SW.eval_filings("ONDS", 1646188, {
             "filings": {"recent": {"form": ["4", "8-K"], "accessionNumber": ["0001-26-000001", "0001-26-000002"],
@@ -155,6 +159,112 @@ class T(unittest.TestCase):
         self.assertFalse(any(i.get("kind") == "x_intent" for i in self.notices))
         u = self.SW.intent_url("hello world")
         self.assertTrue(u.startswith("https://x.com/intent/tweet?text="))
+
+    def test_edgar_cutoff_accession_and_schedule_forms(self):
+        """Offline EDGAR scan: date cutoff, accession fire_key, SCHEDULE 13G/A, filed field."""
+        now = dt.datetime(2026, 11, 11, 7, 0, tzinfo=self.SW.KST)
+        submissions = {
+            "filings": {"recent": {
+                "form": ["10-K", "8-K", "8-K", "SCHEDULE 13G/A", "S-1", "8-K"],
+                "accessionNumber": [
+                    "0000000000-19-000001",
+                    "0000000000-26-000111",
+                    "0000000000-26-000222",
+                    "0000000000-26-000333",
+                    "0000000000-20-000444",
+                    "0000000000-26-000003",
+                ],
+                "primaryDocument": ["k.htm", "a.htm", "b.htm", "c.htm", "s.htm", "old.htm"],
+                "filingDate": ["2019-03-01", "2026-11-11", "2026-11-11", "2026-11-11", "2020-01-15", "2026-11-03"],
+            }}
+        }
+        table = {
+            "0": {"ticker": "ONDS", "cik_str": 1646188},
+            "1": {"ticker": "PLTR", "cik_str": 1321655},
+            "2": {"ticker": "PL", "cik_str": 1},
+            "3": {"ticker": "BE", "cik_str": 2},
+            "4": {"ticker": "COHR", "cik_str": 3},
+        }
+        empty = {"filings": {"recent": {"form": [], "accessionNumber": [], "primaryDocument": [], "filingDate": []}}}
+
+        def http(url, ua, timeout=30):
+            if "company_tickers" in url:
+                return 200, table
+            if "CIK0001646188" in url:
+                return 200, submissions
+            return 200, empty
+
+        def fc(t):
+            return {"ticker": t, "price": 200, "prev_close": 201, "change_pct": -0.5, "high_5d": 202}
+
+        # Seed one already-queued 8-K from a url-only (pre-accession-field) queue line.
+        qpath = os.path.join(self.d, "ai_queue", "stock_manager.jsonl")
+        seeded_url = "https://www.sec.gov/Archives/edgar/data/1646188/000000000026000111/a.htm"
+        with open(qpath, "w", encoding="utf-8") as f:
+            f.write(json.dumps({
+                "ts": "2026-11-11T01:00:00+09:00", "ticker": "ONDS", "kind": "filing",
+                "condition": "form_8-K", "price": None, "change_pct": None, "url": seeded_url,
+            }) + "\n")
+
+        self.SW.tick(dry=False, now=now, notify=self.fake_notify, fetch_chart_fn=fc, http=http,
+                     fetch_xml=lambda u: FORM4_SMALL, watchlist_path=self.wl_path, xposts_root=self.xp)
+        lines = [json.loads(l) for l in open(qpath, encoding="utf-8") if l.strip()]
+        filings = [l for l in lines if l.get("kind") == "filing"]
+        accns = [l.get("accession") or self.SW.accession_from_url(l.get("url") or "") for l in filings]
+        # old 2019/2020 filings and the Nov 3 (outside first-run 7-day window) are skipped
+        self.assertNotIn("0000000000-19-000001", accns)
+        self.assertNotIn("0000000000-20-000444", accns)
+        self.assertNotIn("0000000000-26-000003", accns)
+        # seeded accession is not re-queued; the other same-day 8-K and SCHEDULE 13G/A are
+        self.assertEqual(accns.count("0000000000-26-000111"), 1)
+        self.assertEqual(accns.count("0000000000-26-000222"), 1)
+        self.assertEqual(accns.count("0000000000-26-000333"), 1)
+        self.assertEqual(len(filings), 3)
+        self.assertTrue(any(l.get("condition") == "form_SC 13G/A" for l in filings))
+        fresh = [l for l in filings if l.get("accession") in ("0000000000-26-000222", "0000000000-26-000333")]
+        self.assertTrue(all("filed" in l and l["filed"] for l in fresh))
+        self.assertTrue(all(l["filed"].startswith("2026-11-11") for l in fresh))
+        # two same-day 8-Ks: seeded one plus the new 000222 (both dated 2026-11-11)
+        eightks = [l for l in filings if l.get("condition") == "form_8-K"]
+        self.assertEqual({self.SW.normalize_accession(l.get("accession") or self.SW.accession_from_url(l.get("url") or ""))
+                          for l in eightks},
+                         {"0000000000-26-000111", "0000000000-26-000222"})
+
+        # Next day: same accessions in-window must not re-queue
+        now2 = dt.datetime(2026, 11, 12, 1, 0, tzinfo=self.SW.KST)
+        self.SW.tick(dry=False, now=now2, notify=self.fake_notify, fetch_chart_fn=fc, http=http,
+                     fetch_xml=lambda u: FORM4_SMALL, watchlist_path=self.wl_path, xposts_root=self.xp)
+        lines2 = [json.loads(l) for l in open(qpath, encoding="utf-8") if l.strip()]
+        self.assertEqual(len([l for l in lines2 if l.get("kind") == "filing"]), 3)
+
+        # A new same-form 8-K (new accession) still queues once
+        submissions["filings"]["recent"]["form"].append("8-K")
+        submissions["filings"]["recent"]["accessionNumber"].append("0000000000-26-000555")
+        submissions["filings"]["recent"]["primaryDocument"].append("d.htm")
+        submissions["filings"]["recent"]["filingDate"].append("2026-11-12")
+        now3 = dt.datetime(2026, 11, 12, 7, 0, tzinfo=self.SW.KST)
+        self.SW.tick(dry=False, now=now3, notify=self.fake_notify, fetch_chart_fn=fc, http=http,
+                     fetch_xml=lambda u: FORM4_SMALL, watchlist_path=self.wl_path, xposts_root=self.xp)
+        lines3 = [json.loads(l) for l in open(qpath, encoding="utf-8") if l.strip()]
+        filings3 = [l for l in lines3 if l.get("kind") == "filing"]
+        accns3 = [l.get("accession") or self.SW.accession_from_url(l.get("url") or "") for l in filings3]
+        self.assertEqual(accns3.count("0000000000-26-000555"), 1)
+        self.assertEqual(len(filings3), 4)
+        # Yahoo price triggers must still fire on a later slot when the rule hits
+        def fc_hit(t):
+            if t == "ONDS":
+                return {"ticker": "ONDS", "price": 4.50, "prev_close": 5.0, "change_pct": -10.0, "high_5d": 5.2}
+            return {"ticker": t, "price": 200, "prev_close": 201, "change_pct": -0.5, "high_5d": 202}
+        now4 = dt.datetime(2026, 11, 13, 1, 0, tzinfo=self.SW.KST)
+        n_before = len(lines3)
+        self.SW.tick(dry=False, now=now4, notify=self.fake_notify, fetch_chart_fn=fc_hit, http=http,
+                     fetch_xml=lambda u: FORM4_SMALL, watchlist_path=self.wl_path, xposts_root=self.xp)
+        lines4 = [json.loads(l) for l in open(qpath, encoding="utf-8") if l.strip()]
+        new_lines = lines4[n_before:]
+        self.assertTrue(any(l.get("kind") == "price" and l.get("ticker") == "ONDS" for l in new_lines))
+        self.assertFalse(any(l.get("kind") == "filing" and l.get("accession") == "0000000000-26-000555" for l in new_lines))
+
+
 
 
 if __name__ == "__main__":
