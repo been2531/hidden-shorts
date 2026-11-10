@@ -212,7 +212,26 @@ export async function build(S, p) {
   // extras: paper sheet + ink stroke (the "it writes" payoff), keyed alpha/grow
   const extras = (p.extras || []).map(x => {
     if (x.type === 'sheet') { const m = K.toon(x.color ?? [0.97, 0.96, 0.93], { rough: 0.9 }); m.transparent = true;
-      const o = new THREE.Mesh(new THREE.BoxGeometry(...(x.size ?? [6, 4, 0.02])), m); o.position.set(...(x.pos ?? [0, 0, -0.22])); o.receiveShadow = true; S.scene.add(o); return { x, o, m }; }
+      if (x.ruled) {
+        const cv = document.createElement('canvas'); cv.width = 512; cv.height = 768;
+        const cg = cv.getContext('2d');
+        cg.fillStyle = '#f3eee3'; cg.fillRect(0, 0, 512, 768);
+        cg.fillStyle = '#ddd4c4'; cg.fillRect(24, 24, 464, 52);
+        cg.fillStyle = '#cfc6b6';
+        for (let i = 0; i < 5; i++) cg.fillRect(40 + i * 86, 36, 64, 26);
+        cg.strokeStyle = '#c4b8a6'; cg.lineWidth = 2;
+        for (let r = 0; r < 15; r++) {
+          cg.fillStyle = '#b7ad9c';
+          cg.fillRect(36, 106 + r * 40, 18, 11);
+          for (let c = 0; c < 5; c++) {
+            cg.beginPath(); cg.arc(118 + c * 72, 112 + r * 40, 9, 0, Math.PI * 2); cg.stroke();
+          }
+        }
+        const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; m.map = map;
+      }
+      const o = new THREE.Mesh(new THREE.BoxGeometry(...(x.size ?? [6, 4, 0.02])), m); o.position.set(...(x.pos ?? [0, 0, -0.22]));
+      if (x.rot) o.rotation.set(x.rot[0] * D, x.rot[1] * D, x.rot[2] * D);
+      o.receiveShadow = true; S.scene.add(o); return { x, o, m }; }
     if (x.type === 'stroke') { const m = K.toon(x.color ?? [0.05, 0.12, 0.55], { rough: 0.5 }); m.transparent = true;
       const o = K.tube(S.scene, x.pts, x.r ?? 0.03, m, { seg: x.seg ?? 200, radial: 6 }); o.castShadow = false; return { x, o, m }; }
     if (x.type === 'coin') {

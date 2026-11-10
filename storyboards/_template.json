@@ -1,5 +1,5 @@
 {
-  "_doc": "Template for future Hidden Systems everyday episodes (benchmark 2026-11-10). Copy, fill, then run: python3 tools/storyboard_check.py storyboards/<id>.json",
+  "_doc": "Template for future Hidden Systems episodes (benchmark 2026-11-10). Copy, fill, then run: python3 tools/storyboard_check.py storyboards/<id>.json. Story spine: open on a sourced event, controversy, or rule, then unpack the hidden mechanism. Do not lead with a generic product tour.",
   "id": "hs_000_example",
   "brand": "hidden_systems",
   "lang": "en",
@@ -46,11 +46,12 @@
     "name": "assembly",
     "object": "shotlib/objects/ballpoint_pen.json",
     "loop": "last line runs into first; last frame = first frame",
-    "hook": "1s in-use action on cream, then a slow push-in; explode/x-ray by 1.0-1.5s",
+    "hook": "1s in-use action that stages the sourced issue on cream, then a slow push-in; explode/x-ray by 1.0-1.5s",
     "explode": "ghost outer shell, parts stay near home, subject fills 60-80% of frame height",
     "scale": "optional beat scale_cue=coin|hand|in_use on the same cream (no boxed label)",
     "ending": "last 2–3 s: leftover fact + a question, then the unfinished loop line",
-    "caption_frame": "keep captions at margin_v 520-560; frame the focus in y 300-1250 so it does not sit under the caption (a long object may extend behind the band)"
+    "caption_frame": "keep captions at margin_v 520-560; frame the focus in y 300-1250 so it does not sit under the caption (a long object may extend behind the band)",
+    "spine": "Open on a sourced event, controversy, or rule, then unpack the hidden mechanism. Do not lead with a generic product tour."
   },
   "scenes": [
     {

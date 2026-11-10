@@ -2,6 +2,14 @@
 
 NOT YET BUILT. Slot: 2026-11-16T19:00, playlist breaks / PLRwo7bvTbNNI.
 
+
+## Story spine
+Open on the sourced Brooklyn fire story (deaths, official investigation, the
+line that the cause is not yet determined), then unpack the hidden mechanism
+of a generic e-bike / lithium-ion pack (thermal runaway as a general
+illustration). Do not lead with a generic battery tour. NEVER assert the
+Sunset Park fire's cause.
+
 ## Hard constraint
 NEVER attribute the Sunset Park, Brooklyn fire’s cause. It is under investigation.
 Official line (Mayor / FDNY, 2026-11-05): “It is still too early for us to determine the cause of this fire.” Fire marshals are investigating; findings will be shared when finalized.

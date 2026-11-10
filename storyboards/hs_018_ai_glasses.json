@@ -4,22 +4,21 @@
   "lang": "en",
   "voice": "M1",
   "speed": 1.15,
-  "status": "DRAFT - held until preview passes Routinizer 19/19 and wayfarer likeness rebuild (no cream cylinder); do not render/upload",
-  "title": "AI Glasses: What's Hidden In The Arms? 🤔",
+  "status": "DRAFT - CSAT-primary rewrite; held until preview passes Routinizer 19/19 and wayfarer likeness (camera+LED at hinge, temple slit, exam-desk hook); do not render/upload",
+  "title": "AI Glasses: Why Did the CSAT Ban Them? 🤔",
   "title_kind": "news",
   "title_keywords": [
     "AI Glasses"
   ],
   "title_keywords_secondary": [
-    "intelligent eyewear",
-    "Gemini",
-    "Samsung",
-    "Google",
-    "Gentle Monster"
+    "CSAT",
+    "Suneung",
+    "smart glasses",
+    "Korea"
   ],
   "title_alternatives": [
-    "AI Glasses: How Do They See For You? 🤔",
-    "Smart Glasses: What's Inside The Frame? 🤔"
+    "AI Glasses: Banned at Korea's CSAT? 🤔",
+    "Smart Glasses: Why Did Korea's Exam Ban Them? 🤔"
   ],
   "title_rule": "news: keyword first, one question, 🤔; 40 chars",
   "caption_style": "keyword_chunks",
@@ -62,7 +61,7 @@
       "storyboards/hs_018_ai_glasses/ref_samsung_unpacked.jpg"
     ],
     "checked": true,
-    "notes": "Compared 1080 captioned hook/explode/end stills with Samsung Newsroom photos from Google I/O 2026 and Galaxy Unpacked London (July 22, 2026). Generic dark rounded-rectangular frames with slightly thicker temples; no Gentle Monster / Warby Parker / Samsung / Google wordmarks or logos. Camera at a front corner and speaker grilles are recognizable smart-glasses cues. Battery and compute-board placement inside the arms is illustrative."
+    "notes": "WIP rebuild: black acetate wayfarer, camera + LED at the right hinge corner, speaker slits on the temples, glasses resting on a generic answer sheet for the hook. Re-check hook/explode/end stills against a real smart-glasses product photo (no logos) before READY / 19/19."
   },
   "format": {
     "name": "assembly",
@@ -71,56 +70,86 @@
     ],
     "master_seconds": 39.0,
     "loop": "soft: last unfinished line runs into line 1; last frame = first assembled hero",
-    "hook": "1s in-use (temple touch zone pulses, camera winks) on cream, then a slow push-in; ghost explode at 1.2s",
+    "hook": "1s in-use: generic glasses on a generic answer sheet, camera LED blinks, then a slow push-in; ghost explode at 1.2s",
     "explode": "ghost rims and temples, camera/speakers/battery/board stay near home, subject fills 60-80% of frame height",
     "ending": "last 2–3 s: leftover fact + a question, then the unfinished loop line",
-    "caption_frame": "keep captions at margin_v 540; frame the focus in y 300-1250"
+    "caption_frame": "keep captions at margin_v 540; frame the focus in y 300-1250",
+    "spine": "Open on Korea's CSAT smart-glasses rule (sourced), then unpack the hidden camera and speakers."
   },
   "style": {
     "owner_note": "clean crisp 3D on cream, captions lower third only, keyword chunks 2-5 words, no camera shake; own generic glasses geometry with no logo/text"
   },
-  "ip_notes": "own procedural generic rectangular glasses (no brand, logo or text). Shape loosely referenced from Samsung Newsroom product photos of Gentle Monster and Warby Parker intelligent eyewear without copying either silhouette or wordmark. Camera existence and over-ear speakers are official; exact placement of camera, speakers, battery and Snapdragon board is illustrative.",
+  "ip_notes": "Own procedural generic wayfarer-like glasses (no brand, logo or text). Camera lens and status LED sit together at the right hinge corner; speakers are slits on the temple arms. Exact placement is illustrative. The desk sheet is a generic OMR-style form, not an official CSAT answer sheet.",
   "sources": [
     {
-      "id": "SAMSUNG_IO",
-      "url": "https://news.samsung.com/global/samsung-and-google-give-first-look-at-new-intelligent-eyewear",
+      "id": "KICE_SCHEDULE",
+      "url": "https://www.suneung.re.kr/sub/info.do?m=0201&s=suneung",
       "accessed": "2026-11-10",
-      "used_for": "Samsung Newsroom May 20, 2026: Samsung and Google unveiled intelligent eyewear at Google I/O 2026 with Gentle Monster and Warby Parker; companion to a phone; voice help, navigation, summarized notifications, real-time translations matching the speaker's voice, translate text in line of sight, capture photos; first collections scheduled to launch this fall in select markets."
+      "used_for": "KICE CSAT timetable page: 2027 school-year CSAT on 2026-11-19 (Thu). Entry by 08:10. Period 1 Korean 08:40-10:00; period 2 math 10:30-12:10; period 3 English 13:10-14:20; period 4 Korean history and inquiry 14:50-16:37; optional period 5 second foreign language/Hanja 17:05-17:45. Used for the date and the all-day / about-eight-hour gloss (08:40 to 16:37 is 7 h 57 min for required subjects)."
     },
     {
-      "id": "GOOGLE_IO",
-      "url": "https://blog.google/products-and-platforms/platforms/android/android-xr-io-2026/",
+      "id": "KICE_RULES",
+      "url": "https://www.suneung.re.kr/sub/info.do?m=0104&s=suneung",
       "accessed": "2026-11-10",
-      "used_for": "Google Android XR blog May 19, 2026: two types — audio glasses (spoken help, launching first later this fall) and display glasses (later); say Hey Google or tap the side of the frame; ask about what you see; navigation; calls/texts; over-ear speakers; photos; real-time translation; pairs with Android and iOS."
+      "used_for": "KICE student instructions: every electronic device is principally banned from the exam hall regardless of whether it is used during the test. Items with communication (including Bluetooth) or payment functions include phones, smartwatches, smart glasses (스마트안경), tablets, earphones, and similar devices. If unavoidably brought in, they must be submitted before period 1 starts; not submitting is treated as cheating. Returned after all chosen subjects end. Entry by 08:10."
+    },
+    {
+      "id": "KICE_PLAN",
+      "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=106592&lev=0&m=020402",
+      "accessed": "2026-11-10",
+      "used_for": "Ministry of Education board posting the KICE 2027 CSAT detailed implementation plan (공고 2026-06-30 / plan dated 2026-07-01, 제2026-91호): test date 2026-11-19 (Thu)."
+    },
+    {
+      "id": "MOE_FACTCHECK",
+      "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148974728",
+      "accessed": "2026-11-10",
+      "used_for": "Korea.kr Ministry of Education policy briefing, 2026-11-02, '스마트 안경, 착용만 해도 부정행위일까?': wearing smart glasses during the test even without using them voids that year's exam and revokes next year's eligibility; mere possession or bringing them in voids that year's exam; refusing a proctor's request to check the glasses can, after review, void that year's exam and next year's eligibility; planned cheating can lead to a criminal complaint or referral for investigation; the same strengthened measures are recommended for university-specific exams."
     },
     {
       "id": "SAMSUNG_UNPACKED",
       "url": "https://news.samsung.com/global/samsung-brings-galaxy-ecosystem-into-everyday-eyewear",
       "accessed": "2026-11-10",
-      "used_for": "Samsung Newsroom July 22, 2026 (Galaxy Unpacked, London): up to nine hours on a single charge with up to seven additional full charges from the charging case; built-in camera; Snapdragon AR1 Gen1 Platform; touch interaction, connectivity. Battery life footnote: varies by network, features, settings."
+      "used_for": "Samsung Newsroom July 22, 2026 (Galaxy Unpacked, London): built-in camera; up to nine hours on a charge plus up to seven more from the case; Snapdragon AR1 Gen1. Used only for the existence of a built-in camera. Placement in the animation is illustrative."
+    },
+    {
+      "id": "GOOGLE_IO",
+      "url": "https://blog.google/products-and-platforms/platforms/android/android-xr-io-2026/",
+      "accessed": "2026-11-10",
+      "used_for": "Google Android XR blog May 19, 2026: over-ear speakers for private sound. Used for speaker existence; slit placement on the temple is illustrative."
+    },
+    {
+      "id": "SAMSUNG_IO",
+      "url": "https://news.samsung.com/global/samsung-and-google-give-first-look-at-new-intelligent-eyewear",
+      "accessed": "2026-11-10",
+      "used_for": "Samsung Newsroom May 20, 2026: Samsung and Google unveiled intelligent eyewear at Google I/O 2026. Kept as background; not the spine of this episode."
     }
   ],
   "fact_notes": [
-    "'These look like ordinary glasses — until you tap the arm' = GOOGLE_IO (tap the side of the frame). Visual tap pulse is illustrative.",
-    "'Samsung and Google showed them at I/O with Gentle Monster and Warby Parker' = SAMSUNG_IO / GOOGLE_IO.",
-    "'The first models are audio glasses. Gemini talks in your ear, not on a screen' = GOOGLE_IO (audio glasses launching first; display glasses later).",
-    "'Say Hey Google, or tap the frame, to ask about what you see' = GOOGLE_IO.",
-    "'A camera in the frame gives the model visual context' = SAMSUNG_UNPACKED (built-in camera). Placement on the corner is estimated.",
-    "'Tiny speakers sit near your ears' = GOOGLE_IO (private over-ear speakers). Placement estimated.",
-    "'A Snapdragon chip handles the live help' = SAMSUNG_UNPACKED (Snapdragon AR1 Gen1). Board placement inside the arm is illustrative.",
-    "'a charge lasts up to nine hours, plus seven more in the case' = SAMSUNG_UNPACKED (up to nine hours; up to seven additional full charges).",
-    "'Display glasses come later' = GOOGLE_IO.",
-    "Do not claim the first models have a display/HUD. Do not invent prices or a confirmed US preorder date from secondary press.",
-    "Visual: generic dark frames; no brand wordmarks."
+    "Spine: open on Korea's CSAT smart-glasses rule, then unpack the hidden camera and speakers.",
+    "'Ordinary glasses on an answer sheet — until the camera blinks' = visual staging of the CSAT rule (KICE_RULES). The sheet is a generic form, not an official CSAT paper. The LED blink is illustrative; a built-in camera exists per SAMSUNG_UNPACKED.",
+    "'Korea's CSAT treats them like a phone' / 'banned list with phones' = KICE_RULES (스마트안경 listed with 휴대폰, 스마트워치, 태블릿, 이어폰).",
+    "'The CSAT, or Suneung, is Korea's all-day college exam' = KICE_SCHEDULE (entry 08:10; required subjects 08:40-16:37; optional fifth period to 17:45). Do not call it a hard '8-hour exam' in VO; description may say about eight hours from first subject to last required period (7 h 57 min).",
+    "'This year's CSAT is on November nineteenth' = KICE_SCHEDULE and KICE_PLAN (2026-11-19, Thursday, 2027 school-year CSAT).",
+    "'Every electronic device is banned, used or not' = KICE_RULES (시험 중 활용 여부 및 기능과 무관하게 모든 전자기기는 원칙적으로 시험장 반입이 금지됨).",
+    "'Hand them over before period one' = KICE_RULES (1교시 시작 전에 제출; 미제출 시 부정행위).",
+    "'A camera that can see the paper' = SAMSUNG_UNPACKED (built-in camera) plus a capability reading from placement. Do not claim a specific cheating incident.",
+    "'Speakers in the arms can talk privately in your ear' = GOOGLE_IO (over-ear speakers). Placement illustrative.",
+    "'Keep them, and that year's exam can be voided' = MOE_FACTCHECK (반입·단순 소지 시 당해 시험 무효). Also follows KICE_RULES (not submitting before period 1 is cheating).",
+    "'Wear them, and next year's sitting can be lost too' = MOE_FACTCHECK (착용 포함 사용 시 당해 시험 무효와 다음 해 응시자격 박탈).",
+    "'Refuse a proctor's check, and it can count as cheating' = MOE_FACTCHECK (확인 요구 불응 시 심의를 통해 당해 시험 무효 및 다음 해 응시자격 박탈).",
+    "'Same checks were recommended for university exams' = MOE_FACTCHECK (대학별 고사에도 적용이 권고). Say recommended, not already required everywhere.",
+    "'Planned cheating can bring a criminal complaint' = MOE_FACTCHECK (고발·수사의뢰 등 형사 처벌까지 이루어질 수 있습니다). Use 'can', not 'will'.",
+    "Do not state that the cheating ban has already been lengthened from one year to three. Yonhap (2026-10-29) reported the ministry is seeking / pushing that change; it is not treated here as in force.",
+    "Do not claim the first shipping models have a display/HUD. Do not invent prices. Visual: generic dark frames; no brand wordmarks."
   ],
   "scenes": [
     {
-      "narration": "These look like ordinary glasses — until you tap the arm.",
-      "caption": "tap the arm",
-      "source": "GOOGLE_IO",
+      "narration": "Ordinary glasses on an answer sheet — until the camera blinks.",
+      "caption": "until the camera blinks",
+      "source": "KICE_RULES",
       "visual": {
         "type": "shot",
-        "label": "hook_tap",
+        "label": "hook_exam",
         "template": "assembly",
         "object": "ai_glasses",
         "seconds": 3.2,
@@ -148,12 +177,12 @@
       "action": "in_use"
     },
     {
-      "narration": "In May, Samsung and Google showed them at I/O.",
-      "caption": "Samsung Google I/O",
-      "source": "SAMSUNG_IO",
+      "narration": "That is why Korea's CSAT treats them like a phone.",
+      "caption": "treated like a phone",
+      "source": "KICE_RULES",
       "visual": {
         "type": "shot",
-        "label": "explode_overview",
+        "label": "csat_like_phone",
         "template": "assembly",
         "object": "ai_glasses",
         "seconds": 2.8,
@@ -175,12 +204,12 @@
       ]
     },
     {
-      "narration": "Gentle Monster and Warby Parker joined the reveal.",
-      "caption": "partners at the reveal",
-      "source": "SAMSUNG_IO",
+      "narration": "The CSAT, or Suneung, is Korea's all-day college exam.",
+      "caption": "Korea's all-day exam",
+      "source": "KICE_SCHEDULE",
       "visual": {
         "type": "shot",
-        "label": "partners",
+        "label": "suneung_all_day",
         "template": "assembly",
         "object": "ai_glasses",
         "seconds": 2.6,
@@ -202,12 +231,12 @@
       ]
     },
     {
-      "narration": "The first models shipping are audio glasses.",
-      "caption": "audio glasses first",
-      "source": "GOOGLE_IO",
+      "narration": "This year's CSAT is on November nineteenth.",
+      "caption": "November nineteenth",
+      "source": "KICE_SCHEDULE",
       "visual": {
         "type": "shot",
-        "label": "audio_first",
+        "label": "date_nov19",
         "template": "assembly",
         "object": "ai_glasses",
         "seconds": 2.3,
@@ -229,12 +258,12 @@
       ]
     },
     {
-      "narration": "Gemini talks in your ear, not on a screen.",
-      "caption": "Gemini in your ear",
-      "source": "GOOGLE_IO",
+      "narration": "Smart glasses sit on the banned list with phones.",
+      "caption": "banned with phones",
+      "source": "KICE_RULES",
       "visual": {
         "type": "shot",
-        "label": "gemini_ear",
+        "label": "banned_with_phones",
         "template": "assembly",
         "object": "ai_glasses",
         "seconds": 2.6,
@@ -256,12 +285,12 @@
       ]
     },
     {
-      "narration": "They pair as a companion to your phone.",
-      "caption": "companion to your phone",
-      "source": "GOOGLE_IO",
+      "narration": "Every electronic device is banned, used or not.",
+      "caption": "banned, used or not",
+      "source": "KICE_RULES",
       "visual": {
         "type": "shot",
-        "label": "phone_companion",
+        "label": "banned_used_or_not",
         "template": "assembly",
         "object": "ai_glasses",
         "seconds": 2.4,
@@ -283,12 +312,12 @@
       ]
     },
     {
-      "narration": "Say Hey Google, or tap the frame, to ask about what you see.",
-      "caption": "Hey Google or tap",
-      "source": "GOOGLE_IO",
+      "narration": "Bring them in, and hand them over before period one.",
+      "caption": "hand them over",
+      "source": "KICE_RULES",
       "visual": {
         "type": "shot",
-        "label": "hey_google",
+        "label": "hand_over",
         "template": "assembly",
         "object": "ai_glasses",
         "seconds": 3.2,
@@ -310,8 +339,8 @@
       ]
     },
     {
-      "narration": "A built-in camera in the frame gives the model visual context.",
-      "caption": "camera in the frame",
+      "narration": "Hidden inside: a camera that can see the paper.",
+      "caption": "camera sees the paper",
       "source": "SAMSUNG_UNPACKED",
       "visual": {
         "type": "shot",
@@ -337,9 +366,9 @@
       ]
     },
     {
-      "narration": "Tiny speakers sit near your ears for private sound.",
-      "caption": "speakers by your ears",
-      "source": "SAMSUNG_UNPACKED",
+      "narration": "Speakers in the arms can talk privately in your ear.",
+      "caption": "speakers in the arms",
+      "source": "GOOGLE_IO",
       "visual": {
         "type": "shot",
         "label": "speakers",
@@ -364,12 +393,12 @@
       ]
     },
     {
-      "narration": "A Snapdragon chip inside the arm handles the live help.",
-      "caption": "Snapdragon chip",
-      "source": "SAMSUNG_UNPACKED",
+      "narration": "Keep them, and that year's exam can be voided.",
+      "caption": "that year voided",
+      "source": "MOE_FACTCHECK",
       "visual": {
         "type": "shot",
-        "label": "soc_close",
+        "label": "year_voided",
         "template": "assembly",
         "object": "ai_glasses",
         "seconds": 2.5,
@@ -391,12 +420,12 @@
       ]
     },
     {
-      "narration": "Samsung says a single charge lasts up to nine hours.",
-      "caption": "nine hours a charge",
-      "source": "SAMSUNG_UNPACKED",
+      "narration": "Wear them, and next year's sitting can be lost too.",
+      "caption": "next year lost too",
+      "source": "MOE_FACTCHECK",
       "visual": {
         "type": "shot",
-        "label": "nine_hours",
+        "label": "next_year",
         "template": "assembly",
         "object": "ai_glasses",
         "seconds": 2.8,
@@ -418,12 +447,12 @@
       ]
     },
     {
-      "narration": "The charging case holds seven more full charges.",
-      "caption": "seven more in the case",
-      "source": "SAMSUNG_UNPACKED",
+      "narration": "Refuse a proctor's check, and it can count as cheating.",
+      "caption": "refuse a check",
+      "source": "MOE_FACTCHECK",
       "visual": {
         "type": "shot",
-        "label": "case_charges",
+        "label": "refuse_check",
         "template": "assembly",
         "object": "ai_glasses",
         "seconds": 2.4,
@@ -445,12 +474,12 @@
       ]
     },
     {
-      "narration": "Audio glasses launch first, later this fall.",
-      "caption": "launch later this fall",
-      "source": "GOOGLE_IO",
+      "narration": "The same checks were recommended for university exams.",
+      "caption": "university exams too",
+      "source": "MOE_FACTCHECK",
       "visual": {
         "type": "shot",
-        "label": "launch_fall",
+        "label": "university_exams",
         "template": "assembly",
         "object": "ai_glasses",
         "seconds": 2.6,
@@ -472,12 +501,12 @@
       ]
     },
     {
-      "narration": "Display glasses are planned for later.",
-      "caption": "display glasses later",
-      "source": "GOOGLE_IO",
+      "narration": "Officials say planned cheating can bring a criminal complaint.",
+      "caption": "a criminal complaint",
+      "source": "MOE_FACTCHECK",
       "visual": {
         "type": "shot",
-        "label": "display_later",
+        "label": "criminal_complaint",
         "template": "assembly",
         "object": "ai_glasses",
         "seconds": 2.0,
@@ -499,9 +528,9 @@
       ]
     },
     {
-      "narration": "Would you wear a computer on your face? So now you know why",
+      "narration": "Would you sit that exam with a camera this close? So now you know why",
       "caption": "so now you know why",
-      "source": "GOOGLE_IO",
+      "source": "KICE_RULES",
       "visual": {
         "type": "shot",
         "label": "loop_reassembled",
@@ -524,10 +553,10 @@
           "gain_db": -26
         }
       ],
-      "ending_question": "Would you wear a computer on your face?"
+      "ending_question": "Would you sit that exam with a camera this close?"
     }
   ],
-  "firstComment": "Would you wear a computer on your face?",
+  "firstComment": "Korea's CSAT can void your exam just for wearing smart glasses. Would you risk it?",
   "playlist": [
     "future"
   ]

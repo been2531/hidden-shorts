@@ -13,6 +13,24 @@ Existing house rules stay: no camera shake, no boxed labels or underlines,
 captions in the lower third, clean crisp 3D on cream, slow mechanism holds,
 beats 1.5–4.0 s, sourced facts with estimates marked.
 
+## 0. Story spine
+
+Every episode opens on a real issue or story — a sourced event, controversy,
+or rule — and then unpacks the hidden mechanism behind it. Do not lead with
+a generic product tour or a feature list. The first beats should name the
+issue and cite a source; later beats show how the object works and why that
+issue exists. The hook picture should stage the issue within 1.5 s when
+feasible (an exam desk, a news peg, a banned object on the set), then the
+explode reveals the parts.
+
+This spine applies to news and everyday episodes alike, including hs_018
+(Korea's CSAT smart-glasses rule, then the camera and speakers), hs_021
+(a sourced e-bike fire story, with any unproven cause left under
+investigation, then the battery mechanism), hs_019 (a sourced USB-C rule,
+recall, or mandate, then how GaN / USB Power Delivery works), and hs_020
+(the FAA floppy-disk retirement announcement, then what the old system
+was doing).
+
 ## 1. Hook
 
 The first scene must carry an `action` tag:
@@ -46,10 +64,12 @@ a published `_final.jpg` needs the owner’s approval.
 
 ## 4. Opening
 
-Beat 0 is a ~1 s in-use moment on the cream set (pen click, key turning,
-phone fold), then a slow push-in. No shake, no living-room set, no mascots.
+Beat 0 is a ~1 s in-use moment on the cream set that stages the episode's
+sourced issue (pen click, key turning, glasses on an exam sheet, a news peg),
+then a slow push-in. No shake, no living-room set, no mascots.
 The engine’s `in_use` beat (1.5 s) plays the working hook and eases the
-camera in.
+camera in. After that opening issue, later beats unpack the hidden mechanism
+(see §0 Story spine).
 
 ## 5. Quality gate / likeness
 

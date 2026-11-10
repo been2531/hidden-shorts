@@ -3,6 +3,21 @@
 NOT YET BUILT. Slot: 2026-11-17T22:00, playlist tech (likely) / PLasXrCn57L4Y.
 Routinizer hint: "USB-C charger".
 
+
+## Story spine
+Every episode opens on a real issue or story (a sourced event, controversy,
+or rule) and then unpacks the hidden mechanism. Do not lead with a generic
+GaN-charger tour.
+
+Preferred non-fire peg (to avoid a third fire spectacle after hs_016 and
+hs_021): a sourced USB-C *rule* such as the EU common-charger mandate, then
+unpack how USB Power Delivery plus GaN lets one small brick feed a laptop.
+Alternative issue peg: CPSC recall 26-611 (USB-C port on a tool battery can
+short if charged while the battery is still in the tool) — use that as the
+opening controversy, then unpack the protection / PD path, without staging
+it as another fire-cause episode. Re-verify the chosen peg on an official
+page before writing narration.
+
 ## Recommended angle
 Generic GaN USB-C wall charger + USB Power Delivery: why a brick the size of a matchbox can feed a laptop.
 This avoids a third fire/recall episode in the 11/13–11/16 stretch (hs_016 power-bank recall, hs_021 e-bike battery).

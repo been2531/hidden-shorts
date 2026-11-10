@@ -3,6 +3,15 @@
 NOT YET BUILT. Slot: 2026-11-18T10:00, playlist mechanical or tech.
 Routinizer hint: "FAA floppy".
 
+
+## Story spine
+Open on the sourced FAA newsroom announcement of 2026-11-05 (Transportation
+Secretary Duffy beginning to retire decades-old floppy disks in favor of
+E-IDS), then unpack the hidden mechanism: what those floppy-driven information
+displays were doing in towers and why a digital board replaces them. Do not
+lead with a generic "how a floppy disk works" tour. Keep modernization stats
+about copper wire, SAI, or voice switches secondary and attributed.
+
 ## Official peg (use this)
 FAA newsroom, November 5, 2026:
 https://www.faa.gov/newsroom/trumps-transportation-secretary-sean-p-duffy-begins-retiring-decades-old-floppy-disks-air

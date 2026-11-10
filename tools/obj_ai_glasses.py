@@ -1,7 +1,7 @@
 """Generic modern smart glasses (Wayfarer-like acetate, NO brand marks).
 1 unit = 10 mm. Smooth tapered front, rounded lenses, temples that thicken
-at the hinge and taper toward the ear, camera+LED at a front corner, speaker
-slot near the ear. Hook: a ripple/pulse ring on the temple (no cream finger).
+at the hinge and taper toward the ear, camera+LED together at the right hinge corner, speaker
+slit on the temple. Hook: glasses on a generic answer sheet, camera LED blinks (no cream finger).
 Shape loosely referenced from Samsung Newsroom photos without copying either
 Gentle Monster or Warby Parker silhouette or wordmark.
 Run: python3 tools/obj_ai_glasses.py
@@ -89,7 +89,7 @@ parts = []
 def face_shape(pts):
     return [[x, -y] for x, y in pts]
 
-RIM_DEPTH = 0.72
+RIM_DEPTH = 0.80
 EYE_X = 3.15
 # Half-widths: classic wayfarer is wider than tall, mild top-to-bottom taper.
 rim_pts = rounded_trap(2.62, 1.92, 3.18, r=0.78, seg=8)
@@ -134,7 +134,7 @@ for side, x in (("L", -0.72), ("R", 0.72)):
 # segment; thinner mid and ear pieces are subs so they ghost together.
 for side, x, sx in (("L", -5.72, -1), ("R", 5.72, 1)):
     parts.append(part(
-        f"temple_shell_{side}", {"type": "box", "size": [1.35, 3.8, 1.28], "bevel": 0.38},
+        f"temple_shell_{side}", {"type": "box", "size": [1.48, 3.9, 1.38], "bevel": 0.40},
         ACETATE, [x, 2.05, 0.88], metal=0.14, rough=0.13,
         explode=[sx * 9.2, 3.8, 0.5], at=0.82, fly=0.03, side="double", env_k=1.18,
         ghost=True,
@@ -151,28 +151,28 @@ for side, x, sx in (("L", -5.72, -1), ("R", 5.72, 1)):
         explode=[sx * 6.2, -1.2, 2.0], at=0.84, fly=0.028, env_k=1.2,
     ))
 
-# Camera dot at the right front outer corner; status LED at the left front corner.
+# Camera lens + status LED together at the right front hinge corner.
 parts.append(part(
-    "camera", {"type": "cyl", "r": 0.12, "h": 0.10},
-    [0.06, 0.07, 0.08], [5.55, -0.28, 0.15], metal=0.45, rough=0.16, rot=[90, 0, 0],
+    "camera", {"type": "cyl", "r": 0.15, "h": 0.11},
+    [0.06, 0.07, 0.08], [5.58, -0.32, 0.18], metal=0.45, rough=0.16, rot=[90, 0, 0],
     explode=[3.6, -6.8, 3.2], at=0.85, fly=0.03, env_k=1.15,
 ))
 parts.append(part(
-    "cam_led", {"type": "box", "size": [0.12, 0.08, 0.12], "bevel": 0.04},
-    [0.55, 0.62, 0.70], [-5.55, -0.28, 0.42], metal=0.20, rough=0.25,
-    explode=[-3.4, -6.6, 3.4], at=0.852, fly=0.03,
-    emit=[0.7, 0.95, 1.0], emitStrength=0,
+    "cam_led", {"type": "box", "size": [0.14, 0.09, 0.12], "bevel": 0.04},
+    [0.62, 0.78, 0.88], [5.78, -0.24, 0.52], metal=0.18, rough=0.22,
+    explode=[3.5, -6.6, 3.5], at=0.852, fly=0.03,
+    emit=[0.75, 0.95, 1.0], emitStrength=0,
 ))
 
-# Speaker grille SLOT near the ear (not toy dots).
+# Speaker slit along the outer temple arm (not a toy box at the ear tip).
 for side, x, sx in (("L", -5.72, -1), ("R", 5.72, 1)):
     parts.append(part(
-        f"speaker_{side}", {"type": "box", "size": [0.16, 1.55, 0.28], "bevel": 0.06},
-        [0.08, 0.08, 0.09], [x + sx * 0.28, 8.35, 0.62], metal=0.18, rough=0.45,
+        f"speaker_{side}", {"type": "box", "size": [0.09, 2.15, 0.16], "bevel": 0.03},
+        [0.07, 0.07, 0.08], [x + sx * 0.68, 6.15, 0.42], metal=0.16, rough=0.48,
         explode=[sx * 5.2, 6.5, 3.2], at=0.855, fly=0.028,
         sub=[
-            {"geo": {"type": "box", "size": [0.10, 1.35, 0.08], "bevel": 0.02},
-             "pos": [sx * 0.04, 0, 0], "color": [0.12, 0.12, 0.13], "rough": 0.55},
+            {"geo": {"type": "box", "size": [0.05, 1.85, 0.07], "bevel": 0.02},
+             "pos": [sx * 0.03, 0, 0], "color": [0.11, 0.11, 0.12], "rough": 0.58},
         ],
     ))
 
@@ -208,28 +208,45 @@ parts.append(part(
     emit=[0.55, 0.82, 1.0], emitStrength=0, side="double",
 ))
 
-# Hook: temple ripple + pulse, camera LED winks. No finger mesh.
-tap = [[0.00, 0.0], [0.014, 0.0], [0.020, 1.6], [0.034, 0.18], [0.10, 0.0], [1.0, 0.0]]
-wink = [[0.00, 0.0], [0.010, 0.0], [0.016, 1.2], [0.024, 0.15], [1.0, 0.15]]
-ripple = [
-    [0.00, [0.55, 0.55, 1.0]],
-    [0.016, [0.55, 0.55, 1.0]],
-    [0.022, [1.35, 1.35, 1.0]],
-    [0.034, [2.05, 2.05, 1.0]],
-    [0.055, [2.55, 2.55, 1.0]],
-    [0.10, [2.80, 2.80, 1.0]],
-    [1.00, [0.55, 0.55, 1.0]],
+# Hook: camera LED double-blinks on the exam-desk sheet. No finger mesh.
+# Soft idle emit so the LED reads as a status lamp after the blink.
+wink = [
+    [0.00, 0.0], [0.012, 0.0],
+    [0.017, 2.1], [0.026, 0.18],
+    [0.032, 1.9], [0.042, 0.16],
+    [1.00, 0.16],
 ]
 actions = [
-    {"parts": ["touch", "touch_ring"], "emit": tap},
-    {"parts": ["touch_ring"], "scale": ripple, "ease": "sine"},
     {"parts": ["cam_led"], "emit": wink},
+]
+
+def u(sec):
+    return round(sec / T, 5)
+
+# Generic OMR-style sheet (not an official CSAT form). Visible on the hook
+# and the loop return so first frame == last frame.
+extras = [
+    {
+        "type": "sheet",
+        "size": [15.6, 21.2, 0.05],
+        "pos": [0.25, 3.9, -1.36],
+        "color": [0.97, 0.95, 0.90],
+        "ruled": True,
+        "alpha": [
+            [0.00, 1],
+            [u(1.15), 1],
+            [u(2.25), 0],
+            [0.92, 0],
+            [0.955, 1],
+            [1.00, 1],
+        ],
+    }
 ]
 
 cam = {
     "keys": [
-        [0.00,  [6.2, -20.5, 4.4], [0.8, 2.4, 0.40]],
-        [0.028, [6.2, -20.5, 4.4], [0.8, 2.4, 0.40]],
+        [0.00,  [6.0, -21.4, 5.15], [0.55, 3.05, 0.08]],
+        [0.028, [6.0, -21.4, 5.15], [0.55, 3.05, 0.08]],
         [0.055, [5.8, -25.0, 4.2], [0.3, 2.8, 0.45]],
         [0.16,  [6.0, -27.0, 4.4], [0.25, 3.0, 0.45]],
         [0.32,  [5.6, -26.0, 4.0], [0.25, 2.8, 0.40]],
@@ -238,8 +255,8 @@ cam = {
         [0.74,  [4.6, -25.0, 3.8], [-1.2, 2.8, 0.45]],
         [0.775, [4.4, -25.4, 4.0], [-1.0, 2.8, 0.45]],
         [0.88,  [5.4, -26.0, 4.4], [0.25, 2.8, 0.40]],
-        [0.95,  [6.2, -20.5, 4.4], [0.8, 2.4, 0.40]],
-        [1.00,  [6.2, -20.5, 4.4], [0.8, 2.4, 0.40]],
+        [0.95,  [6.0, -21.4, 5.15], [0.55, 3.05, 0.08]],
+        [1.00,  [6.0, -21.4, 5.15], [0.55, 3.05, 0.08]],
     ],
     "ease": "sine",
 }
@@ -271,6 +288,7 @@ obj = {
     "root": {"rot_deg": [6, 0, -14]},
     "parts": parts,
     "actions": actions,
+    "extras": extras,
     "camera": cam,
     "stage": {"bloom": False},
     "parts_index": {
@@ -280,9 +298,9 @@ obj = {
         "bridge_shell": "bridge",
         "temple_shell_L": "left temple, thick at hinge, taper to ear",
         "temple_shell_R": "right temple",
-        "camera": "front-corner camera lens dot",
-        "cam_led": "status LED beside the camera",
-        "speaker_L": "speaker grille slot near the ear",
+        "camera": "right hinge-corner camera lens",
+        "cam_led": "status LED beside that camera at the same corner",
+        "speaker_L": "speaker slit along the temple arm",
         "battery": "illustrative temple battery",
         "soc": "illustrative compute board",
         "touch": "temple touch zone (pulses on the hook tap)",
