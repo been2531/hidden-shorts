@@ -117,7 +117,7 @@ def stylize_wc(rgb, out_w=None, out_h=None, p=None):
     out = out * (1 - gl_) + (TEAL / 255.0 * 1.15) * gl_
     return np.clip(out * 255, 0, 255).astype(np.uint8)
 
-OUT = {"line_lo": 60, "line_hi": 140, "line_px": 2, "ink": 0.82, "sharpen": 0.35, "grain": 0.012, "vignette": 0.10, "blur": 3}
+OUT = {"line_lo": 60, "line_hi": 140, "line_px": 2, "ink": 0.82, "sharpen": 0.35, "grain": 0.012, "vignette": 0.0, "blur": 3}
 # "outline" (assembly default since 2026-11-03 21:10 KST, owner: premium = crisp clean 3D): keeps the 3D render's shading,
 # contrast and saturation untouched; adds only thin consistent ink contour lines (Canny on a bilateral-smoothed copy, 2 px),
 # a light unsharp mask after the 720->1080 upscale, very fine static paper grain and a soft vignette. No wash, no blur.
@@ -150,7 +150,9 @@ def stylize(rgb, out_w=None, out_h=None, p=None):
     """rgb uint8 HxWx3 -> pen-look uint8 (out_h x out_w x 3). p["style"] == "watercolor" -> v2 ink + wash."""
     if (p or {}).get("style") in ("outline", "clean"):   # clean = same pipeline, no ink lines
         q = {k: v for k, v in p.items() if k != "style"}
-        if p["style"] == "clean": q["line_px"] = 0
+        if p["style"] == "clean":
+            q["line_px"] = 0
+            q["vignette"] = 0.0
         return stylize_outline(rgb, out_w, out_h, q)
     if (p or {}).get("style") == "watercolor":
         return stylize_wc(rgb, out_w, out_h, {k: v for k, v in p.items() if k != "style"})

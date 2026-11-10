@@ -71,8 +71,22 @@ parts.append(part(
     "mark", {"type": "box", "size": [1.32, 0.025, 1.02], "bevel": 0.30},
     ALU, mark_pos, metal=0.88, rough=0.24, rot=[TILT, 0, 0],
     explode=[0.0, -2.2, 0.4], at=0.88, fly=0.025, side="double", env_k=1.1,
-    emit=[0.92, 0.96, 1.0], emitStrength=0,
+    emit=[0.85, 0.92, 1.0], emitStrength=0,
 ))
+# Soft emissive bloom (not UnrealBloomPass — that greys cream). Two larger,
+# darker translucent cards so material() will not rewrite them to aqua.
+for hi, (sz, ay, a0, es) in enumerate((
+    ([1.95, 0.018, 1.52], 0.045, 0.34, 0.0),
+    ([2.70, 0.012, 2.10], 0.080, 0.16, 0.0),
+)):
+    h_local = [0.0, -(LT / 2 + ay), 0.22]
+    parts.append(part(
+        f"mark_glow{hi+1}", {"type": "box", "size": sz, "bevel": 0.01},
+        [0.20, 0.30, 0.48], add(lid_pos, rx(h_local, TILT)),
+        metal=0.42, rough=0.55, rot=[TILT, 0, 0], alpha=a0,
+        explode=[0.0, -2.2 - 0.3 * (hi + 1), 0.4], at=0.88, fly=0.025,
+        emit=[0.70, 0.86, 1.0], emitStrength=es, side="double",
+    ))
 # Illustrative lamp board inside the lid (Apple Support does not describe it).
 lamp_local = [0.0, 0.02, 0.22]
 lamp_pos = add(lid_pos, rx(lamp_local, TILT))
@@ -171,7 +185,7 @@ glow = [
     [1.00, 1.00],
 ]
 actions = [
-    {"parts": ["mark"], "emit": glow},
+    {"parts": ["mark", "mark_glow1", "mark_glow2"], "emit": glow},
 ]
 
 # Behind / 3/4: camera looks at the lid back and a sliver of the base + keyboard edge.
@@ -223,7 +237,7 @@ obj = {
     "stage": {"bloom": False},
     "parts_index": {
         "lid_shell": "thin space-black lid, open ~110°, camera sees the back",
-        "mark": "rounded-square lid window (NOT an Apple silhouette); bloom supplies the halo",
+        "mark": "rounded-square lid window (NOT an Apple silhouette); mark_glow1/2 are a soft emissive bloom",
         "lamp": "illustrative lamp board behind the cutout",
         "oled_outer": "outer tandem OLED layer",
         "oled_inner": "inner tandem OLED layer",

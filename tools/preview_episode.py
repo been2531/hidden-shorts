@@ -35,7 +35,7 @@ def main():
         mp4_path = ROOT / mp4_path
     mp4_path.parent.mkdir(parents=True, exist_ok=True)
     out_dir = mp4_path.parent / f"{mp4_path.stem}_work"
-    dmin, dmax = (sb.get("duration_range") or [38, 41])[:2]
+    dmin, dmax = (sb.get("duration_range") or [38, 40])[:2]
     log = produce(args.sb, sb, out_dir, dmin, dmax, verbose=True)
     src = out_dir / f"{sb['id']}.mp4"
     if not src.exists():

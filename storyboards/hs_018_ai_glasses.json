@@ -5,7 +5,7 @@
   "voice": "M1",
   "speed": 1.15,
   "status": "DRAFT - held until preview passes Routinizer 19/19 and wayfarer likeness rebuild (no cream cylinder); do not render/upload",
-  "title": "AI Glasses: What's Hidden In The Arms? \ud83e\udd14",
+  "title": "AI Glasses: What's Hidden In The Arms? 🤔",
   "title_kind": "news",
   "title_keywords": [
     "AI Glasses"
@@ -18,10 +18,10 @@
     "Gentle Monster"
   ],
   "title_alternatives": [
-    "AI Glasses: How Do They See For You? \ud83e\udd14",
-    "Smart Glasses: What's Inside The Frame? \ud83e\udd14"
+    "AI Glasses: How Do They See For You? 🤔",
+    "Smart Glasses: What's Inside The Frame? 🤔"
   ],
-  "title_rule": "news: keyword first, one question, \ud83e\udd14; 40 chars",
+  "title_rule": "news: keyword first, one question, 🤔; 40 chars",
   "caption_style": "keyword_chunks",
   "explode_starts_s": 1.2,
   "chrome": false,
@@ -47,7 +47,7 @@
   },
   "duration_range": [
     38,
-    41
+    40
   ],
   "look": "pen",
   "pen_style": "clean",
@@ -73,7 +73,7 @@
     "loop": "soft: last unfinished line runs into line 1; last frame = first assembled hero",
     "hook": "1s in-use (temple touch zone pulses, camera winks) on cream, then a slow push-in; ghost explode at 1.2s",
     "explode": "ghost rims and temples, camera/speakers/battery/board stay near home, subject fills 60-80% of frame height",
-    "ending": "last 2\u20133 s: leftover fact + a question, then the unfinished loop line",
+    "ending": "last 2–3 s: leftover fact + a question, then the unfinished loop line",
     "caption_frame": "keep captions at margin_v 540; frame the focus in y 300-1250"
   },
   "style": {
@@ -91,7 +91,7 @@
       "id": "GOOGLE_IO",
       "url": "https://blog.google/products-and-platforms/platforms/android/android-xr-io-2026/",
       "accessed": "2026-11-10",
-      "used_for": "Google Android XR blog May 19, 2026: two types \u2014 audio glasses (spoken help, launching first later this fall) and display glasses (later); say Hey Google or tap the side of the frame; ask about what you see; navigation; calls/texts; over-ear speakers; photos; real-time translation; pairs with Android and iOS."
+      "used_for": "Google Android XR blog May 19, 2026: two types — audio glasses (spoken help, launching first later this fall) and display glasses (later); say Hey Google or tap the side of the frame; ask about what you see; navigation; calls/texts; over-ear speakers; photos; real-time translation; pairs with Android and iOS."
     },
     {
       "id": "SAMSUNG_UNPACKED",
@@ -101,7 +101,7 @@
     }
   ],
   "fact_notes": [
-    "'These look like ordinary glasses \u2014 until you tap the arm' = GOOGLE_IO (tap the side of the frame). Visual tap pulse is illustrative.",
+    "'These look like ordinary glasses — until you tap the arm' = GOOGLE_IO (tap the side of the frame). Visual tap pulse is illustrative.",
     "'Samsung and Google showed them at I/O with Gentle Monster and Warby Parker' = SAMSUNG_IO / GOOGLE_IO.",
     "'The first models are audio glasses. Gemini talks in your ear, not on a screen' = GOOGLE_IO (audio glasses launching first; display glasses later).",
     "'Say Hey Google, or tap the frame, to ask about what you see' = GOOGLE_IO.",
@@ -115,8 +115,8 @@
   ],
   "scenes": [
     {
+      "narration": "These look like ordinary glasses — until you tap the arm.",
       "caption": "tap the arm",
-      "narration": "These look like ordinary glasses \u2014 until you tap the arm.",
       "source": "GOOGLE_IO",
       "visual": {
         "type": "shot",
@@ -127,7 +127,7 @@
         "params": {
           "window": [
             0.0,
-            0.08205
+            0.07921
           ]
         },
         "fit": true
@@ -148,19 +148,19 @@
       "action": "in_use"
     },
     {
-      "caption": "Samsung and Google",
-      "narration": "In May, Samsung and Google showed them at I/O with Gentle Monster and Warby Parker.",
+      "narration": "In May, Samsung and Google showed them at I/O.",
+      "caption": "Samsung Google I/O",
       "source": "SAMSUNG_IO",
       "visual": {
         "type": "shot",
         "label": "explode_overview",
         "template": "assembly",
         "object": "ai_glasses",
-        "seconds": 4.8,
+        "seconds": 2.8,
         "params": {
           "window": [
-            0.08205,
-            0.20513
+            0.07921,
+            0.14851
           ]
         },
         "fit": true
@@ -175,19 +175,46 @@
       ]
     },
     {
+      "narration": "Gentle Monster and Warby Parker joined the reveal.",
+      "caption": "partners at the reveal",
+      "source": "SAMSUNG_IO",
+      "visual": {
+        "type": "shot",
+        "label": "partners",
+        "template": "assembly",
+        "object": "ai_glasses",
+        "seconds": 2.6,
+        "params": {
+          "window": [
+            0.14851,
+            0.21287
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.12,
+          "dur": 0.5,
+          "gain_db": -26
+        }
+      ]
+    },
+    {
+      "narration": "The first models shipping are audio glasses.",
       "caption": "audio glasses first",
-      "narration": "The first models are audio glasses. Gemini talks in your ear, not on a screen.",
       "source": "GOOGLE_IO",
       "visual": {
         "type": "shot",
-        "label": "exploded_hold",
+        "label": "audio_first",
         "template": "assembly",
         "object": "ai_glasses",
-        "seconds": 4.6,
+        "seconds": 2.3,
         "params": {
           "window": [
-            0.20513,
-            0.32308
+            0.21287,
+            0.2698
           ]
         },
         "fit": true
@@ -202,19 +229,73 @@
       ]
     },
     {
-      "caption": "ask what you see",
-      "narration": "Say Hey Google, or tap the frame, to ask about what you see.",
+      "narration": "Gemini talks in your ear, not on a screen.",
+      "caption": "Gemini in your ear",
       "source": "GOOGLE_IO",
       "visual": {
         "type": "shot",
-        "label": "tap_ask",
+        "label": "gemini_ear",
         "template": "assembly",
         "object": "ai_glasses",
-        "seconds": 4.6,
+        "seconds": 2.6,
         "params": {
           "window": [
-            0.32308,
-            0.44103
+            0.2698,
+            0.33416
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.12,
+          "dur": 0.5,
+          "gain_db": -24
+        }
+      ]
+    },
+    {
+      "narration": "They pair as a companion to your phone.",
+      "caption": "companion to your phone",
+      "source": "GOOGLE_IO",
+      "visual": {
+        "type": "shot",
+        "label": "phone_companion",
+        "template": "assembly",
+        "object": "ai_glasses",
+        "seconds": 2.4,
+        "params": {
+          "window": [
+            0.33416,
+            0.39356
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.12,
+          "dur": 0.5,
+          "gain_db": -24
+        }
+      ]
+    },
+    {
+      "narration": "Say Hey Google, or tap the frame, to ask about what you see.",
+      "caption": "Hey Google or tap",
+      "source": "GOOGLE_IO",
+      "visual": {
+        "type": "shot",
+        "label": "hey_google",
+        "template": "assembly",
+        "object": "ai_glasses",
+        "seconds": 3.2,
+        "params": {
+          "window": [
+            0.39356,
+            0.47277
           ]
         },
         "fit": true
@@ -229,19 +310,19 @@
       ]
     },
     {
-      "caption": "camera in the frame",
       "narration": "A built-in camera in the frame gives the model visual context.",
+      "caption": "camera in the frame",
       "source": "SAMSUNG_UNPACKED",
       "visual": {
         "type": "shot",
         "label": "camera_close",
         "template": "assembly",
         "object": "ai_glasses",
-        "seconds": 4.4,
+        "seconds": 3.4,
         "params": {
           "window": [
-            0.44103,
-            0.55385
+            0.47277,
+            0.55693
           ]
         },
         "fit": true
@@ -256,19 +337,19 @@
       ]
     },
     {
-      "caption": "chip handles the help",
-      "narration": "Tiny speakers sit near your ears. A Snapdragon chip handles the live help.",
+      "narration": "Tiny speakers sit near your ears for private sound.",
+      "caption": "speakers by your ears",
       "source": "SAMSUNG_UNPACKED",
       "visual": {
         "type": "shot",
-        "label": "speakers_soc",
+        "label": "speakers",
         "template": "assembly",
         "object": "ai_glasses",
-        "seconds": 4.6,
+        "seconds": 2.3,
         "params": {
           "window": [
-            0.55385,
-            0.67179
+            0.55693,
+            0.61386
           ]
         },
         "fit": true
@@ -283,19 +364,46 @@
       ]
     },
     {
-      "caption": "nine hours plus case",
-      "narration": "Samsung says a charge lasts up to nine hours, plus seven more in the case.",
+      "narration": "A Snapdragon chip inside the arm handles the live help.",
+      "caption": "Snapdragon chip",
       "source": "SAMSUNG_UNPACKED",
       "visual": {
         "type": "shot",
-        "label": "battery_case",
+        "label": "soc_close",
         "template": "assembly",
         "object": "ai_glasses",
-        "seconds": 4.8,
+        "seconds": 2.5,
         "params": {
           "window": [
-            0.67179,
-            0.79487
+            0.61386,
+            0.67574
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.12,
+          "dur": 0.5,
+          "gain_db": -26
+        }
+      ]
+    },
+    {
+      "narration": "Samsung says a single charge lasts up to nine hours.",
+      "caption": "nine hours a charge",
+      "source": "SAMSUNG_UNPACKED",
+      "visual": {
+        "type": "shot",
+        "label": "nine_hours",
+        "template": "assembly",
+        "object": "ai_glasses",
+        "seconds": 2.8,
+        "params": {
+          "window": [
+            0.67574,
+            0.74505
           ]
         },
         "fit": true
@@ -310,18 +418,99 @@
       ]
     },
     {
+      "narration": "The charging case holds seven more full charges.",
+      "caption": "seven more in the case",
+      "source": "SAMSUNG_UNPACKED",
+      "visual": {
+        "type": "shot",
+        "label": "case_charges",
+        "template": "assembly",
+        "object": "ai_glasses",
+        "seconds": 2.4,
+        "params": {
+          "window": [
+            0.74505,
+            0.80446
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.12,
+          "dur": 0.5,
+          "gain_db": -24
+        }
+      ]
+    },
+    {
+      "narration": "Audio glasses launch first, later this fall.",
+      "caption": "launch later this fall",
+      "source": "GOOGLE_IO",
+      "visual": {
+        "type": "shot",
+        "label": "launch_fall",
+        "template": "assembly",
+        "object": "ai_glasses",
+        "seconds": 2.6,
+        "params": {
+          "window": [
+            0.80446,
+            0.86881
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.12,
+          "dur": 0.5,
+          "gain_db": -26
+        }
+      ]
+    },
+    {
+      "narration": "Display glasses are planned for later.",
+      "caption": "display glasses later",
+      "source": "GOOGLE_IO",
+      "visual": {
+        "type": "shot",
+        "label": "display_later",
+        "template": "assembly",
+        "object": "ai_glasses",
+        "seconds": 2.0,
+        "params": {
+          "window": [
+            0.86881,
+            0.91832
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.12,
+          "dur": 0.5,
+          "gain_db": -26
+        }
+      ]
+    },
+    {
+      "narration": "Would you wear a computer on your face? So now you know why",
       "caption": "so now you know why",
-      "narration": "Display glasses come later. Would you wear a computer on your face? So now you know why",
       "source": "GOOGLE_IO",
       "visual": {
         "type": "shot",
         "label": "loop_reassembled",
         "template": "assembly",
         "object": "ai_glasses",
-        "seconds": 7.0,
+        "seconds": 3.3,
         "params": {
           "window": [
-            0.79487,
+            0.91832,
             1.0
           ]
         },

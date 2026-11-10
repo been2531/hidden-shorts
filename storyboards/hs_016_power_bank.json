@@ -4,8 +4,8 @@
   "lang": "en",
   "voice": "M1",
   "speed": 1.15,
-  "status": "DRAFT - held until preview passes Routinizer 19/19 (duration 38-40s, beats 1.5-4.0s, captions safe/no overflow, composition_ok); do not render/upload",
-  "title": "Power Bank Recall: Why Can It Ignite? \ud83e\udd14",
+  "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-13 22:00 KST (Fri); topic approved by owner (t159s693); schedule t163u/t164u daily batch; likeness checked 2026-11-10 against CPSC HAIARA W5 PRO photo (shape only); preview 19/19 QA passed 2026-11-10 (duration 38.557s, beats 1.5-4.0s)",
+  "title": "Power Bank Recall: Why Can It Ignite? 🤔",
   "title_kind": "news",
   "title_keywords": [
     "Power Bank"
@@ -17,10 +17,10 @@
     "lithium battery"
   ],
   "title_alternatives": [
-    "Power Bank Recall: Why Can These Ignite? \ud83e\udd14",
-    "Cheap Power Bank: Why Did It Catch Fire? \ud83e\udd14"
+    "Power Bank Recall: Why Can These Ignite? 🤔",
+    "Cheap Power Bank: Why Did It Catch Fire? 🤔"
   ],
-  "title_rule": "news: keyword first, one question, \ud83e\udd14; 39 chars",
+  "title_rule": "news: keyword first, one question, 🤔; 39 chars",
   "caption_style": "keyword_chunks",
   "explode_starts_s": 1.2,
   "chrome": false,
@@ -46,7 +46,7 @@
   },
   "duration_range": [
     38,
-    41
+    40
   ],
   "look": "pen",
   "pen_style": "clean",
@@ -71,19 +71,19 @@
     "loop": "soft: last unfinished line runs into line 1; last frame = first assembled hero",
     "hook": "1s in-use (USB-C plug slides in, LEDs light) on cream, then a slow push-in; ghost explode at 1.2s",
     "explode": "ghost outer shell, parts stay near home, subject fills 60-80% of frame height",
-    "ending": "last 2\u20133 s: leftover price fact + a question, then the unfinished loop line",
+    "ending": "last 2–3 s: leftover price fact + a question, then the unfinished loop line",
     "caption_frame": "keep captions at margin_v 540; frame the focus in y 300-1250"
   },
   "style": {
     "owner_note": "clean crisp 3D on cream (pen_style clean = no filter), captions lower third only, keyword chunks 2-5 words (no box, no underline), no camera shake, slow mechanism holds; own generic power-bank geometry with no logo/text"
   },
-  "ip_notes": "own procedural generic 20W-class power bank (no brand, logo or text). Shape loosely referenced from the CPSC product photo of a recalled HAIARA W5 PRO (rounded black brick). Two pouch cells, nickel strips, green PCM, USB-C/A, four LEDs and a thermistor are illustrative \u2014 not a teardown of the recalled unit. Do not claim the recalled packs lacked a protection board.",
+  "ip_notes": "own procedural generic 20W-class power bank (no brand, logo or text). Shape loosely referenced from the CPSC product photo of a recalled HAIARA W5 PRO (rounded black brick). Two pouch cells, nickel strips, green PCM, USB-C/A, four LEDs and a thermistor are illustrative — not a teardown of the recalled unit. Do not claim the recalled packs lacked a protection board.",
   "sources": [
     {
       "id": "CPSC_27056",
       "url": "https://www.cpsc.gov/Recalls/2027/HAIARA-Power-Banks-Recalled-Due-to-Risk-of-Serious-Injury-or-Death-from-Fire-and-Burn-Hazards-Sold-on-Amazon-com-by-Mitrytech",
       "accessed": "2026-11-10",
-      "used_for": "CPSC recall 27-056 (Oct 29, 2026): about 11,000 HAIARA W5 PRO power banks sold on Amazon.com by Mitrytech May 2025\u2013Sept 2026 for $18\u2013$22; lithium battery can explode and ignite; 600 fire and other thermal reports including 3 burn injuries and 9 property-damage reports; stop use and contact Mitrytech for a refund. Recall does not name the internal fault."
+      "used_for": "CPSC recall 27-056 (Oct 29, 2026): about 11,000 HAIARA W5 PRO power banks sold on Amazon.com by Mitrytech May 2025–Sept 2026 for $18–$22; lithium battery can explode and ignite; 600 fire and other thermal reports including 3 burn injuries and 9 property-damage reports; stop use and contact Mitrytech for a refund. Recall does not name the internal fault."
     },
     {
       "id": "GENERAL_LIION",
@@ -100,14 +100,14 @@
     "'If a cell overheats or is overcharged, that reaction can run away' = general thermal-runaway mechanism, NOT a named HAIARA fault.",
     "'A protection board should cut the current' = general PCM/BMS role. Do not say these packs lacked one.",
     "'The recall does not name the exact fault, only that these batteries can ignite' = CPSC_27056 (hazard stated; no internal-fault diagnosis).",
-    "'They sold for eighteen to twenty-two dollars' = CPSC_27056 ($18\u2013$22).",
+    "'They sold for eighteen to twenty-two dollars' = CPSC_27056 ($18–$22).",
     "Visual: generic rounded black brick; no 20W / brand / model text. Layout of cells and board is illustrative.",
     "A slight swell and warm glow on one pouch during the runaway beat is an illustration of thermal runaway, not a CPSC finding about these units."
   ],
   "scenes": [
     {
-      "caption": "recalled for fire",
       "narration": "This pocket charger just got recalled for catching fire.",
+      "caption": "recalled for fire",
       "source": "CPSC_27056",
       "visual": {
         "type": "shot",
@@ -118,7 +118,7 @@
         "params": {
           "window": [
             0.0,
-            0.08205
+            0.07748
           ]
         },
         "fit": true
@@ -139,19 +139,19 @@
       "action": "in_use"
     },
     {
-      "caption": "eleven thousand recalled",
-      "narration": "On October twenty-ninth, the CPSC recalled about eleven thousand HAIARA packs sold on Amazon.",
+      "narration": "On October twenty-ninth, the CPSC issued a recall.",
+      "caption": "CPSC issued recall",
       "source": "CPSC_27056",
       "visual": {
         "type": "shot",
         "label": "explode_overview",
         "template": "assembly",
         "object": "power_bank",
-        "seconds": 4.9,
+        "seconds": 3.5,
         "params": {
           "window": [
-            0.08205,
-            0.20769
+            0.07748,
+            0.16223
           ]
         },
         "fit": true
@@ -166,19 +166,100 @@
       ]
     },
     {
-      "caption": "six hundred fire reports",
+      "narration": "It covered about eleven thousand HAIARA packs.",
+      "caption": "eleven thousand packs",
+      "source": "CPSC_27056",
+      "visual": {
+        "type": "shot",
+        "label": "explode_count",
+        "template": "assembly",
+        "object": "power_bank",
+        "seconds": 3.2,
+        "params": {
+          "window": [
+            0.16223,
+            0.23971
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.15,
+          "dur": 0.55,
+          "gain_db": -24
+        }
+      ]
+    },
+    {
+      "narration": "They were sold on Amazon starting in May twenty twenty-five.",
+      "caption": "sold on Amazon",
+      "source": "CPSC_27056",
+      "visual": {
+        "type": "shot",
+        "label": "explode_amazon",
+        "template": "assembly",
+        "object": "power_bank",
+        "seconds": 3.6,
+        "params": {
+          "window": [
+            0.23971,
+            0.32688
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.15,
+          "dur": 0.55,
+          "gain_db": -24
+        }
+      ]
+    },
+    {
+      "narration": "Those sales ran through September twenty twenty-six.",
+      "caption": "through September",
+      "source": "CPSC_27056",
+      "visual": {
+        "type": "shot",
+        "label": "explode_until",
+        "template": "assembly",
+        "object": "power_bank",
+        "seconds": 2.9,
+        "params": {
+          "window": [
+            0.32688,
+            0.39709
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.15,
+          "dur": 0.55,
+          "gain_db": -24
+        }
+      ]
+    },
+    {
       "narration": "Six hundred reports of fire and heat, including three burn injuries.",
+      "caption": "six hundred fire reports",
       "source": "CPSC_27056",
       "visual": {
         "type": "shot",
         "label": "exploded_hold",
         "template": "assembly",
         "object": "power_bank",
-        "seconds": 3.8,
+        "seconds": 3.6,
         "params": {
           "window": [
-            0.20769,
-            0.30513
+            0.39709,
+            0.48426
           ]
         },
         "fit": true
@@ -193,19 +274,19 @@
       ]
     },
     {
+      "narration": "Inside a typical pack, lithium cells store energy.",
       "caption": "lithium cells inside",
-      "narration": "Inside a typical pack, lithium cells store energy by moving ions between two layers.",
       "source": "GENERAL_LIION",
       "visual": {
         "type": "shot",
         "label": "cells_close",
         "template": "assembly",
         "object": "power_bank",
-        "seconds": 4.9,
+        "seconds": 2.6,
         "params": {
           "window": [
-            0.30513,
-            0.43077
+            0.48426,
+            0.54722
           ]
         },
         "fit": true
@@ -220,19 +301,46 @@
       ]
     },
     {
-      "caption": "cells can run away",
+      "narration": "They do that by moving ions between two layers.",
+      "caption": "ions between layers",
+      "source": "GENERAL_LIION",
+      "visual": {
+        "type": "shot",
+        "label": "cells_ions",
+        "template": "assembly",
+        "object": "power_bank",
+        "seconds": 2.5,
+        "params": {
+          "window": [
+            0.54722,
+            0.60775
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.12,
+          "dur": 0.45,
+          "gain_db": -26
+        }
+      ]
+    },
+    {
       "narration": "If a cell overheats or is overcharged, that chemical reaction can run away.",
+      "caption": "cells can run away",
       "source": "GENERAL_LIION",
       "visual": {
         "type": "shot",
         "label": "cells_runaway",
         "template": "assembly",
         "object": "power_bank",
-        "seconds": 4.5,
+        "seconds": 3.6,
         "params": {
           "window": [
-            0.43077,
-            0.54615
+            0.60775,
+            0.69492
           ]
         },
         "fit": true
@@ -247,19 +355,19 @@
       ]
     },
     {
+      "narration": "A protection board should cut current when voltage or heat goes too far.",
       "caption": "protection board",
-      "narration": "A protection board should cut the current when voltage or heat goes too far.",
       "source": "GENERAL_LIION",
       "visual": {
         "type": "shot",
         "label": "pcm_board",
         "template": "assembly",
         "object": "power_bank",
-        "seconds": 5.0,
+        "seconds": 3.4,
         "params": {
           "window": [
-            0.54615,
-            0.67436
+            0.69492,
+            0.77724
           ]
         },
         "fit": true
@@ -274,19 +382,19 @@
       ]
     },
     {
+      "narration": "The recall does not name the fault, only that these batteries can ignite.",
       "caption": "fault not named",
-      "narration": "The recall does not name the exact fault, only that these batteries can ignite.",
       "source": "CPSC_27056",
       "visual": {
         "type": "shot",
         "label": "exploded_wide",
         "template": "assembly",
         "object": "power_bank",
-        "seconds": 4.9,
+        "seconds": 3.5,
         "params": {
           "window": [
-            0.67436,
-            0.8
+            0.77724,
+            0.86199
           ]
         },
         "fit": true
@@ -301,18 +409,45 @@
       ]
     },
     {
+      "narration": "They sold for eighteen to twenty-two dollars.",
+      "caption": "eighteen to twenty two",
+      "source": "CPSC_27056",
+      "visual": {
+        "type": "shot",
+        "label": "price_hold",
+        "template": "assembly",
+        "object": "power_bank",
+        "seconds": 2.4,
+        "params": {
+          "window": [
+            0.86199,
+            0.9201
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.12,
+          "dur": 0.45,
+          "gain_db": -26
+        }
+      ]
+    },
+    {
+      "narration": "Would you still toss one in a bag? So now you know why",
       "caption": "so now you know why",
-      "narration": "They sold for eighteen to twenty-two dollars. Would you still toss one in a bag? So now you know why",
       "source": "CPSC_27056",
       "visual": {
         "type": "shot",
         "label": "loop_reassembled",
         "template": "assembly",
         "object": "power_bank",
-        "seconds": 7.4,
+        "seconds": 3.3,
         "params": {
           "window": [
-            0.8,
+            0.9201,
             1.0
           ]
         },

@@ -1,7 +1,7 @@
 """Generic modern smart glasses (Wayfarer-like acetate, NO brand marks).
 1 unit = 10 mm. Smooth tapered front, rounded lenses, temples that thicken
 at the hinge and taper toward the ear, camera+LED at a front corner, speaker
-slot near the ear. Hook: a finger taps the temple.
+slot near the ear. Hook: a ripple/pulse ring on the temple (no cream finger).
 Shape loosely referenced from Samsung Newsroom photos without copying either
 Gentle Monster or Warby Parker silhouette or wordmark.
 Run: python3 tools/obj_ai_glasses.py
@@ -89,16 +89,17 @@ parts = []
 def face_shape(pts):
     return [[x, -y] for x, y in pts]
 
-RIM_DEPTH = 0.68
-EYE_X = 3.20
-rim_pts = rounded_trap(2.85, 1.88, 4.20, r=0.92, seg=8)
-lens_pts = rounded_trap(2.32, 1.52, 3.35, r=0.80, seg=8)
+RIM_DEPTH = 0.72
+EYE_X = 3.15
+# Half-widths: classic wayfarer is wider than tall, mild top-to-bottom taper.
+rim_pts = rounded_trap(2.58, 2.18, 3.45, r=0.62, seg=8)
+lens_pts = rounded_trap(2.08, 1.74, 2.70, r=0.50, seg=8)
 
 for side, x, ex in (("L", -EYE_X, -7.2), ("R", EYE_X, 7.2)):
     parts.append(part(
         f"rim_shell_{side}",
         {"type": "extrude", "shape": face_shape(rim_pts), "depth": RIM_DEPTH, "bevel": 0.10},
-        ACETATE, [x, 0.0, 0.12], metal=0.14, rough=0.16, rot=[-90, 0, 0],
+        ACETATE, [x, 0.0, 0.12], metal=0.22, rough=0.10, rot=[-90, 0, 0],
         explode=[ex, -6.0, 0.5], at=0.80, fly=0.032, side="double", env_k=1.35,
         ghost=True,
     ))
@@ -113,8 +114,14 @@ for side, x, ex in (("L", -EYE_X, -7.2), ("R", EYE_X, 7.2)):
 
 parts.append(part(
     "bridge_shell", {"type": "box", "size": [1.55, 0.52, 0.72], "bevel": 0.22},
-    ACETATE, [0.0, 0.10, 0.72], metal=0.14, rough=0.16,
+    ACETATE, [0.0, 0.10, 0.78], metal=0.22, rough=0.10,
     explode=[0.0, -5.0, 2.6], at=0.81, fly=0.03, ghost=True, env_k=1.3,
+))
+# Continuous wayfarer brow line across the top of both rims.
+parts.append(part(
+    "brow_shell", {"type": "box", "size": [8.6, 0.58, 0.52], "bevel": 0.20},
+    ACETATE, [0.0, 0.06, 1.78], metal=0.22, rough=0.10,
+    explode=[0.0, -6.2, 3.0], at=0.805, fly=0.03, ghost=True, env_k=1.32, side="double",
 ))
 for side, x in (("L", -0.72), ("R", 0.72)):
     parts.append(part(
@@ -128,14 +135,14 @@ for side, x in (("L", -0.72), ("R", 0.72)):
 for side, x, sx in (("L", -5.72, -1), ("R", 5.72, 1)):
     parts.append(part(
         f"temple_shell_{side}", {"type": "box", "size": [1.35, 3.8, 1.28], "bevel": 0.38},
-        ACETATE, [x, 2.05, 0.92], metal=0.14, rough=0.16,
+        ACETATE, [x, 2.05, 0.88], metal=0.22, rough=0.10,
         explode=[sx * 9.2, 3.8, 0.5], at=0.82, fly=0.03, side="double", env_k=1.35,
         ghost=True,
         sub=[
             {"geo": {"type": "box", "size": [1.12, 4.5, 1.05], "bevel": 0.32},
-             "pos": [sx * 0.04, 3.85, -0.08], "color": ACETATE, "metal": 0.14, "rough": 0.16},
+             "pos": [sx * 0.04, 3.85, -0.08], "color": ACETATE, "metal": 0.22, "rough": 0.10},
             {"geo": {"type": "box", "size": [0.78, 3.6, 0.72], "bevel": 0.26},
-             "pos": [sx * 0.10, 7.45, -0.22], "color": ACETATE, "metal": 0.14, "rough": 0.16},
+             "pos": [sx * 0.10, 7.45, -0.22], "color": ACETATE, "metal": 0.22, "rough": 0.10},
         ],
     ))
     parts.append(part(
@@ -144,16 +151,16 @@ for side, x, sx in (("L", -5.72, -1), ("R", 5.72, 1)):
         explode=[sx * 6.2, -1.2, 2.0], at=0.84, fly=0.028, env_k=1.2,
     ))
 
-# Camera lens dot + LED at the front outer corner of the right rim.
+# Camera dot at the right front outer corner; status LED at the left front corner.
 parts.append(part(
-    "camera", {"type": "cyl", "r": 0.11, "h": 0.10},
-    [0.06, 0.07, 0.08], [5.95, -0.20, 0.18], metal=0.45, rough=0.16, rot=[90, 0, 0],
+    "camera", {"type": "cyl", "r": 0.12, "h": 0.10},
+    [0.06, 0.07, 0.08], [5.55, -0.28, 0.15], metal=0.45, rough=0.16, rot=[90, 0, 0],
     explode=[3.6, -6.8, 3.2], at=0.85, fly=0.03, env_k=1.15,
 ))
 parts.append(part(
-    "cam_led", {"type": "box", "size": [0.10, 0.08, 0.10], "bevel": 0.04},
-    [0.55, 0.62, 0.70], [5.82, -0.22, 0.48], metal=0.20, rough=0.25,
-    explode=[3.4, -6.6, 3.4], at=0.852, fly=0.03,
+    "cam_led", {"type": "box", "size": [0.12, 0.08, 0.12], "bevel": 0.04},
+    [0.55, 0.62, 0.70], [-5.55, -0.28, 0.42], metal=0.20, rough=0.25,
+    explode=[-3.4, -6.6, 3.4], at=0.852, fly=0.03,
     emit=[0.7, 0.95, 1.0], emitStrength=0,
 ))
 
@@ -185,42 +192,37 @@ parts.append(part(
     ],
 ))
 
-# Touch zone on the right temple — pulses when the finger taps.
+# Touch zone on the right temple — pulses on the hook tap.
 parts.append(part(
     "touch", {"type": "box", "size": [0.16, 1.55, 0.50], "bevel": 0.08},
     [0.10, 0.11, 0.12], [6.12, 3.15, 0.85], metal=0.12, rough=0.22,
     explode=[7.0, -0.6, 2.6], at=0.848, fly=0.025,
     emit=[0.45, 0.70, 1.0], emitStrength=0,
 ))
-
-# Simple finger (index + knuckle) that slides in and taps the temple.
+# Expanding ripple ring (flat disk) on the temple — no cream finger.
 parts.append(part(
-    "finger", {"type": "cyl", "r": 0.30, "h": 2.70},
-    FLESH, [7.05, 3.40, 1.15], metal=0.02, rough=0.58, rot=[22, -62, 8],
-    explode=[4.0, -3.0, 3.5], at=0.90, fly=0.02,
-    sub=[
-        {"geo": {"type": "sphere", "r": 0.32},
-         "pos": [0.0, 0.0, 2.75], "color": FLESH, "rough": 0.55},
-        {"geo": {"type": "box", "size": [0.78, 0.88, 1.05], "bevel": 0.32},
-         "pos": [0.12, 0.08, -0.35], "color": FLESH, "rough": 0.55},
-        {"geo": {"type": "box", "size": [0.28, 0.22, 0.34], "bevel": 0.08},
-         "pos": [0.0, -0.22, 2.55], "color": [0.90, 0.78, 0.70], "rough": 0.45},
-    ],
+    "touch_ring", {"type": "cyl", "r": 0.38, "h": 0.05},
+    [0.18, 0.28, 0.42], [6.28, 3.15, 0.92], metal=0.42, rough=0.35,
+    rot=[0, 0, 90], alpha=0.40,
+    explode=[7.0, -0.6, 2.6], at=0.848, fly=0.025,
+    emit=[0.55, 0.82, 1.0], emitStrength=0, side="double",
 ))
 
-# Hook: finger slides in, temple pulses, camera LED winks.
-tap = [[0.00, 0.0], [0.014, 0.0], [0.020, 1.5], [0.034, 0.12], [0.10, 0.0], [1.0, 0.0]]
+# Hook: temple ripple + pulse, camera LED winks. No finger mesh.
+tap = [[0.00, 0.0], [0.014, 0.0], [0.020, 1.6], [0.034, 0.18], [0.10, 0.0], [1.0, 0.0]]
 wink = [[0.00, 0.0], [0.010, 0.0], [0.016, 1.2], [0.024, 0.15], [1.0, 0.15]]
-finger_in = [
-    [0.00, [2.4, -2.2, 1.6]],
-    [0.012, [1.0, -0.9, 0.6]],
-    [0.020, [0.05, -0.05, 0.02]],
-    [0.028, [0.0, 0.0, 0.0]],
-    [1.00, [0.0, 0.0, 0.0]],
+ripple = [
+    [0.00, [0.55, 0.55, 1.0]],
+    [0.016, [0.55, 0.55, 1.0]],
+    [0.022, [1.35, 1.35, 1.0]],
+    [0.034, [2.05, 2.05, 1.0]],
+    [0.055, [2.55, 2.55, 1.0]],
+    [0.10, [2.80, 2.80, 1.0]],
+    [1.00, [0.55, 0.55, 1.0]],
 ]
 actions = [
-    {"parts": ["finger"], "move": finger_in, "ease": "sine"},
-    {"parts": ["touch"], "emit": tap},
+    {"parts": ["touch", "touch_ring"], "emit": tap},
+    {"parts": ["touch_ring"], "scale": ripple, "ease": "sine"},
     {"parts": ["cam_led"], "emit": wink},
 ]
 
@@ -282,7 +284,8 @@ obj = {
         "battery": "illustrative temple battery",
         "soc": "illustrative compute board",
         "touch": "temple touch zone (pulses on the hook tap)",
-        "finger": "index finger that taps the temple in the hook",
+        "touch_ring": "ripple ring on the temple at the hook tap",
+        "brow_shell": "wayfarer top brow line",
     },
 }
 

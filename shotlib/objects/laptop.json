@@ -184,13 +184,101 @@
         0
       ],
       "emit": [
+        0.85,
         0.92,
-        0.96,
         1.0
       ],
       "emitStrength": 0,
       "side": "double",
       "env_k": 1.1
+    },
+    {
+      "name": "mark_glow1",
+      "geo": {
+        "type": "box",
+        "size": [
+          1.95,
+          0.018,
+          1.52
+        ],
+        "bevel": 0.01
+      },
+      "color": [
+        0.2,
+        0.3,
+        0.48
+      ],
+      "pos": [
+        0.0,
+        -1.4740558968044417,
+        4.131014635783629
+      ],
+      "at": 0.88,
+      "fly": 0.025,
+      "metal": 0.42,
+      "rough": 0.55,
+      "alpha": 0.34,
+      "explode": [
+        0.0,
+        -2.5,
+        0.4
+      ],
+      "rot": [
+        20.0,
+        0,
+        0
+      ],
+      "emit": [
+        0.7,
+        0.86,
+        1.0
+      ],
+      "emitStrength": 0.0,
+      "side": "double"
+    },
+    {
+      "name": "mark_glow2",
+      "geo": {
+        "type": "box",
+        "size": [
+          2.7,
+          0.012,
+          2.1
+        ],
+        "bevel": 0.01
+      },
+      "color": [
+        0.2,
+        0.3,
+        0.48
+      ],
+      "pos": [
+        0.0,
+        -1.5069451385319486,
+        4.11904393076723
+      ],
+      "at": 0.88,
+      "fly": 0.025,
+      "metal": 0.42,
+      "rough": 0.55,
+      "alpha": 0.16,
+      "explode": [
+        0.0,
+        -2.8000000000000003,
+        0.4
+      ],
+      "rot": [
+        20.0,
+        0,
+        0
+      ],
+      "emit": [
+        0.7,
+        0.86,
+        1.0
+      ],
+      "emitStrength": 0.0,
+      "side": "double"
     },
     {
       "name": "lamp",
@@ -826,7 +914,9 @@
   "actions": [
     {
       "parts": [
-        "mark"
+        "mark",
+        "mark_glow1",
+        "mark_glow2"
       ],
       "emit": [
         [
@@ -1021,7 +1111,7 @@
   },
   "parts_index": {
     "lid_shell": "thin space-black lid, open ~110\u00b0, camera sees the back",
-    "mark": "rounded-square lid window (NOT an Apple silhouette); bloom supplies the halo",
+    "mark": "rounded-square lid window (NOT an Apple silhouette); mark_glow1/2 are a soft emissive bloom",
     "lamp": "illustrative lamp board behind the cutout",
     "oled_outer": "outer tandem OLED layer",
     "oled_inner": "inner tandem OLED layer",

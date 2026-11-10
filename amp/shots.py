@@ -103,8 +103,11 @@ def _callout_pose(part, i):
     look = [float(v) for v in part["pos"]]
     ex = part.get("explode") or [0, 0, 0]
     look = [look[j] + float(ex[j]) * 0.35 for j in range(3)]
-    side = 4.4 if i % 2 == 0 else -4.4
-    pos = [look[0] + side, look[1] - 14.8, look[2] + 4.2]
+    # Medium alternate angle of the whole assembly, inset from the frame edges.
+    look = [look[j] * 0.25 for j in range(3)]
+    look[2] = look[2] * 0.4 + 0.35
+    side = 6.4 if i % 2 == 0 else -6.4
+    pos = [look[0] + side, look[1] - 25.5, look[2] + 5.8]
     return pos, look
 
 

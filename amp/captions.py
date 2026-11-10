@@ -122,10 +122,14 @@ def keyword_events(sb, windows, words):
 def _build_keywords(events_in, out_path, total_dur):
     P = KEYWORDS; from .config import FONT_TITLE
     font = ImageFont.truetype(FONT_TITLE, P["size"]); events, overflow = [], []
+    max_px = _caption_max_px()
+    fitted = []
     for text, sub, s, e in events_in:
-        fs = P["size"]
-        while fs > 70 and ImageFont.truetype(FONT_TITLE, fs).getlength(text) > P["max_px"]: fs -= 4
-        if ImageFont.truetype(FONT_TITLE, fs).getlength(text) > W - MARGIN_X - MARGIN_R: overflow.append({"text": text, "px": round(font.getlength(text))})
+        text, fs = fit_keyword_text(text, P["size"])
+        width = ImageFont.truetype(FONT_TITLE, fs).getlength(text) if text else 0
+        if width > max_px:
+            overflow.append({"text": text, "px": round(width)})
+        fitted.append((text, sub, s, e))
         body = f"{{\\fs{fs}}}" + text + (f"\\N{{\\fs{P['sub_size']}\\c{P['accent']}}}" + sub if sub else "")
         events.append(f"Dialogue: 0,{_t(s)},{_t(min(e, total_dur))},Key,,0,0,0,,{{\\fad(90,80)\\fscx92\\fscy92\\t(0,140,\\fscx100\\fscy100)}}" + body)
     head = f"""[Script Info]
@@ -143,15 +147,40 @@ Style: Key,{P["font"]},{P["size"]},{P["primary"]},&H00FFFFFF,{P["outline_c"]},&H
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     out_path.write_text(head + "\n".join(events) + "\n")
-    safe = check_safe_zone(events_in)
+    safe = check_safe_zone(fitted)
     return {"events": len(events), "chunks": len(events), "overflow": overflow, "style": "keywords", "safe_zone": safe}
 
-def pick_keyword_chunk(text, lo=2, hi=5):
-    """2–5 content words from a caption or narration line."""
+def pick_keyword_chunk(text, lo=2, hi=3):
+    """2-3 content words from a caption or narration line (fits the 780 px card)."""
     toks = re.findall(r"[A-Za-z0-9']+", text or "")
     content = [w for w in toks if w.lower() not in _FUNC]
     use = content if len(content) >= lo else toks
     return " ".join(use[:hi])
+
+
+def _caption_max_px():
+    """Widest card that stays inside SAFE_ZONE when bottom-centered with MarginL/R."""
+    return min(KEYWORDS["max_px"], W - MARGIN_X - MARGIN_R, SAFE_ZONE["right"] - MARGIN_X)
+
+
+def fit_keyword_text(text, size=None):
+    """Shrink, then drop trailing words, until the card width is inside the safe rail."""
+    from .config import FONT_TITLE
+    P = KEYWORDS
+    max_px = _caption_max_px()
+    fs = size or P["size"]
+    words = [w for w in (text or "").split() if w]
+    if not words:
+        return "", fs
+    while True:
+        trial = " ".join(words)
+        while fs > 56 and ImageFont.truetype(FONT_TITLE, fs).getlength(trial) > max_px:
+            fs -= 4
+        if ImageFont.truetype(FONT_TITLE, fs).getlength(trial) <= max_px:
+            return trial, fs
+        if len(words) <= 1:
+            return trial, fs
+        words = words[:-1]
 
 
 CAPTION_PHRASE_LO = 1.0
@@ -270,10 +299,8 @@ def estimate_bboxes(events_in, size=None, margin_v=None):
         text = ev[0] if isinstance(ev, (list, tuple)) else ev
         if not text:
             continue
-        fs = size
-        while fs > 70 and ImageFont.truetype(FONT_TITLE, fs).getlength(text) > P["max_px"]:
-            fs -= 4
-        width = ImageFont.truetype(FONT_TITLE, fs).getlength(text)
+        text, fs = fit_keyword_text(text, size)
+        width = ImageFont.truetype(FONT_TITLE, fs).getlength(text) if text else 0
         height = fs + P.get("outline", 4) * 2
         # Alignment 2 (bottom-center), clamped by MarginL / MarginR
         x0 = max(MARGIN_X, min((W - width) / 2, W - MARGIN_R - width))
