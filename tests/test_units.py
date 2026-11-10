@@ -426,6 +426,60 @@ def test_camera_path_check():
     m = camera_path_check(mixed)
     assert not m["ok"] and any("more than one non-front" in w for w in m["why"]), m
 
+    # Focus centroid may not drift more than 3% of the frame within a shot.
+    drift = {"home_angle": "front", "beats": [
+        {"idx": 0, "u0": 0.0, "u1": 1.0, "angle": "front", "move": "push-in", "justified": True,
+         "path": [{"pos": [0, -10, 2]}, {"pos": [0, -9.4, 2]}, {"pos": [0, -8.8, 2]}]},
+    ], "samples": [
+        {"u": 0.0, "focus_xy": [0.50, 0.36], "focus_wh": [0.40, 0.40]},
+        {"u": 0.5, "focus_xy": [0.42, 0.44], "focus_wh": [0.44, 0.44]},
+        {"u": 1.0, "focus_xy": [0.38, 0.50], "focus_wh": [0.48, 0.48]},
+    ]}
+    dr = camera_path_check(drift)
+    assert not dr["ok"] and any("drifts" in w for w in dr["why"]), dr
+
+    steady = {"home_angle": "front", "beats": [
+        {"idx": 0, "u0": 0.0, "u1": 1.0, "angle": "front", "move": "push-in", "justified": True,
+         "path": [{"pos": [0, -10, 2]}, {"pos": [0, -9.4, 2]}, {"pos": [0, -8.8, 2]}]},
+    ], "samples": [
+        {"u": 0.0, "focus_xy": [0.50, 0.36], "focus_wh": [0.40, 0.40]},
+        {"u": 0.5, "focus_xy": [0.501, 0.361], "focus_wh": [0.43, 0.43]},
+        {"u": 1.0, "focus_xy": [0.502, 0.362], "focus_wh": [0.46, 0.46]},
+    ]}
+    st = camera_path_check(steady)
+    assert st["ok"], st
+
+    # Same-angle block: centroid/scale must stay continuous unless a close-up.
+    jump = {"home_angle": "front", "beats": [
+        {"idx": 0, "u0": 0.0, "u1": 0.3, "angle": "front", "move": "push-in", "justified": True, "path": []},
+        {"idx": 1, "u0": 0.3, "u1": 0.6, "angle": "top", "move": "push-in", "justified": True, "path": []},
+        {"idx": 2, "u0": 0.6, "u1": 0.9, "angle": "top", "move": "push-in", "justified": True, "path": []},
+        {"idx": 3, "u0": 0.9, "u1": 1.0, "angle": "front", "move": "push-in", "justified": True, "path": []},
+    ], "samples": [
+        {"u": 0.1, "focus_xy": [0.50, 0.36], "focus_wh": [0.40, 0.40]},
+        {"u": 0.35, "focus_xy": [0.50, 0.36], "focus_wh": [0.40, 0.40]},
+        {"u": 0.59, "focus_xy": [0.50, 0.36], "focus_wh": [0.42, 0.42]},
+        {"u": 0.61, "focus_xy": [0.70, 0.55], "focus_wh": [0.42, 0.42]},
+        {"u": 0.89, "focus_xy": [0.70, 0.55], "focus_wh": [0.44, 0.44]},
+        {"u": 0.95, "focus_xy": [0.50, 0.36], "focus_wh": [0.40, 0.40]},
+    ]}
+    j = camera_path_check(jump)
+    assert not j["ok"] and any("centroid jumps" in w for w in j["why"]), j
+
+    closeup = {"home_angle": "front", "beats": [
+        {"idx": 0, "u0": 0.0, "u1": 0.4, "angle": "front", "move": "push-in", "justified": True, "path": []},
+        {"idx": 1, "u0": 0.4, "u1": 0.7, "angle": "top", "move": "push-in", "justified": True, "path": []},
+        {"idx": 2, "u0": 0.7, "u1": 1.0, "angle": "top", "move": "push-in", "justified": True, "closeup": True, "path": []},
+    ], "samples": [
+        {"u": 0.2, "focus_xy": [0.50, 0.36], "focus_wh": [0.40, 0.40]},
+        {"u": 0.45, "focus_xy": [0.50, 0.36], "focus_wh": [0.40, 0.40]},
+        {"u": 0.69, "focus_xy": [0.50, 0.36], "focus_wh": [0.42, 0.42]},
+        {"u": 0.71, "focus_xy": [0.50, 0.36], "focus_wh": [0.70, 0.70]},
+        {"u": 0.99, "focus_xy": [0.50, 0.36], "focus_wh": [0.72, 0.72]},
+    ]}
+    cu = camera_path_check(closeup)
+    assert cu["ok"], cu
+
 
 def test_camera_render_check():
     from tools.frame_check import camera_render_check
@@ -457,6 +511,8 @@ def test_ensure_focus_parts_from_storyboard():
     names = ["housing", "cell0", "cell7", "pcm", "tray"]
     assert "pcm" in match_focus_parts("pcm_hold", names)
     assert "cell7" in match_focus_parts("cell_close", names)
+    assert "cell0" in match_focus_parts("runaway_glow", names)
+    assert "cell7" in match_focus_parts("heat_spread", names)
     params = {"parts": [{"name": n} for n in names]}
     sb = {"scenes": [
         {"visual": {"label": "hook_latch", "params": {"window": [0.0, 0.1]}}},

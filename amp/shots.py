@@ -207,6 +207,10 @@ def match_focus_parts(label, part_names):
             if nl == t or nl.startswith(t) or (t.startswith(nl) and len(nl) >= 3):
                 found.append(n)
                 break
+    if not found:
+        blob = (label or "").lower()
+        if any(k in blob for k in ("runaway", "glow", "heat", "cell")):
+            found = [n for n in part_names if (n or "").lower().startswith("cell")]
     return found
 
 

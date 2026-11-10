@@ -322,9 +322,14 @@ function applyAutoFrame(S, parts, p, u, extras) {
   // Named focus_parts isolate: the focus part fills the frame (BMS board,
   // not the whole ghosted pack). Ghosted siblings may clip; they stay in
   // view only when doing so would not shrink the focus below ~60%.
-  const beatFocus = p._cam_beat && p._cam_beat.focus;
-  const want = (Array.isArray(beatFocus) && beatFocus.length)
-    ? beatFocus
+  const beat = p._cam_beat;
+  const beatFocus = beat && beat.focus;
+  const closeup = !!(beat && beat.closeup);
+  // Non-close-up shots in an angle block share block_frame so consecutive
+  // cuts keep the same cluster in view (all focus cells, not a subset).
+  const want = (closeup && Array.isArray(beatFocus) && beatFocus.length) ? beatFocus
+    : (beat && Array.isArray(beat.block_frame) && beat.block_frame.length) ? beat.block_frame
+    : (Array.isArray(beatFocus) && beatFocus.length) ? beatFocus
     : resolveFocusNames(p.focus_parts, u == null ? 0 : u);
   let foc = vis;
   let isolating = false;
@@ -339,12 +344,31 @@ function applyAutoFrame(S, parts, p, u, extras) {
   const pts = focPts.length ? focPts : visPts;
   if (!pts.length) return;
 
+  // BBox centre of every focus rec so a single cell is framed at mid-height
+  // (cap + side / label band) and a cell group includes the bottom cells.
   const center = new THREE.Vector3();
-  pts.forEach(pt => center.add(pt));
-  center.multiplyScalar(1 / pts.length);
+  const focBox = new THREE.Box3();
+  let haveBox = false;
+  for (const r of foc) {
+    if (r.min && r.max) {
+      if (!haveBox) { focBox.min.copy(r.min); focBox.max.copy(r.max); haveBox = true; }
+      else { focBox.union(new THREE.Box3(r.min, r.max)); }
+    }
+  }
+  if (haveBox && !focBox.isEmpty()) focBox.getCenter(center);
+  else { pts.forEach(pt => center.add(pt)); center.multiplyScalar(1 / pts.length); }
+
+  let fillLo = FILL_LO, fillAim = FILL_AIM, fillHi = FILL_HI;
+  if (closeup && isolating && Array.isArray(beatFocus) && beatFocus.length === 1
+      && /^cell/i.test(beatFocus[0] || '')) {
+    fillLo = 0.60; fillAim = 0.65; fillHi = 0.70;
+  }
 
   const view = new THREE.Vector3();
-  cam.getWorldDirection(view);
+  // Lock orientation to the planned beat view so a close-up cannot flatten
+  // into a more top-down angle than the rest of the block.
+  if (beat && Array.isArray(beat.view) && beat.view.length >= 3) view.set(...beat.view);
+  else cam.getWorldDirection(view);
   if (view.lengthSq() < 1e-8) view.set(0, -1, 0);
   view.normalize();
 
@@ -376,8 +400,8 @@ function applyAutoFrame(S, parts, p, u, extras) {
   const safeNdcW = (SAFE_X1 - SAFE_X0) * 2;          // 1.68
   const safeNdcH = (SAFE_Y1 - SAFE_Y0) * 2;          // 1.12
   const need = Math.max(
-    maxAbsX / Math.max(1e-6, tanH * FILL_AIM * (safeNdcW / 2)),
-    maxAbsY / Math.max(1e-6, tanV * FILL_AIM * (safeNdcH / 2)),
+    maxAbsX / Math.max(1e-6, tanH * fillAim * (safeNdcW / 2)),
+    maxAbsY / Math.max(1e-6, tanV * fillAim * (safeNdcH / 2)),
     minDist);
   let dist = Math.max(minDist, need);
   // Honor a sane authored distance if it is already farther than the minimum.
@@ -452,8 +476,8 @@ function applyAutoFrame(S, parts, p, u, extras) {
 
     const fill = Math.max(pr.w / safeW, pr.h / safeH);
     let scale = 1;
-    if (fill > FILL_HI) scale = fill / FILL_AIM;
-    else if (fill < FILL_LO) scale = fill / FILL_AIM;
+    if (fill > fillHi) scale = fill / fillAim;
+    else if (fill < fillLo) scale = fill / fillAim;
     const overflowW = Math.max(0, safe.x0 - pr.x0, pr.x1 - safe.x1);
     const overflowH = Math.max(0, safe.y0 - pr.y0, pr.y1 - safe.y1);
     if (overflowW > 0 || overflowH > 0) {
@@ -497,7 +521,12 @@ function applyAutoFrame(S, parts, p, u, extras) {
     dist = Math.max(minDist, Math.min(400, dist * scale));
   }
   place(dist, center);
-  if (p) p._cam_look = center.toArray();
+  if (p) {
+    p._cam_look = center.toArray();
+    const fb = new THREE.Box3();
+    pts.forEach(pt => fb.expandByPoint(pt));
+    p._cam_focus_box = fb.isEmpty() ? null : [fb.min.toArray(), fb.max.toArray()];
+  }
 }
 
 const CAM_ANGLES = ['front', 'three_quarter', 'side', 'back', 'top'];
@@ -764,11 +793,21 @@ function buildCamPlan(S, parts, p) {
     }
   }
   if (best) {
+    const cover = [];
+    for (let i = best.lo; i <= best.hi; i++) {
+      const f = out[i].focus;
+      if (!Array.isArray(f) || f.length <= 1) continue;
+      f.forEach(n => { if (n && !cover.includes(n)) cover.push(n); });
+    }
+    const cells = cover.filter(n => /^cell/i.test(n));
+    const blockFrame = cells.length ? cells : (cover.length ? cover : null);
     for (let i = 0; i < out.length; i++) {
       if (i >= best.lo && i <= best.hi) {
         if (out[i].angle !== best.angle) {
           restamp(out[i], best.angle, `same ${best.angle} excursion (${best.count} justified beats)`);
         }
+        out[i].closeup = Array.isArray(out[i].focus) && out[i].focus.length === 1;
+        out[i].block_frame = blockFrame;
       } else if (out[i].angle !== home) {
         restamp(out[i], home, `home ${home}; outside the one ${best.angle} excursion`);
       }
@@ -802,38 +841,51 @@ function applyBeatCamera(S, parts, p, u) {
   S.camera.updateMatrixWorld(true);
 }
 
+function ndcTiltX(cam) {
+  const fov = ((cam.fov > 1 ? cam.fov : 40) * Math.PI) / 180;
+  return -Math.atan(TARGET_NDC_Y * Math.tan(fov / 2));
+}
+
+function lookAtFocus(cam, look) {
+  cam.up.set(0, 0, 1);
+  cam.lookAt(look);
+  cam.rotateX(ndcTiltX(cam));
+  cam.updateMatrixWorld(true);
+}
+
 function applyBeatPush(S, p, u) {
   const beat = p._cam_beat;
   if (!beat || p.camera_rules === false) return;
-  const view = new THREE.Vector3();
-  S.camera.getWorldDirection(view);
   const framed = p._cam_framed;
-  const look = new THREE.Vector3(...(p._cam_look || ((p._cam_plan && p._cam_plan.center) || [0, 0, 0])));
-  const d = S.camera.position.distanceTo(look);
-  const base = (framed && framed.dist > 1e-4) ? framed.dist : d;
+  const lookArr = (framed && framed.look) || p._cam_look || ((p._cam_plan && p._cam_plan.center) || null);
+  if (!lookArr) return;
+  const look = new THREE.Vector3(...lookArr);
+  const framedPos = (framed && framed.pos)
+    ? new THREE.Vector3(...framed.pos)
+    : S.camera.position.clone();
+  // Push along the camera-to-focus-centroid axis (not the tilted look
+  // direction after rotateX). The subject stays centered and only grows.
+  const axis = framedPos.clone().sub(look);
+  const base = axis.length();
   if (!(base > 1e-4)) return;
-  // Linear in beat time: same direction and speed the whole shot.
+  axis.multiplyScalar(1 / base);
   const t = clamp01((u - beat.u0) / Math.max(1e-6, beat.u1 - beat.u0));
-  const extra = base * CAM_PUSH * (1 - t);
-  if (extra > 1e-6) {
-    S.camera.position.addScaledVector(view, -extra);
-    S.camera.updateMatrixWorld(true);
-  }
+  const dist = base * (1 + CAM_PUSH * (1 - t));
+  S.camera.position.copy(look).addScaledVector(axis, dist);
+  lookAtFocus(S.camera, look);
 }
 
 function rememberFramedPose(S, p) {
   const cam = S.camera;
   const beat = p._cam_beat;
-  const view = new THREE.Vector3();
-  cam.getWorldDirection(view);
+  const look = p._cam_look || ((p._cam_plan && p._cam_plan.center) || cam.position.toArray());
   p._cam_framed = {
     idx: beat ? beat.idx : -1,
     pos: cam.position.toArray(),
     quat: cam.quaternion.toArray(),
     up: cam.up.toArray(),
-    dist: cam.position.distanceTo(new THREE.Vector3(...(
-      p._cam_look || ((p._cam_plan && p._cam_plan.center) || cam.position.toArray())
-    ))),
+    look: look.slice ? look.slice() : look,
+    dist: cam.position.distanceTo(new THREE.Vector3(...look)),
   };
 }
 
@@ -972,16 +1024,53 @@ function ensureCameraOutsideVisible(S, parts) {
   }
 }
 
+function projectFocusScreen(cam, p, W, H) {
+  const v = new THREE.Vector3();
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, n = 0;
+  const box = p._cam_focus_box;
+  const pts = [];
+  if (box && box[0] && box[1]) {
+    const mn = box[0], mx = box[1];
+    for (let i = 0; i < 8; i++) {
+      pts.push(new THREE.Vector3(i & 1 ? mx[0] : mn[0], i & 2 ? mx[1] : mn[1], i & 4 ? mx[2] : mn[2]));
+    }
+  } else if (p._cam_look) {
+    pts.push(new THREE.Vector3(...p._cam_look));
+  }
+  for (const pt of pts) {
+    v.copy(pt).project(cam);
+    if (!isFinite(v.x) || !isFinite(v.y)) continue;
+    const x = v.x * 0.5 + 0.5, y = -v.y * 0.5 + 0.5;
+    if (x < x0) x0 = x; if (y < y0) y0 = y;
+    if (x > x1) x1 = x; if (y > y1) y1 = y;
+    n += 1;
+  }
+  if (!n) return null;
+  return { x: (x0 + x1) * 0.5, y: (y0 + y1) * 0.5, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) };
+}
+
 function recordCamSample(S, p, u) {
   const view = new THREE.Vector3();
   S.camera.getWorldDirection(view);
   const beat = p._cam_beat;
+  const W = S.W || 1080, H = S.H || 1920;
+  const foc = projectFocusScreen(S.camera, p, W, H);
+  const look = p._cam_look ? new THREE.Vector3(...p._cam_look) : null;
+  let look_xy = null;
+  if (look) {
+    const lv = look.project(S.camera);
+    if (isFinite(lv.x) && isFinite(lv.y)) {
+      look_xy = [Math.round((lv.x * 0.5 + 0.5) * 1000) / 1000, Math.round((-lv.y * 0.5 + 0.5) * 1000) / 1000];
+    }
+  }
   const sample = {
     u: +(+u).toFixed(5),
     planned_angle: beat ? beat.angle : null,
     planned_view: beat && beat.view ? beat.view : null,
     pos: [S.camera.position.x, S.camera.position.y, S.camera.position.z].map(v => Math.round(v * 1000) / 1000),
     view: view.toArray().map(v => Math.round(v * 1000) / 1000),
+    focus_xy: look_xy || (foc ? [Math.round(foc.x * 1000) / 1000, Math.round(foc.y * 1000) / 1000] : null),
+    focus_wh: foc ? [Math.round(foc.w * 1000) / 1000, Math.round(foc.h * 1000) / 1000] : null,
   };
   p._cam_samples = p._cam_samples || [];
   p._cam_samples.push(sample);

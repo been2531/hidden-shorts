@@ -614,6 +614,37 @@ def _path_shot_issues(path, center=None, dir_dot=0.92, speed_ratio=0.85, view_do
     return why
 
 
+CENTROID_DRIFT_MAX = 0.03
+CUT_CENTROID_MAX = 0.05
+CUT_SCALE_MAX = 1.30
+
+
+def _sample_xy(s):
+    xy = (s or {}).get("focus_xy") or (s or {}).get("look_xy")
+    if xy and len(xy) >= 2:
+        return float(xy[0]), float(xy[1])
+    return None
+
+
+def _sample_scale(s):
+    wh = (s or {}).get("focus_wh")
+    if wh and len(wh) >= 2:
+        return max(float(wh[0]), float(wh[1]))
+    return None
+
+
+def _samples_for_beat(samples, beat):
+    u0, u1 = beat.get("u0"), beat.get("u1")
+    rows = []
+    for s in samples or []:
+        u = s.get("u")
+        if u is None:
+            continue
+        if u0 is None or (float(u) + 1e-9 >= float(u0) and float(u) <= float(u1 if u1 is not None else 1) + 1e-9):
+            rows.append(s)
+    return rows
+
+
 def camera_path_check(plan):
     """Fail a speed or direction change within a shot, a non-cut (orbiting)
     angle transition, an unjustified switch away from home (front), a
@@ -623,6 +654,11 @@ def camera_path_check(plan):
     Each shot is one constant-speed push-in. A new angle arrives only by a
     hard cut at a beat boundary. Front is home: at most one contiguous
     justified excursion, then front until the end.
+
+    The focus centroid may drift by at most 3% of the frame within a shot.
+    Consecutive shots that share an angle (one block) must keep continuous
+    composition (centroid within 5%, scale change at most 1.3x) unless a
+    shot is an intentional close-up.
     """
     if isinstance(plan, (str, Path)):
         plan = json.loads(Path(plan).read_text())
@@ -670,7 +706,50 @@ def camera_path_check(plan):
             "reason": reason,
             "justified": justified,
             "scores": b.get("scores"),
+            "closeup": bool(b.get("closeup")),
         })
+    samples = list((plan or {}).get("samples") or [])
+    if samples:
+        for i, b in enumerate(beats):
+            rows_b = _samples_for_beat(samples, b)
+            xys = [xy for s in rows_b if (xy := _sample_xy(s))]
+            if len(xys) >= 2:
+                dx = max(p[0] for p in xys) - min(p[0] for p in xys)
+                dy = max(p[1] for p in xys) - min(p[1] for p in xys)
+                drift = (dx * dx + dy * dy) ** 0.5
+                if drift > CENTROID_DRIFT_MAX + 1e-9:
+                    why.append(
+                        f"beat {i} focus centroid drifts {drift:.3f} of frame "
+                        f"(max {CENTROID_DRIFT_MAX})"
+                    )
+        for i in range(1, len(beats)):
+            prev, cur = beats[i - 1], beats[i]
+            if prev.get("angle") != cur.get("angle"):
+                continue
+            if cur.get("angle") in {home, "front"}:
+                continue
+            if prev.get("closeup") or cur.get("closeup"):
+                continue
+            prev_s = _samples_for_beat(samples, prev)
+            cur_s = _samples_for_beat(samples, cur)
+            if not prev_s or not cur_s:
+                continue
+            a, c = _sample_xy(prev_s[-1]), _sample_xy(cur_s[0])
+            if a and c:
+                jump = ((a[0] - c[0]) ** 2 + (a[1] - c[1]) ** 2) ** 0.5
+                if jump > CUT_CENTROID_MAX + 1e-9:
+                    why.append(
+                        f"cut {i - 1}->{i} centroid jumps {jump:.3f} of frame "
+                        f"(max {CUT_CENTROID_MAX})"
+                    )
+            sa, sc = _sample_scale(prev_s[-1]), _sample_scale(cur_s[0])
+            if sa and sc and min(sa, sc) > 1e-6:
+                ratio = max(sa, sc) / min(sa, sc)
+                if ratio > CUT_SCALE_MAX + 1e-9:
+                    why.append(
+                        f"cut {i - 1}->{i} scale changes {ratio:.2f}x "
+                        f"(max {CUT_SCALE_MAX}x)"
+                    )
     excursions = 0
     in_ex = False
     non_front = set()
