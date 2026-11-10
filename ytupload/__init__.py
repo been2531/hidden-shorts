@@ -18,6 +18,8 @@ from .core import (
     http,
     is_quota_error,
     resolve_credential_paths,
+    require_expected_channel_id,
+    notify_channel_mismatch,
     refresh_access_token,
     list_my_channels,
     check_channel,
@@ -35,7 +37,8 @@ from .core import (
 __all__ = [
     "API", "UPLOAD_API", "KST", "CHUNK", "SCOPE_FORCE_SSL", "VALID_CATEGORIES",
     "TOKEN_ENV", "CLIENT_ENV", "Fail", "QuotaExceeded", "http", "is_quota_error",
-    "resolve_credential_paths", "refresh_access_token", "list_my_channels",
+    "resolve_credential_paths", "require_expected_channel_id", "notify_channel_mismatch",
+    "refresh_access_token", "list_my_channels",
     "check_channel", "parse_publish_at", "build_video_body", "resumable_insert",
     "upload_captions", "add_to_playlist", "update_video_status", "get_video",
     "set_thumbnail", "Client",

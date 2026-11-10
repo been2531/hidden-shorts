@@ -32,7 +32,7 @@ from ytupload import (  # shared API layer; this file stays the Hidden CLI wrapp
     parse_publish_at,
     build_video_body,
     resumable_insert as _yt_resumable_insert,
-    upload_captions,
+    upload_captions as _yt_upload_captions,
 )
 
 # Settings the Data API cannot set (or this token cannot): done by hand in YouTube Studio, same as Shorts Studio does
@@ -61,8 +61,8 @@ def access_token():
     return refresh_access_token(TOKEN, CLIENT, reauth_hint="re-auth: python3 tools/youtube_auth.py url")
 
 
-def check_channel(at):
-    return _yt_check_channel(at, EXPECT_CHANNEL_ID)
+def check_channel(at, task=""):
+    return _yt_check_channel(at, EXPECT_CHANNEL_ID, bot_name="Hidden Systems", task=task)
 
 
 # ---------- validation ----------
@@ -137,7 +137,13 @@ def build_body(m, publish_utc):
 
 
 def resumable_insert(at, path, body):
-    return _yt_resumable_insert(at, path, body, log=log)
+    return _yt_resumable_insert(at, path, body, expected_channel_id=EXPECT_CHANNEL_ID,
+                               log=log, bot_name="Hidden Systems", task=path)
+
+
+def upload_captions(at, vid, srt_path, lang):
+    return _yt_upload_captions(at, vid, srt_path, lang, expected_channel_id=EXPECT_CHANNEL_ID,
+                              bot_name="Hidden Systems", task=srt_path)
 
 
 def main():
@@ -176,7 +182,7 @@ def main():
     at, scopes, tinfo = access_token()
     log("token: refresh OK | scopes:", [s.rsplit("/", 1)[-1] for s in scopes], "| saved", tinfo["saved_at"],
         f"| refresh-token lifetime at save {tinfo['refresh_token_expires_in_days_at_save']} d" if tinfo["refresh_token_expires_in_days_at_save"] else "")
-    cid, ctitle = check_channel(at); log(f"CHANNEL CHECK: OK {cid} ({ctitle})")
+    cid, ctitle = check_channel(at, task=os.path.relpath(video, REPO) if video else mid); log(f"CHANNEL CHECK: OK {cid} ({ctitle})")
     srt = m.get("captions_srt"); can_caps = SCOPE_FORCE_SSL in scopes
     cap_plan = "none in metadata" if not srt else ("will upload" if can_caps else "SKIP (token lacks youtube.force-ssl)")
     if srt and not os.path.isfile(srt if os.path.isabs(srt) else os.path.join(REPO, srt)): warns.append(f"captions_srt missing: {srt}")

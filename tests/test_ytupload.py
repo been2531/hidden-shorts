@@ -16,7 +16,8 @@ sys.path.insert(0, str(REPO / "tools"))
 
 from ytupload import (  # noqa: E402
     Client, Fail, QuotaExceeded, add_to_playlist, build_video_body, check_channel,
-    is_quota_error, parse_publish_at, resumable_insert, upload_captions,
+    is_quota_error, parse_publish_at, require_expected_channel_id, resolve_credential_paths,
+    resumable_insert, upload_captions,
 )
 import youtube_upload as hidden  # noqa: E402
 
@@ -168,19 +169,22 @@ def test_channel_guard_blocks_writes():
     http = FakeYouTube(channel_id="UC_WRONG")
     td, tok, cli = _cred_dir()
     try:
-        client = Client(tok, cli, HIDDEN_CHANNEL, http_fn=http)
-        try:
-            client.authenticate()
-            raise AssertionError("expected Fail 4")
-        except Fail as e:
-            assert e.code == 4
-        assert client._guarded is False
-        try:
-            client.upload_video("/dev/null", {"snippet": {}, "status": {}})
-            raise AssertionError("expected unguarded write to fail")
-        except Fail as e:
-            assert e.code == 4
-        assert not any("/upload/youtube" in c["url"] or "playlistItems" in c["url"] for c in http.calls)
+        with mock.patch("ytupload.core.subprocess.run") as run:
+            run.return_value = mock.Mock(returncode=0)
+            client = Client(tok, cli, HIDDEN_CHANNEL, http_fn=http)
+            try:
+                client.authenticate()
+                raise AssertionError("expected Fail 4")
+            except Fail as e:
+                assert e.code == 4
+            assert client._guarded is False
+            try:
+                client.upload_video("/dev/null", {"snippet": {}, "status": {}})
+                raise AssertionError("expected unguarded write to fail")
+            except Fail as e:
+                assert e.code == 4
+            assert not any("/upload/youtube" in c["url"] or "playlistItems" in c["url"] for c in http.calls)
+            assert run.called  # mismatch alert attempted, mocked (no real Telegram)
     finally:
         td.cleanup()
 
@@ -188,11 +192,14 @@ def test_channel_guard_blocks_writes():
 def test_channel_guard_helper_and_quota():
     def wrong(method, url, *a, **kw):
         return 200, {}, {"items": [{"id": "UC_OTHER", "snippet": {"title": "x"}}]}
-    try:
-        check_channel("tok", HIDDEN_CHANNEL, http_fn=wrong)
-        raise AssertionError("expected Fail 4")
-    except Fail as e:
-        assert e.code == 4
+    with mock.patch("ytupload.core.subprocess.run") as run:
+        run.return_value = mock.Mock(returncode=0)
+        try:
+            check_channel("tok", HIDDEN_CHANNEL, http_fn=wrong)
+            raise AssertionError("expected Fail 4")
+        except Fail as e:
+            assert e.code == 4
+        assert run.called
 
     payload = {"error": {"errors": [{"reason": "quotaExceeded"}], "code": 403}}
     assert is_quota_error(403, payload)
@@ -278,6 +285,152 @@ def test_readonly_channels_list():
     assert not any("/videos" in u for _, u in recorded)
 
 
+def _notify_cmd(run_mock):
+    assert run_mock.called
+    args, kwargs = run_mock.call_args
+    cmd = args[0]
+    assert kwargs.get("stdout") is not None  # captured, secrets not printed
+    return cmd
+
+
+def test_mismatch_alerts_and_aborts():
+    """Mismatch must abort before any write and call the Telegram notifier (mocked)."""
+    http = FakeYouTube(channel_id="UC_WRONG")
+    td, tok, cli = _cred_dir()
+    try:
+        with mock.patch("ytupload.core.subprocess.run") as run:
+            run.return_value = mock.Mock(returncode=0)
+            client = Client(tok, cli, HIDDEN_CHANNEL, http_fn=http,
+                            bot_name="Hidden Systems", task="publish/hs_016.json")
+            try:
+                client.authenticate()
+                raise AssertionError("expected Fail 4")
+            except Fail as e:
+                assert e.code == 4
+            assert client._guarded is False
+            assert not any("/upload/youtube" in c["url"] or "playlistItems" in c["url"]
+                           or "/videos" in c["url"] for c in http.calls)
+            cmd = _notify_cmd(run)
+            assert cmd[0] == "python3"
+            assert cmd[1] == "/home/box/routinizer/notify_telegram.py"
+            assert cmd[cmd.index("--status") + 1] == "❌"
+            assert cmd[cmd.index("--title") + 1] == "채널 불일치로 업로드 중단"
+            assert cmd[cmd.index("--bot") + 1] == "Hidden Systems"
+            assert cmd[cmd.index("--task") + 1] == "publish/hs_016.json"
+            assert cmd[cmd.index("--result") + 1] == f"token channel UC_WRONG != expected {HIDDEN_CHANNEL}"
+            assert "--immediate" in cmd
+    finally:
+        td.cleanup()
+
+
+def test_mismatch_notifier_failure_still_aborts():
+    http = FakeYouTube(channel_id="UC_WRONG")
+    td, tok, cli = _cred_dir()
+    try:
+        with mock.patch("ytupload.core.subprocess.run", side_effect=OSError("notifier down")) as run:
+            client = Client(tok, cli, HIDDEN_CHANNEL, http_fn=http, bot_name="Hidden Systems")
+            try:
+                client.authenticate()
+                raise AssertionError("expected Fail 4")
+            except Fail as e:
+                assert e.code == 4
+            assert run.called
+            assert client._guarded is False
+    finally:
+        td.cleanup()
+
+
+def test_missing_expected_id_raises():
+    td, tok, cli = _cred_dir()
+    try:
+        for bad in (None, "", "   "):
+            try:
+                Client(tok, cli, bad)
+                raise AssertionError(f"Client accepted {bad!r}")
+            except Fail as e:
+                assert e.code == 4
+            try:
+                require_expected_channel_id(bad)
+                raise AssertionError(f"require accepted {bad!r}")
+            except Fail as e:
+                assert e.code == 4
+            try:
+                check_channel("tok", bad)
+                raise AssertionError(f"check_channel accepted {bad!r}")
+            except Fail as e:
+                assert e.code == 4
+        try:
+            Client(tok, cli)
+            raise AssertionError("Client() without expected_channel_id should raise")
+        except Fail as e:
+            assert e.code == 4
+        # write helpers refuse a missing expected id (keyword-only, no default)
+        import inspect
+        for fn in (resumable_insert, upload_captions, add_to_playlist):
+            assert "expected_channel_id" in inspect.signature(fn).parameters
+            param = inspect.signature(fn).parameters["expected_channel_id"]
+            assert param.default is inspect.Parameter.empty
+    finally:
+        td.cleanup()
+
+
+def test_no_default_paths():
+    import inspect
+    import ytupload.core as core
+    src = inspect.getsource(core)
+    assert "/home/box/.hiddensystems" not in src
+    assert "shorts-labs" not in src
+    assert "UCVmFq5azypW651i7pZJdcUg" not in src
+    assert "UCnHLNv3MZ3WuPRThbD5q8gA" not in src
+    saved_tok, saved_cli = os.environ.pop("YTUPLOAD_TOKEN", None), os.environ.pop("YTUPLOAD_CLIENT_SECRET", None)
+    try:
+        try:
+            resolve_credential_paths()
+            raise AssertionError("expected Fail 3 without paths")
+        except Fail as e:
+            assert e.code == 3
+        try:
+            resolve_credential_paths(None, None)
+            raise AssertionError("expected Fail 3")
+        except Fail as e:
+            assert e.code == 3
+        try:
+            resolve_credential_paths("", "")
+            raise AssertionError("expected Fail 3")
+        except Fail as e:
+            assert e.code == 3
+        # env is honored only when explicitly set
+        os.environ["YTUPLOAD_TOKEN"] = "/tmp/fake-token.json"
+        os.environ["YTUPLOAD_CLIENT_SECRET"] = "/tmp/fake-client.json"
+        assert resolve_credential_paths() == ("/tmp/fake-token.json", "/tmp/fake-client.json")
+        # but expected_channel_id is still required
+        try:
+            Client(expected_channel_id=None)
+            raise AssertionError("Client must require expected_channel_id even with env creds")
+        except Fail as e:
+            assert e.code == 4
+    finally:
+        if saved_tok is None:
+            os.environ.pop("YTUPLOAD_TOKEN", None)
+        else:
+            os.environ["YTUPLOAD_TOKEN"] = saved_tok
+        if saved_cli is None:
+            os.environ.pop("YTUPLOAD_CLIENT_SECRET", None)
+        else:
+            os.environ["YTUPLOAD_CLIENT_SECRET"] = saved_cli
+
+
+def test_hidden_wrapper_pins_channel():
+    assert hidden.TOKEN == "/home/box/.hiddensystems/youtube_token.json"
+    assert hidden.CLIENT == "/home/box/.hiddensystems/client_secret.json"
+    assert hidden.EXPECT_CHANNEL_ID == HIDDEN_CHANNEL
+    import inspect
+    assert list(inspect.signature(hidden.access_token).parameters) == []
+    # check_channel only accepts an optional task, not a channel override
+    params = inspect.signature(hidden.check_channel).parameters
+    assert list(params) == ["at", "task"]
+
+
 def run():
     tests = [
         test_build_body_matches_old_hs016,
@@ -285,6 +438,11 @@ def run():
         test_mocked_upload_schedule_playlist_localizations,
         test_channel_guard_blocks_writes,
         test_channel_guard_helper_and_quota,
+        test_mismatch_alerts_and_aborts,
+        test_mismatch_notifier_failure_still_aborts,
+        test_missing_expected_id_raises,
+        test_no_default_paths,
+        test_hidden_wrapper_pins_channel,
         test_cli_dry_run_body_matches_old,
         test_readonly_channels_list,
     ]

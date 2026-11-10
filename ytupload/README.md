@@ -13,9 +13,12 @@ import ytupload
 
 ## Isolation
 
-- Token and OAuth client paths come from arguments or `YTUPLOAD_TOKEN` / `YTUPLOAD_CLIENT_SECRET`.
-- `Client(..., expected_channel_id=...)` and `check_channel(at, expected_id)` refuse a write unless `channels.list(mine)` returns exactly that one id (exit code 4).
-- Each caller passes its own token path. Hidden's CLI wrapper pins `/home/box/.hiddensystems/*` and `UCVmFq5azypW651i7pZJdcUg` and does not accept env/CLI overrides.
+- Token and OAuth client paths come from arguments or `YTUPLOAD_TOKEN` / `YTUPLOAD_CLIENT_SECRET` (env is used only when that variable is set and non-empty). There is no default token path, client-secret path, or channel id in this package.
+- `expected_channel_id` is required for `Client` and for every write (`upload_video`, captions, playlist, status update, opt-in thumbnail). `Client` without it, or any write before `authenticate()`, raises (exit 4).
+- `check_channel(at, expected_id)` refuses unless `channels.list(mine)` returns exactly that one id. On mismatch it stops before any upload/write and sends a Telegram ❌ alert via `python3 /home/box/routinizer/notify_telegram.py --status ❌ --title "채널 불일치로 업로드 중단" --bot <caller> --task <file/video> --result "token channel <actual> != expected <expected>" --immediate` (best-effort; a notifier failure still aborts with exit 4). Secrets are never printed.
+- Hidden Systems and GlobeFlip are different channels. Each caller passes its own token path **and** its own expected channel id.
+  - Hidden's CLI wrapper (`tools/youtube_upload.py`) pins `/home/box/.hiddensystems/youtube_token.json` + `client_secret.json` and `UCVmFq5azypW651i7pZJdcUg`. It does not accept env or CLI overrides.
+  - GlobeFlip must pass its own token (for example `~/.config/shorts-labs/youtube_token.json` + `client_secret.json`) and `UCnHLNv3MZ3WuPRThbD5q8gA`. Never reuse Hidden's token or channel id.
 - `upload_video()` never calls `thumbnails.set`. `set_thumbnail()` exists only as an explicit opt-in; do not call it without the owner's approval. Current production (Routinizer allowlist for Hidden, Studio-manual for GlobeFlip) is unchanged.
 
 ## Hidden Systems CLI

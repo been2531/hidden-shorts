@@ -10,6 +10,8 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import subprocess
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -24,6 +26,7 @@ SCOPE_FORCE_SSL = "https://www.googleapis.com/auth/youtube.force-ssl"
 VALID_CATEGORIES = {"1", "2", "10", "15", "17", "19", "20", "22", "23", "24", "25", "26", "27", "28", "29"}
 TOKEN_ENV = "YTUPLOAD_TOKEN"
 CLIENT_ENV = "YTUPLOAD_CLIENT_SECRET"
+NOTIFY_TELEGRAM = "/home/box/routinizer/notify_telegram.py"
 
 
 class Fail(Exception):
@@ -81,14 +84,43 @@ def http(method, url, params=None, body=None, headers=None, raw=None, timeout=60
         return e.code, dict(e.headers), j
 
 
+def _explicit(value):
+    """True if the caller or env provided a non-empty path. Empty/whitespace does not count."""
+    return bool(value and str(value).strip())
+
+
 def resolve_credential_paths(token_path=None, client_secret_path=None):
-    token_path = token_path or os.environ.get(TOKEN_ENV)
-    client_secret_path = client_secret_path or os.environ.get(CLIENT_ENV)
-    if not token_path:
+    """No baked-in token or client-secret path. Env is used only when that variable is set and non-empty."""
+    token_path = token_path if _explicit(token_path) else os.environ.get(TOKEN_ENV)
+    client_secret_path = client_secret_path if _explicit(client_secret_path) else os.environ.get(CLIENT_ENV)
+    if not _explicit(token_path):
         raise Fail(3, f"token path required (argument or {TOKEN_ENV})")
-    if not client_secret_path:
+    if not _explicit(client_secret_path):
         raise Fail(3, f"OAuth client-secret path required (argument or {CLIENT_ENV})")
     return token_path, client_secret_path
+
+
+def require_expected_channel_id(expected_channel_id):
+    if not _explicit(expected_channel_id):
+        raise Fail(4, "expected_channel_id is required before any YouTube write")
+    return str(expected_channel_id).strip()
+
+
+def notify_channel_mismatch(expected, actual, *, bot_name="ytupload", task=""):
+    """Best-effort Telegram ❌ alert. Never prints secrets. Failures are swallowed; caller still aborts."""
+    cmd = [
+        "python3", NOTIFY_TELEGRAM,
+        "--status", "❌",
+        "--title", "채널 불일치로 업로드 중단",
+        "--bot", bot_name or "ytupload",
+        "--task", task or "",
+        "--result", f"token channel {actual} != expected {expected}",
+        "--immediate",
+    ]
+    try:
+        subprocess.run(cmd, check=False, timeout=30, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
 
 
 def refresh_access_token(token_path=None, client_secret_path=None, *, reauth_hint=None, http_fn=None):
@@ -137,13 +169,17 @@ def list_my_channels(access_token, *, http_fn=None):
     return [(i["id"], i.get("snippet", {}).get("title", "")) for i in r.get("items", [])]
 
 
-def check_channel(access_token, expected_channel_id, *, http_fn=None):
-    """Abort (exit 4) unless the token belongs to exactly one channel == expected_channel_id."""
-    if not expected_channel_id:
-        raise Fail(4, "expected channel id is required before any YouTube write")
+def check_channel(access_token, expected_channel_id, *, http_fn=None, bot_name="ytupload", task=""):
+    """Abort (exit 4) unless the token belongs to exactly one channel == expected_channel_id.
+
+    On mismatch, send a Telegram ❌ alert (best-effort) and raise before any write.
+    """
+    expected = require_expected_channel_id(expected_channel_id)
     ids = list_my_channels(access_token, http_fn=http_fn)
-    if not ids or ids[0][0] != expected_channel_id or len(ids) != 1:
-        raise Fail(4, f"CHANNEL CHECK FAIL: expected {expected_channel_id}, token has {ids} - aborting, nothing uploaded")
+    if not ids or ids[0][0] != expected or len(ids) != 1:
+        actual = ",".join(i[0] for i in ids) if ids else "none"
+        notify_channel_mismatch(expected, actual, bot_name=bot_name, task=task)
+        raise Fail(4, f"CHANNEL CHECK FAIL: expected {expected}, token has {ids} - aborting, nothing uploaded")
     return ids[0]
 
 
@@ -214,8 +250,9 @@ def _auth_header(access_token):
     return {"authorization": "Bearer " + access_token}
 
 
-def resumable_insert(access_token, path, body, *, http_fn=None, chunk_size=CHUNK, log=None):
+def resumable_insert(access_token, path, body, *, expected_channel_id, http_fn=None, chunk_size=CHUNK, log=None, bot_name="ytupload", task=""):
     """Resumable videos.insert in 8 MiB chunks, resume on 308 / retry 5xx."""
+    check_channel(access_token, expected_channel_id, http_fn=http_fn, bot_name=bot_name, task=task or path)
     do = http_fn or http
     size = os.path.getsize(path)
     parts = "snippet,status" + (",localizations" if "localizations" in body else "")
@@ -265,8 +302,9 @@ def resumable_insert(access_token, path, body, *, http_fn=None, chunk_size=CHUNK
             raise Fail(5, f"upload failed: {st} {str(r)[:300]}")
 
 
-def upload_captions(access_token, video_id, srt_path, lang, *, name=None, http_fn=None):
+def upload_captions(access_token, video_id, srt_path, lang, *, expected_channel_id, name=None, http_fn=None, bot_name="ytupload", task=""):
     """captions.insert multipart. Returns caption id or 'ERROR ...' string (Hidden-compatible)."""
+    check_channel(access_token, expected_channel_id, http_fn=http_fn, bot_name=bot_name, task=task or srt_path)
     do = http_fn or http
     bd = uuid.uuid4().hex
     label = name or ("English" if lang == "en" else lang)
@@ -287,8 +325,9 @@ def upload_captions(access_token, video_id, srt_path, lang, *, name=None, http_f
     return r.get("id") if st == 200 else f"ERROR {st} {str(r)[:200]}"
 
 
-def add_to_playlist(access_token, video_id, playlist_id, position=None, *, http_fn=None):
+def add_to_playlist(access_token, video_id, playlist_id, position=None, *, expected_channel_id, http_fn=None, bot_name="ytupload", task=""):
     """playlistItems.insert. Returns item id or raises Fail(5)."""
+    check_channel(access_token, expected_channel_id, http_fn=http_fn, bot_name=bot_name, task=task or video_id)
     do = http_fn or http
     snippet = {"playlistId": playlist_id, "resourceId": {"kind": "youtube#video", "videoId": video_id}}
     if position is not None:
@@ -302,8 +341,9 @@ def add_to_playlist(access_token, video_id, playlist_id, position=None, *, http_
     return r["id"]
 
 
-def update_video_status(access_token, video_id, status, *, http_fn=None):
+def update_video_status(access_token, video_id, status, *, expected_channel_id, http_fn=None, bot_name="ytupload", task=""):
     """videos.update(part=status). Used to re-apply containsSyntheticMedia after insert."""
+    check_channel(access_token, expected_channel_id, http_fn=http_fn, bot_name=bot_name, task=task or video_id)
     do = http_fn or http
     st, _, r = do("PUT", f"{API}/videos", {"part": "status"},
                   body={"id": video_id, "status": status}, headers=_auth_header(access_token))
@@ -326,12 +366,13 @@ def get_video(access_token, video_id, parts="status,snippet", *, http_fn=None):
     return (r.get("items") or [{}])[0]
 
 
-def set_thumbnail(access_token, video_id, image_path, *, http_fn=None):
+def set_thumbnail(access_token, video_id, image_path, *, expected_channel_id, http_fn=None, bot_name="ytupload", task=""):
     """thumbnails.set. Opt-in only — callers must not invoke this without owner approval.
 
     Hidden Systems and GlobeFlip production uploaders do not auto-set thumbnails.
     Routinizer's allowlist path is the only current exception, and it does not use this module.
     """
+    check_channel(access_token, expected_channel_id, http_fn=http_fn, bot_name=bot_name, task=task or image_path)
     do = http_fn or http
     data = open(image_path, "rb").read()
     ctype = "image/png" if image_path.lower().endswith(".png") else "image/jpeg"
@@ -350,12 +391,13 @@ def set_thumbnail(access_token, video_id, image_path, *, http_fn=None):
 class Client:
     """Mockable facade: authenticate (channel guard) before any write."""
 
-    def __init__(self, token_path=None, client_secret_path=None, expected_channel_id=None, *, http_fn=None):
+    def __init__(self, token_path=None, client_secret_path=None, expected_channel_id=None, *,
+                 http_fn=None, bot_name="ytupload", task=""):
+        self.expected_channel_id = require_expected_channel_id(expected_channel_id)
         self.token_path, self.client_secret_path = resolve_credential_paths(token_path, client_secret_path)
-        if not expected_channel_id:
-            raise Fail(4, "expected_channel_id is required")
-        self.expected_channel_id = expected_channel_id
         self.http_fn = http_fn or http
+        self.bot_name = bot_name or "ytupload"
+        self.task = task or ""
         self.access_token = None
         self.scopes = []
         self.token_info = {}
@@ -363,11 +405,16 @@ class Client:
         self.channel_title = None
         self._guarded = False
 
+    def _guard_kw(self, task=""):
+        return dict(expected_channel_id=self.expected_channel_id, http_fn=self.http_fn,
+                    bot_name=self.bot_name, task=task or self.task)
+
     def authenticate(self):
         self.access_token, self.scopes, self.token_info = refresh_access_token(
             self.token_path, self.client_secret_path, http_fn=self.http_fn)
         self.channel_id, self.channel_title = check_channel(
-            self.access_token, self.expected_channel_id, http_fn=self.http_fn)
+            self.access_token, self.expected_channel_id, http_fn=self.http_fn,
+            bot_name=self.bot_name, task=self.task)
         self._guarded = True
         return self.channel_id, self.channel_title
 
@@ -377,19 +424,19 @@ class Client:
 
     def upload_video(self, path, body):
         self._require_guard()
-        return resumable_insert(self.access_token, path, body, http_fn=self.http_fn)
+        return resumable_insert(self.access_token, path, body, **self._guard_kw(path))
 
     def upload_captions(self, video_id, srt_path, lang, name=None):
         self._require_guard()
-        return upload_captions(self.access_token, video_id, srt_path, lang, name=name, http_fn=self.http_fn)
+        return upload_captions(self.access_token, video_id, srt_path, lang, name=name, **self._guard_kw(srt_path))
 
     def add_to_playlist(self, video_id, playlist_id, position=None):
         self._require_guard()
-        return add_to_playlist(self.access_token, video_id, playlist_id, position=position, http_fn=self.http_fn)
+        return add_to_playlist(self.access_token, video_id, playlist_id, position=position, **self._guard_kw(video_id))
 
     def update_status(self, video_id, status):
         self._require_guard()
-        return update_video_status(self.access_token, video_id, status, http_fn=self.http_fn)
+        return update_video_status(self.access_token, video_id, status, **self._guard_kw(video_id))
 
     def get_video(self, video_id, parts="status,snippet"):
         # read-only: still require the same token, but not a "write"
@@ -400,4 +447,4 @@ class Client:
     def set_thumbnail(self, video_id, image_path):
         """Opt-in. Never called by upload_video()."""
         self._require_guard()
-        return set_thumbnail(self.access_token, video_id, image_path, http_fn=self.http_fn)
+        return set_thumbnail(self.access_token, video_id, image_path, **self._guard_kw(image_path))
