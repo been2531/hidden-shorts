@@ -8,7 +8,13 @@ Interior: illustrative rack of 18650-class cylinders + nickel strips + PCM
 Run: python3 tools/obj_ebike_battery.py
 """
 import json
+import sys
 from pathlib import Path
+
+_TOOLS = Path(__file__).resolve().parent
+if str(_TOOLS) not in sys.path:
+    sys.path.insert(0, str(_TOOLS))
+from _stage import exploded_pos, hold_keys, isolate_actions
 
 T = 39.0
 CREAM = [0.957, 0.937, 0.894]
@@ -152,7 +158,7 @@ for iz, z in enumerate(zs):
                 wrap, [x, y, z], metal=0.18, rough=0.48,
                 explode=[ex, ey, ez],
                 at=0.78 + n * 0.002, fly=0.024, env_k=1.08,
-                emit=[0.95, 0.32, 0.07], emitStrength=0,
+                emit=[1.0, 0.14, 0.02], emitStrength=0,
                 sub=[
                     # steel positive cap / button
                     {"geo": {"type": "cyl", "r": 0.62, "h": 0.16, "seg": 18},
@@ -178,24 +184,41 @@ for i, z in enumerate([z + CELL_H / 2 + 0.12 for z in zs]):
         at=0.785, fly=0.022,
     ))
 
-# Protection / PCM board at the bottom of the rack
+# Protection / PCM board — opaque FR4-green PCB with chips, traces, weld pads.
+# Must read as a real board (not a glass pane) on "A protection board".
 parts.append(part(
-    "pcm", {"type": "box", "size": [6.6, 5.2, 0.22], "bevel": 0.04},
-    [0.12, 0.42, 0.24], [0, 0.05, -11.55], metal=0.08, rough=0.55,
+    "pcm", {"type": "box", "size": [6.6, 5.2, 0.40], "bevel": 0.06},
+    [0.055, 0.145, 0.085], [0, 0.05, -11.55], metal=0.04, rough=0.50,
     explode=[0, 2.2, -2.4], at=0.79, fly=0.025,
-    emit=[0.25, 0.85, 0.40], emitStrength=0,
+    emit=[0.18, 0.95, 0.38], emitStrength=0,
     sub=[
-        {"geo": {"type": "box", "size": [1.35, 1.05, 0.28], "bevel": 0.04},
-         "pos": [-1.8, 0.4, 0.22], "color": [0.08, 0.08, 0.09], "rough": 0.45},
-        {"geo": {"type": "box", "size": [0.85, 0.62, 0.22], "bevel": 0.03},
-         "pos": [1.6, -0.7, 0.20], "color": [0.08, 0.08, 0.09], "rough": 0.45},
-        {"geo": {"type": "box", "size": [0.55, 0.55, 0.32], "bevel": 0.04},
-         "pos": [2.15, 1.4, 0.22], "color": [0.55, 0.42, 0.16], "metal": 0.15, "rough": 0.55},
+        {"geo": {"type": "box", "size": [1.55, 1.15, 0.32], "bevel": 0.04},
+         "pos": [-1.7, 0.55, 0.36], "color": [0.06, 0.06, 0.07], "rough": 0.45},
+        {"geo": {"type": "box", "size": [1.05, 0.78, 0.26], "bevel": 0.03},
+         "pos": [1.55, -0.65, 0.33], "color": [0.06, 0.06, 0.07], "rough": 0.45},
+        {"geo": {"type": "box", "size": [0.72, 0.62, 0.22], "bevel": 0.03},
+         "pos": [2.05, 1.35, 0.31], "color": [0.07, 0.07, 0.08], "rough": 0.42},
+        {"geo": {"type": "box", "size": [0.85, 0.55, 0.20], "bevel": 0.03},
+         "pos": [-0.15, -1.35, 0.30], "color": [0.06, 0.06, 0.07], "rough": 0.45},
+        {"geo": {"type": "box", "size": [0.38, 0.18, 0.14], "bevel": 0.02},
+         "pos": [-2.4, -1.55, 0.27], "color": [0.18, 0.14, 0.08], "rough": 0.4},
+        {"geo": {"type": "box", "size": [0.38, 0.18, 0.14], "bevel": 0.02},
+         "pos": [-1.9, -1.55, 0.27], "color": [0.18, 0.14, 0.08], "rough": 0.4},
+        {"geo": {"type": "box", "size": [0.32, 0.16, 0.12], "bevel": 0.02},
+         "pos": [0.75, 1.85, 0.26], "color": [0.78, 0.70, 0.28], "metal": 0.7, "rough": 0.3},
+        {"geo": {"type": "box", "size": [0.32, 0.16, 0.12], "bevel": 0.02},
+         "pos": [1.15, 1.85, 0.26], "color": [0.78, 0.70, 0.28], "metal": 0.7, "rough": 0.3},
+        {"geo": {"type": "box", "size": [2.85, 0.10, 0.04], "bevel": 0.01},
+         "pos": [0.2, 0.95, 0.22], "color": [0.55, 0.38, 0.16], "metal": 0.55, "rough": 0.35},
+        {"geo": {"type": "box", "size": [0.10, 2.15, 0.04], "bevel": 0.01},
+         "pos": [-0.45, 0.05, 0.22], "color": [0.55, 0.38, 0.16], "metal": 0.55, "rough": 0.35},
+        {"geo": {"type": "box", "size": [2.05, 0.10, 0.04], "bevel": 0.01},
+         "pos": [1.05, -0.35, 0.22], "color": [0.55, 0.38, 0.16], "metal": 0.55, "rough": 0.35},
         # nickel weld pads
-        {"geo": {"type": "box", "size": [0.55, 0.35, 0.06], "bevel": 0.01},
-         "pos": [-2.4, -1.8, 0.14], "color": [0.86, 0.87, 0.89], "metal": 0.92, "rough": 0.2},
-        {"geo": {"type": "box", "size": [0.55, 0.35, 0.06], "bevel": 0.01},
-         "pos": [2.4, -1.8, 0.14], "color": [0.86, 0.87, 0.89], "metal": 0.92, "rough": 0.2},
+        {"geo": {"type": "box", "size": [0.55, 0.35, 0.08], "bevel": 0.01},
+         "pos": [-2.4, -2.15, 0.24], "color": [0.86, 0.87, 0.89], "metal": 0.92, "rough": 0.2},
+        {"geo": {"type": "box", "size": [0.55, 0.35, 0.08], "bevel": 0.01},
+         "pos": [2.4, -2.15, 0.24], "color": [0.86, 0.87, 0.89], "metal": 0.92, "rough": 0.2},
     ],
 ))
 
@@ -218,54 +241,146 @@ parts.append(part(
     explode=[0, 2.8, -0.4], at=0.80, fly=0.028,
 ))
 
-# Latch click on the hook, then one cell glows during the runaway beat (~u 0.50)
+# Delay seating so mechanism close-ups happen while the pack is still exploded.
+SHELL = {
+    "housing", "handle_top", "handle_l", "handle_r", "top_deck", "foot",
+    "latch", "led_window", "led0", "led1", "led2", "led3", "rail",
+}
+for _p in parts:
+    n = _p["name"]
+    if n in SHELL:
+        _p["at"] = 0.90
+    elif n.startswith("cell"):
+        _p["at"] = round(min(0.895, 0.87 + max(0.0, _p["at"] - 0.78)), 5)
+    elif n.startswith("strip") or n in {"tray", "pcm", "contact0", "contact1"}:
+        _p["at"] = 0.885
+
+# Per-caption staging. Windows match storyboard params.window (master T=39).
+W = [
+    (0.00000, 0.08462),  # Six adults died
+    (0.08462, 0.15128),  # Called before dawn
+    (0.15128, 0.23590),  # Cause not named
+    (0.23590, 0.30769),  # Not that fire
+    (0.30769, 0.37436),  # Rows of lithium cells
+    (0.37436, 0.43846),  # Cells in a rack
+    (0.43846, 0.50000),  # Ions between layers
+    (0.50000, 0.58462),  # Cells can run away
+    (0.58462, 0.64872),  # Heat can jump cells
+    (0.64872, 0.72821),  # A protection board
+    (0.72821, 0.79487),  # Cause still under investigation
+    (0.79487, 0.86667),  # Findings will be shared
+    (0.86667, 1.00000),  # so now you know why
+]
+CELLS = {f"cell{i}" for i in range(18)}
+STRIPS = {"strip0", "strip1", "strip2"}
+FEAT = [
+    None,
+    None,
+    None,
+    {"housing", "handle_top", "handle_l", "handle_r", "top_deck", "foot", "latch"} | CELLS | STRIPS | {"tray"},
+    CELLS | STRIPS,
+    CELLS | STRIPS | {"tray"},
+    {"cell7"},
+    {"cell7"},
+    CELLS | STRIPS,
+    {"pcm", "contact0", "contact1"},
+    {"housing", "handle_top", "handle_l", "handle_r", "top_deck", "foot", "latch"},
+    CELLS | STRIPS | {"tray", "pcm"},
+    None,
+]
+
 latch_move = [
     [0.00, [0, 0, 0]],
     [0.016, [0, 0.55, -0.18]],
     [0.034, [0, 0, 0]],
     [1.00, [0, 0, 0]],
 ]
-led_emit = [[0, 0], [0.018, 0], [0.028, 1.15], [0.22, 1.15], [0.30, 0], [1, 0]]
+# LEDs glow through the hook and the "Called before dawn" beat
+led_emit = [[0, 0], [0.018, 0], [0.028, 1.15], [0.145, 1.15], [0.175, 0], [1, 0]]
+
+# Isolate cell7 (center of the middle layer), swell + heat on runaway,
+# then spread heat cell-to-cell on the next beat.
 swell = [
     [0.00, [1, 1, 1]],
-    [0.48, [1, 1, 1]],
-    [0.52, [1.08, 1.08, 1.08]],
-    [0.58, [1.08, 1.08, 1.08]],
-    [0.63, [1, 1, 1]],
+    [0.498, [1, 1, 1]],
+    [0.530, [1.10, 1.10, 1.10]],
+    [0.575, [1.10, 1.10, 1.10]],
+    [0.600, [1.04, 1.04, 1.04]],
+    [0.650, [1, 1, 1]],
     [1.00, [1, 1, 1]],
 ]
-heat = [[0, 0], [0.48, 0], [0.52, 0.95], [0.58, 0.95], [0.64, 0], [1, 0]]
+heat7 = [[0, 0], [0.498, 0], [0.515, 2.6], [0.575, 2.4], [0.640, 2.0], [0.662, 0], [1, 0]]
+# neighbor rings around cell7 (n = iz*6 + iy*3 + ix; cell7 = iz1,iy0,ix1)
+SPREAD = [
+    (["cell6", "cell8", "cell10", "cell4", "cell1", "cell13"], 0.590, 0.612),
+    (["cell3", "cell5", "cell9", "cell11", "cell0", "cell2", "cell12", "cell14"], 0.610, 0.632),
+    (["cell15", "cell16", "cell17"], 0.628, 0.646),
+]
+rack_pulse = [
+    [0.00, [1, 1, 1]],
+    [0.374, [1, 1, 1]],
+    [0.396, [1.06, 1.06, 1.06]],
+    [0.418, [1, 1, 1]],
+    [0.434, [1.06, 1.06, 1.06]],
+    [0.448, [1, 1, 1]],
+    [1.00, [1, 1, 1]],
+]
 
 actions = [
     {"parts": ["latch"], "move": latch_move, "ease": "sine"},
     {"parts": ["led0", "led1", "led2", "led3"], "emit": led_emit},
-    {"parts": ["cell0"], "scale": swell, "ease": "sine"},
-    {"parts": ["cell0"], "emit": heat},
-    {"parts": ["pcm"], "emit": [[0, 0], [0.62, 0], [0.66, 0.40], [0.74, 0.40], [0.78, 0], [1, 0]]},
+    {"parts": ["cell7"], "scale": swell, "ease": "sine"},
+    {"parts": ["cell7"], "emit": heat7},
+    {"parts": ["tray"], "scale": rack_pulse, "ease": "sine"},
+    {"parts": ["pcm"], "emit": [[0, 0], [0.646, 0], [0.662, 0.38], [0.718, 0.32], [0.736, 0], [1, 0]]},
+]
+for group, u_on, u_hold in SPREAD:
+    actions.append({
+        "parts": group,
+        "emit": [[0, 0], [round(u_on - 0.008, 4), 0], [round(u_on, 4), 1.85],
+                 [round(u_hold, 4), 1.55], [0.662, 0], [1, 0]],
+    })
+actions += isolate_actions([p["name"] for p in parts],
+                           [(a, b, f) for (a, b), f in zip(W, FEAT)],
+                           ghost=0.20)
+
+def _e(name):
+    p = next(x for x in parts if x["name"] == name)
+    return exploded_pos(p["pos"], p.get("explode"))
+
+
+def _off(look, offset):
+    return [round(look[i] + offset[i], 2) for i in range(3)], [round(v, 2) for v in look]
+
+
+cell7_e = _e("cell7")
+pcm_e = _e("pcm")
+tray_e = _e("tray")
+# midpoint of the cell rack
+cell_mid = [
+    sum(_e(f"cell{i}")[k] for i in range(18)) / 18
+    for k in range(3)
 ]
 
-# Standing pack including the raised handle loop. Dense keys (gap <= 1.4 s)
-# so house-look callouts (hardcoded dist 28.5) never punch in and crop the
-# ~30-unit pack. Late keys stay further back so s11 keeps the handle in frame.
-import math
-_hook_pos, _hook_look = [7.2, -60.0, 8.8], [0.0, 0.25, 1.4]
-_keys = [[0.0, list(_hook_pos), list(_hook_look)], [0.028, list(_hook_pos), list(_hook_look)]]
-_u = 0.055
-while _u < 0.935:
-    a = (_u - 0.055) / 0.88 * math.pi * 2.0
-    if 0.76 <= _u <= 0.88:
-        # s11 lives near u=0.82 — wide enough for the handle, close enough
-        # that empty_ratio stays <= 0.86 (y=-76 scored 0.872).
-        pos = [7.8, -66.5, 9.2]
-        look = [0.05, 0.15, 1.55]
-    else:
-        pos = [7.6 + 1.2 * math.sin(a), -66.0 - 2.0 * abs(math.sin(a * 0.5)),
-               7.6 + 1.8 * math.cos(a)]
-        look = [0.08 * math.sin(a), 0.14, 1.55 + 0.3 * math.cos(a)]
-    _keys.append([round(_u, 3), [round(v, 2) for v in pos], [round(v, 2) for v in look]])
-    _u += 0.036
-_keys += [[0.94, list(_hook_pos), list(_hook_look)], [1.0, list(_hook_pos), list(_hook_look)]]
-cam = {"keys": _keys, "ease": "sine"}
+# Closer than the old y=-60 orbit so the standing pack fills ~55-70% frame height.
+_hook_pos, _hook_look = [6.2, -46.5, 6.4], [0.0, 0.15, 1.05]
+_cams = [
+    (_hook_pos, _hook_look),
+    ([11.4, -45.0, 5.2], [0.1, 0.15, 1.0]),
+    ([-9.2, -47.2, 8.6], [0.0, 0.10, 1.15]),
+    ([8.4, -50.0, 7.2], [0.15, -0.4, 0.6]),
+    _off(cell_mid, [6.5, -28.0, 4.0]),
+    _off(tray_e, [-5.5, -26.5, 6.5]),
+    _off(cell7_e, [3.8, -14.5, 2.2]),
+    _off(cell7_e, [5.2, -13.2, 6.4]),
+    _off(cell_mid, [7.2, -24.0, 3.0]),
+    _off(pcm_e, [4.6, -16.5, 5.4]),
+    ([7.0, -52.0, 7.8], [0.05, 0.10, 1.2]),
+    ([5.8, -48.0, 6.0], [0.0, 0.05, 0.8]),
+    (_hook_pos, _hook_look),
+]
+cam = {"keys": hold_keys([(W[i][0], W[i][1], _cams[i][0], _cams[i][1]) for i in range(13)]),
+       "ease": "sine"}
 
 obj = {
     "_doc": "generic e-bike lithium pack, no brand/logo/text; tools/obj_ebike_battery.py; 1 unit = 10 mm; shape reference = Wikimedia handle-top pedelec packs (not Bosch/Yamaha clones)",
@@ -278,7 +393,7 @@ obj = {
     "hero_look_down": 0.04,
     "hero_tilt": 8,
     "hero_yaw": 12,
-    "hero_dolly": 1.18,
+    "hero_dolly": 1.04,
     "hemi": 0.48,
     "lights": [
         [[8, -10, 16], 2.20, [1.0, 0.97, 0.92]],
@@ -288,8 +403,9 @@ obj = {
     ],
     "contact_shadow": {"pos": [0, 0, -13.6], "size": [12, 10], "opacity": 0.16, "color": list(SHADOW)},
     "timeline": {"overshoot": 1.4, "float": 0, "float_cycles": 2, "pulse": 0.03,
-                 "shake": 0, "ghost": True, "ghost_scale": 0.35, "ghost_alpha0": 0.48},
-    "intro": {"start": 1.2 / T, "end": 2.15 / T, "stagger": 0.28},
+                 "shake": 0, "ghost": True, "ghost_scale": 0.35, "ghost_alpha0": 0.48,
+                 "alive_skip_cell_emit": True},
+    "intro": {"start": 0.2359, "end": 0.2640, "stagger": 0.28, "keep_start": True},
     "root": {"rot_deg": [4, 0, -12]},
     "parts": parts,
     "actions": actions,
@@ -303,7 +419,7 @@ obj = {
         "tray": "inner plastic cell rack",
         "cell0": "18650-class cylinder + steel cap (illustrative rack of 18)",
         "strip0": "nickel bus strips across each layer",
-        "pcm": "protection / PCM board with weld pads (illustrative)",
+        "pcm": "opaque FR4-green protection board with chips, traces, weld pads (illustrative)",
         "contact0": "gold discharge pads at the bottom",
         "rail": "plain rear mounting rail, no brand key",
     },

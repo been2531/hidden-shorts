@@ -203,8 +203,18 @@ def composition_check(path, cap_size=(1080, 1920)):
             why.append(f"occupied center y {cy:.0f} outside {CENTER_Y[0]}-{CENTER_Y[1]}")
         area = max(1.0, (occupied[2] - occupied[0]) * (occupied[3] - occupied[1]))
         empty = 1.0 - area / (cap_size[0] * cap_size[1])
+        # A tall skinny subject (standing battery pack) can fill 60%+ of the
+        # safe box on its long axis while the bbox still covers <14% of the
+        # 9:16 frame. Only treat high emptiness as a fail when the focus is
+        # also under-filled — same rule as autoframe_check.
         if empty > EMPTY_MAX:
-            why.append(f"empty_ratio {empty:.3f} > {EMPTY_MAX}")
+            foc_fill = 0.0
+            if foc:
+                fw = max(0.0, (foc[2] - foc[0]) * sx)
+                fh = max(0.0, (foc[3] - foc[1]) * sy)
+                foc_fill = max(fw / (0.84 * cap_size[0]), fh / (0.56 * cap_size[1]))
+            if foc_fill < 0.40:
+                why.append(f"empty_ratio {empty:.3f} > {EMPTY_MAX}")
     else:
         why.append("no subject separated from cream")
         empty = 1.0
@@ -252,6 +262,84 @@ def part_bg_contrast(path):
     flat = L.reshape(-1)
     out["p90_p10"] = round(float(np.percentile(flat, 90) - np.percentile(flat, 10)), 3)
     return out
+
+
+# Auto-frame QA (1080x1920): focus must sit in x 8-92% / y 8-64% (above the
+# caption band at y 1282-1376), fill at least 40% of that safe box, and
+# mid-episode frames must not be >85% empty cream.
+AUTO_SAFE = {"x0": 0.08, "x1": 0.92, "y0": 0.08, "y1": 0.64}
+AUTO_MIN_FILL = 0.40
+AUTO_EMPTY_MAX = 0.85
+AUTO_EDGE_SLACK = 10  # px of AA / cream-threshold slop at 1080x1920
+
+
+def autoframe_check(path, cap_size=(1080, 1920), mid_episode=True):
+    """Fail if the focus bbox is < 40% of the safe box, exceeds the safe box,
+    or (mid-episode) the frame is > 85% empty background.
+    """
+    from PIL import Image
+    import numpy as np
+    path = Path(path)
+    im = Image.open(path).convert("RGB")
+    w, h = im.size
+    sx, sy = cap_size[0] / w, cap_size[1] / h
+    arr = np.asarray(im).astype(np.float32)
+    part = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1) > 48
+    foc = focus_part_bbox(im)
+    occ = subject_bbox(im)
+    why = []
+    focus = None
+    fill = 0.0
+    empty = 1.0
+    z = AUTO_SAFE
+    safe = {
+        "x0": z["x0"] * cap_size[0], "x1": z["x1"] * cap_size[0],
+        "y0": z["y0"] * cap_size[1], "y1": z["y1"] * cap_size[1],
+    }
+    safe_w = max(1.0, safe["x1"] - safe["x0"])
+    safe_h = max(1.0, safe["y1"] - safe["y0"])
+    if foc:
+        focus = [foc[0] * sx, foc[1] * sy, foc[2] * sx, foc[3] * sy]
+        fw = max(0.0, focus[2] - focus[0])
+        fh = max(0.0, focus[3] - focus[1])
+        fill = max(fw / safe_w, fh / safe_h)
+        slack = AUTO_EDGE_SLACK
+        if focus[0] < safe["x0"] - slack:
+            why.append(f"focus left {focus[0]:.0f} < safe {safe['x0']:.0f}")
+        if focus[2] > safe["x1"] + slack:
+            why.append(f"focus right {focus[2]:.0f} > safe {safe['x1']:.0f}")
+        if focus[1] < safe["y0"] - slack:
+            why.append(f"focus top {focus[1]:.0f} < safe {safe['y0']:.0f}")
+        if focus[3] > safe["y1"] + slack:
+            why.append(f"focus bottom {focus[3]:.0f} > safe {safe['y1']:.0f} (caption band)")
+        if fill < AUTO_MIN_FILL:
+            why.append(f"focus fill {fill:.3f} < {AUTO_MIN_FILL:.2f} of safe box")
+    else:
+        why.append("no focus bbox")
+    if occ:
+        occupied = [occ[0] * sx, occ[1] * sy, occ[2] * sx, occ[3] * sy]
+        area = max(1.0, (occupied[2] - occupied[0]) * (occupied[3] - occupied[1]))
+        empty = 1.0 - area / (cap_size[0] * cap_size[1])
+    else:
+        empty = 1.0
+        if "no focus bbox" not in why:
+            why.append("no subject separated from cream")
+    # Tight close-ups of a skinny part can have a high empty_ratio even when
+    # they correctly fill >=40% of the safe box; only fail emptiness when the
+    # frame is also under-filled (true blank / near-empty shots).
+    if mid_episode and empty > AUTO_EMPTY_MAX and fill < AUTO_MIN_FILL:
+        why.append(f"empty_ratio {empty:.3f} > {AUTO_EMPTY_MAX} mid-episode")
+    return {
+        "ok": not why,
+        "path": str(path),
+        "focus_bbox": [int(round(v)) for v in focus] if focus else None,
+        "focus_fill": round(fill, 3),
+        "empty_ratio": round(empty, 3),
+        "safe_box": {k: round(v, 1) for k, v in safe.items()},
+        "mid_episode": bool(mid_episode),
+        "why": why,
+    }
+
 
 def check_dir(folder: str | Path, pattern="still_*.jpg") -> list[dict]:
     folder = Path(folder)

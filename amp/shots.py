@@ -178,8 +178,11 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
         params["floor"] = False
     if params.get("contact_shadow"):
         cs = dict(params["contact_shadow"])
-        cs["color"] = list(SHADOW_TINT)
-        cs["opacity"] = min(0.18, max(0.12, float(cs["opacity"]) if cs.get("opacity") is not None else 0.15))
+        # Keep an author-chosen darker tint so white bricks separate from cream.
+        if not cs.get("keep_color"):
+            cs["color"] = list(SHADOW_TINT)
+        cap = 0.32 if cs.get("keep_color") else 0.18
+        cs["opacity"] = min(cap, max(0.12, float(cs["opacity"]) if cs.get("opacity") is not None else 0.15))
         params["contact_shadow"] = cs
     tl = dict(params.get("timeline") or {})
     tl["shake"] = 0
@@ -205,11 +208,12 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
     expl = scene.get("explode_starts_s", sb.get("explode_starts_s"))
     I = dict(params["intro"]) if params.get("intro") else None
     start_s = (I["start"] * T) if I and "start" in I else None
+    keep_start = bool((I or {}).get("keep_start"))
     if expl is not None:
         expl = float(expl)
         # Delay a too-early burst so the first second can play the in-use action,
         # or pull in a burst that would start after 1.5 s.
-        if start_s is None or start_s > 1.5 + 1e-6 or start_s < 0.85:
+        if (not keep_start) and (start_s is None or start_s > 1.5 + 1e-6 or start_s < 0.85):
             new_start = min(max(expl, 0.8), 1.5)
             params["intro"] = {"start": new_start / T, "end": min(1.0, (new_start + 0.9) / T),
                                "stagger": (I or {}).get("stagger", 0.3)}

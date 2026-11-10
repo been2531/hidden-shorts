@@ -23,11 +23,14 @@
 //   actions[{parts:[names], move?:[[u,[dx,dy,dz],[rx,ry,rz deg]?],...], alpha?:[[u,a],...], emit?:[[u,k],...], scale?:[[u,[sx,sy,sz]],...], ease?}]
 //   intro{start,end,stagger?} (object starts assembled and bursts apart: hook)  outro{start,end,stagger?} (flies back out)
 //    root{pos,rot_deg | rot[[u,[rx,ry,rz]]] (keyed),spin_deg[a,b]}  camera{keys:[[u,[pos],[target]]], ease, lens}  lens
-//   root.move[[u,[x,y,z]]], contact_shadow{pos,size,opacity,color}, view_offset (frac, >0 lifts object for captions),
+//   root.move[[u,[x,y,z]]], contact_shadow{pos,size,opacity,color}, view_offset (frac, >0 lifts object for captions; ignored when auto_frame is on),
 //   extras[{type:'sheet'| 'stroke'| 'coin'| 'hand'| 'pen', ...}]  sheet.omr: CSAT-like OMR canvas
 //   part/sub emit_map (image url -> emissiveMap, e.g. lit wallpaper), env_k (envMapIntensity)
 //   near (camera near plane; raise for thin layered parts), bg (default cream), env,
 //   floor{z,color}|false (house: omit — a lit disk makes a horizon / blown-out band), lights[[[x,y,z],k,[r,g,b]],...]
+//   auto_frame (default true): after authored orbit/dolly/push, recompute the camera from the
+//     projected bbox of focus parts so they fill 60-80% of the safe box (x 8-92%, y 8-64% of 1920,
+//     above the caption band). Opt out with auto_frame:false (mask_pass / scale_view skip automatically).
 //   timeline.alive_skip_cell_emit: opt-in so heat-runaway actions own cell glow (no 0.55 wash).
 //   push_in_start_s=1, push_in_end_s=2.2, push_in_amount=0.16 (slow dolly after ~1s in-use; last frame stays first)
 //   frame_dolly (1.22 house default: pull back so the focus sits above the caption band)
@@ -213,6 +216,134 @@ const smooth = (x) => x * x * (3 - 2 * x);
 const burst = (x) => 1 - Math.pow(1 - x, 3);   // fast start, soft stop
 
 
+// AUTO-FRAMING — standalone so glasses/house camera paths stay untouched.
+// Authored camera keys (plus hero / alive orbit / push-in) set the view direction.
+// The camera is then recentered on the visible product (focus parts PLUS ghosted
+// context) using a 2D union of each part's projected box — not the 8 corners of
+// a combined world AABB, which overestimates scattered / rotated assemblies.
+// The combined box fills 60-80% of the safe box (x 8-92%, y 8-64% of 1080x1920)
+// and never leaves it, so product stays above the caption band (y 1282-1376).
+const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
+const FILL_LO = 0.60, FILL_HI = 0.80, FILL_AIM = 0.70;
+
+function applyAutoFrame(S, parts, p) {
+  if (!S || !S.camera || p.auto_frame === false || p.mask_pass || p.scale_view) return;
+  const W = S.W || 1080, H = S.H || 1920;
+  const cam = S.camera;
+  if (typeof cam.clearViewOffset === 'function') {
+    cam.clearViewOffset();
+    cam.updateProjectionMatrix();
+  }
+
+  const vis = [];
+  const foc = [];
+  const _box = new THREE.Box3();
+  for (const q of parts) {
+    if (!q.holder || q.holder.visible === false) continue;
+    let op = 0;
+    (q.mats || []).forEach(m => { if (m && m.opacity > op) op = m.opacity; });
+    if (op < 0.08) continue;
+    _box.setFromObject(q.holder);
+    if (_box.isEmpty()) continue;
+    const rec = { q, op, min: _box.min.clone(), max: _box.max.clone(),
+      center: _box.getCenter(new THREE.Vector3()) };
+    vis.push(rec);
+    if (op >= 0.50) foc.push(rec);
+  }
+  if (!vis.length) return;
+  const frame = foc.length ? vis : vis;          // always include ghosted context
+  const lookSrc = foc.length ? foc : vis;
+
+  const center = new THREE.Vector3();
+  lookSrc.forEach(r => center.add(r.center));
+  center.multiplyScalar(1 / lookSrc.length);
+  // Pull the look a little toward the full visible cluster so an isolated
+  // part doesn't slide the surrounding ghosted shell off-frame.
+  if (foc.length && vis.length !== foc.length) {
+    const vc = new THREE.Vector3();
+    vis.forEach(r => vc.add(r.center));
+    vc.multiplyScalar(1 / vis.length);
+    center.lerp(vc, 0.40);
+  }
+
+  const view = new THREE.Vector3();
+  cam.getWorldDirection(view);
+  if (view.lengthSq() < 1e-8) view.set(0, -1, 0);
+  view.normalize();
+
+  let dist = cam.position.distanceTo(center);
+  if (!(dist > 1)) {
+    const size = new THREE.Vector3();
+    const union = new THREE.Box3();
+    vis.forEach(r => union.union(new THREE.Box3().set(r.min, r.max)));
+    union.getSize(size);
+    const maxDim = Math.max(size.x, size.y, size.z, 1);
+    const fov0 = (cam.fov || 40) * Math.PI / 180;
+    dist = (maxDim * 0.5) / Math.tan(fov0 / 2) / 0.42;
+  }
+  const up = new THREE.Vector3(0, 0, 1);
+  if (Math.abs(view.dot(up)) > 0.94) {
+    up.set(0, 1, 0);
+    if (Math.abs(view.dot(up)) > 0.94) up.set(1, 0, 0);
+  }
+
+  const _v = new THREE.Vector3();
+  function projectRec(r) {
+    const mn = r.min, mx = r.max;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = 0; i < 8; i++) {
+      _v.set(i & 1 ? mx.x : mn.x, i & 2 ? mx.y : mn.y, i & 4 ? mx.z : mn.z).project(cam);
+      const x = (_v.x * 0.5 + 0.5) * W;
+      const y = (-_v.y * 0.5 + 0.5) * H;
+      if (x < x0) x0 = x; if (y < y0) y0 = y;
+      if (x > x1) x1 = x; if (y > y1) y1 = y;
+    }
+    return { x0, y0, x1, y1 };
+  }
+  function projectUnion(list) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const r of list) {
+      const pr = projectRec(r);
+      if (pr.x0 < x0) x0 = pr.x0; if (pr.y0 < y0) y0 = pr.y0;
+      if (pr.x1 > x1) x1 = pr.x1; if (pr.y1 > y1) y1 = pr.y1;
+    }
+    return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
+  }
+
+  function place(d) {
+    cam.up.copy(up);
+    cam.position.copy(center).addScaledVector(view, -d);
+    cam.lookAt(center);
+    const fov = (cam.fov || 40) * Math.PI / 180;
+    const targetNdcY = 1 - (SAFE_Y0 + SAFE_Y1);   // safe-box centre → NDC y = +0.28
+    cam.rotateX(-Math.atan(targetNdcY * Math.tan(fov / 2)));
+    cam.updateMatrixWorld(true);
+  }
+
+  const safeW = (SAFE_X1 - SAFE_X0) * W;
+  const safeH = (SAFE_Y1 - SAFE_Y0) * H;
+  const capY = SAFE_Y1 * H;
+  place(dist);
+
+  for (let iter = 0; iter < 7; iter++) {
+    const pr = projectUnion(vis);
+    if (!(pr.w > 1 && pr.h > 1)) break;
+    const fill = Math.max(pr.w / safeW, pr.h / safeH);
+    let scale = 1;
+    if (fill > FILL_HI) scale = fill / FILL_AIM;
+    else if (fill < FILL_LO) scale = fill / FILL_AIM;
+    const overflowW = Math.max(0, SAFE_X0 * W - pr.x0, pr.x1 - SAFE_X1 * W);
+    const overflowH = Math.max(0, SAFE_Y0 * H - pr.y0, pr.y1 - capY);
+    if (overflowW > 0 || overflowH > 0) {
+      const extraW = pr.w + 2 * overflowW;
+      const extraH = pr.h + 2 * overflowH;
+      scale = Math.max(scale, extraW / Math.max(pr.w, 1), extraH / Math.max(pr.h, 1));
+    }
+    if (Math.abs(scale - 1) < 0.02) break;
+    dist = Math.max(2.5, Math.min(280, dist * scale));
+    place(dist);
+  }
+}
 
 export async function build(S, p) {
   // sRGB cream so rendered pixels stay about #F4EFE4 (K.col would treat the
@@ -700,6 +831,7 @@ export async function build(S, p) {
       S.camera.lookAt(lookTgt);
     }
     }
+    applyAutoFrame(S, parts, p);
     if (T.shake && shake > 0) { camBase.copy(S.camera.position); const a = T.shake * shake; S.camera.position.set(camBase.x + a * Math.sin(u * 4000), camBase.y, camBase.z + a * Math.cos(u * 5100)); }
   } };
 }

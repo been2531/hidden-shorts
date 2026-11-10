@@ -36,12 +36,15 @@ def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, short
         import sys
         from pathlib import Path as _P
         sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-        from tools.frame_check import focus_clear_of_caption, composition_check
+        from tools.frame_check import focus_clear_of_caption, composition_check, autoframe_check
         rows = []
         comps = []
+        autos = []
         all_ok = True
         comp_ok = True
-        for sample in focus_samples:
+        auto_ok = True
+        n = len(focus_samples)
+        for i, sample in enumerate(focus_samples):
             r = focus_clear_of_caption(sample["path"], sample["caption_bbox"])
             r["label"] = sample.get("label")
             rows.append(r)
@@ -52,10 +55,18 @@ def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, short
             comps.append(cr)
             if not cr.get("ok"):
                 comp_ok = False
+            mid = 0 < i < n - 1
+            ar = autoframe_check(sample["path"], mid_episode=mid)
+            ar["label"] = sample.get("label")
+            autos.append(ar)
+            if not ar.get("ok"):
+                auto_ok = False
         c["focus_clear_of_caption"] = all_ok
         c["composition_ok"] = comp_ok
+        c["autoframe_ok"] = auto_ok
         extra["focus_caption"] = rows
         extra["composition"] = comps
+        extra["autoframe"] = autos
     if shorts:   # YouTube-Shorts format checks (benchmark-derived): hook timing, beat pacing, seamless loop
         sd2 = subprocess.run(["ffmpeg", "-i", str(mp4), "-vn", "-af", "silencedetect=n=-35dB:d=0.05", "-f", "null", "-"], capture_output=True, text=True).stderr
         m0 = re.search(r"silence_start: (-?[\d.]+)\s.*?silence_end: ([\d.]+)", sd2, re.S)

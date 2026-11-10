@@ -201,8 +201,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 # "keywords" (owner 2026-11-03 22:01 KST: visuals first, captions = only key words / numbers, large): one short keyword
 # card per idea (scene "keywords": [{"text": "TEARDROP", "cue": "teardrop", "sub"?: "< 4 mm"}]), shown from its cue word
 # to the next keyword (or scene end), big Pretendard ExtraBold ink + optional smaller second line, same lower-third band.
-KEYWORDS = {"font": "Pretendard ExtraBold", "size": 118, "sub_size": 64, "margin_v": 540, "max_px": 780, "outline": 4,
-            "primary": "&H00221E1C", "accent": "&H009C961E", "outline_c": "&H00EAF0F3"}
+# Light fill + soft dark outline/shadow so cards read on any background
+# (including a dark battery). Text bottom is pinned at y=1376; fit_keyword_text
+# keeps the box inside y 1282-1376.
+KEYWORDS = {"font": "Pretendard ExtraBold", "size": 118, "sub_size": 64, "margin_v": 544, "max_px": 780,
+            "outline": 5, "shadow": 3,
+            "primary": "&H00F4F0EA", "accent": "&H00C8E0FF", "outline_c": "&H00141010",
+            "back": "&H80100806"}
 
 def keyword_events(sb, windows, words):
     """[(text, sub, start, end)] from scene keywords + word timings (cue = first word in the scene window starting with it)."""
@@ -243,7 +248,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Key,{P["font"]},{P["size"]},{P["primary"]},&H00FFFFFF,{P["outline_c"]},&H00000000,0,0,0,0,100,100,1,0,1,{P["outline"]},0,2,{MARGIN_X},{MARGIN_R},{P["margin_v"]},1
+Style: Key,{P["font"]},{P["size"]},{P["primary"]},&H00FFFFFF,{P["outline_c"]},{P.get("back", "&H80100806")},0,0,0,0,100,100,1,0,1,{P["outline"]},{P.get("shadow", 3)},2,{MARGIN_X},{MARGIN_R},{P["margin_v"]},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -267,7 +272,11 @@ def _caption_lines(text):
 
 
 def fit_keyword_text(text, size=None):
-    """Shrink the font (and wrap if needed) until the card fits. Never drop words."""
+    """Shrink the font (and wrap if needed) until the card fits. Never drop words.
+
+    Captions live in y 1282-1376: prefer a single line (shrink first) and only
+    wrap when a long phrase still overflows the width at the floor.
+    """
     from .config import FONT_TITLE
     P = KEYWORDS
     max_px = _caption_max_px()
@@ -276,10 +285,19 @@ def fit_keyword_text(text, size=None):
     if not words:
         return "", fs
     trial = " ".join(words)
-    floor = 44
+    floor = 40
+    outline = P.get("outline", 4)
+    band_h = 1376 - 1282  # 94 px
+
+    def _height(txt, fsz):
+        n = max(1, len(_caption_lines(txt)))
+        return n * fsz + outline * 2
+
     while fs > floor and ImageFont.truetype(FONT_TITLE, fs).getlength(trial) > max_px:
         fs -= 2
     if ImageFont.truetype(FONT_TITLE, fs).getlength(trial) <= max_px:
+        while fs > floor and _height(trial, fs) > band_h:
+            fs -= 2
         return trial, fs
     if len(words) >= 4:
         for split in (2, 3, len(words) // 2):
@@ -290,10 +308,17 @@ def fit_keyword_text(text, size=None):
             a, b = " ".join(words[:split]), " ".join(words[split:])
             font = ImageFont.truetype(FONT_TITLE, fs)
             if max(font.getlength(a), font.getlength(b)) <= max_px:
-                return a + "\\N" + b, fs
+                trial = a + "\\N" + b
+                while fs > floor and (
+                    max(ImageFont.truetype(FONT_TITLE, fs).getlength(a),
+                        ImageFont.truetype(FONT_TITLE, fs).getlength(b)) > max_px
+                    or _height(trial, fs) > band_h
+                ):
+                    fs -= 2
+                return trial, fs
+    while fs > floor and _height(trial, fs) > band_h:
+        fs -= 2
     return trial, fs
-
-
 CAPTION_PHRASE_LO = 1.0
 CAPTION_PHRASE_HI = 1.55
 
