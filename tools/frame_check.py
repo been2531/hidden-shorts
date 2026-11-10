@@ -184,24 +184,27 @@ def composition_check(path, cap_size=(1080, 1920)):
     arr = np.asarray(im).astype(np.float32)
     part = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1) > 48
     occ = subject_bbox(im)
-    foc = focus_part_bbox(im)
+    stats = solid_focus_and_haze(im)
+    haze = stats["haze"]
+    raw = stats["bbox"] or opaque_subject_bbox(im)
+    if raw is None and haze <= HAZE_MAX:
+        raw = focus_part_bbox(im)
+    foc = raw
     why = []
     occupied = None
     focus = None
-    core = None
-    if part.any():
-        pc = part.copy()
-        pc[int(h * 0.80):, int(w * 0.40):] = False   # bottom-right scale-cue gutter
-        if pc.any():
-            ys, xs = np.where(pc)
-            core = [float(xs.min()) * sx, float(ys.min()) * sy, float(xs.max()) * sx, float(ys.max()) * sy]
+    if haze > HAZE_MAX:
+        why.append(f"haze {haze:.3f} > {HAZE_MAX} of frame")
     if occ:
         occupied = [occ[0] * sx, occ[1] * sy, occ[2] * sx, occ[3] * sy]
-        box = core or occupied
+        box = ([foc[0] * sx, foc[1] * sy, foc[2] * sx, foc[3] * sy] if foc else occupied)
         cy = (box[1] + box[3]) / 2
         if cy < CENTER_Y[0] or cy > CENTER_Y[1]:
             why.append(f"occupied center y {cy:.0f} outside {CENTER_Y[0]}-{CENTER_Y[1]}")
-        area = max(1.0, (occupied[2] - occupied[0]) * (occupied[3] - occupied[1]))
+        src = foc or occ
+        area = max(1.0, (src[2] - src[0]) * (src[3] - src[1]) * (sx * sy if foc else 1.0))
+        if foc:
+            area = max(1.0, (foc[2] - foc[0]) * sx * (foc[3] - foc[1]) * sy)
         empty = 1.0 - area / (cap_size[0] * cap_size[1])
         # A tall skinny subject (standing battery pack) can fill 60%+ of the
         # safe box on its long axis while the bbox still covers <14% of the
@@ -209,8 +212,7 @@ def composition_check(path, cap_size=(1080, 1920)):
         # also under-filled — same rule as autoframe_check (dominant-axis fill).
         if empty > EMPTY_MAX:
             foc_fill = 0.0
-            opaque = opaque_subject_bbox(im)
-            src = opaque or foc
+            src = foc
             if src:
                 fw = max(0.0, (src[2] - src[0]) * sx)
                 fh = max(0.0, (src[3] - src[1]) * sy)
@@ -243,6 +245,7 @@ def composition_check(path, cap_size=(1080, 1920)):
         "occupied_center_y": round(cy, 1) if cy is not None else None,
         "empty_ratio": round(empty, 3) if occ else 1.0,
         "part_frac": round(float(part.mean()), 3) if part.size else 0.0,
+        "haze": round(haze, 3),
         "why": why,
     }
 
@@ -274,6 +277,9 @@ AUTO_SAFE = {"x0": 0.08, "x1": 0.92, "y0": 0.08, "y1": 0.64}
 AUTO_MIN_FILL = 0.60
 AUTO_EMPTY_MAX = 0.85
 AUTO_EDGE_SLACK = 10  # px of AA / cream-threshold slop at 1080x1920
+SOLID_DIST = 155.0
+GHOST_LO = 48.0
+HAZE_MAX = 0.25
 
 
 def _cream_dist(im):
@@ -286,6 +292,33 @@ def _cream_dist(im):
     arr = np.asarray(im).astype(np.float32)
     dist = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1)
     return im, dist
+
+
+def solid_focus_and_haze(im):
+    """Solid-focus bbox plus ghost coverage of the frame.
+
+    Solid = cream-distance > 155 (the opaque focus part). Ghost / haze =
+    48 < dist <= 155. Hidden or context-only siblings live in the ghost
+    band and must not count as clipping; they do count toward haze.
+    """
+    import numpy as np
+    im, dist = _cream_dist(im)
+    h, w = dist.shape
+    frame = max(1, h * w)
+    ghost = (dist > GHOST_LO) & (dist <= SOLID_DIST)
+    solid = dist > SOLID_DIST
+    solid = solid.copy()
+    solid[int(h * 0.80):, int(w * 0.40):] = False
+    bbox = None
+    if solid.any():
+        ys, xs = np.where(solid)
+        bbox = [float(xs.min()), float(ys.min()), float(xs.max()), float(ys.max())]
+    return {
+        "bbox": bbox,
+        "haze": float(ghost.sum()) / frame,
+        "solid": int(solid.sum()),
+        "ghost": int(ghost.sum()),
+    }
 
 
 def opaque_subject_bbox(im, dist_min=72.0, keep_mean=155.0):
@@ -316,9 +349,10 @@ def opaque_subject_bbox(im, dist_min=72.0, keep_mean=155.0):
         sl = labels == i
         mean_d = float(dist[sl].mean()) if sl.any() else 0.0
         area = int(sl.sum())
-        # Keep a large near-cream body (white charger on cream). Drop only
-        # small faint blobs (ghost shards, OMR-dot neighbours).
-        if mean_d < keep_mean and area < 0.45 * part.sum():
+        # Drop faint blobs of any size so giant ghosted siblings (isolate
+        # haze) never count as the focus crop. A true opaque product sits
+        # above keep_mean (~solid cream-distance 155).
+        if mean_d < keep_mean:
             continue
         keep |= sl
         if area > best_area:
@@ -463,15 +497,19 @@ def autoframe_check(path, cap_size=(1080, 1920), mid_episode=True):
     }
     safe_w = max(1.0, safe["x1"] - safe["x0"])
     safe_h = max(1.0, safe["y1"] - safe["y0"])
-    # Prefer the opaque product over every non-cream pixel so faint exploded
-    # ghosts do not count as a crop. Fall back to all visible pixels.
-    raw = opaque_subject_bbox(im)
-    if raw is None and part.any():
+    # Only the solid focus part counts for crop/fill. Ghosted, hidden, or
+    # context-only siblings are ignored here and scored separately as haze.
+    stats = solid_focus_and_haze(im)
+    haze = stats["haze"]
+    raw = stats["bbox"] or opaque_subject_bbox(im)
+    if raw is None and part.any() and haze <= HAZE_MAX:
         pc = part.copy()
         pc[int(h * 0.80):, int(w * 0.40):] = False
         use = pc if pc.any() else part
         ys, xs = np.where(use)
         raw = [float(xs.min()), float(ys.min()), float(xs.max()), float(ys.max())]
+    if haze > HAZE_MAX:
+        why.append(f"haze {haze:.3f} > {HAZE_MAX} of frame")
     if raw:
         focus = [raw[0] * sx, raw[1] * sy, raw[2] * sx, raw[3] * sy]
         fw = max(0.0, focus[2] - focus[0])
@@ -513,39 +551,78 @@ def autoframe_check(path, cap_size=(1080, 1920), mid_episode=True):
         "cropped": cropped,
         "caption_overlap": caption_overlap,
         "empty": (not raw) or (mid_episode and empty > AUTO_EMPTY_MAX and fill < AUTO_MIN_FILL),
+        "haze": round(haze, 3),
         "why": why,
     }
 
 
 
-def _path_reverses(path, eps=0.08):
-    """True if successive camera-position deltas flip direction (dot < 0)."""
+def _path_pts(path):
     pts = []
     for step in path or []:
         pos = step.get("pos") if isinstance(step, dict) else step
         if pos and len(pos) >= 3:
             pts.append([float(pos[0]), float(pos[1]), float(pos[2])])
-    if len(pts) < 3:
-        return False
-    prev = None
+    return pts
+
+
+def _path_reverses(path, eps=0.08):
+    """True if successive camera-position deltas flip direction (dot < 0)."""
+    return any(iss == "reverses direction" for iss in _path_shot_issues(path, reverse_eps=eps))
+
+
+def _path_shot_issues(path, center=None, dir_dot=0.92, speed_ratio=0.85, view_dot=0.98, reverse_eps=0.08):
+    """House shot motion: one constant-speed push-in, no mid-shot angle change."""
+    pts = _path_pts(path)
+    why = []
+    if len(pts) < 2:
+        return why
+
+    def _norm(v):
+        mag = sum(x * x for x in v) ** 0.5
+        if mag < 1e-12:
+            return None, 0.0
+        return [x / mag for x in v], mag
+
+    deltas = []
     for a, b in zip(pts, pts[1:]):
-        d = [b[i] - a[i] for i in range(3)]
-        mag = sum(v * v for v in d) ** 0.5
-        if mag < 1e-6:
-            continue
-        d = [v / mag for v in d]
-        if prev is not None and (prev[0] * d[0] + prev[1] * d[1] + prev[2] * d[2]) < -eps:
-            return True
-        prev = d
-    return False
+        deltas.append(_norm([b[i] - a[i] for i in range(3)]))
+    mags = [m for _, m in deltas]
+    units = [u for u, m in deltas if u is not None and m > 1e-8]
+    if any(m > 1e-6 for m in mags) and mags[0] <= 1e-6:
+        why.append("static then move")
+    for i in range(1, len(units)):
+        dot = sum(units[i][j] * units[i - 1][j] for j in range(3))
+        if dot < -reverse_eps:
+            why.append("reverses direction")
+        elif dot < dir_dot:
+            why.append("direction change")
+    moving = [m for m in mags if m > 1e-8]
+    for a, b in zip(moving, moving[1:]):
+        if min(a, b) / max(a, b) < speed_ratio:
+            why.append("speed change")
+    if center and len(center) >= 3 and len(pts) >= 2:
+        views = []
+        for pos in pts:
+            v, _mag = _norm([center[i] - pos[i] for i in range(3)])
+            if v:
+                views.append(v)
+        for a, b in zip(views, views[1:]):
+            if sum(a[i] * b[i] for i in range(3)) < view_dot:
+                why.append("angle changes within shot (not a hard cut)")
+                break
+    return why
 
 
 def camera_path_check(plan):
-    """Fail a direction reversal within a beat, the same non-static move on
-    consecutive beats, an unjustified switch away from home (front), or a
-    non-front angle kept/changed back-to-back without justification.
+    """Fail a speed or direction change within a shot, a non-cut (orbiting)
+    angle transition, an unjustified switch away from home (front), a
+    non-front angle kept without justification, more than one excursion
+    away from front, or more than one non-front angle.
 
-    Front is the home angle and may recur (front -> side -> front is expected).
+    Each shot is one constant-speed push-in. A new angle arrives only by a
+    hard cut at a beat boundary. Front is home: at most one contiguous
+    justified excursion, then front until the end.
     """
     if isinstance(plan, (str, Path)):
         plan = json.loads(Path(plan).read_text())
@@ -555,19 +632,26 @@ def camera_path_check(plan):
         return {"ok": False, "why": ["no camera plan beats"], "beats": []}
     hook = beats[0].get("angle")
     home = (plan or {}).get("home_angle") or "front"
-    prev_move = None
     prev_angle = None
     rows = []
+    center = (plan or {}).get("center")
     for i, b in enumerate(beats):
         angle = b.get("angle")
         move = b.get("move") or "static"
         reason = b.get("reason") or ""
         justified = bool(b.get("justified", True))
         going_home = angle in {home, "front"}
-        if _path_reverses(b.get("path")):
-            why.append(f"beat {i} reverses direction")
-        if prev_move and move != "static" and move == prev_move:
-            why.append(f"beat {i} repeats {move} after beat {i - 1}")
+        for iss in _path_shot_issues(b.get("path"), center):
+            if iss == "reverses direction":
+                why.append(f"beat {i} reverses direction")
+            elif iss == "direction change":
+                why.append(f"beat {i} changes direction")
+            elif iss == "speed change":
+                why.append(f"beat {i} changes speed")
+            elif iss == "static then move":
+                why.append(f"beat {i} is static then moves")
+            else:
+                why.append(f"beat {i} {iss}")
         if prev_angle and angle != prev_angle:
             if not justified and not going_home:
                 why.append(f"beat {i} unjustified angle {prev_angle}->{angle}: {reason}")
@@ -575,7 +659,7 @@ def camera_path_check(plan):
                 why.append(f"final beat angle {angle} != hook {hook}")
         if prev_angle and angle == prev_angle and not going_home and not justified:
             why.append(f"beat {i} keeps {angle} without justification")
-        prev_move, prev_angle = move, angle
+        prev_angle = angle
         rows.append({
             "idx": i,
             "u0": b.get("u0"),
@@ -587,7 +671,26 @@ def camera_path_check(plan):
             "justified": justified,
             "scores": b.get("scores"),
         })
-    return {"ok": not why, "why": why, "hook_angle": hook, "home_angle": home, "beats": rows}
+    excursions = 0
+    in_ex = False
+    non_front = set()
+    for b in beats:
+        ang = b.get("angle")
+        if ang and ang not in {home, "front"}:
+            non_front.add(ang)
+            if not in_ex:
+                excursions += 1
+                in_ex = True
+        else:
+            in_ex = False
+    if excursions > 1:
+        why.append(f"{excursions} excursions away from {home}; at most one is allowed")
+    if len(non_front) > 1:
+        why.append(f"more than one non-front angle: {sorted(non_front)}")
+    return {
+        "ok": not why, "why": why, "hook_angle": hook, "home_angle": home,
+        "excursions": excursions, "non_front_angles": sorted(non_front), "beats": rows,
+    }
 
 
 def _view_align(actual, planned):

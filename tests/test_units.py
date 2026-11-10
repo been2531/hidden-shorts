@@ -270,6 +270,50 @@ def test_autoframe_and_story_structure():
         assert not bad_end["end_ok"], bad_end
 
 
+def test_haze_and_solid_focus_qa():
+    import tempfile
+    from pathlib import Path as P
+    from tools.frame_check import autoframe_check, composition_check
+
+    def clean_board(d, im):
+        # Solid green board filling ~0.70 of the safe box, well inset.
+        d.rectangle([222, 315, 857, 1067], fill=(40, 160, 70))
+
+    def hazy_board(d, im):
+        # Giant mid-band ghost veil, then the same solid board on top.
+        d.rectangle([0, 0, 1080, 1920], fill=(199, 194, 186))
+        d.rectangle([222, 315, 857, 1067], fill=(40, 160, 70))
+
+    def ghost_at_edge(d, im):
+        # Small ghost touching the left edge must not count as a crop.
+        d.rectangle([222, 315, 857, 1067], fill=(40, 160, 70))
+        d.rectangle([0, 300, 70, 900], fill=(199, 194, 186))
+
+    with tempfile.TemporaryDirectory() as td:
+        td = P(td)
+        clean = _still(td / "clean.jpg", clean_board)
+        hazy = _still(td / "hazy.jpg", hazy_board)
+        edge = _still(td / "edge.jpg", ghost_at_edge)
+
+        a_clean = autoframe_check(clean, mid_episode=True)
+        c_clean = composition_check(clean)
+        assert a_clean["ok"] and a_clean["focus_fill"] >= 0.60, a_clean
+        assert c_clean["ok"], c_clean
+        assert a_clean.get("haze", 0) <= 0.25 and c_clean.get("haze", 0) <= 0.25
+
+        a_hazy = autoframe_check(hazy, mid_episode=True)
+        c_hazy = composition_check(hazy)
+        assert not a_hazy["ok"] and any("haze" in w for w in a_hazy["why"]), a_hazy
+        assert not c_hazy["ok"] and any("haze" in w for w in c_hazy["why"]), c_hazy
+        # Ghost veil must not be treated as a cropped focus.
+        assert not a_hazy["cropped"], a_hazy
+        assert not any("touches" in w for w in c_hazy["why"]), c_hazy
+
+        a_edge = autoframe_check(edge, mid_episode=True)
+        c_edge = composition_check(edge)
+        assert a_edge["ok"] and not a_edge["cropped"], a_edge
+        assert c_edge["ok"] and not any("touches" in w for w in c_edge["why"]), c_edge
+
 
 def test_camera_path_check():
     from tools.frame_check import camera_path_check
@@ -291,12 +335,38 @@ def test_camera_path_check():
     ]}
     assert not camera_path_check(reverse)["ok"]
 
+    # Consecutive per-shot push-ins are the house style (hard cut between them).
     repeat = {"beats": [
-        {"idx": 0, "angle": "front", "move": "push-in", "justified": True, "path": []},
-        {"idx": 1, "angle": "side", "move": "push-in", "justified": True, "reason": "side shows focus 1.50x vs front", "path": []},
+        {"idx": 0, "angle": "front", "move": "push-in", "justified": True,
+         "path": [{"pos": [0, -10, 2]}, {"pos": [0, -9.4, 2]}, {"pos": [0, -8.8, 2]}]},
+        {"idx": 1, "angle": "side", "move": "push-in", "justified": True, "reason": "side shows focus 1.50x vs front",
+         "path": [{"pos": [8, 0, 2]}, {"pos": [7.52, 0, 2]}, {"pos": [7.04, 0, 2]}]},
+        {"idx": 2, "angle": "front", "move": "push-in", "justified": True, "reason": "loop matches hook",
+         "path": [{"pos": [0, -10, 2]}, {"pos": [0, -9.4, 2]}, {"pos": [0, -8.8, 2]}]},
     ]}
     r = camera_path_check(repeat)
-    assert not r["ok"] and any("repeats" in w for w in r["why"]), r
+    assert r["ok"], r
+
+    speed = {"beats": [
+        {"idx": 0, "angle": "front", "move": "push-in", "justified": True,
+         "path": [{"pos": [0, -10, 2]}, {"pos": [0, -9.8, 2]}, {"pos": [0, -8.0, 2]}]},
+    ]}
+    s = camera_path_check(speed)
+    assert not s["ok"] and any("speed" in w for w in s["why"]), s
+
+    turn = {"beats": [
+        {"idx": 0, "angle": "front", "move": "push-in", "justified": True,
+         "path": [{"pos": [0, -10, 2]}, {"pos": [0, -9, 2]}, {"pos": [1, -9, 2]}]},
+    ]}
+    d = camera_path_check(turn)
+    assert not d["ok"] and any("direction" in w for w in d["why"]), d
+
+    orbit = {"center": [0, 0, 0], "beats": [
+        {"idx": 0, "angle": "front", "move": "push-in", "justified": True,
+         "path": [{"pos": [8, 0, 2]}, {"pos": [5.66, 5.66, 2]}, {"pos": [0, 8, 2]}]},
+    ]}
+    orb = camera_path_check(orbit)
+    assert not orb["ok"] and any("hard cut" in w or "angle changes" in w for w in orb["why"]), orb
 
     unjust = {"beats": [
         {"idx": 0, "angle": "front", "move": "static", "justified": True, "path": []},
@@ -323,6 +393,38 @@ def test_camera_path_check():
     ]}
     k = camera_path_check(keep)
     assert not k["ok"] and any("keeps" in w or "unjustified" in w for w in k["why"]), k
+
+    # One contiguous excursion on a single non-front angle is allowed.
+    one = {"home_angle": "front", "beats": [
+        {"idx": 0, "angle": "front", "move": "static", "justified": True, "path": []},
+        {"idx": 1, "angle": "top", "move": "static", "justified": True, "path": []},
+        {"idx": 2, "angle": "top", "move": "static", "justified": True, "path": []},
+        {"idx": 3, "angle": "top", "move": "static", "justified": True, "path": []},
+        {"idx": 4, "angle": "front", "move": "static", "justified": True, "path": []},
+    ]}
+    o = camera_path_check(one)
+    assert o["ok"] and o["excursions"] == 1 and o["non_front_angles"] == ["top"], o
+
+    # Two excursions away from front fail even if both are the same angle.
+    two = {"home_angle": "front", "beats": [
+        {"idx": 0, "angle": "front", "move": "static", "justified": True, "path": []},
+        {"idx": 1, "angle": "top", "move": "static", "justified": True, "path": []},
+        {"idx": 2, "angle": "front", "move": "static", "justified": True, "path": []},
+        {"idx": 3, "angle": "top", "move": "static", "justified": True, "path": []},
+        {"idx": 4, "angle": "front", "move": "static", "justified": True, "path": []},
+    ]}
+    t = camera_path_check(two)
+    assert not t["ok"] and any("excursion" in w for w in t["why"]), t
+
+    # More than one non-front angle fails.
+    mixed = {"home_angle": "front", "beats": [
+        {"idx": 0, "angle": "front", "move": "static", "justified": True, "path": []},
+        {"idx": 1, "angle": "top", "move": "static", "justified": True, "path": []},
+        {"idx": 2, "angle": "side", "move": "static", "justified": True, "path": []},
+        {"idx": 3, "angle": "front", "move": "static", "justified": True, "path": []},
+    ]}
+    m = camera_path_check(mixed)
+    assert not m["ok"] and any("more than one non-front" in w for w in m["why"]), m
 
 
 def test_camera_render_check():

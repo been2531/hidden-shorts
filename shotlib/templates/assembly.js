@@ -463,7 +463,9 @@ function applyAutoFrame(S, parts, p, u, extras) {
     }
     // Keep other visible parts from leaving the frame (hard crop), but never
     // shrink the focus below ~60% to do so — faint ghost context can clip.
-    if (visPts.length && visPts !== pts) {
+    // Isolate zoom frames only the focus part; hidden/context siblings must
+    // not pull the camera back.
+    if (!isolating && visPts.length && visPts !== pts) {
       const vr = projectPts(visPts);
       if (vr.visN && (vr.x0 < 0 || vr.y0 < 0 || vr.x1 > W || vr.y1 > H)) {
         const extraW = vr.w + 2 * Math.max(0, -vr.x0, vr.x1 - W);
@@ -495,6 +497,7 @@ function applyAutoFrame(S, parts, p, u, extras) {
     dist = Math.max(minDist, Math.min(400, dist * scale));
   }
   place(dist, center);
+  if (p) p._cam_look = center.toArray();
 }
 
 const CAM_ANGLES = ['front', 'three_quarter', 'side', 'back', 'top'];
@@ -660,7 +663,6 @@ function buildCamPlan(S, parts, p) {
   if (nC) center.multiplyScalar(1 / nC);
 
   const home = 'front';
-  let prevMove = null;
   const out = [];
   for (const beat of beats) {
     const pts = pointsForBeat(parts, beat, lastIdx, p);
@@ -701,13 +703,10 @@ function buildCamPlan(S, parts, p) {
         }
       }
     }
-    let move = 'static';
-    const isolate = Array.isArray(beat.names) && beat.names.length;
-    // Hook and final loop shot stay static so the loop matches and auto-frame
-    // fill is not undercut by a 12% wide start. Isolate beats get at most one
-    // slow one-way push-in, never back-to-back with the previous beat.
-    if (beat.idx !== 0 && beat.idx !== lastIdx && isolate && prevMove !== 'push-in') move = 'push-in';
-    prevMove = move;
+    // Every shot: one constant-speed, very slow push-in. A new angle only
+    // arrives by a hard cut at the beat boundary (fresh view + path here).
+    // Reveal motion is the object's job; the camera never hunts for a part.
+    const move = 'push-in';
     const view = views[angle];
     const dist = 8;
     function posAt(k) {
@@ -728,6 +727,53 @@ function buildCamPlan(S, parts, p) {
       path,
     });
   }
+  // At most one excursion away from home (front) per episode: optionally one
+  // contiguous block on a single justified angle, then front until the end.
+  // Pick the block that covers the most justified beats; everything outside
+  // it stays front (isolate zoom still frames the focus part from front).
+  function restamp(b, angle, reason) {
+    const view = views[angle];
+    const move = b.move || 'push-in';
+    b.angle = angle;
+    b.reason = reason;
+    b.justified = true;
+    b.view = view.toArray().map(v => Math.round(v * 1000) / 1000);
+    function posAt(k) {
+      const scale = (move === 'push-in') ? (1 + CAM_PUSH * (1 - k)) : 1;
+      return center.clone().addScaledVector(view, -8 * scale).toArray().map(v => Math.round(v * 1000) / 1000);
+    }
+    b.path = [
+      { u: +b.u0.toFixed(5), pos: posAt(0) },
+      { u: +((b.u0 + b.u1) / 2).toFixed(5), pos: posAt(0.5) },
+      { u: +b.u1.toFixed(5), pos: posAt(1) },
+    ];
+  }
+  let best = null;
+  for (const ang of CAM_ANGLES) {
+    if (ang === home) continue;
+    const idxs = [];
+    out.forEach((b, i) => { if (b.angle === ang && b.justified) idxs.push(i); });
+    if (!idxs.length) continue;
+    const lo = idxs[0], hi = idxs[idxs.length - 1];
+    const cand = { angle: ang, lo, hi, count: idxs.length, span: hi - lo };
+    if (!best
+        || cand.count > best.count
+        || (cand.count === best.count && cand.span > best.span)
+        || (cand.count === best.count && cand.span === best.span && cand.lo < best.lo)) {
+      best = cand;
+    }
+  }
+  if (best) {
+    for (let i = 0; i < out.length; i++) {
+      if (i >= best.lo && i <= best.hi) {
+        if (out[i].angle !== best.angle) {
+          restamp(out[i], best.angle, `same ${best.angle} excursion (${best.count} justified beats)`);
+        }
+      } else if (out[i].angle !== home) {
+        restamp(out[i], home, `home ${home}; outside the one ${best.angle} excursion`);
+      }
+    }
+  }
   return {
     hook_angle: hookAngle,
     home_angle: home,
@@ -747,8 +793,9 @@ function applyBeatCamera(S, parts, p, u) {
   p._cam_beat = beat;
   const view = new THREE.Vector3(...beat.view);
   const center = new THREE.Vector3(...(p._cam_plan.center || [0, 0, 0]));
-  let dist = S.camera.position.distanceTo(center);
-  if (!(dist > 0.5 && dist < 200)) dist = 8;
+  // Compose from a canonical distance so a leftover close-up cannot put
+  // the camera inside other geometry before isolate / auto-frame run.
+  const dist = 8;
   S.camera.up.set(0, 0, 1);
   S.camera.position.copy(center).addScaledVector(view, -dist);
   S.camera.lookAt(center);
@@ -760,23 +807,170 @@ function applyBeatPush(S, p, u) {
   if (!beat || p.camera_rules === false) return;
   const view = new THREE.Vector3();
   S.camera.getWorldDirection(view);
-  const center = new THREE.Vector3(...((p._cam_plan && p._cam_plan.center) || [0, 0, 0]));
-  const d = S.camera.position.distanceTo(center);
-  if (!(d > 1e-4)) return;
-  let extra = 0;
-  const last = p._cam_plan.beats[p._cam_plan.beats.length - 1];
-  if (beat.move === 'push-in') {
-    const t = smooth(clamp01((u - beat.u0) / Math.max(1e-6, beat.u1 - beat.u0)));
-    extra = d * CAM_PUSH * (1 - t);
-  } else if (p._cam_plan.beats[0] && p._cam_plan.beats[0].move === 'push-in' && last && beat.idx === last.idx) {
-    extra = d * CAM_PUSH;
-  }
+  const framed = p._cam_framed;
+  const look = new THREE.Vector3(...(p._cam_look || ((p._cam_plan && p._cam_plan.center) || [0, 0, 0])));
+  const d = S.camera.position.distanceTo(look);
+  const base = (framed && framed.dist > 1e-4) ? framed.dist : d;
+  if (!(base > 1e-4)) return;
+  // Linear in beat time: same direction and speed the whole shot.
+  const t = clamp01((u - beat.u0) / Math.max(1e-6, beat.u1 - beat.u0));
+  const extra = base * CAM_PUSH * (1 - t);
   if (extra > 1e-6) {
     S.camera.position.addScaledVector(view, -extra);
     S.camera.updateMatrixWorld(true);
   }
 }
 
+function rememberFramedPose(S, p) {
+  const cam = S.camera;
+  const beat = p._cam_beat;
+  const view = new THREE.Vector3();
+  cam.getWorldDirection(view);
+  p._cam_framed = {
+    idx: beat ? beat.idx : -1,
+    pos: cam.position.toArray(),
+    quat: cam.quaternion.toArray(),
+    up: cam.up.toArray(),
+    dist: cam.position.distanceTo(new THREE.Vector3(...(
+      p._cam_look || ((p._cam_plan && p._cam_plan.center) || cam.position.toArray())
+    ))),
+  };
+}
+
+function restoreFramedPose(S, p) {
+  const f = p._cam_framed;
+  if (!f) return false;
+  const cam = S.camera;
+  cam.position.fromArray(f.pos);
+  cam.quaternion.fromArray(f.quat);
+  cam.up.fromArray(f.up);
+  cam.updateMatrixWorld(true);
+  return true;
+}
+
+
+const ISOLATE_SIBLING_FILL = 0.15;
+const ISOLATE_CONTEXT_ALPHA = 0.08;
+
+function projectPartScreen(cam, q, W, H) {
+  if (!q || !q.holder) return null;
+  const recs = [{ q, name: q.ps && q.ps.name }];
+  const pts = collectWorldPoints(recs);
+  if (!pts.length) return null;
+  const inv = cam.matrixWorldInverse;
+  const v = new THREE.Vector3();
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  let minD = Infinity, maxD = -Infinity, n = 0;
+  const nearZ = Math.max(0.02, cam.near || 0.05);
+  for (const pt of pts) {
+    v.copy(pt).applyMatrix4(inv);
+    const depth = -v.z;
+    if (!(depth > nearZ) || !isFinite(depth)) continue;
+    v.copy(pt).project(cam);
+    if (!isFinite(v.x) || !isFinite(v.y)) continue;
+    const x = (v.x * 0.5 + 0.5) * W;
+    const y = (-v.y * 0.5 + 0.5) * H;
+    if (x < x0) x0 = x; if (y < y0) y0 = y;
+    if (x > x1) x1 = x; if (y > y1) y1 = y;
+    if (depth < minD) minD = depth;
+    if (depth > maxD) maxD = depth;
+    n += 1;
+  }
+  if (!n) return null;
+  return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0, area: Math.max(0, x1 - x0) * Math.max(0, y1 - y0), minD, maxD, n };
+}
+
+function hidePart(q) {
+  if (!q || !q.holder) return;
+  q.holder.visible = false;
+  (q.mats || []).forEach(m => {
+    if (!m) return;
+    m.opacity = 0;
+    m.depthWrite = false;
+    m.transparent = true;
+  });
+}
+
+function fadePart(q, a) {
+  if (!q || !q.holder) return;
+  q.holder.visible = true;
+  (q.mats || []).forEach(m => {
+    if (!m) return;
+    m.opacity = Math.min(m.opacity == null ? 1 : m.opacity, a);
+    m.transparent = true;
+    m.depthWrite = false;
+  });
+}
+
+function applyIsolateVisibility(S, parts, p) {
+  const beat = p._cam_beat;
+  const names = beat && beat.focus;
+  if (!Array.isArray(names) || !names.length) {
+    parts.forEach(q => { if (q.holder) q.holder.visible = true; });
+    return;
+  }
+  const allow = new Set(names);
+  const cam = S.camera;
+  const W = S.W || 1080, H = S.H || 1920;
+  cam.updateMatrixWorld(true);
+  let fx0 = Infinity, fy0 = Infinity, fx1 = -Infinity, fy1 = -Infinity, focusMinD = Infinity;
+  for (const q of parts) {
+    if (!allow.has(q.ps && q.ps.name)) continue;
+    q.holder.visible = true;
+    const pr = projectPartScreen(cam, q, W, H);
+    if (!pr) continue;
+    if (pr.x0 < fx0) fx0 = pr.x0; if (pr.y0 < fy0) fy0 = pr.y0;
+    if (pr.x1 > fx1) fx1 = pr.x1; if (pr.y1 > fy1) fy1 = pr.y1;
+    if (pr.minD < focusMinD) focusMinD = pr.minD;
+    // Focus part is the readable subject: fully opaque, no ghost/smoke.
+    q._smokeAmt = 0;
+    (q.mats || []).forEach((m, j) => {
+      if (!m) return;
+      m.opacity = 1;
+      m.transparent = false;
+      m.depthWrite = true;
+      if (q.phys0 && q.phys0[j] && m.transmission !== undefined) {
+        const P = q.phys0[j];
+        m.transmission = P.transmission; m.thickness = P.thickness;
+        m.attenuationColor.copy(P.attenuationColor); m.attenuationDistance = P.attenuationDistance;
+        m.roughness = P.roughness; m.clearcoat = P.clearcoat;
+        m.clearcoatRoughness = P.clearcoatRoughness; m.envMapIntensity = P.envMapIntensity; m.ior = P.ior;
+      }
+      if (q.col0 && q.col0[j]) m.color.copy(q.col0[j]);
+      m.needsUpdate = true;
+    });
+  }
+  const frameArea = W * H;
+  const haveFocus = Number.isFinite(fx0);
+  for (const q of parts) {
+    if (allow.has(q.ps && q.ps.name)) continue;
+    const pr = projectPartScreen(cam, q, W, H);
+    if (!pr) { hidePart(q); continue; }
+    const fill = pr.area / Math.max(1, frameArea);
+    const between = Number.isFinite(focusMinD) && pr.minD < focusMinD - 0.02;
+    const overlaps = haveFocus && !(pr.x1 < fx0 || pr.x0 > fx1 || pr.y1 < fy0 || pr.y0 > fy1);
+    if (between || fill > ISOLATE_SIBLING_FILL || overlaps) hidePart(q);
+    else fadePart(q, ISOLATE_CONTEXT_ALPHA);
+  }
+}
+
+function ensureCameraOutsideVisible(S, parts) {
+  const cam = S.camera;
+  const view = new THREE.Vector3();
+  cam.getWorldDirection(view);
+  const box = new THREE.Box3();
+  for (let guard = 0; guard < 24; guard++) {
+    let inside = false;
+    for (const q of parts) {
+      if (!q.holder || q.holder.visible === false) continue;
+      box.setFromObject(q.holder, true);
+      if (!box.isEmpty() && box.containsPoint(cam.position)) { inside = true; break; }
+    }
+    if (!inside) break;
+    cam.position.addScaledVector(view, -0.25);
+    cam.updateMatrixWorld(true);
+  }
+}
 
 function recordCamSample(S, p, u) {
   const view = new THREE.Vector3();
@@ -1133,22 +1327,21 @@ export async function build(S, p) {
         e *= 1 - smooth(clamp01((u - d0) / Math.max(1e-6, d1 - d0))); }
       if (p.force_assembled) e = 1;
       else if (p.story_lock !== false && (I || p.focus_parts)) {
-        // House story: hook assembled+opaque, then explode, isolate, reassemble for the loop.
-        const Tsec = p.master_seconds || 30;
-        const hookEnd = I ? I.start : Math.min(0.08, 1.2 / Tsec);
-        let back = 0.88;
-        const spec = p.focus_parts;
-        if (Array.isArray(spec) && spec.length) {
-          const last = spec[spec.length - 1];
-          let tu = null;
-          if (Array.isArray(last)) tu = last[0];
-          else if (last && typeof last === 'object') tu = (last.u != null) ? last.u : last.u0;
-          if (tu >= 0.45 && tu < 0.999) back = tu;
+        // House story: only the hook and the loop are opaque+assembled.
+        // Beat 1 (first scene after the hook window) starts explode/translucency,
+        // even if authored intro.start is later (e.g. 0.24).
+        const storyBeats = resolveBeats(p);
+        const hookEnd = (storyBeats.length > 1) ? storyBeats[0].u1 : (I ? I.start : Math.min(0.08, 1.2 / (p.master_seconds || 30)));
+        const back = (storyBeats.length > 1) ? storyBeats[storyBeats.length - 1].u0 : 0.88;
+        const span = (I && I.end > I.start) ? Math.max(0.02, I.end - I.start) : 0.04;
+        if (u + 1e-6 < hookEnd) e = 1;
+        else if (u >= back - 1e-6) e = 1;
+        else {
+          const n = order.length;
+          const d0 = hookEnd + span * (I && I.stagger != null ? I.stagger : 0.3) * idx / Math.max(1, n - 1);
+          e = 1 - burst(clamp01((u - d0) / span));
+          if (u >= hookEnd + span) e = Math.min(e, 0);
         }
-        if (u <= hookEnd + 1e-9) e = 1;
-        else if (u >= back - 1e-9) e = 1;
-        else if (I && u >= (I.end || hookEnd) - 1e-9) e = Math.min(e, 0);
-        else if (!I && u > hookEnd && u < hookEnd + 0.03) e = 1 - burst(clamp01((u - hookEnd) / 0.03));
       }
       const bob = T.float * (1 - Math.min(1, e)), w = 2 * Math.PI * T.float_cycles * u;   // integer cycles over u -> same pose at u=0 and u=1
       const off = [0, 0, 0], rot = [0, 0, 0], scl = [1, 1, 1]; let alpha = null, emit = null;
@@ -1284,9 +1477,25 @@ export async function build(S, p) {
     } else {
       applyBeatCamera(S, parts, p, u);
     }
-    applyAutoFrame(S, parts, p, u, extras);
-    if (p.camera_rules !== false && !p._scaleCam) applyBeatPush(S, p, u);
-    if (T.shake && shake > 0) { camBase.copy(S.camera.position); const a = T.shake * shake; S.camera.position.set(camBase.x + a * Math.sin(u * 4000), camBase.y, camBase.z + a * Math.cos(u * 5100)); }
+    if (p.camera_rules !== false && !p._scaleCam) {
+      const beat = p._cam_beat;
+      const key = beat ? beat.idx : -1;
+      applyIsolateVisibility(S, parts, p);
+      if (p._cam_framed && p._cam_framed.idx === key) {
+        restoreFramedPose(S, p);
+      } else {
+        // Compose once so the focus is already readable; later frames only
+        // tighten with the constant push-in. The camera never hunts a part.
+        applyAutoFrame(S, parts, p, u, extras);
+        ensureCameraOutsideVisible(S, parts);
+        rememberFramedPose(S, p);
+      }
+      applyBeatPush(S, p, u);
+      applyIsolateVisibility(S, parts, p);
+    } else {
+      applyAutoFrame(S, parts, p, u, extras);
+    }
+    if (T.shake && shake > 0 && (p.camera_rules === false || p._scaleCam)) { camBase.copy(S.camera.position); const a = T.shake * shake; S.camera.position.set(camBase.x + a * Math.sin(u * 4000), camBase.y, camBase.z + a * Math.cos(u * 5100)); }
     if (p.camera_rules !== false && !p._scaleCam && !p.mask_pass) recordCamSample(S, p, u);
   } };
 }
