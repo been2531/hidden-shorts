@@ -18,6 +18,7 @@
 //          {type:'array', count, radius, geo:{...}, rot?}  (copies of geo around Z at radius; each faces outward)
 //          {type:'cell'|'18650'|'21700', r, h, seg?}  (li-ion cylinder: PVC wrap, printed band, button cap, vent, insulator, nickel-ready ends)
 //          {type:'cell_holder', size?}  (black plastic socket plates + nickel strips; cell layout inferred from sibling cell* parts)
+//          {type:'pcb', size:[x,y,z]}  {type:'lens', r, h}  {type:'usbc'|'usb_c', w, h, d}  {type:'logo_plate', size:[x,y,z]}
 //     A cyl named cellN is upgraded to type 'cell'. A part named tray beside cell* parts becomes a cell_holder.
 //   timeline{fly=0.03, overshoot=1.6, float=0.12 (bob amplitude), float_cycles=2 (integer -> loop-safe), pulse=0.04,
 //            shake=0 (house: always off), ghost=true, ghost_scale=0.35 (shell fades, parts stay near home),
@@ -42,6 +43,7 @@
 import * as THREE from 'three';
 import * as K from '../core/kit.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { buildNamedPart } from '../lib/parts.js';
 
 const CREAM = [0.957, 0.937, 0.894];          // #F4EFE4 sRGB (benchmark §7.3)
 const SHADOW_TINT = [196 / 255, 187 / 255, 174 / 255];  // #C4BBAE
@@ -403,6 +405,8 @@ function mesh(spec, mat, extraMats) {
   extraMats = extraMats || [];
   if (isLiIonCell(spec)) return buildLiIonCell(spec, mat, extraMats);
   if (spec.geo && spec.geo.type === 'cell_holder') return buildCellHolder(spec, mat, extraMats, spec.geo.cells || []);
+  const named = spec.geo ? buildNamedPart(spec, mat, extraMats) : null;
+  if (named) return named;
   if (spec.geo.type === 'array') {
     const grp = new THREE.Group(), g = spec.geo, sub = geometry(g.geo);
     for (let k = 0; k < g.count; k++) { const a = 2 * Math.PI * k / g.count + (g.phase ?? 0) * D, o = new THREE.Mesh(sub, mat);

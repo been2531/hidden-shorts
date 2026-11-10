@@ -578,6 +578,16 @@ def test_direction_defaults():
     ]}
     assert check_direction(plan)["ok"]
 
+def test_parts_lib():
+    from tools.parts_lib import cell, pcb, lens, usb_c, logo_plate, TYPES
+    g, c = cell()
+    assert g["type"] == "cell" and c[2] > c[0]
+    assert pcb()[0]["type"] == "pcb"
+    assert lens()[0]["type"] == "lens"
+    assert usb_c()[0]["type"] == "usbc"
+    assert logo_plate()[0]["type"] == "logo_plate"
+    assert "cell_holder" in TYPES
+
 if __name__ == "__main__":
     fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for f in fs: f(); print("PASS", f.__name__)
