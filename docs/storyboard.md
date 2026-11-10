@@ -140,11 +140,12 @@ up a READY commit and runs `python3 -m amp.make_episode`, this repo:
     a caption bbox that hits the title bar or right rail. Do not move
     captions to dodge the subject. House look frames it instead:
     `hero_view` (3/4 yaw, slight tilt, modest dolly) on the first/last
-    assembled shots, and `scale_view` (axial lineup of short parts, a
-    true-scale coin entering from the right) on a `scale_cue` beat, so
-    the focus sits in y 300–1250 above the caption. A long object may
+    assembled shots, and `scale_view` on a `scale_cue` beat (the brass tip plus ball fills
+    about 40-60% of the frame height in y 350-1200; a true-scale silver
+    coin shows only its reeded edge entering from the bottom-right) so
+    the focus sits above the caption. A long object may
     extend behind the caption or be cropped at the bottom; a partial
-    scale cue may exit the right edge. QA fails a focus/caption overlap
+    scale cue may exit the bottom-right edge. QA fails a focus/caption overlap
     (`focus_clear_of_caption`) and a composition miss (`composition_check`:
     focus inset from the top and left edges, occupied centre in
     y 450–1100, empty-area ratio under the threshold).

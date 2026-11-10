@@ -119,10 +119,12 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
                 extras.append({
                     "type": "coin",
                     "pos": [2.8, 0.2, 0.0],
-                    "color": [0.82, 0.64, 0.20],
-                    "rim_color": [0.55, 0.42, 0.14],
+                    "color": [0.56, 0.57, 0.59],
+                    "rim_color": [0.48, 0.49, 0.51],
+                    "field_color": [0.52, 0.53, 0.55],
                     "r": round(coin_r, 3),
-                    "h": 0.18,
+                    "h": round((1.85 / 0.7) * (2.0 * ball_r), 3),  # ~1.85 mm coin thickness
+                    "reeds": 110,
                 })
             else:
                 extras.append({"type": cue})
@@ -130,12 +132,13 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
         params["scale_view"] = True
         params["explode_layout"] = "axis"
         params.setdefault("explode_gap", 0.90)
-        params.setdefault("scale_fill", 0.42)
-        params.setdefault("scale_yaw", 16)
+        params.setdefault("scale_fill", 0.45)
+        params.setdefault("scale_yaw", 28)
+        params.setdefault("scale_coin_tilt", 55)
         tl["ghost_scale"] = 1.0
         params["timeline"] = tl
         if "view_offset" not in raw_params:
-            params["view_offset"] = 0.08
+            params["view_offset"] = 0.07
         params["frame_dolly"] = 1.0
         params["hero_view"] = False
     mb_win = []

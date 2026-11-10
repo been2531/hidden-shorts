@@ -115,6 +115,11 @@ def focus_part_bbox(im):
     part = dist > 48
     if not part.any():
         return None
+    # A partial scale cue (coin edge) lives on the bottom/right; it is not the focus.
+    part = part.copy()
+    part[int(h * 0.80):, int(w * 0.40):] = False   # bottom-right scale-cue gutter
+    if not part.any():
+        return None
     row = part.mean(1)
     mx = float(row.max())
     if mx <= 0:
@@ -183,9 +188,17 @@ def composition_check(path, cap_size=(1080, 1920)):
     why = []
     occupied = None
     focus = None
+    core = None
+    if part.any():
+        pc = part.copy()
+        pc[int(h * 0.80):, int(w * 0.40):] = False   # bottom-right scale-cue gutter
+        if pc.any():
+            ys, xs = np.where(pc)
+            core = [float(xs.min()) * sx, float(ys.min()) * sy, float(xs.max()) * sx, float(ys.max()) * sy]
     if occ:
         occupied = [occ[0] * sx, occ[1] * sy, occ[2] * sx, occ[3] * sy]
-        cy = (occupied[1] + occupied[3]) / 2
+        box = core or occupied
+        cy = (box[1] + box[3]) / 2
         if cy < CENTER_Y[0] or cy > CENTER_Y[1]:
             why.append(f"occupied center y {cy:.0f} outside {CENTER_Y[0]}-{CENTER_Y[1]}")
         area = max(1.0, (occupied[2] - occupied[0]) * (occupied[3] - occupied[1]))

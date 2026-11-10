@@ -216,20 +216,43 @@ export async function build(S, p) {
     if (x.type === 'stroke') { const m = K.toon(x.color ?? [0.05, 0.12, 0.55], { rough: 0.5 }); m.transparent = true;
       const o = K.tube(S.scene, x.pts, x.r ?? 0.03, m, { seg: x.seg ?? 200, radial: 6 }); o.castShadow = false; return { x, o, m }; }
     if (x.type === 'coin') {
-      const r = x.r ?? 2.28, h = x.h ?? 0.16, col = x.color ?? [0.72, 0.55, 0.18];
-      const m = K.toon(col, { metal: 0.92, rough: 0.22 }); m.transparent = true; m.envMapIntensity = 1.45;
-      const rimM = K.toon(x.rim_color ?? [0.55, 0.42, 0.14], { metal: 0.96, rough: 0.16 }); rimM.transparent = true; rimM.envMapIntensity = 1.6;
+      const r = x.r ?? 2.28, h = x.h ?? 0.5, col = x.color ?? [0.50, 0.51, 0.53];
+      const m = K.toon(col, { metal: 0.88, rough: 0.34 }); m.transparent = true; m.envMapIntensity = 1.3;
+      const rimM = K.toon(x.rim_color ?? [0.62, 0.63, 0.65], { metal: 0.94, rough: 0.22 }); rimM.transparent = true; rimM.envMapIntensity = 1.45;
       const g = new THREE.Group();
-      const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 64), m);
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 96), m);
       disc.castShadow = true; g.add(disc);   // default axis +Y so group can face the camera
-      const fieldM = K.toon(x.field_color ?? [0.70, 0.54, 0.16], { metal: 0.9, rough: 0.28 });
-      fieldM.transparent = true; fieldM.envMapIntensity = 1.3;
-      const field = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.88, r * 0.88, h * 0.06, 48), fieldM);
-      field.position.y = h / 2 - h * 0.04; g.add(field);   // slightly recessed face
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.97, Math.max(0.06, h * 0.62), 16, 64), rimM);
+      const cv = document.createElement('canvas'); cv.width = cv.height = 512;
+      const cg = cv.getContext('2d'); cg.fillStyle = '#8e9094'; cg.fillRect(0, 0, 512, 512);
+      cg.strokeStyle = 'rgba(255,255,255,0.28)'; cg.lineWidth = 6;
+      for (const k of [0.93, 0.74, 0.40]) { cg.beginPath(); cg.arc(256, 256, 256 * k, 0, Math.PI * 2); cg.stroke(); }
+      cg.strokeStyle = 'rgba(30,30,32,0.22)'; cg.lineWidth = 3;
+      for (let i = 0; i < 72; i++) {
+        const a = i / 72 * Math.PI * 2;
+        cg.beginPath();
+        cg.moveTo(256 + Math.cos(a) * 210, 256 + Math.sin(a) * 210);
+        cg.lineTo(256 + Math.cos(a) * 238, 256 + Math.sin(a) * 238); cg.stroke();
+      }
+      const faceMap = new THREE.CanvasTexture(cv); faceMap.colorSpace = THREE.SRGBColorSpace;
+      const fieldM = K.toon(x.field_color ?? [0.44, 0.45, 0.47], { metal: 0.80, rough: 0.45 });
+      fieldM.transparent = true; fieldM.map = faceMap; fieldM.envMapIntensity = 1.15;
+      const field = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.88, r * 0.88, h * 0.07, 64), fieldM);
+      field.position.y = h / 2 - h * 0.05; g.add(field);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.96, Math.max(0.035, h * 0.16), 12, 96), rimM);
       rim.rotation.x = Math.PI / 2; rim.position.y = h / 2; rim.castShadow = true; g.add(rim);
-      const inner = new THREE.Mesh(new THREE.TorusGeometry(r * 0.52, Math.max(0.045, h * 0.32), 12, 48), rimM);
+      const inner = new THREE.Mesh(new THREE.TorusGeometry(r * 0.46, Math.max(0.025, h * 0.09), 10, 64), rimM);
       inner.rotation.x = Math.PI / 2; inner.position.y = h / 2; g.add(inner);
+      const nReed = x.reeds ?? 110;
+      const reedGeo = new THREE.BoxGeometry(0.034, h * 0.96, Math.max(0.045, r * 0.016));
+      const reeds = new THREE.InstancedMesh(reedGeo, rimM, nReed);
+      const dummy = new THREE.Object3D();
+      for (let i = 0; i < nReed; i++) {
+        const a = (i / nReed) * Math.PI * 2;
+        dummy.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
+        dummy.rotation.set(0, a, 0); dummy.updateMatrix();
+        reeds.setMatrixAt(i, dummy.matrix);
+      }
+      reeds.castShadow = true; g.add(reeds);
       g.position.set(...(x.pos ?? [2.6, 0.2, 0])); S.scene.add(g); return { x, o: g, m };
     }
     if (x.type === 'hand') {
@@ -254,7 +277,9 @@ export async function build(S, p) {
     const ordered = [...group].sort((a, b) => a.pos[2] - b.pos[2]);
     const gap = p.explode_gap ?? 1.65;
     const partH = (q) => { const g = q.ps.geo || {}; if (g.h) return +g.h; if (g.pts) return Math.max(...g.pts.map(pt => pt[1])); return 0.8; };
-    const visible = ordered.filter(q => !(p.scale_view && partH(q) >= 3.2));
+    const visible = p.scale_view
+      ? parts.filter(q => /^(tip)$/i.test(q.ps.name || ''))
+      : ordered.filter(q => partH(q) < 3.2 || !p.scale_view);
     if (p.scale_view) parts.forEach(q => { q._hideInScale = true; q._scaleGroup = false; });
     visible.forEach(q => { q._scaleGroup = true; q._hideInScale = false; });
     // Origins sit at the base of each part (Z-up). Pack bodies with even gaps,
@@ -267,6 +292,7 @@ export async function build(S, p) {
     visible.forEach((q, i) => {
       const destZ = dests[i] + shift;
       q.ex = [-q.pos[0] / gK, -q.pos[1] / gK, (destZ - q.pos[2]) / gK];
+      if (p.scale_view) q.exr = [(p.scale_tip_pitch ?? 16) * D, (p.scale_tip_yaw ?? 38) * D, 0];
     });
     if (p.scale_view) {
       const exploded = visible.map((q, i) => {
@@ -276,24 +302,40 @@ export async function build(S, p) {
       const use = exploded.length ? exploded : ordered.map(q => ({ q, p: q.pos, h: partH(q) }));
       const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
       use.forEach(x => {
-        mn[0] = Math.min(mn[0], x.p[0] - 0.25); mx[0] = Math.max(mx[0], x.p[0] + 0.25);
-        mn[1] = Math.min(mn[1], x.p[1] - 0.25); mx[1] = Math.max(mx[1], x.p[1] + 0.25);
-        mn[2] = Math.min(mn[2], x.p[2] - 0.15); mx[2] = Math.max(mx[2], x.p[2] + x.h + 0.15);
+        const rad = p.scale_view ? 0.18 : 0.25;
+        const z0 = p.scale_view ? 0.14 : 0.15;   // tip ball sits just below the holder origin
+        const z1 = p.scale_view ? 0.04 : 0.15;
+        mn[0] = Math.min(mn[0], x.p[0] - rad); mx[0] = Math.max(mx[0], x.p[0] + rad);
+        mn[1] = Math.min(mn[1], x.p[1] - rad); mx[1] = Math.max(mx[1], x.p[1] + rad);
+        mn[2] = Math.min(mn[2], x.p[2] - z0); mx[2] = Math.max(mx[2], x.p[2] + x.h + z1);
       });
       const c = mn.map((a, i) => (a + mx[i]) / 2);
-      const size = Math.max(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2], 2.2);
+      const size = Math.max(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2], p.scale_view ? 0.4 : 2.2);
       const fov = (S.camera.fov || 40) * Math.PI / 180;
       const fill = p.scale_fill ?? 0.42;
       const dist = (size * 0.5) / Math.tan(fov / 2) / fill;
       const yaw = (p.scale_yaw ?? 18) * Math.PI / 180;
-      p._scaleCam = { pos: [c[0] + dist * Math.sin(yaw), c[1] - dist * Math.cos(yaw), c[2]], tgt: [c[0], c[1], c[2]] };
+      const look = [c[0], c[1], c[2] - size * 0.06];
+      p._scaleCam = { pos: [look[0] + dist * Math.sin(yaw), look[1] - dist * Math.cos(yaw), look[2]], tgt: look };
       const coinEx = extras.find(e => e.x && e.x.type === 'coin');
       if (coinEx) {
         const r = coinEx.x.r ?? 2.28;
-        const cx = mx[0] + 0.55 + r, cy = c[1] + 0.15, cz = c[2];
-        coinEx.o.position.set(cx, cy, cz);
-        const dir = new THREE.Vector3().subVectors(new THREE.Vector3(...p._scaleCam.pos), new THREE.Vector3(cx, cy, cz)).normalize();
+        const halfH = dist * Math.tan(fov / 2);
+        const halfW = halfH * ((S.W || 1080) / (S.H || 1920));
+        const right = new THREE.Vector3(Math.cos(yaw), Math.sin(yaw), 0);
+        const down = new THREE.Vector3(0, 0, -1);
+        const vo = p.view_offset || 0;
+        const downVis = halfH * (1 + 2 * vo);
+        const near = new THREE.Vector3(...p._scaleCam.tgt)
+          .addScaledVector(right, halfW * 0.82)
+          .addScaledVector(down, downVis * 0.93);
+        const brDir = right.clone().multiplyScalar(0.70).add(down.clone().multiplyScalar(0.72)).normalize();
+        const coinCenter = near.clone().addScaledVector(brDir, r);
+        coinEx.o.position.copy(coinCenter);
+        const dir = new THREE.Vector3(...p._scaleCam.pos).sub(coinCenter).normalize();
         coinEx.o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        const tilt = (p.scale_coin_tilt ?? 48) * Math.PI / 180;
+        coinEx.o.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(right, tilt));
       }
     }
   }
