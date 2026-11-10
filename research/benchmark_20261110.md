@@ -183,6 +183,7 @@ Contact sheets (analysis composites, each < 200 KB):
 - `research/benchmark_20261110/contact_reveal_1to3s.jpg` — reveal: Zack 1 s dive, HS pen 2 s scatter, Animagraffs 1 s x-ray, HS Crackgate 2 s explode-without-crack, Zack 3 s inside-world, HS padlock still-static at 3 s, HS Optimus 2 s, HS Roadster 2 s
 - `research/benchmark_20261110/contact_thumbs.jpg` — covers: Zack / Animagraffs / HS pen / HS padlock / Zack sharpener / HS Crackgate / HS Optimus / HS Roadster
 - `research/benchmark_20261110/contact_backgrounds.jpg` — backgrounds: Animagraffs cream, Lesics white, approved HS pen, engine-test horizon, Zack room, Branch dark, Jared environment, ArmadaHub slate, HS Model Y thumb, Matt Rittman set, JerryRig desk, recommended `#F4EFE4` swatch
+- `research/benchmark_20261110/safezone_hs003_1s.jpg` — Shorts UI safe-zone overlay on hs_003 at 1 s (caption vs title/buttons)
 
 Individual frames: `research/benchmark_20261110/frames/`.
 
@@ -298,3 +299,57 @@ A test we *can* run later, without pretending it is Test & Compare:
 2. **Shelf-tile test (optional):** on one already-public Short, change only the custom thumb (hold the first frame fixed) after owner approval. Without Analytics this is weak; with Analytics later, compare browse/search CTR before vs after, knowing the feed will not care.
 
 If we can only do one thing next, do (1).
+
+## 9. Overlooked factors (added 2026-11-10 ~09:26 KST)
+
+These are the items from t153u that the earlier sections did not score. Measured this turn with ffprobe / yt-dlp format lists, frame HSV samples, caption bounding boxes, the YouTube Data API for comments, and a 1080×1920 overlay. YouTube does not publish a separate organic-Shorts safe-zone spec; the conservative box below is Google’s **vertical video-ad overlay** ([Universal safe zones for video ads](https://support.google.com/google-ads/answer/13547298), working doc measured as top 288 / bottom 672 / left 48 / right 192 px on 1080×1920). Organic chrome is a bit smaller (title + Subscribe + audio toward the bottom ~20%, action buttons in a right rail).
+
+### 9.1 What we measured
+
+**Lighting / rim / edge separation (FACT).** Engine already places a rim area light (energy 140, warm). On the approved pen 0 s the chrome tip reads, but silver-on-cream does not: padlock 1 s value-contrast (90th−10th percentile) is only 0.21 vs Animagraffs brakes 0.75. When we explode, contrast collapses further (pen 2 s = 0.07) because cream fills the frame and the parts go tiny. Optimus is the exception (black hand, contrast 0.80). Animagraffs stays on cream too — they separate with darker metal values and stronger specular, not a different background.
+
+**Grading / saturation (FACT).** Interior mean saturation: our cream shots 0.06–0.17 (p75 ≈ 0.06); Animagraffs 0.07–0.09; Zack hook 0.26 (p75 0.41) and interior 0.38; Jared 0.43; Branch 0.45. We are in the Animagraffs family, not Zack’s. The gap vs Animagraffs is **contrast**, not saturation. Engine uses view transform Standard, look None — no extra grade.
+
+**Depth of field and motion blur (FACT).** No `cycles.aperture` / DoF and no `use_motion_blur` in `explode_engine.py`. Approved frames are sharp edge-to-edge, same as Animagraffs product-viz. Zack’s interior has more atmosphere. Explode beats look like discrete poses, not a smeared burst.
+
+**Lens / easing (FACT).** Engine lens 40 mm on a 36 mm vertical sensor (~48° vertical FOV) — a mild telephoto, appropriate for product work. Keyframes are Bezier + ease-in-out (`ease_keys`). Not a gap; leaving them.
+
+**Shorts UI safe zones (FACT).** Premium captions use ASS Alignment 2 and `margin_v: 345` (`amp/captions.py`), so the bottom of the text sits at y ≈ 1920−345 = 1575 (about 82% down). On the hs_003 1 s frame the ink bbox measured **y 1524–1557, x 198–879**. That is:
+
+- below Google’s safe floor (y 1248) by ~276 px
+- sitting on top of the organic title / Subscribe / audio block (from ~y 1520)
+- a long line’s right edge (x 879) kisses the 192 px right-rail reserved to x 888
+
+Two-line captions on pen 2 s reached y 1374–1566. The code comment that 345 px is “clear of Shorts UI” is too optimistic for a 1–2 line title plus handle. Overlay: `research/benchmark_20261110/safezone_hs003_1s.jpg`.
+
+**Scale cues (FACT).** Only verbal: pen “about one millimeter wide.” No hand, coin, or other silent scale object in the public episodes. Zack’s how-it-works hits open with a real-scale hand. Animagraffs uses the whole landing-gear as self-scale. Branch uses a number (“28.3 billion transistors”).
+
+**Material micro-detail (FACT / INFERENCE).** Geometry builder supports an optional bevel; many parts are still smooth primitives. No scratch, fingerprint, or machining-noise maps on the approved episodes. Pen clip/tip have rounding; padlock key is a flat gold silhouette; Roadster reads as toy plastic. Animagraffs bevels and material splits (metal / rubber / carbon) do the work without looking dirty. Heavy scratches would fight our “clean, crisp” rule.
+
+**Export / compression (FACT).** All six public uploads are **1080×1920 @ 30 fps**, same as Jared and Animagraffs (Animagraffs brakes is 24 fps). Zack outlets/sharpeners are **2160×3840 @ 30**. YouTube’s AVC 1080p ladder (format 780) allocated about 341 (pen), 487 (Crackgate), 341 (Roadster), 509 (Optimus), **197 (cables)**, 315 (padlock) kbps. The premium 1080 rung (format 616 / 270) is ~2.0–3.8 Mbps for us vs ~2.4 Mbps Animagraffs and ~3.8 Mbps Jared; Zack’s 4K rung is ~19 Mbps. Cables’ low AVC rate matches a dark, simple frame (YouTube spends fewer bits). Cream flats can band; we did not see heavy blockiness on the 1080-tall snippet of hs_003.
+
+**Description, hashtags, pinned comment (FACT).** Our descriptions are the strong side: 4–5 hashtags (`#shorts` plus topic), sources listed, “Narration: AI voice · 3D animation,” no URL (matches the studio rule). Zack’s two how-it-works hits have empty descriptions in yt-dlp; Jared’s Big Ben is a short paragraph plus `#bigben #london #architecture`. Only hs_003 has a `firstComment` in publish JSON, and the channel account did post it: “Next time you click a pen, listen closely: can you hear both clicks? 👇”. The comments API did not return a pin flag; the text matches the draft. hs_005/006/008/014 have zero comments. hs_007 has one viewer comment (“Wow, that is a very stupid way to build the human hand…”).
+
+**‘Did you know’ / comment bait (FACT).** The pen hook (“this pen makes two clicks”) is already a surprise beat, and the pinned question is bait. Other endings close the loop or add a disclaimer (“Until it ships, it’s all Tesla’s claims,” “Apple hasn’t confirmed the cause”) without asking anything. No on-screen “comment below,” which we should not add.
+
+### 9.2 Ranked overlooked gaps
+
+Cheap for the engine = a lighting/caption/shader/flag change, not a new model or 4K re-render.
+
+1. **Captions sit under the Shorts title and next to the buttons.** They do this; we do “lower third” at 82% height, so the burned-in line is covered by @handle / title / Subscribe on the feed. *Fix:* keep captions unboxed and still in the lower part of the frame, but raise `PREMIUM.margin_v` from 345 to about **520–560** (text bottom near y 1360–1400) and set `MarginR` ≈ 200 so lines stay left of x 888. Prefer one short line (already the 2–5 word direction). House-rule note: this is the *upper* lower-third, not mid-frame — still compatible. **Cheap (captions.py), not even the 3D engine.** Highest confidence, highest feed impact.
+
+2. **Silver and exploded parts lose the cream.** Animagraffs keeps metal darker and glossier than the void; our padlock and scattered pen parts blend into `#E8E6DA`. *Fix:* stronger rim (raise rim energy, slightly cooler than the key), a touch more fill-to-key ratio so the far edge is a bright hairline, and a value floor so “silver” albedos sit below the world color. Pair with the already-recommended invisible contact shadow. **Cheap for the engine.**
+
+3. **No silent scale cue.** They show a hand or a whole known object; we only say “one millimeter.” *Fix:* on the scale beat, park a coin, finger silhouette, or the object in-use (pen clicking, key entering) on the same cream — geometry, not a boxed label. Reuse the 1 s in-use hook. **Mostly storyboard + a small library prop; engine-cheap if the prop exists.**
+
+4. **No pinned question except the pen.** The one we posted is good bait; the other public videos have none, and Optimus already attracted an opinionated comment we could have steered. *Fix:* a `firstComment` on every publish JSON, posted and pinned after the video is public: one specific question that the surprise beat answers or opens (“Can you hear both clicks?”, “Which pin height do you think matters most?”). Not “comment / like / subscribe.” **Cheap, not engine.**
+
+5. **The surprise beat is front-loaded, then we fade out.** Pen and padlock tell the secret early and end on a recap or a complete sentence. Zack/Jared often leave a twist or a named leftover. *Fix:* keep the sourced script, but reserve the last 2–3 s for one leftover fact or unfinished loop line (pen already does “So now you know why”) plus the pinned question. Crackgate’s “Apple hasn’t confirmed” is already a natural debate — pin that. **Cheap storyboard change.**
+
+6. **Primitives look clean but cheap up close.** Missing default bevels and roughness variation, not dirt maps. *Fix:* default a small bevel on library parts and a faint roughness noise; skip visible scratches (conflicts with crisp/clean). **Cheap-to-medium for the engine.**
+
+7. **Explode has no motion blur.** Parts jump to their ghost poses. *Fix:* enable Cycles motion blur at a short shutter (0.25–0.4) on explode/reassemble only; keep mechanism holds sharp. Do **not** add shallow DoF — that would fight “crisp” and make the slow hold harder to read. Animagraffs is also sharp. **Cheap flag in the engine.**
+
+8. **We upload 1080, Zack uploads 4K.** Matching Animagraffs/Jared at 1080×1920 @ 30 is fine. A 4K upload would be a large render cost for a mild sharpness gain after YouTube’s transcode. *Fix if anything:* dither cream exports to reduce banding; don’t move the default render to 2160×3840. **Not cheap if we chase 4K; dither is cheap.**
+
+Checked and not ranked as gaps: 40 mm + Bezier easing (already right); matching Zack’s saturation (would fight the cream look); rewriting descriptions (ours are already better than the empty Zack ones).
