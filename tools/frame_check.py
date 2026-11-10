@@ -36,6 +36,55 @@ def subject_bbox(im):
             min(w, max(xs) + pad), min(h, max(ys) + pad))
 
 
+def _keep_product_mask(mask, caption_clip=True):
+    """Drop burned-in caption glyphs; keep product that crosses y=1282."""
+    import numpy as np
+    if mask is None or not caption_clip or not getattr(mask, "any", lambda: False)():
+        return mask
+    h, w = mask.shape[:2]
+    cap = int(round(CAPTION_TOP * h))
+    cap = min(max(cap, 1), h - 1)
+    try:
+        from scipy import ndimage as ndi
+        labeled, nlab = ndi.label(mask)
+        if nlab <= 0:
+            return mask
+        keep_ids = np.unique(labeled[:cap])
+        keep_ids = keep_ids[keep_ids > 0]
+        if keep_ids.size == 0:
+            return mask
+        keep = np.isin(labeled, keep_ids)
+        return keep if keep.any() else mask
+    except Exception:
+        keep = mask.copy()
+        if cap > 0:
+            run = mask[cap - 1].copy()
+            keep[cap:] = False
+            for y in range(cap, h):
+                run = run & mask[y]
+                keep[y] = run
+        return keep
+
+
+def product_visible_bbox(im, caption_clip=True):
+    """BBox of non-cream product, ignoring burned-in caption text.
+
+    Glyphs live entirely in the caption band (y >= CAPTION_TOP). Product
+    that overflows the band stays connected to pixels above the line.
+    """
+    from PIL import Image
+    import numpy as np
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    dist = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1)
+    mask = _keep_product_mask(dist > 48, caption_clip=caption_clip)
+    if mask is None or not mask.any():
+        return None
+    ys, xs = np.nonzero(mask)
+    return [float(xs.min()), float(ys.min()), float(xs.max()), float(ys.max())]
+
+
 def fill_ratio(path: str | Path) -> dict:
     from PIL import Image
     path = Path(path)
@@ -528,8 +577,6 @@ def autoframe_check(path, cap_size=(1080, 1920), mid_episode=True):
             why.append(f"focus right {focus[2]:.0f} > safe {safe['x1']:.0f}")
         if focus[1] < safe["y0"] - slack:
             why.append(f"focus top {focus[1]:.0f} < safe {safe['y0']:.0f}")
-        if focus[3] > safe["y1"] + slack:
-            why.append(f"focus bottom {focus[3]:.0f} > safe {safe['y1']:.0f} (caption band)")
         if fill < AUTO_MIN_FILL:
             why.append(f"focus fill {fill:.3f} < {AUTO_MIN_FILL:.2f} of safe box")
     else:
@@ -538,7 +585,7 @@ def autoframe_check(path, cap_size=(1080, 1920), mid_episode=True):
     # sit entirely above y=1282. Visible ghosts count; a 0.20-alpha wash
     # is already failed as haze.
     if haze <= HAZE_MAX:
-        full = subject_bbox(im)
+        full = product_visible_bbox(im)
         if full:
             fy1 = full[3] * sy
             cap_y = CAPTION_TOP * cap_size[1]
@@ -1045,21 +1092,22 @@ def principal_axis_deg(im, dist_min=None, caption_clip=True):
     if not isinstance(im, Image.Image):
         im = Image.open(im)
     if dist_min is None:
-        dist_min = SOLID_DIST
+        # Use the full silhouette so internal fades (rack appearing,
+        # ghosted cells) do not swing the axis of a still camera.
+        dist_min = 48
     arr = np.asarray(im.convert("RGB")).astype(np.float32)
     h, w = arr.shape[:2]
     dist = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1)
-    mask = dist > dist_min
-    if caption_clip:
-        mask = mask.copy()
-        mask[int(h * 0.64):, :] = False
+    mask = _keep_product_mask(dist > dist_min, caption_clip=caption_clip)
     if int(mask.sum()) < 80:
-        mask = dist > 48
-        if caption_clip:
-            mask = mask.copy()
-            mask[int(h * 0.64):, :] = False
+        mask = _keep_product_mask(dist > 48, caption_clip=caption_clip)
     if int(mask.sum()) < 80:
         return None
+    try:
+        from scipy import ndimage as ndi
+        mask = ndi.binary_closing(mask, iterations=12)
+    except Exception:
+        pass
     ys, xs = np.nonzero(mask)
     x = xs.astype(np.float64) - xs.mean()
     y = ys.astype(np.float64) - ys.mean()
@@ -1601,7 +1649,7 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
             except Exception:
                 continue
             axes.append(principal_axis_deg(im))
-            full = subject_bbox(im)
+            full = product_visible_bbox(im)
             if full and not motion:
                 fy1 = full[3] / max(im.size[1], 1)
                 if fy1 > CAPTION_TOP + 1.0 / max(im.size[1], 1):

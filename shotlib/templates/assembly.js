@@ -599,6 +599,36 @@ function collectWorldPoints(recs) {
   return pts;
 }
 
+function alignedUpForTop(view, pts) {
+  // A world-Y camera-up on a yawed pack reads as a diamond (orbit freeze).
+  // Align camera-up so the pack's principal XY axis is screen-horizontal.
+  const fallback = new THREE.Vector3(0, 1, 0);
+  if (!pts || pts.length < 6) return fallback.toArray();
+  let mx = 0, my = 0, n = 0;
+  for (const pt of pts) {
+    if (!pt) continue;
+    mx += pt.x; my += pt.y; n += 1;
+  }
+  if (n < 6) return fallback.toArray();
+  mx /= n; my /= n;
+  let cxx = 0, cyy = 0, cxy = 0;
+  for (const pt of pts) {
+    const x = pt.x - mx, y = pt.y - my;
+    cxx += x * x; cyy += y * y; cxy += x * y;
+  }
+  const theta = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
+  let up = new THREE.Vector3(-Math.sin(theta), Math.cos(theta), 0);
+  if (up.lengthSq() < 1e-8) up.copy(fallback);
+  up.normalize();
+  if (up.y < 0) up.negate();
+  const v = view.clone().normalize();
+  if (Math.abs(up.dot(v)) > 0.94) {
+    up.set(-up.y, up.x, 0);
+    if (up.y < 0) up.negate();
+  }
+  return up.toArray();
+}
+
 function applyAutoFrame(S, parts, p, u, extras) {
   if (!S || !S.camera || p.auto_frame === false || p.mask_pass || p.scale_view) return;
   const W = S.W || 1080, H = S.H || 1920;
@@ -757,12 +787,20 @@ function applyAutoFrame(S, parts, p, u, extras) {
     } else {
       p._block_look = center.toArray();
     }
+    if (Math.abs(view.z) > 0.72) {
+      if (!p._block_up || p._block_angle !== angleName) {
+        const upPts = (visPts && visPts.length >= 8) ? visPts : pts;
+        p._block_up = alignedUpForTop(view, upPts);
+      }
+    } else {
+      p._block_up = null;
+    }
   }
 
   const worldUp = new THREE.Vector3(0, 0, 1);
-  if (Math.abs(view.dot(worldUp)) > 0.94) {
+  if (Math.abs(view.dot(worldUp)) > 0.72) {
     worldUp.set(0, 1, 0);
-    if (Math.abs(view.dot(worldUp)) > 0.94) worldUp.set(1, 0, 0);
+    if (Math.abs(view.dot(worldUp)) > 0.72) worldUp.set(1, 0, 0);
   }
   const right0 = new THREE.Vector3().crossVectors(view, worldUp);
   if (right0.lengthSq() < 1e-10) right0.set(1, 0, 0);
@@ -802,8 +840,11 @@ function applyAutoFrame(S, parts, p, u, extras) {
   const safeH = safe.y1 - safe.y0;
 
   function place(d, tgt) {
-    const lookingDown = Math.abs(view.z) > 0.94;
-    cam.up.copy(lookingDown ? new THREE.Vector3(0, 1, 0) : worldUp);
+    const lookingDown = Math.abs(view.z) > 0.72;
+    const topUp = (p && Array.isArray(p._block_up) && p._block_up.length >= 3)
+      ? new THREE.Vector3().fromArray(p._block_up)
+      : new THREE.Vector3(0, 1, 0);
+    cam.up.copy(lookingDown ? topUp : worldUp);
     cam.position.copy(tgt).addScaledVector(view, -d);
     cam.lookAt(tgt);
     const fov = ((cam.fov > 1 ? cam.fov : 40) * Math.PI) / 180;
@@ -1476,7 +1517,7 @@ function ndcTiltX(cam) {
 
 function lookAtFocus(cam, look, upArr) {
   const viewGuess = cam.position.clone().sub(look);
-  const lookingDown = Math.abs(viewGuess.z) > 0.94 * Math.max(viewGuess.length(), 1e-6);
+  const lookingDown = Math.abs(viewGuess.z) > 0.72 * Math.max(viewGuess.length(), 1e-6);
   if (upArr && upArr.length >= 3) cam.up.fromArray(upArr);
   else if (lookingDown) cam.up.set(0, 1, 0);
   else cam.up.set(0, 0, 1);

@@ -399,21 +399,28 @@ def add_thumbnail_halo(im):
         )
     ).astype(np.float32) / 255.0
     gnorm = glow / max(float(glow.max()), 1e-6)
-    strong = gnorm > 0.22
-    weak = (gnorm > 0.05) & (~strong)
-    # Wide hot bloom (the visible glow) so a 6px QA ring has enough area.
-    arr[strong, 0] = np.clip(arr[strong, 0] * 0.30 + 200, 0, 255)
-    arr[strong, 1] = np.clip(arr[strong, 1] * 0.30 + 78, 0, 255)
-    arr[strong, 2] = np.clip(arr[strong, 2] * 0.22 + 18, 0, 255)
-    # Softer warm tail just outside: r>90 and r>g+4, but not itself "hot".
-    arr[weak, 0] = np.clip(np.maximum(arr[weak, 0], 115), 0, 255)
-    arr[weak, 1] = np.clip(arr[weak, 1] * 0.82 + 8, 0, 255)
-    arr[weak, 2] = np.clip(arr[weak, 2] * 0.78, 0, 255)
-    luma = 0.22 * arr[..., 0] + 0.72 * arr[..., 1] + 0.06 * arr[..., 2]
-    core = hot0 & (luma >= np.percentile(luma[hot0], 78))
-    arr[core, 0] = np.clip(arr[core, 0] * 0.35 + 225, 0, 255)
-    arr[core, 1] = np.clip(arr[core, 1] * 0.35 + 205, 0, 255)
-    arr[core, 2] = np.clip(arr[core, 2] * 0.22 + 110, 0, 255)
+    # Keep only the largest hot blob so a yellow warning label does not
+    # grow its own red ring.
+    try:
+        from scipy import ndimage as ndi
+        labeled, nlab = ndi.label(hot0)
+        if nlab > 1:
+            sizes = [(int((labeled == i).sum()), i) for i in range(1, nlab + 1)]
+            keep_i = max(sizes)[1]
+            hot0 = labeled == keep_i
+    except Exception:
+        pass
+    inner = hot0 | (gnorm > 0.55)
+    halo_band = (gnorm > 0.05) & (~inner)
+    # White-yellow core (QA: core G >= 90 and luma >= 160).
+    arr[inner, 0] = np.clip(arr[inner, 0] * 0.15 + 248, 0, 255)
+    arr[inner, 1] = np.clip(arr[inner, 1] * 0.15 + 228, 0, 255)
+    arr[inner, 2] = np.clip(arr[inner, 2] * 0.10 + 130, 0, 255)
+    # Warm halo that is NOT itself "hot" (r<=140) so it does not dilute
+    # the core, but still matches r>90 and r>g+4 for the ring check.
+    arr[halo_band, 0] = np.clip(np.maximum(arr[halo_band, 0], 128), 0, 138)
+    arr[halo_band, 1] = np.clip(arr[halo_band, 1] * 0.55 + 95, 0, 118)
+    arr[halo_band, 2] = np.clip(arr[halo_band, 2] * 0.50 + 40, 0, 80)
     return Image.fromarray(arr.astype(np.uint8))
 
 

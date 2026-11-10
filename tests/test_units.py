@@ -808,6 +808,19 @@ def test_inplane_caption_and_focus_gates():
         assert not r["ok"] and r["caption_overlap"], r
         assert any("caption" in w for w in r["why"]), r
 
+    # Burned-in caption glyphs below y=1282 must not count as the product.
+    with tempfile.TemporaryDirectory() as td:
+        im = Image.new("RGB", (1080, 1920), cream)
+        ImageDraw.Draw(im).rectangle((360, 280, 720, 1200), fill=(40, 42, 46))
+        ImageDraw.Draw(im).rectangle((220, 1300, 860, 1372), fill=(18, 18, 20))
+        dest = P(td) / "captioned.jpg"
+        im.save(dest)
+        from tools.frame_check import product_visible_bbox
+        bb = product_visible_bbox(im)
+        assert bb is not None and bb[3] < 1282 + 2, bb
+        r = autoframe_check(dest, mid_episode=True)
+        assert not any("caption top" in w or "product bottom" in w for w in r["why"]), r
+
     # Isolate focus hidden behind a larger ghost veil fails dominance.
     hid = Image.new("RGB", (200, 360), cream)
     ImageDraw.Draw(hid).rectangle((20, 30, 180, 220), fill=(200, 196, 188))
