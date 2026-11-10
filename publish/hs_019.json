@@ -1,136 +1,136 @@
 {
- "id": "hs_019",
- "brand": "hidden_systems",
- "status": "DRAFT — hold upload; likeness IoU >= 0.70 and real materials required before READY; publish_at_kst 2026-11-17 22:00 KST (Tue); topic approved as slot hs_019; thumbnail draft, do not set until owner approves",
- "title": "USB-C: Why Did the EU Standardize It? 🤔",
- "title_kind": "news",
- "title_keywords": [
-  "USB-C"
- ],
- "title_keywords_secondary": [
-  "USB-C charger",
-  "EU common charger",
-  "USB Power Delivery",
-  "GaN"
- ],
- "title_alternatives": [
-  "USB-C: Why Did Europe Standardize It? 🤔",
-  "USB-C Chargers: Why Did the EU Mandate Them? 🤔"
- ],
- "description": "The European Union now requires USB-C as the common charging port. Phones, tablets, cameras, headphones, speakers, game consoles, e-readers, earbuds, keyboards, mice and navigation systems have had to use it since 28 December 2024. Laptops have had to follow since 28 April 2026. The rules also harmonise fast charging, let the charger be sold separately from the device, and require labels so buyers can see what charging a device supports.\nThis episode then unpacks a typical USB-C wall charger. A small gallium-nitride switch can chop the wall current in less space and with less heat than an older silicon part — an industry explanation, not a test we ran. GaN does not set charging speed by itself. Watts and USB Power Delivery negotiation between the charger and the device set how fast a device can charge.\n3D animation is a simplified generic fold-prong USB-C charger with no brand marks; internal layout is illustrative.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation\n#shorts #usbc #charger #eu #gan",
- "hashtags": [
-  "#shorts",
-  "#usbc",
-  "#charger",
-  "#eu",
-  "#gan"
- ],
- "tags": [
-  "USB-C",
-  "USB-C charger",
-  "EU common charger",
-  "USB Power Delivery",
-  "GaN charger",
-  "Radio Equipment Directive",
-  "folding prong charger",
-  "why it works",
-  "3d animation",
-  "hidden systems"
- ],
- "categoryId": "28",
- "defaultLanguage": "en",
- "defaultAudioLanguage": "en",
- "made_for_kids": false,
- "altered_content": true,
- "publish_at_kst": "2026-11-17T22:00",
- "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-17 22:00 KST (Tue), displacing hs_010 in the daily batch. Official facts from the EU common-charger pages accessed 2026-11-10. Do not claim GaN itself makes charging faster. Generic fold-prong cube, no brand marks. No URL in description. Sources: research/trends/2026-11-10_usb_c_charger.md. Do not set thumbnail_file to a _final path until owner approves. Playlist How It Works / tech.",
- "localizations": {
-  "ar": {
-   "title": "يو إس بي-سي: لماذا وحّده الاتحاد الأوروبي؟ 🤔",
-   "description": "يشترط الاتحاد الأوروبي الآن منفذ يو إس بي-سي شاحناً مشتركاً. كان على الهواتف والأجهزة اللوحية والكاميرات وسماعات الرأس ومكبرات الصوت وأجهزة الألعاب والقارئات الإلكترونية وسماعات الأذن ولوحات المفاتيح والفأرة وأنظمة الملاحة استخدامه منذ 28 ديسمبر 2024. أما الحواسيب المحمولة فمنذ 28 أبريل 2026. توحّد القواعد أيضاً الشحن السريع، وتسمح ببيع الشاحن منفصلاً عن الجهاز، وتشترط ملصقات تبيّن نوع الشحن الذي يدعمه الجهاز.\nثم تفكك هذه الحلقة شاحن جدار نموذجي بمنفذ يو إس بي-سي. يمكن لمفتاح صغير من نتريد الغاليوم تقطيع تيار الجدار في حيز أقل وبحرارة أقل من قطعة سيليكون أقدم — تفسير صناعي لا اختبار أجريناه. نتريد الغاليوم لا يحدد سرعة الشحن وحده. الواط وتفاوض توصيل الطاقة عبر يو إس بي بين الشاحن والجهاز هما ما يحددان السرعة.\nالرسوم ثلاثية الأبعاد شاحن عام بمقابس قابلة للطي بلا شعار؛ التخطيط الداخلي تقديري.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+  "id": "hs_019",
+  "brand": "hidden_systems",
+  "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-17 22:00 KST (Tue); topic approved as slot hs_019; thumbnail draft, do not set until owner approves",
+  "title": "USB-C: Why Did the EU Standardize It? 🤔",
+  "title_kind": "news",
+  "title_keywords": [
+    "USB-C"
+  ],
+  "title_keywords_secondary": [
+    "USB-C charger",
+    "EU common charger",
+    "USB Power Delivery",
+    "GaN"
+  ],
+  "title_alternatives": [
+    "USB-C: Why Did Europe Standardize It? 🤔",
+    "USB-C Chargers: Why Did the EU Mandate Them? 🤔"
+  ],
+  "description": "The European Union now requires USB-C as the common charging port. Phones, tablets, cameras, headphones, speakers, game consoles, e-readers, earbuds, keyboards, mice and navigation systems have had to use it since 28 December 2024. Laptops have had to follow since 28 April 2026. The rules also harmonise fast charging, let the charger be sold separately from the device, and require labels so buyers can see what charging a device supports.\nThis episode then unpacks a typical USB-C wall charger. A small gallium-nitride switch can chop the wall current in less space and with less heat than an older silicon part — an industry explanation, not a test we ran. GaN does not set charging speed by itself. Watts and USB Power Delivery negotiation between the charger and the device set how fast a device can charge.\n3D animation is a simplified generic fold-prong USB-C charger with no brand marks; internal layout is illustrative.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation\n#shorts #usbc #charger #eu #gan",
+  "hashtags": [
+    "#shorts",
+    "#usbc",
+    "#charger",
+    "#eu",
+    "#gan"
+  ],
+  "tags": [
+    "USB-C",
+    "USB-C charger",
+    "EU common charger",
+    "USB Power Delivery",
+    "GaN charger",
+    "Radio Equipment Directive",
+    "folding prong charger",
+    "why it works",
+    "3d animation",
+    "hidden systems"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "en",
+  "defaultAudioLanguage": "en",
+  "made_for_kids": false,
+  "altered_content": true,
+  "publish_at_kst": "2026-11-17T22:00",
+  "notes": "categoryId 28 = Science & Technology. Not made for kids; altered/synthetic content = yes (AI voice + 3D). publish_at_kst 2026-11-17 22:00 KST (Tue), displacing hs_010 in the daily batch. Official facts from the EU common-charger pages accessed 2026-11-10. Do not claim GaN itself makes charging faster. Generic fold-prong cube, no brand marks. No URL in description. Sources: research/trends/2026-11-10_usb_c_charger.md. Do not set thumbnail_file to a _final path until owner approves. Playlist How It Works / tech.",
+  "localizations": {
+    "ar": {
+      "title": "يو إس بي-سي: لماذا وحّده الاتحاد الأوروبي؟ 🤔",
+      "description": "يشترط الاتحاد الأوروبي الآن منفذ يو إس بي-سي شاحناً مشتركاً. كان على الهواتف والأجهزة اللوحية والكاميرات وسماعات الرأس ومكبرات الصوت وأجهزة الألعاب والقارئات الإلكترونية وسماعات الأذن ولوحات المفاتيح والفأرة وأنظمة الملاحة استخدامه منذ 28 ديسمبر 2024. أما الحواسيب المحمولة فمنذ 28 أبريل 2026. توحّد القواعد أيضاً الشحن السريع، وتسمح ببيع الشاحن منفصلاً عن الجهاز، وتشترط ملصقات تبيّن نوع الشحن الذي يدعمه الجهاز.\nثم تفكك هذه الحلقة شاحن جدار نموذجي بمنفذ يو إس بي-سي. يمكن لمفتاح صغير من نتريد الغاليوم تقطيع تيار الجدار في حيز أقل وبحرارة أقل من قطعة سيليكون أقدم — تفسير صناعي لا اختبار أجريناه. نتريد الغاليوم لا يحدد سرعة الشحن وحده. الواط وتفاوض توصيل الطاقة عبر يو إس بي بين الشاحن والجهاز هما ما يحددان السرعة.\nالرسوم ثلاثية الأبعاد شاحن عام بمقابس قابلة للطي بلا شعار؛ التخطيط الداخلي تقديري.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "bn": {
+      "title": "ইউএসবি-সি: ইইউ কেন এটি মান করে তুলল? 🤔",
+      "description": "ইউরোপীয় ইউনিয়ন এখন ইউএসবি-সি-কে সাধারণ চার্জার পোর্ট হিসেবে বাধ্যতামূলক করেছে। ফোন, ট্যাবলেট, ক্যামেরা, হেডফোন, স্পিকার, গেম কনসোল, ই-রিডার, ইয়ারবাড, কিবোর্ড, মাউস ও ন্যাভিগেশন ব্যবস্থাকে ২০২৪ সালের ২৮ ডিসেম্বর থেকে এটি ব্যবহার করতে হয়েছে। ল্যাপটপকে ২০২৬ সালের ২৮ এপ্রিল থেকে মানতে হয়েছে। নিয়ম দ্রুত চার্জিংও একই রকম করে, চার্জারকে ডিভাইস থেকে আলাদা বিক্রি করতে দেয়, এবং লেবেল চায় যাতে ক্রেতা দেখতে পান ডিভাইস কী ধরনের চার্জিং সমর্থন করে।\nএরপর এই পর্ব একটি সাধারণ ইউএসবি-সি ওয়াল চার্জার খুলে দেখায়। একটি ছোট গ্যালিয়াম-নাইট্রাইড সুইচ পুরোনো সিলিকন অংশের চেয়ে কম জায়গায় ও কম তাপে দেয়ালের কারেন্ট কাটতে পারে — শিল্পের ব্যাখ্যা, আমাদের করা পরীক্ষা নয়। গ্যালিয়াম নাইট্রাইড একা চার্জিং গতি ঠিক করে না। ওয়াট এবং চার্জার ও ডিভাইসের মধ্যে ইউএসবি পাওয়ার ডেলিভারি আলোচনাই গতি ঠিক করে।\n3D অ্যানিমেশন ভাঁজ-পিনযুক্ত লোগোহীন একটি সাধারণ ইউএসবি-সি চার্জার; ভেতরের বিন্যাস আনুমানিক।\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "de": {
+      "title": "USB-C: Warum hat die EU ihn vereinheitlicht? 🤔",
+      "description": "Die Europäische Union verlangt USB-C jetzt als gemeinsamen Ladeanschluss. Telefone, Tablets, Kameras, Kopfhörer, Lautsprecher, Spielkonsolen, E-Reader, Ohrhörer, Tastaturen, Mäuse und Navigationssysteme müssen ihn seit dem 28. Dezember 2024 nutzen. Laptops müssen seit dem 28. April 2026 folgen. Die Regeln vereinheitlichen auch Schnellladen, erlauben, das Ladegerät getrennt vom Gerät zu verkaufen, und verlangen Kennzeichnungen, damit Käufer sehen, welches Laden ein Gerät unterstützt.\nDiese Folge zerlegt danach ein typisches USB-C-Steckernetzteil. Ein kleiner Galliumnitrid-Schalter kann den Netzstrom auf weniger Raum und mit weniger Wärme zerhacken als ein älteres Siliziumteil — eine Branchenklärung, kein Test von uns. GaN setzt die Ladegeschwindigkeit nicht allein. Watt und die USB-Power-Delivery-Verhandlung zwischen Ladegerät und Gerät bestimmen, wie schnell ein Gerät laden kann.\nDie 3D-Animation ist ein vereinfachtes generisches USB-C-Ladegerät mit klappbaren Stiften ohne Markenzeichen; das Innenlayout ist illustrativ.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "es": {
+      "title": "USB-C: ¿por qué lo unificó la UE? 🤔",
+      "description": "La Unión Europea exige ahora USB-C como puerto de carga común. Teléfonos, tabletas, cámaras, auriculares, altavoces, consolas, lectores electrónicos, auriculares internos, teclados, ratones y sistemas de navegación deben usarlo desde el 28 de diciembre de 2024. Los portátiles deben seguirlo desde el 28 de abril de 2026. Las normas también armonizan la carga rápida, permiten vender el cargador separado del aparato y exigen etiquetas para que el comprador vea qué carga admite el dispositivo.\nEste episodio luego abre un cargador de pared USB-C típico. Un pequeño conmutador de nitruro de galio puede trocear la corriente de la pared en menos espacio y con menos calor que una pieza de silicio más antigua: una explicación de la industria, no una prueba nuestra. El GaN no fija por sí solo la velocidad de carga. Los vatios y la negociación de USB Power Delivery entre el cargador y el aparato fijan lo rápido que puede cargar.\nLa animación 3D es un cargador USB-C genérico de patillas plegables, sin marcas; el interior es ilustrativo.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "fr": {
+      "title": "USB-C : pourquoi l'UE l'a-t-elle standardisé ? 🤔",
+      "description": "L'Union européenne exige désormais l'USB-C comme port de charge commun. Téléphones, tablettes, appareils photo, casques, enceintes, consoles, liseuses, écouteurs, claviers, souris et systèmes de navigation doivent l'utiliser depuis le 28 décembre 2024. Les ordinateurs portables doivent suivre depuis le 28 avril 2026. Les règles harmonisent aussi la charge rapide, permettent de vendre le chargeur séparément de l'appareil, et exigent des étiquettes pour que l'acheteur voie quel type de charge l'appareil prend en charge.\nCet épisode démonte ensuite un chargeur mural USB-C typique. Un petit commutateur au nitrure de gallium peut hacher le courant du mur dans moins d'espace et avec moins de chaleur qu'une pièce en silicium plus ancienne — une explication industrielle, pas un test de notre part. Le GaN ne fixe pas à lui seul la vitesse de charge. Les watts et la négociation USB Power Delivery entre le chargeur et l'appareil fixent la vitesse.\nL'animation 3D est un chargeur USB-C générique à broches rabattables, sans marque ; le schéma interne est illustratif.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "he": {
+      "title": "USB-C: למה האיחוד האירופי כפה תקן אחד? 🤔",
+      "description": "האיחוד האירופי דורש כעת USB-C כשקע הטעינה המשותף. טלפונים, מחשבי לוח, מצלמות, אוזניות, רמקולים, קונסולות, קוראי ספרים אלקטרוניים, אוזניות קטנות, מקלדות, עכברים ומערכות ניווט חייבים להשתמש בו מאז 28 בדצמבר 2024. מחשבים ניידים חייבים לעקוב אחריו מאז 28 באפריל 2026. הכללים גם מיישרים טעינה מהירה, מאפשרים למכור את המטען בנפרד מהמכשיר, ודורשים תוויות כדי שהקונה יראה איזו טעינה המכשיר תומך בה.\nהפרק אחר כך מפרק מטען קיר טיפוסי עם USB-C. מתג קטן מניטריד גליום יכול לחתוך את זרם הקיר בפחות מקום ובפחות חום מחלק סיליקון ישן יותר — הסבר של התעשייה, לא מבחן שערכנו. GaN אינו קובע לבדו את מהירות הטעינה. הוואטים ומשא ומתן USB Power Delivery בין המטען למכשיר קובעים כמה מהר אפשר לטעון.\nהאנימציה בתלת-ממד היא מטען USB-C כללי עם פינים מתקפלים בלי סימן מסחרי; הפריסה הפנימית להמחשה.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "hi": {
+      "title": "यूएसबी-सी: यूरोपीय संघ ने इसे मानक क्यों बनाया? 🤔",
+      "description": "यूरोपीय संघ अब यूएसबी-सी को साझा चार्जिंग पोर्ट के रूप में अनिवार्य करता है। फोन, टैबलेट, कैमरा, हेडफोन, स्पीकर, गेम कंसोल, ई-रीडर, ईयरबड, कीबोर्ड, माउस और नेविगेशन सिस्टम को 28 दिसंबर 2024 से इसका उपयोग करना है। लैपटॉप को 28 अप्रैल 2026 से इसका पालन करना है। नियम तेज़ चार्जिंग को भी एक जैसा करते हैं, चार्जर को डिवाइस से अलग बेचने देते हैं, और लेबल चाहते हैं ताकि खरीदार देख सके डिवाइस किस तरह की चार्जिंग सपोर्ट करता है।\nफिर यह एपिसोड एक आम यूएसबी-सी वॉल चार्जर खोलता है। एक छोटा गैलियम-नाइट्राइड स्विच पुराने सिलिकॉन हिस्से से कम जगह और कम गर्मी में दीवार का करंट काट सकता है — उद्योग की व्याख्या, हमारी जाँच नहीं। गैलियम नाइट्राइड अकेले चार्जिंग गति तय नहीं करता। वाट और चार्जर व डिवाइस के बीच यूएसबी पावर डिलीवरी बातचीत तय करती है कि डिवाइस कितनी तेज़ी से चार्ज हो सकता है।\n3D एनिमेशन बिना ब्रांड के मुड़ने वाले पिन वाला एक सामान्य यूएसबी-सी चार्जर है; अंदरूनी लेआउट अनुमानित है।\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "id": {
+      "title": "USB-C: kenapa UE menyeragamkannya? 🤔",
+      "description": "Uni Eropa kini mewajibkan USB-C sebagai port pengisian bersama. Ponsel, tablet, kamera, headphone, speaker, konsol game, e-reader, earbud, papan ketik, tetikus, dan sistem navigasi harus memakainya sejak 28 Desember 2024. Laptop harus mengikutinya sejak 28 April 2026. Aturan juga menyeragamkan pengisian cepat, mengizinkan charger dijual terpisah dari perangkat, dan menuntut label agar pembeli melihat pengisian apa yang didukung perangkat.\nEpisode ini lalu membongkar charger dinding USB-C tipikal. Sakelar galium nitrida kecil dapat memotong arus dinding di ruang lebih sempit dan dengan panas lebih sedikit daripada bagian silikon yang lebih tua — penjelasan industri, bukan uji yang kami jalankan. GaN tidak sendiri menentukan kecepatan pengisian. Watt dan negosiasi USB Power Delivery antara charger dan perangkat yang menentukan seberapa cepat perangkat bisa mengisi.\nAnimasi 3D adalah charger USB-C generik bercolokan lipat tanpa merek; tata letak dalam bersifat ilustratif.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "it": {
+      "title": "USB-C: perché l'UE l'ha reso uno standard? 🤔",
+      "description": "L'Unione europea ora richiede l'USB-C come porta di ricarica comune. Telefoni, tablet, fotocamere, cuffie, altoparlanti, console, e-reader, auricolari, tastiere, mouse e sistemi di navigazione devono usarla dal 28 dicembre 2024. I portatili devono adeguarsi dal 28 aprile 2026. Le regole armonizzano anche la ricarica rapida, consentono di vendere il caricatore separato dal dispositivo e richiedono etichette perché l'acquirente veda che tipo di ricarica il dispositivo supporta.\nQuesto episodio poi smonta un tipico caricatore da muro USB-C. Un piccolo interruttore al nitruro di gallio può tagliare la corrente di rete in meno spazio e con meno calore di un pezzo di silicio più vecchio — una spiegazione dell'industria, non un test nostro. Il GaN non imposta da solo la velocità di ricarica. I watt e la negoziazione USB Power Delivery tra caricatore e dispositivo impostano quanto veloce può ricaricare.\nL'animazione 3D è un caricatore USB-C generico con spinotti ripiegabili, senza marchi; lo schema interno è illustrativo.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "ja": {
+      "title": "USB-C:なぜEUは統一したのか？ 🤔",
+      "description": "欧州連合は、共通の充電端子としてUSB-Cを義務づけています。電話、タブレット、カメラ、ヘッドホン、スピーカー、ゲーム機、電子書籍リーダー、イヤホン、キーボード、マウス、ナビは2024年12月28日から使う必要があります。ノートPCは2026年4月28日から従う必要があります。規則は急速充電もそろえ、充電器を本体と分けて売れるようにし、機器がどの充電に対応するかを買う人が見られる表示を求めています。\nこの回はその後、典型的なUSB-C壁コンセント充電器の中を見ます。小さな窒化ガリウムスイッチは、古いシリコン部品より狭い場所で、より少ない熱で壁の電流を切り刻めます。これは業界の説明であり、私たちが行った試験ではありません。GaNだけで充電速度は決まりません。ワット数と、充電器と機器のUSBパワーデリバリー交渉が速さを決めます。\n3Dアニメーションは折りたたみプラグの一般的なUSB-C充電器で、ロゴはなく内部配置はイメージです。\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "ko": {
+      "title": "USB-C: 왜 EU는 이를 표준화했을까? 🤔",
+      "description": "유럽연합은 이제 USB-C를 공통 충전 단자로 요구합니다. 휴대전화, 태블릿, 카메라, 헤드폰, 스피커, 게임기, 전자책 단말기, 이어버드, 키보드, 마우스, 내비게이션은 2024년 12월 28일부터 이를 써야 했습니다. 노트북은 2026년 4월 28일부터 따라야 했습니다. 규칙은 고속 충전도 맞추고, 충전기를 기기와 따로 팔 수 있게 하며, 기기가 어떤 충전을 지원하는지 사는 사람이 보도록 표시를 요구합니다.\n이 영상은 이어서 흔한 USB-C 벽 충전기를 풀어 봅니다. 작은 질화갈륨 스위치는 옛 실리콘 부품보다 좁은 공간에서, 더 적은 열로 벽 전류를 자를 수 있습니다. 이는 업계 설명이지, 우리가 한 시험이 아닙니다. 질화갈륨 자체가 충전 속도를 정하지는 않습니다. 와트와 충전기·기기 사이의 USB 전력 전송 협상이 얼마나 빨리 충전할지를 정합니다.\n3D 애니메이션은 접이식 플러그가 있는 일반 USB-C 충전기이며 상표가 없고, 내부 배치는 예시입니다.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "ml": {
+      "title": "യുഎസ്ബി-സി: യൂറോപ്യൻ യൂണിയൻ എന്തുകൊണ്ട് ഇത് ഏകീകരിച്ചു? 🤔",
+      "description": "യൂറോപ്യൻ യൂണിയൻ ഇപ്പോൾ യുഎസ്ബി-സിയെ പൊതു ചാർജിംഗ് പോർട്ടായി ആവശ്യപ്പെടുന്നു. ഫോൺ, ടാബ്‌ലറ്റ്, ക്യാമറ, ഹെഡ്‌ഫോൺ, സ്പീക്കർ, ഗെയിം കൺസോൾ, ഇ-റീഡർ, ഇയർബഡ്, കീബോർഡ്, മൗസ്, നാവിഗേഷൻ സംവിധാനങ്ങൾ 2024 ഡിസംബർ 28 മുതൽ ഇത് ഉപയോഗിക്കണം. ലാപ്‌ടോപ്പുകൾ 2026 ഏപ്രിൽ 28 മുതൽ പിന്തുടരണം. നിയമങ്ങൾ വേഗത്തിലുള്ള ചാർജിങ്ങും ഒരുപോലെയാക്കുന്നു, ചാർജർ ഉപകരണത്തിൽ നിന്ന് വേറെ വിൽക്കാൻ അനുവദിക്കുന്നു, ഉപകരണം ഏത് ചാർജിങ് പിന്തുണയ്ക്കുന്നുവെന്ന് വാങ്ങുന്നയാൾ കാണാനുള്ള ലേബലുകൾ ആവശ്യപ്പെടുന്നു.\nഈ എപ്പിസോഡ് പിന്നീട് ഒരു സാധാരണ യുഎസ്ബി-സി വാൾ ചാർജർ തുറന്നുകാട്ടുന്നു. ഒരു ചെറിയ ഗാലിയം നൈട്രൈഡ് സ്വിച്ചിന് പഴയ സിലിക്കൺ ഭാഗത്തേക്കാൾ കുറഞ്ഞ സ്ഥലത്തും കുറഞ്ഞ ചൂടിലും ഭിത്തിയിലെ കറന്റ് മുറിക്കാനാകും — വ്യവസായ വിശദീകരണം, ഞങ്ങൾ നടത്തിയ പരീക്ഷണമല്ല. ഗാലിയം നൈട്രൈഡ് തനിയെ ചാർജിങ് വേഗം നിശ്ചയിക്കുന്നില്ല. വാട്ടും ചാർജറും ഉപകരണവും തമ്മിലുള്ള യുഎസ്ബി പവർ ഡെലിവറി ചർച്ചയുമാണ് വേഗം നിശ്ചയിക്കുന്നത്.\n3D ആനിമേഷൻ ലോഗോയില്ലാത്ത മടക്ക് പിൻുള്ള ഒരു സാധാരണ യുഎസ്ബി-സി ചാർജറാണ്; ഉള്ളിലെ ലേഔട്ട് ഉദാഹരണം മാത്രം.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "nl": {
+      "title": "USB-C: waarom heeft de EU het gestandaardiseerd? 🤔",
+      "description": "De Europese Unie eist nu USB-C als gemeenschappelijke oplaadpoort. Telefoons, tablets, camera's, koptelefoons, luidsprekers, spelcomputers, e-readers, oortjes, toetsenborden, muizen en navigatiesystemen moeten hem sinds 28 december 2024 gebruiken. Laptops moeten sinds 28 april 2026 volgen. De regels harmoniseren ook snel opladen, laten de lader los van het apparaat verkopen, en eisen labels zodat kopers zien welke lading een apparaat ondersteunt.\nDeze aflevering haalt daarna een typische USB-C-muurlader uit elkaar. Een kleine galliumnitrideschakelaar kan de netstroom in minder ruimte en met minder warmte hakken dan een ouder siliciumonderdeel — een branche-uitleg, geen test van ons. GaN bepaalt de laadsnelheid niet alleen. Watts en de USB Power Delivery-onderhandeling tussen lader en apparaat bepalen hoe snel een apparaat kan laden.\nDe 3D-animatie is een vereenvoudigde generieke USB-C-lader met inklapbare pennen zonder merktekens; de binnenindeling is ter illustratie.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "pa": {
+      "title": "ਯੂਐਸਬੀ-ਸੀ: ਯੂਰਪੀ ਯੂਨੀਅਨ ਨੇ ਇਸਨੂੰ ਮਿਆਰ ਕਿਉਂ ਬਣਾਇਆ? 🤔",
+      "description": "ਯੂਰਪੀ ਯੂਨੀਅਨ ਹੁਣ ਯੂਐਸਬੀ-ਸੀ ਨੂੰ ਸਾਂਝੇ ਚਾਰਜਿੰਗ ਪੋਰਟ ਵਜੋਂ ਲਾਜ਼ਮੀ ਕਰਦੀ ਹੈ। ਫ਼ੋਨ, ਟੈਬਲੈਟ, ਕੈਮਰਾ, ਹੈਡਫ਼ੋਨ, ਸਪੀਕਰ, ਗੇਮ ਕੰਸੋਲ, ਈ-ਰੀਡਰ, ਈਅਰਬੱਡ, ਕੀਬੋਰਡ, ਮਾਊਸ ਅਤੇ ਨੈਵੀਗੇਸ਼ਨ ਸਿਸਟਮਾਂ ਨੂੰ 28 ਦਸੰਬਰ 2024 ਤੋਂ ਇਸਦੀ ਵਰਤੋਂ ਕਰਨੀ ਪਈ। ਲੈਪਟਾਪਾਂ ਨੂੰ 28 ਅਪ੍ਰੈਲ 2026 ਤੋਂ ਇਸਦਾ ਪਾਲਣ ਕਰਨਾ ਪਿਆ। ਨਿਯਮ ਤੇਜ਼ ਚਾਰਜਿੰਗ ਨੂੰ ਵੀ ਇੱਕੋ ਜਿਹਾ ਕਰਦੇ ਹਨ, ਚਾਰਜਰ ਨੂੰ ਡਿਵਾਈਸ ਤੋਂ ਵੱਖ ਵੇਚਣ ਦਿੰਦੇ ਹਨ, ਅਤੇ ਲੇਬਲ ਚਾਹੁੰਦੇ ਹਨ ਤਾਂ ਜੋ ਖਰੀਦਦਾਰ ਵੇਖ ਸਕੇ ਡਿਵਾਈਸ ਕਿਹੜੀ ਚਾਰਜਿੰਗ ਸਹਾਰਦੀ ਹੈ।\nਇਹ ਐਪੀਸੋਡ ਫਿਰ ਇੱਕ ਆਮ ਯੂਐਸਬੀ-ਸੀ ਵਾਲ ਚਾਰਜਰ ਖੋਲ੍ਹਦਾ ਹੈ। ਇੱਕ ਛੋਟਾ ਗੈਲੀਅਮ-ਨਾਈਟ੍ਰਾਈਡ ਸਵਿੱਚ ਪੁਰਾਣੇ ਸਿਲੀਕਾਨ ਹਿੱਸੇ ਨਾਲੋਂ ਘੱਟ ਥਾਂ ਅਤੇ ਘੱਟ ਗਰਮੀ ਵਿੱਚ ਕੰਧ ਦਾ ਕਰੰਟ ਕੱਟ ਸਕਦਾ ਹੈ — ਉਦਯੋਗ ਦੀ ਵਿਆਖਿਆ, ਸਾਡੀ ਜਾਂਚ ਨਹੀਂ। ਗੈਲੀਅਮ ਨਾਈਟ੍ਰਾਈਡ ਇਕੱਲਾ ਚਾਰਜਿੰਗ ਰਫ਼ਤਾਰ ਨਹੀਂ ਠਹਿਰਾਉਂਦਾ। ਵਾਟ ਅਤੇ ਚਾਰਜਰ ਤੇ ਡਿਵਾਈਸ ਵਿਚਕਾਰ ਯੂਐਸਬੀ ਪਾਵਰ ਡਿਲੀਵਰੀ ਗੱਲਬਾਤ ਰਫ਼ਤਾਰ ਠਹਿਰਾਉਂਦੀ ਹੈ।\n3D ਐਨੀਮੇਸ਼ਨ ਬਿਨਾਂ ਬ੍ਰਾਂਡ ਦੇ ਮੁੜਨ ਵਾਲੇ ਪਿੰਨਾਂ ਵਾਲਾ ਆਮ ਯੂਐਸਬੀ-ਸੀ ਚਾਰਜਰ ਹੈ; ਅੰਦਰੂਨੀ ਖਾਕਾ ਉਦਾਹਰਨ ਵਜੋਂ ਹੈ।\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "pl": {
+      "title": "USB-C: dlaczego UE je ujednoliciła? 🤔",
+      "description": "Unia Europejska wymaga teraz USB-C jako wspólnego gniazda ładowania. Telefony, tablety, aparaty, słuchawki, głośniki, konsole, czytniki e-booków, douszne słuchawki, klawiatury, myszy i systemy nawigacji muszą z niego korzystać od 28 grudnia 2024 r. Laptopy muszą stosować się do tego od 28 kwietnia 2026 r. Przepisy ujednolicają też szybkie ładowanie, pozwalają sprzedawać ładowarkę osobno od urządzenia i wymagają etykiet, by kupujący widział, jakie ładowanie urządzenie obsługuje.\nTen odcinek potem rozbiera typową ładowarkę ścienną USB-C. Mały przełącznik z azotku galu może siekać prąd z gniazdka na mniejszej przestrzeni i z mniejszym ciepłem niż starsza część krzemowa — to wyjaśnienie branżowe, nie nasz test. GaN samo nie ustala prędkości ładowania. Waty i negocjacja USB Power Delivery między ładowarką a urządzeniem ustalają, jak szybko urządzenie może się ładować.\nAnimacja 3D to uproszczona generyczna ładowarka USB-C z składanymi bolcami, bez znaków firmowych; układ wewnątrz jest poglądowy.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "pt": {
+      "title": "USB-C: por que a UE o padronizou? 🤔",
+      "description": "A União Europeia agora exige o USB-C como porta de carregamento comum. Telefones, tablets, câmeras, fones, alto-falantes, consoles, leitores eletrônicos, fones de ouvido, teclados, mouses e sistemas de navegação devem usá-lo desde 28 de dezembro de 2024. Os laptops devem seguir desde 28 de abril de 2026. As regras também harmonizam o carregamento rápido, permitem vender o carregador separado do aparelho e exigem rótulos para o comprador ver que tipo de carga o dispositivo admite.\nEste episódio depois abre um carregador de parede USB-C típico. Um pequeno interruptor de nitreto de gálio pode picar a corrente da parede em menos espaço e com menos calor do que uma peça de silício mais antiga — uma explicação da indústria, não um teste nosso. O GaN não define sozinho a velocidade de carga. Os watts e a negociação USB Power Delivery entre o carregador e o aparelho definem quão rápido ele pode carregar.\nA animação 3D é um carregador USB-C genérico de pinos dobráveis, sem marcas; o interior é ilustrativo.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "ru": {
+      "title": "USB-C: почему ЕС сделал его общим стандартом? 🤔",
+      "description": "Европейский союз теперь требует USB-C как общий порт зарядки. Телефоны, планшеты, камеры, наушники, колонки, игровые приставки, электронные книги, вкладыши, клавиатуры, мыши и навигационные системы должны использовать его с 28 декабря 2024 года. Ноутбуки должны следовать этому с 28 апреля 2026 года. Правила также выравнивают быструю зарядку, позволяют продавать зарядное отдельно от устройства и требуют этикетки, чтобы покупатель видел, какую зарядку поддерживает устройство.\nЗатем выпуск разбирает типичное настенное зарядное с USB-C. Небольшой ключ из нитрида галлия может рубить ток из розетки в меньшем объёме и с меньшим нагревом, чем более старая кремниевая деталь — это объяснение отрасли, не наш тест. GaN само по себе не задаёт скорость зарядки. Ватты и согласование USB Power Delivery между зарядным и устройством определяют, как быстро устройство может заряжаться.\n3D-анимация — упрощённое типичное зарядное USB-C со складными штырями без товарных знаков; внутренняя схема условна.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "ta": {
+      "title": "யூஎஸ்பி-சி: ஐரோப்பிய ஒன்றியம் ஏன் இதை ஒருங்கிணைத்தது? 🤔",
+      "description": "ஐரோப்பிய ஒன்றியம் இப்போது யூஎஸ்பி-சியைப் பொதுவான மின்னூட்டத் துளையாகக் கேட்கிறது. தொலைபேசி, டேப்லெட், கேமரா, தலையணி, ஒலிபெட்டி, விளையாட்டு இயந்திரம், மின்னூல் வாசிப்பி, காதுகுழாய், விசைப்பலகை, சுட்டி, வழிசெலுத்தல் அமைப்புகள் 2024 டிசம்பர் 28 முதல் இதைப் பயன்படுத்த வேண்டும். மடிக்கணினிகள் 2026 ஏப்ரல் 28 முதல் பின்பற்ற வேண்டும். விதிகள் விரைவு மின்னூட்டத்தையும் ஒரே மாதிரியாக்குகின்றன, சார்ஜரைக் கருவியிலிருந்து தனியாக விற்க அனுமதிக்கின்றன, கருவி எந்த மின்னூட்டத்தை ஆதரிக்கிறது என்பதை வாங்குபவர் காண லேபல்களைக் கேட்கின்றன.\nஇந்த அத்தியாயம் பின்னர் ஒரு பொதுவான யூஎஸ்பி-சி சுவர் சார்ஜரைத் திறக்கிறது. ஒரு சிறிய காலியம் நைட்ரைடு சுவிட்ச் பழைய சிலிக்கான் பகுதியைவிடக் குறைந்த இடத்திலும் குறைந்த வெப்பத்திலும் சுவர் மின்னோட்டத்தை வெட்ட முடியும் — தொழில் விளக்கம், நாங்கள் நடத்திய சோதனை அல்ல. காலியம் நைட்ரைடு தனியாக மின்னூட்ட வேகத்தை அமைக்காது. வாட்களும் சார்ஜருக்கும் கருவிக்குமிடையேயான யூஎஸ்பி பவர் டெலிவரி பேச்சுவார்த்தையும் வேகத்தை அமைக்கின்றன.\n3D அனிமேஷன் சின்னம் இல்லாத மடக்கும் முளைகளுள்ள ஒரு பொதுவான யூஎஸ்பி-சி சார்ஜர்; உள்ளிட்ட அமைப்பு எடுத்துக்காட்டு மட்டுமே.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "te": {
+      "title": "యూఎస్‌బీ-సీ: ఐరోపా సమాఖ్య ఎందుకు దీన్ని ప్రమాణం చేసింది? 🤔",
+      "description": "యూరోపియన్ యూనియన్ ఇప్పుడు యూఎస్‌బీ-సీని సాధారణ ఛార్జింగ్ పోర్టుగా కోరుతోంది. ఫోన్లు, టాబ్లెట్లు, కెమెరాలు, హెడ్‌ఫోన్లు, స్పీకర్లు, గేమ్ కన్సోళ్లు, ఈ-రీడర్లు, ఇయర్‌బడ్స్, కీబోర్డులు, మౌస్‌లు, నావిగేషన్ వ్యవస్థలు 2024 డిసెంబర్ 28 నుంచి దీన్ని వాడాలి. ల్యాప్‌టాప్‌లు 2026 ఏప్రిల్ 28 నుంచి పాటించాలి. నియమాలు వేగవంతమైన ఛార్జింగ్‌ను కూడా సరిచేస్తాయి, ఛార్జర్‌ను పరికరం నుంచి వేరుగా అమ్మేందుకు అనుమతిస్తాయి, పరికరం ఏ ఛార్జింగ్‌ను సపోర్ట్ చేస్తుందో కొనేవారు చూసేలా లేబుళ్లు కోరుతాయి.\nఈ ఎపిసోడ్ తర్వాత ఒక సాధారణ యూఎస్‌బీ-సీ వాల్ ఛార్జర్‌ను తెరుస్తుంది. ఒక చిన్న గాలియం నైట్రైడ్ స్విచ్ పాత సిలికాన్ భాగం కంటే తక్కువ స్థలంలో, తక్కువ వేడితో గోడ కరెంట్‌ను కోయగలదు — పరిశ్రమ వివరణ, మేం చేసిన పరీక్ష కాదు. గాలియం నైట్రైడ్ ఒక్కటే ఛార్జింగ్ వేగాన్ని నిర్ణయించదు. వాట్లు మరియు ఛార్జర్, పరికరం మధ్య యూఎస్‌బీ పవర్ డెలివరీ చర్చ వేగాన్ని నిర్ణయిస్తాయి.\n3D యానిమేషన్ బ్రాండ్ లేని మడత పిన్నుల సాధారణ యూఎస్‌బీ-సీ ఛార్జర్; లోపలి అమరిక ఉదాహరణ మాత్రమే.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    },
+    "uk": {
+      "title": "USB-C: чому ЄС зробив його спільним стандартом? 🤔",
+      "description": "Європейський Союз тепер вимагає USB-C як спільний порт заряджання. Телефони, планшети, камери, навушники, колонки, ігрові приставки, електронні книги, вкладиші, клавіатури, миші та навігаційні системи мають використовувати його з 28 грудня 2024 року. Ноутбуки мають дотримуватися цього з 28 квітня 2026 року. Правила також узгоджують швидке заряджання, дозволяють продавати зарядний пристрій окремо від апарата і вимагають етикеток, щоб покупець бачив, яку зарядку підтримує пристрій.\nПотім випуск розбирає типовий настінний зарядний пристрій з USB-C. Невеликий ключ із нітриду галію може рубати струм із розетки в меншому обсязі і з меншим нагрівом, ніж старіша кремнієва деталь — це пояснення галузі, не наш тест. GaN само по собі не задає швидкість заряджання. Вати і узгодження USB Power Delivery між зарядним і пристроєм визначають, як швидко пристрій може заряджатися.\n3D-анімація — спрощений типовий зарядний USB-C зі складними штирями без торгових марок; внутрішня схема умовна.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
+    }
   },
-  "bn": {
-   "title": "ইউএসবি-সি: ইইউ কেন এটি মান করে তুলল? 🤔",
-   "description": "ইউরোপীয় ইউনিয়ন এখন ইউএসবি-সি-কে সাধারণ চার্জার পোর্ট হিসেবে বাধ্যতামূলক করেছে। ফোন, ট্যাবলেট, ক্যামেরা, হেডফোন, স্পিকার, গেম কনসোল, ই-রিডার, ইয়ারবাড, কিবোর্ড, মাউস ও ন্যাভিগেশন ব্যবস্থাকে ২০২৪ সালের ২৮ ডিসেম্বর থেকে এটি ব্যবহার করতে হয়েছে। ল্যাপটপকে ২০২৬ সালের ২৮ এপ্রিল থেকে মানতে হয়েছে। নিয়ম দ্রুত চার্জিংও একই রকম করে, চার্জারকে ডিভাইস থেকে আলাদা বিক্রি করতে দেয়, এবং লেবেল চায় যাতে ক্রেতা দেখতে পান ডিভাইস কী ধরনের চার্জিং সমর্থন করে।\nএরপর এই পর্ব একটি সাধারণ ইউএসবি-সি ওয়াল চার্জার খুলে দেখায়। একটি ছোট গ্যালিয়াম-নাইট্রাইড সুইচ পুরোনো সিলিকন অংশের চেয়ে কম জায়গায় ও কম তাপে দেয়ালের কারেন্ট কাটতে পারে — শিল্পের ব্যাখ্যা, আমাদের করা পরীক্ষা নয়। গ্যালিয়াম নাইট্রাইড একা চার্জিং গতি ঠিক করে না। ওয়াট এবং চার্জার ও ডিভাইসের মধ্যে ইউএসবি পাওয়ার ডেলিভারি আলোচনাই গতি ঠিক করে।\n3D অ্যানিমেশন ভাঁজ-পিনযুক্ত লোগোহীন একটি সাধারণ ইউএসবি-সি চার্জার; ভেতরের বিন্যাস আনুমানিক।\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "de": {
-   "title": "USB-C: Warum hat die EU ihn vereinheitlicht? 🤔",
-   "description": "Die Europäische Union verlangt USB-C jetzt als gemeinsamen Ladeanschluss. Telefone, Tablets, Kameras, Kopfhörer, Lautsprecher, Spielkonsolen, E-Reader, Ohrhörer, Tastaturen, Mäuse und Navigationssysteme müssen ihn seit dem 28. Dezember 2024 nutzen. Laptops müssen seit dem 28. April 2026 folgen. Die Regeln vereinheitlichen auch Schnellladen, erlauben, das Ladegerät getrennt vom Gerät zu verkaufen, und verlangen Kennzeichnungen, damit Käufer sehen, welches Laden ein Gerät unterstützt.\nDiese Folge zerlegt danach ein typisches USB-C-Steckernetzteil. Ein kleiner Galliumnitrid-Schalter kann den Netzstrom auf weniger Raum und mit weniger Wärme zerhacken als ein älteres Siliziumteil — eine Branchenklärung, kein Test von uns. GaN setzt die Ladegeschwindigkeit nicht allein. Watt und die USB-Power-Delivery-Verhandlung zwischen Ladegerät und Gerät bestimmen, wie schnell ein Gerät laden kann.\nDie 3D-Animation ist ein vereinfachtes generisches USB-C-Ladegerät mit klappbaren Stiften ohne Markenzeichen; das Innenlayout ist illustrativ.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "es": {
-   "title": "USB-C: ¿por qué lo unificó la UE? 🤔",
-   "description": "La Unión Europea exige ahora USB-C como puerto de carga común. Teléfonos, tabletas, cámaras, auriculares, altavoces, consolas, lectores electrónicos, auriculares internos, teclados, ratones y sistemas de navegación deben usarlo desde el 28 de diciembre de 2024. Los portátiles deben seguirlo desde el 28 de abril de 2026. Las normas también armonizan la carga rápida, permiten vender el cargador separado del aparato y exigen etiquetas para que el comprador vea qué carga admite el dispositivo.\nEste episodio luego abre un cargador de pared USB-C típico. Un pequeño conmutador de nitruro de galio puede trocear la corriente de la pared en menos espacio y con menos calor que una pieza de silicio más antigua: una explicación de la industria, no una prueba nuestra. El GaN no fija por sí solo la velocidad de carga. Los vatios y la negociación de USB Power Delivery entre el cargador y el aparato fijan lo rápido que puede cargar.\nLa animación 3D es un cargador USB-C genérico de patillas plegables, sin marcas; el interior es ilustrativo.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "fr": {
-   "title": "USB-C : pourquoi l'UE l'a-t-elle standardisé ? 🤔",
-   "description": "L'Union européenne exige désormais l'USB-C comme port de charge commun. Téléphones, tablettes, appareils photo, casques, enceintes, consoles, liseuses, écouteurs, claviers, souris et systèmes de navigation doivent l'utiliser depuis le 28 décembre 2024. Les ordinateurs portables doivent suivre depuis le 28 avril 2026. Les règles harmonisent aussi la charge rapide, permettent de vendre le chargeur séparément de l'appareil, et exigent des étiquettes pour que l'acheteur voie quel type de charge l'appareil prend en charge.\nCet épisode démonte ensuite un chargeur mural USB-C typique. Un petit commutateur au nitrure de gallium peut hacher le courant du mur dans moins d'espace et avec moins de chaleur qu'une pièce en silicium plus ancienne — une explication industrielle, pas un test de notre part. Le GaN ne fixe pas à lui seul la vitesse de charge. Les watts et la négociation USB Power Delivery entre le chargeur et l'appareil fixent la vitesse.\nL'animation 3D est un chargeur USB-C générique à broches rabattables, sans marque ; le schéma interne est illustratif.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "he": {
-   "title": "USB-C: למה האיחוד האירופי כפה תקן אחד? 🤔",
-   "description": "האיחוד האירופי דורש כעת USB-C כשקע הטעינה המשותף. טלפונים, מחשבי לוח, מצלמות, אוזניות, רמקולים, קונסולות, קוראי ספרים אלקטרוניים, אוזניות קטנות, מקלדות, עכברים ומערכות ניווט חייבים להשתמש בו מאז 28 בדצמבר 2024. מחשבים ניידים חייבים לעקוב אחריו מאז 28 באפריל 2026. הכללים גם מיישרים טעינה מהירה, מאפשרים למכור את המטען בנפרד מהמכשיר, ודורשים תוויות כדי שהקונה יראה איזו טעינה המכשיר תומך בה.\nהפרק אחר כך מפרק מטען קיר טיפוסי עם USB-C. מתג קטן מניטריד גליום יכול לחתוך את זרם הקיר בפחות מקום ובפחות חום מחלק סיליקון ישן יותר — הסבר של התעשייה, לא מבחן שערכנו. GaN אינו קובע לבדו את מהירות הטעינה. הוואטים ומשא ומתן USB Power Delivery בין המטען למכשיר קובעים כמה מהר אפשר לטעון.\nהאנימציה בתלת-ממד היא מטען USB-C כללי עם פינים מתקפלים בלי סימן מסחרי; הפריסה הפנימית להמחשה.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "hi": {
-   "title": "यूएसबी-सी: यूरोपीय संघ ने इसे मानक क्यों बनाया? 🤔",
-   "description": "यूरोपीय संघ अब यूएसबी-सी को साझा चार्जिंग पोर्ट के रूप में अनिवार्य करता है। फोन, टैबलेट, कैमरा, हेडफोन, स्पीकर, गेम कंसोल, ई-रीडर, ईयरबड, कीबोर्ड, माउस और नेविगेशन सिस्टम को 28 दिसंबर 2024 से इसका उपयोग करना है। लैपटॉप को 28 अप्रैल 2026 से इसका पालन करना है। नियम तेज़ चार्जिंग को भी एक जैसा करते हैं, चार्जर को डिवाइस से अलग बेचने देते हैं, और लेबल चाहते हैं ताकि खरीदार देख सके डिवाइस किस तरह की चार्जिंग सपोर्ट करता है।\nफिर यह एपिसोड एक आम यूएसबी-सी वॉल चार्जर खोलता है। एक छोटा गैलियम-नाइट्राइड स्विच पुराने सिलिकॉन हिस्से से कम जगह और कम गर्मी में दीवार का करंट काट सकता है — उद्योग की व्याख्या, हमारी जाँच नहीं। गैलियम नाइट्राइड अकेले चार्जिंग गति तय नहीं करता। वाट और चार्जर व डिवाइस के बीच यूएसबी पावर डिलीवरी बातचीत तय करती है कि डिवाइस कितनी तेज़ी से चार्ज हो सकता है।\n3D एनिमेशन बिना ब्रांड के मुड़ने वाले पिन वाला एक सामान्य यूएसबी-सी चार्जर है; अंदरूनी लेआउट अनुमानित है।\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "id": {
-   "title": "USB-C: kenapa UE menyeragamkannya? 🤔",
-   "description": "Uni Eropa kini mewajibkan USB-C sebagai port pengisian bersama. Ponsel, tablet, kamera, headphone, speaker, konsol game, e-reader, earbud, papan ketik, tetikus, dan sistem navigasi harus memakainya sejak 28 Desember 2024. Laptop harus mengikutinya sejak 28 April 2026. Aturan juga menyeragamkan pengisian cepat, mengizinkan charger dijual terpisah dari perangkat, dan menuntut label agar pembeli melihat pengisian apa yang didukung perangkat.\nEpisode ini lalu membongkar charger dinding USB-C tipikal. Sakelar galium nitrida kecil dapat memotong arus dinding di ruang lebih sempit dan dengan panas lebih sedikit daripada bagian silikon yang lebih tua — penjelasan industri, bukan uji yang kami jalankan. GaN tidak sendiri menentukan kecepatan pengisian. Watt dan negosiasi USB Power Delivery antara charger dan perangkat yang menentukan seberapa cepat perangkat bisa mengisi.\nAnimasi 3D adalah charger USB-C generik bercolokan lipat tanpa merek; tata letak dalam bersifat ilustratif.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "it": {
-   "title": "USB-C: perché l'UE l'ha reso uno standard? 🤔",
-   "description": "L'Unione europea ora richiede l'USB-C come porta di ricarica comune. Telefoni, tablet, fotocamere, cuffie, altoparlanti, console, e-reader, auricolari, tastiere, mouse e sistemi di navigazione devono usarla dal 28 dicembre 2024. I portatili devono adeguarsi dal 28 aprile 2026. Le regole armonizzano anche la ricarica rapida, consentono di vendere il caricatore separato dal dispositivo e richiedono etichette perché l'acquirente veda che tipo di ricarica il dispositivo supporta.\nQuesto episodio poi smonta un tipico caricatore da muro USB-C. Un piccolo interruttore al nitruro di gallio può tagliare la corrente di rete in meno spazio e con meno calore di un pezzo di silicio più vecchio — una spiegazione dell'industria, non un test nostro. Il GaN non imposta da solo la velocità di ricarica. I watt e la negoziazione USB Power Delivery tra caricatore e dispositivo impostano quanto veloce può ricaricare.\nL'animazione 3D è un caricatore USB-C generico con spinotti ripiegabili, senza marchi; lo schema interno è illustrativo.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "ja": {
-   "title": "USB-C:なぜEUは統一したのか？ 🤔",
-   "description": "欧州連合は、共通の充電端子としてUSB-Cを義務づけています。電話、タブレット、カメラ、ヘッドホン、スピーカー、ゲーム機、電子書籍リーダー、イヤホン、キーボード、マウス、ナビは2024年12月28日から使う必要があります。ノートPCは2026年4月28日から従う必要があります。規則は急速充電もそろえ、充電器を本体と分けて売れるようにし、機器がどの充電に対応するかを買う人が見られる表示を求めています。\nこの回はその後、典型的なUSB-C壁コンセント充電器の中を見ます。小さな窒化ガリウムスイッチは、古いシリコン部品より狭い場所で、より少ない熱で壁の電流を切り刻めます。これは業界の説明であり、私たちが行った試験ではありません。GaNだけで充電速度は決まりません。ワット数と、充電器と機器のUSBパワーデリバリー交渉が速さを決めます。\n3Dアニメーションは折りたたみプラグの一般的なUSB-C充電器で、ロゴはなく内部配置はイメージです。\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "ko": {
-   "title": "USB-C: 왜 EU는 이를 표준화했을까? 🤔",
-   "description": "유럽연합은 이제 USB-C를 공통 충전 단자로 요구합니다. 휴대전화, 태블릿, 카메라, 헤드폰, 스피커, 게임기, 전자책 단말기, 이어버드, 키보드, 마우스, 내비게이션은 2024년 12월 28일부터 이를 써야 했습니다. 노트북은 2026년 4월 28일부터 따라야 했습니다. 규칙은 고속 충전도 맞추고, 충전기를 기기와 따로 팔 수 있게 하며, 기기가 어떤 충전을 지원하는지 사는 사람이 보도록 표시를 요구합니다.\n이 영상은 이어서 흔한 USB-C 벽 충전기를 풀어 봅니다. 작은 질화갈륨 스위치는 옛 실리콘 부품보다 좁은 공간에서, 더 적은 열로 벽 전류를 자를 수 있습니다. 이는 업계 설명이지, 우리가 한 시험이 아닙니다. 질화갈륨 자체가 충전 속도를 정하지는 않습니다. 와트와 충전기·기기 사이의 USB 전력 전송 협상이 얼마나 빨리 충전할지를 정합니다.\n3D 애니메이션은 접이식 플러그가 있는 일반 USB-C 충전기이며 상표가 없고, 내부 배치는 예시입니다.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "ml": {
-   "title": "യുഎസ്ബി-സി: യൂറോപ്യൻ യൂണിയൻ എന്തുകൊണ്ട് ഇത് ഏകീകരിച്ചു? 🤔",
-   "description": "യൂറോപ്യൻ യൂണിയൻ ഇപ്പോൾ യുഎസ്ബി-സിയെ പൊതു ചാർജിംഗ് പോർട്ടായി ആവശ്യപ്പെടുന്നു. ഫോൺ, ടാബ്‌ലറ്റ്, ക്യാമറ, ഹെഡ്‌ഫോൺ, സ്പീക്കർ, ഗെയിം കൺസോൾ, ഇ-റീഡർ, ഇയർബഡ്, കീബോർഡ്, മൗസ്, നാവിഗേഷൻ സംവിധാനങ്ങൾ 2024 ഡിസംബർ 28 മുതൽ ഇത് ഉപയോഗിക്കണം. ലാപ്‌ടോപ്പുകൾ 2026 ഏപ്രിൽ 28 മുതൽ പിന്തുടരണം. നിയമങ്ങൾ വേഗത്തിലുള്ള ചാർജിങ്ങും ഒരുപോലെയാക്കുന്നു, ചാർജർ ഉപകരണത്തിൽ നിന്ന് വേറെ വിൽക്കാൻ അനുവദിക്കുന്നു, ഉപകരണം ഏത് ചാർജിങ് പിന്തുണയ്ക്കുന്നുവെന്ന് വാങ്ങുന്നയാൾ കാണാനുള്ള ലേബലുകൾ ആവശ്യപ്പെടുന്നു.\nഈ എപ്പിസോഡ് പിന്നീട് ഒരു സാധാരണ യുഎസ്ബി-സി വാൾ ചാർജർ തുറന്നുകാട്ടുന്നു. ഒരു ചെറിയ ഗാലിയം നൈട്രൈഡ് സ്വിച്ചിന് പഴയ സിലിക്കൺ ഭാഗത്തേക്കാൾ കുറഞ്ഞ സ്ഥലത്തും കുറഞ്ഞ ചൂടിലും ഭിത്തിയിലെ കറന്റ് മുറിക്കാനാകും — വ്യവസായ വിശദീകരണം, ഞങ്ങൾ നടത്തിയ പരീക്ഷണമല്ല. ഗാലിയം നൈട്രൈഡ് തനിയെ ചാർജിങ് വേഗം നിശ്ചയിക്കുന്നില്ല. വാട്ടും ചാർജറും ഉപകരണവും തമ്മിലുള്ള യുഎസ്ബി പവർ ഡെലിവറി ചർച്ചയുമാണ് വേഗം നിശ്ചയിക്കുന്നത്.\n3D ആനിമേഷൻ ലോഗോയില്ലാത്ത മടക്ക് പിൻുള്ള ഒരു സാധാരണ യുഎസ്ബി-സി ചാർജറാണ്; ഉള്ളിലെ ലേഔട്ട് ഉദാഹരണം മാത്രം.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "nl": {
-   "title": "USB-C: waarom heeft de EU het gestandaardiseerd? 🤔",
-   "description": "De Europese Unie eist nu USB-C als gemeenschappelijke oplaadpoort. Telefoons, tablets, camera's, koptelefoons, luidsprekers, spelcomputers, e-readers, oortjes, toetsenborden, muizen en navigatiesystemen moeten hem sinds 28 december 2024 gebruiken. Laptops moeten sinds 28 april 2026 volgen. De regels harmoniseren ook snel opladen, laten de lader los van het apparaat verkopen, en eisen labels zodat kopers zien welke lading een apparaat ondersteunt.\nDeze aflevering haalt daarna een typische USB-C-muurlader uit elkaar. Een kleine galliumnitrideschakelaar kan de netstroom in minder ruimte en met minder warmte hakken dan een ouder siliciumonderdeel — een branche-uitleg, geen test van ons. GaN bepaalt de laadsnelheid niet alleen. Watts en de USB Power Delivery-onderhandeling tussen lader en apparaat bepalen hoe snel een apparaat kan laden.\nDe 3D-animatie is een vereenvoudigde generieke USB-C-lader met inklapbare pennen zonder merktekens; de binnenindeling is ter illustratie.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "pa": {
-   "title": "ਯੂਐਸਬੀ-ਸੀ: ਯੂਰਪੀ ਯੂਨੀਅਨ ਨੇ ਇਸਨੂੰ ਮਿਆਰ ਕਿਉਂ ਬਣਾਇਆ? 🤔",
-   "description": "ਯੂਰਪੀ ਯੂਨੀਅਨ ਹੁਣ ਯੂਐਸਬੀ-ਸੀ ਨੂੰ ਸਾਂਝੇ ਚਾਰਜਿੰਗ ਪੋਰਟ ਵਜੋਂ ਲਾਜ਼ਮੀ ਕਰਦੀ ਹੈ। ਫ਼ੋਨ, ਟੈਬਲੈਟ, ਕੈਮਰਾ, ਹੈਡਫ਼ੋਨ, ਸਪੀਕਰ, ਗੇਮ ਕੰਸੋਲ, ਈ-ਰੀਡਰ, ਈਅਰਬੱਡ, ਕੀਬੋਰਡ, ਮਾਊਸ ਅਤੇ ਨੈਵੀਗੇਸ਼ਨ ਸਿਸਟਮਾਂ ਨੂੰ 28 ਦਸੰਬਰ 2024 ਤੋਂ ਇਸਦੀ ਵਰਤੋਂ ਕਰਨੀ ਪਈ। ਲੈਪਟਾਪਾਂ ਨੂੰ 28 ਅਪ੍ਰੈਲ 2026 ਤੋਂ ਇਸਦਾ ਪਾਲਣ ਕਰਨਾ ਪਿਆ। ਨਿਯਮ ਤੇਜ਼ ਚਾਰਜਿੰਗ ਨੂੰ ਵੀ ਇੱਕੋ ਜਿਹਾ ਕਰਦੇ ਹਨ, ਚਾਰਜਰ ਨੂੰ ਡਿਵਾਈਸ ਤੋਂ ਵੱਖ ਵੇਚਣ ਦਿੰਦੇ ਹਨ, ਅਤੇ ਲੇਬਲ ਚਾਹੁੰਦੇ ਹਨ ਤਾਂ ਜੋ ਖਰੀਦਦਾਰ ਵੇਖ ਸਕੇ ਡਿਵਾਈਸ ਕਿਹੜੀ ਚਾਰਜਿੰਗ ਸਹਾਰਦੀ ਹੈ।\nਇਹ ਐਪੀਸੋਡ ਫਿਰ ਇੱਕ ਆਮ ਯੂਐਸਬੀ-ਸੀ ਵਾਲ ਚਾਰਜਰ ਖੋਲ੍ਹਦਾ ਹੈ। ਇੱਕ ਛੋਟਾ ਗੈਲੀਅਮ-ਨਾਈਟ੍ਰਾਈਡ ਸਵਿੱਚ ਪੁਰਾਣੇ ਸਿਲੀਕਾਨ ਹਿੱਸੇ ਨਾਲੋਂ ਘੱਟ ਥਾਂ ਅਤੇ ਘੱਟ ਗਰਮੀ ਵਿੱਚ ਕੰਧ ਦਾ ਕਰੰਟ ਕੱਟ ਸਕਦਾ ਹੈ — ਉਦਯੋਗ ਦੀ ਵਿਆਖਿਆ, ਸਾਡੀ ਜਾਂਚ ਨਹੀਂ। ਗੈਲੀਅਮ ਨਾਈਟ੍ਰਾਈਡ ਇਕੱਲਾ ਚਾਰਜਿੰਗ ਰਫ਼ਤਾਰ ਨਹੀਂ ਠਹਿਰਾਉਂਦਾ। ਵਾਟ ਅਤੇ ਚਾਰਜਰ ਤੇ ਡਿਵਾਈਸ ਵਿਚਕਾਰ ਯੂਐਸਬੀ ਪਾਵਰ ਡਿਲੀਵਰੀ ਗੱਲਬਾਤ ਰਫ਼ਤਾਰ ਠਹਿਰਾਉਂਦੀ ਹੈ।\n3D ਐਨੀਮੇਸ਼ਨ ਬਿਨਾਂ ਬ੍ਰਾਂਡ ਦੇ ਮੁੜਨ ਵਾਲੇ ਪਿੰਨਾਂ ਵਾਲਾ ਆਮ ਯੂਐਸਬੀ-ਸੀ ਚਾਰਜਰ ਹੈ; ਅੰਦਰੂਨੀ ਖਾਕਾ ਉਦਾਹਰਨ ਵਜੋਂ ਹੈ।\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "pl": {
-   "title": "USB-C: dlaczego UE je ujednoliciła? 🤔",
-   "description": "Unia Europejska wymaga teraz USB-C jako wspólnego gniazda ładowania. Telefony, tablety, aparaty, słuchawki, głośniki, konsole, czytniki e-booków, douszne słuchawki, klawiatury, myszy i systemy nawigacji muszą z niego korzystać od 28 grudnia 2024 r. Laptopy muszą stosować się do tego od 28 kwietnia 2026 r. Przepisy ujednolicają też szybkie ładowanie, pozwalają sprzedawać ładowarkę osobno od urządzenia i wymagają etykiet, by kupujący widział, jakie ładowanie urządzenie obsługuje.\nTen odcinek potem rozbiera typową ładowarkę ścienną USB-C. Mały przełącznik z azotku galu może siekać prąd z gniazdka na mniejszej przestrzeni i z mniejszym ciepłem niż starsza część krzemowa — to wyjaśnienie branżowe, nie nasz test. GaN samo nie ustala prędkości ładowania. Waty i negocjacja USB Power Delivery między ładowarką a urządzeniem ustalają, jak szybko urządzenie może się ładować.\nAnimacja 3D to uproszczona generyczna ładowarka USB-C z składanymi bolcami, bez znaków firmowych; układ wewnątrz jest poglądowy.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "pt": {
-   "title": "USB-C: por que a UE o padronizou? 🤔",
-   "description": "A União Europeia agora exige o USB-C como porta de carregamento comum. Telefones, tablets, câmeras, fones, alto-falantes, consoles, leitores eletrônicos, fones de ouvido, teclados, mouses e sistemas de navegação devem usá-lo desde 28 de dezembro de 2024. Os laptops devem seguir desde 28 de abril de 2026. As regras também harmonizam o carregamento rápido, permitem vender o carregador separado do aparelho e exigem rótulos para o comprador ver que tipo de carga o dispositivo admite.\nEste episódio depois abre um carregador de parede USB-C típico. Um pequeno interruptor de nitreto de gálio pode picar a corrente da parede em menos espaço e com menos calor do que uma peça de silício mais antiga — uma explicação da indústria, não um teste nosso. O GaN não define sozinho a velocidade de carga. Os watts e a negociação USB Power Delivery entre o carregador e o aparelho definem quão rápido ele pode carregar.\nA animação 3D é um carregador USB-C genérico de pinos dobráveis, sem marcas; o interior é ilustrativo.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "ru": {
-   "title": "USB-C: почему ЕС сделал его общим стандартом? 🤔",
-   "description": "Европейский союз теперь требует USB-C как общий порт зарядки. Телефоны, планшеты, камеры, наушники, колонки, игровые приставки, электронные книги, вкладыши, клавиатуры, мыши и навигационные системы должны использовать его с 28 декабря 2024 года. Ноутбуки должны следовать этому с 28 апреля 2026 года. Правила также выравнивают быструю зарядку, позволяют продавать зарядное отдельно от устройства и требуют этикетки, чтобы покупатель видел, какую зарядку поддерживает устройство.\nЗатем выпуск разбирает типичное настенное зарядное с USB-C. Небольшой ключ из нитрида галлия может рубить ток из розетки в меньшем объёме и с меньшим нагревом, чем более старая кремниевая деталь — это объяснение отрасли, не наш тест. GaN само по себе не задаёт скорость зарядки. Ватты и согласование USB Power Delivery между зарядным и устройством определяют, как быстро устройство может заряжаться.\n3D-анимация — упрощённое типичное зарядное USB-C со складными штырями без товарных знаков; внутренняя схема условна.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "ta": {
-   "title": "யூஎஸ்பி-சி: ஐரோப்பிய ஒன்றியம் ஏன் இதை ஒருங்கிணைத்தது? 🤔",
-   "description": "ஐரோப்பிய ஒன்றியம் இப்போது யூஎஸ்பி-சியைப் பொதுவான மின்னூட்டத் துளையாகக் கேட்கிறது. தொலைபேசி, டேப்லெட், கேமரா, தலையணி, ஒலிபெட்டி, விளையாட்டு இயந்திரம், மின்னூல் வாசிப்பி, காதுகுழாய், விசைப்பலகை, சுட்டி, வழிசெலுத்தல் அமைப்புகள் 2024 டிசம்பர் 28 முதல் இதைப் பயன்படுத்த வேண்டும். மடிக்கணினிகள் 2026 ஏப்ரல் 28 முதல் பின்பற்ற வேண்டும். விதிகள் விரைவு மின்னூட்டத்தையும் ஒரே மாதிரியாக்குகின்றன, சார்ஜரைக் கருவியிலிருந்து தனியாக விற்க அனுமதிக்கின்றன, கருவி எந்த மின்னூட்டத்தை ஆதரிக்கிறது என்பதை வாங்குபவர் காண லேபல்களைக் கேட்கின்றன.\nஇந்த அத்தியாயம் பின்னர் ஒரு பொதுவான யூஎஸ்பி-சி சுவர் சார்ஜரைத் திறக்கிறது. ஒரு சிறிய காலியம் நைட்ரைடு சுவிட்ச் பழைய சிலிக்கான் பகுதியைவிடக் குறைந்த இடத்திலும் குறைந்த வெப்பத்திலும் சுவர் மின்னோட்டத்தை வெட்ட முடியும் — தொழில் விளக்கம், நாங்கள் நடத்திய சோதனை அல்ல. காலியம் நைட்ரைடு தனியாக மின்னூட்ட வேகத்தை அமைக்காது. வாட்களும் சார்ஜருக்கும் கருவிக்குமிடையேயான யூஎஸ்பி பவர் டெலிவரி பேச்சுவார்த்தையும் வேகத்தை அமைக்கின்றன.\n3D அனிமேஷன் சின்னம் இல்லாத மடக்கும் முளைகளுள்ள ஒரு பொதுவான யூஎஸ்பி-சி சார்ஜர்; உள்ளிட்ட அமைப்பு எடுத்துக்காட்டு மட்டுமே.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "te": {
-   "title": "యూఎస్‌బీ-సీ: ఐరోపా సమాఖ్య ఎందుకు దీన్ని ప్రమాణం చేసింది? 🤔",
-   "description": "యూరోపియన్ యూనియన్ ఇప్పుడు యూఎస్‌బీ-సీని సాధారణ ఛార్జింగ్ పోర్టుగా కోరుతోంది. ఫోన్లు, టాబ్లెట్లు, కెమెరాలు, హెడ్‌ఫోన్లు, స్పీకర్లు, గేమ్ కన్సోళ్లు, ఈ-రీడర్లు, ఇయర్‌బడ్స్, కీబోర్డులు, మౌస్‌లు, నావిగేషన్ వ్యవస్థలు 2024 డిసెంబర్ 28 నుంచి దీన్ని వాడాలి. ల్యాప్‌టాప్‌లు 2026 ఏప్రిల్ 28 నుంచి పాటించాలి. నియమాలు వేగవంతమైన ఛార్జింగ్‌ను కూడా సరిచేస్తాయి, ఛార్జర్‌ను పరికరం నుంచి వేరుగా అమ్మేందుకు అనుమతిస్తాయి, పరికరం ఏ ఛార్జింగ్‌ను సపోర్ట్ చేస్తుందో కొనేవారు చూసేలా లేబుళ్లు కోరుతాయి.\nఈ ఎపిసోడ్ తర్వాత ఒక సాధారణ యూఎస్‌బీ-సీ వాల్ ఛార్జర్‌ను తెరుస్తుంది. ఒక చిన్న గాలియం నైట్రైడ్ స్విచ్ పాత సిలికాన్ భాగం కంటే తక్కువ స్థలంలో, తక్కువ వేడితో గోడ కరెంట్‌ను కోయగలదు — పరిశ్రమ వివరణ, మేం చేసిన పరీక్ష కాదు. గాలియం నైట్రైడ్ ఒక్కటే ఛార్జింగ్ వేగాన్ని నిర్ణయించదు. వాట్లు మరియు ఛార్జర్, పరికరం మధ్య యూఎస్‌బీ పవర్ డెలివరీ చర్చ వేగాన్ని నిర్ణయిస్తాయి.\n3D యానిమేషన్ బ్రాండ్ లేని మడత పిన్నుల సాధారణ యూఎస్‌బీ-సీ ఛార్జర్; లోపలి అమరిక ఉదాహరణ మాత్రమే.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  },
-  "uk": {
-   "title": "USB-C: чому ЄС зробив його спільним стандартом? 🤔",
-   "description": "Європейський Союз тепер вимагає USB-C як спільний порт заряджання. Телефони, планшети, камери, навушники, колонки, ігрові приставки, електронні книги, вкладиші, клавіатури, миші та навігаційні системи мають використовувати його з 28 грудня 2024 року. Ноутбуки мають дотримуватися цього з 28 квітня 2026 року. Правила також узгоджують швидке заряджання, дозволяють продавати зарядний пристрій окремо від апарата і вимагають етикеток, щоб покупець бачив, яку зарядку підтримує пристрій.\nПотім випуск розбирає типовий настінний зарядний пристрій з USB-C. Невеликий ключ із нітриду галію може рубати струм із розетки в меншому обсязі і з меншим нагрівом, ніж старіша кремнієва деталь — це пояснення галузі, не наш тест. GaN само по собі не задає швидкість заряджання. Вати і узгодження USB Power Delivery між зарядним і пристроєм визначають, як швидко пристрій може заряджатися.\n3D-анімація — спрощений типовий зарядний USB-C зі складними штирями без торгових марок; внутрішня схема умовна.\nSources: European Commission, common charging solution (Radio Equipment Directive)\nNarration: AI voice · 3D animation"
-  }
- },
- "file": "out/hs_019_usb_c_charger/hs_019_usb_c_charger.mp4",
- "thumbnail_file": "out/thumbs/hs_019_secret.jpg",
- "firstComment": "Would you still keep a separate charger for every gadget?",
- "playlist": [
-  "tech"
- ],
- "playlistId": "PLasXrCn57L4Y"
+  "file": "out/hs_019_usb_c_charger/hs_019_usb_c_charger.mp4",
+  "thumbnail_file": "out/thumbs/hs_019_secret.jpg",
+  "firstComment": "Would you still keep a separate charger for every gadget?",
+  "playlist": [
+    "tech"
+  ],
+  "playlistId": "PLasXrCn57L4Y"
 }

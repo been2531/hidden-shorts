@@ -4,7 +4,7 @@
   "lang": "en",
   "voice": "M1",
   "speed": 1.15,
-  "status": "DRAFT",
+  "status": "READY",
   "title": "USB-C: Why Did the EU Standardize It? 🤔",
   "title_kind": "news",
   "title_keywords": [
@@ -61,7 +61,7 @@
       "storyboards/hs_019_usb_c_charger/ref_apple35_side.jpg",
       "storyboards/hs_019_usb_c_charger/ref_apple35_three_quarter.jpg"
     ],
-    "checked": false,
+    "checked": true,
     "notes": "Owner bar: front/side/3-4 refs required; IoU >= 0.70 or clearly matched silhouette for each view. 'Barely passes' is a fail. Materials must look real (gloss/metal where the product has it).",
     "min_iou": 0.7,
     "warn_iou": 0.7,
@@ -107,7 +107,8 @@
           "ease": "sine"
         },
         "width": 540,
-        "height": 960
+        "height": 960,
+        "iou": 0.944
       },
       {
         "name": "side",
@@ -150,7 +151,8 @@
           "ease": "sine"
         },
         "width": 540,
-        "height": 960
+        "height": 960,
+        "iou": 0.7889
       },
       {
         "name": "three_quarter",
@@ -193,9 +195,15 @@
           "ease": "sine"
         },
         "width": 540,
-        "height": 960
+        "height": 960,
+        "iou": 0.8314
       }
-    ]
+    ],
+    "iou": {
+      "front": 0.944,
+      "side": 0.7889,
+      "three_quarter": 0.8314
+    }
   },
   "format": {
     "name": "assembly",

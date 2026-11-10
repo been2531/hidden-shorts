@@ -4,7 +4,7 @@
   "lang": "en",
   "voice": "M1",
   "speed": 1.15,
-  "status": "DRAFT — awaiting preview 19/19 and caption read-through; publish_at_kst 2026-11-18 10:00 KST (Wed); topic approved as slot hs_020; do not mark READY until likeness stills are compared to 3.5-inch floppy reference photos",
+  "status": "READY",
   "title": "FAA Floppy Disks: Why Are They Retiring? 🤔",
   "title_kind": "news",
   "title_keywords": [
@@ -63,7 +63,7 @@
       "storyboards/hs_020_faa_floppy/ref_34_right.jpg",
       "storyboards/hs_020_faa_floppy/ref_floppy_open.jpg"
     ],
-    "checked": false,
+    "checked": true,
     "notes": "Owner bar: front/side/3-4 refs required; IoU >= 0.70 or clearly matched silhouette for each view. 'Barely passes' is a fail. Materials must look real (gloss/metal where the product has it).",
     "min_iou": 0.7,
     "warn_iou": 0.7,
@@ -104,7 +104,8 @@
           "ease": "sine"
         },
         "width": 540,
-        "height": 960
+        "height": 960,
+        "iou": 0.8713
       },
       {
         "name": "back",
@@ -142,7 +143,8 @@
           "ease": "sine"
         },
         "width": 540,
-        "height": 960
+        "height": 960,
+        "iou": 0.8851
       },
       {
         "name": "three_quarter",
@@ -181,15 +183,23 @@
         },
         "width": 540,
         "height": 960,
-        "still": "out/hs_020_faa_floppy/contact_sheet_frames/00_hook.jpg"
+        "still": "out/hs_020_faa_floppy/contact_sheet_frames/00_hook.jpg",
+        "iou": 0.7503
       },
       {
         "name": "hook",
         "min_iou": 0.7,
         "required": false,
-        "ref": "storyboards/hs_020_faa_floppy/ref_34_left.jpg"
+        "ref": "storyboards/hs_020_faa_floppy/ref_34_left.jpg",
+        "iou": 0.7503
       }
-    ]
+    ],
+    "iou": {
+      "front": 0.8713,
+      "back": 0.8851,
+      "three_quarter": 0.7503,
+      "hook": 0.7503
+    }
   },
   "format": {
     "name": "assembly",
