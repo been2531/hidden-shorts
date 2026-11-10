@@ -65,6 +65,26 @@ check("upload.json without hold -> skip", act, "skip")
 act, why = ph.hidden_upload_action("hs_016", new_mp4, rec, upload_json_exists=True)
 check("held new sha even with upload.json -> revision_upload", act, "revision_upload")
 
+# --- paused topic (manual pause survives a newer mp4 until owner-bot / gate clears it) ---
+d = ph.load()
+d["topics"]["hs_099"] = dict(channel="hidden", reason="rejected revision", paused=True,
+                             paused_reason="test pause", old_video_ids=["PAUSEVID099"])
+ph.save(d)
+rec99 = dict(video_id="PAUSEVID099", video_sha256=sha_old, topic_id="hs_099",
+             uploaded_at="2026-11-10T14:07:52+09:00", state="uploaded")
+act, why = ph.hidden_upload_action("hs_099", new_mp4, rec99)
+check("paused topic skips even with newer mp4", act, "skip")
+check("paused reason mentions pause", "paused" in why)
+check("clear_topic_pause true", ph.clear_topic_pause("hs_099"))
+check("clear_topic_pause idempotent false", ph.clear_topic_pause("hs_099"), False)
+t99 = ph.load()["topics"]["hs_099"]
+check("paused flag removed", t99.get("paused") in (None, False))
+check("topic hold remains after clearing pause", ph.topic_is_held("hs_099"))
+act, why = ph.hidden_upload_action("hs_099", new_mp4, rec99)
+check("after pause clear, newer mp4 is revision_upload", act, "revision_upload")
+check("release leftover test topic", ph.release_topic_hold("hs_099"))
+check("hs_099 gone after release", ph.topic_is_held("hs_099"), False)
+
 # --- supersede (no live queue writes) ---
 sha = sha_old
 rec_path = f"{T}/uploads/hidden/{sha}.json"

@@ -102,6 +102,21 @@ def release_topic_hold(tid, channel="hidden"):
     return False
 
 
+def clear_topic_pause(tid, channel="hidden"):
+    """Drop only topics.<tid>.paused. The topic hold itself stays so a newer mp4 can revision-upload."""
+    d = load()
+    t = d["topics"].get(tid) or {}
+    if not t or t.get("channel", "hidden") != channel or not t.get("paused"):
+        return False
+    t.pop("paused", None)
+    t.pop("paused_reason", None)
+    t.pop("paused_at", None)
+    t["pause_cleared_at"] = rz.iso()
+    d["topics"][tid] = t
+    save(d)
+    return True
+
+
 def after_revision_uploaded(tid, new_video_id, channel="hidden"):
     """Release the topic hold so the new private video can take the normal slot schedule.
     The new videoId is never added to the permanent hold; old ids stay."""

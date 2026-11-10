@@ -78,6 +78,24 @@
    "max_awake_hb_age_s": 5400
   },
   {
+   "name": "rz_hidden_autoframe_gate",
+   "cwd": "/home/box/routinizer",
+   "match": "rz_hidden_autoframe_gate.py",
+   "argv": [
+    "nice",
+    "-n",
+    "19",
+    "python3",
+    "-u",
+    "repos/hidden-shorts-routinizer/routinizer/rz_hidden_autoframe_gate.py",
+    "--interval",
+    "90"
+   ],
+   "log": "logs/rz_hidden_autoframe_gate.log",
+   "heartbeat": "state/rz_hidden_autoframe_gate.heartbeat.json",
+   "max_awake_hb_age_s": 7200
+  },
+  {
    "name": "hidden_topics",
    "cwd": "/home/box/routinizer",
    "match": "hidden_topics_weekly.py",
