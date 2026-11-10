@@ -1181,6 +1181,22 @@ def thumbnail_issues(im):
     if y0 < 0.012 and (y1 - y0) > 0.25 and float(top_mid.mean()) > 0.03:
         why.append("thumbnail: top 10% of the product is cropped")
     r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
+    mx = arr.max(-1)
+    mn = arr.min(-1)
+    sat = np.divide(mx - mn, mx, out=np.zeros_like(mx), where=mx > 1)
+    luma = 0.22 * r + 0.72 * g + 0.06 * b
+    mean_sat = float(sat[mask].mean())
+    spread = float(np.percentile(luma[mask], 90) - np.percentile(luma[mask], 10))
+    if mean_sat < 0.10:
+        why.append(
+            f"thumbnail: product mean saturation {mean_sat:.3f} < 0.10 "
+            f"(washed out / haze)"
+        )
+    if spread < 55:
+        why.append(
+            f"thumbnail: product luminance spread {spread:.1f} < 55 "
+            f"(milky haze)"
+        )
     hot = (r > 140) & (r > g + 10) & (r > b + 16) & (dist > 40)
     hot[int(h * 0.70):, :] = False
     if float(hot.mean()) < 0.004:

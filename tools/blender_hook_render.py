@@ -110,24 +110,46 @@ def _emission_add(name, color, strength, alpha):
 
 
 def _ghost_glass(name):
-    """Translucent glass-like shell: refraction + fresnel edges, not grey plastic."""
-    m = _principled(name, [0.16, 0.22, 0.26], metal=0.0, rough=0.07,
-                    clearcoat=0.85, clearcoat_rough=0.06, alpha=0.52)
+    """Clear transmissive glass with dark fresnel edges, not milky fog."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
     nt = m.node_tree
-    bsdf = nt.nodes.get("Principled BSDF")
-    if bsdf:
+    nt.nodes.clear()
+    out_n = nt.nodes.new("ShaderNodeOutputMaterial")
+    face = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    rim = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    layer = nt.nodes.new("ShaderNodeLayerWeight")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+
+    def _glass_inputs(bsdf, color, trans, alpha, rough, ior):
+        _set_input(bsdf.inputs["Base Color"], (*color, 1.0))
+        if "Roughness" in bsdf.inputs:
+            _set_input(bsdf.inputs["Roughness"], rough)
+        if "Metallic" in bsdf.inputs:
+            _set_input(bsdf.inputs["Metallic"], 0.0)
         if "Transmission Weight" in bsdf.inputs:
-            _set_input(bsdf.inputs["Transmission Weight"], 0.48)
+            _set_input(bsdf.inputs["Transmission Weight"], trans)
         elif "Transmission" in bsdf.inputs:
-            _set_input(bsdf.inputs["Transmission"], 0.48)
+            _set_input(bsdf.inputs["Transmission"], trans)
         if "IOR" in bsdf.inputs:
-            _set_input(bsdf.inputs["IOR"], 1.52)
+            _set_input(bsdf.inputs["IOR"], ior)
         if "Alpha" in bsdf.inputs:
-            _set_input(bsdf.inputs["Alpha"], 0.52)
+            _set_input(bsdf.inputs["Alpha"], alpha)
+
+    _glass_inputs(face, (0.90, 0.94, 0.97), 0.96, 0.10, 0.035, 1.45)
+    _glass_inputs(rim, (0.035, 0.042, 0.050), 0.18, 0.84, 0.08, 1.52)
+    if "Blend" in layer.inputs:
+        _set_input(layer.inputs["Blend"], 0.42)
+    # Fac 0 = rim (grazing), 1 = clear face. LayerWeight Facing is 1 on-axis.
+    nt.links.new(rim.outputs[0], mix.inputs[1])
+    nt.links.new(face.outputs[0], mix.inputs[2])
+    facing = layer.outputs["Facing"] if "Facing" in layer.outputs else layer.outputs[1]
+    nt.links.new(facing, mix.inputs[0])
+    nt.links.new(mix.outputs[0], out_n.inputs["Surface"])
     try:
         m.blend_method = "BLEND"
         m.use_screen_refraction = True
-        m.refraction_depth = 0.8
+        m.refraction_depth = 0.45
     except Exception:
         pass
     return m
@@ -247,7 +269,7 @@ def _add_part(part, shell_names):
     if name in shell_names or name.startswith("handle") or name in {"housing", "foot", "top_deck", "latch"}:
         mat = _satin_body(name + "_mat", part.get("color") or [0.07, 0.075, 0.08])
     elif name.startswith("cell"):
-        mat = _principled(name + "_mat", [0.05, 0.09, 0.22], metal=0.08, rough=0.48)
+        mat = _principled(name + "_mat", [0.03, 0.05, 0.16], metal=0.14, rough=0.40)
     elif name == "led_window" or name.endswith("_window"):
         mat = _principled(name + "_mat", [0.035, 0.038, 0.042], metal=0.22, rough=0.12,
                           clearcoat=0.9, clearcoat_rough=0.06)
@@ -597,9 +619,23 @@ def main():
                 obj.data.materials.append(mat)
         if cell_objs:
             glow = max(cell_objs, key=lambda o: (o.location.z, -abs(o.location.x), -o.location.y))
-            # White-yellow core, red-orange body — bloom + additive halos do the rest.
-            gm = _principled("RunawayCell", [0.92, 0.18, 0.03], metal=0.04, rough=0.20,
-                             emit=[1.0, 0.38, 0.06], emit_strength=4.4)
+            navy = _principled("NavyCell", [0.03, 0.05, 0.16], metal=0.14, rough=0.40)
+            navy_cap = _principled("NavyCap", [0.50, 0.54, 0.60], metal=0.88, rough=0.18)
+            for other in cell_objs:
+                if other.data.materials:
+                    other.data.materials[0] = navy
+                else:
+                    other.data.materials.append(navy)
+                cap_n = other.name + "_cap"
+                if cap_n in bpy.data.objects:
+                    cap_o = bpy.data.objects[cap_n]
+                    if cap_o.data.materials:
+                        cap_o.data.materials[0] = navy_cap
+                    else:
+                        cap_o.data.materials.append(navy_cap)
+            # White-yellow core, orange-red body, tight halo — no fog sphere.
+            gm = _principled("RunawayCell", [0.95, 0.20, 0.03], metal=0.04, rough=0.22,
+                             emit=[1.0, 0.40, 0.04], emit_strength=6.0)
             if glow.data.materials:
                 glow.data.materials[0] = gm
             else:
@@ -607,43 +643,42 @@ def main():
             cap_name = glow.name + "_cap"
             if cap_name in bpy.data.objects:
                 cap_obj = bpy.data.objects[cap_name]
-                cm = _principled("RunawayCap", [1.0, 0.78, 0.22], metal=0.12, rough=0.16,
-                                 emit=[1.0, 0.84, 0.28], emit_strength=8.0)
+                cm = _principled("RunawayCap", [1.0, 0.86, 0.28], metal=0.10, rough=0.14,
+                                 emit=[1.0, 0.90, 0.32], emit_strength=11.0)
                 if cap_obj.data.materials:
                     cap_obj.data.materials[0] = cm
                 else:
                     cap_obj.data.materials.append(cm)
             core = glow.location + Vector((0.0, 0.0, 2.35))
-            bpy.ops.mesh.primitive_uv_sphere_add(radius=0.38, location=core)
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=0.40, location=core)
             core_ob = bpy.context.active_object
-            core_ob.data.materials.append(_emission_add("GlowCore", (1.0, 0.84, 0.16), 16.0, 0.96))
-            bpy.ops.mesh.primitive_uv_sphere_add(radius=0.85, location=glow.location + Vector((0, 0, 1.5)))
+            core_ob.data.materials.append(_emission_add("GlowCore", (1.0, 0.90, 0.22), 20.0, 0.98))
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=1.05, location=glow.location + Vector((0, 0, 1.45)))
             mid = bpy.context.active_object
-            mid.data.materials.append(_emission_add("GlowMid", (1.0, 0.32, 0.04), 3.0, 0.30))
+            mid.data.materials.append(_emission_add("GlowMid", (1.0, 0.36, 0.04), 2.4, 0.20))
             for other in cell_objs:
                 if other is glow:
                     continue
                 if (other.location - glow.location).length > 2.9:
                     continue
-                nm = _principled(other.name + "_warm", [0.35, 0.10, 0.04], metal=0.05, rough=0.36,
-                                 emit=[1.0, 0.28, 0.06], emit_strength=0.55)
+                nm = _principled(other.name + "_warm", [0.16, 0.06, 0.04], metal=0.08, rough=0.38,
+                                 emit=[1.0, 0.30, 0.05], emit_strength=0.22)
                 if other.data.materials:
                     other.data.materials[0] = nm
                 else:
                     other.data.materials.append(nm)
         if hasattr(ee, "use_bloom"):
             ee.use_bloom = True
-            ee.bloom_threshold = 0.55
-            ee.bloom_intensity = 0.28
-            ee.bloom_radius = 7.5
-            ee.bloom_color = (1.0, 0.42, 0.10)
-        # Mild compositor glow only — EEVEE Next raytracing + a hot Glare
-        # node washed the whole pack to white on the last dry-run.
-        _enable_bloom(scene, threshold=0.42, size=8, mix=0.22)
+            ee.bloom_threshold = 0.82
+            ee.bloom_intensity = 0.13
+            ee.bloom_radius = 4.6
+            ee.bloom_color = (1.0, 0.55, 0.12)
+        # Tight compositor glow only — a hot Glare node washes the shell to milk.
+        _enable_bloom(scene, threshold=0.72, size=5, mix=0.09)
         if hasattr(ee, "use_ssr_refraction"):
             ee.use_ssr_refraction = True
         try:
-            scene.view_settings.exposure = 0.35
+            scene.view_settings.exposure = 0.12
         except Exception:
             pass
         # Whole pack in frame, identifying top (handle / lock / gauge) visible.

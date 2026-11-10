@@ -543,7 +543,10 @@ function remapBuriedCellHeat(p, parts) {
 // the product, so those are not used.
 const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
 const FILL_LO = 1.14, FILL_HI = 1.32, FILL_AIM = 1.20;
-const ENGINE_REV = 'hs021-v15';
+const ENGINE_REV = 'hs021-v16';
+const CAPTION_TOP = 1282 / 1920;          // caption band starts at y 1282 of 1920
+const PACK_HEIGHT_FILL = 0.725;           // of the area above the caption band
+const CUT_SCALE_CLAMP = 1.45;             // autoframe cap; encoded QA is 1.50
 const TARGET_NDC_Y = 1 - (SAFE_Y0 + SAFE_Y1);   // safe-box centre → NDC y = +0.28
 
 function resolveFocusNames(spec, u) {
@@ -716,6 +719,17 @@ function applyAutoFrame(S, parts, p, u, extras) {
   fillLo = Math.min(1.34, fillLo * (1 + CAM_PUSH));
   fillAim = Math.min(1.34, fillAim * (1 + CAM_PUSH * 0.5));
   fillHi = Math.min(1.38, Math.max(fillHi + 0.04, fillAim + 0.03));
+  // Front assembled pack: center in the area above captions and fill
+  // 70-75% of that height so the hook and shot 2 share one framing rule.
+  const angleName = (beat && beat.angle) || 'front';
+  const cellFocus = Array.isArray(beatFocus) && beatFocus.some(n => /^cell/i.test(n || ''));
+  const frontPack = (angleName === 'front') && !closeup && !pcbFocus && !cellFocus;
+  if (frontPack) {
+    const packFill = (PACK_HEIGHT_FILL * CAPTION_TOP) / Math.max(SAFE_Y1 - SAFE_Y0, 1e-6);
+    fillLo = packFill - 0.05;
+    fillAim = packFill;
+    fillHi = packFill + 0.05;
+  }
 
   const view = viewDir;
 
@@ -822,7 +836,9 @@ function applyAutoFrame(S, parts, p, u, extras) {
     const halfW = halfH * aspect;
     const bx = (pr.x0 + pr.x1) * 0.5, by = (pr.y0 + pr.y1) * 0.5;
     // Extra height belongs in the caption band, not off the top of the frame.
-    const targetCy = (pr.h > safeH) ? (safe.y0 + pr.h * 0.5) : safeCy;
+    // Front pack shots center in the area above the caption band instead.
+    const packCy = CAPTION_TOP * 0.5 * H;
+    const targetCy = frontPack ? packCy : ((pr.h > safeH) ? (safe.y0 + pr.h * 0.5) : safeCy);
     center.addScaledVector(camRight, ((bx - safeCx) / W) * 2 * halfW);
     center.addScaledVector(camUp, -((by - targetCy) / H) * 2 * halfH);
 
@@ -909,6 +925,98 @@ function applyAutoFrame(S, parts, p, u, extras) {
     // of the safe box; layout then stays a connected ghost throughout.
     if (pcbFocus) {
       dist *= 1.11;
+      place(dist, center);
+    }
+    // Clamp this shot's start/end silhouette against the previous and next
+    // same-angle beats so an encoded cut cannot jump more than ~1.45x
+    // (QA threshold is 1.50). Neighbors are re-framed with the clamp
+    // skipped so we compare unclamped poses and meet in the middle.
+    if (!p._skipCutClamp && p._cam_plan && beat && Array.isArray(p._cam_plan.beats)) {
+      const beats = p._cam_plan.beats;
+      const prevB = beats[beat.idx - 1];
+      const nextB = beats[beat.idx + 1];
+      function screenScale(list) {
+        const pr = projectPts(list && list.length ? list : pts);
+        if (!(pr.w > 0.5 && pr.h > 0.5) || !pr.visN) return null;
+        return Math.max(pr.w / W, pr.h / H);
+      }
+      function scaleNow() {
+        const a = screenScale(pts);
+        const b = visPts.length ? screenScale(visPts) : null;
+        const vals = [a, b].filter(v => v != null && v > 0);
+        return vals.length ? Math.max(...vals) : null;
+      }
+      function scalesAt(b, framedDist, framedCenter) {
+        const focusN = (b && Array.isArray(b.focus)) ? b.focus : [];
+        const pcb = focusN.some(n => /^(pcm|bms|pcb)$/i.test(n || ''));
+        const cellish = focusN.some(n => /^cell/i.test(n || ''));
+        const topCell = !!(b && b.angle === 'top' && cellish && !pcb);
+        const dollyK = topCell ? 0.28 : 1;
+        const resets = beatResetsPush(beats, b);
+        function atT(tShot) {
+          const t = resets ? tShot : 1;
+          const d = framedDist * (1 + CAM_PUSH * (1 - t) * dollyK);
+          place(d, framedCenter);
+          const prevZoom = cam.zoom || 1;
+          if (topCell) {
+            cam.zoom = 1 + CAM_PUSH * 1.45 * Math.pow(tShot, 0.4);
+            cam.updateProjectionMatrix();
+          }
+          const sc = scaleNow();
+          cam.zoom = prevZoom;
+          cam.updateProjectionMatrix();
+          return sc;
+        }
+        const start = atT(0);
+        const end = atT(1);
+        place(framedDist, framedCenter);
+        return { start, end };
+      }
+      function frameNeighbor(nb) {
+        if (!nb || (nb.angle || 'front') !== (beat.angle || 'front')) return null;
+        const savedLook = p._cam_look;
+        const savedBox = p._cam_focus_box;
+        const savedBeat = p._cam_beat;
+        p._skipCutClamp = true;
+        p._cam_beat = nb;
+        const viewN = (nb.view && nb.view.length >= 3)
+          ? new THREE.Vector3(...nb.view) : view.clone();
+        const c0 = new THREE.Vector3(...((p._cam_plan && p._cam_plan.center) || [0, 0, 0]));
+        cam.up.set(0, 0, 1);
+        cam.position.copy(c0).addScaledVector(viewN, -8);
+        cam.lookAt(c0);
+        cam.updateMatrixWorld(true);
+        applyAutoFrame(S, parts, p, (nb.u0 + nb.u1) * 0.5, extras);
+        const lookN = new THREE.Vector3(...(p._cam_look || c0.toArray()));
+        const dN = cam.position.distanceTo(lookN);
+        const sc = (dN > 1e-4) ? scalesAt(nb, dN, lookN) : null;
+        p._cam_beat = savedBeat;
+        p._cam_look = savedLook;
+        p._cam_focus_box = savedBox;
+        p._skipCutClamp = false;
+        return sc;
+      }
+      const self = scalesAt(beat, dist, center);
+      let lo = 0, hi = Infinity;
+      if (self && self.start > 0 && self.end > 0) {
+        const prevS = frameNeighbor(prevB);
+        if (prevS && prevS.end > 0) {
+          lo = Math.max(lo, prevS.end / CUT_SCALE_CLAMP);
+          hi = Math.min(hi, prevS.end * CUT_SCALE_CLAMP);
+        }
+        const nextS = frameNeighbor(nextB);
+        if (nextS && nextS.start > 0) {
+          const pf = self.end / self.start;
+          lo = Math.max(lo, (nextS.start / CUT_SCALE_CLAMP) / Math.max(pf, 1e-6));
+          hi = Math.min(hi, (nextS.start * CUT_SCALE_CLAMP) / Math.max(pf, 1e-6));
+        }
+        let want = self.start;
+        if (want < lo) want = lo;
+        else if (want > hi) want = hi;
+        if (want > 0 && Math.abs(want / self.start - 1) > 0.012) {
+          dist = Math.max(minDist, Math.min(400, dist * (self.start / want)));
+        }
+      }
       place(dist, center);
     }
     p._cam_look = center.toArray();

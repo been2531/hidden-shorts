@@ -36,7 +36,9 @@ BUDGET_S = 180
 THREADS = 2
 SAMPLES = 24
 CAM_PUSH = 0.12
-HOOK_VERSION = "13"
+HOOK_VERSION = "14"
+CAPTION_TOP = 1282 / 1920
+PACK_HEIGHT_FILL = 0.725
 CREAM_F = (CREAM[0] / 255.0, CREAM[1] / 255.0, CREAM[2] / 255.0)
 SHELL_HINTS = ("housing", "shell", "case", "body", "cover", "enclosure")
 
@@ -252,7 +254,7 @@ def write_generic_label(dest):
     return dest
 
 
-def compose_thumbnail(still, dest, min_h=0.62):
+def compose_thumbnail(still, dest, min_h=0.68):
     """Tight high-contrast 9:16 crop. Product at least min_h of frame height."""
     dest = Path(dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -283,7 +285,11 @@ def compose_thumbnail(still, dest, min_h=0.62):
     dist = np.abs(arr.astype(np.int16) - cream).sum(axis=2)
     sub = dist > 48
     out = arr.astype(np.float32)
-    out[sub] = np.clip((out[sub] - 118) * 1.32 + 118, 0, 255)
+    # Pivot low so dark navy cells stay dark; boost sat so glass is not milk.
+    out[sub] = np.clip((out[sub] - 92) * 1.30 + 78, 0, 255)
+    mean = out.mean(axis=2, keepdims=True)
+    boosted = mean + (out - mean) * 1.38
+    out[sub] = np.clip(boosted[sub], 0, 255)
     # Keep runaway heat as saturated red-orange instead of a cream bloom.
     warm = (
         sub
@@ -296,8 +302,8 @@ def compose_thumbnail(still, dest, min_h=0.62):
     out[warm, 1] = np.clip(out[warm, 1] * 0.72, 0, 255)
     out[warm, 2] = np.clip(out[warm, 2] * 0.38, 0, 255)
     still = Image.fromarray(out.astype(np.uint8))
-    top_m, bot_m = 0.08, 0.07
-    bh = max(min_h, min(0.78, float(st["bh"]) * 1.02))
+    top_m, bot_m = 0.07, 0.06
+    bh = max(min_h, min(0.82, float(st["bh"]) * 1.06))
     cy = float(st["cy"])
     top = cy - bh / 2.0
     if top < top_m:
@@ -461,21 +467,16 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
             "bw": float(next_stats["bw"]), "bh": float(next_stats["bh"]),
             "scale": float(next_stats.get("scale") or next_stats["bh"]),
         }
-        # Hero hook: fill the safe box tightly so the pack reads big.
-        # Raw height 0.75 of the full 9:16 frame covers the caption band
-        # (y 0.64–0.72) and crops the handle if shifted up. Cap at the
-        # largest height that keeps the foot above captions (~0.595,
-        # about 1.06× of the y 8–64% safe box).
-        caption_top, top_m = 0.64, 0.045
-        max_bh = caption_top - top_m
-        new_bh = min(max_bh, max(float(end_box["bh"]), min(0.75, max_bh)))
+        # Hero hook: center the pack in the area above the caption band
+        # (y 0–1282 of 1920) and fill 70–75% of that height. Match shot 2
+        # (Three.js front-pack autoframe uses the same constants).
+        new_bh = PACK_HEIGHT_FILL * CAPTION_TOP
         scale_h = new_bh / max(float(end_box["bh"]), 1e-6)
         end_box["bh"] = new_bh
         end_box["bw"] *= scale_h
         end_box["scale"] = max(end_box["bw"], end_box["bh"])
-        half = end_box["bh"] / 2.0
-        end_box["cy"] = min(max(float(end_box["cy"]), top_m + half), caption_top - half)
-        start_box = push_start_box(end_box, push=0.06)
+        end_box["cy"] = CAPTION_TOP * 0.5
+        start_box = push_start_box(end_box, push=0.05)
         write_push_frames(still, still_stats, start_box, end_box, n, width, height, frames_dir)
         last = Image.open(frames_dir / f"{n:04d}.jpg")
         issues = hook_cut_issues(solid_focus_stats(last, caption_clip=False), next_stats, last, next_im)
@@ -494,10 +495,10 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
         if thumb_still.is_file():
             thumb_src = Image.open(thumb_still)
         draft = thumb_path
-        compose_thumbnail(thumb_src, draft, min_h=0.62)
+        compose_thumbnail(thumb_src, draft, min_h=0.68)
         if out_dir.name.endswith("_work"):
             extra = out_dir.parent / "thumbnail_draft.jpg"
-            compose_thumbnail(thumb_src, extra, min_h=0.62)
+            compose_thumbnail(thumb_src, extra, min_h=0.68)
             draft = extra
         thumb_notes = thumbnail_issues(Image.open(draft))
         first_dest = out_dir / "hook_first.jpg"
