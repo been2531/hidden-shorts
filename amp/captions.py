@@ -140,8 +140,35 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     out_path.write_text(head + "\n".join(events) + "\n")
     return {"events": len(events), "chunks": len(events), "overflow": overflow, "style": "keywords"}
 
+def pick_keyword_chunk(text, lo=2, hi=5):
+    """2–5 content words from a caption or narration line."""
+    toks = re.findall(r"[A-Za-z0-9']+", text or "")
+    content = [w for w in toks if w.lower() not in _FUNC]
+    use = content if len(content) >= lo else toks
+    return " ".join(use[:hi])
+
+
+def chunk_events(sb, windows, words):
+    """[(text, sub, start, end)] — scene caption / captions fields, else 2–5 words from narration."""
+    ev = []
+    for i, sc in enumerate(sb.get("scenes") or []):
+        a, b = windows[i]
+        text = sc.get("caption")
+        if not text and sc.get("captions"):
+            text = sc["captions"][0] if isinstance(sc["captions"], list) else sc["captions"]
+        if not text:
+            text = pick_keyword_chunk(sc.get("narration") or "")
+        else:
+            n = len(re.findall(r"[A-Za-z0-9']+", text))
+            if n > 5:
+                text = pick_keyword_chunk(text)
+        ev.append((text, None, a + 0.05, b))
+    return ev
+
+
 def build_ass(words, out_path, total_dur, style="default", keywords=None):
     if style == "keywords": return _build_keywords(keywords or [], out_path, total_dur)
+    if style in {"keyword_chunks", "chunks"}: return _build_keywords(keywords or [], out_path, total_dur)
     if style == "premium": return _build_premium(words, out_path, total_dur)
     pen = style == "pen"; z = style in ("zack", "pen"); size = ZACK["size"] if z else SIZE; mv = ZACK["margin_v"] if z else MARGIN_V
     up = (lambda x: x) if z else str.upper

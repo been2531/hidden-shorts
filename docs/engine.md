@@ -2,8 +2,8 @@
 
 Hidden Systems ships **our own** parametric products. Generators in `tools/obj_*.py`
 write reusable shotlib JSON under `shotlib/objects/`. The explode engine loads those
-assemblies into a cream 9:16 studio and plays assembled → explode → hold → reassemble
-(plus an optional working-motion beat). External catalogs are used only as shape and
+assemblies into a cream 9:16 studio and plays in-use hook → ghost explode → hold → reassemble
+(plus a working-motion zoom that loops back to the opening). External catalogs are used only as shape and
 dimension *references* — never as the published mesh.
 
 The Routinizer render watcher is unchanged. These tools sit in front of an episode:
@@ -99,34 +99,41 @@ What it does:
    file if you explicitly pass one.
 2. Normalise scale and stand the longest (or requested) axis up so the assembly
    fits a 9:16 frame.
-3. Compute explode vectors radially from the centroid, biased along the primary
-   axis, staggered by part size (or `stagger=axis`).
-4. Animate assembled → explode → hold → reassemble with eased motion. An optional
-   working-motion beat calls the mechanism library (slider travel, gear mesh,
-   spring + button, pin tumbler, hinge, ratchet).
-5. During the working beat the camera eases from the wide exploded framing in
-   onto the named mechanism parts (spring, gear, slider, button, cam, crown,
-   hands, …) so the motion is readable, then the clip ends on that close-up.
-6. House look: cream world `(0.90, 0.865, 0.80)`, studio key/fill/rim, material
-   fallback (steel / brass / teal / chrome), optional thin ink outline (solidify).
-   No shake, no boxed labels, no captions.
+3. Default `explode_mode=ghost`: short, mostly-radial travel so parts stay near
+   home, plus a semi-transparent outer shell (barrel / case / housing / …).
+   `explode_mode=burst` restores the old fly-away.
+4. Animate in-use (1.5 s click / key / slider on cream, then a slow push-in) →
+   ghost explode → hold → reassemble → working zoom. The last frame matches
+   frame 1 (loop). No camera shake.
+5. Camera framing keeps the subject near 70% of the frame height and centred
+   (the old 0.18·dist X offset was cropping subjects to the left). A working
+   beat still pushes in on named mechanism parts, then eases back for the loop.
+   `tools/frame_check.py` warns if a still’s subject is under 60% tall.
+6. House look: cream world `(0.90, 0.865, 0.80)`, studio key/fill/rim, named
+   materials (brushed steel, chrome, anodized aluminum, ABS, glass, rubber,
+   brass — set `"material": "brass"` on a shotlib part), optional thin ink
+   outline. No boxed labels, no captions in the engine itself.
 7. Write `preview.mp4` (unless `stills_only=1`), `stills_contact_sheet.jpg` and
-   `report.json`.
+   `report.json` (includes `frame_fill`).
+
+Storyboard, title, caption and likeness rules that sit *around* the engine are
+in `docs/storyboard.md`.
 
 ### Beats
 
 Every beat must land in **1.5–4.0 s** (the same window as `tools/beat_check.py`,
-±0.05 s). Defaults: assembled 1.8, explode 2.2, hold 1.8, reassemble 2.2,
-working 2.0. Override with `beats=1.8,2.2,1.8,2.2,2.0` or a JSON spec:
+±0.05 s). Defaults: in_use 1.5, explode 2.2, hold 1.8, reassemble 2.2,
+working 2.0. Override with `beats=1.5,2.2,1.8,2.2,2.0` or a JSON spec:
 
 ```json
 {
   "axis": "z",
-  "beats": {"assembled": 1.8, "explode": 2.2, "hold": 1.8, "reassemble": 2.2, "working": 2.0},
+  "beats": {"in_use": 1.5, "explode": 2.2, "hold": 1.8, "reassemble": 2.2, "working": 2.0},
   "working": "spring",
-  "explode_scale": 1.4,
+  "explode_mode": "ghost",
+  "explode_scale": 0.55,
   "stagger": "size",
-  "parts": {"tip": {"explode": [-1.3, -0.4, -0.2]}}
+  "parts": {"tip": {"explode": [-0.4, -0.1, -0.1]}}
 }
 ```
 
@@ -135,7 +142,7 @@ Pass the file as `spec=path/to/spec.json`. `explode_from=model` (or
 
 `working=none` drops the last beat. `working=auto` picks slider / gear / spring /
 ratchet / hinge / pin-tumbler from part names (`mainspring` is not treated as a
-click-pen coil).
+click-pen coil). The same hook also plays during `in_use`.
 
 ## Mechanism library (`tools/mechanisms/`)
 
@@ -159,7 +166,8 @@ instead of a downloaded mesh.
 
 ## House constraints this does *not* handle
 
-- Narration, TTS, captions, or the Routinizer READY/HOLD gate
+- Narration, TTS, and burned-in captions (see `docs/storyboard.md`; caption spec is `keyword_chunks`)
+- The Routinizer READY/HOLD gate (likeness is checked by `tools/storyboard_check.py`)
 - Likeness / logo stripping on *reference* hits (filter those yourself; they are
   not shipped)
 - Auto-dubbing and playlist placement

@@ -47,15 +47,29 @@ def resolve_ours(name):
 CREAM = (0.90, 0.865, 0.80)
 INK = (0.10, 0.08, 0.06)
 BEAT_LO, BEAT_HI, BEAT_TOL = 1.5, 4.0, 0.05
-DEFAULT_BEATS = {"assembled": 1.8, "explode": 2.2, "hold": 1.8, "reassemble": 2.2, "working": 2.0}
+DEFAULT_BEATS = {"in_use": 1.5, "assembled": 0.0, "explode": 2.2, "hold": 1.8, "reassemble": 2.2, "working": 2.0}
+# Named house materials (benchmark item 5). Shotlib parts may set material="brass".
+MATERIALS = {
+    "brushed_steel": dict(color=(0.70, 0.72, 0.75), metal=0.88, rough=0.38),
+    "chrome": dict(color=(0.82, 0.84, 0.86), metal=1.0, rough=0.12),
+    "anodized_aluminum": dict(color=(0.48, 0.54, 0.58), metal=0.62, rough=0.34),
+    "abs_plastic": dict(color=(0.22, 0.38, 0.55), metal=0.0, rough=0.45),
+    "glass": dict(color=(0.85, 0.92, 0.95), metal=0.05, rough=0.06, alpha=0.22),
+    "rubber": dict(color=(0.14, 0.14, 0.15), metal=0.0, rough=0.78),
+    "brass": dict(color=(0.78, 0.62, 0.28), metal=0.85, rough=0.30),
+}
 PALETTE = [
-    dict(color=(0.70, 0.72, 0.75), metal=0.9, rough=0.32),
-    dict(color=(0.86, 0.66, 0.30), metal=0.85, rough=0.30),
-    dict(color=(0.015, 0.28, 0.30), metal=0.05, rough=0.35),
-    dict(color=(0.80, 0.82, 0.85), metal=1.0, rough=0.22),
-    dict(color=(0.035, 0.07, 0.30), metal=0.0, rough=0.30),
-    dict(color=(0.90, 0.52, 0.10), metal=0.3, rough=0.35),
+    dict(color=(0.70, 0.72, 0.75), metal=0.88, rough=0.38),   # brushed steel
+    dict(color=(0.78, 0.62, 0.28), metal=0.85, rough=0.30),   # brass
+    dict(color=(0.22, 0.38, 0.55), metal=0.0, rough=0.45),    # ABS
+    dict(color=(0.82, 0.84, 0.86), metal=1.0, rough=0.12),    # chrome
+    dict(color=(0.14, 0.14, 0.15), metal=0.0, rough=0.78),    # rubber
+    dict(color=(0.48, 0.54, 0.58), metal=0.62, rough=0.34),   # anodized aluminum
 ]
+SHELL_KEYS = (
+    "barrel", "case", "housing", "body", "shell", "paint", "crystal",
+    "tape", "wood_shaft", "front_barrel", "rear_barrel", "caseback",
+)
 
 
 def parse_kv(argv):
@@ -145,8 +159,22 @@ def mat(name, color=(0.7, 0.7, 0.7), metal=0.0, rough=0.4, emit=None, emit_stren
     return m
 
 
+def resolve_material(spec, fallback=None, idx=0):
+    named = MATERIALS.get(str(spec.get("material") or spec.get("mat") or "").lower())
+    base = dict(PALETTE[idx % len(PALETTE)])
+    if fallback:
+        base.update({k: fallback[k] for k in fallback if fallback[k] is not None})
+    if named:
+        base.update(named)
+    for k in ("color", "metal", "rough", "alpha", "emit", "emitStrength"):
+        if spec.get(k) is not None:
+            base[k] = spec[k]
+    return base
+
+
 def apply_spec_mat(obj, spec, fallback, idx=0):
-    color = tuple(spec.get("color") or fallback.get("color") or PALETTE[idx % len(PALETTE)]["color"])
+    spec = resolve_material(spec, fallback, idx)
+    color = tuple(spec.get("color") or PALETTE[idx % len(PALETTE)]["color"])
     m = mat(
         f"{obj.name}_mat",
         color=color,
@@ -582,7 +610,7 @@ def normalize_assembly(objects, axis="auto", target=2.2):
     return {"scale": scale, "axis": "xyz"[axis_idx], "matrix": xform, "target": target}
 
 
-def compute_explode(objects, axis="z", scale=1.35, stagger="size", overrides=None, xform=None):
+def compute_explode(objects, axis="z", scale=1.35, stagger="size", overrides=None, xform=None, mode="ghost"):
     from mathutils import Vector
     overrides = overrides or {}
     centers = {o: part_center(o) for o in objects}
@@ -612,8 +640,13 @@ def compute_explode(objects, axis="z", scale=1.35, stagger="size", overrides=Non
         radial = off.normalized()
         along = off.dot(axis_v)
         along_dir = axis_v * (1.0 if along >= 0 else -1.0)
-        direction = (radial * 0.38 + along_dir * 0.62).normalized()
-        mag = scale * (0.55 + 0.45 * (sizes[o] / max_size))
+        if mode == "ghost":
+            # stay near home: mostly radial, short travel, so parts do not pile up or shrink
+            direction = (radial * 0.78 + along_dir * 0.22).normalized()
+            mag = scale * (0.32 + 0.22 * (sizes[o] / max_size))
+        else:
+            direction = (radial * 0.38 + along_dir * 0.62).normalized()
+            mag = scale * (0.55 + 0.45 * (sizes[o] / max_size))
         result[o] = direction * mag
     return result, rank, centroid
 
@@ -643,9 +676,10 @@ def animate_explode(objects, explode, rank, beats, fps, stagger_mode="size"):
     f = lambda s: int(round(s * fps)) + 1  # blender frames are 1-indexed
     t = 0.0
     spans = []
-    order = ["assembled", "explode", "hold", "reassemble"]
-    if beats.get("working", 0) > 0:
-        order.append("working")
+    order = []
+    for name in ("in_use", "assembled", "explode", "hold", "reassemble", "working"):
+        if float(beats.get(name) or 0) > 0:
+            order.append(name)
     frames = {}
     for name in order:
         dur = float(beats[name])
@@ -654,8 +688,8 @@ def animate_explode(objects, explode, rank, beats, fps, stagger_mode="size"):
         t += dur
     n = max(len(objects), 1)
     expl_a, expl_b = frames["explode"]
-    assm_a, assm_b = frames["reassemble"]
-    hold_a, hold_b = frames["hold"]
+    assm_a, assm_b = frames.get("reassemble", frames["explode"])
+    hold_a, hold_b = frames.get("hold", (expl_b, expl_b))
     motion = max(expl_b - expl_a - 2, int(1.2 * fps))
     # stagger so the last part still has >= 1.2 s of travel
     max_stagger = max(0, (expl_b - expl_a) - motion)
@@ -672,7 +706,9 @@ def animate_explode(objects, explode, rank, beats, fps, stagger_mode="size"):
         r1 = r0 + motion
         o.location = rest
         o.keyframe_insert("location", frame=1)
-        o.keyframe_insert("location", frame=frames["assembled"][1])
+        pre = frames.get("assembled") or frames.get("in_use")
+        if pre:
+            o.keyframe_insert("location", frame=pre[1])
         o.keyframe_insert("location", frame=s0)
         o.location = popped
         o.keyframe_insert("location", frame=s1)
@@ -790,40 +826,95 @@ FOCUS_KEYS = (
 )
 
 
-def keyframe_working_zoom(cam, tgt, objects, frames, wide):
-    """Push in on the mechanism during the working beat so it isn't a speck."""
-    if "working" not in frames or cam is None or tgt is None or not wide:
+def is_shell(obj):
+    n = obj.name.lower()
+    return any(k in n for k in SHELL_KEYS)
+
+
+def keyframe_ghost_alpha(objects, frames, fps, alpha=0.30):
+    """Fade the outer shell to a ghost during explode/hold/working; restore for the loop."""
+    shells = [o for o in objects if o.type == "MESH" and is_shell(o)]
+    if not shells:
+        shells = sorted([o for o in objects if o.type == "MESH"], key=part_size, reverse=True)[:max(1, len(objects) // 3)]
+    if "explode" not in frames:
+        return shells
+    expl_a = frames["explode"][0]
+    fade = max(2, int(0.25 * fps))
+    last_f = list(frames.values())[-1][1]
+    keys = [(1, 1.0), (expl_a, 1.0), (expl_a + fade, alpha), (max(expl_a + fade, last_f - fade), alpha), (last_f, 1.0)]
+    for o in shells:
+        for mat in o.data.materials or []:
+            if not mat or not mat.use_nodes:
+                continue
+            b = mat.node_tree.nodes.get("Principled BSDF")
+            if not b:
+                continue
+            inp = b.inputs.get("Alpha")
+            if not inp:
+                continue
+            try:
+                mat.blend_method = "BLEND"
+            except Exception:
+                pass
+            for fr, val in keys:
+                inp.default_value = val
+                inp.keyframe_insert("default_value", frame=fr)
+    return shells
+
+
+def keyframe_camera(cam, tgt, objects, frames, wide, fps):
+    """Opening push-in, hero framing, working-beat mechanism zoom, loop back to frame 1."""
+    if cam is None or tgt is None or not wide:
         return
-    focus = [o for o in objects if any(k in o.name.lower() for k in FOCUS_KEYS)]
-    prefer = [o for o in focus if any(k in o.name.lower() for k in
-              ("gear", "slider", "spring", "button", "cam", "crown", "mainspring"))]
-    if prefer:
-        focus = prefer
-    if not focus:
-        focus = list(objects)
-    mins, maxs = world_bbox(focus)
-    fcenter = (mins + maxs) * 0.5
-    fsize = maxs - mins
-    lens = float(wide.get("lens") or 40)
-    fov = 2 * math.atan((36 / 2) / lens)
-    need = max(float(fsize.z), float(fsize.x), float(fsize.y), 0.15) * 2.35
-    dist = max((need * 0.5) / math.tan(fov * 0.5), 0.55)
-    close_loc = (fcenter.x + dist * 0.22, fcenter.y - dist, fcenter.z + dist * 0.12)
-    w0, w1 = frames["working"]
-    arrive = w0 + max(1, int(0.32 * (w1 - w0)))
-    hold_wide = frames.get("reassemble", frames["hold"])[1]
-    cam.location = wide["loc"]
-    tgt.location = wide["target"]
+    opening_loc = wide.get("opening_loc") or wide["loc"]
+    hero_loc = wide["loc"]
+    hero_tgt = wide["target"]
+    last_f = list(frames.values())[-1][1]
+
+    cam.location = opening_loc
+    tgt.location = hero_tgt
     cam.keyframe_insert("location", frame=1)
     tgt.keyframe_insert("location", frame=1)
+    hook = frames.get("in_use") or frames.get("assembled")
+    if hook:
+        cam.location = hero_loc
+        tgt.location = hero_tgt
+        cam.keyframe_insert("location", frame=hook[1])
+        tgt.keyframe_insert("location", frame=hook[1])
+    hold_wide = (frames.get("reassemble") or frames.get("hold") or hook or (1, 1))[1]
+    cam.location = hero_loc
+    tgt.location = hero_tgt
     cam.keyframe_insert("location", frame=hold_wide)
     tgt.keyframe_insert("location", frame=hold_wide)
-    cam.location = close_loc
-    tgt.location = fcenter
-    cam.keyframe_insert("location", frame=arrive)
-    tgt.keyframe_insert("location", frame=arrive)
-    cam.keyframe_insert("location", frame=w1)
-    tgt.keyframe_insert("location", frame=w1)
+
+    if "working" in frames:
+        focus = [o for o in objects if any(k in o.name.lower() for k in FOCUS_KEYS)]
+        prefer = [o for o in focus if any(k in o.name.lower() for k in
+                  ("gear", "slider", "spring", "button", "cam", "crown", "mainspring"))]
+        if prefer:
+            focus = prefer
+        if not focus:
+            focus = list(objects)
+        mins, maxs = world_bbox(focus)
+        fcenter = (mins + maxs) * 0.5
+        fsize = maxs - mins
+        lens = float(wide.get("lens") or 40)
+        dist = fit_distance(fsize, lens, fill=0.72)
+        close_loc = cam_pose(fcenter, dist)
+        w0, w1 = frames["working"]
+        arrive = w0 + max(1, int(0.28 * (w1 - w0)))
+        back = w1 - max(2, int(0.28 * (w1 - w0)))
+        cam.location = close_loc
+        tgt.location = fcenter
+        cam.keyframe_insert("location", frame=arrive)
+        tgt.keyframe_insert("location", frame=arrive)
+        cam.keyframe_insert("location", frame=back)
+        tgt.keyframe_insert("location", frame=back)
+
+    cam.location = opening_loc
+    tgt.location = hero_tgt
+    cam.keyframe_insert("location", frame=last_f)
+    tgt.keyframe_insert("location", frame=last_f)
     ease_keys(cam, "location")
     ease_keys(tgt, "location")
 
@@ -890,18 +981,32 @@ def setup_scene(width, height, fps, samples, engine, threads=2):
     return sc
 
 
-def setup_camera(sc, objects, explode, lens=40):
+def fit_distance(size, lens, fill=0.70):
+    """Distance so the subject height fills `fill` of the vertical frame, width still fits."""
+    fov = 2 * math.atan(18.0 / lens)
+    dist_h = (max(float(size.z), 0.05) / max(fill, 0.15)) * 0.5 / math.tan(fov * 0.5)
+    hfov = 2 * math.atan((18.0 * 9.0 / 16.0) / lens)
+    dist_w = (max(float(size.x), float(size.y), 0.05) / 0.84) * 0.5 / math.tan(hfov * 0.5)
+    return max(dist_h, dist_w, 0.45)
+
+
+def cam_pose(center, dist):
+    # Small x offset only — a 0.18*dist shift was cropping the subject to the left.
+    return (center.x + dist * 0.03, center.y - dist, center.z + dist * 0.08)
+
+
+def setup_camera(sc, objects, explode, lens=40, fill=0.70):
     import bpy
     from mathutils import Vector
     mins, maxs = world_bbox(objects)
-    # include exploded positions so nothing clips
     extra = Vector((0, 0, 0))
     for o, v in explode.items():
         extra.x = max(extra.x, abs(v.x))
         extra.y = max(extra.y, abs(v.y))
         extra.z = max(extra.z, abs(v.z))
-    mins = mins - extra * 0.15
-    maxs = maxs + extra
+    # ghost travel is short; pad just enough that parts never clip
+    mins = mins - extra * 0.35
+    maxs = maxs + extra * 0.85
     center = (mins + maxs) * 0.5
     size = maxs - mins
     cam_data = bpy.data.cameras.new("hs_cam")
@@ -911,10 +1016,9 @@ def setup_camera(sc, objects, explode, lens=40):
     cam = bpy.data.objects.new("hs_cam", cam_data)
     sc.collection.objects.link(cam)
     sc.camera = cam
-    fov = 2 * math.atan((36 / 2) / lens)
-    need = max(size.z, size.x * 16 / 9 * 0.55, size.y * 16 / 9 * 0.55) * 1.28
-    dist = (need * 0.5) / math.tan(fov * 0.5)
-    cam.location = (center.x + dist * 0.18, center.y - dist, center.z + dist * 0.16)
+    dist = fit_distance(size, lens, fill=fill)
+    dist_open = fit_distance(size, lens, fill=max(0.58, fill - 0.12))
+    cam.location = cam_pose(center, dist_open)
     tgt = bpy.data.objects.new("hs_cam_target", None)
     sc.collection.objects.link(tgt)
     tgt.location = center
@@ -922,7 +1026,6 @@ def setup_camera(sc, objects, explode, lens=40):
     c.target = tgt
     c.track_axis = "TRACK_NEGATIVE_Z"
     c.up_axis = "UP_Y"
-    # ground plane under the assembled object (shadows only)
     bpy.ops.mesh.primitive_plane_add(size=20, location=(center.x, center.y, mins.z - extra.z * 0.02 - 0.02))
     ground = bpy.context.object
     ground.name = "hs_ground"
@@ -932,7 +1035,13 @@ def setup_camera(sc, objects, explode, lens=40):
         ground.is_shadow_catcher = True
     except Exception:
         pass
-    return cam, tgt, {"loc": tuple(cam.location), "target": tuple(center), "lens": lens}
+    return cam, tgt, {
+        "loc": cam_pose(center, dist),
+        "opening_loc": cam_pose(center, dist_open),
+        "target": tuple(center),
+        "lens": lens,
+        "fill": fill,
+    }
 
 
 def validate_beats(spans):
@@ -1072,7 +1181,8 @@ def run(cfg):
     outline = as_bool(cfg.get("outline"), True)
     axis = (cfg.get("axis") or "auto").lower()
     stagger = (cfg.get("stagger") or "size").lower()
-    expl_scale = as_float(cfg.get("explode_scale"), 1.4)
+    explode_mode = (cfg.get("explode_mode") or "ghost").lower()
+    expl_scale = as_float(cfg.get("explode_scale"), 0.55 if explode_mode == "ghost" else 1.4)
     working = cfg.get("working") or "auto"
     out_dir = Path(cfg.get("out") or "out/engine_test")
     if not out_dir.is_absolute():
@@ -1086,9 +1196,11 @@ def run(cfg):
     if spec.get("beats"):
         beats.update(spec["beats"])
     if cfg.get("beats"):
-        # assembled,explode,hold,reassemble[,working]
+        # in_use,explode,hold,reassemble[,working]  (6 values: in_use,assembled,explode,...)
         parts = [float(x) for x in str(cfg["beats"]).split(",")]
-        names = ["assembled", "explode", "hold", "reassemble", "working"]
+        names = (["in_use", "assembled", "explode", "hold", "reassemble", "working"]
+                 if len(parts) >= 6 else
+                 ["in_use", "explode", "hold", "reassemble", "working"])
         for n, v in zip(names, parts):
             beats[n] = v
     if str(working).lower() in {"0", "none", "off", "false"}:
@@ -1145,12 +1257,17 @@ def run(cfg):
         objects, axis=info["axis"], scale=expl_scale, stagger=stagger,
         overrides=explode_over if use_model_expl else None,
         xform=info["matrix"] if use_model_expl else None,
+        mode=explode_mode,
     )
-    cam, tgt, wide = setup_camera(sc, objects, expl, lens=lens)
+    cam, tgt, wide = setup_camera(sc, objects, expl, lens=lens, fill=0.70)
     spans, frames, total_s = animate_explode(objects, expl, rank, beats, fps, stagger_mode=stagger)
     validate_beats(spans)
+    if "in_use" in frames:
+        apply_working(working, objects, {"working": frames["in_use"]}, extra=extra_meta)
     apply_working(working, objects, frames, extra=extra_meta)
-    keyframe_working_zoom(cam, tgt, objects, frames, wide)
+    if explode_mode == "ghost":
+        keyframe_ghost_alpha(objects, frames, fps, alpha=0.30)
+    keyframe_camera(cam, tgt, objects, frames, wide, fps)
 
     f0, f1 = 1, int(round(total_s * fps)) + 1
     sc.frame_start, sc.frame_end = f0, f1
@@ -1171,6 +1288,7 @@ def run(cfg):
                 render_frames(sc, frame_dir, f0, f1)
                 encode_mp4(frame_dir, fps, mp4, f0)
             contact_sheet(frame_dir, spans, fps, sheet, f0=f0)
+            # copy stills live in out_dir (contact_sheet writes still_<name>.jpg next to dest)
         finally:
             shutil.rmtree(frame_dir, ignore_errors=True)
     else:
@@ -1190,7 +1308,29 @@ def run(cfg):
         "model": str(model),
         "ours": (extra_meta or {}).get("ours"),
         "stills_only": stills_only if as_bool(cfg.get("render"), True) else False,
+        "explode_mode": explode_mode,
     }
+    if as_bool(cfg.get("render"), True):
+        try:
+            from frame_check import check_dir
+            fills = check_dir(out_dir)
+        except Exception:
+            # bpyenv has no PIL — same fallback as contact_sheet
+            try:
+                raw = subprocess.check_output(
+                    ["python3", str(ROOT / "tools" / "frame_check.py"), str(out_dir)],
+                    text=True,
+                )
+                fills = json.loads(raw)
+            except Exception as e:
+                fills = []
+                report["frame_fill_error"] = str(e)
+                print(f"[engine] frame fill check skipped: {e}", file=sys.stderr)
+        if fills:
+            report["frame_fill"] = fills
+            for row in fills:
+                if row.get("warn"):
+                    print(f"[engine] WARN framing: {Path(row['path']).name} {row.get('fill'):.0%}  {row['warn']}", flush=True)
     (out_dir / "report.json").write_text(json.dumps(report, indent=2))
     print(f"[engine] mp4 {mp4}")
     print(f"[engine] sheet {sheet}")

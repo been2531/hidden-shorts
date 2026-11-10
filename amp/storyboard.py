@@ -2,6 +2,8 @@ import json
 from pathlib import Path
 
 VISUAL_TYPES = {"title", "flow", "stats", "route", "timeline", "cause_effect", "footage", "still", "sequence", "shot", "parallax"}
+ACTION_TAGS = {"click", "key_insert", "key_turn", "crack", "fold", "cutaway", "xray", "explode", "in_use", "press", "peel", "cut_face"}
+
 REQ = {"flow": ("nodes", 2, 8), "stats": ("items", 1, 3), "route": ("points", 2, 7), "timeline": ("events", 2, 6), "cause_effect": ("causes", 1, 3)}
 
 def load(path):

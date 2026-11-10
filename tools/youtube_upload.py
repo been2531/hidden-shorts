@@ -18,6 +18,10 @@ private+publishAt, not-for-kids, synthetic flag, embeddable, publicStatsViewable
 `localizations` (part=snippet,status,localizations), no-URL description with Sources + 'Narration: AI voice' + 4-5 hashtags.
 Pattern reused from wt-pair1/packages/upload (resumable chunks) and GlobeFlip upload_one_v14.py (private+publishAt, synthetic flag)."""
 import argparse, datetime as dt, json, os, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+from pathlib import Path as _TitlesPath
+import sys as _sys
+_sys.path.insert(0, str(_TitlesPath(__file__).resolve().parent))
+from titles import check_title, kind_from_meta
 
 # Settings the Data API cannot set (or this token cannot): done by hand in YouTube Studio, same as Shorts Studio does
 STUDIO_ONLY = ["auto-dubbing: Settings > Channel > Advanced settings > 'Allow automatic dubbing' ON (+ optional 'Review before publishing') - channel-wide, not in the API",
@@ -130,6 +134,9 @@ def validate_meta(m, errors, warns):
     if not title.strip(): errors.append("title empty")
     if len(title) > 100: errors.append(f"title {len(title)} chars > 100 (API limit)")
     elif len(title) > 60: warns.append(f"title {len(title)} chars > 60 (house rule: keyword-first, <= ~60)")
+    te, tw = check_title(title, kind=kind_from_meta(m), keywords=m.get("title_keywords"))
+    # upload path warns on the new everyday pattern so already-scheduled titles still publish
+    warns += [f"title rule: {e}" for e in te] + [f"title rule: {w}" for w in tw]
     # house rule (owner 2026-11-03 22:52 KST): front-load the core search keywords, e.g. "Foldable iPhone Hinge: Why ... 🤔".
     # metadata "title_keywords": ["Foldable iPhone", "Hinge"] -> every keyword must sit in the first 30 chars of the title.
     for kw in m.get("title_keywords", []):
