@@ -182,6 +182,7 @@ Contact sheets (analysis composites, each < 200 KB):
 - `research/benchmark_20261110/contact_hooks_0s.jpg` — hook at 0 s: Zack outlets, HS pen, Animagraffs brakes, HS padlock, Zack sharpener, HS Crackgate, Jared Big Ben, JerryRig Duo
 - `research/benchmark_20261110/contact_reveal_1to3s.jpg` — reveal: Zack 1 s dive, HS pen 2 s scatter, Animagraffs 1 s x-ray, HS Crackgate 2 s explode-without-crack, Zack 3 s inside-world, HS padlock still-static at 3 s, HS Optimus 2 s, HS Roadster 2 s
 - `research/benchmark_20261110/contact_thumbs.jpg` — covers: Zack / Animagraffs / HS pen / HS padlock / Zack sharpener / HS Crackgate / HS Optimus / HS Roadster
+- `research/benchmark_20261110/contact_backgrounds.jpg` — backgrounds: Animagraffs cream, Lesics white, approved HS pen, engine-test horizon, Zack room, Branch dark, Jared environment, ArmadaHub slate, HS Model Y thumb, Matt Rittman set, JerryRig desk, recommended `#F4EFE4` swatch
 
 Individual frames: `research/benchmark_20261110/frames/`.
 
@@ -194,3 +195,106 @@ Raw working copies (not committed): `/tmp/hs_bench/frames/`, `/tmp/hs_bench/thum
 - Zack how-it-works files had no English auto-captions. Hook-line comparison for those two uses picture + title only.
 - Measurements are from ≤360p encodes; material quality is a lower bound. Roadster’s toy look is obvious even at that resolution.
 - Channel is nine days old with 8 subscribers. Absolute view gaps vs Zack/Animagraffs are not a production-quality verdict.
+
+## 7. Backgrounds (added 2026-11-10 ~09:22 KST)
+
+Why this section: the new explode-engine test stills (`out/engine_test/still_assembled.jpg` and `still_explode.jpg`, rendered 2026-11-10 08:37 KST) show a cool grey upper field, a visible horizon band, and a blown-out white floor. The question is whether our approved cream should stay, and what exact values stop that look.
+
+Hex values below are median samples from edge patches of the frames (FACT, Pillow). A large top-vs-bottom delta plus a `#FFFFFF` floor is the horizon/blow-out signature.
+
+### 7.1 What the reference channels actually use
+
+| Channel / video | Background type | Sampled hex | Floor / horizon | Shadows | Contrast with product | Changes hook → explanation? |
+|---|---|---|---|---|---|---|
+| **Animagraffs** brakes / APU / reversers 0–3 s | Seamless cream studio void (closest twin to us) | `#EAE2CD` top and bottom (Δ 2) | No visible floor line | Soft, almost no cast blob; object “sits” by shading on itself | Warm cream vs metal/tyre — high | No. Same cream through the x-ray |
+| **Lesics family** `SOgoejxzF8c` “How a Differential works?” (LearnEngineering.org watermark; yt-dlp lists the uploader as Sabin Civil Engineering, the Lesics founder’s channel. `@Lesics/videos` 404’d via yt-dlp this turn) | Flat near-white void | `#FDFDFD` at 0 s and 8 s | None | None under the floating car | White vs red body — high, a bit sterile | No. Stays white when the schematic drivetrain appears |
+| **Jared Owen** Big Ben Short | Full environment (stone + sky) | sky/stone mix `#A4794D` / `#A97E4E` | Architecture *is* the set; no studio cyc | Hard sunlight shadows on the tower | Product *is* the environment | Stays on the building; captions change, not the world |
+| **Jared Owen** long-form clicky pen `Zv5Qa2kGL04` (same object as hs_003) | Contextual workshop | `#1B1B1B` / diamond-plate `#7E7366` | Yes — metal floor | Hard contact shadows on the plate | Workshop vs pen (pen not yet in frame at 0–3 s) | Starts in a location, not a cream void |
+| **Zack D. Films** outlets 0 s | Contextual room (hand, blue wall, socket) | wall `#6B93B7`, lower `#2D448E` (Δ 140) | Wall/baseboard, not a studio floor | Real-looking contact under the plug | Saturated blue vs white plug | **Yes** — by 1 s the camera is inside a miniature interior (`#5D7F9F` room) |
+| **Zack** sharpeners 0 s | Contextual desk + cyan backdrop | `#3BC4E6` / desk paper `#F0F4F9` | Desk surface | Hand/object shadows on the desk | Cyan vs orange pencil | **Yes** — by 3 s a blue inside-world (`#43A2F5`) |
+| **Branch Education** GPU | Dark cinematic studio / void | `#010002` top fading to `#565C79` (Δ ~296) | No hard horizon; vertical falloff | Product self-shadow, no cream disk | Dark vs silver card — high | No. Stays dark while zooming |
+| **JerryRigEverything** Duo Short | Real messy room | mixed `#AC8FA8` / `#585155` | Real desk | Live photographic | Not a 3D studio | N/A (live) |
+| **Matt Rittman** bowling alley (extra) | Black title card, then a full set | `#000000` then lane wood `#AA764A` | Yes — bowling lanes | Set lighting | Environment *is* the subject | **Yes** — black card → alley |
+| **ArmadaHub** bullet (extra, 2.95M / 18.3k subs) | Dark slate studio | `#2B2B37` → `#41404E` (gentle falloff) | No hard line | Soft product self-shadow | Brass/copper pops on slate | No. Same dark studio at 0 s, 3 s, 8 s |
+
+### 7.2 Our approved cream vs the engine test
+
+| Source | Type | Hex | Floor / horizon | Shadow |
+|---|---|---|---|---|
+| hs_003 published video 0 s / 2 s (`p7deZ63Ws3M`) | Seamless cream void | top `#E8E6DA`, median edge `#DAD8CC`, Δ 21 | **None** | None at 0 s (object fills the frame); explode frames stay on the same cream |
+| hs_003 approved thumb `out/thumbs/hs_003_final.jpg` | Same cream | top `#E8E4D9`, edge `#D6D2C9` | None | Faint warm blob under the floating parts |
+| hs_012 approved thumb `out/thumbs/hs_012_final.jpg` | Flat cream | `#F3EFE4` (Δ 0) | None | None (car/chassis carry their own contact) |
+| Storyboard scrim (hs_003 JSON `scrim_color`) | Designed paper | `#F7F6F2` (247, 246, 242) | — | — |
+| Engine constant `CREAM` in `tools/explode_engine.py` | Intended world | `(0.90, 0.865, 0.80)` → `#E6DCCC` | code now says “no visible ground plane” | optional |
+| **Engine test** `out/engine_test/still_assembled.jpg` | Broken cyc | top `#E3DED8`, bottom `#FFFFFF`, Δ 100, **75% of bottom samples blown to 255** | **Yes — a horizon band** | Floor reads as a hot white disk, not a shadow |
+
+INFERENCE — The approved look is an *even cream void* (Animagraffs is the same family, just a touch warmer at `#EAE2CD`). The engine-test failure is not “wrong cream hex” so much as a **visible ground plane**: Eevee treated it as an opaque disk, the key light blew it to white, and the seam against the world became a horizon. That matches the comment already in `setup_camera` (lines 1029–1032).
+
+INFERENCE — Evidence does **not** say we should abandon cream. The closest format twin (Animagraffs exploded/x-ray Shorts) and the Lesics-family schematic videos both use a light seamless void. Dark studios (Branch, ArmadaHub) and full environments (Zack, Jared, Rittman) are other genres. Switching our default to a dark studio or a bowling-alley set would fight the cream / clean / premium rule without a views-based reason.
+
+### 7.3 Recommended default background spec (engine)
+
+Keep cream. Make it a void, not a room.
+
+- **Type:** flat world color, no gradient (a vertical gradient recreates a horizon).
+- **World hex:** `#F4EFE4` (sRGB). This sits next to the approved hs_012 thumb `#F3EFE4` and the encoded hs_003 top `#E8E6DA`. Blender tuple: `(0.957, 0.937, 0.894)`. World background strength **1.00** (already the note in code: 0.85 read as a cooler grey-beige wash).
+- **View transform:** Standard, look None (already).
+- **Ground plane:** none. Do not add an opaque cream disk, even as a “cyc.” If a shadow catcher is required, it must be an invisible catcher (`is_shadow_catcher`, Cycles; do not rely on Eevee ignoring that flag).
+- **Contact shadow:** optional, very soft. Opacity **0.12–0.18**, tint `#C4BBAE` (warm, not black), large radius. Same faint blob as the hs_003 thumb. Never strong enough to draw a horizon.
+- **Vignette:** 0. Animagraffs and our approved episodes do not vignette.
+- **Lights:** keep the cream-friendly key/fill/rim already in `setup_camera`; do not aim a hot key at a floor that should not exist.
+- **1 s in-use hook:** stay on this same cream. A hand silhouette, a key at the keyway, or a fold can sit *on the cream void*. Do **not** switch to Zack’s blue wall or Jared’s workshop for the default. A contextual room is an optional later experiment, and if tried it must cut back to cream before the explode beat.
+
+QA check: top-edge median and bottom-edge median should stay within about 25 RGB of each other, and no bottom patch should read `#FFFFFF`. The engine-test stills fail that check (Δ 100, 75% blown).
+
+Sheet: `research/benchmark_20261110/contact_backgrounds.jpg`.
+
+## 8. Will a “secret-part close-up, 0–3 words” thumbnail bring more views?
+
+Honest answer: **it is a guess for Shorts-feed views, and a reasonable packaging choice for everything outside the feed.** It is not proven by our numbers or by the reference view counts.
+
+### 8.1 How Shorts actually show a cover (FACT)
+
+- In the Shorts feed the video **autoplays**. The swipe decision is a first-frame / first-second decision, not a tap on a still. YouTube’s own view definition (blog, 2026-08-24) now counts a view from the first frame; an “engaged view” is watching past the opening seconds. Same blog: a thumbnail you only glance at on Home/channel/suggested is an impression, not a view, until playback starts.
+- Custom Shorts thumbnails *do* exist, and we already use them. Official Help ([Add custom thumbnails](https://support.google.com/youtube/answer/72431)): verified channels can upload a 9:16 image in YouTube Studio on a computer. That still is what people see on the channel page, search, suggested shelves, playlists, and shared links — not inside the swipe feed.
+- YouTube’s Test & Compare / “A/B test titles & thumbnails” **cannot be used on Shorts**. Official Help ([A/B test titles & thumbnails](https://support.google.com/youtube/answer/16391400)): “You are not able to A/B test Shorts, Scheduled Lives, and Premiere videos at this time.” A video that becomes a Short also loses any previous test.
+
+### 8.2 What the reference thumbs actually look like vs their views
+
+From this turn’s covers (see `contact_thumbs.jpg`) plus view counts in §2:
+
+- Zack outlets 72.7M and sharpeners 21.6M: **no text**, mid-video spectacle (the outlet cover is the glowing interior machine, *not* the plug-in first frame). Same channel, same no-text habit, wildly different view counts across their Shorts tab in general (story/fiction pieces on the recent tab range from 244k to 3.7M). INFERENCE: the no-text style rides along with a 29.6M-subscriber machine; it does not isolate “no text → more views.”
+- Animagraffs: **little/no title type**, mechanism fill + small watermark. Brakes 1.27M vs landing gear 311k vs airliner frame 46k — **same thumb language, ~27× spread**. INFERENCE: topic/interest dominates thumb style on that channel.
+- Jared: a video frame plus his in-video boxed caption. Big Ben 2.40M. Not a designed “secret close-up with 3 words.”
+- Branch: dark cinematic product still, in-video boxed caption. GPU 947k vs CPU-zoom 463k — same look, 2× spread.
+
+We cannot honestly say “close-up + 0–3 words caused these view counts.” The pattern that *is* consistent: successful 3D Shorts covers are **readable at a glance** (one object, high contrast, little clutter). That is packaging hygiene, not a views law.
+
+### 8.3 Our own uploads do not give a thumb A/B
+
+All six public episodes use the same v5 card: huge condensed keyword + teal hook line + object on cream (FACT, `maxresdefault` grabs this turn). The view spread is therefore not a thumbnail-style test.
+
+| Episode | Thumb contents | Views | Like rate |
+|---|---|---|---|
+| hs_005 Crackgate | Exploded phone + `IPHONE DUO` / `WHY IT CRACKS` | 2014 | 0.84% |
+| hs_003 pen | Exploded pen + `CLICKY PEN` / `HOW IT CLICKS` | 1780 | 0.62% |
+| hs_007 Optimus | X-ray hand (most “secret-part”) + `OPTIMUS HAND` / `NO MOTORS INSIDE?` | 1207 | 1.41% |
+| hs_014 padlock | Sliced lock + `PADLOCK` / `WHAT'S INSIDE?` | 1182 | 1.78% |
+| hs_006 Roadster | Assembled car + `TESLA ROADSTER` / `FLIES ON AIR?` | 195 | 0% |
+| hs_008 cables | (same house card; 1 view — too new) | 1 | — |
+
+The Roadster card is the most “full assembled product,” and it has the worst views — but it is also the weakest likeness, a speculative unreleased car, and the only public episode with 0 likes, with only ~2.5 days public. That is **confounded**. Optimus has the most secret-part thumb and only mid-pack views. Analytics (impressions, CTR, viewed-vs-swiped) is off, so we cannot see whether anyone tapped these tiles outside the feed.
+
+### 8.4 Recommendation
+
+- **Do not expect a thumb restyle to move Shorts-feed views.** Design the **first frame** as the real cover: object filling the frame on the cream void, the claim already visible (click, crack, key, cut-face). That is what the swipe sees.
+- **Keep a custom 9:16 thumb** anyway (Help 72431; we are verified). It still works on the channel grid, search, suggested, and shares. For that surface, a tight secret-part crop with 0–3 words (or none) is the cleaner match to Zack/Animagraffs tiles and to our cream brand. It is a **guess with good packaging logic**, not a views forecast. A new `_final.jpg` still needs owner approval.
+- **Do not drop the YouTube title’s keyword + 🤔** — that is search/browse text, separate from the image.
+- **YouTube Test & Compare is not available for Shorts.** Do not plan an in-Studio thumb A/B.
+
+A test we *can* run later, without pretending it is Test & Compare:
+
+1. **First-frame test (this is the one that matters):** two similar everyday episodes, same title pattern and cream look, posted in the usual Tue/Thu/Sat slot. Vary only beat 0 (static hero vs in-use / paid-off claim). Judge **viewed vs swiped away** and average view duration at a fixed 24-hour mark — not lifetime views. That tests the feed gate.
+2. **Shelf-tile test (optional):** on one already-public Short, change only the custom thumb (hold the first frame fixed) after owner approval. Without Analytics this is weak; with Analytics later, compare browse/search CTR before vs after, knowing the feed will not care.
+
+If we can only do one thing next, do (1).
