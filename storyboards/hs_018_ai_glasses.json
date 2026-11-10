@@ -1,345 +1,345 @@
 {
- "id": "hs_018_ai_glasses",
- "brand": "hidden_systems",
- "lang": "en",
- "voice": "M1",
- "speed": 1.15,
- "status": "DRAFT - hook likeness failed QA; held from Routinizer render while the hero is rebuilt",
- "title": "AI Glasses: What's Hidden In The Arms? \ud83e\udd14",
- "title_kind": "news",
- "title_keywords": [
-  "AI Glasses"
- ],
- "title_keywords_secondary": [
-  "intelligent eyewear",
-  "Gemini",
-  "Samsung",
-  "Google",
-  "Gentle Monster"
- ],
- "title_alternatives": [
-  "AI Glasses: How Do They See For You? \ud83e\udd14",
-  "Smart Glasses: What's Inside The Frame? \ud83e\udd14"
- ],
- "title_rule": "news: keyword first, one question, \ud83e\udd14; 40 chars",
- "caption_style": "keyword_chunks",
- "explode_starts_s": 1.2,
- "chrome": false,
- "xfade": 0.0,
- "scrim": 0,
- "pads": {
-  "lead": 0.1,
-  "gap": 0.14,
-  "tail": 0.12
- },
- "qa_shorts": {
-  "onset_max": 0.3,
-  "beat_range": [
-   1.5,
-   4.0
+  "id": "hs_018_ai_glasses",
+  "brand": "hidden_systems",
+  "lang": "en",
+  "voice": "M1",
+  "speed": 1.15,
+  "status": "READY for render/QA/upload by Routinizer scripts - NOT uploaded; publish_at_kst 2026-11-15 08:00 KST (Sun); topic approved by owner (t159s693); schedule t163u/t164u daily batch; hook likeness rebuilt as wayfarer acetate with temple tap 2026-11-10",
+  "title": "AI Glasses: What's Hidden In The Arms? \ud83e\udd14",
+  "title_kind": "news",
+  "title_keywords": [
+    "AI Glasses"
   ],
-  "loop_max_diff": 14.0
- },
- "shot_defaults": {
-  "width": 720,
-  "height": 1280,
-  "fps": 30
- },
- "duration_range": [
-  38,
-  41
- ],
- "look": "pen",
- "pen_style": "clean",
- "frame_blend": false,
- "encode": {
-  "crf": 17,
-  "preset": "medium"
- },
- "likeness": {
-  "references": [
-   "storyboards/hs_018_ai_glasses/ref_samsung_io.jpg",
-   "storyboards/hs_018_ai_glasses/ref_samsung_unpacked.jpg"
+  "title_keywords_secondary": [
+    "intelligent eyewear",
+    "Gemini",
+    "Samsung",
+    "Google",
+    "Gentle Monster"
   ],
-  "checked": true,
-  "notes": "Compared 1080 captioned hook/explode/end stills with Samsung Newsroom photos from Google I/O 2026 and Galaxy Unpacked London (July 22, 2026). Generic dark rounded-rectangular frames with slightly thicker temples; no Gentle Monster / Warby Parker / Samsung / Google wordmarks or logos. Camera at a front corner and speaker grilles are recognizable smart-glasses cues. Battery and compute-board placement inside the arms is illustrative."
- },
- "format": {
-  "name": "assembly",
-  "objects": [
-   "shotlib/objects/ai_glasses.json"
+  "title_alternatives": [
+    "AI Glasses: How Do They See For You? \ud83e\udd14",
+    "Smart Glasses: What's Inside The Frame? \ud83e\udd14"
   ],
-  "master_seconds": 39.0,
-  "loop": "soft: last unfinished line runs into line 1; last frame = first assembled hero",
-  "hook": "1s in-use (temple touch zone pulses, camera winks) on cream, then a slow push-in; ghost explode at 1.2s",
-  "explode": "ghost rims and temples, camera/speakers/battery/board stay near home, subject fills 60-80% of frame height",
-  "ending": "last 2\u20133 s: leftover fact + a question, then the unfinished loop line",
-  "caption_frame": "keep captions at margin_v 540; frame the focus in y 300-1250"
- },
- "style": {
-  "owner_note": "clean crisp 3D on cream, captions lower third only, keyword chunks 2-5 words, no camera shake; own generic glasses geometry with no logo/text"
- },
- "ip_notes": "own procedural generic rectangular glasses (no brand, logo or text). Shape loosely referenced from Samsung Newsroom product photos of Gentle Monster and Warby Parker intelligent eyewear without copying either silhouette or wordmark. Camera existence and over-ear speakers are official; exact placement of camera, speakers, battery and Snapdragon board is illustrative.",
- "sources": [
-  {
-   "id": "SAMSUNG_IO",
-   "url": "https://news.samsung.com/global/samsung-and-google-give-first-look-at-new-intelligent-eyewear",
-   "accessed": "2026-11-10",
-   "used_for": "Samsung Newsroom May 20, 2026: Samsung and Google unveiled intelligent eyewear at Google I/O 2026 with Gentle Monster and Warby Parker; companion to a phone; voice help, navigation, summarized notifications, real-time translations matching the speaker's voice, translate text in line of sight, capture photos; first collections scheduled to launch this fall in select markets."
+  "title_rule": "news: keyword first, one question, \ud83e\udd14; 40 chars",
+  "caption_style": "keyword_chunks",
+  "explode_starts_s": 1.2,
+  "chrome": false,
+  "xfade": 0.0,
+  "scrim": 0,
+  "pads": {
+    "lead": 0.1,
+    "gap": 0.14,
+    "tail": 0.12
   },
-  {
-   "id": "GOOGLE_IO",
-   "url": "https://blog.google/products-and-platforms/platforms/android/android-xr-io-2026/",
-   "accessed": "2026-11-10",
-   "used_for": "Google Android XR blog May 19, 2026: two types \u2014 audio glasses (spoken help, launching first later this fall) and display glasses (later); say Hey Google or tap the side of the frame; ask about what you see; navigation; calls/texts; over-ear speakers; photos; real-time translation; pairs with Android and iOS."
+  "qa_shorts": {
+    "onset_max": 0.3,
+    "beat_range": [
+      1.5,
+      4.0
+    ],
+    "loop_max_diff": 14.0
   },
-  {
-   "id": "SAMSUNG_UNPACKED",
-   "url": "https://news.samsung.com/global/samsung-brings-galaxy-ecosystem-into-everyday-eyewear",
-   "accessed": "2026-11-10",
-   "used_for": "Samsung Newsroom July 22, 2026 (Galaxy Unpacked, London): up to nine hours on a single charge with up to seven additional full charges from the charging case; built-in camera; Snapdragon AR1 Gen1 Platform; touch interaction, connectivity. Battery life footnote: varies by network, features, settings."
-  }
- ],
- "fact_notes": [
-  "'These look like ordinary glasses \u2014 until you tap the arm' = GOOGLE_IO (tap the side of the frame). Visual tap pulse is illustrative.",
-  "'Samsung and Google showed them at I/O with Gentle Monster and Warby Parker' = SAMSUNG_IO / GOOGLE_IO.",
-  "'The first models are audio glasses. Gemini talks in your ear, not on a screen' = GOOGLE_IO (audio glasses launching first; display glasses later).",
-  "'Say Hey Google, or tap the frame, to ask about what you see' = GOOGLE_IO.",
-  "'A camera in the frame gives the model visual context' = SAMSUNG_UNPACKED (built-in camera). Placement on the corner is estimated.",
-  "'Tiny speakers sit near your ears' = GOOGLE_IO (private over-ear speakers). Placement estimated.",
-  "'A Snapdragon chip handles the live help' = SAMSUNG_UNPACKED (Snapdragon AR1 Gen1). Board placement inside the arm is illustrative.",
-  "'a charge lasts up to nine hours, plus seven more in the case' = SAMSUNG_UNPACKED (up to nine hours; up to seven additional full charges).",
-  "'Display glasses come later' = GOOGLE_IO.",
-  "Do not claim the first models have a display/HUD. Do not invent prices or a confirmed US preorder date from secondary press.",
-  "Visual: generic dark frames; no brand wordmarks."
- ],
- "scenes": [
-  {
-   "caption": "tap the arm",
-   "narration": "These look like ordinary glasses \u2014 until you tap the arm.",
-   "source": "GOOGLE_IO",
-   "visual": {
-    "type": "shot",
-    "label": "hook_tap",
-    "template": "assembly",
-    "object": "ai_glasses",
-    "seconds": 3.2,
-    "params": {
-     "window": [
-      0.0,
-      0.08205
-     ]
-    },
-    "fit": true
-   },
-   "sfx": [
+  "shot_defaults": {
+    "width": 720,
+    "height": 1280,
+    "fps": 30
+  },
+  "duration_range": [
+    38,
+    41
+  ],
+  "look": "pen",
+  "pen_style": "clean",
+  "frame_blend": false,
+  "encode": {
+    "crf": 17,
+    "preset": "medium"
+  },
+  "likeness": {
+    "references": [
+      "storyboards/hs_018_ai_glasses/ref_samsung_io.jpg",
+      "storyboards/hs_018_ai_glasses/ref_samsung_unpacked.jpg"
+    ],
+    "checked": true,
+    "notes": "Compared 1080 captioned hook/explode/end stills with Samsung Newsroom photos from Google I/O 2026 and Galaxy Unpacked London (July 22, 2026). Generic dark rounded-rectangular frames with slightly thicker temples; no Gentle Monster / Warby Parker / Samsung / Google wordmarks or logos. Camera at a front corner and speaker grilles are recognizable smart-glasses cues. Battery and compute-board placement inside the arms is illustrative."
+  },
+  "format": {
+    "name": "assembly",
+    "objects": [
+      "shotlib/objects/ai_glasses.json"
+    ],
+    "master_seconds": 39.0,
+    "loop": "soft: last unfinished line runs into line 1; last frame = first assembled hero",
+    "hook": "1s in-use (temple touch zone pulses, camera winks) on cream, then a slow push-in; ghost explode at 1.2s",
+    "explode": "ghost rims and temples, camera/speakers/battery/board stay near home, subject fills 60-80% of frame height",
+    "ending": "last 2\u20133 s: leftover fact + a question, then the unfinished loop line",
+    "caption_frame": "keep captions at margin_v 540; frame the focus in y 300-1250"
+  },
+  "style": {
+    "owner_note": "clean crisp 3D on cream, captions lower third only, keyword chunks 2-5 words, no camera shake; own generic glasses geometry with no logo/text"
+  },
+  "ip_notes": "own procedural generic rectangular glasses (no brand, logo or text). Shape loosely referenced from Samsung Newsroom product photos of Gentle Monster and Warby Parker intelligent eyewear without copying either silhouette or wordmark. Camera existence and over-ear speakers are official; exact placement of camera, speakers, battery and Snapdragon board is illustrative.",
+  "sources": [
     {
-     "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
-     "at_frac": 0.16,
-     "gain_db": -8
+      "id": "SAMSUNG_IO",
+      "url": "https://news.samsung.com/global/samsung-and-google-give-first-look-at-new-intelligent-eyewear",
+      "accessed": "2026-11-10",
+      "used_for": "Samsung Newsroom May 20, 2026: Samsung and Google unveiled intelligent eyewear at Google I/O 2026 with Gentle Monster and Warby Parker; companion to a phone; voice help, navigation, summarized notifications, real-time translations matching the speaker's voice, translate text in line of sight, capture photos; first collections scheduled to launch this fall in select markets."
     },
     {
-     "file": "synth:whoosh_up",
-     "at_frac": 0.48,
-     "dur": 0.55,
-     "gain_db": -22
+      "id": "GOOGLE_IO",
+      "url": "https://blog.google/products-and-platforms/platforms/android/android-xr-io-2026/",
+      "accessed": "2026-11-10",
+      "used_for": "Google Android XR blog May 19, 2026: two types \u2014 audio glasses (spoken help, launching first later this fall) and display glasses (later); say Hey Google or tap the side of the frame; ask about what you see; navigation; calls/texts; over-ear speakers; photos; real-time translation; pairs with Android and iOS."
+    },
+    {
+      "id": "SAMSUNG_UNPACKED",
+      "url": "https://news.samsung.com/global/samsung-brings-galaxy-ecosystem-into-everyday-eyewear",
+      "accessed": "2026-11-10",
+      "used_for": "Samsung Newsroom July 22, 2026 (Galaxy Unpacked, London): up to nine hours on a single charge with up to seven additional full charges from the charging case; built-in camera; Snapdragon AR1 Gen1 Platform; touch interaction, connectivity. Battery life footnote: varies by network, features, settings."
     }
-   ],
-   "action": "in_use"
-  },
-  {
-   "caption": "Samsung and Google",
-   "narration": "In May, Samsung and Google showed them at I/O with Gentle Monster and Warby Parker.",
-   "source": "SAMSUNG_IO",
-   "visual": {
-    "type": "shot",
-    "label": "explode_overview",
-    "template": "assembly",
-    "object": "ai_glasses",
-    "seconds": 4.8,
-    "params": {
-     "window": [
-      0.08205,
-      0.20513
-     ]
-    },
-    "fit": true
-   },
-   "sfx": [
+  ],
+  "fact_notes": [
+    "'These look like ordinary glasses \u2014 until you tap the arm' = GOOGLE_IO (tap the side of the frame). Visual tap pulse is illustrative.",
+    "'Samsung and Google showed them at I/O with Gentle Monster and Warby Parker' = SAMSUNG_IO / GOOGLE_IO.",
+    "'The first models are audio glasses. Gemini talks in your ear, not on a screen' = GOOGLE_IO (audio glasses launching first; display glasses later).",
+    "'Say Hey Google, or tap the frame, to ask about what you see' = GOOGLE_IO.",
+    "'A camera in the frame gives the model visual context' = SAMSUNG_UNPACKED (built-in camera). Placement on the corner is estimated.",
+    "'Tiny speakers sit near your ears' = GOOGLE_IO (private over-ear speakers). Placement estimated.",
+    "'A Snapdragon chip handles the live help' = SAMSUNG_UNPACKED (Snapdragon AR1 Gen1). Board placement inside the arm is illustrative.",
+    "'a charge lasts up to nine hours, plus seven more in the case' = SAMSUNG_UNPACKED (up to nine hours; up to seven additional full charges).",
+    "'Display glasses come later' = GOOGLE_IO.",
+    "Do not claim the first models have a display/HUD. Do not invent prices or a confirmed US preorder date from secondary press.",
+    "Visual: generic dark frames; no brand wordmarks."
+  ],
+  "scenes": [
     {
-     "file": "synth:whoosh_up",
-     "at_frac": 0.12,
-     "dur": 0.5,
-     "gain_db": -26
-    }
-   ]
-  },
-  {
-   "caption": "audio glasses first",
-   "narration": "The first models are audio glasses. Gemini talks in your ear, not on a screen.",
-   "source": "GOOGLE_IO",
-   "visual": {
-    "type": "shot",
-    "label": "exploded_hold",
-    "template": "assembly",
-    "object": "ai_glasses",
-    "seconds": 4.6,
-    "params": {
-     "window": [
-      0.20513,
-      0.32308
-     ]
+      "caption": "tap the arm",
+      "narration": "These look like ordinary glasses \u2014 until you tap the arm.",
+      "source": "GOOGLE_IO",
+      "visual": {
+        "type": "shot",
+        "label": "hook_tap",
+        "template": "assembly",
+        "object": "ai_glasses",
+        "seconds": 3.2,
+        "params": {
+          "window": [
+            0.0,
+            0.08205
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "assets/sfx/src/100-CC0-SFX_0/switch_01.ogg",
+          "at_frac": 0.16,
+          "gain_db": -8
+        },
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.48,
+          "dur": 0.55,
+          "gain_db": -22
+        }
+      ],
+      "action": "in_use"
     },
-    "fit": true
-   },
-   "sfx": [
     {
-     "file": "synth:whoosh_up",
-     "at_frac": 0.12,
-     "dur": 0.5,
-     "gain_db": -24
-    }
-   ]
-  },
-  {
-   "caption": "ask what you see",
-   "narration": "Say Hey Google, or tap the frame, to ask about what you see.",
-   "source": "GOOGLE_IO",
-   "visual": {
-    "type": "shot",
-    "label": "tap_ask",
-    "template": "assembly",
-    "object": "ai_glasses",
-    "seconds": 4.6,
-    "params": {
-     "window": [
-      0.32308,
-      0.44103
-     ]
+      "caption": "Samsung and Google",
+      "narration": "In May, Samsung and Google showed them at I/O with Gentle Monster and Warby Parker.",
+      "source": "SAMSUNG_IO",
+      "visual": {
+        "type": "shot",
+        "label": "explode_overview",
+        "template": "assembly",
+        "object": "ai_glasses",
+        "seconds": 4.8,
+        "params": {
+          "window": [
+            0.08205,
+            0.20513
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.12,
+          "dur": 0.5,
+          "gain_db": -26
+        }
+      ]
     },
-    "fit": true
-   },
-   "sfx": [
     {
-     "file": "synth:whoosh_up",
-     "at_frac": 0.12,
-     "dur": 0.5,
-     "gain_db": -26
-    }
-   ]
-  },
-  {
-   "caption": "camera in the frame",
-   "narration": "A built-in camera in the frame gives the model visual context.",
-   "source": "SAMSUNG_UNPACKED",
-   "visual": {
-    "type": "shot",
-    "label": "camera_close",
-    "template": "assembly",
-    "object": "ai_glasses",
-    "seconds": 4.4,
-    "params": {
-     "window": [
-      0.44103,
-      0.55385
-     ]
+      "caption": "audio glasses first",
+      "narration": "The first models are audio glasses. Gemini talks in your ear, not on a screen.",
+      "source": "GOOGLE_IO",
+      "visual": {
+        "type": "shot",
+        "label": "exploded_hold",
+        "template": "assembly",
+        "object": "ai_glasses",
+        "seconds": 4.6,
+        "params": {
+          "window": [
+            0.20513,
+            0.32308
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.12,
+          "dur": 0.5,
+          "gain_db": -24
+        }
+      ]
     },
-    "fit": true
-   },
-   "sfx": [
     {
-     "file": "synth:whoosh_up",
-     "at_frac": 0.12,
-     "dur": 0.5,
-     "gain_db": -24
-    }
-   ]
-  },
-  {
-   "caption": "chip handles the help",
-   "narration": "Tiny speakers sit near your ears. A Snapdragon chip handles the live help.",
-   "source": "SAMSUNG_UNPACKED",
-   "visual": {
-    "type": "shot",
-    "label": "speakers_soc",
-    "template": "assembly",
-    "object": "ai_glasses",
-    "seconds": 4.6,
-    "params": {
-     "window": [
-      0.55385,
-      0.67179
-     ]
+      "caption": "ask what you see",
+      "narration": "Say Hey Google, or tap the frame, to ask about what you see.",
+      "source": "GOOGLE_IO",
+      "visual": {
+        "type": "shot",
+        "label": "tap_ask",
+        "template": "assembly",
+        "object": "ai_glasses",
+        "seconds": 4.6,
+        "params": {
+          "window": [
+            0.32308,
+            0.44103
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.12,
+          "dur": 0.5,
+          "gain_db": -26
+        }
+      ]
     },
-    "fit": true
-   },
-   "sfx": [
     {
-     "file": "synth:whoosh_up",
-     "at_frac": 0.12,
-     "dur": 0.5,
-     "gain_db": -26
-    }
-   ]
-  },
-  {
-   "caption": "nine hours plus case",
-   "narration": "Samsung says a charge lasts up to nine hours, plus seven more in the case.",
-   "source": "SAMSUNG_UNPACKED",
-   "visual": {
-    "type": "shot",
-    "label": "battery_case",
-    "template": "assembly",
-    "object": "ai_glasses",
-    "seconds": 4.8,
-    "params": {
-     "window": [
-      0.67179,
-      0.79487
-     ]
+      "caption": "camera in the frame",
+      "narration": "A built-in camera in the frame gives the model visual context.",
+      "source": "SAMSUNG_UNPACKED",
+      "visual": {
+        "type": "shot",
+        "label": "camera_close",
+        "template": "assembly",
+        "object": "ai_glasses",
+        "seconds": 4.4,
+        "params": {
+          "window": [
+            0.44103,
+            0.55385
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.12,
+          "dur": 0.5,
+          "gain_db": -24
+        }
+      ]
     },
-    "fit": true
-   },
-   "sfx": [
     {
-     "file": "synth:whoosh_up",
-     "at_frac": 0.12,
-     "dur": 0.5,
-     "gain_db": -24
-    }
-   ]
-  },
-  {
-   "caption": "so now you know why",
-   "narration": "Display glasses come later. Would you wear a computer on your face? So now you know why",
-   "source": "GOOGLE_IO",
-   "visual": {
-    "type": "shot",
-    "label": "loop_reassembled",
-    "template": "assembly",
-    "object": "ai_glasses",
-    "seconds": 7.0,
-    "params": {
-     "window": [
-      0.79487,
-      1.0
-     ]
+      "caption": "chip handles the help",
+      "narration": "Tiny speakers sit near your ears. A Snapdragon chip handles the live help.",
+      "source": "SAMSUNG_UNPACKED",
+      "visual": {
+        "type": "shot",
+        "label": "speakers_soc",
+        "template": "assembly",
+        "object": "ai_glasses",
+        "seconds": 4.6,
+        "params": {
+          "window": [
+            0.55385,
+            0.67179
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.12,
+          "dur": 0.5,
+          "gain_db": -26
+        }
+      ]
     },
-    "fit": true
-   },
-   "sfx": [
     {
-     "file": "synth:whoosh_up",
-     "at_frac": 0.12,
-     "dur": 0.5,
-     "gain_db": -26
+      "caption": "nine hours plus case",
+      "narration": "Samsung says a charge lasts up to nine hours, plus seven more in the case.",
+      "source": "SAMSUNG_UNPACKED",
+      "visual": {
+        "type": "shot",
+        "label": "battery_case",
+        "template": "assembly",
+        "object": "ai_glasses",
+        "seconds": 4.8,
+        "params": {
+          "window": [
+            0.67179,
+            0.79487
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.12,
+          "dur": 0.5,
+          "gain_db": -24
+        }
+      ]
+    },
+    {
+      "caption": "so now you know why",
+      "narration": "Display glasses come later. Would you wear a computer on your face? So now you know why",
+      "source": "GOOGLE_IO",
+      "visual": {
+        "type": "shot",
+        "label": "loop_reassembled",
+        "template": "assembly",
+        "object": "ai_glasses",
+        "seconds": 7.0,
+        "params": {
+          "window": [
+            0.79487,
+            1.0
+          ]
+        },
+        "fit": true
+      },
+      "sfx": [
+        {
+          "file": "synth:whoosh_up",
+          "at_frac": 0.12,
+          "dur": 0.5,
+          "gain_db": -26
+        }
+      ],
+      "ending_question": "Would you wear a computer on your face?"
     }
-   ],
-   "ending_question": "Would you wear a computer on your face?"
-  }
- ],
- "firstComment": "Would you wear a computer on your face?",
- "playlist": [
-  "future"
- ]
+  ],
+  "firstComment": "Would you wear a computer on your face?",
+  "playlist": [
+    "future"
+  ]
 }

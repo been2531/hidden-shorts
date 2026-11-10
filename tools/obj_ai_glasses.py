@@ -1,19 +1,19 @@
-"""Generic intelligent-eyewear pair (own geometry, NO brand marks or logos).
-1 unit = 10 mm. Rectangular dark frames with slightly thicker temples so a
-camera, speakers, battery and a small board can live inside — layout is
-illustrative. Shape loosely referenced from Samsung Newsroom product photos
-(I/O 2026 and Unpacked London 2026) without copying either brand's silhouette
-or wordmarks.
+"""Generic modern smart glasses (Wayfarer-like acetate, NO brand marks).
+1 unit = 10 mm. Smooth tapered front, rounded lenses, temples that thicken
+at the hinge and taper toward the ear, camera+LED at a front corner, speaker
+slot near the ear. Hook: a finger taps the temple.
+Shape loosely referenced from Samsung Newsroom photos without copying either
+Gentle Monster or Warby Parker silhouette or wordmark.
 Run: python3 tools/obj_ai_glasses.py
 """
-import json
+import json, math
 from pathlib import Path
 
 T = 39.0
 CREAM = [0.957, 0.937, 0.894]
 SHADOW = [196 / 255, 187 / 255, 174 / 255]
-ACETATE = [0.07, 0.075, 0.08]
-GLASS = [0.62, 0.68, 0.72]
+ACETATE = [0.045, 0.046, 0.050]
+FLESH = [0.82, 0.62, 0.50]
 
 
 def part(name, geo, color, pos, *, metal=0, rough=0.4, alpha=None, explode=None,
@@ -35,205 +35,257 @@ def part(name, geo, color, pos, *, metal=0, rough=0.4, alpha=None, explode=None,
     return d
 
 
+def rounded_trap(w_top, w_bot, h, r=0.72, seg=6):
+    """Wayfarer-ish outline in shape XY (x right, y up). Clockwise from top-left."""
+    tl = (-w_top,  h / 2)
+    tr = ( w_top,  h / 2)
+    br = ( w_bot, -h / 2)
+    bl = (-w_bot, -h / 2)
+    corners = [
+        (tl, (1, 0), (0, -1)),   # after going right along top, then down the left? 
+    ]
+    # Build with four corners: TL, TR, BR, BL. Incoming direction then outgoing.
+    # TL: incoming from bottom (0,+1) wait we go clockwise: TL -> TR -> BR -> BL -> TL
+    # At TR: incoming (+1,0), outgoing toward BR (mostly down)
+    def nrm(vx, vy):
+        L = math.hypot(vx, vy) or 1
+        return vx / L, vy / L
+
+    pts = []
+    seq = [
+        # corner, from_pt, to_pt  — we'll compute inset + arc
+        (tl, bl, tr),
+        (tr, tl, br),
+        (br, tr, bl),
+        (bl, br, tl),
+    ]
+    for (cx, cy), (px, py), (nx, ny) in seq:
+        # incoming vector (prev -> corner), outgoing (corner -> next)
+        ix, iy = nrm(cx - px, cy - py)
+        ox, oy = nrm(nx - cx, ny - cy)
+        # start of arc: back along incoming by r; end of arc: forward along outgoing by r
+        sx, sy = cx - ix * r, cy - iy * r
+        ex, ey = cx + ox * r, cy + oy * r
+        # perpendiculars to estimate center: incoming perp toward inside
+        # For clockwise, inside is to the right of incoming: (iy, -ix)
+        cix, ciy = nrm(iy, -ix)
+        # center = start + r * inward_normal_of_incoming_edge
+        # incoming edge direction is (ix,iy); right-hand inward for clockwise is (iy, -ix)
+        mx, my = sx + cix * r, sy + ciy * r
+        a0 = math.atan2(sy - my, sx - mx)
+        a1 = math.atan2(ey - my, ex - mx)
+        # sweep clockwise (decreasing angle) unless we must wrap
+        if a1 > a0:
+            a1 -= 2 * math.pi
+        for k in range(seg + 1):
+            a = a0 + (a1 - a0) * (k / seg)
+            pts.append([mx + r * math.cos(a), my + r * math.sin(a)])
+    return pts
+
+
 parts = []
+# Extrude lives in XY and depth +Z. rot [-90,0,0] maps shape-Y -> -world-Z and
+# depth-Z -> world-Y. Flip shape Y so top of the frame is +world Z.
+def face_shape(pts):
+    return [[x, -y] for x, y in pts]
 
-# Hollow rounded-rect rims (four bars) so the lenses are openings, not slabs.
-# Parent bar + three subs travel together; name matches SHELL_RE.
-for side, x, ex in (("L", -3.25, -7.5), ("R", 3.25, 7.5)):
-    ow, oh, bt, dp = 5.70, 4.35, 0.56, 0.52
-    top_z = 0.05 + (oh - bt) / 2
+RIM_DEPTH = 0.68
+EYE_X = 3.20
+rim_pts = rounded_trap(2.85, 1.88, 4.20, r=0.92, seg=8)
+lens_pts = rounded_trap(2.32, 1.52, 3.35, r=0.80, seg=8)
+
+for side, x, ex in (("L", -EYE_X, -7.2), ("R", EYE_X, 7.2)):
     parts.append(part(
-        f"rim_shell_{side}", {"type": "box", "size": [ow, dp, bt], "bevel": 0.20},
-        ACETATE, [x, 0.0, top_z], metal=0.08, rough=0.42,
-        explode=[ex, -6.5, 0.4], at=0.80, fly=0.032, side="double", env_k=1.05, ghost=True,
+        f"rim_shell_{side}",
+        {"type": "extrude", "shape": face_shape(rim_pts), "depth": RIM_DEPTH, "bevel": 0.10},
+        ACETATE, [x, 0.0, 0.12], metal=0.14, rough=0.16, rot=[-90, 0, 0],
+        explode=[ex, -6.0, 0.5], at=0.80, fly=0.032, side="double", env_k=1.35,
+        ghost=True,
+    ))
+    # metal 0.42 so cream-vanish rewrite does not force smoked aqua @ 0.90
+    parts.append(part(
+        f"lens_{side}",
+        {"type": "extrude", "shape": face_shape(lens_pts), "depth": 0.10, "bevel": 0.03},
+        [0.38, 0.43, 0.48], [x, -0.08, 0.12], metal=0.42, rough=0.08, rot=[-90, 0, 0],
+        explode=[ex * 0.8, -8.2, 1.1], at=0.885, fly=0.025, side="double",
+        alpha=0.30, env_k=1.15,
+    ))
+
+parts.append(part(
+    "bridge_shell", {"type": "box", "size": [1.55, 0.52, 0.72], "bevel": 0.22},
+    ACETATE, [0.0, 0.10, 0.72], metal=0.14, rough=0.16,
+    explode=[0.0, -5.0, 2.6], at=0.81, fly=0.03, ghost=True, env_k=1.3,
+))
+for side, x in (("L", -0.72), ("R", 0.72)):
+    parts.append(part(
+        f"nosepad_{side}", {"type": "box", "size": [0.48, 0.26, 0.62], "bevel": 0.12},
+        [0.78, 0.76, 0.72], [x, 0.22, -0.95], metal=0.05, rough=0.50,
+        explode=[x * 2.4, 2.2, -2.6], at=0.86, fly=0.025,
+    ))
+
+# Temples: thick at the hinge, taper toward the ear. Parent is the front
+# segment; thinner mid and ear pieces are subs so they ghost together.
+for side, x, sx in (("L", -5.72, -1), ("R", 5.72, 1)):
+    parts.append(part(
+        f"temple_shell_{side}", {"type": "box", "size": [1.35, 3.8, 1.28], "bevel": 0.38},
+        ACETATE, [x, 2.05, 0.92], metal=0.14, rough=0.16,
+        explode=[sx * 9.2, 3.8, 0.5], at=0.82, fly=0.03, side="double", env_k=1.35,
+        ghost=True,
         sub=[
-            {"geo": {"type": "box", "size": [ow, dp, bt], "bevel": 0.20},
-             "pos": [0, 0, - (oh - bt)], "color": ACETATE, "metal": 0.08, "rough": 0.42},
-            {"geo": {"type": "box", "size": [bt, dp, oh - 2 * bt + 0.08], "bevel": 0.16},
-             "pos": [-(ow - bt) / 2, 0, -(oh - bt) / 2], "color": ACETATE, "metal": 0.08, "rough": 0.42},
-            {"geo": {"type": "box", "size": [bt, dp, oh - 2 * bt + 0.08], "bevel": 0.16},
-             "pos": [(ow - bt) / 2, 0, -(oh - bt) / 2], "color": ACETATE, "metal": 0.08, "rough": 0.42},
+            {"geo": {"type": "box", "size": [1.12, 4.5, 1.05], "bevel": 0.32},
+             "pos": [sx * 0.04, 3.85, -0.08], "color": ACETATE, "metal": 0.14, "rough": 0.16},
+            {"geo": {"type": "box", "size": [0.78, 3.6, 0.72], "bevel": 0.26},
+             "pos": [sx * 0.10, 7.45, -0.22], "color": ACETATE, "metal": 0.14, "rough": 0.16},
         ],
     ))
     parts.append(part(
-        f"lens_{side}", {"type": "box", "size": [ow - 2 * bt + 0.16, 0.10, oh - 2 * bt + 0.16], "bevel": 0.22},
-        [0.48, 0.54, 0.58], [x, -0.08, 0.05], metal=0.40, rough=0.14, alpha=0.28,
-        explode=[ex * 0.75, -8.5, 1.2],
-        at=0.885, fly=0.025, side="double", env_k=0.85,
+        f"hinge_{side}", {"type": "box", "size": [0.62, 0.48, 0.62], "bevel": 0.16},
+        [0.42, 0.42, 0.44], [x, 0.28, 0.85], metal=0.72, rough=0.28,
+        explode=[sx * 6.2, -1.2, 2.0], at=0.84, fly=0.028, env_k=1.2,
     ))
 
+# Camera lens dot + LED at the front outer corner of the right rim.
 parts.append(part(
-    "bridge_shell", {"type": "box", "size": [1.40, 0.38, 0.62], "bevel": 0.16},
-    ACETATE, [0.0, 0.02, 0.55], metal=0.08, rough=0.42,
-    explode=[0.0, -5.5, 2.8], at=0.81, fly=0.03, ghost=True,
+    "camera", {"type": "cyl", "r": 0.11, "h": 0.10},
+    [0.06, 0.07, 0.08], [5.95, -0.20, 0.18], metal=0.45, rough=0.16, rot=[90, 0, 0],
+    explode=[3.6, -6.8, 3.2], at=0.85, fly=0.03, env_k=1.15,
 ))
-for side, x in (("L", -0.85), ("R", 0.85)):
-    parts.append(part(
-        f"nosepad_{side}", {"type": "box", "size": [0.55, 0.28, 0.70], "bevel": 0.12},
-        [0.82, 0.82, 0.80], [x, 0.18, -1.35], metal=0.05, rough=0.55,
-        explode=[x * 2.2, 2.4, -2.8], at=0.86, fly=0.025,
-    ))
+parts.append(part(
+    "cam_led", {"type": "box", "size": [0.10, 0.08, 0.10], "bevel": 0.04},
+    [0.55, 0.62, 0.70], [5.82, -0.22, 0.48], metal=0.20, rough=0.25,
+    explode=[3.4, -6.6, 3.4], at=0.852, fly=0.03,
+    emit=[0.7, 0.95, 1.0], emitStrength=0,
+))
 
-# Temples extend +Y (away from the -Y camera). Slightly thicker so internals fit.
-for side, x in (("L", -5.80), ("R", 5.80)):
+# Speaker grille SLOT near the ear (not toy dots).
+for side, x, sx in (("L", -5.72, -1), ("R", 5.72, 1)):
     parts.append(part(
-        f"temple_shell_{side}", {"type": "box", "size": [0.92, 9.6, 0.82], "bevel": 0.28},
-        ACETATE, [x, 5.25, 0.95], metal=0.08, rough=0.42,
-        explode=[(-9.5 if side == "L" else 9.5), 4.5, 0.6],
-        at=0.82, fly=0.03, side="double", env_k=1.05, ghost=True,
+        f"speaker_{side}", {"type": "box", "size": [0.16, 1.55, 0.28], "bevel": 0.06},
+        [0.08, 0.08, 0.09], [x + sx * 0.28, 8.35, 0.62], metal=0.18, rough=0.45,
+        explode=[sx * 5.2, 6.5, 3.2], at=0.855, fly=0.028,
         sub=[
-            # thicker ear piece so the arm reads as a smart-glasses temple
-            {"geo": {"type": "box", "size": [0.98, 3.4, 0.92], "bevel": 0.32},
-             "pos": [0, 4.3, 0], "color": ACETATE, "metal": 0.08, "rough": 0.42},
+            {"geo": {"type": "box", "size": [0.10, 1.35, 0.08], "bevel": 0.02},
+             "pos": [sx * 0.04, 0, 0], "color": [0.12, 0.12, 0.13], "rough": 0.55},
         ],
     ))
-    parts.append(part(
-        f"hinge_{side}", {"type": "box", "size": [0.58, 0.55, 0.58], "bevel": 0.16},
-        [0.12, 0.12, 0.13], [x, 0.42, 0.85], metal=0.55, rough=0.32,
-        explode=[(-6.5 if side == "L" else 6.5), -1.5, 2.2],
-        at=0.84, fly=0.028, env_k=1.1,
-    ))
 
-# Built-in camera (Samsung Unpacked: a built-in camera). Placement estimated
-# at the right front corner, a common smart-glasses location.
+# Illustrative internals (same as before, kept for the explode story).
 parts.append(part(
-    "camera", {"type": "box", "size": [0.48, 0.42, 0.48], "bevel": 0.12},
-    [0.10, 0.10, 0.11], [6.35, 0.05, 0.15], metal=0.35, rough=0.28,
-    explode=[3.8, -7.2, 3.4], at=0.85, fly=0.03, env_k=1.1,
-    emit=[0.95, 0.95, 1.0], emitStrength=0,
+    "battery", {"type": "box", "size": [0.30, 3.2, 0.36], "bevel": 0.10},
+    [0.78, 0.79, 0.62], [5.72, 5.4, 0.85], metal=0.35, rough=0.40,
+    explode=[8.5, 2.0, -3.2], at=0.86, fly=0.028, env_k=1.05,
+))
+parts.append(part(
+    "soc", {"type": "box", "size": [0.28, 1.7, 0.40], "bevel": 0.04},
+    [0.10, 0.32, 0.16], [-5.72, 4.6, 0.85], metal=0.12, rough=0.55,
+    explode=[-8.2, 1.4, -3.0], at=0.87, fly=0.028,
     sub=[
-        {"geo": {"type": "cyl", "r": 0.14, "h": 0.10},
-         "pos": [0.0, -0.18, 0.0], "rot": [90, 0, 0],
-         "color": [0.05, 0.08, 0.12], "metal": 0.55, "rough": 0.15,
-         "emit": [0.4, 0.55, 0.9], "emitStrength": 0.15},
+        {"geo": {"type": "box", "size": [0.20, 0.50, 0.26], "bevel": 0.03},
+         "pos": [0.08, 0.12, 0.0], "color": [0.12, 0.12, 0.13], "metal": 0.45, "rough": 0.35},
     ],
 ))
 
-# Over-ear speakers (Google: private over-ear speakers). Grille of dots.
-for side, x, sx in (("L", -5.80, -1), ("R", 5.80, 1)):
-    holes = []
-    for i, dy in enumerate((-0.45, 0.0, 0.45)):
-        holes.append({
-            "geo": {"type": "cyl", "r": 0.08, "h": 0.10},
-            "pos": [sx * 0.28, dy, 0.0], "rot": [0, 0, 90],
-            "color": [0.18, 0.18, 0.19], "rough": 0.55,
-        })
-    parts.append(part(
-        f"speaker_{side}", {"type": "box", "size": [0.28, 1.35, 0.32], "bevel": 0.08},
-        [0.14, 0.14, 0.15], [x + sx * 0.05, 8.7, 0.95], metal=0.15, rough=0.50,
-        explode=[sx * 5.5, 7.2, 3.6], at=0.855, fly=0.028,
-        sub=holes,
-    ))
-
-# Illustrative battery in the right temple (hours come from Samsung; placement estimated).
+# Touch zone on the right temple — pulses when the finger taps.
 parts.append(part(
-    "battery", {"type": "box", "size": [0.32, 3.60, 0.38], "bevel": 0.10},
-    [0.78, 0.79, 0.62], [5.80, 6.4, 0.85], metal=0.35, rough=0.40,
-    explode=[8.8, 2.2, -3.4], at=0.86, fly=0.028, env_k=1.05,
+    "touch", {"type": "box", "size": [0.16, 1.55, 0.50], "bevel": 0.08},
+    [0.10, 0.11, 0.12], [6.12, 3.15, 0.85], metal=0.12, rough=0.22,
+    explode=[7.0, -0.6, 2.6], at=0.848, fly=0.025,
+    emit=[0.45, 0.70, 1.0], emitStrength=0,
+))
+
+# Simple finger (index + knuckle) that slides in and taps the temple.
+parts.append(part(
+    "finger", {"type": "cyl", "r": 0.30, "h": 2.70},
+    FLESH, [7.05, 3.40, 1.15], metal=0.02, rough=0.58, rot=[22, -62, 8],
+    explode=[4.0, -3.0, 3.5], at=0.90, fly=0.02,
     sub=[
-        {"geo": {"type": "box", "size": [0.34, 0.22, 0.40], "bevel": 0.04},
-         "pos": [0, 1.85, 0], "color": [0.18, 0.18, 0.19], "metal": 0.4, "rough": 0.4},
+        {"geo": {"type": "sphere", "r": 0.32},
+         "pos": [0.0, 0.0, 2.75], "color": FLESH, "rough": 0.55},
+        {"geo": {"type": "box", "size": [0.78, 0.88, 1.05], "bevel": 0.32},
+         "pos": [0.12, 0.08, -0.35], "color": FLESH, "rough": 0.55},
+        {"geo": {"type": "box", "size": [0.28, 0.22, 0.34], "bevel": 0.08},
+         "pos": [0.0, -0.22, 2.55], "color": [0.90, 0.78, 0.70], "rough": 0.45},
     ],
 ))
 
-# Illustrative compute board in the left temple (Samsung: Snapdragon AR1 Gen1).
-parts.append(part(
-    "soc", {"type": "box", "size": [0.30, 1.85, 0.42], "bevel": 0.04},
-    [0.10, 0.32, 0.16], [-5.80, 5.5, 0.85], metal=0.12, rough=0.55,
-    explode=[-8.5, 1.6, -3.2], at=0.87, fly=0.028,
-    sub=[
-        {"geo": {"type": "box", "size": [0.22, 0.55, 0.28], "bevel": 0.03},
-         "pos": [0.08, 0.15, 0.0], "color": [0.12, 0.12, 0.13], "metal": 0.45, "rough": 0.35},
-        {"geo": {"type": "box", "size": [0.10, 0.18, 0.14], "bevel": 0.02},
-         "pos": [0.12, -0.55, 0.08], "color": [0.75, 0.62, 0.22], "metal": 0.85, "rough": 0.28},
-    ],
-))
-
-# Tiny mic under the left rim (placement estimated).
-parts.append(part(
-    "mic", {"type": "cyl", "r": 0.10, "h": 0.16},
-    [0.15, 0.15, 0.16], [-4.6, -0.22, -1.85], metal=0.4, rough=0.35, rot=[90, 0, 0],
-    explode=[-4.2, -4.8, -3.5], at=0.875, fly=0.025,
-))
-
-# Touch zone on the right temple — pulses when "tapped" in the hook.
-parts.append(part(
-    "touch", {"type": "box", "size": [0.18, 1.6, 0.42], "bevel": 0.08},
-    [0.16, 0.16, 0.17], [6.05, 3.6, 0.85], metal=0.12, rough=0.38,
-    explode=[7.2, -0.8, 2.8], at=0.848, fly=0.025,
-    emit=[0.55, 0.72, 1.0], emitStrength=0,
-))
-
-# Hook: tap pulse, then a brief camera wink.
-tap = [[0.00, 0.0], [0.012, 0.0], [0.018, 1.4], [0.032, 0.15], [0.10, 0.0], [1.0, 0.0]]
-wink = [[0.00, 0.0], [0.010, 0.0], [0.016, 1.1], [0.024, 0.0], [1.0, 0.0]]
+# Hook: finger slides in, temple pulses, camera LED winks.
+tap = [[0.00, 0.0], [0.014, 0.0], [0.020, 1.5], [0.034, 0.12], [0.10, 0.0], [1.0, 0.0]]
+wink = [[0.00, 0.0], [0.010, 0.0], [0.016, 1.2], [0.024, 0.15], [1.0, 0.15]]
+finger_in = [
+    [0.00, [2.4, -2.2, 1.6]],
+    [0.012, [1.0, -0.9, 0.6]],
+    [0.020, [0.05, -0.05, 0.02]],
+    [0.028, [0.0, 0.0, 0.0]],
+    [1.00, [0.0, 0.0, 0.0]],
+]
 actions = [
+    {"parts": ["finger"], "move": finger_in, "ease": "sine"},
     {"parts": ["touch"], "emit": tap},
-    {"parts": ["camera"], "emit": wink},
+    {"parts": ["cam_led"], "emit": wink},
 ]
 
-# Glasses extend +Y; look toward the visual center around y=3.5
 cam = {
     "keys": [
-        [0.00,  [3.8, -20.5, 4.2], [0.15, 3.2, 0.40]],
-        [0.028, [3.8, -20.5, 4.2], [0.15, 3.2, 0.40]],
-        [0.055, [4.6, -25.5, 3.8], [0.15, 3.4, 0.45]],
-        [0.16,  [5.0, -29.5, 4.0], [0.10, 3.5, 0.50]],
-        [0.32,  [4.6, -28.0, 3.6], [0.10, 3.4, 0.45]],
-        [0.46,  [7.4, -16.0, 2.6], [6.1, 0.15, 0.20]],
-        [0.60,  [-3.2, -20.5, 2.4], [-5.6, 5.5, 0.85]],
-        [0.74,  [8.2, -18.5, 1.8], [5.8, 6.4, 0.50]],
-        [0.88,  [4.2, -22.0, 4.0], [0.15, 3.3, 0.40]],
-        [0.95,  [3.8, -20.5, 4.2], [0.15, 3.2, 0.40]],
-        [1.00,  [3.8, -20.5, 4.2], [0.15, 3.2, 0.40]],
+        [0.00,  [5.8, -15.2, 3.6], [1.4, 2.2, 0.45]],
+        [0.028, [5.8, -15.2, 3.6], [1.4, 2.2, 0.45]],
+        [0.055, [5.0, -23.5, 3.6], [0.25, 3.0, 0.50]],
+        [0.16,  [5.4, -27.5, 3.8], [0.2, 3.2, 0.50]],
+        [0.32,  [5.0, -26.0, 3.4], [0.2, 3.0, 0.45]],
+        [0.46,  [7.0, -15.5, 2.4], [5.5, 0.1, 0.25]],
+        [0.60,  [-3.4, -19.5, 2.2], [-5.5, 4.6, 0.85]],
+        [0.74,  [8.0, -17.5, 1.6], [5.7, 5.4, 0.50]],
+        [0.88,  [4.6, -20.5, 3.6], [0.3, 2.9, 0.45]],
+        [0.95,  [5.8, -15.2, 3.6], [1.4, 2.2, 0.45]],
+        [1.00,  [5.8, -15.2, 3.6], [1.4, 2.2, 0.45]],
     ],
     "ease": "sine",
 }
 
 obj = {
-    "_doc": "generic intelligent eyewear, no brand/logo/text; tools/obj_ai_glasses.py; 1 unit = 10 mm; camera/speakers official, internal layout illustrative",
+    "_doc": "generic wayfarer-like smart glasses, no brand; tools/obj_ai_glasses.py; 1 unit = 10 mm",
     "master_seconds": T,
     "bg": list(CREAM),
-    "env": 0.95,
+    "env": 1.05,
     "lens": 40,
     "near": 0.15,
-    "view_offset": 0.18,
-    "hero_look_down": 0.08,
-    "hero_tilt": 12,
-    "hero_yaw": 18,
-    "hero_dolly": 1.20,
-    "hemi": 0.50,
+    "view_offset": 0.16,
+    "hero_look_down": 0.10,
+    "hero_tilt": 10,
+    "hero_yaw": 32,
+    "hero_dolly": 1.10,
+    "hemi": 0.46,
     "lights": [
-        [[6, -8, 9], 2.20, [1.0, 0.97, 0.92]],
-        [[-6, -3, 3], 0.90, [0.72, 0.82, 1.0]],
-        [[5, 9, 6], 2.50, [1.0, 0.98, 0.94]],
-        [[-5, 7, 5], 1.45, [0.70, 0.80, 1.0]],
+        [[6, -8, 9], 2.25, [1.0, 0.97, 0.92]],
+        [[-6, -3, 3], 0.95, [0.72, 0.82, 1.0]],
+        [[5, 9, 6], 2.55, [1.0, 0.98, 0.94]],
+        [[-5, 7, 5], 1.50, [0.70, 0.80, 1.0]],
     ],
-    "contact_shadow": {"pos": [0, 4.0, -2.5], "size": [16, 14], "opacity": 0.14, "color": list(SHADOW)},
+    "contact_shadow": {"pos": [0, 3.6, -2.4], "size": [16, 14], "opacity": 0.14, "color": list(SHADOW)},
     "timeline": {"overshoot": 1.4, "float": 0, "float_cycles": 2, "pulse": 0.03,
                  "shake": 0, "ghost": True, "ghost_scale": 0.35, "ghost_alpha0": 0.48},
     "intro": {"start": 1.2 / T, "end": 2.15 / T, "stagger": 0.28},
-    "root": {"rot_deg": [8, 0, -16]},
+    "root": {"rot_deg": [6, 0, -14]},
     "parts": parts,
     "actions": actions,
     "camera": cam,
     "stage": {"bloom": False},
     "parts_index": {
-        "rim_shell_L": "left front rim (ghost)",
-        "rim_shell_R": "right front rim (ghost)",
-        "lens_L": "left lens (clear, no brand etch)",
+        "rim_shell_L": "left wayfarer acetate rim (ghost)",
+        "rim_shell_R": "right wayfarer acetate rim (ghost)",
+        "lens_L": "left rounded lens",
         "bridge_shell": "bridge",
-        "temple_shell_L": "left temple / arm (ghost)",
-        "temple_shell_R": "right temple / arm (ghost)",
-        "camera": "built-in camera (Samsung Unpacked; placement estimated)",
-        "speaker_L": "over-ear speaker grille (Google; placement estimated)",
+        "temple_shell_L": "left temple, thick at hinge, taper to ear",
+        "temple_shell_R": "right temple",
+        "camera": "front-corner camera lens dot",
+        "cam_led": "status LED beside the camera",
+        "speaker_L": "speaker grille slot near the ear",
         "battery": "illustrative temple battery",
-        "soc": "illustrative compute board (Samsung names Snapdragon AR1 Gen1)",
-        "touch": "temple touch zone (Google: tap the side of the frame)",
-        "mic": "illustrative microphone",
+        "soc": "illustrative compute board",
+        "touch": "temple touch zone (pulses on the hook tap)",
+        "finger": "index finger that taps the temple in the hook",
     },
 }
 
 out = Path(__file__).resolve().parents[1] / "shotlib/objects/ai_glasses.json"
 out.write_text(json.dumps(obj, indent=2))
-print("wrote", out, "parts", len(parts))
+print("wrote", out, "parts", len(parts), "rim pts", len(rim_pts))
