@@ -269,14 +269,43 @@ def enqueue(rec, now, dry=False):
     return line
 
 
+def describe_condition(cond):
+    cond = str(cond or "")
+    if cond == "earnings":
+        return "실적 발표일이에요"
+    m = re.fullmatch(r"below_([0-9.]+)", cond)
+    if m:
+        return f"{m.group(1)}달러 아래로 떨어졌어요"
+    m = re.fullmatch(r"down_([0-9.]+)pct_5d_high", cond)
+    if m:
+        return f"5일 고점 대비 {m.group(1)}% 이상 하락했어요"
+    m = re.fullmatch(r"down_([0-9.]+)pct", cond)
+    if m:
+        return f"전일 대비 {m.group(1)}% 이상 하락했어요"
+    m = re.fullmatch(r"form4_sale_.*", cond)
+    if m:
+        return "내부자 매도 공시가 나왔어요"
+    m = re.fullmatch(r"form_(.+)", cond)
+    if m:
+        return f"{m.group(1)} 공시가 나왔어요"
+    return cond
+
+
+def event_result(rec):
+    ticker = rec.get("ticker") or ""
+    line = f"{ticker}, {describe_condition(rec.get('condition'))}" if ticker else describe_condition(rec.get("condition"))
+    if rec.get("price") is not None:
+        ch = rec.get("change_pct")
+        chs = f" ({ch}%)" if ch is not None else ""
+        line += f" 현재 {rec['price']:.2f}달러{chs}"
+    return line
+
+
 def notify_event(rec, now, dry=False, notify=None):
     title = {"price": "매수 알림", "filing": "공시", "earnings": "실적"}.get(rec["kind"], rec["kind"])
-    result = f"{rec['ticker']} {rec['condition']}"
-    if rec.get("price") is not None:
-        result += f" ${rec['price']:.2f} ({rec.get('change_pct')}%)"
     item = {
         "status": NT.WARN, "title": title, "bot": "Routinizer", "action": title,
-        "result": result, "link": rec.get("url") or "", "todo": "확인",
+        "result": event_result(rec), "link": "", "todo": "확인",
         "kind": "buy_alert" if rec["kind"] == "price" else rec["kind"],
         "immediate": True,
     }
@@ -341,13 +370,22 @@ def schedule_xposts(day, folder, now, gap_h=XPOST_GAP_H):
     return out
 
 
+QC_KO = {"hashtag": "해시태그", "link": "링크", "cashtags": "캐시태그", "over_280": "글자 수"}
+
+
+def x_qc_result(it):
+    reasons = ", ".join(QC_KO.get(r, r) for r in (it.get("qc_reasons") or []) if r)
+    line = "오늘 올릴 X 글이 규칙을 어겼어요"
+    return f"{line} ({reasons})" if reasons else line
+
+
 def send_xpost_item(it, dry=False, notify=None):
     if it.get("sent"):
         return {"skipped": True}
     if not it.get("qc_ok"):
         item = {
             "status": NT.FAIL, "title": "X QC 실패", "bot": "Routinizer",
-            "action": "X QC", "result": f"{it.get('day')} {it.get('slot')} {','.join(it.get('qc_reasons') or [])}",
+            "action": "X QC", "result": x_qc_result(it),
             "kind": "qa_fail", "immediate": True, "todo": "본문 수정",
         }
         (notify or NT.notify)(item, dry_run=dry)

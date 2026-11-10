@@ -245,5 +245,87 @@ class T(unittest.TestCase):
 
 
 
+    def test_sanitize_strips_tech_and_keeps_deliverable_links(self):
+        NT = self.NT
+        messy = (
+            "렌더 실패 /home/box/routinizer/state/hs_016.mp4 commit 20f5d1a "
+            "ran `python3 rz_render.py --once` pid 501759\n"
+            "Traceback (most recent call last):\n"
+            '  File "/home/box/routinizer/repos/hidden-shorts-routinizer/routinizer/hidden_render_watch.py", line 12, in tick\n'
+            "    raise RuntimeError('boom')\n"
+            "RuntimeError: boom\n"
+            '{"elapsed_s": 12} https://github.com/been2531/hidden-shorts/commit/20f5d1a'
+        )
+        cleaned = NT.sanitize_result(messy)
+        self.assertNotIn("/home/box", cleaned)
+        self.assertNotIn("20f5d1a", cleaned)
+        self.assertNotIn("`python3", cleaned)
+        self.assertNotIn("rz_render.py", cleaned)
+        self.assertNotIn("pid 501759", cleaned)
+        self.assertNotIn("Traceback", cleaned)
+        self.assertNotIn("hidden_render_watch.py", cleaned)
+        self.assertNotIn("elapsed_s", cleaned)
+        self.assertNotIn("github.com", cleaned)
+        self.assertIn("렌더 실패", cleaned)
+        self.assertLessEqual(len([ln for ln in cleaned.splitlines() if ln.strip()]), 3)
+
+        t = NT.format_message(NT.FAIL, "업로드 실패", "Hidden Systems", "업로드",
+                              when=self.now,
+                              result="hs_016 failed /workspace/next6/out.mp4 sha 20f5d1aabb\nline2\nline3\nline4\nline5",
+                              link="https://github.com/been2531/hidden-shorts/commit/20f5d1a",
+                              todo="로그 확인 `tail -f logs/x.log`")
+        self.assertIn("❌ 실패 업로드 실패", t)
+        self.assertNotIn("/workspace", t)
+        self.assertNotIn("20f5d1aabb", t)
+        self.assertNotIn("github.com", t)
+        self.assertNotIn("링크:", t)
+        self.assertNotIn("`tail", t)
+        self.assertNotIn("logs/x.log", t)
+        result_block = t.split("결과:", 1)[1].split("할 일:", 1)[0]
+        self.assertLessEqual(len([ln for ln in result_block.splitlines() if ln.strip()]), 3)
+        self.assertIn("외 2건", result_block)
+
+        keep = NT.format_message(NT.OK, "업로드", "Hidden Systems", "업로드",
+                                 when=self.now, result="hs_016 영상을 올렸어요",
+                                 link="https://youtu.be/abcdefghijk")
+        self.assertIn("링크: https://youtu.be/abcdefghijk", keep)
+        for url in (
+            "https://youtube.com/watch?v=abcdefghijk",
+            "https://youtube.com/shorts/abcdefghijk",
+            "https://www.instagram.com/p/AbCdef12345/",
+            "https://x.com/foo/status/1234567890",
+            "https://twitter.com/foo/status/1234567890",
+            "https://www.tiktok.com/@u/video/123",
+            "https://x.com/intent/tweet?text=hello",
+        ):
+            self.assertEqual(NT.sanitize_link(url), url, url)
+        self.assertEqual(NT.sanitize_link("https://studio.youtube.com/video/abc/edit"), "")
+        self.assertEqual(NT.sanitize_link("https://finance.yahoo.com/quote/ONDS"), "")
+        self.assertEqual(NT.sanitize_link("file:///home/box/routinizer/state/x.json"), "")
+
+        again = NT.sanitize_outgoing(keep)
+        self.assertEqual(again, keep)
+
+    def test_item_from_alert_and_weekly_are_plain(self):
+        NT = self.NT
+        item = NT.item_from_alert({
+            "kind": "render_fail", "severity": "error",
+            "key": "hs_016:20f5d1aabbcc",
+            "message": "failed /home/box/routinizer/logs/hidden_render.log pid 12",
+            "watcher": "hidden_render_watch",
+        })
+        self.assertEqual(item["title"], "렌더 실패")
+        self.assertIn("hs_016", item["result"])
+        self.assertNotIn("/home/box", item["result"])
+        self.assertNotIn("pid", item["result"])
+        self.assertNotIn("20f5d1aabbcc", item["result"])
+
+        weekly = NT.compose_weekly(now=self.now)
+        self.assertIn("주간 성과", weekly)
+        self.assertNotIn("/workspace", weekly)
+        self.assertNotIn("weekly_summary", weekly)
+        self.assertNotIn("파일 없음", weekly)
+        self.assertNotIn("json", weekly.lower())
+
 if __name__ == "__main__":
     unittest.main()

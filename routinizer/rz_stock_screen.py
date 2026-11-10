@@ -964,6 +964,22 @@ def check_guidance(http, cik, filings):
     return hit, urls
 
 
+def owner_result_line(payload):
+    """Plain Korean 1–3 line screen summary for Telegram (no paths or counts jargon)."""
+    results = (payload or {}).get("results") or []
+    meta = (payload or {}).get("meta") or {}
+    growth = [r.get("ticker") for r in results if r.get("kind") == "growth" and r.get("ticker")]
+    preboom = [r.get("ticker") for r in results if r.get("kind") == "preboom" and r.get("ticker")]
+    n_g = meta.get("growth_count", len(growth))
+    n_p = meta.get("preboom_count", len(preboom))
+    lines = [f"성장주 {n_g}개, 프리붐 {n_p}개를 추렸어요."]
+    if growth:
+        lines.append("상위 성장주: " + ", ".join(growth[:5]))
+    if preboom:
+        lines.append("상위 프리붐: " + ", ".join(preboom[:5]))
+    return "\n".join(lines)
+
+
 def notify_result(ok, result, link="", todo="", dry=False, notify=None):
     item = {
         "status": NT.OK if ok else NT.FAIL,
@@ -972,7 +988,7 @@ def notify_result(ok, result, link="", todo="", dry=False, notify=None):
         "action": "주간 종목 스크리닝",
         "result": result,
         "link": link or "",
-        "todo": todo if todo else ("" if ok else "로그 확인"),
+        "todo": todo if todo else ("" if ok else "다시 확인"),
         "kind": "stock_screen_ready" if ok else "other_fail",
         "immediate": not ok,
     }
@@ -1397,7 +1413,7 @@ def tick(dry=False, once=False, no_notify=False, now=None, notify=None, http=Non
         rz.log(NAME, "ERROR", msg)
         heartbeat({"result": "error", "error": msg})
         if not no_notify:
-            notify_result(False, msg, dry=dry, notify=notify)
+            notify_result(False, "주간 종목 스크리닝에 실패했어요.", todo="다시 확인", dry=dry, notify=notify)
         raise
     if not dry and wk:
         st["last_week"] = wk
@@ -1406,7 +1422,7 @@ def tick(dry=False, once=False, no_notify=False, now=None, notify=None, http=Non
         rz.atomic_write_json(state_path, st)
     heartbeat({"result": "ok", "file": rec["path"], "count": rec["payload"]["meta"]["output_count"]})
     if not no_notify:
-        notify_result(True, rec["result_line"], dry=dry, notify=notify)
+        notify_result(True, owner_result_line(rec["payload"]), dry=dry, notify=notify)
     return rec
 
 

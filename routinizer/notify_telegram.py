@@ -11,6 +11,13 @@ logged, or committed.
   notify_telegram.py weekly [--dry-run]
   notify_telegram.py retry-fallback [--dry-run]
 
+Owner-facing wording (중현 님 2026-11-10): no technical details — no file
+paths, commit hashes, logs, commands, stack traces, process ids, JSON keys,
+or script names. Results are 1–3 short Korean lines of the key outcome only.
+Links are only deliverables 중현 님 opens directly (YouTube / Shorts, Instagram,
+X or Twitter posts, TikTok, and X intent). A sanitizer is applied to every
+field, including the 21:00 digest and Monday weekly summary, as a safety net.
+
 Send immediately (explicit item["immediate"] or should_send_now):
   every ❌ 실패 and 🙋 결정 필요;
   X intent links (x.com/intent) as the single line "X에 바로 올리기: {URL}" (no preview);
@@ -84,18 +91,272 @@ ASK_HINT = re.compile(r"approval|승인|thumb_needed|결정", re.I)
 KO_TITLE = {
     "qa_fail": "QC 실패", "upload_failed": "업로드 실패", "upload_refused": "업로드 거부",
     "render_fail": "렌더 실패", "other_fail": "작업 실패", "bad_storyboard": "스토리보드 거부",
-    "watcher_crashloop": "워처 반복 충돌", "disk_critical": "디스크 부족",
+    "watcher_crashloop": "작업 반복 중단", "disk_critical": "디스크 부족",
     "token_expired": "토큰 만료", "gmail_token_expired": "메일 토큰 만료",
     "episode_ready": "에피소드 준비", "gf_episode_ready": "GlobeFlip 준비",
     "auto_uploaded": "업로드", "scheduled": "예약", "weekly_stats_ready": "주간 통계",
     "thumb_needed": "썸네일 필요", "thumb_changed_needs_reapproval": "썸네일 재승인",
     "approval_stale": "승인 만료", "approval_needed": "승인 필요",
     "rig3d_ready_for_review": "GymForm 검토", "rig3d_needs_ai": "GymForm QC 실패",
-    "watcher_error": "워처 오류", "watcher_restarted": "워처 재시작",
+    "watcher_error": "작업 오류", "watcher_restarted": "작업 재시작",
     "ggt_template_drift": "템플릿 불일치",
     "cover_needed": "커버 필요", "published": "공개", "buy_alert": "매수 알림",
     "x_intent": "X 업로드", "x_post": "X 업로드",
 }
+
+# --- owner-facing sanitizer (safety net for every Telegram field) ---
+ABS_PATH_RE = re.compile(
+    r"(?:(?<=^)|(?<=[\s=:'\"`(\[]))"
+    r"(?:"
+    r"/(?:home|workspace|cursor|tmp|var|usr|opt|root|etc|proc|data|mnt|media)(?:/[^\s,;:'\")\]]+)+"
+    r"|/(?:[\w.-]+/){1,}[\w.-]+"
+    r"|[A-Za-z]:\\[^\s,;:'\")\]]+"
+    r"|~(?:/[^\s,;:'\")\]]+)+"
+    r")"
+)
+REL_PATH_RE = re.compile(
+    r"(?:(?<=^)|(?<=[\s=:'\"`(\[]))"
+    r"(?:\.\./|\./)[^\s,;:'\")\]]+"
+    r"|(?:state|logs|repos|routinizer|uploads|dryrun|oauth|locks|ai_queue|flipcut)"
+    r"/[^\s,;:'\")\]]+"
+)
+FILE_RE = re.compile(
+    r"\b[\w.-]+\.(?:py|sh|bash|zsh|jsonl?|ya?ml|log|cfg|ini|toml|md|txt|csv|xml|html?|pth|pid)\b",
+    re.I,
+)
+# Hashes with at least one hex letter, so CIKs / plain numbers stay.
+COMMIT_RE = re.compile(r"\b(?=[0-9a-fA-F]{7,40}\b)(?=[0-9a-fA-F]*[a-fA-F])[0-9a-fA-F]{7,40}\b")
+BACKTICK_RE = re.compile(r"`[^`]*`")
+PID_RE = re.compile(r"\b(?:pid|PID|process(?:\s+id)?)\s*[=:#]?\s*\d+\b|\bas pid \d+\b", re.I)
+JSON_KEY_RE = re.compile(r"""['\"][A-Za-z_][A-Za-z0-9_]*['\"]\s*:""")
+TRACE_LINE_RE = re.compile(
+    r"^\s*(?:Traceback \(most recent call last\):|"
+    r"File \".+\", line \d+|"
+    r"Caused by:|"
+    r"During handling of the above exception.*|"
+    r"(?:The above exception was the direct cause.*)|"
+    r"\s*at [\w$.]+\(.*\)|"
+    r"[\w.]+(?:Error|Exception|Warning): )"
+)
+EPISODE_RE = re.compile(r"\b(hs_\d{3,}|gf_[A-Za-z0-9_-]+)\b", re.I)
+RESULT_MAX_LINES = 3
+
+DELIVERABLE_HOSTS = {
+    "youtu.be": "video",
+    "youtube.com": "video",
+    "instagram.com": "post",
+    "x.com": "post",
+    "twitter.com": "post",
+    "tiktok.com": "post",
+}
+
+
+def _host(url):
+    m = re.match(r"https?://([^/]+)", (url or "").strip(), re.I)
+    if not m:
+        return ""
+    h = m.group(1).split("@")[-1].split(":")[0].lower()
+    if h.startswith("www."):
+        h = h[4:]
+    return h
+
+
+def is_allowed_link(url):
+    """True for deliverable YouTube/Instagram/X/TikTok links (incl. X intent)."""
+    url = (url or "").strip()
+    if not url.startswith("http://") and not url.startswith("https://"):
+        return False
+    host = _host(url)
+    if host.endswith(".tiktok.com"):
+        host = "tiktok.com"
+    kind = DELIVERABLE_HOSTS.get(host)
+    if not kind:
+        return False
+    path = url.split("://", 1)[1].split("/", 1)
+    path = "/" + (path[1] if len(path) > 1 else "")
+    path = path.split("?")[0].split("#")[0]
+    if host == "youtube.com":
+        return path.startswith(("/watch", "/shorts", "/live", "/embed"))
+    if host == "youtu.be":
+        return len(path) > 1
+    return True
+
+
+def sanitize_link(url):
+    url = (url or "").strip()
+    if not url:
+        return ""
+    url = url.split()[0]
+    return url if is_allowed_link(url) else ""
+
+
+def _is_traceback_line(line):
+    if TRACE_LINE_RE.match(line or ""):
+        return True
+    # Indented traceback frames: '    foo()' after a File line is dropped
+    # only when the line looks like a stack frame, not normal Korean text.
+    if re.match(r"^ {2,4}File ", line or ""):
+        return True
+    if re.match(r"^ {4}\S", line or "") and re.search(r"\(|, line \d+", line or ""):
+        return True
+    return False
+
+
+def _tidy(text):
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r" *\n *", "\n", text)
+    text = re.sub(r"\( *\)", "", text)
+    text = re.sub(r"\[ *\]", "", text)
+    text = re.sub(r" +([,.;:])", r"\1", text)
+    text = re.sub(r",{2,}", ",", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip(" \t,;:-")
+
+
+def sanitize_text(text):
+    """Drop paths, hashes, commands, tracebacks, pids, script names, JSON keys."""
+    text = rz.scrub(str(text or ""))
+    kept = [ln for ln in text.splitlines() if not _is_traceback_line(ln)]
+    text = "\n".join(kept)
+    saved = []
+
+    def _hold(m):
+        u = m.group(0).rstrip(".,;:)")
+        if is_allowed_link(u):
+            saved.append(u)
+            return f"\x00URL{len(saved) - 1}\x00"
+        return " "
+
+    text = URL_RE.sub(_hold, text)
+    text = BACKTICK_RE.sub(" ", text)
+    text = ABS_PATH_RE.sub(" ", text)
+    text = REL_PATH_RE.sub(" ", text)
+    text = FILE_RE.sub(" ", text)
+    text = PID_RE.sub(" ", text)
+    text = COMMIT_RE.sub(" ", text)
+    text = JSON_KEY_RE.sub(" ", text)
+    for i, u in enumerate(saved):
+        text = text.replace(f"\x00URL{i}\x00", u)
+    return _tidy(text)
+
+
+def sanitize_result(text):
+    text = sanitize_text(text)
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    if len(lines) > RESULT_MAX_LINES:
+        extra = len(lines) - RESULT_MAX_LINES
+        lines = lines[:RESULT_MAX_LINES]
+        lines[-1] = f"{lines[-1]} 외 {extra}건"
+    return "\n".join(lines)
+
+
+def sanitize_outgoing(text):
+    """Last-pass cleaner for a fully formatted message (or X intent line)."""
+    text = (text or "").strip()
+    if text.startswith("X에 바로 올리기"):
+        rest = text.split(":", 1)[1].strip() if ":" in text else ""
+        link = sanitize_link(rest.split()[0] if rest else "")
+        return f"X에 바로 올리기: {link}" if link else "X에 바로 올리기"
+    lines = text.splitlines()
+    out, i = [], 0
+    while i < len(lines):
+        ln = lines[i]
+        if ln.startswith("링크:"):
+            url = sanitize_link(ln.split(":", 1)[1].strip() if ":" in ln else "")
+            if url:
+                out.append(f"링크: {url}")
+            i += 1
+            continue
+        if ln.startswith("결과:"):
+            block = [ln.split(":", 1)[1] if ":" in ln else ""]
+            i += 1
+            while i < len(lines) and not lines[i].startswith("링크:") and not lines[i].startswith("할 일:"):
+                block.append(lines[i])
+                i += 1
+            cleaned = sanitize_result("\n".join(block)) or "-"
+            first, *rest = cleaned.split("\n")
+            out.append(f"결과: {first}")
+            out.extend(rest)
+            continue
+        out.append(sanitize_text(ln))
+        i += 1
+    return "\n".join(out).strip()
+
+
+def public_label(rec):
+    """A short owner-facing id (hs_016, spain) or '' — never a path or hash."""
+    key = str(rec.get("key") or "")
+    msg = str(rec.get("message") or rec.get("text") or "")
+    blob = f"{key} {msg}"
+    m = EPISODE_RE.search(blob)
+    if m:
+        return m.group(1)
+    skip = {"globeflip", "hidden", "gymform", "hs", "hidden_systems", "flipcut", "routinizer"}
+    for p in re.split(r"[:/]", key):
+        p = p.strip()
+        if not p or p.lower() in skip:
+            continue
+        if COMMIT_RE.fullmatch(p) or FILE_RE.search(p) or "/" in p:
+            continue
+        if EPISODE_RE.fullmatch(p):
+            return p
+        if re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{1,40}", p):
+            return p
+    return ""
+
+
+def humanize_result(rec):
+    """1–3 short Korean lines from an alert record, without technical details."""
+    kind = str(rec.get("kind") or "")
+    label = public_label(rec)
+    named = (f"{label} " if label else "")
+
+    def _disk():
+        raw = sanitize_text(str(rec.get("message") or ""))
+        if "여유" in raw or "디스크" in raw or "가득" in raw:
+            return raw if raw else "저장 공간이 부족해요"
+        return "저장 공간이 부족해요"
+
+    templates = {
+        "episode_ready": f"{named}영상이 준비됐어요".strip(),
+        "gf_episode_ready": f"{label} 영상이 준비됐어요" if label else "GlobeFlip 영상이 준비됐어요",
+        "auto_uploaded": f"{named}영상을 올렸어요".strip(),
+        "scheduled": f"{named}영상을 예약했어요".strip(),
+        "published": f"{named}영상이 공개됐어요".strip(),
+        "cover_needed": f"{named}커버가 필요해요".strip(),
+        "qa_fail": f"{named}QC를 통과하지 못했어요".strip(),
+        "render_fail": f"{named}영상 만들기에 실패했어요".strip(),
+        "upload_failed": f"{named}업로드에 실패했어요".strip(),
+        "upload_refused": f"{named}업로드가 거부됐어요".strip(),
+        "bad_storyboard": f"{named}스토리보드가 거부됐어요".strip(),
+        "other_fail": "작업에 실패했어요",
+        "watcher_crashloop": "작업이 반복해서 멈춰서 재시작을 멈췄어요",
+        "watcher_restart_failed": "작업을 다시 시작하지 못했어요",
+        "watcher_restarted": "작업을 다시 시작했어요",
+        "watcher_error": "작업 중 오류가 났어요",
+        "disk_critical": _disk(),
+        "token_expired": "로그인이 만료됐어요",
+        "gmail_token_expired": "메일 로그인이 만료됐어요",
+        "gmail_token_missing": "메일 로그인이 필요해요",
+        "gmail_token_refresh_failed": "메일 로그인 갱신에 실패했어요",
+        "gmail_token_scope": "메일 로그인 권한이 부족해요",
+        "thumb_needed": "썸네일이 필요해요",
+        "thumb_changed_needs_reapproval": "썸네일이 바뀌어서 다시 승인이 필요해요",
+        "approval_stale": f"{named}승인 후 내용이 바뀌었어요".strip(),
+        "approval_needed": "승인이 필요해요",
+        "rig3d_ready_for_review": "GymForm 결과를 확인할 수 있어요",
+        "rig3d_needs_ai": "GymForm QC를 통과하지 못했어요",
+        "weekly_stats_ready": "주간 통계가 나왔어요",
+        "ggt_template_drift": "템플릿이 달라졌어요",
+        "webgl_unavailable": "화면 구성에 문제가 있어요",
+        "thumb_reset_failed": "썸네일 설정에 실패했어요",
+        "thumb_set_quota": "썸네일 설정 한도를 넘었어요",
+        "thumb_set_failed": "썸네일 설정에 실패했어요",
+    }
+    if kind in templates:
+        return templates[kind]
+    raw = sanitize_result(str(rec.get("message") or rec.get("text") or ""))
+    return raw or (KO_TITLE.get(kind) or "알림")
 
 
 def _state_path(*parts):
@@ -186,6 +447,12 @@ def format_message(status, title, bot, action, when=None, result="", link="", to
     if when.tzinfo is None:
         when = when.replace(tzinfo=KST)
     when = when.astimezone(KST)
+    title = sanitize_text(title)
+    bot = sanitize_text(bot) or "Routinizer"
+    action = sanitize_text(action)
+    result = sanitize_result(result)
+    link = sanitize_link(link)
+    todo = sanitize_text(todo)
     lines = [
         f"{status} {title}".strip(),
         f"봇: {bot}",
@@ -247,7 +514,7 @@ def item_from_alert(rec, now=None, st=None):
         return None
     kind = str(rec.get("kind") or "")
     title = KO_TITLE.get(kind, kind or "알림")
-    result = rz.scrub(str(rec.get("message") or rec.get("text") or title))[:240]
+    result = humanize_result(rec)
     todo = ""
     if status == FAIL and AUTH_RE.search(f"{kind} {result}"):
         todo = "토큰 재인증"
@@ -371,7 +638,7 @@ def _http(req, timeout=30):
 
 def send_text(text, dry_run=False, creds=None, disable_preview=False):
     """POST sendMessage. Never logs token or chat_id. Retries 429/5xx; else queues."""
-    text = (text or "").strip()
+    text = sanitize_outgoing((text or "").strip())
     if len(text) > MAX_LEN:
         text = text[:MAX_LEN - 20] + "\n…(잘림)"
     if dry_run:
@@ -518,36 +785,68 @@ def _latest_weekly_summary():
     return json.load(open(paths[-1], encoding="utf-8")) if paths else None, (paths[-1] if paths else None)
 
 
+def _short_date(s):
+    s = str(s or "")
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", s)
+    if m:
+        return f"{int(m.group(2))}/{int(m.group(3))}"
+    return s
+
+
+def _pct(v):
+    try:
+        n = float(v)
+    except (TypeError, ValueError):
+        return ""
+    if n > 0:
+        return f"+{n:g}%"
+    return f"{n:g}%"
+
+
 def compose_weekly(now=None):
     now = now or dt.datetime.now(KST)
     parts = []
-    summary, path = _latest_weekly_summary()
+    summary, _path = _latest_weekly_summary()
     if summary:
         t = (summary.get("totals") or {})
-        cur, prev, pct = t.get("this") or {}, t.get("prev") or {}, t.get("change_pct") or {}
+        cur, pct = t.get("this") or {}, t.get("change_pct") or {}
         week = summary.get("week") or {}
         top = (summary.get("top_videos_this_week") or [{}])[0]
-        parts.append(
-            f"GlobeFlip {week.get('startDate', '')}~{week.get('endDate', '')} "
-            f"조회 {cur.get('views')} (전주 {prev.get('views')}, {pct.get('views')}%) "
-            f"구독+{cur.get('subscribersGained')} 좋아요 {cur.get('likes')} "
-            f"평균시청 {cur.get('averageViewPercentage')}% "
-            f"상위 {(top.get('title') or '')[:40]} {top.get('week_views')}"
-        )
+        span = f"{_short_date(week.get('startDate'))}~{_short_date(week.get('endDate'))}".strip("~")
+        line = f"GlobeFlip {span} 조회 {cur.get('views', 0)}"
+        ch = _pct(pct.get("views"))
+        if ch:
+            line += f" (전주 대비 {ch})"
+        bits = []
+        if cur.get("subscribersGained") is not None:
+            bits.append(f"구독 {cur.get('subscribersGained'):+d}" if isinstance(cur.get("subscribersGained"), int)
+                        else f"구독 {cur.get('subscribersGained')}")
+        if cur.get("likes") is not None:
+            bits.append(f"좋아요 {cur.get('likes')}")
+        if cur.get("averageViewPercentage") is not None:
+            bits.append(f"평균 시청 {cur.get('averageViewPercentage')}%")
+        if bits:
+            line += ", " + ", ".join(bits)
+        parts.append(line)
+        title = sanitize_text((top.get("title") or "").strip())
+        if title:
+            views = top.get("week_views")
+            parts.append(f"이번 주 상위: {title[:40]}" + (f" {views}회" if views is not None else ""))
     hs = {}
     try:
         hs = json.load(open(os.path.join(ROOT, "state", "hidden_slot_stats.json"), encoding="utf-8"))
     except (OSError, ValueError):
         hs = {}
     if hs.get("summary"):
-        parts.append(hs["summary"])
+        s = sanitize_text(hs["summary"])
+        if s:
+            parts.append(s)
     else:
         vids = hs.get("videos") or {}
         n_pub = sum(1 for v in vids.values() if v.get("privacyStatus") == "public")
-        n_ex = sum(1 for v in vids.values() if v.get("excluded"))
-        parts.append(f"Hidden Systems 추적 {len(vids)}편 공개확인 {n_pub} 회전제외 {n_ex}")
+        parts.append(f"Hidden Systems 추적 {len(vids)}편, 공개 {n_pub}편")
     if not parts:
-        parts.append("주간 통계 파일 없음")
+        parts.append("이번 주 통계가 아직 없어요")
     return format_message(OK, "주간 성과", "Routinizer", "채널 주간 요약",
                           when=now, result="\n".join(parts))
 

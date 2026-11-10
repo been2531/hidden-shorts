@@ -4,7 +4,9 @@ Reads NEW lines of alerts.jsonl + state/alerts_for_routinizer.jsonl (byte cursor
 starts at the end, history is never notified). Maps each alert through notify_telegram:
   ❌ 실패 / 🙋 결정 필요 -> send immediately (one message each)
   ✅ 완료 / ⚠️ 주의 -> queue, flushed as one daily digest at 21:00 KST (one line per bot)
-Weekly per-channel performance summary on Monday 21:00 KST (GlobeFlip weekly_summary_*.json + hidden_slot_stats).
+Weekly per-channel performance summary on Monday 21:00 KST.
+Telegram wording is owner-facing only (no paths, commits, commands, or logs);
+notify_telegram sanitizes every field including the digest and weekly summary.
 Gmail (rz_notify_mail) and serious_for_chat writes are disabled, not deleted.
 Skipped: dry_run lines, watcher_reloaded, single watcher_restarted, mail:false.
 Dedupe by kind:key. Bodies pass rz_common.scrub (no tokens).

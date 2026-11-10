@@ -225,10 +225,24 @@ def stale_report(now, st, stale_s=STALE_S):
     return found
 
 
+def queue_label(path):
+    p = str(path or "").lower()
+    if "stock_manager" in p or "notify_stock" in p:
+        return "종목 알림"
+    if "globeflip" in p:
+        return "GlobeFlip"
+    if "hidden" in p:
+        return "Hidden Systems"
+    if "gymform" in p or "fitness" in p:
+        return "GymForm"
+    return "대기 작업"
+
+
 def result_text(found):
     if not found:
         return "대기 항목 없음"
-    return ", ".join(f"{k} {v}" for k, v in sorted(found.items()))
+    bits = [f"{queue_label(k)} {v}건" for k, v in sorted(found.items())]
+    return "아직 끝나지 않은 작업이 있어요. " + ", ".join(bits)
 
 
 def send_usage_notice(title, found, dry=False, notify=None):
@@ -265,17 +279,24 @@ def usage_tick(now, st, dry=False, notify=None, stale_s=STALE_S):
 
 
 def notify_supervisor_event(ok, detail, dry=False, notify=None):
+    # `detail` is kept for the caller/logs; Telegram gets a plain Korean line only.
     if ok:
         item = {
-            "status": NT.WARN, "title": "supervisor 재시작", "bot": "Routinizer",
-            "action": "자동 재시작", "result": detail, "kind": "watcher_restarted",
+            "status": NT.WARN, "title": "자동 재시작", "bot": "Routinizer",
+            "action": "자동 재시작",
+            "result": "작업 관리가 멈춰 있어서 다시 시작했어요.",
+            "kind": "watcher_restarted",
             "todo": "없음",
         }
         return (notify or NT.notify)(item, dry_run=dry)
+    crash = "crash loop" in str(detail or "").lower() or "restarts/h" in str(detail or "")
     item = {
-        "status": NT.FAIL, "title": "supervisor 재시작 실패", "bot": "Routinizer",
-        "action": "자동 재시작", "result": detail, "kind": "watcher_restart_failed",
-        "todo": "supervisor 로그 확인", "immediate": True,
+        "status": NT.FAIL, "title": "자동 재시작 실패", "bot": "Routinizer",
+        "action": "자동 재시작",
+        "result": ("작업 관리가 반복해서 멈춰서 재시작을 멈췄어요."
+                   if crash else "작업 관리를 다시 시작하지 못했어요."),
+        "kind": "watcher_restart_failed",
+        "todo": "상태 확인", "immediate": True,
     }
     return (notify or NT.notify)(item, dry_run=dry, force=True)
 
