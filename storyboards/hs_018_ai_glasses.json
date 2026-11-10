@@ -65,7 +65,7 @@
       "storyboards/hs_018_ai_glasses/ref_meta_case.jpg"
     ],
     "checked": true,
-    "notes": "Compared 1080 hook (assembled on generic answer sheet, LED blink), camera-close, and loop stills with Wikimedia Commons photos of Ray-Ban Meta Wayfarer (ref_meta_wayfarer.jpg, ref_meta_camera.jpg, ref_meta_speaker.jpg, ref_meta_case.jpg) plus earlier Samsung Newsroom refs. Reads as thick black acetate wayfarer: rectangular rims with a mild bottom taper, camera lens and status LED paired at the right top-outer hinge corner, speaker slit on the temple. No Ray-Ban / Meta / Samsung / Google / Gentle Monster / Warby Parker wordmarks or logos. Sheet is a generic OMR form, not an official CSAT paper. Battery and compute placement inside the arms remains illustrative."
+    "notes": "Compared 1080 hook (full glasses on a generic answer sheet, LED blink) and camera-close stills side-by-side with Wikimedia Commons Ray-Ban Meta Wayfarer photos (ref_meta_wayfarer.jpg, ref_meta_camera.jpg, ref_meta_speaker.jpg). Third likeness pass: trapezoid rims wider at the top with rounded corners (stronger bottom taper than the rectangular second pass, smaller radii than the hexagonal first pass), thick brow bar with acetate-matched depth (RIM_DEPTH 0.92), camera lens plus status LED on the front of the right top-outer hinge corner, temple arms visible. Hook camera pulled back and centered so the whole pair sits in frame on the sheet (no cropped temples). No Ray-Ban / Meta / Samsung / Google / Gentle Monster / Warby Parker wordmarks or logos. Sheet is a generic OMR form, not an official CSAT paper. Battery and compute placement inside the arms remains illustrative."
   },
   "format": {
     "name": "assembly",

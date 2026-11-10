@@ -36,11 +36,15 @@ def part(name, geo, color, pos, *, metal=0, rough=0.4, alpha=None, explode=None,
 
 
 def rounded_trap(w_top, w_bot, h, r=0.72, seg=6):
-    """Wayfarer-ish outline in shape XY (x right, y up). Clockwise from top-left."""
+    """Wayfarer outline in shape XY (x right, y up). Clockwise from top-left.
+    r may be a single radius or (tl, tr, br, bl) so the top-outer corner can stay squarer
+    than the more rounded bottom corners."""
     tl = (-w_top,  h / 2)
     tr = ( w_top,  h / 2)
     br = ( w_bot, -h / 2)
     bl = (-w_bot, -h / 2)
+    if isinstance(r, (int, float)):
+        r = (r, r, r, r)
     corners = [
         (tl, (1, 0), (0, -1)),   # after going right along top, then down the left? 
     ]
@@ -53,25 +57,20 @@ def rounded_trap(w_top, w_bot, h, r=0.72, seg=6):
 
     pts = []
     seq = [
-        # corner, from_pt, to_pt  — we'll compute inset + arc
-        (tl, bl, tr),
-        (tr, tl, br),
-        (br, tr, bl),
-        (bl, br, tl),
+        # corner, from_pt, to_pt, radius
+        (tl, bl, tr, r[0]),
+        (tr, tl, br, r[1]),
+        (br, tr, bl, r[2]),
+        (bl, br, tl, r[3]),
     ]
-    for (cx, cy), (px, py), (nx, ny) in seq:
+    for (cx, cy), (px, py), (nx, ny), rr in seq:
         # incoming vector (prev -> corner), outgoing (corner -> next)
         ix, iy = nrm(cx - px, cy - py)
         ox, oy = nrm(nx - cx, ny - cy)
-        # start of arc: back along incoming by r; end of arc: forward along outgoing by r
-        sx, sy = cx - ix * r, cy - iy * r
-        ex, ey = cx + ox * r, cy + oy * r
-        # perpendiculars to estimate center: incoming perp toward inside
-        # For clockwise, inside is to the right of incoming: (iy, -ix)
+        sx, sy = cx - ix * rr, cy - iy * rr
+        ex, ey = cx + ox * rr, cy + oy * rr
         cix, ciy = nrm(iy, -ix)
-        # center = start + r * inward_normal_of_incoming_edge
-        # incoming edge direction is (ix,iy); right-hand inward for clockwise is (iy, -ix)
-        mx, my = sx + cix * r, sy + ciy * r
+        mx, my = sx + cix * rr, sy + ciy * rr
         a0 = math.atan2(sy - my, sx - mx)
         a1 = math.atan2(ey - my, ex - mx)
         # sweep clockwise (decreasing angle) unless we must wrap
@@ -79,7 +78,7 @@ def rounded_trap(w_top, w_bot, h, r=0.72, seg=6):
             a1 -= 2 * math.pi
         for k in range(seg + 1):
             a = a0 + (a1 - a0) * (k / seg)
-            pts.append([mx + r * math.cos(a), my + r * math.sin(a)])
+            pts.append([mx + rr * math.cos(a), my + rr * math.sin(a)])
     return pts
 
 
@@ -89,17 +88,26 @@ parts = []
 def face_shape(pts):
     return [[x, -y] for x, y in pts]
 
-RIM_DEPTH = 0.80
+RIM_DEPTH = 0.92
 EYE_X = 3.15
-# Half-widths: wayfarer is a rounded rectangle, only a mild bottom taper.
-# Large corner radii turned the old outline into a hexagon.
-rim_pts = rounded_trap(2.52, 2.18, 3.02, r=0.38, seg=8)
-lens_pts = rounded_trap(2.04, 1.76, 2.34, r=0.30, seg=8)
+# Trapezoid wider at the top, rounded corners. Top-outer stays a bit squarer
+# (camera lives there); bottoms are rounder. Shared right-eye outline is
+# mirrored for the left eye so both outer corners match.
+# r = (tl, tr, br, bl). Right eye: tr is the top-outer corner.
+RIM_R = (0.44, 0.32, 0.58, 0.56)
+LENS_R = (0.36, 0.26, 0.48, 0.46)
+rim_pts_R = rounded_trap(2.64, 1.90, 3.12, r=RIM_R, seg=8)
+lens_pts_R = rounded_trap(2.12, 1.46, 2.42, r=LENS_R, seg=8)
+rim_pts_L = [[-x, y] for x, y in rim_pts_R]
+lens_pts_L = [[-x, y] for x, y in lens_pts_R]
 
-for side, x, ex in (("L", -EYE_X, -7.2), ("R", EYE_X, 7.2)):
+for side, x, ex, rim_pts, lens_pts in (
+    ("L", -EYE_X, -7.2, rim_pts_L, lens_pts_L),
+    ("R", EYE_X, 7.2, rim_pts_R, lens_pts_R),
+):
     parts.append(part(
         f"rim_shell_{side}",
-        {"type": "extrude", "shape": face_shape(rim_pts), "depth": RIM_DEPTH, "bevel": 0.10},
+        {"type": "extrude", "shape": face_shape(rim_pts), "depth": RIM_DEPTH, "bevel": 0.12},
         ACETATE, [x, 0.0, 0.12], metal=0.14, rough=0.13, rot=[-90, 0, 0],
         explode=[ex, -6.0, 0.5], at=0.80, fly=0.032, side="double", env_k=1.18,
         ghost=True,
@@ -114,15 +122,15 @@ for side, x, ex in (("L", -EYE_X, -7.2), ("R", EYE_X, 7.2)):
     ))
 
 parts.append(part(
-    "bridge_shell", {"type": "box", "size": [1.55, 0.52, 0.72], "bevel": 0.22},
-    ACETATE, [0.0, 0.10, 0.78], metal=0.14, rough=0.13,
+    "bridge_shell", {"type": "box", "size": [1.62, 0.70, 0.78], "bevel": 0.24},
+    ACETATE, [0.0, 0.12, 0.72], metal=0.14, rough=0.13,
     explode=[0.0, -5.0, 2.6], at=0.81, fly=0.03, ghost=True, env_k=1.16,
 ))
-# Continuous wayfarer brow line across the top of both rims.
-# Low, slim brow so it reads as the thick top of the rims, not a floating slab.
+# Thick continuous wayfarer brow, depth matched to the acetate rims so it
+# reads as the top of the frame rather than a paper-thin strip.
 parts.append(part(
-    "brow_shell", {"type": "box", "size": [8.15, 0.42, 0.34], "bevel": 0.16},
-    ACETATE, [0.0, 0.08, 1.52], metal=0.14, rough=0.13,
+    "brow_shell", {"type": "box", "size": [9.85, 0.90, 0.64], "bevel": 0.26},
+    ACETATE, [0.0, 0.08, 1.46], metal=0.14, rough=0.13,
     explode=[0.0, -6.2, 3.0], at=0.805, fly=0.03, ghost=True, env_k=1.16, side="double",
 ))
 for side, x in (("L", -0.72), ("R", 0.72)):
@@ -155,19 +163,20 @@ for side, x, sx in (("L", -5.72, -1), ("R", 5.72, 1)):
 
 # Camera lens + status LED together in a small housing at the right
 # top-outer hinge corner (forward-facing pair, no brand marks).
+# Camera + LED sit on the front of the right top-outer hinge corner.
 parts.append(part(
-    "cam_housing", {"type": "box", "size": [0.64, 0.30, 0.82], "bevel": 0.13},
-    ACETATE, [5.62, -0.40, 1.38], metal=0.14, rough=0.13,
+    "cam_housing", {"type": "box", "size": [0.78, 0.32, 0.88], "bevel": 0.14},
+    ACETATE, [5.70, -0.22, 1.50], metal=0.14, rough=0.13,
     explode=[3.5, -6.5, 3.0], at=0.848, fly=0.03, env_k=1.16,
 ))
 parts.append(part(
-    "camera", {"type": "cyl", "r": 0.14, "h": 0.10},
-    [0.06, 0.07, 0.08], [5.52, -0.54, 1.22], metal=0.45, rough=0.16, rot=[90, 0, 0],
+    "camera", {"type": "cyl", "r": 0.17, "h": 0.11},
+    [0.06, 0.07, 0.08], [5.58, -0.40, 1.36], metal=0.45, rough=0.16, rot=[90, 0, 0],
     explode=[3.6, -6.8, 3.2], at=0.85, fly=0.03, env_k=1.15,
 ))
 parts.append(part(
-    "cam_led", {"type": "cyl", "r": 0.075, "h": 0.08},
-    [0.78, 0.90, 0.96], [5.70, -0.52, 1.58], metal=0.18, rough=0.20, rot=[90, 0, 0],
+    "cam_led", {"type": "cyl", "r": 0.08, "h": 0.08},
+    [0.78, 0.90, 0.96], [5.80, -0.38, 1.66], metal=0.18, rough=0.20, rot=[90, 0, 0],
     explode=[3.5, -6.6, 3.5], at=0.852, fly=0.03,
     emit=[0.85, 0.96, 1.0], emitStrength=0,
 ))
@@ -253,9 +262,9 @@ extras = [
 
 cam = {
     "keys": [
-        [0.00,  [6.0, -21.4, 5.15], [0.55, 3.05, 0.08]],
-        [0.028, [6.0, -21.4, 5.15], [0.55, 3.05, 0.08]],
-        [0.055, [5.8, -25.0, 4.2], [0.3, 2.8, 0.45]],
+        [0.00,  [1.10, -26.8, 8.05], [0.20, 3.90, 1.35]],
+        [0.028, [1.10, -26.8, 8.05], [0.20, 3.90, 1.35]],
+        [0.055, [1.18, -25.2, 7.55], [0.22, 3.80, 1.28]],
         [0.16,  [6.0, -27.0, 4.4], [0.25, 3.0, 0.45]],
         [0.32,  [5.6, -26.0, 4.0], [0.25, 2.8, 0.40]],
         [0.46,  [6.4, -24.5, 3.4], [2.0, 1.4, 0.35]],
@@ -263,8 +272,8 @@ cam = {
         [0.74,  [4.6, -25.0, 3.8], [-1.2, 2.8, 0.45]],
         [0.775, [4.4, -25.4, 4.0], [-1.0, 2.8, 0.45]],
         [0.88,  [5.4, -26.0, 4.4], [0.25, 2.8, 0.40]],
-        [0.95,  [6.0, -21.4, 5.15], [0.55, 3.05, 0.08]],
-        [1.00,  [6.0, -21.4, 5.15], [0.55, 3.05, 0.08]],
+        [0.95,  [1.10, -26.8, 8.05], [0.20, 3.90, 1.35]],
+        [1.00,  [1.10, -26.8, 8.05], [0.20, 3.90, 1.35]],
     ],
     "ease": "sine",
 }
