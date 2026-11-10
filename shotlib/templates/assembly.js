@@ -330,7 +330,7 @@ function buildLiIonCell(ps, wrapMat, extraMats) {
   function makeHaloMat(gain) {
     const m = new THREE.MeshBasicMaterial({
       map: heatGlowTexture._tex, color: new THREE.Color(1.0, 0.45, 0.10),
-      transparent: true, opacity: 0, depthWrite: false,
+      transparent: true, opacity: 0, depthWrite: false, depthTest: false,
       blending: THREE.AdditiveBlending, toneMapped: false,
     });
     m.userData.heatHalo = true;
@@ -545,6 +545,8 @@ const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
 const FILL_LO = 1.14, FILL_HI = 1.32, FILL_AIM = 1.20;
 const ENGINE_REV = 'hs021-v16';
 const CAPTION_TOP = 1282 / 1920;          // caption band starts at y 1282 of 1920
+const CAPTION_MARGIN = 24 / 1920;         // keep product this far above the band
+const CAPTION_FIT = CAPTION_TOP - CAPTION_MARGIN;
 const PACK_HEIGHT_FILL = 0.725;           // of the area above the caption band
 const CUT_SCALE_CLAMP = 1.45;             // autoframe cap; encoded QA is 1.50
 const TARGET_NDC_Y = 1 - (SAFE_Y0 + SAFE_Y1);   // safe-box centre → NDC y = +0.28
@@ -647,7 +649,7 @@ function applyAutoFrame(S, parts, p, u, extras) {
     if (!q.holder || q.holder.visible === false) continue;
     let op = 0;
     (q.mats || []).forEach(m => { if (m && m.opacity > op) op = m.opacity; });
-    if (op < 0.08) continue;
+    if (op <= 0.08) continue;
     q.holder.updateWorldMatrix(true, true);
     _box.setFromObject(q.holder, true);
     if (_box.isEmpty()) continue;
@@ -660,7 +662,7 @@ function applyAutoFrame(S, parts, p, u, extras) {
     if (!e || !e.o || e.o.visible === false) continue;
     let op = 0;
     (e.mats || (e.m ? [e.m] : [])).forEach(m => { if (m && m.opacity > op) op = m.opacity; });
-    if (op < 0.08) continue;
+    if (op <= 0.08) continue;
     e.o.updateWorldMatrix(true, true);
     _box.setFromObject(e.o, true);
     if (_box.isEmpty()) continue;
@@ -911,7 +913,7 @@ function applyAutoFrame(S, parts, p, u, extras) {
     if (fill > fillHi) scale = fill / fillAim;
     else if (fill < fillLo) scale = fill / fillAim;
     const overflowW = Math.max(0, safe.x0 - pr.x0, pr.x1 - safe.x1);
-    const overflowH = Math.max(0, safe.y0 - pr.y0, pr.y1 - CAPTION_TOP * H);
+    const overflowH = Math.max(0, safe.y0 - pr.y0, pr.y1 - CAPTION_FIT * H);
     if (overflowW > 0 || overflowH > 0) {
       const extraW = pr.w + 2 * overflowW;
       const extraH = pr.h + 2 * overflowH;
@@ -963,7 +965,7 @@ function applyAutoFrame(S, parts, p, u, extras) {
       continue;
     }
     const overflowW = Math.max(0, safe.x0 - pr.x0, pr.x1 - safe.x1);
-    const overflowH = Math.max(0, safe.y0 - pr.y0, pr.y1 - CAPTION_TOP * H);
+    const overflowH = Math.max(0, safe.y0 - pr.y0, pr.y1 - CAPTION_FIT * H);
     const edgePad = 0.10 * W;
     const edgeHit = Math.max(0, edgePad - pr.x0, pr.x1 - (W - edgePad));
     let visEdge = 0;
@@ -987,7 +989,7 @@ function applyAutoFrame(S, parts, p, u, extras) {
       place(dist, center);
       const vr = projectPts(visPts);
       if (!(vr.w > 0.5 && vr.h > 0.5) || !vr.visN) break;
-      const capY = CAPTION_TOP * H;
+      const capY = CAPTION_FIT * H;
       const camUp = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1).normalize();
       const fov = ((cam.fov > 1 ? cam.fov : 40) * Math.PI) / 180;
       const halfH = dist * Math.tan(fov / 2);
@@ -1444,7 +1446,9 @@ function buildCamPlan(S, parts, p) {
 }
 
 function isHeatBeat(p) {
-  return /glow|heat|runaway|thermal/i.test(String((p && (p.shot_label || p.label)) || ''));
+  const beat = p && p._cam_beat;
+  const labels = [p && p.shot_label, p && p.label, beat && beat.label];
+  return labels.some(x => /glow|heat|runaway|thermal/i.test(String(x || '')));
 }
 
 function applyHeatAppearance(parts) {
@@ -1473,19 +1477,16 @@ function applyHeatAppearance(parts) {
       if (!m) return;
       if (m.userData && m.userData.heatHalo) {
         const gain = m.userData.haloGain == null ? 1 : m.userData.haloGain;
-        m.opacity = on ? Math.min(0.96, (0.55 + heatAmt * 0.42) * gain) : 0;
+        m.opacity = on ? Math.min(0.96, (0.62 + heatAmt * 0.38) * gain) : 0;
+        m.depthTest = false;
         return;
       }
       if (!on) return;
-      if (m.userData && m.userData.cellCap) {
-        m.emissive.setRGB(1.0, 0.22, 0.04);
-        m.emissiveIntensity = Math.max(heatAmt * 1.5, 2.6);
-        if (q.col0 && q.col0[j]) m.color.copy(q.col0[j]);
-      } else {
-        m.emissive.setRGB(1.0, 0.16, 0.03);
-        m.emissiveIntensity = Math.min(0.45, heatAmt * 0.28);
-        if (q.col0 && q.col0[j]) m.color.copy(q.col0[j]);
-      }
+      // Every cell material (wrap and cap) must read as hot orange so a
+      // top-down rack plate cannot hide the glow down to <2% of the frame.
+      m.emissive.setRGB(1.0, 0.24, 0.04);
+      m.emissiveIntensity = Math.max(heatAmt * 2.2, 3.2);
+      m.color.setRGB(1.0, 0.38, 0.08);
     });
   }
 }
@@ -2302,7 +2303,9 @@ export async function build(S, p) {
       // overlay. A non-heat beat (pcm_hold, cell_close, rack_hold, ...)
       // must not inherit a runaway tail or a breathing glow, or halo
       // discs fire and layout blobs / focus scale wobble.
-      if (/^cell\d+$/i.test(nm) && !isHeatBeat(p)) emit = 0;
+      // Keep this beat's own keyed emissive (heat_spread must not be
+      // cleared just because a neighbor shot reset cell glow).
+      if (/^cell\d+$/i.test(nm) && !isHeatBeat(p) && !(emit > 0.12)) emit = 0;
       const ex = 1 - e;
       const gK = T.ghost ? (T.ghost_scale ?? 0.35) : 1;
       q._smokeAmt = 0;

@@ -701,15 +701,34 @@ def _sample_scale(s):
     return None
 
 
-def _samples_for_beat(samples, beat):
+def _samples_for_beat(samples, beat, last=False):
+    """Samples whose u is in [u0, u1). The last beat also includes u1.
+
+    A sample exactly on a cut belongs to the incoming beat. Inclusive
+    u1 mixed the next shot's camera (often a new angle) into pack_turn
+    and pcm_hold and looked like a 14% centroid walk.
+    """
     u0, u1 = beat.get("u0"), beat.get("u1")
+    ang = beat.get("angle")
     rows = []
     for s in samples or []:
         u = s.get("u")
         if u is None:
             continue
-        if u0 is None or (float(u) + 1e-9 >= float(u0) and float(u) <= float(u1 if u1 is not None else 1) + 1e-9):
-            rows.append(s)
+        fu = float(u)
+        if u0 is not None and fu + 1e-9 < float(u0):
+            continue
+        if u1 is not None:
+            hi = float(u1)
+            if last:
+                if fu > hi + 1e-9:
+                    continue
+            elif fu + 1e-12 >= hi:
+                continue
+        planned = s.get("planned_angle")
+        if planned and ang and planned != ang:
+            continue
+        rows.append(s)
     return rows
 
 
@@ -779,7 +798,7 @@ def camera_path_check(plan):
     samples = list((plan or {}).get("samples") or [])
     if samples:
         for i, b in enumerate(beats):
-            rows_b = _samples_for_beat(samples, b)
+            rows_b = _samples_for_beat(samples, b, last=(i == len(beats) - 1))
             xys = [xy for s in rows_b if (xy := _sample_xy(s))]
             if len(xys) >= 2:
                 dx = max(p[0] for p in xys) - min(p[0] for p in xys)
@@ -796,8 +815,8 @@ def camera_path_check(plan):
                 continue
             if cur.get("angle") in {home, "front"}:
                 continue
-            prev_s = _samples_for_beat(samples, prev)
-            cur_s = _samples_for_beat(samples, cur)
+            prev_s = _samples_for_beat(samples, prev, last=False)
+            cur_s = _samples_for_beat(samples, cur, last=(i == len(beats) - 1))
             if not prev_s or not cur_s:
                 continue
             a, c = _sample_xy(prev_s[-1]), _sample_xy(cur_s[0])

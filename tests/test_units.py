@@ -465,6 +465,27 @@ def test_camera_path_check():
     st = camera_path_check(steady)
     assert st["ok"], st
 
+    # A sample sitting on the cut must not leak the next angle into this beat.
+    seam = {"home_angle": "front", "beats": [
+        {"idx": 0, "u0": 0.0, "u1": 0.5, "angle": "front", "move": "push-in", "justified": True,
+         "path": [{"pos": [0, -10, 2]}, {"pos": [0, -9.4, 2]}, {"pos": [0, -8.8, 2]}]},
+        {"idx": 1, "u0": 0.5, "u1": 0.9, "angle": "top", "move": "push-in", "justified": True,
+         "reason": "top shows focus 2.0x vs front",
+         "path": [{"pos": [0, 0, 10]}, {"pos": [0, 0, 9.4]}, {"pos": [0, 0, 8.8]}]},
+        {"idx": 2, "u0": 0.9, "u1": 1.0, "angle": "front", "move": "push-in", "justified": True,
+         "reason": "loop matches hook",
+         "path": [{"pos": [0, -10, 2]}, {"pos": [0, -9.4, 2]}, {"pos": [0, -8.8, 2]}]},
+    ], "samples": [
+        {"u": 0.0, "planned_angle": "front", "focus_xy": [0.50, 0.36], "focus_wh": [0.40, 0.40]},
+        {"u": 0.49, "planned_angle": "front", "focus_xy": [0.50, 0.36], "focus_wh": [0.42, 0.42]},
+        {"u": 0.5, "planned_angle": "top", "focus_xy": [0.62, 0.48], "focus_wh": [0.55, 0.40]},
+        {"u": 0.89, "planned_angle": "top", "focus_xy": [0.62, 0.48], "focus_wh": [0.58, 0.42]},
+        {"u": 0.9, "planned_angle": "front", "focus_xy": [0.50, 0.36], "focus_wh": [0.40, 0.40]},
+        {"u": 1.0, "planned_angle": "front", "focus_xy": [0.50, 0.36], "focus_wh": [0.42, 0.42]},
+    ]}
+    sm = camera_path_check(seam)
+    assert sm["ok"], sm
+
     # Same-angle block: centroid/scale must stay continuous (close-ups included).
     jump = {"home_angle": "front", "beats": [
         {"idx": 0, "u0": 0.0, "u1": 0.3, "angle": "front", "move": "push-in", "justified": True, "path": []},
