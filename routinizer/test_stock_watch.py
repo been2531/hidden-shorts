@@ -114,14 +114,57 @@ class T(unittest.TestCase):
         self.assertEqual(r2["slot"], None)  # same 07 slot already done
         self.assertEqual(len(self.notices), n1)
 
+    def _write_xpost_day(self, day, n_replies=3, posts=(1, 2)):
+        folder = os.path.join(self.xp, day)
+        os.makedirs(folder, exist_ok=True)
+        if 1 in posts:
+            open(os.path.join(folder, "post_1.txt"), "w").write("First $ONDS note")
+        if 2 in posts:
+            open(os.path.join(folder, "post_2.txt"), "w").write("Second $PLTR note")
+        for i in range(1, n_replies + 1):
+            open(os.path.join(folder, f"reply{i}.txt"), "w").write(f"Reply {i} $ONDS")
+        return folder
+
+    def _planned_ats(self, planned):
+        return {it["slot"]: dt.datetime.fromisoformat(it["at"]) for it in planned}
+
+    def test_xposts_early_flag_noon_post2(self):
+        day = "2026-11-12"
+        folder = self._write_xpost_day(day, n_replies=3)
+        now = dt.datetime(2026, 11, 12, 7, 30, tzinfo=self.SW.KST)
+        ats = self._planned_ats(self.SW.schedule_xposts(day, folder, now))
+        self.assertEqual(ats["post_1"], now)
+        self.assertEqual(ats["reply_1"], dt.datetime(2026, 11, 12, 7, 45, tzinfo=self.SW.KST))
+        self.assertEqual(ats["reply_2"], dt.datetime(2026, 11, 12, 8, 0, tzinfo=self.SW.KST))
+        self.assertEqual(ats["reply_3"], dt.datetime(2026, 11, 12, 8, 15, tzinfo=self.SW.KST))
+        self.assertEqual(ats["post_2"], dt.datetime(2026, 11, 12, 12, 30, tzinfo=self.SW.KST))
+
+    def test_xposts_late_flag_post2_after_last_reply(self):
+        day = "2026-11-12"
+        folder = self._write_xpost_day(day, n_replies=3)
+        now = dt.datetime(2026, 11, 12, 12, 10, tzinfo=self.SW.KST)
+        ats = self._planned_ats(self.SW.schedule_xposts(day, folder, now))
+        self.assertEqual(ats["post_1"], now)
+        self.assertEqual(ats["reply_1"], dt.datetime(2026, 11, 12, 12, 25, tzinfo=self.SW.KST))
+        self.assertEqual(ats["reply_2"], dt.datetime(2026, 11, 12, 12, 40, tzinfo=self.SW.KST))
+        self.assertEqual(ats["reply_3"], dt.datetime(2026, 11, 12, 12, 55, tzinfo=self.SW.KST))
+        # last reply 12:55 + 30m = 13:25; 12:30 would land between replies
+        self.assertEqual(ats["post_2"], dt.datetime(2026, 11, 12, 13, 25, tzinfo=self.SW.KST))
+        self.assertGreater(ats["post_2"], ats["reply_3"])
+
+    def test_xpost_korean_labels(self):
+        items = [
+            {"slot": "post_1"}, {"slot": "reply_1"}, {"slot": "reply_2"},
+            {"slot": "reply_3"}, {"slot": "post_2"},
+        ]
+        self.assertEqual(self.SW.xpost_label("post_1", items), "원글 1/2")
+        self.assertEqual(self.SW.xpost_label("post_2", items), "원글 2/2")
+        self.assertEqual(self.SW.xpost_label("reply_1", items), "답글 1/3")
+        self.assertEqual(self.SW.xpost_label("reply_3", items), "답글 3/3")
+
     def test_xposts_schedule_and_once(self):
         day = "2026-11-10"
-        folder = os.path.join(self.xp, day)
-        os.makedirs(folder)
-        open(os.path.join(folder, "post_1.txt"), "w").write("First $ONDS note")
-        open(os.path.join(folder, "post_2.txt"), "w").write("Second $PLTR note")
-        open(os.path.join(folder, "reply1.txt"), "w").write("Reply one $ONDS")
-        open(os.path.join(folder, "reply2.txt"), "w").write("Reply two $PLTR")
+        folder = self._write_xpost_day(day, n_replies=2)
         now = dt.datetime(2026, 11, 10, 8, 5, tzinfo=self.SW.KST)
         # no done.flag yet
         r = self.SW.tick(dry=False, now=now, notify=self.fake_notify, watchlist_path=self.wl_path, xposts_root=self.xp)
@@ -129,23 +172,28 @@ class T(unittest.TestCase):
         open(os.path.join(folder, "done.flag"), "w").write("ok")
         r = self.SW.tick(dry=False, now=now, notify=self.fake_notify, watchlist_path=self.wl_path, xposts_root=self.xp)
         slots = [i.get("kind") + ":" + str(i.get("result") or i.get("title")) for i in self.notices]
-        self.assertTrue(any(i.get("kind") == "x_intent" and i.get("result") == "post_1" for i in self.notices), slots)
-        self.assertFalse(any(i.get("result") == "post_2" for i in self.notices))
-        # midway: first reply (~1.166h), not yet second / post_2
-        later = now + dt.timedelta(hours=1, minutes=20)
+        self.assertTrue(any(i.get("kind") == "x_intent" and i.get("result") == "원글 1/2" for i in self.notices), slots)
+        self.assertFalse(any((i.get("result") or "").startswith("원글 2") or i.get("result") == "post_2" for i in self.notices))
+        # replies at +15m / +30m; old 3.5h window must not send post_2 early
         n = len(self.notices)
-        self.SW.tick(dry=False, now=later, notify=self.fake_notify, watchlist_path=self.wl_path, xposts_root=self.xp)
-        self.assertTrue(any(i.get("result") == "reply_1" for i in self.notices[n:]))
-        self.assertFalse(any(i.get("result") == "post_2" for i in self.notices))
-        end = now + dt.timedelta(hours=3, minutes=30)
-        self.SW.tick(dry=False, now=end, notify=self.fake_notify, watchlist_path=self.wl_path, xposts_root=self.xp)
+        self.SW.tick(dry=False, now=now + dt.timedelta(minutes=15), notify=self.fake_notify,
+                     watchlist_path=self.wl_path, xposts_root=self.xp)
+        self.assertTrue(any(i.get("result") == "답글 1/2" for i in self.notices[n:]))
+        self.SW.tick(dry=False, now=now + dt.timedelta(minutes=30), notify=self.fake_notify,
+                     watchlist_path=self.wl_path, xposts_root=self.xp)
+        self.assertTrue(any(i.get("result") == "답글 2/2" for i in self.notices))
+        self.assertFalse(any(i.get("result") == "원글 2/2" for i in self.notices))
+        self.SW.tick(dry=False, now=now + dt.timedelta(hours=3, minutes=30), notify=self.fake_notify,
+                     watchlist_path=self.wl_path, xposts_root=self.xp)
+        self.assertFalse(any(i.get("result") == "원글 2/2" for i in self.notices))
+        self.SW.tick(dry=False, now=dt.datetime(2026, 11, 10, 12, 30, tzinfo=self.SW.KST),
+                     notify=self.fake_notify, watchlist_path=self.wl_path, xposts_root=self.xp)
         results = [i.get("result") for i in self.notices if i.get("kind") == "x_intent"]
-        self.assertIn("post_2", results)
-        self.assertIn("reply_2", results)
+        self.assertEqual(results, ["원글 1/2", "답글 1/2", "답글 2/2", "원글 2/2"])
         n2 = len(self.notices)
         # process day once: another done tick must not resend post_1
-        self.SW.tick(dry=False, now=end + dt.timedelta(minutes=3), notify=self.fake_notify,
-                     watchlist_path=self.wl_path, xposts_root=self.xp)
+        self.SW.tick(dry=False, now=dt.datetime(2026, 11, 10, 12, 33, tzinfo=self.SW.KST),
+                     notify=self.fake_notify, watchlist_path=self.wl_path, xposts_root=self.xp)
         self.assertEqual(len(self.notices), n2)
 
     def test_x_intent_url_and_qc_fail(self):

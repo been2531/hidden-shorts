@@ -9,10 +9,11 @@ a relay line is also appended to state/notify_stock_manager.jsonl (same pattern 
 notify_globeflip.jsonl). The parent must wake Stock Manager when new lines appear.
 
 X posts: poll /workspace/xposts/YYYY-MM-DD/ every few minutes. Process a day only
-after done.flag exists, once. Send post_1 immediately, post_2 3.5 h later (3–4 h),
-and space replies evenly between them. Each Telegram message is only
-"X에 바로 올리기: {URL}" (no preview). QC: posts fail on a link, a hashtag, or
-≥3 cashtags; replies fail on those plus >280 characters.
+after done.flag exists, once. Send post_1 immediately, then replies every 15 min,
+and post_2 at 12:30 KST the same day (or last reply + 30 min if 12:30 is not
+later than that, so post_2 never precedes or interleaves replies). Each Telegram
+message is only "X에 바로 올리기: {URL}" (no preview). QC: posts fail on a link,
+a hashtag, or ≥3 cashtags; replies fail on those plus >280 characters.
 
 CLI: rz_stock_watch.py [--interval 180] [--once] [--dry-run]
 """
@@ -42,7 +43,10 @@ FORM_KEEP = {
 }
 FORM4_TICKERS = {"ONDS", "PLTR"}
 FORM4_MIN = 1_000_000.0
-XPOST_GAP_H = 3.5
+XPOST_GAP_H = 3.5  # unused by new schedule; kept for call compatibility
+XPOST_REPLY_GAP_MIN = 15
+XPOST_POST2_AFTER_REPLY_MIN = 30
+XPOST_POST2_CLOCK = dt.time(12, 30)
 DAY_DIR_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 LINK_RE = re.compile(r"https?://|www\.", re.I)
 HASH_RE = re.compile(r"(?<![A-Za-z0-9_])#[A-Za-z0-9_]+")
@@ -440,19 +444,65 @@ def list_day_items(folder):
     return posts, replies
 
 
+def xpost_label(slot, items):
+    """Telegram result label: '원글 1/2', '답글 1/3' (n/total by type)."""
+    slot = str(slot or "")
+    posts = [it for it in items if str(it.get("slot") or "").startswith("post_")]
+    replies = [it for it in items if str(it.get("slot") or "").startswith("reply")]
+    if slot.startswith("post_"):
+        try:
+            idx = int(slot.split("_", 1)[1])
+        except (IndexError, ValueError):
+            idx = 1
+        return f"원글 {idx}/{len(posts) or 1}"
+    if slot.startswith("reply"):
+        rest = slot[5:]
+        if rest.startswith("_"):
+            rest = rest[1:]
+        try:
+            idx = int(rest)
+        except ValueError:
+            idx = 1
+        return f"답글 {idx}/{len(replies) or 1}"
+    return slot
+
+
+def xpost_post2_at(now, last_reply_at=None):
+    """12:30 KST same day, or last reply + 30 min if 12:30 is not later than that.
+
+    If there are no replies and 12:30 has already passed (or is now), use now + 30 min
+    so post_2 does not go out at the same instant as post_1.
+    """
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=KST)
+    noon = now.replace(hour=XPOST_POST2_CLOCK.hour, minute=XPOST_POST2_CLOCK.minute,
+                       second=0, microsecond=0)
+    if last_reply_at is not None:
+        if last_reply_at.tzinfo is None:
+            last_reply_at = last_reply_at.replace(tzinfo=now.tzinfo)
+        earliest = last_reply_at + dt.timedelta(minutes=XPOST_POST2_AFTER_REPLY_MIN)
+        return noon if noon > earliest else earliest
+    if noon > now:
+        return noon
+    return now + dt.timedelta(minutes=XPOST_POST2_AFTER_REPLY_MIN)
+
+
 def schedule_xposts(day, folder, now, gap_h=XPOST_GAP_H):
+    # gap_h is accepted for compatibility; timing no longer uses the 3.5 h window.
     posts, replies = list_day_items(folder)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=KST)
     t0 = now
-    t2 = now + dt.timedelta(hours=gap_h)
     items = []
     if posts.get("post_1"):
         items.append({"slot": "post_1", "path": posts["post_1"], "at": t0, "qc": "post"})
-    n = len(replies)
+    last_reply = None
     for i, path in enumerate(replies):
-        frac = (i + 1) / (n + 1)
-        when = t0 + dt.timedelta(seconds=(t2 - t0).total_seconds() * frac)
+        when = t0 + dt.timedelta(minutes=XPOST_REPLY_GAP_MIN * (i + 1))
+        last_reply = when
         items.append({"slot": f"reply_{i+1}", "path": path, "at": when, "qc": "reply"})
     if posts.get("post_2"):
+        t2 = xpost_post2_at(now, last_reply)
         items.append({"slot": "post_2", "path": posts["post_2"], "at": t2, "qc": "post"})
     out = []
     for it in items:
@@ -475,7 +525,7 @@ def x_qc_result(it):
     return f"{line} ({reasons})" if reasons else line
 
 
-def send_xpost_item(it, dry=False, notify=None):
+def send_xpost_item(it, dry=False, notify=None, siblings=None):
     if it.get("sent"):
         return {"skipped": True}
     if not it.get("qc_ok"):
@@ -490,7 +540,8 @@ def send_xpost_item(it, dry=False, notify=None):
         return {"qc_failed": True, "reasons": it.get("qc_reasons")}
     url = intent_url(it.get("text") or "")
     item = {"status": NT.OK, "title": "X 업로드", "bot": "Routinizer", "action": "X 업로드",
-            "result": it.get("slot"), "link": url, "kind": "x_intent", "immediate": True}
+            "result": xpost_label(it.get("slot"), siblings or [it]),
+            "link": url, "kind": "x_intent", "immediate": True}
     r = (notify or NT.notify)(item, dry_run=dry)
     it["sent"] = True
     it["url"] = url
@@ -526,7 +577,8 @@ def process_xposts(now, st, root=None, dry=False, notify=None, gap_h=XPOST_GAP_H
             planned = schedule_xposts(name, folder, now, gap_h=gap_h)
             st.setdefault("xpost_sends", []).extend(planned)
             st.setdefault("processed_xpost_days", []).append(name)
-    for it in st.get("xpost_sends") or []:
+    sends = st.get("xpost_sends") or []
+    for it in sends:
         if it.get("sent"):
             continue
         try:
@@ -536,7 +588,8 @@ def process_xposts(now, st, root=None, dry=False, notify=None, gap_h=XPOST_GAP_H
         if when.tzinfo is None:
             when = when.replace(tzinfo=KST)
         if when <= now:
-            sent.append(send_xpost_item(it, dry=dry, notify=notify))
+            day_items = [x for x in sends if x.get("day") == it.get("day")] or sends
+            sent.append(send_xpost_item(it, dry=dry, notify=notify, siblings=day_items))
     return sent
 
 
