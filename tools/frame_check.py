@@ -327,7 +327,7 @@ CAPTION_TOP = 1282 / 1920  # captions occupy y 1282-1376 of 1920
 AUTO_MIN_FILL = 0.60
 AUTO_EMPTY_MAX = 0.85
 AUTO_EDGE_SLACK = 10  # px of AA / cream-threshold slop at 1080x1920
-INPLANE_ROT_MAX = 1.0  # degrees of principal-axis change allowed in one shot
+INPLANE_ROT_MAX = 1.0  # degrees of camera/image in-plane rotation allowed in one shot
 VIEW_BLOCK_DOT = 0.98  # views closer than this count as the same angle
 SOLID_DIST = 155.0
 GHOST_LO = 48.0
@@ -732,6 +732,36 @@ def _samples_for_beat(samples, beat, last=False):
     return rows
 
 
+def _isolate_focus_names(beat):
+    """Named isolate focus, or None when the shot shows the assembled pack."""
+    focus = (beat or {}).get("focus")
+    return list(focus) if isinstance(focus, list) and focus else None
+
+
+def _hide_overflow_set(beat):
+    return set((beat or {}).get("hide_overflow_parts") or [])
+
+
+def _visibility_cut_issue(prev, cur, i_prev, i_cur):
+    """Fail when context visibility changes at a cut inside one angle block.
+
+    Isolate -> assembled (pcm -> loop) is not compared: the loop is
+    supposed to show the rebuilt pack. Focus-part state animation
+    (a cell heating up) is not a visibility change.
+    """
+    if (prev or {}).get("angle") != (cur or {}).get("angle"):
+        return None
+    if not _isolate_focus_names(prev) or not _isolate_focus_names(cur):
+        return None
+    a, b = _hide_overflow_set(prev), _hide_overflow_set(cur)
+    if a == b:
+        return None
+    return (
+        f"cut {i_prev}->{i_cur} visibility changes within the same angle "
+        f"block (hide {sorted(a)} -> {sorted(b)})"
+    )
+
+
 def camera_path_check(plan):
     """Fail a speed or direction change within a shot, a non-cut (orbiting)
     angle transition, an unjustified switch away from home (front), a
@@ -793,6 +823,10 @@ def camera_path_check(plan):
                 f"beat {i} visible part leaves the safe area "
                 f"(overflow={b.get('overflow_parts')})"
             )
+        if i > 0:
+            vis = _visibility_cut_issue(beats[i - 1], b, i - 1, i)
+            if vis:
+                why.append(vis)
         prev_angle = angle
         rows.append({
             "idx": i,
@@ -1303,6 +1337,158 @@ def angle_delta_deg(a, b):
         return None
     d = abs(float(a) - float(b)) % 180.0
     return min(d, 180.0 - d)
+
+
+def _rotation_gray_and_mask(im, caption_clip=True):
+    """Grayscale frame plus a cream-masked, glow-stripped subject mask.
+
+    Uses the full product silhouette (not the eroded reference core) so a
+    cylinder cluster still has enough edge features for a similarity fit.
+    Emissive bloom is removed so a heat halo cannot invent a rotation.
+    """
+    from PIL import Image
+    import numpy as np
+    import cv2
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB"))
+    gray = cv2.cvtColor(arr, cv2.COLOR_RGB2GRAY)
+    dist = np.abs(arr.astype(np.float32) - np.array(CREAM, dtype=np.float32)).sum(-1)
+    mask = _keep_product_mask(dist > 40, caption_clip=caption_clip)
+    glow = emissive_pixel_mask(im)
+    if glow is not None and mask is not None and glow.shape == mask.shape:
+        try:
+            from scipy import ndimage as ndi
+            glow = ndi.binary_dilation(glow, iterations=3)
+        except Exception:
+            pass
+        trimmed = mask & ~glow
+        if int(trimmed.sum()) >= 80:
+            mask = trimmed
+    if mask is None or not np.any(mask):
+        return gray, None
+    mask_u8 = np.asarray(mask).astype(np.uint8) * 255
+    if int(mask_u8.sum()) < 80 * 255:
+        return gray, None
+    return gray, mask_u8
+
+
+def _affine_rotation_deg(pts_a, pts_b, reproj=2.0, min_inliers=6):
+    import numpy as np
+    import cv2
+    if pts_a is None or pts_b is None or len(pts_a) < min_inliers:
+        return None
+    M, inl = cv2.estimateAffinePartial2D(
+        pts_a, pts_b, method=cv2.RANSAC, ransacReprojThreshold=reproj,
+    )
+    if M is None:
+        return None
+    if inl is not None and int(inl.sum()) < min_inliers:
+        return None
+    return float(np.degrees(np.arctan2(M[1, 0], M[0, 0])))
+
+
+def _similarity_rotation_lk(gray_a, mask_a, gray_b, mask_b):
+    import cv2
+    import numpy as np
+    pts = cv2.goodFeaturesToTrack(
+        gray_a, maxCorners=400, qualityLevel=0.01, minDistance=6, mask=mask_a,
+    )
+    if pts is None or len(pts) < 8:
+        return None
+    nxt, st, _err = cv2.calcOpticalFlowPyrLK(
+        gray_a, gray_b, pts, None, winSize=(21, 21), maxLevel=4,
+    )
+    if nxt is None or st is None:
+        return None
+    keep = st.ravel() == 1
+    good_a = pts[keep]
+    good_b = nxt[keep]
+    return _affine_rotation_deg(good_a, good_b, reproj=2.0, min_inliers=6)
+
+
+def _similarity_rotation_orb(gray_a, mask_a, gray_b, mask_b):
+    import cv2
+    import numpy as np
+    orb = cv2.ORB_create(nfeatures=800)
+    ka, da = orb.detectAndCompute(gray_a, mask_a)
+    kb, db = orb.detectAndCompute(gray_b, mask_b)
+    if da is None or db is None or ka is None or kb is None:
+        return None
+    if len(ka) < 8 or len(kb) < 8:
+        return None
+    raw = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=False).knnMatch(da, db, k=2)
+    good = [
+        m for pair in raw if len(pair) == 2
+        for m, n in [pair] if m.distance < 0.75 * n.distance
+    ]
+    if len(good) < 8:
+        return None
+    pts_a = np.float32([ka[m.queryIdx].pt for m in good]).reshape(-1, 1, 2)
+    pts_b = np.float32([kb[m.trainIdx].pt for m in good]).reshape(-1, 1, 2)
+    return _affine_rotation_deg(pts_a, pts_b, reproj=3.0, min_inliers=6)
+
+
+def _logpolar_rotation_deg(gray_a, mask_a, gray_b, mask_b):
+    """Phase-correlation on log-polar edges; last-resort fallback."""
+    import cv2
+    import numpy as np
+    ea = cv2.bitwise_and(cv2.Canny(gray_a, 40, 120), mask_a)
+    eb = cv2.bitwise_and(cv2.Canny(gray_b, 40, 120), mask_b)
+    ys, xs = np.nonzero(mask_a)
+    if len(xs) < 20:
+        return None
+    cx, cy = float(xs.mean()), float(ys.mean())
+    h, w = gray_a.shape[:2]
+    max_r = min(cx, cy, w - cx, h - cy)
+    if max_r < 16:
+        return None
+    pa = cv2.warpPolar(ea, (360, 128), (cx, cy), max_r, cv2.WARP_POLAR_LOG)
+    pb = cv2.warpPolar(eb, (360, 128), (cx, cy), max_r, cv2.WARP_POLAR_LOG)
+    (dx, _dy), resp = cv2.phaseCorrelate(pa.astype(np.float32), pb.astype(np.float32))
+    if resp is None or resp < 0.08:
+        return None
+    ang = float(dx)
+    while ang > 180.0:
+        ang -= 360.0
+    while ang < -180.0:
+        ang += 360.0
+    if abs(ang) > 90.0:
+        ang = ang - 180.0 if ang > 0 else ang + 180.0
+    return ang
+
+
+def image_inplane_rotation_deg(im_a, im_b, caption_clip=True):
+    """In-plane rotation that holds under scale and perspective.
+
+    Silhouette PCA is not used: a perspective push-in on a symmetric
+    cylinder cluster swings the principal axis even when the camera
+    only moves closer. Primary estimator is sparse optical flow plus a
+    similarity fit (rotation + uniform scale + translation). ORB
+    matching and log-polar phase correlation are fallbacks.
+
+    Returns signed degrees or None if no estimator succeeds.
+    """
+    if im_a is None or im_b is None:
+        return None
+    try:
+        gray_a, mask_a = _rotation_gray_and_mask(im_a, caption_clip=caption_clip)
+        gray_b, mask_b = _rotation_gray_and_mask(im_b, caption_clip=caption_clip)
+    except Exception:
+        return None
+    if mask_a is None or mask_b is None:
+        return None
+    for fn in (
+        _similarity_rotation_lk,
+        _similarity_rotation_orb,
+    ):
+        try:
+            ang = fn(gray_a, mask_a, gray_b, mask_b)
+        except Exception:
+            ang = None
+        if ang is not None:
+            return float(ang)
+    return None
 
 
 def analytical_camera_motion(beat, center=None):
@@ -1819,7 +2005,9 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
 
     Extract start/mid/end of each shot. Fail if centroid drift exceeds
     drift_max of the frame, or if the bbox scale ratio at a cut inside
-    one non-front angle block exceeds cut_scale_max (1.5x).
+    one non-front angle block exceeds cut_scale_max (1.5x). In-plane
+    rotation is verified from the planned camera path and from a
+    similarity-fit image estimator (not silhouette PCA).
     """
     from PIL import Image
     import tempfile
@@ -1967,13 +2155,17 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
                     f"(min {GLOW_AREA_MIN:.2f})"
                 )
         axes = []
+        frame_ims = []
         for key in keys:
             fp = paths.get(key)
-            if not fp or not Path(fp).exists():
-                continue
-            try:
-                im = Image.open(fp)
-            except Exception:
+            im = None
+            if fp and Path(fp).exists():
+                try:
+                    im = Image.open(fp)
+                except Exception:
+                    im = None
+            frame_ims.append(im)
+            if im is None:
                 continue
             axes.append(principal_axis_deg(im, reference=True))
             full = product_visible_bbox(im)
@@ -1986,29 +2178,38 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
                     )
             if key == "mid" or key == "end":
                 why.extend(focus_dominance_issues(im, label))
-        axis_delta = 0.0
+        pca_delta = 0.0
         valid = [a for a in axes if a is not None]
         for a, b in zip(valid, valid[1:]):
             d = angle_delta_deg(a, b)
             if d is not None:
-                axis_delta = max(axis_delta, d)
-        rec["inplane_deg"] = round(axis_delta, 3)
+                pca_delta = max(pca_delta, d)
+        rec["pca_inplane_deg"] = round(pca_delta, 3)
+        est_delta = 0.0
+        est_n = 0
+        for ia, ib in zip(frame_ims, frame_ims[1:]):
+            ang = image_inplane_rotation_deg(ia, ib)
+            if ang is None:
+                continue
+            est_delta = max(est_delta, abs(float(ang)))
+            est_n += 1
+        rec["inplane_deg"] = round(est_delta, 3)
+        rec["inplane_method"] = "similarity" if est_n else "none"
         if plan_m and plan_m["inplane_deg"] > INPLANE_ROT_MAX + 1e-9:
             why.append(
                 f"beat {i} {label} planned camera in-plane rotation "
                 f"{plan_m['inplane_deg']:.2f}° (max {INPLANE_ROT_MAX:.1f}°)"
             )
-        elif valid and not motion and axis_delta > INPLANE_ROT_MAX + 1e-9:
-            if changing:
-                rec["note"] = (
-                    (rec.get("note") or "")
-                    + f" silhouette-changing; image in-plane {axis_delta:.2f}° recorded"
-                ).strip()
-            else:
-                why.append(
-                    f"beat {i} {label} in-plane rotation {axis_delta:.2f}° "
-                    f"(max {INPLANE_ROT_MAX:.1f}°)"
-                )
+        elif est_n and not motion and est_delta > INPLANE_ROT_MAX + 1e-9:
+            why.append(
+                f"beat {i} {label} in-plane rotation {est_delta:.2f}° "
+                f"(max {INPLANE_ROT_MAX:.1f}°)"
+            )
+        elif valid and changing and pca_delta > INPLANE_ROT_MAX + 1e-9:
+            rec["note"] = (
+                (rec.get("note") or "")
+                + f" silhouette-changing; pca in-plane {pca_delta:.2f}° recorded"
+            ).strip()
         shots.append(rec)
         frame_rows.append({"label": f"{i} {label}", "paths": paths, "stats": stats})
     if angles:

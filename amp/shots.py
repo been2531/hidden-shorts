@@ -317,8 +317,9 @@ def clamp_actions_to_beats(params):
     """A part-state track cannot outlive the beat that owns its active keys.
 
     Each move/scale/emit/alpha track is assigned to the beat covering the
-    midpoint of its non-rest keys. Keys after that beat u1 are dropped and
-    the rest value is forced at u1. Scale/move/emit on parts that are not
+    midpoint of its non-rest keys. Keys before that beat u0 or after u1 are
+    dropped and the rest value is forced at both u0 and u1 so a heat ramp
+    cannot pre-warm the previous shot's last frame or this shot's cut. Scale/move/emit on parts that are not
     the owning beat named focus are neutralized (a leftover tray pulse
     must not animate during a cells hold).
     """
@@ -360,9 +361,19 @@ def clamp_actions_to_beats(params):
                 u = _key_u(k)
                 if u is None:
                     continue
+                if u < u0 - 1e-9:
+                    continue
                 if u > u1 + 1e-9:
                     continue
                 new_track.append(k if isinstance(k, list) else list(k))
+            # The beat starts at rest so the previous shot's last frame
+            # and this shot's first frame match (no pre-warm at the cut).
+            if new_track and abs((_key_u(new_track[0]) or 0) - u0) <= 1e-6:
+                new_track[0] = [round(float(u0), 5), rest]
+            else:
+                new_track.insert(0, [round(float(u0), 5), rest])
+            if abs(u0) > 1e-6 and abs((_key_u(new_track[0]) or 0)) > 1e-6:
+                new_track.insert(0, [0.0, rest])
             if (
                 not new_track
                 or abs((_key_u(new_track[-1]) or 0) - u1) > 1e-6

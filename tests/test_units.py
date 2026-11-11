@@ -554,6 +554,30 @@ def test_camera_path_check():
     cv = camera_path_check(clip)
     assert not cv["ok"] and any("safe area" in w for w in cv["why"]), cv
 
+    # Same-angle isolate block: context visibility must stay constant.
+    vis_ok = {"home_angle": "front", "beats": [
+        {"idx": 0, "angle": "front", "move": "static", "justified": True, "path": []},
+        {"idx": 1, "angle": "top", "move": "static", "justified": True, "path": [],
+         "focus": ["cell0", "cell7"], "hide_overflow_parts": []},
+        {"idx": 2, "angle": "top", "move": "static", "justified": True, "path": [],
+         "focus": ["cell0", "cell7"], "hide_overflow_parts": []},
+        {"idx": 3, "angle": "front", "move": "static", "justified": True, "path": [],
+         "focus": ["pcm"], "hide_overflow_parts": ["cell0"]},
+        {"idx": 4, "angle": "front", "move": "static", "justified": True, "path": []},
+    ]}
+    assert camera_path_check(vis_ok)["ok"], camera_path_check(vis_ok)
+
+    vis_bad = {"home_angle": "front", "beats": [
+        {"idx": 0, "angle": "front", "move": "static", "justified": True, "path": []},
+        {"idx": 1, "angle": "top", "move": "static", "justified": True, "path": [],
+         "focus": ["cell0", "cell7"], "hide_overflow_parts": ["tray"]},
+        {"idx": 2, "angle": "top", "move": "static", "justified": True, "path": [],
+         "focus": ["cell0", "cell7"], "hide_overflow_parts": []},
+        {"idx": 3, "angle": "front", "move": "static", "justified": True, "path": []},
+    ]}
+    vb = camera_path_check(vis_bad)
+    assert not vb["ok"] and any("visibility changes" in w for w in vb["why"]), vb
+
 
 def test_glow_masked_motion_ignores_bloom():
     """Emissive bloom must not swing the measured principal axis."""
@@ -594,6 +618,40 @@ def test_glow_masked_motion_ignores_bloom():
     ref_a = principal_axis_deg(a, caption_clip=False, reference=True)
     ref_b = principal_axis_deg(b, caption_clip=False, reference=True)
     assert angle_delta_deg(ref_a, ref_b) <= 1.0, (ref_a, ref_b)
+
+
+def test_image_rotation_estimator_push_vs_roll():
+    """A pure push-in on a cylinder cluster must read <0.3°; a 2° roll ≈ 2°."""
+    from PIL import Image, ImageDraw
+    from tools.frame_check import image_inplane_rotation_deg
+
+    cream = (244, 239, 228)
+    navy = (30, 50, 110)
+    dark = (36, 38, 42)
+    cap = (220, 220, 225)
+
+    def cluster(scale=1.0, roll=0.0, size=(400, 720)):
+        im = Image.new("RGB", size, cream)
+        d = ImageDraw.Draw(im)
+        cx, cy = size[0] // 2, int(size[1] * 0.38)
+        r = 28 * scale
+        gapx, gapy = 70 * scale, 78 * scale
+        for j in range(2):
+            for i in range(3):
+                x = cx + (i - 1) * gapx
+                y = cy + (j - 0.5) * gapy
+                d.ellipse((x - r, y - r * 0.85, x + r, y + r * 0.85), fill=cap, outline=dark)
+                d.ellipse((x - r * 0.92, y + r * 0.2, x + r * 0.92, y + r * 1.6), fill=navy)
+                d.ellipse((x - r * 0.7, y - r * 0.55, x + r * 0.7, y + r * 0.35), fill=(200, 200, 205))
+        if abs(roll) > 1e-6:
+            im = im.rotate(roll, resample=Image.Resampling.BICUBIC, fillcolor=cream)
+        return im
+
+    base = cluster()
+    push_deg = image_inplane_rotation_deg(base, cluster(scale=1.14))
+    assert push_deg is not None and abs(push_deg) < 0.3, push_deg
+    roll_deg = image_inplane_rotation_deg(base, cluster(roll=2.0))
+    assert roll_deg is not None and abs(abs(roll_deg) - 2.0) < 0.5, roll_deg
 
 
 def test_analytical_camera_motion():
@@ -697,6 +755,8 @@ def test_clamp_actions_to_beats():
     us = [k[0] for k in emit]
     assert max(u for u in us if u < 1.0 - 1e-9) <= 0.65 + 1e-6, emit
     assert any(abs(k[0] - 0.65) < 1e-4 and k[1] == 0 for k in emit), emit
+    assert any(abs(k[0] - 0.50) < 1e-4 and k[1] == 0 for k in emit), emit
+    assert not any(0.40 < k[0] < 0.50 - 1e-6 for k in emit), emit
     assert not any(abs(k[0] - 0.662) < 1e-4 for k in emit), emit
     scale = params["actions"][1]["scale"]
     assert all(
