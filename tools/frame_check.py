@@ -1033,6 +1033,12 @@ HOOK_SPECULAR_DELTA_MIN = 26.0
 HOOK_SHADOW_DELTA_MIN = 8.0
 ENCODED_FILL_MIN = 0.65
 GLOW_AREA_MIN = 0.02
+# Max emissive-area change per second. A one-frame pop (0.020 -> 0.104
+# over 67ms) is ~1.25/s; a keyed heat ramp over ~0.6s stays well under.
+GLOW_STEP_RATE_MAX = 0.35
+# Mean 3px luma residual of eroded bright cap interiors. Current
+# roughNoise caps score ~5.3; brushed metal + faint crimp rings stay < 1.5.
+CELL_CAP_NOISE_MAX = 3.5
 FOCUS_SAT_MIN = 0.16
 FOCUS_CONTRAST_MIN = 80.0
 SAFE_W_FRAC = 0.84   # x 8-92%
@@ -1281,6 +1287,73 @@ def is_part_motion_label(label):
 def is_isolate_focus_label(label):
     import re
     return bool(re.search(r"(pcm|bms|pcb|_close)", str(label or ""), re.I))
+
+
+def is_cell_top_label(label):
+    """Top-down cell module shots where cap texture is readable."""
+    import re
+    text = str(label or "")
+    if is_glow_heat_label(text):
+        return False
+    return bool(re.search(r"(cells?_focus|cell_close|cells?_hold|cell_top)", text, re.I))
+
+
+def glow_step_issues(samples, max_rate=GLOW_STEP_RATE_MAX):
+    """Fail a near-instant jump in emissive area (a pop to flat white/orange)."""
+    rows = sorted(
+        (s for s in (samples or [])
+         if s.get("t") is not None and s.get("glow") is not None),
+        key=lambda s: float(s["t"]),
+    )
+    why = []
+    for a, b in zip(rows, rows[1:]):
+        dt = max(1e-4, float(b["t"]) - float(a["t"]))
+        dg = abs(float(b["glow"]) - float(a["glow"]))
+        rate = dg / dt
+        if dg > 0.03 and rate > max_rate + 1e-9:
+            why.append(
+                f"emissive region jumps {float(a['glow']):.3f}->{float(b['glow']):.3f} "
+                f"over {dt:.3f}s ({rate:.2f}/s, max {max_rate:.2f}/s)"
+            )
+    return why
+
+
+def cell_cap_noise_score(im):
+    """Mean 3px residual of bright cell-cap interiors (TV-static vs metal)."""
+    from PIL import Image
+    import numpy as np
+    if im is None:
+        return None
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    h, w = arr.shape[:2]
+    luma = arr.mean(-1)
+    cream = np.array([244.0, 239.0, 228.0], dtype=np.float32)
+    dist = np.abs(arr - cream).sum(-1)
+    caps = (luma > 150) & (dist > 40)
+    caps[int(h * 0.64):] = False
+    try:
+        from scipy import ndimage as ndi
+        eroded = ndi.binary_erosion(caps, iterations=2)
+        if int(eroded.sum()) < 80:
+            return None
+        resid = np.abs(luma - ndi.uniform_filter(luma, size=3))
+        return float(resid[eroded].mean())
+    except Exception:
+        return None
+
+
+def cell_cap_noise_issues(im, where="cell cap"):
+    score = cell_cap_noise_score(im)
+    if score is None:
+        return []
+    if score > CELL_CAP_NOISE_MAX + 1e-9:
+        return [
+            f"{where} noise residual {score:.2f} > {CELL_CAP_NOISE_MAX:.1f} "
+            "(static/speckle on cap)"
+        ]
+    return []
 
 
 def principal_axis_deg(im, dist_min=None, caption_clip=True, reference=False):
@@ -2154,6 +2227,51 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
                     f"{(max(glows) if glows else 0):.3f} of frame "
                     f"(min {GLOW_AREA_MIN:.2f})"
                 )
+            extra_off = (2.0 / max(fps, 1), 4.0 / max(fps, 1), 8.0 / max(fps, 1))
+            glow_series = [
+                {"t": float(t), "glow": float(st.get("glow") or 0)}
+                for t, st in zip(times, [stats[k] for k in keys]) if st
+            ]
+            for k, off in enumerate(extra_off):
+                te = min(t0 + off, max(t0, t1 - 1.0 / max(fps, 1)))
+                if duration is not None:
+                    te = min(te, max(0.0, duration - 2.0 / max(fps, 1)))
+                if te <= t0 + 1e-4:
+                    continue
+                if any(abs(te - s["t"]) < 0.5 / max(fps, 1) for s in glow_series):
+                    continue
+                fp = work_dir / f"{i:02d}_{label}_heat{k}.jpg"
+                try:
+                    extract_video_frame(mp4, te, fp, fps=fps)
+                    extra_im = Image.open(fp)
+                    glow_series.append({
+                        "t": float(te),
+                        "glow": float(emissive_fraction(extra_im)),
+                    })
+                except Exception as e:
+                    why.append(
+                        f"beat {i} {label} heat sample {te:.3f}: extract failed ({e})"
+                    )
+            glow_series.sort(key=lambda s: s["t"])
+            rec["glow_series"] = [
+                {"t": round(s["t"], 3), "glow": round(s["glow"], 4)}
+                for s in glow_series
+            ]
+            why.extend(
+                f"beat {i} {label} {msg}" for msg in glow_step_issues(glow_series)
+            )
+        if is_cell_top_label(label):
+            mid_fp = paths.get("mid") or paths.get("start")
+            if mid_fp and Path(mid_fp).exists():
+                try:
+                    cap_im = Image.open(mid_fp)
+                    rec["cell_cap_noise"] = cell_cap_noise_score(cap_im)
+                    why.extend(
+                        f"beat {i} {label} {msg}"
+                        for msg in cell_cap_noise_issues(cap_im, "cell cap")
+                    )
+                except Exception as e:
+                    why.append(f"beat {i} {label} cell cap: {e}")
         axes = []
         frame_ims = []
         for key in keys:

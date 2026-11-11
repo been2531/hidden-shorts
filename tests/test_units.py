@@ -988,6 +988,69 @@ def test_focus_quality_qa():
     assert scale_not_monotonic(tiny) is None  # within 1%
 
 
+
+def test_heat_glow_step_is_caught():
+    from tools.frame_check import glow_step_issues
+    pop = [
+        {"t": 20.900, "glow": 0.0199},
+        {"t": 20.967, "glow": 0.1040},
+    ]
+    why = glow_step_issues(pop)
+    assert why and "jumps" in why[0]
+    smooth = [
+        {"t": 20.852, "glow": 0.020},
+        {"t": 20.920, "glow": 0.028},
+        {"t": 23.976, "glow": 0.120},
+    ]
+    assert glow_step_issues(smooth) == []
+
+
+def test_cell_cap_noise_detects_static():
+    from PIL import Image, ImageDraw
+    import numpy as np
+    from tools.frame_check import (
+        cell_cap_noise_score, cell_cap_noise_issues, CELL_CAP_NOISE_MAX,
+        is_cell_top_label,
+    )
+    cream = (244, 239, 228)
+
+    def caps(noise=False, rings=True):
+        im = Image.new("RGB", (400, 700), cream)
+        d = ImageDraw.Draw(im)
+        for cx in (140, 260):
+            for cy in (180, 300, 420):
+                d.ellipse((cx - 42, cy - 42, cx + 42, cy + 42), fill=(198, 200, 204))
+                if rings:
+                    d.ellipse((cx - 30, cy - 30, cx + 30, cy + 30), outline=(70, 72, 76), width=2)
+                    d.ellipse((cx - 16, cy - 16, cx + 16, cy + 16), outline=(80, 82, 86), width=2)
+                    d.rectangle((cx - 8, cy - 2, cx + 8, cy + 2), fill=(40, 42, 46))
+                    d.rectangle((cx - 2, cy - 8, cx + 2, cy + 8), fill=(40, 42, 46))
+        if noise:
+            arr = np.asarray(im).astype(np.int16)
+            rng = np.random.default_rng(0)
+            cream_arr = np.array([244, 239, 228], dtype=np.int16)
+            mask = (arr.mean(-1) > 150) & (np.abs(arr - cream_arr).sum(-1) > 40)
+            speck = rng.integers(-28, 29, size=arr.shape[:2])
+            for c in range(3):
+                ch = arr[..., c]
+                ch[mask] = np.clip(ch[mask] + speck[mask], 0, 255)
+                arr[..., c] = ch
+            im = Image.fromarray(arr.astype(np.uint8), "RGB")
+        return im
+
+    smooth = caps(False, True)
+    noisy = caps(True, True)
+    s_smooth = cell_cap_noise_score(smooth)
+    s_noisy = cell_cap_noise_score(noisy)
+    assert s_smooth is not None and s_smooth < CELL_CAP_NOISE_MAX
+    assert s_noisy is not None and s_noisy > CELL_CAP_NOISE_MAX
+    assert cell_cap_noise_issues(smooth) == []
+    assert cell_cap_noise_issues(noisy)
+    assert is_cell_top_label("cells_focus")
+    assert not is_cell_top_label("heat_spread")
+    assert not is_cell_top_label("pcm_hold")
+
+
 def test_hook_cut_consistency():
     from PIL import Image, ImageDraw
     from tools.frame_check import hook_cut_issues, solid_focus_stats, HOOK_CUT_SCALE_MAX

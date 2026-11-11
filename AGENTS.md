@@ -21,6 +21,7 @@ The produce loop in `amp/run.py` enforces this through `amp.qa.write_root_cause`
 - A focus beat must be shot from the angle where its focus part is the largest unoccluded part, computed before render. A board under the stack cannot stay on a top view: return that isolate to front and slide the board out as the hero (fill >= 0.65, readable traces), with the pack dimmed behind it. front -> top[cells, heat] -> front[pcm, loop] is still one excursion.
 - Clamp every part-state keyframe track to the beat that owns its active keys at plan-compile time. Force rest at both the owning beat u0 and u1 so the previous shot's last frame and this shot's first frame match (no pre-warm at the cut). Sample encoded beat starts one frame after the shared cut.
 - The last reassembled shot must match the first frame (reverse the Blender hook 2D push, or the matching start crop).
-- Heat is detected as yellow-white and orange-red emissive; the heat beat must actually glow.
+- Heat is detected as yellow-white and orange-red emissive; the heat beat must actually glow. Emissive area must ramp continuously — a one-frame pop to flat white/orange fails. Appearance scales with keyed emit; do not binary-threshold heat or overlay alive-breath on cells during a heat beat.
+- Cell caps are a metal can with a + terminal ring, crimp bead, and shrink-wrap lip — not a tiled roughness-noise texture. A cells_focus frame whose cap interiors look like TV static fails.
 - Contact shadows must be a smooth blur, never a grainy dithered speckle. A background-region noise check fails a noisy cream void.
 - Clear stale per-shot files in a reused encoded-motion work directory at the start of every run.

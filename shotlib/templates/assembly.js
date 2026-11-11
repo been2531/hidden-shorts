@@ -265,6 +265,55 @@ function cellWrapTexture(color) {
   tex.needsUpdate = true;
   return tex;
 }
+function cellCapAlbedo() {
+  // Brushed metal cap: radial falloff and concentric crimp rings. No
+  // random roughness noise — that read as TV-static on a top-down cap.
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 512;
+  const g = cv.getContext('2d');
+  const grd = g.createRadialGradient(256, 256, 8, 256, 256, 248);
+  grd.addColorStop(0.0, '#d5d7db');
+  grd.addColorStop(0.40, '#c2c4c8');
+  grd.addColorStop(0.78, '#b0b2b6');
+  grd.addColorStop(1.0, '#9a9ca1');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 512, 512);
+  g.strokeStyle = 'rgba(48, 50, 54, 0.22)';
+  [118, 152, 186, 222].forEach((rad, i) => {
+    g.lineWidth = i === 1 ? 7 : 5;
+    g.beginPath();
+    g.arc(256, 256, rad, 0, Math.PI * 2);
+    g.stroke();
+  });
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+function cellButtonAlbedo() {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 256;
+  const g = cv.getContext('2d');
+  const grd = g.createRadialGradient(128, 128, 6, 128, 128, 124);
+  grd.addColorStop(0.0, '#eceef1');
+  grd.addColorStop(0.55, '#cfd2d6');
+  grd.addColorStop(1.0, '#b4b6ba');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = 'rgba(40, 42, 46, 0.35)';
+  g.lineWidth = 10;
+  g.beginPath();
+  g.arc(128, 128, 104, 0, Math.PI * 2);
+  g.stroke();
+  // Stamped + terminal.
+  g.fillStyle = 'rgba(36, 38, 42, 0.82)';
+  g.fillRect(128 - 54, 128 - 10, 108, 20);
+  g.fillRect(128 - 10, 128 - 54, 20, 108);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
 function buildLiIonCell(ps, wrapMat, extraMats) {
   const g = ps.geo || {};
   const r = g.r ?? 0.9, h = g.h ?? 6.5, seg = Math.max(40, g.seg ?? 48);
@@ -278,10 +327,25 @@ function buildLiIonCell(ps, wrapMat, extraMats) {
   wrapMat.roughness = Math.max(wrapMat.roughness || 0.4, 0.44);
   wrapMat.metalness = Math.min(wrapMat.metalness || 0, 0.10);
   wrapMat.needsUpdate = true;
-  const steelM = material({ color: [0.70, 0.72, 0.75], metal: 0.86, rough: 0.24 }, {});
-  const buttonM = material({ color: [0.80, 0.81, 0.83], metal: 0.90, rough: 0.18 }, {});
-  const insM = material({ color: [0.93, 0.93, 0.91], metal: 0.04, rough: 0.55 }, {});
-  const negM = material({ color: [0.58, 0.60, 0.63], metal: 0.82, rough: 0.30 }, {});
+  const steelM = material({
+    color: [0.72, 0.73, 0.76], metal: 0.88, rough: 0.22,
+    gloss: true, clearcoat: 0.28, clearcoat_rough: 0.32,
+  }, {});
+  const buttonM = material({
+    color: [0.84, 0.85, 0.87], metal: 0.92, rough: 0.16,
+    gloss: true, clearcoat: 0.42, clearcoat_rough: 0.20,
+  }, {});
+  const insM = material({
+    color: [0.90, 0.90, 0.88], metal: 0.03, rough: 0.58,
+    gloss: true, clearcoat: 0.08, clearcoat_rough: 0.55,
+  }, {});
+  const negM = material({
+    color: [0.58, 0.60, 0.63], metal: 0.82, rough: 0.28,
+    gloss: true, clearcoat: 0.18, clearcoat_rough: 0.40,
+  }, {});
+  steelM.map = cellCapAlbedo();
+  buttonM.map = cellButtonAlbedo();
+  steelM.needsUpdate = buttonM.needsUpdate = true;
   extraMats.push(steelM, buttonM, insM, negM);
   const baseH = Math.max(0.10, h * 0.028);
   const insH = Math.max(0.045, h * 0.010);
@@ -311,12 +375,19 @@ function buildLiIonCell(ps, wrapMat, extraMats) {
   washer.position.z = capZ + insH / 2;
   washer.castShadow = washer.receiveShadow = true;
   grp.add(washer);
+  // Crimp bead where the PVC shrink-wrap meets the metal can.
+  addCyl(wrapMat, r * 1.015, r * 0.97, Math.max(0.07, h * 0.016), capZ - Math.max(0.04, h * 0.008));
+  const crimp = new THREE.Mesh(new THREE.TorusGeometry(r * 0.97, r * 0.032, 8, Math.max(24, seg)), steelM);
+  crimp.position.z = capZ + insH * 0.15;
+  crimp.castShadow = true;
+  grp.add(crimp);
   addCyl(steelM, r * 0.70, r * 0.70, capH, capZ + insH + capH / 2);
-  const vent = new THREE.Mesh(new THREE.TorusGeometry(r * 0.46, r * 0.07, 10, 32), steelM);
-  vent.position.z = capZ + insH + capH + r * 0.025;
+  // + terminal ring around the positive button.
+  const vent = new THREE.Mesh(new THREE.TorusGeometry(r * 0.46, r * 0.055, 10, 32), steelM);
+  vent.position.z = capZ + insH + capH + r * 0.02;
   vent.castShadow = true;
   grp.add(vent);
-  addCyl(buttonM, r * 0.34, r * 0.30, r * 0.20, capZ + insH + capH + r * 0.10);
+  addCyl(buttonM, r * 0.32, r * 0.28, r * 0.18, capZ + insH + capH + r * 0.09);
   if (!heatGlowTexture._tex) {
     const cv = document.createElement('canvas'); cv.width = cv.height = 256;
     const cg = cv.getContext('2d');
@@ -542,7 +613,7 @@ function remapBuriedCellHeat(p, parts) {
 // angle block from the union of assembled + exploded + slid states.
 const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
 const FILL_LO = 1.14, FILL_HI = 1.32, FILL_AIM = 1.20;
-const ENGINE_REV = 'block-context-simrot-v1';
+const ENGINE_REV = 'heat-smooth-cellcap-v1';
 const CAPTION_TOP = 1282 / 1920;          // caption band starts at y 1282 of 1920
 const CAPTION_MARGIN = 24 / 1920;         // keep product this far above the band
 const CAPTION_FIT = CAPTION_TOP - CAPTION_MARGIN;
@@ -2157,7 +2228,9 @@ function isHeatBeat(p) {
 
 function applyHeatAppearance(parts) {
   // Neighbor bloom: a runaway cell lights adjacent cells so the emissive
-  // footprint is a visible bloom, not a single cap.
+  // footprint is a visible bloom, not a single cap. Intensity scales
+  // continuously with keyed emit — a 0.12 on/off floor plus a 4.0
+  // intensity minimum popped every cap to flat white in one frame.
   const cells = (parts || []).filter(q => q && q.pos && /^cell\d+$/i.test(((q.ps && q.ps.name) || '')));
   const own = new Map(cells.map(q => [q, q._heatAmt || 0]));
   const shown = new Map();
@@ -2166,31 +2239,36 @@ function applyHeatAppearance(parts) {
     for (const o of cells) {
       if (o === q) continue;
       const src = own.get(o) || 0;
-      if (src <= 0.12) continue;
+      if (src <= 0) continue;
       const dx = q.pos[0] - o.pos[0], dy = q.pos[1] - o.pos[1], dz = q.pos[2] - o.pos[2];
-      if (Math.hypot(dx, dy, dz) < 3.2) amt = Math.max(amt, src * 0.55);
+      const dist = Math.hypot(dx, dy, dz);
+      if (dist < 3.2) {
+        const falloff = Math.max(0, 1 - dist / 3.2);
+        amt = Math.max(amt, src * 0.55 * falloff);
+      }
     }
     shown.set(q, amt);
   }
   for (const q of parts) {
     if (!q || !q.mats) continue;
-    const nm = (q.ps && q.ps.name) || '';
     const heatAmt = shown.has(q) ? shown.get(q) : (q._heatAmt || 0);
-    const on = /^cell\d+$/i.test(nm) && heatAmt > 0.12;
-    q.mats.forEach((m, j) => {
+    const t = Math.max(0, Math.min(1, heatAmt / 2.4));
+    const s = t * t * (3 - 2 * t);
+    q.mats.forEach((m) => {
       if (!m) return;
       if (m.userData && m.userData.heatHalo) {
         const gain = m.userData.haloGain == null ? 1 : m.userData.haloGain;
-        m.opacity = on ? Math.min(0.98, (0.72 + heatAmt * 0.28) * gain) : 0;
+        m.opacity = Math.min(0.98, s * (0.45 + heatAmt * 0.18) * gain);
         m.depthTest = false;
         return;
       }
-      if (!on) return;
-      // Yellow-white hot core plus orange-red wrap so both emissive
-      // bands of the heat detector fire, even from a top-down cap view.
+      if (s <= 1e-4) return;
       m.emissive.setRGB(1.0, 0.72, 0.18);
-      m.emissiveIntensity = Math.max(heatAmt * 2.8, 4.0);
-      m.color.setRGB(1.0, 0.78, 0.28);
+      m.emissiveIntensity = s * (0.35 + heatAmt * 1.15);
+      if (m.color) {
+        const hot = new THREE.Color(1.0, 0.78, 0.28);
+        m.color.lerp(hot, s);
+      }
     });
   }
 }
@@ -3085,6 +3163,10 @@ export async function build(S, p) {
           const base = emit ?? (q.ps.emitStrength ?? 0);
           if (/led|lamp|mark/i.test(nm)) {
             emit = base + 0.85 * ((Math.sin(phase) > 0.12) ? 1 : 0.12);
+          } else if (/cell/i.test(nm) && isHeatBeat(p)) {
+            // Heat story comes only from keyed emit. The alive breath
+            // would push every cell past the glow threshold at once.
+            emit = base;
           } else if (!(T.alive_skip_cell_emit && /cell/i.test(nm))) {
             emit = base + 0.55 * breath;
           }
@@ -3131,8 +3213,8 @@ export async function build(S, p) {
         } else if (m.userData && m.userData.heatHalo) {
           // Opacity and gradient applied after isolate so focus-color
           // resets cannot wipe the glow back to a flat orange swap.
-        } else if (/^cell\d+$/i.test(nm) && heatAmt > 0.12) {
-          // Emissive set in applyHeatAppearance after isolate.
+        } else if (/^cell\d+$/i.test(nm) && isHeatBeat(p)) {
+          // Emissive set continuously in applyHeatAppearance after isolate.
         } else {
           m.emissiveIntensity = heatAmt;
         }
