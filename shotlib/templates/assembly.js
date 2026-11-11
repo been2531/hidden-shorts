@@ -693,7 +693,7 @@ function remapBuriedCellHeat(p, parts) {
 // angle block from the union of assembled + exploded + slid states.
 const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
 const FILL_LO = 1.14, FILL_HI = 1.32, FILL_AIM = 1.20;
-const ENGINE_REV = 'hook-ann-heat-v1';
+const ENGINE_REV = 'hook-loop-heat-v2';
 const CAPTION_TOP = 1282 / 1920;          // caption band starts at y 1282 of 1920
 const CAPTION_MARGIN = 24 / 1920;         // keep product this far above the band
 const CAPTION_FIT = CAPTION_TOP - CAPTION_MARGIN;
@@ -1741,6 +1741,7 @@ function ensureBlockFrames(S, parts, p) {
   }
   p._cam_plan.blocks = blocks;
   exportHookCamera(S, parts, p);
+  assertLoopMatchesHookCamera(S, parts, p);
   assertAnnotationBeatScope(S, parts, p);
   assertPlanAxesAligned(S, parts, p);
   assertFocusCategoryMatchesCaption(p, parts);
@@ -1982,6 +1983,92 @@ function applyHookFramedCamera(S, p) {
   return true;
 }
 
+function beatUsesHookCamera(beat, p) {
+  const hc = p && p._cam_plan && p._cam_plan.hook_camera;
+  if (!hc || !beat) return false;
+  const beats = p._cam_plan.beats || [];
+  const lastIdx = beats.length - 1;
+  return beat.idx === 0 || beat.idx === lastIdx;
+}
+
+function measurePlacedCameraFill(S, pts) {
+  const W = (S && S.W) || 1080, H = (S && S.H) || 1920;
+  const cam = S.camera;
+  const near = Math.max(0.02, cam.near || 0.05);
+  const viewP = new THREE.Vector3();
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, visN = 0;
+  const inv = cam.matrixWorldInverse;
+  for (const pt of (pts || [])) {
+    viewP.copy(pt).applyMatrix4(inv);
+    if (!(-viewP.z > near)) continue;
+    viewP.copy(pt).project(cam);
+    if (!isFinite(viewP.x) || !isFinite(viewP.y)) continue;
+    const x = (viewP.x * 0.5 + 0.5) * W;
+    const y = (-viewP.y * 0.5 + 0.5) * H;
+    if (x < x0) x0 = x; if (y < y0) y0 = y;
+    if (x > x1) x1 = x; if (y > y1) y1 = y;
+    visN += 1;
+  }
+  const pr = { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0, visN };
+  const safe = safePixelBox(W, H);
+  const fill = (pr.w > 0 && pr.h > 0)
+    ? Math.max(pr.w / Math.max(1e-6, safe.x1 - safe.x0), pr.h / Math.max(1e-6, safe.y1 - safe.y0))
+    : 0;
+  return { fill, pr, fits: visN === 0 || boxFitsSafe(pr, W, H) };
+}
+
+function assertLoopMatchesHookCamera(S, parts, p) {
+  // Loop end pose is always the framer hook_camera (hook frame 0),
+  // independent of which renderer produced the hook still.
+  const hc = p._cam_plan && p._cam_plan.hook_camera;
+  const beats = (p._cam_plan && p._cam_plan.beats) || [];
+  const lastIdx = beats.length - 1;
+  if (!hc || !hc.pos || lastIdx < 1) return;
+  const loop = beats[lastIdx];
+  p._cam_plan.loop_camera = Object.assign({}, hc, {
+    equals_hook_camera: true,
+    note: 'loop end pose is the framer hook_camera, independent of the hook renderer',
+  });
+  if (loop) {
+    loop.hook_framed = true;
+    loop.loop_end_equals_hook = true;
+  }
+  const cam = S.camera;
+  const saved = {
+    pos: cam.position.clone(), quat: cam.quaternion.clone(),
+    up: cam.up.clone(), fov: cam.fov,
+  };
+  applyHookFramedCamera(S, p);
+  const pos = cam.position.toArray();
+  let d2 = 0;
+  for (let i = 0; i < 3; i++) d2 += (pos[i] - hc.pos[i]) ** 2;
+  const issues = [];
+  if (d2 > 0.02 * 0.02) {
+    issues.push('loop end pose != hook_camera');
+  }
+  const hookBeat = beats[0];
+  const allow = visibleAllowForBeat(hookBeat, parts);
+  const pts = collectStatePoints(parts, p, 0, false, allow, null);
+  const m = measurePlacedCameraFill(S, pts);
+  cam.position.copy(saved.pos);
+  cam.quaternion.copy(saved.quat);
+  cam.up.copy(saved.up);
+  cam.fov = saved.fov;
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld(true);
+  if (m.fill < FILL_START_MIN - 1e-6) {
+    issues.push(`loop end fill ${m.fill.toFixed(3)} < ${FILL_START_MIN} (hook_camera must stay in the safe fill band)`);
+  }
+  if (!m.fits) {
+    issues.push('loop end pose leaves the assembled pack outside the safe area');
+  }
+  if (issues.length) {
+    const err = new Error('plan loop camera failed: ' + issues.join('; '));
+    err.code = 'PLAN_LOOP_CAMERA';
+    throw err;
+  }
+}
+
 function projectObjectScreenBox(cam, obj, W, H) {
   if (!obj) return null;
   const box = new THREE.Box3().setFromObject(obj, true);
@@ -2079,7 +2166,7 @@ function assertAnnotationBeatScope(S, parts, p) {
 
 function applyBlockFrame(S, p) {
   const beat = p._cam_beat;
-  if (beat && beat.idx === 0 && p._cam_plan && p._cam_plan.hook_camera) {
+  if (beatUsesHookCamera(beat, p)) {
     return applyHookFramedCamera(S, p);
   }
   const fr = beat && p._cam_plan && p._cam_plan.blocks && p._cam_plan.blocks[beat.block_id];
@@ -2918,9 +3005,9 @@ function isHeatBeat(p) {
 }
 
 function applyHeatAppearance(parts, heatLight) {
-  // 3D emissive on cells that actually have keyed heat, capped so the
-  // cap detail survives (no pure-white clip). Neighbors pick up color
-  // from a small point light, not from a 2D additive sprite.
+  // Emission lives on the visible cell body (wrapper + cap meshes), not
+  // a blown-out point light. A dim light only tints neighbors; tone
+  // mapping stays on so nothing clips to white.
   const cells = (parts || []).filter(q => q && q.holder && /^cell\d+$/i.test(((q.ps && q.ps.name) || '')));
   let hottest = null, hotAmt = 0;
   for (const q of cells) {
@@ -2928,7 +3015,15 @@ function applyHeatAppearance(parts, heatLight) {
     if (heatAmt > hotAmt) { hotAmt = heatAmt; hottest = q; }
     const t = Math.max(0, Math.min(1, heatAmt / 2.4));
     const s = t * t * (3 - 2 * t);
-    q.mats.forEach((m) => {
+    const mats = [];
+    (q.mats || []).forEach((m) => { if (m && mats.indexOf(m) < 0) mats.push(m); });
+    if (q.holder) {
+      q.holder.traverse((o) => {
+        const list = [].concat(o.material || []);
+        list.forEach((m) => { if (m && mats.indexOf(m) < 0) mats.push(m); });
+      });
+    }
+    mats.forEach((m) => {
       if (!m) return;
       if (m.userData && m.userData.heatHalo) {
         m.opacity = 0;
@@ -2936,13 +3031,16 @@ function applyHeatAppearance(parts, heatLight) {
         return;
       }
       if (s <= 1e-4) return;
-      m.emissive.setRGB(0.95, 0.28, 0.04);
-      m.emissiveIntensity = Math.min(0.72, s * 0.85);
+      const isCap = !!(m.userData && m.userData.cellCap);
+      m.emissive.setRGB(0.96, 0.34, 0.06);
+      // Body/wrap is what the camera sees on the cylinder; caps stay
+      // readable metal with a weaker glow.
+      m.emissiveIntensity = isCap ? Math.min(0.48, s * 0.55) : Math.min(0.92, 0.22 + s * 0.70);
       if (m.color && q.col0) {
         const idx = q.mats.indexOf(m);
         const base = (idx >= 0 && q.col0[idx]) ? q.col0[idx] : m.color;
-        const hot = new THREE.Color(0.55, 0.18, 0.06);
-        m.color.copy(base).lerp(hot, s * 0.28);
+        const hot = new THREE.Color(0.62, 0.20, 0.06);
+        m.color.copy(base).lerp(hot, s * (isCap ? 0.18 : 0.42));
       }
     });
   }
@@ -2953,7 +3051,7 @@ function applyHeatAppearance(parts, heatLight) {
       hottest.holder.getWorldPosition(wp);
       wp.z += 1.1;
       heatLight.position.copy(wp);
-      heatLight.intensity = Math.min(2.4, 0.35 + hotAmt * 0.7);
+      heatLight.intensity = Math.min(0.28, 0.04 + hotAmt * 0.08);
       heatLight.visible = true;
     } else {
       heatLight.intensity = 0;
@@ -3072,10 +3170,14 @@ function applyBeatPush(S, p, u, parts) {
   // only moves closer (end = 1 - CAM_PUSH of the framed distance).
   const beats = (p._cam_plan && p._cam_plan.beats) || [];
   const block = beats.filter(b => b.block_id === beat.block_id);
-  const useHook = beat.idx === 0 && framed && p._cam_plan && p._cam_plan.hook_camera;
-  const u0 = useHook ? beat.u0 : (block.length ? block[0].u0 : beat.u0);
-  const u1 = useHook ? beat.u1 : (block.length ? block[block.length - 1].u1 : beat.u1);
-  const t = clamp01((u - u0) / Math.max(1e-6, u1 - u0));
+  const useHookStart = beat.idx === 0 && framed && p._cam_plan && p._cam_plan.hook_camera;
+  const useLoopEnd = beatUsesHookCamera(beat, p) && beat.idx !== 0 && framed;
+  const u0 = (useHookStart || useLoopEnd) ? beat.u0 : (block.length ? block[0].u0 : beat.u0);
+  const u1 = (useHookStart || useLoopEnd) ? beat.u1 : (block.length ? block[block.length - 1].u1 : beat.u1);
+  const tRaw = clamp01((u - u0) / Math.max(1e-6, u1 - u0));
+  // Hook: start at hook_camera and push in. Loop: reverse that so the
+  // last frame is exactly hook_camera (same pose as hook frame 0).
+  const t = useLoopEnd ? (1 - tRaw) : tRaw;
   const blk = p._cam_plan && p._cam_plan.blocks && p._cam_plan.blocks[beat.block_id];
   const push = (framed && framed.push != null) ? framed.push
     : (beat && beat.push != null) ? beat.push
@@ -3083,7 +3185,12 @@ function applyBeatPush(S, p, u, parts) {
     : CAM_PUSH;
   const dist = base * (1 - push * t);
   S.camera.position.copy(look).addScaledVector(axis, dist);
-  lookAtFocus(S.camera, look, framed && framed.up, framed && framed.looking_down);
+  if ((useHookStart || useLoopEnd) && framed.quat) {
+    S.camera.quaternion.fromArray(framed.quat);
+    if (framed.up) S.camera.up.fromArray(framed.up);
+  } else {
+    lookAtFocus(S.camera, look, framed && framed.up, framed && framed.looking_down);
+  }
   S.camera.fov = (framed && framed.fov) || (S.camera.fov > 1 ? S.camera.fov : 40);
   S.camera.zoom = (framed && framed.zoom) || 1;
   S.camera.updateProjectionMatrix();
@@ -3109,9 +3216,11 @@ function rememberFramedPose(S, p) {
     push: (beat && beat.push != null) ? beat.push
       : (p._cam_plan && p._cam_plan.blocks && beat && p._cam_plan.blocks[beat.block_id]
          && p._cam_plan.blocks[beat.block_id].push),
-    looking_down: !!(p._cam_plan && p._cam_plan.blocks && beat
-      && p._cam_plan.blocks[beat.block_id]
-      && p._cam_plan.blocks[beat.block_id].looking_down),
+    looking_down: (beatUsesHookCamera(beat, p) && p._cam_plan.hook_camera.looking_down != null)
+      ? !!p._cam_plan.hook_camera.looking_down
+      : !!(p._cam_plan && p._cam_plan.blocks && beat
+        && p._cam_plan.blocks[beat.block_id]
+        && p._cam_plan.blocks[beat.block_id].looking_down),
   };
 }
 
@@ -4271,10 +4380,13 @@ export async function build(S, p) {
       const blockId = beat && beat.block_id != null ? beat.block_id : -1;
       applyIsolateVisibility(S, parts, p);
       ensureBlockFrames(S, parts, p);
-      const isHook = !!(beat && beat.idx === 0 && p._cam_plan && p._cam_plan.hook_camera);
+      const lastIdx = ((p._cam_plan && p._cam_plan.beats) || []).length - 1;
+      const usesHookCam = beatUsesHookCamera(beat, p);
       const framedOk = p._cam_framed && (
-        isHook ? p._cam_framed.idx === 0
-               : (p._cam_framed.block_id === blockId && p._cam_framed.idx !== 0)
+        usesHookCam ? p._cam_framed.idx === beat.idx
+                    : (p._cam_framed.block_id === blockId
+                       && p._cam_framed.idx !== 0
+                       && p._cam_framed.idx !== lastIdx)
       );
       if (framedOk) {
         restoreFramedPose(S, p);

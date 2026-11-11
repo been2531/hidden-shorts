@@ -14,15 +14,23 @@ Runs, in order:
   7. Telegram notify (short, no paths); --immediate / wake-AI only on FAIL
 
 --dry-run never uploads and never sends Telegram. It still evaluates gates
-and prints a PASS/FAIL summary. Exit 0 on PASS, 1 on FAIL.
+and prints a PASS/FAIL summary. --no-upload / --no-telegram stop just before
+those steps on a real render.
+
+By default the script detaches immediately (start_new_session) and writes a
+running log plus finish_episode_report.json on exit so it can run unattended.
+Use --foreground to stay attached. Exit 0 on PASS, 1 on FAIL (child process).
+The parent prints pid, log path, and report path, then exits 0.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -302,16 +310,53 @@ def summarize(passed: bool, steps: dict, why: list[str]) -> str:
     return "\n".join(lines)
 
 
+def write_finish_report(out_dir: Path, report: dict) -> Path:
+    dest = out_dir / "finish_episode_report.json"
+    dest.write_text(json.dumps(report, indent=2, default=str))
+    return dest
+
+
+def _detach(out_dir: Path, argv, log_path=None) -> int:
+    log_path = Path(log_path) if log_path else (out_dir / "finish_episode.log")
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    extra = list(argv) if argv is not None else sys.argv[1:]
+    cmd = [sys.executable, "-u", str(Path(__file__).resolve())] + extra
+    env = os.environ.copy()
+    env["FINISH_EPISODE_DETACHED"] = "1"
+    report_path = out_dir / "finish_episode_report.json"
+    with open(log_path, "a") as logf:
+        logf.write(f"\n--- detached {time.strftime('%Y-%m-%d %H:%M:%S %Z')} {' '.join(cmd)} ---\n")
+        logf.flush()
+        proc = subprocess.Popen(
+            cmd,
+            stdout=logf,
+            stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL,
+            env=env,
+            start_new_session=True,
+            cwd=str(ROOT),
+        )
+    (out_dir / "finish_episode.pid").write_text(str(proc.pid) + "\n")
+    print(f"detached pid={proc.pid} log={log_path}")
+    print(f"summary={report_path}")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("episode", help="episode id or storyboard path (e.g. hs_021)")
     ap.add_argument("--dry-run", action="store_true", help="evaluate only; never upload or send Telegram")
+    ap.add_argument("--no-upload", action="store_true", help="stop before upload even if gates pass")
+    ap.add_argument("--no-telegram", action="store_true", help="do not send Telegram even if gates pass")
     ap.add_argument("--skip-render", action="store_true", help="reuse the newest existing render")
     ap.add_argument("--preview", action="store_true", help="render at 540x960 (motion QA), not 1080x1920")
     ap.add_argument("--width", type=int)
     ap.add_argument("--height", type=int)
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--publish-at-kst", default=DEFAULT_PUBLISH_AT)
+    ap.add_argument("--foreground", action="store_true",
+                    help="stay attached (default: detach and write a log)")
+    ap.add_argument("--log", type=Path, help="log file when detached (default: <out>/finish_episode.log)")
     args = ap.parse_args(argv)
 
     sb_path = resolve_storyboard(args.episode)
@@ -319,6 +364,8 @@ def main(argv=None) -> int:
     ep_id = sb["id"]
     out_dir = episode_out_dir(sb)
     out_dir.mkdir(parents=True, exist_ok=True)
+    if not args.foreground and os.environ.get("FINISH_EPISODE_DETACHED") != "1":
+        return _detach(out_dir, argv, log_path=args.log)
     width = args.width or (540 if args.preview else 1080)
     height = args.height or (960 if args.preview else 1920)
     fps = args.fps
@@ -333,12 +380,44 @@ def main(argv=None) -> int:
     steps = {}
     why: list[str] = []
     log = None
+    passed = False
+    note = {}
+    report = {
+        "episode": ep_id,
+        "passed": False,
+        "dry_run": args.dry_run,
+        "mp4": str(mp4_path) if mp4_path else None,
+        "steps": steps,
+        "why": why,
+        "publish_at_kst": args.publish_at_kst,
+    }
 
+    try:
+        return _run_finish(args, sb_path, sb, ep_id, short, out_dir, mp4_path, width, height, fps,
+                           steps, why, report)
+    except Exception as exc:
+        why.append(str(exc))
+        report["error"] = str(exc)
+        print("FAIL")
+        print(f"  error: {exc}")
+        return 1
+    finally:
+        report["episode"] = ep_id
+        report["steps"] = steps
+        report["why"] = why
+        write_finish_report(out_dir, report)
+
+
+def _run_finish(args, sb_path, sb, ep_id, short, out_dir, mp4_path, width, height, fps, steps, why, report) -> int:
+    log = None
+    note = {}
     if args.skip_render:
         log, existing = load_existing_log(out_dir, preview=True)
         if not log or not existing:
             print("FAIL")
             print("  render: FAIL (no existing render to reuse)")
+            why.append("no existing render to reuse")
+            steps["render"] = {"ok": False, "detail": "no existing render to reuse"}
             return 1
         mp4_path = existing
         steps["render"] = {"ok": True, "skipped": f"reused existing {mp4_path.name}"}
@@ -417,52 +496,48 @@ def main(argv=None) -> int:
     passed = bool(ok_g and strip and steps.get("video_review", {}).get("ok"))
 
     uploaded = False
+    skip_upload = bool(args.dry_run or args.no_upload)
+    skip_telegram = bool(args.dry_run or args.no_telegram)
     meta = publish_meta_path(ep_id)
-    if passed and meta and mp4_path and mp4_path.is_file():
-        up = run_upload(meta, mp4_path, args.publish_at_kst, dry_run=True if args.dry_run else False)
-        if args.dry_run:
-            steps["upload"] = {
-                "ok": True,
-                "skipped": up.get("skipped") or "dry-run (nothing uploaded)",
-            }
-            if up.get("skipped"):
-                steps["upload"]["detail"] = up["skipped"]
-        else:
-            steps["upload"] = {"ok": up.get("ok"), "detail": up.get("output_tail", "")[:200]}
-            uploaded = bool(up.get("ok"))
-            if not uploaded:
-                why.append("upload failed")
-                passed = False
+    if skip_upload:
+        steps["upload"] = {
+            "ok": True,
+            "skipped": "disabled (--no-upload)" if args.no_upload else "dry-run (nothing uploaded)",
+        }
+    elif passed and meta and mp4_path and mp4_path.is_file():
+        up = run_upload(meta, mp4_path, args.publish_at_kst, dry_run=False)
+        steps["upload"] = {"ok": up.get("ok"), "detail": up.get("output_tail", "")[:200]}
+        uploaded = bool(up.get("ok"))
+        if not uploaded:
+            why.append("upload failed")
+            passed = False
     elif passed and not meta:
         steps["upload"] = {"ok": False, "detail": "no publish/<ep>.json"}
-        if not args.dry_run:
-            why.append("no publish metadata")
-            passed = False
-        else:
-            steps["upload"] = {"ok": True, "skipped": "no publish metadata; dry-run"}
+        why.append("no publish metadata")
+        passed = False
     else:
-        steps["upload"] = {"ok": True, "skipped": "not attempted (gates failed)" if not passed else "dry-run"}
+        steps["upload"] = {"ok": True, "skipped": "not attempted (gates failed)"}
 
-    note = notify_telegram(passed, short if short.startswith("hs_") else ep_id, why, uploaded, dry_run=args.dry_run)
-    steps["telegram"] = {
-        "ok": True,
-        "skipped": note.get("skipped") or (None if note.get("sent") else "not sent"),
-        "detail": note.get("result"),
-    }
+    if skip_telegram:
+        note = {"skipped": "disabled (--no-telegram)" if args.no_telegram else "dry-run", "sent": False}
+        steps["telegram"] = {"ok": True, "skipped": note["skipped"]}
+    else:
+        note = notify_telegram(passed, short if short.startswith("hs_") else ep_id, why, uploaded, dry_run=False)
+        steps["telegram"] = {
+            "ok": True,
+            "skipped": note.get("skipped") or (None if note.get("sent") else "not sent"),
+            "detail": note.get("result"),
+        }
 
     summary = summarize(passed, steps, why)
-    print(summary)
-    report = {
-        "episode": ep_id,
-        "passed": passed,
-        "dry_run": args.dry_run,
-        "mp4": str(mp4_path) if mp4_path else None,
-        "steps": steps,
-        "why": why,
-        "telegram": {k: note[k] for k in ("status", "title", "result", "sent", "skipped") if k in note},
-        "publish_at_kst": args.publish_at_kst,
-    }
-    (out_dir / "finish_episode_report.json").write_text(json.dumps(report, indent=2, default=str))
+    print(summary, flush=True)
+    report["passed"] = passed
+    report["dry_run"] = args.dry_run
+    report["mp4"] = str(mp4_path) if mp4_path else None
+    report["steps"] = steps
+    report["why"] = why
+    report["telegram"] = {k: note[k] for k in ("status", "title", "result", "sent", "skipped") if k in note} if note else {}
+    report["publish_at_kst"] = args.publish_at_kst
     return 0 if passed else 1
 
 

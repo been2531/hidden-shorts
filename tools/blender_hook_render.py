@@ -319,6 +319,24 @@ def _look_at(cam, pos, center, lens_mm, tilt):
         cam.rotation_euler.rotate_axis("X", extra)
 
 
+def _undo_gltf_yup_import(imported):
+    """Undo Blender's glTF Y-up -> Z-up conversion.
+
+    Three.js writes the Z-up assembly transforms as-is. The Blender importer
+    then maps (x, y, z) -> (x, -z, y). A -90 deg X rotation about the origin
+    restores the Three.js world that the exported hook_camera lives in.
+    """
+    if not imported:
+        return 0
+    imported_set = set(imported)
+    roots = [o for o in imported if o.parent not in imported_set]
+    fix = Euler((-math.pi / 2.0, 0.0, 0.0), "XYZ").to_matrix().to_4x4()
+    for obj in roots:
+        obj.matrix_world = fix @ obj.matrix_world
+    print(f"GLTF_YUP_UNDO roots={len(roots)}")
+    return len(roots)
+
+
 def _apply_framer_camera(cam, cspec, default_lens=40):
     """Apply the exported Three.js framer camera exactly (9:16 vertical sensor)."""
     pos = cspec.get("pos") or [0, -12, 2]
@@ -564,6 +582,7 @@ def main():
             assembly_gltf = ""
         if assembly_gltf:
             imported = [bpy.data.objects[k] for k in bpy.data.objects.keys() if k not in before]
+            _undo_gltf_yup_import(imported)
             for obj in imported:
                 _link(scene, obj)
                 n_parts += 1

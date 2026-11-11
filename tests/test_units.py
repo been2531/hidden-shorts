@@ -1529,3 +1529,40 @@ def test_caption_category_and_realism_gates():
     _disk(cool_end, 82, 50, 16, (30, 50, 90))
     why_end = heat_story_issues(heat_mid, cool_end)
     assert any("warm tint" in w for w in why_end)
+
+
+def test_blender_threejs_same_glb_projected_fill():
+    """Same normalized AABB + camera: Blender fill matches Three.js within ±0.03
+    after undoing the glTF Y-up import conversion."""
+    from tools.proj_fill import (
+        aabb_corners, projected_aabb_fill, project_points_fill,
+        quat_xyzw_from_look, yup_from_zup, zup_from_yup,
+    )
+    bmin, bmax = (-10.0, -6.0, 0.0), (10.0, 6.0, 22.0)
+    cam_pos = (0.0, -84.0, 11.0)
+    target = (0.0, -2.0, 2.0)
+    quat = quat_xyzw_from_look(cam_pos, target, (0.0, 0.0, 1.0))
+    fov = 48.45549063590834
+    fill_three = projected_aabb_fill(bmin, bmax, cam_pos, quat, fov)
+    converted = [yup_from_zup(c) for c in aabb_corners(bmin, bmax)]
+    fill_mismatch = project_points_fill(converted, cam_pos, quat, fov)
+    restored = [zup_from_yup(c) for c in converted]
+    fill_fixed = project_points_fill(restored, cam_pos, quat, fov)
+    assert abs(fill_fixed - fill_three) <= 0.03, (
+        f"restored fill {fill_fixed:.4f} vs three.js {fill_three:.4f}"
+    )
+    assert abs(fill_mismatch - fill_three) > 0.03, (
+        f"expected uncorrected import to differ, got {fill_mismatch:.4f} vs {fill_three:.4f}"
+    )
+
+
+def test_find_assembly_gltf_follows_pen_cache_name():
+    from tools.blender_hook import find_assembly_gltf
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    shot = root / "cache/shots/assembly_d8b99850e1b2"
+    if not (shot / "assembly_hook.glb").is_file():
+        return
+    pen = root / "cache/pen/assembly_d8b99850e1b2_c554313c_93ea62_540x960"
+    found = find_assembly_gltf(pen if pen.is_dir() else shot)
+    assert found is not None and found.is_file()

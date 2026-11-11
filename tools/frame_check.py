@@ -2175,48 +2175,94 @@ def _non_cream_mask(im):
     return mask, arr
 
 
-def _hot_cell_disk(im):
-    """Approximate the hottest cell as a disk grown from the largest glow blob."""
+def _visible_hot_cell_mask(im):
+    """Visible pixels of the hottest cell (ID/mask), not neighbors or tray.
+
+    Distance-transform peaks on the product mask act as cell IDs. The cell
+    that contains the most emissive pixels is the hot cell; its visible
+    mask is the product pixels nearer to that peak than to any other,
+    clipped to ~the cell radius so tray webbing is excluded.
+    """
     import numpy as np
     glow = emissive_pixel_mask(im)
     product, _arr = _non_cream_mask(im)
-    if glow is None or int(glow.sum()) < 20:
+    if glow is None or int(glow.sum()) < 20 or product is None or not product.any():
         return None, glow
     try:
         from scipy import ndimage as ndi
-        labeled, n = ndi.label(glow)
-        if n < 1:
-            return None, glow
-        sizes = ndi.sum(glow, labeled, range(1, n + 1))
-        lab = int(np.argmax(sizes)) + 1
-        cc = labeled == lab
     except Exception:
-        cc = glow
-    ys, xs = np.nonzero(cc)
-    cy, cx = float(ys.mean()), float(xs.mean())
-    h, w = glow.shape
+        return glow, glow
+    labeled, n = ndi.label(glow)
+    if n < 1:
+        return None, glow
+    sizes = ndi.sum(glow, labeled, range(1, n + 1))
+    lab = int(np.argmax(sizes)) + 1
+    cc = labeled == lab
+    r_glow = max(2.0, float(np.sqrt(max(int(cc.sum()), 1) / np.pi)))
+    dt = ndi.distance_transform_edt(product)
+    min_r = max(3.0, r_glow * 0.55)
+    min_dist = max(4, int(round(r_glow * 1.25)))
+    maxima = (dt == ndi.maximum_filter(dt, size=min_dist * 2 + 1)) & (dt >= min_r)
+    pys, pxs = np.nonzero(maxima)
+    if pys.size == 0:
+        ys, xs = np.nonzero(cc)
+        pys = np.array([int(round(float(ys.mean())))])
+        pxs = np.array([int(round(float(xs.mean())))])
+    else:
+        # One peak per cell: a digital disk's DT plateau would otherwise
+        # split the same cell into several IDs.
+        order = np.argsort(-dt[pys, pxs])
+        kept_y, kept_x = [], []
+        thresh2 = float(min_dist * min_dist)
+        for i in order:
+            py, px = int(pys[i]), int(pxs[i])
+            if any((py - qy) ** 2 + (px - qx) ** 2 < thresh2 for qy, qx in zip(kept_y, kept_x)):
+                continue
+            kept_y.append(py)
+            kept_x.append(px)
+        pys = np.array(kept_y or [int(pys[0])])
+        pxs = np.array(kept_x or [int(pxs[0])])
+    h, w = product.shape
     yy, xx = np.ogrid[:h, :w]
-    dist = np.hypot(yy - cy, xx - cx)
-    r0 = float(np.percentile(dist[cc], 88)) if int(cc.sum()) else 2.0
-    r = max(r0, 2.0)
-    r_max = min(max(h, w) * 0.25, r0 * 3.5 if r0 > 0 else 12.0)
-    for step in np.linspace(r0, r_max, 28):
-        ring = (dist >= step) & (dist < step + 1.75)
-        if not ring.any():
-            break
-        if float(product[ring].mean()) < 0.35:
-            r = step
-            break
-        r = step
-    return dist <= r, glow
+    best_i = 0
+    best_overlap = -1
+    radii = []
+    for i, (py, px) in enumerate(zip(pys, pxs)):
+        rad = float(dt[int(py), int(px)]) if 0 <= py < h and 0 <= px < w else r_glow
+        radii.append(max(rad, r_glow))
+        disk = (yy - py) ** 2 + (xx - px) ** 2 <= (radii[-1] * 1.15) ** 2
+        ov = int((glow & disk).sum())
+        if ov > best_overlap:
+            best_overlap = ov
+            best_i = i
+    py, px = int(pys[best_i]), int(pxs[best_i])
+    rad = radii[best_i]
+    best_d = np.full(product.shape, np.inf, dtype=np.float64)
+    assign = np.full(product.shape, -1, dtype=np.int32)
+    for i, (qy, qx) in enumerate(zip(pys, pxs)):
+        d = (yy - qy).astype(np.float64) ** 2 + (xx - qx).astype(np.float64) ** 2
+        closer = d < best_d
+        best_d[closer] = d[closer]
+        assign[closer] = i
+    mask = product & (assign == best_i) & (best_d <= (rad * 1.12) ** 2)
+    if glow is not None:
+        mask = mask | (glow & (assign == best_i) & (best_d <= (rad * 1.12) ** 2))
+    if int(mask.sum()) < 20:
+        mask = product & ((yy - py) ** 2 + (xx - px) ** 2 <= (rad * 1.12) ** 2)
+    return mask, glow
+
+
+def _hot_cell_disk(im):
+    """Backward-compatible name: visible hot-cell ID mask."""
+    return _visible_hot_cell_mask(im)
 
 
 def hot_cell_emissive_frac(im):
-    """Fraction of the hot cell's projected disk that reads as emissive."""
-    disk, glow = _hot_cell_disk(im)
-    if disk is None or glow is None or int(disk.sum()) < 20:
+    """Fraction of visible hot-cell pixels (ID/mask) that read as emissive."""
+    mask, glow = _visible_hot_cell_mask(im)
+    if mask is None or glow is None or int(mask.sum()) < 20:
         return 0.0
-    return float((glow & disk).sum() / disk.sum())
+    return float((glow & mask).sum() / mask.sum())
 
 
 def _warm_tint_mask(im):

@@ -452,7 +452,12 @@ export function instanceCell(extraMats, { r = 0.9, h = 6.5 } = {}) {
       if (m.color && m.map) m.color.multiplyScalar(0.92);
       m.userData = m.userData || {};
       m.userData.fromLibrary = 'li_ion_18650';
-      m.userData.cellCap = true;
+      const n = String((o.name || m.name || '')).toLowerCase();
+      if (/cap|button|anode|cathode|terminal|vent|insulator|washer/.test(n)) {
+        m.userData.cellCap = true;
+      } else {
+        m.userData.cellBody = true;
+      }
     });
   });
   collectMats(grp, extraMats);

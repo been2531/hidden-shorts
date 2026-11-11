@@ -573,6 +573,15 @@ def resolve(sb, log=print, stills_only=False):
             if src_plan.exists():
                 import shutil
                 shutil.copy2(src_plan, pout / "camera_plan.json")
+            src_glb = out / "assembly_hook.glb"
+            if src_glb.exists():
+                import shutil
+                dest_glb = pout / "assembly_hook.glb"
+                if not dest_glb.exists():
+                    try:
+                        dest_glb.symlink_to(src_glb.resolve())
+                    except OSError:
+                        shutil.copy2(src_glb, dest_glb)
             out = pout
         nv = {"type": "footage", "frames": str(out), "src_fps": fps, "fit": v.get("fit", True), "label": v.get("label", out.name)}
         for k in ("cue", "key", "offset", "speed"):

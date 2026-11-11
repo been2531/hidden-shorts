@@ -36,7 +36,7 @@ BUDGET_S = 180
 THREADS = 2
 SAMPLES = 24
 CAM_PUSH = 0.12
-HOOK_VERSION = "16"
+HOOK_VERSION = "17"
 CAPTION_TOP = 1282 / 1920
 PACK_HEIGHT_FILL = 0.725
 CREAM_F = (CREAM[0] / 255.0, CREAM[1] / 255.0, CREAM[2] / 255.0)
@@ -69,6 +69,30 @@ def find_hdri():
 
 def _jpgs(folder):
     return sorted(Path(folder).glob("*.jpg")) if folder and Path(folder).is_dir() else []
+
+
+def find_assembly_gltf(hook_dir):
+    """Locate the Three.js-exported assembly GLB, even when pen-look remapped frames."""
+    candidates = []
+    if hook_dir:
+        d = Path(hook_dir)
+        candidates.append(d / "assembly_hook.glb")
+        name = d.name
+        # pen caches look like assembly_<12hex>_<style>_<wxh>
+        parts = name.split("_")
+        if len(parts) >= 2 and parts[0] == "assembly":
+            shot_id = f"{parts[0]}_{parts[1]}"
+            for root in (ROOT / "cache" / "shots", ROOT / "cache" / "prerender"):
+                candidates.append(root / shot_id / "assembly_hook.glb")
+    seen = set()
+    for cand in candidates:
+        key = str(cand)
+        if key in seen:
+            continue
+        seen.add(key)
+        if cand.is_file():
+            return cand
+    return None
 
 
 def _hook_and_next(sb):
@@ -569,11 +593,13 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
     if not blender:
         return _fallback(rep, "blender binary not found", t0)
 
-    hook_gltf = None
-    if hook_dir:
-        cand = Path(hook_dir) / "assembly_hook.glb"
-        if cand.is_file():
-            hook_gltf = cand
+    hook_gltf = find_assembly_gltf(hook_dir)
+    if not hook_gltf:
+        return _fallback(
+            rep,
+            "assembly_hook.glb missing; refusing JSON-part rebuild against the framer camera",
+            t0,
+        )
     key_src = {
         "v": HOOK_VERSION, "object": (hv.get("_from") or {}).get("object") or hv.get("object"),
         "cam": cam, "n": n, "w": width, "h": height,
