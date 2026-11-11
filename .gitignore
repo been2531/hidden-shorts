@@ -43,3 +43,13 @@ assets/models/**/textures/
 assets/third_party/**
 !assets/third_party/LICENSES.json
 !assets/third_party/README.md
+
+# vendored Sketchfab models used by the assembly library (each file < 50MB)
+!assets/models/li-ion_18650_midpoly/
+!assets/models/li-ion_18650_midpoly/**
+!assets/models/circuit_board_free_download/
+!assets/models/circuit_board_free_download/**
+!assets/models/bh_neo_jumper_emotion_battery_mount/
+!assets/models/bh_neo_jumper_emotion_battery_mount/**
+!assets/models/8s6p_battery_layout/
+!assets/models/8s6p_battery_layout/**

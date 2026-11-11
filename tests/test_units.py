@@ -989,6 +989,23 @@ def test_focus_quality_qa():
 
 
 
+def test_licensed_model_library_files_exist():
+    from pathlib import Path as P
+    root = P(__file__).resolve().parent.parent
+    for rel in [
+        "assets/models/li-ion_18650_midpoly/scene.gltf",
+        "assets/models/li-ion_18650_midpoly/ATTRIBUTION.md",
+        "assets/models/circuit_board_free_download/scene.gltf",
+        "assets/models/circuit_board_free_download/ATTRIBUTION.md",
+        "shotlib/core/model_library.js",
+    ]:
+        assert (root / rel).is_file(), rel
+    lib = (root / "shotlib/core/model_library.js").read_text()
+    assert "li_ion_18650" in lib and "circuit_board" in lib
+    desc = (root / "tools/meta_hs021.py").read_text()
+    assert "damir CGI" in desc and "Rowan Design" in desc
+
+
 def test_heat_glow_step_is_caught():
     from tools.frame_check import glow_step_issues
     pop = [
@@ -1046,6 +1063,22 @@ def test_cell_cap_noise_detects_static():
     assert s_noisy is not None and s_noisy > CELL_CAP_NOISE_MAX
     assert cell_cap_noise_issues(smooth) == []
     assert cell_cap_noise_issues(noisy)
+    # Mid-gray vents/lettering stay inside the bright-cap mask, so residual
+    # rises, but the strong edges mark structured metal rather than grain.
+    stamped = Image.new("RGB", (400, 700), cream)
+    sd = ImageDraw.Draw(stamped)
+    for cx in (140, 260):
+        for cy in (180, 300, 420):
+            sd.ellipse((cx - 42, cy - 42, cx + 42, cy + 42), fill=(214, 216, 220))
+            for rad in range(8, 40, 6):
+                sd.ellipse((cx - rad, cy - rad, cx + rad, cy + rad),
+                           outline=(162, 164, 168), width=2)
+            sd.text((cx - 20, cy - 10), "LIION", fill=(158, 160, 164))
+            sd.rectangle((cx - 12, cy - 3, cx + 12, cy + 3), fill=(155, 157, 160))
+            sd.rectangle((cx - 3, cy - 12, cx + 3, cy + 12), fill=(155, 157, 160))
+    s_stamped = cell_cap_noise_score(stamped)
+    assert s_stamped is not None and s_stamped > CELL_CAP_NOISE_MAX
+    assert cell_cap_noise_issues(stamped) == []
     assert is_cell_top_label("cells_focus")
     assert not is_cell_top_label("heat_spread")
     assert not is_cell_top_label("pcm_hold")

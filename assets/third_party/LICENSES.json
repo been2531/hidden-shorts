@@ -63,6 +63,69 @@
         "stl"
       ],
       "contact_still": "assets/third_party/printables_975759_cutaway_pin_tumbler_lock_easy_print_no_supports/contact_sheet.jpg"
+    },
+    {
+      "name": "li-ion_18650_midpoly",
+      "title": "Li-ion 18650 (MidPoly)",
+      "source": "sketchfab",
+      "license": "CC-BY",
+      "author": "damir CGI",
+      "credit_required": true,
+      "credit_line": "\"Li-ion 18650 (MidPoly)\" by damir CGI (sketchfab uid eefe894897f746f689b899f80b15d325) is licensed under CC-BY-4.0. Credit this in the YouTube description.",
+      "source_page": "https://sketchfab.com/3d-models/li-ion-18650-midpoly-eefe894897f746f689b899f80b15d325",
+      "local_path": "assets/models/li-ion_18650_midpoly/scene.gltf",
+      "attribution": "assets/models/li-ion_18650_midpoly/ATTRIBUTION.md",
+      "downloaded_at": "2026-11-11T10:20:19+09:00",
+      "used_in": [
+        "hs_021"
+      ]
+    },
+    {
+      "name": "circuit_board_free_download",
+      "title": "Circuit Board (Free Download)",
+      "source": "sketchfab",
+      "license": "CC-BY",
+      "author": "Rowan Design",
+      "credit_required": true,
+      "credit_line": "\"Circuit Board (Free Download)\" by Rowan Design (sketchfab uid b918bd8af62d4d7990ee0d52acc07067) is licensed under CC-BY-4.0. Credit this in the YouTube description.",
+      "source_page": "https://sketchfab.com/3d-models/circuit-board-free-download-b918bd8af62d4d7990ee0d52acc07067",
+      "local_path": "assets/models/circuit_board_free_download/scene.gltf",
+      "attribution": "assets/models/circuit_board_free_download/ATTRIBUTION.md",
+      "downloaded_at": "2026-11-11T10:20:19+09:00",
+      "used_in": [
+        "hs_021"
+      ],
+      "note": "Zip credit names Rowan Design (rowansreid). An earlier search listing showed display name Flikd Design."
+    },
+    {
+      "name": "bh_neo_jumper_emotion_battery_mount",
+      "title": "BH neo jumper Emotion Battery mount",
+      "source": "sketchfab",
+      "license": "CC-BY",
+      "author": "nallic",
+      "credit_required": true,
+      "credit_line": "\"BH neo jumper Emotion Battery mount\" by nallic (sketchfab uid 5b5a4af99e434eb0913a512a365a53ff) is licensed under CC-BY-4.0.",
+      "source_page": "https://sketchfab.com/3d-models/bh-neo-jumper-emotion-battery-mount-5b5a4af99e434eb0913a512a365a53ff",
+      "local_path": "assets/models/bh_neo_jumper_emotion_battery_mount/scene.gltf",
+      "attribution": "assets/models/bh_neo_jumper_emotion_battery_mount/ATTRIBUTION.md",
+      "downloaded_at": "2026-11-11T10:20:19+09:00",
+      "used_in": [],
+      "note": "Rejected for hs_021 housing: model is a bicycle rear-triangle/frame, not a removable downtube or handle-top pack."
+    },
+    {
+      "name": "8s6p_battery_layout",
+      "title": "8s6p Battery Layout",
+      "source": "sketchfab",
+      "license": "CC-BY",
+      "author": "cry_inc",
+      "credit_required": true,
+      "credit_line": "\"8s6p Battery Layout\" by cry_inc (sketchfab uid fbdec112d3fd416ebacfea97483e8359) is licensed under CC-BY-4.0.",
+      "source_page": "https://sketchfab.com/3d-models/8s6p-battery-layout-fbdec112d3fd416ebacfea97483e8359",
+      "local_path": "assets/models/8s6p_battery_layout/scene.gltf",
+      "attribution": "assets/models/8s6p_battery_layout/ATTRIBUTION.md",
+      "downloaded_at": "2026-11-11T10:20:19+09:00",
+      "used_in": [],
+      "note": "Rejected for hs_021: CAD cell array without cap detail; not individually addressable for the heat story."
     }
   ]
 }

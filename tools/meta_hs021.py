@@ -14,7 +14,9 @@ DESC_BODY = (
     "cell overheats or is overcharged, that chemical reaction can run away, and heat can spread "
     "from cell to cell. A protection board is meant to cut current when voltage or temperature goes "
     "too far. Those are general lithium-ion facts, not findings about Brooklyn.\n"
-    "3D animation is a simplified generic e-bike pack with no brand marks; cell count and board layout are illustrative."
+    "3D animation is a simplified generic e-bike pack with no brand marks; cell count and board layout are illustrative.\n"
+    "3D credits (CC BY 4.0): \"Li-ion 18650 (MidPoly)\" by damir CGI; "
+    "\"Circuit Board (Free Download)\" by Rowan Design."
 )
 DESC = DESC_BODY + "\n" + SRC + "\n" + NARR + "\n#shorts #ebike #battery #brooklyn #lithium"
 

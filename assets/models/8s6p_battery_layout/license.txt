@@ -1,0 +1,11 @@
+Model Information:
+* title:	8s6p Battery Layout
+* source:	https://sketchfab.com/3d-models/8s6p-battery-layout-fbdec112d3fd416ebacfea97483e8359
+* author:	cry_inc (https://sketchfab.com/cry_inc)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "8s6p Battery Layout" (https://sketchfab.com/3d-models/8s6p-battery-layout-fbdec112d3fd416ebacfea97483e8359) by cry_inc (https://sketchfab.com/cry_inc) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -22,6 +22,7 @@ The produce loop in `amp/run.py` enforces this through `amp.qa.write_root_cause`
 - Clamp every part-state keyframe track to the beat that owns its active keys at plan-compile time. Force rest at both the owning beat u0 and u1 so the previous shot's last frame and this shot's first frame match (no pre-warm at the cut). Sample encoded beat starts one frame after the shared cut.
 - The last reassembled shot must match the first frame (reverse the Blender hook 2D push, or the matching start crop).
 - Heat is detected as yellow-white and orange-red emissive; the heat beat must actually glow. Emissive area must ramp continuously — a one-frame pop to flat white/orange fails. Appearance scales with keyed emit; do not binary-threshold heat or overlay alive-breath on cells during a heat beat.
-- Cell caps are a metal can with a + terminal ring, crimp bead, and shrink-wrap lip — not a tiled roughness-noise texture. A cells_focus frame whose cap interiors look like TV static fails.
+- Cell caps are a metal can with a + terminal ring, crimp bead, and shrink-wrap lip — not a tiled roughness-noise texture. A cells_focus frame whose cap interiors look like TV static fails. Stamped vents, lettering, and crimp rings on a licensed cap are structured metal, not static.
+- Prefer a licensed glTF from the model library (GLTFLoader, assets/models/<slug>/) over a new procedural mesh. Credit CC-BY authors in the YouTube description without raw URLs.
 - Contact shadows must be a smooth blur, never a grainy dithered speckle. A background-region noise check fails a noisy cream void.
 - Clear stale per-shot files in a reused encoded-motion work directory at the start of every run.

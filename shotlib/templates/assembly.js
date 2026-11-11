@@ -46,7 +46,8 @@
 import * as THREE from 'three';
 import * as K from '../core/kit.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { buildNamedPart } from '../lib/parts.js';
+import { buildNamedPart, buildPackHousing, buildLatchLock, buildMountRail } from '../lib/parts.js';
+import { preloadLibrary, instanceCell, instanceBoard, libraryHas } from '../core/model_library.js';
 
 const CREAM = [0.957, 0.937, 0.894];          // #F4EFE4 sRGB (benchmark §7.3)
 const SHADOW_TINT = [196 / 255, 187 / 255, 174 / 255];  // #C4BBAE
@@ -423,6 +424,40 @@ function buildLiIonCell(ps, wrapMat, extraMats) {
   return grp;
 }
 function heatGlowTexture() { return heatGlowTexture._tex; }
+function addCellHeatHalos(grp, extraMats, r, h) {
+  if (!heatGlowTexture._tex) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    const cg = cv.getContext('2d');
+    const gr = cg.createRadialGradient(128, 128, 8, 128, 128, 128);
+    gr.addColorStop(0.0, 'rgba(255, 248, 210, 1)');
+    gr.addColorStop(0.16, 'rgba(255, 210, 90, 0.95)');
+    gr.addColorStop(0.38, 'rgba(255, 110, 24, 0.75)');
+    gr.addColorStop(0.68, 'rgba(255, 48, 8, 0.28)');
+    gr.addColorStop(1.0, 'rgba(255, 16, 0, 0)');
+    cg.fillStyle = gr; cg.fillRect(0, 0, 256, 256);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    heatGlowTexture._tex = tex;
+  }
+  function makeHaloMat(gain) {
+    const m = new THREE.MeshBasicMaterial({
+      map: heatGlowTexture._tex, color: new THREE.Color(1.0, 0.45, 0.10),
+      transparent: true, opacity: 0, depthWrite: false, depthTest: false,
+      blending: THREE.AdditiveBlending, toneMapped: false,
+    });
+    m.userData.heatHalo = true;
+    m.userData.haloGain = gain;
+    extraMats.push(m);
+    return m;
+  }
+  const haloZ = h + r * 0.12;
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(r * 1.55, 32), makeHaloMat(1.0));
+  halo.position.z = haloZ; grp.add(halo);
+  const haloOuter = new THREE.Mesh(new THREE.CircleGeometry(r * 2.55, 32), makeHaloMat(0.50));
+  haloOuter.position.z = haloZ + r * 0.04; grp.add(haloOuter);
+  const haloBloom = new THREE.Mesh(new THREE.CircleGeometry(r * 3.40, 32), makeHaloMat(0.26));
+  haloBloom.position.z = haloZ + r * 0.08; grp.add(haloBloom);
+}
 function buildCellHolder(ps, _mat, extraMats, layout) {
   const grp = new THREE.Group();
   const plas = material({ color: [0.035, 0.036, 0.038], metal: 0.03, rough: 0.82, alpha: 1 }, {});
@@ -613,7 +648,7 @@ function remapBuriedCellHeat(p, parts) {
 // angle block from the union of assembled + exploded + slid states.
 const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
 const FILL_LO = 1.14, FILL_HI = 1.32, FILL_AIM = 1.20;
-const ENGINE_REV = 'heat-smooth-cellcap-v1';
+const ENGINE_REV = 'licensed-models-v1.1';
 const CAPTION_TOP = 1282 / 1920;          // caption band starts at y 1282 of 1920
 const CAPTION_MARGIN = 24 / 1920;         // keep product this far above the band
 const CAPTION_FIT = CAPTION_TOP - CAPTION_MARGIN;
@@ -2258,16 +2293,18 @@ function applyHeatAppearance(parts) {
       if (!m) return;
       if (m.userData && m.userData.heatHalo) {
         const gain = m.userData.haloGain == null ? 1 : m.userData.haloGain;
-        m.opacity = Math.min(0.98, s * (0.45 + heatAmt * 0.18) * gain);
+        m.opacity = Math.min(0.98, s * (0.85 + heatAmt * 0.22) * gain);
         m.depthTest = false;
         return;
       }
       if (s <= 1e-4) return;
-      m.emissive.setRGB(1.0, 0.72, 0.18);
-      m.emissiveIntensity = s * (0.35 + heatAmt * 1.15);
+      // Keep the core orange, not cream-white, so the glow detector can
+      // see it against the studio background. Halo bloom carries area.
+      m.emissive.setRGB(1.0, 0.50, 0.08);
+      m.emissiveIntensity = s * (0.55 + heatAmt * 0.95);
       if (m.color) {
-        const hot = new THREE.Color(1.0, 0.78, 0.28);
-        m.color.lerp(hot, s);
+        const hot = new THREE.Color(1.0, 0.58, 0.14);
+        m.color.lerp(hot, s * 0.42);
       }
     });
   }
@@ -2712,6 +2749,7 @@ export async function build(S, p) {
   T.shake = 0;   // house: never shake
   T.float = 0;   // house: no bobbing
   T.float_cycles = Math.round(T.float_cycles || 2);
+  await preloadLibrary(['li_ion_18650', 'circuit_board']);
   const cellLayout = (p.parts || []).filter(ps => /^cell\d+$/i.test(ps.name || '') && ps.pos && ps.geo)
     .map(ps => ({ name: ps.name, pos: ps.pos, r: (ps.geo && ps.geo.r) || 0.9, h: (ps.geo && ps.geo.h) || 6.5 }));
   const hasCellModule = cellLayout.length >= 2;
@@ -2719,7 +2757,10 @@ export async function build(S, p) {
     const mat = material(ps, {}), extraMats = [];
     let o;
     if (isLiIonCell(ps)) {
-      o = buildLiIonCell(ps, mat, extraMats);
+      const r = (ps.geo && ps.geo.r) || 0.9, h = (ps.geo && ps.geo.h) || 6.5;
+      o = libraryHas('li_ion_18650') ? instanceCell(extraMats, { r, h }) : null;
+      if (o) addCellHeatHalos(o, extraMats, r, h);
+      else o = buildLiIonCell(ps, mat, extraMats);
     } else if ((ps.geo && ps.geo.type === 'cell_holder') || (ps.name === 'tray' && hasCellModule)) {
       o = buildCellHolder(ps, mat, extraMats, cellLayout);
     } else if (isPcbPart(ps)) {
@@ -2727,10 +2768,17 @@ export async function build(S, p) {
       const L = 0.2126 * luma[0] + 0.7152 * luma[1] + 0.0722 * luma[2];
       const pcb = { ...ps, geo: { ...(ps.geo || {}), type: 'pcb' }, color: L < 0.28 ? ps.color : [0.045, 0.16, 0.07] };
       delete pcb.emit;
-      o = buildNamedPart(pcb, mat, extraMats) || mesh(pcb, mat, extraMats);
+      o = libraryHas('circuit_board') ? instanceBoard(extraMats, { size: (ps.geo && ps.geo.size) || [6.6, 5.2, 0.4] }) : null;
+      if (!o) o = buildNamedPart(pcb, mat, extraMats) || mesh(pcb, mat, extraMats);
       mat.emissive.setRGB(0, 0, 0);
       mat.emissiveIntensity = 0;
       mat.transparent = false; mat.opacity = 1; mat.depthWrite = true;
+    } else if ((ps.name || '') === 'housing' && ps.geo && ps.geo.type === 'box') {
+      o = buildPackHousing(ps, mat, extraMats);
+    } else if ((ps.name || '') === 'latch' && ps.geo && ps.geo.type === 'box') {
+      o = buildLatchLock(ps, mat, extraMats);
+    } else if ((ps.name || '') === 'rail' && ps.geo && ps.geo.type === 'box') {
+      o = buildMountRail(ps, mat, extraMats);
     } else {
       o = mesh(ps, mat, extraMats);
     }

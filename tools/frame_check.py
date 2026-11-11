@@ -1036,9 +1036,13 @@ GLOW_AREA_MIN = 0.02
 # Max emissive-area change per second. A one-frame pop (0.020 -> 0.104
 # over 67ms) is ~1.25/s; a keyed heat ramp over ~0.6s stays well under.
 GLOW_STEP_RATE_MAX = 0.35
-# Mean 3px luma residual of eroded bright cap interiors. Current
-# roughNoise caps score ~5.3; brushed metal + faint crimp rings stay < 1.5.
+# Mean 3px luma residual of eroded bright cap interiors. Tiled
+# roughNoise / TV-static scores ~5.3 with weak structure; brushed metal
+# stays < 1.5. Photographed stamped caps can score ~8 because of vents
+# and lettering — those pass when strong-edge coverage is high.
 CELL_CAP_NOISE_MAX = 3.5
+CELL_CAP_STRUCTURE_EDGE = 140.0
+CELL_CAP_STRUCTURE_MIN = 0.10
 FOCUS_SAT_MIN = 0.16
 FOCUS_CONTRAST_MIN = 80.0
 SAFE_W_FRAC = 0.84   # x 8-92%
@@ -1318,12 +1322,12 @@ def glow_step_issues(samples, max_rate=GLOW_STEP_RATE_MAX):
     return why
 
 
-def cell_cap_noise_score(im):
-    """Mean 3px residual of bright cell-cap interiors (TV-static vs metal)."""
+def _cell_cap_mask(im):
+    """Return (luma, eroded-cap mask) or (None, None)."""
     from PIL import Image
     import numpy as np
     if im is None:
-        return None
+        return None, None
     if not isinstance(im, Image.Image):
         im = Image.open(im)
     arr = np.asarray(im.convert("RGB")).astype(np.float32)
@@ -1337,23 +1341,47 @@ def cell_cap_noise_score(im):
         from scipy import ndimage as ndi
         eroded = ndi.binary_erosion(caps, iterations=2)
         if int(eroded.sum()) < 80:
-            return None
-        resid = np.abs(luma - ndi.uniform_filter(luma, size=3))
-        return float(resid[eroded].mean())
+            return None, None
+        return luma, eroded
     except Exception:
+        return None, None
+
+
+def cell_cap_noise_score(im):
+    """Mean 3px residual of bright cell-cap interiors (TV-static vs metal)."""
+    import numpy as np
+    from scipy import ndimage as ndi
+    luma, eroded = _cell_cap_mask(im)
+    if luma is None:
         return None
+    resid = np.abs(luma - ndi.uniform_filter(luma, size=3))
+    return float(resid[eroded].mean())
+
+
+def cell_cap_structure_frac(im):
+    """Fraction of cap pixels on strong edges (stamped vents/text vs grain)."""
+    import numpy as np
+    from scipy import ndimage as ndi
+    luma, eroded = _cell_cap_mask(im)
+    if luma is None:
+        return None
+    mag = np.hypot(ndi.sobel(luma, axis=1), ndi.sobel(luma, axis=0))
+    return float((mag[eroded] > CELL_CAP_STRUCTURE_EDGE).mean())
 
 
 def cell_cap_noise_issues(im, where="cell cap"):
     score = cell_cap_noise_score(im)
     if score is None:
         return []
-    if score > CELL_CAP_NOISE_MAX + 1e-9:
-        return [
-            f"{where} noise residual {score:.2f} > {CELL_CAP_NOISE_MAX:.1f} "
-            "(static/speckle on cap)"
-        ]
-    return []
+    if score <= CELL_CAP_NOISE_MAX + 1e-9:
+        return []
+    struct = cell_cap_structure_frac(im)
+    if struct is not None and struct >= CELL_CAP_STRUCTURE_MIN:
+        return []
+    return [
+        f"{where} noise residual {score:.2f} > {CELL_CAP_NOISE_MAX:.1f} "
+        "(static/speckle on cap)"
+    ]
 
 
 def principal_axis_deg(im, dist_min=None, caption_clip=True, reference=False):

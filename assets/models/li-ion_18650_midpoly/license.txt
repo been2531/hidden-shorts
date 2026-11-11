@@ -1,0 +1,11 @@
+Model Information:
+* title:	Li-ion 18650 (MidPoly)
+* source:	https://sketchfab.com/3d-models/li-ion-18650-midpoly-eefe894897f746f689b899f80b15d325
+* author:	damir CGI (https://sketchfab.com/damir_cgi)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Li-ion 18650 (MidPoly)" (https://sketchfab.com/3d-models/li-ion-18650-midpoly-eefe894897f746f689b899f80b15d325) by damir CGI (https://sketchfab.com/damir_cgi) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
