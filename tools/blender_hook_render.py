@@ -509,7 +509,32 @@ def main():
     cell_objs = []
     shell_objs = []
     min_z = 0.0
-    for i, part in enumerate(spec.get("parts") or []):
+    assembly_gltf = spec.get("assembly_gltf") or ""
+    if assembly_gltf and os.path.isfile(assembly_gltf):
+        before = set(bpy.data.objects.keys())
+        try:
+            bpy.ops.import_scene.gltf(filepath=assembly_gltf)
+        except Exception as exc:
+            print("assembly_gltf import failed:", exc)
+            assembly_gltf = ""
+        if assembly_gltf:
+            imported = [bpy.data.objects[k] for k in bpy.data.objects.keys() if k not in before]
+            for obj in imported:
+                _link(scene, obj)
+                n_parts += 1
+                name = (obj.name or "").lower()
+                if name.startswith("cell") or ".cell" in name:
+                    cell_objs.append(obj)
+                if any(h in name for h in ("housing", "foot", "handle", "latch", "shell", "top_deck", "rail")):
+                    shell_objs.append(obj)
+                    shell_names.add(obj.name)
+                try:
+                    min_z = min(min_z, float(obj.bound_box[0][2] + obj.location.z))
+                except Exception:
+                    pass
+            print(f"assembly_gltf imported objects={len(imported)} from {assembly_gltf}")
+    if n_parts == 0:
+      for i, part in enumerate(spec.get("parts") or []):
         part = dict(part)
         name = str(part.get("name") or f"p{i}")
         part["name"] = name
@@ -531,7 +556,7 @@ def main():
         elif geo.get("type") == "cyl":
             min_z = min(min_z, float(pos[2]) - float(geo.get("h") or 1) / 2.0)
 
-    if spec.get("detail_kit") == "ebike_downtube":
+    if n_parts == 0 and spec.get("detail_kit") == "ebike_downtube":
         _add_downtube_details(scene, spec.get("label_map") or "")
 
     _add_cyclorama(scene, cream, min_z - 0.04)

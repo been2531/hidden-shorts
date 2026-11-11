@@ -1,0 +1,10 @@
+{
+  "id": "circuit_board",
+  "title": "Circuit Board (Free Download)",
+  "author": "Rowan Design",
+  "license": "CC-BY-4.0",
+  "up": "+Y",
+  "front": "+Z",
+  "size_mm": [142, 10, 142],
+  "extract": "scene"
+}

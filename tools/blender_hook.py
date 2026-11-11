@@ -36,7 +36,7 @@ BUDGET_S = 180
 THREADS = 2
 SAMPLES = 24
 CAM_PUSH = 0.12
-HOOK_VERSION = "14"
+HOOK_VERSION = "15"
 CAPTION_TOP = 1282 / 1920
 PACK_HEIGHT_FILL = 0.725
 CREAM_F = (CREAM[0] / 255.0, CREAM[1] / 255.0, CREAM[2] / 255.0)
@@ -567,10 +567,19 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
     if not blender:
         return _fallback(rep, "blender binary not found", t0)
 
+    hook_gltf = None
+    if hook_dir:
+        cand = Path(hook_dir) / "assembly_hook.glb"
+        if cand.is_file():
+            hook_gltf = cand
     key_src = {
         "v": HOOK_VERSION, "object": (hv.get("_from") or {}).get("object") or hv.get("object"),
         "cam": cam, "n": n, "w": width, "h": height,
         "end": {k: round(float(next_stats.get(k) or 0), 4) for k in ("cx", "cy", "bw", "bh")},
+        "assembly_gltf": (
+            f"{hook_gltf.name}:{hook_gltf.stat().st_size}:{int(hook_gltf.stat().st_mtime)}"
+            if hook_gltf else None
+        ),
     }
     key = hashlib.sha1(json.dumps(key_src, sort_keys=True).encode()).hexdigest()[:12]
     work = CACHE / key
@@ -693,6 +702,7 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
         "parts": parts + inners,
         "detail_kit": "ebike_downtube" if "ebike" in str(obj_name) or "battery" in str(obj_name) else "",
         "label_map": str(label_png),
+        "assembly_gltf": str(hook_gltf) if hook_gltf else "",
     }
     spec_path = work / "spec.json"
     spec_path.write_text(json.dumps(spec))

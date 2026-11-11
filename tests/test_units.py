@@ -1004,6 +1004,19 @@ def test_licensed_model_library_files_exist():
     assert "li_ion_18650" in lib and "circuit_board" in lib
     desc = (root / "tools/meta_hs021.py").read_text()
     assert "damir CGI" in desc and "Rowan Design" in desc
+    lib = (root / "shotlib/core/model_library.js").read_text()
+    assert "normalizeObject" in lib and "size_mm" in lib
+    assert (root / "assets/models/li-ion_18650_midpoly/manifest.json").is_file()
+    assert (root / "assets/models/circuit_board_free_download/manifest.json").is_file()
+    import json, subprocess
+    r = subprocess.run(
+        ["node", str(root / "shotlib/check_model_library.mjs")],
+        cwd=str(root / "shotlib"), capture_output=True, text=True,
+    )
+    assert r.returncode == 0, r.stdout + r.stderr
+    # Last JSON line is the summary.
+    summary = [ln for ln in r.stdout.splitlines() if ln.startswith("{") and '"ok"' in ln][-1]
+    assert json.loads(summary).get("ok") is True
 
 
 def test_heat_glow_step_is_caught():
@@ -1082,6 +1095,35 @@ def test_cell_cap_noise_detects_static():
     assert is_cell_top_label("cells_focus")
     assert not is_cell_top_label("heat_spread")
     assert not is_cell_top_label("pcm_hold")
+
+
+def test_product_edge_align_requires_axis():
+    from PIL import Image, ImageDraw
+    from tools.frame_check import (
+        product_edge_align_deg, product_edge_align_issues, FRAME_EDGE_ALIGN_MAX,
+    )
+    cream = (244, 239, 228)
+    def pack(angle=0):
+        im = Image.new("RGB", (400, 700), cream)
+        d = ImageDraw.Draw(im)
+        d.rectangle((150, 160, 250, 420), fill=(36, 38, 42))
+        if angle:
+            im = im.rotate(angle, resample=Image.Resampling.BILINEAR, fillcolor=cream)
+        return im
+    straight = pack(0)
+    diamond = pack(45)
+    tilted = pack(15)
+    nearly = pack(2)
+    assert product_edge_align_deg(straight) is not None
+    assert product_edge_align_deg(straight) <= FRAME_EDGE_ALIGN_MAX
+    assert product_edge_align_issues(straight) == []
+    assert product_edge_align_deg(nearly) <= FRAME_EDGE_ALIGN_MAX
+    assert product_edge_align_issues(nearly) == []
+    assert product_edge_align_deg(diamond) > 20
+    assert product_edge_align_issues(diamond)
+    assert product_edge_align_deg(tilted) > FRAME_EDGE_ALIGN_MAX
+    assert product_edge_align_issues(tilted)
+    assert product_edge_align_issues(diamond, allow=True) == []
 
 
 def test_hook_cut_consistency():

@@ -648,7 +648,7 @@ function remapBuriedCellHeat(p, parts) {
 // angle block from the union of assembled + exploded + slid states.
 const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
 const FILL_LO = 1.14, FILL_HI = 1.32, FILL_AIM = 1.20;
-const ENGINE_REV = 'licensed-models-v1.1';
+const ENGINE_REV = 'normalized-library-v1';
 const CAPTION_TOP = 1282 / 1920;          // caption band starts at y 1282 of 1920
 const CAPTION_MARGIN = 24 / 1920;         // keep product this far above the band
 const CAPTION_FIT = CAPTION_TOP - CAPTION_MARGIN;
@@ -710,9 +710,11 @@ function collectWorldPoints(recs) {
   return pts;
 }
 
-function alignedUpForTop(view, pts) {
+function alignedUpForTop(view, pts, p) {
   // A world-Y camera-up on a yawed pack reads as a diamond (orbit freeze).
   // Align camera-up so the pack's principal XY axis is screen-horizontal.
+  // Default: snap that axis to 0/90 so a rectangular module is not a diamond
+  // unless the plan explicitly sets an in-plane rotation.
   const fallback = new THREE.Vector3(0, 1, 0);
   if (!pts || pts.length < 6) return fallback.toArray();
   let mx = 0, my = 0, n = 0;
@@ -727,7 +729,15 @@ function alignedUpForTop(view, pts) {
     const x = pt.x - mx, y = pt.y - my;
     cxx += x * x; cyy += y * y; cxy += x * y;
   }
-  const theta = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
+  let theta = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
+  const explicit = p && p.camera && p.camera.inplane_deg;
+  const allow = !!(p && (p.allow_inplane_rotation || p.inplane_rotation || explicit != null));
+  if (explicit != null && isFinite(Number(explicit))) {
+    theta = Number(explicit) * Math.PI / 180;
+  } else if (!allow) {
+    const q = Math.PI / 2;
+    theta = Math.round(theta / q) * q;
+  }
   let up = new THREE.Vector3(-Math.sin(theta), Math.cos(theta), 0);
   if (up.lengthSq() < 1e-8) up.copy(fallback);
   up.normalize();
@@ -861,6 +871,13 @@ function applyAutoFrame(S, parts, p, u, extras) {
   const frontPack = (angleName === 'front') && !closeup && !pcbFocus && !cellFocus;
   const topCell = !!(angleName === 'top' && cellFocus && !pcbFocus);
   const endZoom = topCell ? (1 + CAM_PUSH * 1.45) : 1;
+  if (topCell) {
+    // Normalized, axis-aligned module: aim the same 0.72 start fill as
+    // other isolate beats so the encoded floor (0.65) has margin.
+    fillLo = FILL_START_MIN;
+    fillAim = FILL_START_AIM;
+    fillHi = FILL_START_AIM;
+  }
   if (frontPack) {
     const packFill = (PACK_HEIGHT_FILL * CAPTION_TOP) / Math.max(SAFE_Y1 - SAFE_Y0, 1e-6);
     fillLo = packFill - 0.05;
@@ -892,8 +909,9 @@ function applyAutoFrame(S, parts, p, u, extras) {
     }
     if (Math.abs(view.z) > 0.72) {
       if (!p._block_up || p._block_angle !== angleName) {
-        const upPts = (visPts && visPts.length >= 8) ? visPts : pts;
-        p._block_up = alignedUpForTop(view, upPts);
+        const upPts = (shellPts && shellPts.length >= 8) ? shellPts
+          : ((visPts && visPts.length >= 8) ? visPts : pts);
+        p._block_up = alignedUpForTop(view, upPts, p);
       }
     } else {
       p._block_up = null;
@@ -2787,7 +2805,10 @@ export async function build(S, p) {
       for (const sb of ps.sub || []) { const m2 = sb.color || sb.alpha !== undefined || sb.metal !== undefined ? material(sb, ps) : mat; if (m2 !== mat) mats.push(m2);
         const so = mesh(sb, m2); so.position.set(...(sb.pos ?? [0, 0, 0])); const r = sb.rot ?? [0, 0, 0]; so.rotation.set(r[0] * D, r[1] * D, r[2] * D, 'ZYX'); o.add(so); }
     }
-    const holder = new THREE.Group(); holder.add(o); root.add(holder);
+    const holder = new THREE.Group();
+    holder.name = ps.name || (`part_${i}`);
+    if (o && !o.name) o.name = holder.name;
+    holder.add(o); root.add(holder);
     const at = ps.at ?? (0.1 + 0.6 * i / Math.max(1, (p.parts.length - 1)));
     const lockModule = hasCellModule && (
       /^cell\d+$/i.test(ps.name || '') || /^strip\d+$/i.test(ps.name || '') || ps.name === 'tray'
@@ -3372,5 +3393,34 @@ export async function build(S, p) {
     }
     if (T.shake && shake > 0 && (p.camera_rules === false || p._scaleCam)) { camBase.copy(S.camera.position); const a = T.shake * shake; S.camera.position.set(camBase.x + a * Math.sin(u * 4000), camBase.y, camBase.z + a * Math.cos(u * 5100)); }
     if (p.camera_rules !== false && !p._scaleCam && !p.mask_pass) recordCamSample(S, p, u);
-  } };
+  },
+    async exportHookGLTF() {
+      parts.forEach((q) => {
+        if (!q.holder) return;
+        q.holder.visible = true;
+        q.holder.position.set(q.pos[0], q.pos[1], q.pos[2]);
+        q.holder.rotation.set(q.rot[0], q.rot[1], q.rot[2], 'ZYX');
+        q.holder.traverse((o) => {
+          const mats = [].concat(o.material || []);
+          if (mats.some((m) => m && m.userData && m.userData.heatHalo)) o.visible = false;
+        });
+      });
+      root.updateWorldMatrix(true, true);
+      const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+      const glb = await new GLTFExporter().parseAsync(root, { binary: true, onlyVisible: true });
+      parts.forEach((q) => {
+        if (!q.holder) return;
+        q.holder.traverse((o) => { o.visible = true; });
+      });
+      const buf = glb instanceof ArrayBuffer ? glb : null;
+      if (!buf) return null;
+      const u8 = new Uint8Array(buf);
+      let s = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < u8.length; i += chunk) {
+        s += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+      }
+      return btoa(s);
+    },
+  };
 }

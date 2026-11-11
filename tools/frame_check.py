@@ -1047,6 +1047,8 @@ FOCUS_SAT_MIN = 0.16
 FOCUS_CONTRAST_MIN = 80.0
 SAFE_W_FRAC = 0.84   # x 8-92%
 SAFE_H_FRAC = 0.56   # y 8-64%
+# Product hull edges must sit on the frame axes unless the plan sets a roll.
+FRAME_EDGE_ALIGN_MAX = 3.0
 
 
 def solid_focus_stats(im, dist_min=SOLID_DIST, caption_clip=True):
@@ -1438,6 +1440,70 @@ def angle_delta_deg(a, b):
         return None
     d = abs(float(a) - float(b)) % 180.0
     return min(d, 180.0 - d)
+
+
+def product_edge_align_deg(im):
+    """How far the product min-area-rect is from the screen axes, in degrees.
+
+    0 means the hull sits on 0/90; a diamond is ~45.
+    """
+    from PIL import Image
+    import numpy as np
+    if im is None:
+        return None
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    dist = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1)
+    mask = _keep_product_mask(dist > 40, caption_clip=True)
+    if int(mask.sum()) < 80:
+        return None
+    try:
+        import cv2
+        m8 = (mask.astype(np.uint8) * 255)
+        cnts, _ = cv2.findContours(m8, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        if not cnts:
+            return None
+        hull = max(cnts, key=cv2.contourArea)
+        if cv2.contourArea(hull) < 80:
+            return None
+        rect = cv2.minAreaRect(hull)
+        box = cv2.boxPoints(rect)
+        # Longest edge angle, folded onto [0, 90).
+        best = None
+        best_len = -1.0
+        for i in range(4):
+            x0, y0 = box[i]
+            x1, y1 = box[(i + 1) % 4]
+            leng = float(np.hypot(x1 - x0, y1 - y0))
+            if leng > best_len:
+                best_len = leng
+                best = float(np.degrees(np.arctan2(y1 - y0, x1 - x0)))
+        if best is None:
+            return None
+        folded = abs(best) % 90.0
+        return float(min(folded, 90.0 - folded))
+    except Exception:
+        axis = principal_axis_deg(im, caption_clip=True)
+        if axis is None:
+            return None
+        folded = abs(float(axis)) % 90.0
+        return float(min(folded, 90.0 - folded))
+
+
+def product_edge_align_issues(im, where="frame", max_deg=None, allow=False):
+    if allow:
+        return []
+    if max_deg is None:
+        max_deg = FRAME_EDGE_ALIGN_MAX
+    deg = product_edge_align_deg(im)
+    if deg is None:
+        return []
+    if deg > float(max_deg) + 1e-9:
+        return [
+            f"{where} product edge {deg:.1f}° from 0/90 (max {float(max_deg):.0f}°)"
+        ]
+    return []
 
 
 def _rotation_gray_and_mask(im, caption_clip=True):
@@ -2314,6 +2380,21 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
             if im is None:
                 continue
             axes.append(principal_axis_deg(im, reference=True))
+            allow_inplane = False
+            if plan_beat and (
+                plan_beat.get("allow_inplane_rotation")
+                or plan_beat.get("inplane_rotation")
+                or (isinstance(plan_beat.get("camera"), dict)
+                    and plan_beat["camera"].get("inplane_deg") is not None)
+            ):
+                allow_inplane = True
+            if not motion:
+                why.extend(
+                    f"beat {i} {label} {key} {msg}"
+                    for msg in product_edge_align_issues(
+                        im, "product", allow=allow_inplane,
+                    )
+                )
             full = product_visible_bbox(im)
             if full and not motion:
                 fy1 = full[3] / max(im.size[1], 1)

@@ -27,6 +27,13 @@ for (const job of jobs) {
   try { await pg.evaluate(j => window.setup(j), job); }
   catch (e) { console.log(JSON.stringify({ out: job.out, ok: false, error: String(e), errs })); process.exitCode = 3; await pg.close().catch(() => {}); continue; }
   const tb = Date.now(); fs.mkdirSync(job.out, { recursive: true });
+  const hookish = /hook/i.test(String((job.params && job.params.shot_label) || job.out || ''));
+  if (hookish) {
+    try {
+      const b64 = await pg.evaluate(() => window.exportAssemblyGLTF && window.exportAssemblyGLTF());
+      if (b64) fs.writeFileSync(path.join(job.out, 'assembly_hook.glb'), Buffer.from(b64, 'base64'));
+    } catch (e) { errs.push('export_hook_gltf: ' + String(e && e.message || e)); }
+  }
   const sample = Array.isArray(job.sample_us) && job.sample_us.length ? job.sample_us : null;
   const indexes = sample
     ? sample.map(u => Math.max(0, Math.min(job.frames - 1, Math.round(u * (job.frames - 1)))))

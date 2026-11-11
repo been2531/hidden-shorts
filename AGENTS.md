@@ -24,5 +24,8 @@ The produce loop in `amp/run.py` enforces this through `amp.qa.write_root_cause`
 - Heat is detected as yellow-white and orange-red emissive; the heat beat must actually glow. Emissive area must ramp continuously — a one-frame pop to flat white/orange fails. Appearance scales with keyed emit; do not binary-threshold heat or overlay alive-breath on cells during a heat beat.
 - Cell caps are a metal can with a + terminal ring, crimp bead, and shrink-wrap lip — not a tiled roughness-noise texture. A cells_focus frame whose cap interiors look like TV static fails. Stamped vents, lettering, and crimp rings on a licensed cap are structured metal, not static.
 - Prefer a licensed glTF from the model library (GLTFLoader, assets/models/<slug>/) over a new procedural mesh. Credit CC-BY authors in the YouTube description without raw URLs.
+- Library models normalize on load: +Y up, bbox centered at the origin, uniform scale to the declared real-world millimetres, principal axes snapped to XYZ. Record up/front/size in a per-model manifest.
+- The product's principal edges must be axis-aligned to the frame (dominant hull edge within ±3° of 0/90) in every shot unless the plan sets an explicit in-plane rotation (`camera.inplane_deg` or `allow_inplane_rotation`).
+- The Blender hook loads the same assembly geometry as the video: export the Three.js hook pose to `assembly_hook.glb` and import that into Blender. Keep the 180s budget and fall back to the Three.js hook on any failure.
 - Contact shadows must be a smooth blur, never a grainy dithered speckle. A background-region noise check fails a noisy cream void.
 - Clear stale per-shot files in a reused encoded-motion work directory at the start of every run.

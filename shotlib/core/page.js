@@ -50,4 +50,9 @@ window.frame = (i) => {
   S.render();
   return S.renderer.domElement.toDataURL('image/jpeg', J.quality || 0.9);
 };
+window.exportAssemblyGLTF = async () => {
+  if (T && typeof T.exportHookGLTF === 'function') return T.exportHookGLTF();
+  return null;
+};
 window.amp_ready = true;
+

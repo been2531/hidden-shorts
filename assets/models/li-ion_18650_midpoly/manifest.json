@@ -1,0 +1,10 @@
+{
+  "id": "li_ion_18650",
+  "title": "Li-ion 18650 (MidPoly)",
+  "author": "damir CGI",
+  "license": "CC-BY-4.0",
+  "up": "+Y",
+  "front": "+Z",
+  "size_mm": [18, 65, 18],
+  "extract": "firstMesh"
+}
