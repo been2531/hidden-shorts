@@ -693,7 +693,7 @@ function remapBuriedCellHeat(p, parts) {
 // angle block from the union of assembled + exploded + slid states.
 const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
 const FILL_LO = 1.14, FILL_HI = 1.32, FILL_AIM = 1.20;
-const ENGINE_REV = 'realism-root-v1';
+const ENGINE_REV = 'hook-ann-heat-v1';
 const CAPTION_TOP = 1282 / 1920;          // caption band starts at y 1282 of 1920
 const CAPTION_MARGIN = 24 / 1920;         // keep product this far above the band
 const CAPTION_FIT = CAPTION_TOP - CAPTION_MARGIN;
@@ -735,6 +735,7 @@ function collectWorldPoints(recs) {
       holder.traverse(o => {
         const mats = [].concat(o.material || []);
         if (mats.some(m => m && m.userData && m.userData.heatHalo)) return;
+        if (o.userData && (o.userData.annotation || o.userData.decoration)) return;
         const pos = o.geometry && o.geometry.attributes && o.geometry.attributes.position;
         if (!pos || !o.matrixWorld) return;
         const step = Math.max(1, Math.floor(pos.count / 80));
@@ -1739,6 +1740,8 @@ function ensureBlockFrames(S, parts, p) {
     }
   }
   p._cam_plan.blocks = blocks;
+  exportHookCamera(S, parts, p);
+  assertAnnotationBeatScope(S, parts, p);
   assertPlanAxesAligned(S, parts, p);
   assertFocusCategoryMatchesCaption(p, parts);
   assertAttachedContact(parts);
@@ -1885,8 +1888,200 @@ function annotateSafeVisibility(S, parts, p, group, lastIdx, fr) {
   }
 }
 
+
+function fovToLensMm(fovDeg) {
+  const fov = (((fovDeg > 1 ? fovDeg : 40) * Math.PI) / 180);
+  return 18 / Math.tan(fov / 2);
+}
+
+function beatMatchesAnnotation(beat, beatsSpec) {
+  const keys = (beatsSpec || []).map(v => String(v));
+  if (!keys.length) return false;
+  const label = String((beat && (beat.label || beat.name)) || '');
+  const idx = (beat && beat.idx != null) ? String(beat.idx) : '';
+  return keys.some(k => {
+    const kk = String(k);
+    if (kk === label || kk === idx) return true;
+    if (label && label.toLowerCase() === kk.toLowerCase()) return true;
+    return !!(label && kk && label.toLowerCase().includes(kk.toLowerCase()));
+  });
+}
+
+function collectAnnotationObjects(parts, p) {
+  const out = [];
+  const seen = new Set();
+  const consider = (o) => {
+    if (!o || seen.has(o)) return;
+    seen.add(o);
+    const ud = o.userData || {};
+    if (ud.annotation || ud.decoration) out.push(o);
+  };
+  (p && p._explodeGuides ? p._explodeGuides : []).forEach(g => g && g.mesh && consider(g.mesh));
+  (parts || []).forEach(q => { if (q && q.holder) q.holder.traverse(consider); });
+  return out;
+}
+
+function exportHookCamera(S, parts, p) {
+  if (!p._cam_plan) return null;
+  const beats = p._cam_plan.beats || [];
+  const hook = beats[0];
+  if (!hook) return null;
+  const view = hook.view || [0, -1, 0.22];
+  const angle = hook.angle || 'front';
+  const allow = visibleAllowForBeat(hook, parts);
+  const pts = collectStatePoints(parts, p, 0, false, allow, null);
+  const fr = framePointsToSafeBox(S, p, pts, view, angle);
+  if (!fr) return null;
+  const cam = S.camera;
+  const saved = {
+    pos: cam.position.clone(), quat: cam.quaternion.clone(),
+    up: cam.up.clone(), fov: cam.fov,
+  };
+  placeFrameCamera(S, fr);
+  const fov = cam.fov > 1 ? cam.fov : 40;
+  const hookCam = {
+    pos: cam.position.toArray().map(v => Math.round(v * 10000) / 10000),
+    target: fr.look.slice(),
+    look: fr.look.slice(),
+    up: cam.up.toArray().map(v => Math.round(v * 10000) / 10000),
+    quat: cam.quaternion.toArray().map(v => Math.round(v * 10000) / 10000),
+    fov,
+    lens_mm: +fovToLensMm(fov).toFixed(4),
+    sensor_fit: 'VERTICAL',
+    sensor_height: 36,
+    aspect: (S.W || 1080) / (S.H || 1920),
+    fill_aim: FILL_START_AIM,
+    dist: fr.dist,
+    view: (fr.view || view).slice ? (fr.view || view).slice() : fr.view,
+    looking_down: !!fr.looking_down,
+    tilt: false,
+  };
+  cam.position.copy(saved.pos);
+  cam.quaternion.copy(saved.quat);
+  cam.up.copy(saved.up);
+  cam.fov = saved.fov;
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld(true);
+  p._cam_plan.hook_camera = hookCam;
+  hook.hook_framed = true;
+  return hookCam;
+}
+
+function applyHookFramedCamera(S, p) {
+  const hc = p._cam_plan && p._cam_plan.hook_camera;
+  if (!hc || !hc.pos) return false;
+  const cam = S.camera;
+  cam.position.fromArray(hc.pos);
+  if (hc.quat && hc.quat.length >= 4) cam.quaternion.fromArray(hc.quat);
+  if (hc.up && hc.up.length >= 3) cam.up.fromArray(hc.up);
+  if (hc.fov) cam.fov = hc.fov;
+  cam.zoom = 1;
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld(true);
+  p._cam_look = ((hc.target || hc.look) || []).slice();
+  return true;
+}
+
+function projectObjectScreenBox(cam, obj, W, H) {
+  if (!obj) return null;
+  const box = new THREE.Box3().setFromObject(obj, true);
+  if (box.isEmpty()) return null;
+  const v = new THREE.Vector3();
+  const mn = box.min, mx = box.max;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, n = 0;
+  for (let i = 0; i < 8; i++) {
+    v.set(i & 1 ? mx.x : mn.x, i & 2 ? mx.y : mn.y, i & 4 ? mx.z : mn.z).project(cam);
+    if (!isFinite(v.x) || !isFinite(v.y)) continue;
+    const x = (v.x * 0.5 + 0.5) * W;
+    const y = (-v.y * 0.5 + 0.5) * H;
+    if (x < x0) x0 = x; if (y < y0) y0 = y;
+    if (x > x1) x1 = x; if (y > y1) y1 = y;
+    n += 1;
+  }
+  if (!n) return null;
+  return { x0, y0, x1, y1 };
+}
+
+function assertAnnotationBeatScope(S, parts, p) {
+  const anns = collectAnnotationObjects(parts, p);
+  if (!anns.length) return;
+  const beats = (p._cam_plan && p._cam_plan.beats) || [];
+  if (!beats.length) return;
+  const lastIdx = beats.length - 1;
+  const saves = savePartXforms(parts);
+  const visSaves = anns.map(o => o.visible);
+  const issues = [];
+  const W = (S && S.W) || 1080, H = (S && S.H) || 1920;
+  const capY = CAPTION_TOP * H;
+  const gK = ((p.timeline && p.timeline.ghost_scale) != null) ? p.timeline.ghost_scale : 0.35;
+  for (const b of beats) {
+    const assembled = b.idx === 0 || b.idx === lastIdx;
+    // Check the live exploded rest pose (full travel), not the ghost-scale union.
+    const kk = assembled ? 0 : 1;
+    (parts || []).forEach(q => {
+      if (!q || !q.holder) return;
+      q.holder.position.set(
+        q.pos[0] + q.ex[0] * kk,
+        q.pos[1] + q.ex[1] * kk,
+        q.pos[2] + q.ex[2] * kk,
+      );
+      q.holder.rotation.set(q.rot[0], q.rot[1], q.rot[2], 'ZYX');
+      q.holder.updateWorldMatrix(true, true);
+    });
+    for (const g of (p._explodeGuides || [])) {
+      const q = g.q;
+      if (!q || !q.holder || !g.mesh) { if (g.mesh) g.mesh.visible = false; continue; }
+      const rest = new THREE.Vector3(q.pos[0], q.pos[1], q.pos[2]);
+      const cur = q.holder.position;
+      const d = cur.clone().sub(rest);
+      const len = d.length();
+      const owns = beatMatchesAnnotation(b, g.mesh.userData && g.mesh.userData.annotationBeats);
+      if (owns && len >= 0.45) {
+        g.mesh.visible = true;
+        g.mesh.position.copy(rest).addScaledVector(d, 0.5);
+        g.mesh.scale.set(1, len, 1);
+        g.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+        g.mesh.updateWorldMatrix(true, true);
+      } else {
+        g.mesh.visible = false;
+      }
+    }
+    for (const o of anns) {
+      const owns = beatMatchesAnnotation(b, o.userData && o.userData.annotationBeats);
+      if (o.visible && !owns) {
+        issues.push(`${o.name || 'annotation'} visible in beat ${b.label || b.idx} outside declared [${(o.userData.annotationBeats || []).join(',')}]`);
+      }
+    }
+    const visAnns = anns.filter(o => o.visible);
+    if (visAnns.length && S && S.camera) {
+      const hc = (b.idx === 0 && p._cam_plan.hook_camera) ? p._cam_plan.hook_camera : null;
+      const fr = hc || (p._cam_plan.blocks && p._cam_plan.blocks[b.block_id]);
+      if (fr) {
+        if (hc) applyHookFramedCamera(S, p);
+        else placeFrameCamera(S, fr);
+        for (const o of visAnns) {
+          const pr = projectObjectScreenBox(S.camera, o, W, H);
+          if (pr && pr.y1 > capY + 1) {
+            issues.push(`${o.name || 'annotation'} crosses caption band in beat ${b.label || b.idx} (y1=${(pr.y1 / H).toFixed(3)})`);
+          }
+        }
+      }
+    }
+  }
+  anns.forEach((o, i) => { o.visible = visSaves[i]; });
+  restorePartXforms(parts, saves);
+  if (issues.length) {
+    const err = new Error('plan annotation failed: ' + issues.slice(0, 4).join('; '));
+    err.code = 'PLAN_ANNOTATION';
+    throw err;
+  }
+}
+
 function applyBlockFrame(S, p) {
   const beat = p._cam_beat;
+  if (beat && beat.idx === 0 && p._cam_plan && p._cam_plan.hook_camera) {
+    return applyHookFramedCamera(S, p);
+  }
   const fr = beat && p._cam_plan && p._cam_plan.blocks && p._cam_plan.blocks[beat.block_id];
   if (!fr) return false;
   const cam = S.camera;
@@ -1927,15 +2122,19 @@ function resolveBeats(p) {
   if (Array.isArray(spec) && spec.length && typeof spec[0] !== 'string') {
     const keys = [];
     for (const k of spec) {
-      let tu, names;
-      if (Array.isArray(k)) { tu = k[0]; names = k[1]; }
-      else if (k && typeof k === 'object') { tu = (k.u != null) ? k.u : k.u0; names = k.parts; }
-      else continue;
-      if (tu >= 0 || tu === 0) keys.push({ u: tu, names });
+      let tu, names, label;
+      if (Array.isArray(k)) {
+        tu = k[0]; names = k[1];
+        label = (typeof k[2] === 'string') ? k[2] : null;
+      } else if (k && typeof k === 'object') {
+        tu = (k.u != null) ? k.u : k.u0; names = k.parts;
+        label = k.label || k.name || null;
+      } else continue;
+      if (tu >= 0 || tu === 0) keys.push({ u: tu, names, label });
     }
     keys.sort((a, b) => a.u - b.u);
     for (let i = 0; i < keys.length; i++) {
-      beats.push({ idx: i, u0: keys[i].u, u1: (i + 1 < keys.length) ? keys[i + 1].u : 1, names: keys[i].names });
+      beats.push({ idx: i, u0: keys[i].u, u1: (i + 1 < keys.length) ? keys[i + 1].u : 1, names: keys[i].names, label: keys[i].label || null });
     }
   }
   if (!beats.length) beats.push({ idx: 0, u0: 0, u1: 1, names: null });
@@ -2457,6 +2656,7 @@ function buildCamPlan(S, parts, p) {
     out.push({
       idx: beat.idx, u0: +beat.u0.toFixed(5), u1: +beat.u1.toFixed(5),
       focus: beat.names == null ? null : beat.names,
+      label: beat.label || null,
       angle, reason, move, justified,
       view: view.toArray().map(v => Math.round(v * 1000) / 1000),
       scores: Object.fromEntries(CAM_ANGLES.map(a => [a, Math.round((scores[a] || 0) * 1000) / 1000])),
@@ -2872,8 +3072,9 @@ function applyBeatPush(S, p, u, parts) {
   // only moves closer (end = 1 - CAM_PUSH of the framed distance).
   const beats = (p._cam_plan && p._cam_plan.beats) || [];
   const block = beats.filter(b => b.block_id === beat.block_id);
-  const u0 = block.length ? block[0].u0 : beat.u0;
-  const u1 = block.length ? block[block.length - 1].u1 : beat.u1;
+  const useHook = beat.idx === 0 && framed && p._cam_plan && p._cam_plan.hook_camera;
+  const u0 = useHook ? beat.u0 : (block.length ? block[0].u0 : beat.u0);
+  const u1 = useHook ? beat.u1 : (block.length ? block[block.length - 1].u1 : beat.u1);
   const t = clamp01((u - u0) / Math.max(1e-6, u1 - u0));
   const blk = p._cam_plan && p._cam_plan.blocks && p._cam_plan.blocks[beat.block_id];
   const push = (framed && framed.push != null) ? framed.push
@@ -3504,8 +3705,12 @@ export async function build(S, p) {
     const nm = (q.ps && q.ps.name) || '';
     if (!/^(handle_|foot|housing|top_deck|latch)/.test(nm)) continue;
     const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 6), guideMat);
+    mesh.name = 'guide_' + nm;
     mesh.visible = false;
     mesh.renderOrder = 2;
+    mesh.userData.annotation = true;
+    mesh.userData.decoration = true;
+    mesh.userData.annotationBeats = ['shell_fade'];
     root.add(mesh);
     explodeGuides.push({ q, mesh });
   }
@@ -4065,10 +4270,15 @@ export async function build(S, p) {
       const beat = p._cam_beat;
       const blockId = beat && beat.block_id != null ? beat.block_id : -1;
       applyIsolateVisibility(S, parts, p);
-      if (p._cam_framed && p._cam_framed.block_id === blockId) {
+      ensureBlockFrames(S, parts, p);
+      const isHook = !!(beat && beat.idx === 0 && p._cam_plan && p._cam_plan.hook_camera);
+      const framedOk = p._cam_framed && (
+        isHook ? p._cam_framed.idx === 0
+               : (p._cam_framed.block_id === blockId && p._cam_framed.idx !== 0)
+      );
+      if (framedOk) {
         restoreFramedPose(S, p);
       } else {
-        ensureBlockFrames(S, parts, p);
         applyBlockFrame(S, p);
         ensureCameraOutsideVisible(S, parts);
         rememberFramedPose(S, p);
@@ -4088,7 +4298,8 @@ export async function build(S, p) {
         const cur = q.holder.position;
         const d = cur.clone().sub(rest);
         const len = d.length();
-        if (len < 0.45) { g.mesh.visible = false; continue; }
+        const owns = beatMatchesAnnotation(p._cam_beat, g.mesh.userData && g.mesh.userData.annotationBeats);
+        if (!owns || len < 0.45) { g.mesh.visible = false; continue; }
         g.mesh.visible = true;
         g.mesh.position.copy(rest).addScaledVector(d, 0.5);
         g.mesh.scale.set(1, len, 1);
@@ -4099,6 +4310,7 @@ export async function build(S, p) {
     if (p.camera_rules !== false && !p._scaleCam && !p.mask_pass) recordCamSample(S, p, u);
   },
     async exportHookGLTF() {
+      if (p._explodeGuides) p._explodeGuides.forEach((g) => { if (g.mesh) g.mesh.visible = false; });
       parts.forEach((q) => {
         if (!q.holder) return;
         q.holder.visible = true;
@@ -4107,6 +4319,7 @@ export async function build(S, p) {
         q.holder.traverse((o) => {
           const mats = [].concat(o.material || []);
           if (mats.some((m) => m && m.userData && m.userData.heatHalo)) o.visible = false;
+          if (o.userData && (o.userData.annotation || o.userData.decoration)) o.visible = false;
         });
       });
       root.updateWorldMatrix(true, true);

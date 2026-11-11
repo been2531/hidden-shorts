@@ -1032,7 +1032,9 @@ HOOK_LUMA_STD_MIN = 14.0
 HOOK_SPECULAR_DELTA_MIN = 26.0
 HOOK_SHADOW_DELTA_MIN = 8.0
 ENCODED_FILL_MIN = 0.65
-GLOW_AREA_MIN = 0.02
+GLOW_AREA_MIN = 0.02  # detector sanity only; heat QA uses story intent
+HOT_CELL_EMISSIVE_MIN = 0.60
+NEIGHBOR_WARM_MIN = 1
 # Max emissive-area change per second. A one-frame pop (0.020 -> 0.104
 # over 67ms) is ~1.25/s; a keyed heat ramp over ~0.6s stays well under.
 GLOW_STEP_RATE_MAX = 0.35
@@ -2160,6 +2162,134 @@ def hot_clip_issues(im, where="hot cell", max_frac=HOT_CLIP_MAX):
     return []
 
 
+def _non_cream_mask(im):
+    import numpy as np
+    from PIL import Image
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    h, w = arr.shape[:2]
+    dist = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1)
+    mask = dist > 48
+    mask[int(h * 0.64):, :] = False
+    return mask, arr
+
+
+def _hot_cell_disk(im):
+    """Approximate the hottest cell as a disk grown from the largest glow blob."""
+    import numpy as np
+    glow = emissive_pixel_mask(im)
+    product, _arr = _non_cream_mask(im)
+    if glow is None or int(glow.sum()) < 20:
+        return None, glow
+    try:
+        from scipy import ndimage as ndi
+        labeled, n = ndi.label(glow)
+        if n < 1:
+            return None, glow
+        sizes = ndi.sum(glow, labeled, range(1, n + 1))
+        lab = int(np.argmax(sizes)) + 1
+        cc = labeled == lab
+    except Exception:
+        cc = glow
+    ys, xs = np.nonzero(cc)
+    cy, cx = float(ys.mean()), float(xs.mean())
+    h, w = glow.shape
+    yy, xx = np.ogrid[:h, :w]
+    dist = np.hypot(yy - cy, xx - cx)
+    r0 = float(np.percentile(dist[cc], 88)) if int(cc.sum()) else 2.0
+    r = max(r0, 2.0)
+    r_max = min(max(h, w) * 0.25, r0 * 3.5 if r0 > 0 else 12.0)
+    for step in np.linspace(r0, r_max, 28):
+        ring = (dist >= step) & (dist < step + 1.75)
+        if not ring.any():
+            break
+        if float(product[ring].mean()) < 0.35:
+            r = step
+            break
+        r = step
+    return dist <= r, glow
+
+
+def hot_cell_emissive_frac(im):
+    """Fraction of the hot cell's projected disk that reads as emissive."""
+    disk, glow = _hot_cell_disk(im)
+    if disk is None or glow is None or int(disk.sum()) < 20:
+        return 0.0
+    return float((glow & disk).sum() / disk.sum())
+
+
+def _warm_tint_mask(im):
+    import numpy as np
+    from PIL import Image
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    h = arr.shape[0]
+    r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
+    dist = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1)
+    warm = (r > g + 6) & (r > b + 10) & (r > 90) & (dist > 30)
+    warm[int(h * 0.64):, :] = False
+    return warm
+
+
+def neighbor_warm_tint_count(im):
+    """How many non-hot cell-like blobs show a warm tint (spread)."""
+    import numpy as np
+    disk, glow = _hot_cell_disk(im)
+    product, _arr = _non_cream_mask(im)
+    warm = _warm_tint_mask(im)
+    hot = disk if disk is not None else glow
+    try:
+        from scipy import ndimage as ndi
+        if hot is not None and hot.any():
+            hot = ndi.binary_dilation(hot, iterations=3)
+        work = product & ~hot if hot is not None else product
+        labeled, n = ndi.label(work)
+        count = 0
+        for i in range(1, n + 1):
+            blob = labeled == i
+            area = int(blob.sum())
+            if area < 40:
+                continue
+            ys, xs = np.nonzero(blob)
+            bw = int(xs.max() - xs.min()) + 1
+            bh = int(ys.max() - ys.min()) + 1
+            if area < 0.35 * bw * bh:
+                continue
+            aspect = max(bw, bh) / max(min(bw, bh), 1)
+            if aspect > 2.8:
+                continue
+            if float(warm[blob].mean()) >= 0.08:
+                count += 1
+        return count
+    except Exception:
+        leftover = warm & product
+        if hot is not None:
+            leftover = leftover & ~hot
+        return 1 if int(leftover.sum()) >= 40 else 0
+
+
+def heat_story_issues(mid_im, end_im=None, where="heat"):
+    """Story-intent heat check: hot cell coverage + neighbor spread."""
+    why = []
+    frac = hot_cell_emissive_frac(mid_im)
+    if frac < HOT_CELL_EMISSIVE_MIN - 1e-9:
+        why.append(
+            f"{where} mid hot-cell emissive {frac:.3f} of projected cell "
+            f"(min {HOT_CELL_EMISSIVE_MIN:.2f})"
+        )
+    if end_im is None:
+        why.append(f"{where} end needs >=1 neighbor cell with a warm tint (got no end frame)")
+        return why
+    n = neighbor_warm_tint_count(end_im)
+    if n < NEIGHBOR_WARM_MIN:
+        why.append(
+            f"{where} end needs >=1 neighbor cell with a warm tint (got {n})"
+        )
+    return why
+
+
 def frame_occupancy(im):
     """Soft product occupancy used to detect one-frame visibility pops."""
     import numpy as np
@@ -2458,12 +2588,21 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
         if is_glow_heat_label(label):
             glows = [s.get("glow") or 0 for s in row_stats]
             rec["glow"] = round(max(glows), 4) if glows else 0.0
-            if not glows or max(glows) < GLOW_AREA_MIN - 1e-9:
-                why.append(
-                    f"beat {i} {label} emissive region "
-                    f"{(max(glows) if glows else 0):.3f} of frame "
-                    f"(min {GLOW_AREA_MIN:.2f})"
-                )
+            mid_fp = paths.get("mid") or paths.get("start")
+            end_fp = paths.get("end") or mid_fp
+            mid_im = end_im = None
+            try:
+                if mid_fp and Path(mid_fp).exists():
+                    mid_im = Image.open(mid_fp)
+                if end_fp and Path(end_fp).exists():
+                    end_im = Image.open(end_fp)
+            except Exception as e:
+                why.append(f"beat {i} {label} heat still: {e}")
+            if mid_im is not None:
+                rec["hot_cell_emissive"] = round(hot_cell_emissive_frac(mid_im), 4)
+                if end_im is not None:
+                    rec["neighbor_warm"] = int(neighbor_warm_tint_count(end_im))
+                why.extend(heat_story_issues(mid_im, end_im, f"beat {i} {label}"))
             extra_off = (2.0 / max(fps, 1), 4.0 / max(fps, 1), 8.0 / max(fps, 1))
             glow_series = [
                 {"t": float(t), "glow": float(st.get("glow") or 0)}

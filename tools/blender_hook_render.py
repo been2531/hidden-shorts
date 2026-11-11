@@ -12,7 +12,7 @@ import sys
 import time
 
 import bpy
-from mathutils import Euler, Vector
+from mathutils import Euler, Quaternion, Vector
 
 
 def _argv_spec():
@@ -319,6 +319,51 @@ def _look_at(cam, pos, center, lens_mm, tilt):
         cam.rotation_euler.rotate_axis("X", extra)
 
 
+def _apply_framer_camera(cam, cspec, default_lens=40):
+    """Apply the exported Three.js framer camera exactly (9:16 vertical sensor)."""
+    pos = cspec.get("pos") or [0, -12, 2]
+    target = cspec.get("target") or cspec.get("look") or cspec.get("center") or [0, 0, 1.5]
+    lens = cspec.get("lens_mm") or cspec.get("lens") or default_lens
+    cam.location = Vector(pos)
+    quat = cspec.get("quat")
+    if quat and len(quat) >= 4:
+        # Three.js quaternion.toArray() is (x, y, z, w).
+        cam.rotation_mode = "QUATERNION"
+        cam.rotation_quaternion = Quaternion((quat[3], quat[0], quat[1], quat[2]))
+    else:
+        cam.rotation_mode = "XYZ"
+        _look_at(cam, pos, target, lens, bool(cspec.get("tilt")))
+    cam.data.lens = float(lens)
+    fit = str(cspec.get("sensor_fit") or "VERTICAL").upper()
+    cam.data.sensor_fit = fit if fit in {"VERTICAL", "HORIZONTAL", "AUTO"} else "VERTICAL"
+    cam.data.sensor_height = float(cspec.get("sensor_height") or 36.0)
+    if cspec.get("sensor_width"):
+        cam.data.sensor_width = float(cspec["sensor_width"])
+    cam.data.clip_start = 0.05
+    cam.data.clip_end = 2000.0
+
+
+def _camera_equals_framer(cam, cspec, eps_pos=0.05, eps_lens=0.15):
+    """Pre-render check: Blender camera matches the exported framer camera."""
+    if not cspec or not cspec.get("pos"):
+        return False, "framer camera missing pos"
+    want_pos = Vector(cspec["pos"])
+    dpos = (cam.location - want_pos).length
+    if dpos > eps_pos:
+        return False, f"pos delta {dpos:.4f} > {eps_pos}"
+    want_lens = float(cspec.get("lens_mm") or cspec.get("lens") or cam.data.lens)
+    if abs(float(cam.data.lens) - want_lens) > eps_lens:
+        return False, f"lens {cam.data.lens:.3f} != {want_lens:.3f}"
+    want_fit = str(cspec.get("sensor_fit") or "VERTICAL").upper()
+    got_fit = str(cam.data.sensor_fit).upper()
+    if got_fit != want_fit:
+        return False, f"sensor_fit {got_fit} != {want_fit}"
+    want_h = float(cspec.get("sensor_height") or 36.0)
+    if abs(float(cam.data.sensor_height) - want_h) > 0.05:
+        return False, f"sensor_height {cam.data.sensor_height} != {want_h}"
+    return True, "ok"
+
+
 def _add_area(scene, name, loc, size, energy, color, target, shadows=True):
     lamp = bpy.data.lights.new(name, type="AREA")
     lamp.shape = "RECTANGLE"
@@ -566,8 +611,12 @@ def main():
     scene.collection.objects.link(cam)
     scene.camera = cam
     cspec = spec.get("camera") or {}
-    target = cspec.get("center") or [0, 0, 1.5]
-    _look_at(cam, cspec.get("pos") or [0, -12, 2], target, spec.get("lens") or 40, cspec.get("tilt", True))
+    target = cspec.get("target") or cspec.get("look") or cspec.get("center") or [0, 0, 1.5]
+    _apply_framer_camera(cam, cspec, spec.get("lens") or 40)
+    match_ok, match_why = _camera_equals_framer(cam, cspec)
+    print(f"BLENDER_CAMERA_MATCH={str(match_ok).lower()} {match_why}")
+    if not match_ok:
+        raise SystemExit(f"blender camera != framer camera: {match_why}")
 
     # Overhead-front key: short soft contact pool, not a long rake.
     _add_area(scene, "Key", (5, -10, 90), (36, 30), 2800, (1.0, 0.97, 0.91), target, True)

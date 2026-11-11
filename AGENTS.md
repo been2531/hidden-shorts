@@ -2,6 +2,10 @@
 
 Standing rules for anyone (human or agent) changing this repo or rendering an episode.
 
+## Finishing an episode
+
+`python3 tools/finish_episode.py <ep> [--dry-run]` is the single entrypoint: render, pre/post gates, frame-strip check, `tools/video_review.py`, at most one root-cause-guarded re-render, then (if everything passed) private/scheduled Hidden Systems upload and a short Telegram notify with no paths. Wake/immediate notify only on FAIL. `--dry-run` never uploads or sends Telegram.
+
 ## When a render fails gates, do not retry blindly
 
 Never re-render the same episode with the same parameters hoping the gates will pass. Do not patch individual gate thresholds, per-beat framing numbers, or other symptoms to clear a check.
@@ -26,12 +30,14 @@ The produce loop in `amp/run.py` enforces this through `amp.qa.write_root_cause`
 - No part's opacity or visibility may change by more than ~0.15 per encoded frame. A shell turns translucent over at least 0.8 s and only then translates; the encoded gate flags a product-mask occupancy jump above ~15%.
 - Parts declared attached (nickel strips on cell tops, components on a board) must touch within 0.3 mm at model-load and assembly time. Hovering busbars fail the plan.
 - Heat is a capped 3D emissive on the hot cell plus a small point light that colors neighbors — not a 2D additive halo sprite. Cream outside the dilated product bbox must stay within ΔE ~ 4 of cream; the hot-cell region may not exceed 2% clipped-white pixels.
-- Heat is detected as yellow-white and orange-red emissive; the heat beat must actually glow. Emissive area must ramp continuously — a one-frame pop to flat white/orange fails. Appearance scales with keyed emit; do not binary-threshold heat or overlay alive-breath on cells during a heat beat.
+- Heat is judged by story intent, not raw frame area: at heat mid the hot cell's projected area must be at least 60% emissive, and by heat end at least one neighbor cell must show a warm tint. Keep the no-clip and cream ΔE gates. Emissive area must ramp continuously — a one-frame pop to flat white/orange fails. Appearance scales with keyed emit; do not binary-threshold heat or overlay alive-breath on cells during a heat beat.
 - Cell caps are a metal can with a + terminal ring, crimp bead, and shrink-wrap lip — not a tiled roughness-noise texture. A cells_focus frame whose cap interiors look like TV static fails. Stamped vents, lettering, and crimp rings on a licensed cap are structured metal, not static.
 - Prefer a licensed glTF from the model library (GLTFLoader, assets/models/<slug>/) over a new procedural mesh. Credit CC-BY authors in the YouTube description without raw URLs.
 - Library models normalize on load: +Y up, bbox centered at the origin, uniform scale to the declared real-world millimetres, principal axes snapped to XYZ. Thin boards snap in-plane yaw to the visual min-area rectangle (3D/2D covariance is degenerate on a near-square and would leave Sketchfab yaw in the mesh). Record up/front/size in a per-model manifest.
 - The product's principal edges must be axis-aligned to the frame (dominant hull edge within ±3° of 0/90) in every shot unless the plan sets an explicit in-plane rotation (`camera.inplane_deg` or `allow_inplane_rotation`).
 - Angle presets (front, top, side, 45°) are defined in the product's normalized frame (front axis + up axis from the posed root / manifest). `front` is azimuth 0; `top` looks straight down with image-up along the product's front/back axis. Exploded parts may translate but must not pick up yaw unless the plan authors it. A pre-render check projects the focus part's principal axes through the planned camera and fails the plan if any shot is more than 3° off 0/90 without an authored in-plane angle. The encoded edge gate remains the image-space cross-check.
 - The Blender hook loads the same assembly geometry as the video: export the Three.js hook pose to `assembly_hook.glb` and import that into Blender. Keep the 180s budget and fall back to the Three.js hook on any failure.
+- One framer computes the hook camera at fill aim 0.72. Blender consumes exactly that exported camera (position, target, FOV, vertical 36 mm sensor fit for 9:16). A pre-render check fails if Blender's camera does not equal the framer's camera. A post-hook-render fill check runs on the still before any encode.
+- Annotation and decoration objects declare their owning beat(s) and are hidden outside them (explode guides only in `shell_fade`). Exclude declared annotations from the product bbox. Visible annotations must stay clear of the caption band. The plan check fails if any object is visible outside its declared beats.
 - Contact shadows must be a smooth blur, never a grainy dithered speckle. A background-region noise check fails a noisy cream void.
 - Clear stale per-shot files in a reused encoded-motion work directory at the start of every run.

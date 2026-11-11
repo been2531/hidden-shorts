@@ -909,7 +909,7 @@ def test_root_cause_and_retry_guard():
     rep = {"checks": {"autoframe_ok": False, "encoded_motion_ok": False, "camera_path_ok": True},
            "encoded_motion": {"why": [
                "beat 4 cells_reveal mid product bottom 0.669 crosses caption y=0.668",
-               "beat 8 heat_spread emissive region 0.002 of frame (min 0.02)",
+               "beat 8 heat_spread mid hot-cell emissive 0.002 of projected cell (min 0.60)",
            ]}}
     post = {"ok": False, "why": ["pcm_hold haze 26% over 25%"]}
     groups = {g["cause"]: g for g in classify_failures(rep, post)}
@@ -1490,3 +1490,42 @@ def test_caption_category_and_realism_gates():
         for x in range(15, 65):
             mp[x, y] = (200, 196, 188)
     assert opacity_pop_issues([b, b]) == []
+
+    from tools.frame_check import (
+        heat_story_issues, hot_cell_emissive_frac, neighbor_warm_tint_count,
+        HOT_CELL_EMISSIVE_MIN,
+    )
+    def _disk(im, cx, cy, rad, color):
+        px = im.load()
+        w, h = im.size
+        for y in range(max(0, cy - rad), min(h, cy + rad + 1)):
+            for x in range(max(0, cx - rad), min(w, cx + rad + 1)):
+                if (x - cx) ** 2 + (y - cy) ** 2 <= rad * rad:
+                    px[x, y] = color
+    # Heat mid: one cell is mostly orange, neighbor is cool navy.
+    heat_mid = Image.new("RGB", (120, 160), CREAM)
+    _disk(heat_mid, 40, 50, 16, (30, 50, 90))
+    _disk(heat_mid, 40, 50, 13, (210, 90, 20))
+    _disk(heat_mid, 82, 50, 16, (30, 50, 90))
+    assert hot_cell_emissive_frac(heat_mid) >= HOT_CELL_EMISSIVE_MIN
+    # Tiny orange speck on a large navy cell fails the 60% coverage rule.
+    speck = Image.new("RGB", (120, 160), CREAM)
+    _disk(speck, 40, 50, 16, (30, 50, 90))
+    _disk(speck, 40, 50, 4, (210, 90, 20))
+    _disk(speck, 82, 50, 16, (30, 50, 90))
+    assert hot_cell_emissive_frac(speck) < HOT_CELL_EMISSIVE_MIN
+    assert heat_story_issues(speck, speck)
+    # Heat end: neighbor picks up a warm tint.
+    heat_end = Image.new("RGB", (120, 160), CREAM)
+    _disk(heat_end, 40, 50, 16, (30, 50, 90))
+    _disk(heat_end, 40, 50, 13, (210, 90, 20))
+    _disk(heat_end, 82, 50, 16, (30, 50, 90))
+    _disk(heat_end, 82, 50, 11, (160, 80, 40))
+    assert neighbor_warm_tint_count(heat_end) >= 1
+    assert heat_story_issues(heat_mid, heat_end) == []
+    cool_end = Image.new("RGB", (120, 160), CREAM)
+    _disk(cool_end, 40, 50, 16, (30, 50, 90))
+    _disk(cool_end, 40, 50, 13, (210, 90, 20))
+    _disk(cool_end, 82, 50, 16, (30, 50, 90))
+    why_end = heat_story_issues(heat_mid, cool_end)
+    assert any("warm tint" in w for w in why_end)

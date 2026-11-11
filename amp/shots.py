@@ -243,7 +243,8 @@ def ensure_focus_parts(params, sb):
                 break
         if names is None:
             names = match_focus_parts(v.get("label") or "", part_names) or None
-        beats.append([round(u0, 5), names])
+        label = v.get("label") or sc.get("id") or ""
+        beats.append([round(u0, 5), names, label])
     if not beats:
         return params
     if beats[0][0] > 1e-6:

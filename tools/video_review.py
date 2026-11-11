@@ -44,9 +44,9 @@ def checklist(metrics: dict) -> str:
     lines.append(_item("Focus fill ≥ 0.65 of the safe box",
                        not any("focus fill" in w for w in encoded_why),
                        "; ".join(w for w in encoded_why if "focus fill" in w)[:200]))
-    lines.append(_item("Glow/heat emissive region ≥ 2% of frame",
-                       not any("emissive" in w for w in encoded_why),
-                       "; ".join(w for w in encoded_why if "emissive" in w)[:200]))
+    lines.append(_item("Heat story intent (hot cell ≥60% emissive, neighbor warm tint)",
+                       not any(("hot-cell emissive" in w or "warm tint" in w) for w in encoded_why),
+                       "; ".join(w for w in encoded_why if "hot-cell emissive" in w or "warm tint" in w)[:200]))
     lines.append(_item("Focus contrast/saturation against cream",
                        not any("washed-out" in w for w in encoded_why),
                        "; ".join(w for w in encoded_why if "washed-out" in w)[:200]))

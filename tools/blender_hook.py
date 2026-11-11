@@ -36,7 +36,7 @@ BUDGET_S = 180
 THREADS = 2
 SAMPLES = 24
 CAM_PUSH = 0.12
-HOOK_VERSION = "15"
+HOOK_VERSION = "16"
 CAPTION_TOP = 1282 / 1920
 PACK_HEIGHT_FILL = 0.725
 CREAM_F = (CREAM[0] / 255.0, CREAM[1] / 255.0, CREAM[2] / 255.0)
@@ -449,8 +449,14 @@ def _camera_from_plan(frames_dir):
         doc = json.loads(plan_path.read_text())
     except Exception:
         return None
-    # Prefer recorded samples (autoframed). Authored beat.path is the
-    # pre-frame pose and sits an order of magnitude too close.
+    # The Three.js framer writes hook_camera (fill aim 0.72). Consume
+    # that pose exactly — no pull-back, no extra tilt, no second frame.
+    hook = doc.get("hook_camera") or {}
+    if hook.get("pos") and (hook.get("target") or hook.get("look") or hook.get("quat")):
+        cam = dict(hook)
+        cam["center"] = list(hook.get("target") or hook.get("look") or doc.get("center") or [0, 0, 1.5])
+        cam["tilt"] = bool(hook.get("tilt"))
+        return cam
     samples = doc.get("samples") or []
     pos = (samples[0] or {}).get("pos") if samples else None
     if not pos:
@@ -460,11 +466,7 @@ def _camera_from_plan(frames_dir):
     if not pos:
         return None
     center = doc.get("center") or [0, 0, 1.5]
-    pulled = [
-        center[i] + (float(pos[i]) - float(center[i])) * 1.05
-        for i in range(3)
-    ]
-    return {"pos": pulled, "center": list(center), "tilt": True, "raw_pos": list(pos)}
+    return {"pos": list(pos), "center": list(center), "tilt": False, "raw_pos": list(pos)}
 
 
 def _fallback(rep, why, t0):
@@ -590,6 +592,17 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
 
     def _finish_from_still(still):
         still = cream_key(still)
+        still_stats = solid_focus_stats(still, caption_clip=False)
+        if not still_stats:
+            return None, "blender still has no subject against cream"
+        # Post-hook-render fill check on the still, before any encode.
+        still_fill = safe_box_fill(still_stats)
+        fill_aim = float((cam or {}).get("fill_aim") or 0.72)
+        if still_fill < ENCODED_FILL_MIN - 1e-9:
+            return None, (
+                f"hook still fill {still_fill:.3f} < {ENCODED_FILL_MIN:.2f} "
+                f"(framer aim {fill_aim:.2f})"
+            )
         # Match the Three.js body to the lit hook, not the other way around.
         hook_ref = still
         nonlocal next_im, next_stats
@@ -601,24 +614,19 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
                 next_stats = solid_focus_stats(next_im, caption_clip=False) or next_stats
         for sc in (sb.get("scenes") or [])[2:]:
             grade_dir_to_ref((sc.get("visual") or {}).get("frames"), hook_ref, mix=0.85)
-        still_stats = solid_focus_stats(still, caption_clip=False)
-        if not still_stats:
-            return None, "blender still has no subject against cream"
-        end_box = {
-            "cx": float(next_stats["cx"]), "cy": float(next_stats["cy"]),
-            "bw": float(next_stats["bw"]), "bh": float(next_stats["bh"]),
-            "scale": float(next_stats.get("scale") or next_stats["bh"]),
+        # The still already uses the framer camera (fill aim 0.72).
+        # A small 2D push-in matches Three.js CAM_PUSH without reframing.
+        start_box = {
+            "cx": float(still_stats["cx"]), "cy": float(still_stats["cy"]),
+            "bw": float(still_stats["bw"]), "bh": float(still_stats["bh"]),
+            "scale": float(still_stats.get("scale") or max(still_stats["bw"], still_stats["bh"])),
         }
-        # Hero hook: center the pack in the area above the caption band
-        # (y 0–1282 of 1920) and fill 70–75% of that height. Match shot 2
-        # (Three.js front-pack autoframe uses the same constants).
-        new_bh = PACK_HEIGHT_FILL * CAPTION_TOP
-        scale_h = new_bh / max(float(end_box["bh"]), 1e-6)
-        end_box["bh"] = new_bh
-        end_box["bw"] *= scale_h
-        end_box["scale"] = max(end_box["bw"], end_box["bh"])
-        end_box["cy"] = CAPTION_TOP * 0.5
-        start_box = push_start_box(end_box, push=0.05)
+        z = 1.0 / max(1e-6, 1.0 - CAM_PUSH)
+        end_box = {
+            "cx": start_box["cx"], "cy": start_box["cy"],
+            "bw": start_box["bw"] * z, "bh": start_box["bh"] * z,
+            "scale": start_box["scale"] * z,
+        }
         write_push_frames(still, still_stats, start_box, end_box, n, width, height, frames_dir)
         loop_frames = apply_reverse_loop_frames(
             sb, still, still_stats, start_box, end_box, width, height, key,
@@ -666,6 +674,8 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
             "loop_frames": loop_frames,
             "start_fill": round(safe_box_fill(start_box), 4),
             "end_fill": round(safe_box_fill(end_box), 4),
+            "still_fill": round(still_fill, 4),
+            "fill_aim": fill_aim,
             "cut_notes": issues or [],
             "realism": realism or [],
             "thumbnail_notes": thumb_notes or [],
@@ -695,8 +705,8 @@ def apply_hybrid_hook(sb, out_dir, budget_s=None):
         "threads": THREADS,
         "cream": list(CREAM_F),
         "hdri": find_hdri(),
-        "lens": obj.get("lens") or 40,
-        "camera": {"pos": cam["pos"], "center": cam["center"], "tilt": True},
+        "lens": cam.get("lens_mm") or cam.get("lens") or obj.get("lens") or 40,
+        "camera": cam,
         "lights": obj.get("lights") or [],
         "hemi": obj.get("hemi") or 0.48,
         "parts": parts + inners,

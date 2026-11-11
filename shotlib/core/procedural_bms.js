@@ -58,11 +58,16 @@ export function buildProceduralBms(extraMats, { size = [9.2, 2.8, 0.16] } = {}) 
   for (const py of padYs) {
     addBox(grp, copper, padW, padH, padD, padX, py, sitZ(sz, padD));
     // Flattened solder blob sitting on the pad (hemisphere, not a floating sphere).
-    const blob = new THREE.Mesh(new THREE.SphereGeometry(0.20, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), solder);
-    blob.scale.set(1.6, 1.15, 0.55);
-    blob.position.set(padX, py, sitZ(sz, padD) + padD * 0.5);
+    const blob = new THREE.Mesh(new THREE.SphereGeometry(0.18, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), solder);
+    blob.scale.set(1.35, 1.25, 0.78);
+    blob.position.set(padX, py, sitZ(sz, padD) + padD * 0.45);
     blob.castShadow = true;
     grp.add(blob);
+    const fillet = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.032, 10, 20), solder);
+    fillet.scale.set(1.15, 1.05, 0.62);
+    fillet.position.set(padX, py, sitZ(sz, padD) + padD * 0.28);
+    fillet.castShadow = true;
+    grp.add(fillet);
   }
 
   // Shunt resistors (2512) next to the power pads.
@@ -77,7 +82,8 @@ export function buildProceduralBms(extraMats, { size = [9.2, 2.8, 0.16] } = {}) 
   const fet0 = -sx * 0.18;
   const fetPitch = 0.78;
   for (let i = 0; i < nFet; i++) {
-    const fx = fet0 + i * fetPitch;
+    const jitter = (((i * 17 + 11) % 10) - 4.5) * 0.014;
+    const fx = fet0 + i * fetPitch + jitter;
     addBox(grp, fetBody, fetW, fetH, fetD, fx, fetY, sitZ(sz, fetD));
     addBox(grp, tab, 0.42, 0.26, 0.05, fx, fetY + 0.36, sitZ(sz, 0.05));
     // three short leads toward the board center

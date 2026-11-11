@@ -163,9 +163,10 @@ _CAUSE_RULES = (
     ),
     (
         "heat or glow missing",
-        ("emissive region", "glow", "thermal", "runaway"),
-        "Count yellow-white and orange-red emissive pixels and make sure the "
-        "heat beat actually glows.",
+        ("emissive region", "glow", "thermal", "runaway",
+         "hot-cell emissive", "warm tint"),
+        "Judge heat by story intent: the hot cell's projected area must be "
+        "mostly emissive and at least one neighbor must pick up a warm tint.",
     ),
 )
 
