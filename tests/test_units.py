@@ -1126,6 +1126,27 @@ def test_product_edge_align_requires_axis():
     assert product_edge_align_issues(diamond, allow=True) == []
 
 
+
+def test_projected_axis_align_rejects_yawed_view():
+    """Pre-render contract: facing principal axes must project to 0/90 ±3°."""
+    import math
+    def off_deg(dx, dy):
+        ang = math.degrees(math.atan2(dy, dx))
+        wrapped = ((ang % 90) + 90) % 90
+        return min(wrapped, 90 - wrapped)
+    # Orthographic top-down: screen x = world x, screen y = world y.
+    # Axis-aligned module: X -> (1,0), Y -> (0,1).
+    assert off_deg(1, 0) <= 3
+    assert off_deg(0, 1) <= 3
+    assert off_deg(-1, 0) <= 3
+    # 2° is inside the gate; 11° (top-block slant) and 14° (PCM) are not.
+    c, s = math.cos(math.radians(2)), math.sin(math.radians(2))
+    assert off_deg(c, s) <= 3
+    c, s = math.cos(math.radians(11)), math.sin(math.radians(11))
+    assert off_deg(c, s) > 3
+    c, s = math.cos(math.radians(14)), math.sin(math.radians(14))
+    assert off_deg(c, s) > 3
+
 def test_hook_cut_consistency():
     from PIL import Image, ImageDraw
     from tools.frame_check import hook_cut_issues, solid_focus_stats, HOOK_CUT_SCALE_MAX

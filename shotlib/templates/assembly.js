@@ -648,7 +648,7 @@ function remapBuriedCellHeat(p, parts) {
 // angle block from the union of assembled + exploded + slid states.
 const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
 const FILL_LO = 1.14, FILL_HI = 1.32, FILL_AIM = 1.20;
-const ENGINE_REV = 'normalized-library-v1';
+const ENGINE_REV = 'product-frame-presets-v1';
 const CAPTION_TOP = 1282 / 1920;          // caption band starts at y 1282 of 1920
 const CAPTION_MARGIN = 24 / 1920;         // keep product this far above the band
 const CAPTION_FIT = CAPTION_TOP - CAPTION_MARGIN;
@@ -711,43 +711,10 @@ function collectWorldPoints(recs) {
 }
 
 function alignedUpForTop(view, pts, p) {
-  // A world-Y camera-up on a yawed pack reads as a diamond (orbit freeze).
-  // Align camera-up so the pack's principal XY axis is screen-horizontal.
-  // Default: snap that axis to 0/90 so a rectangular module is not a diamond
-  // unless the plan explicitly sets an in-plane rotation.
-  const fallback = new THREE.Vector3(0, 1, 0);
-  if (!pts || pts.length < 6) return fallback.toArray();
-  let mx = 0, my = 0, n = 0;
-  for (const pt of pts) {
-    if (!pt) continue;
-    mx += pt.x; my += pt.y; n += 1;
-  }
-  if (n < 6) return fallback.toArray();
-  mx /= n; my /= n;
-  let cxx = 0, cyy = 0, cxy = 0;
-  for (const pt of pts) {
-    const x = pt.x - mx, y = pt.y - my;
-    cxx += x * x; cyy += y * y; cxy += x * y;
-  }
-  let theta = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
-  const explicit = p && p.camera && p.camera.inplane_deg;
-  const allow = !!(p && (p.allow_inplane_rotation || p.inplane_rotation || explicit != null));
-  if (explicit != null && isFinite(Number(explicit))) {
-    theta = Number(explicit) * Math.PI / 180;
-  } else if (!allow) {
-    const q = Math.PI / 2;
-    theta = Math.round(theta / q) * q;
-  }
-  let up = new THREE.Vector3(-Math.sin(theta), Math.cos(theta), 0);
-  if (up.lengthSq() < 1e-8) up.copy(fallback);
-  up.normalize();
-  if (up.y < 0) up.negate();
-  const v = view.clone().normalize();
-  if (Math.abs(up.dot(v)) > 0.94) {
-    up.set(-up.y, up.x, 0);
-    if (up.y < 0) up.negate();
-  }
-  return up.toArray();
+  // Image-up on a top shot is the product's front/back axis so a
+  // rectangular module reads as a rectangle, not a diamond. World-XY
+  // covariance would snap to *world* 0/90 and ignore root yaw.
+  return camUpForAngle('top', view, planFrame(p), p).toArray();
 }
 
 function applyAutoFrame(S, parts, p, u, extras) {
@@ -907,7 +874,7 @@ function applyAutoFrame(S, parts, p, u, extras) {
     } else {
       p._block_look = center.toArray();
     }
-    if (Math.abs(view.z) > 0.72) {
+    if (isLookingDown(view, planFrame(p))) {
       if (!p._block_up || p._block_angle !== angleName) {
         const upPts = (shellPts && shellPts.length >= 8) ? shellPts
           : ((visPts && visPts.length >= 8) ? visPts : pts);
@@ -961,7 +928,7 @@ function applyAutoFrame(S, parts, p, u, extras) {
   const safeH = safe.y1 - safe.y0;
 
   function place(d, tgt) {
-    const lookingDown = Math.abs(view.z) > 0.72;
+    const lookingDown = isLookingDown(view, planFrame(p));
     const topUp = (p && Array.isArray(p._block_up) && p._block_up.length >= 3)
       ? new THREE.Vector3().fromArray(p._block_up)
       : new THREE.Vector3(0, 1, 0);
@@ -1327,11 +1294,22 @@ function viewVec(view) {
 function applyPcbPresent(q, view) {
   // Slide the board toward the camera and a bit down, then face it so
   // traces / MOSFETs / the balance connector are readable. Held pose,
-  // not an in-shot spin.
+  // not an in-shot spin. View is world-space; the holder lives in the
+  // (possibly yawed) root, so convert before writing local xforms —
+  // applying a world yaw as a local quaternion is what tilted the board.
   if (!q || !q.holder || !isPcbPart(q.ps)) return;
-  const v = viewVec(view);
-  if (v.lengthSq() < 1e-8) v.set(0, -1, 0.22);
-  v.normalize();
+  const vWorld = viewVec(view);
+  if (vWorld.lengthSq() < 1e-8) vWorld.set(0, -1, 0.22);
+  vWorld.normalize();
+  const v = vWorld.clone();
+  const parent = q.holder.parent;
+  if (parent) {
+    parent.updateWorldMatrix(true, true);
+    const inv = new THREE.Matrix4().copy(parent.matrixWorld).invert();
+    v.transformDirection(inv);
+    if (v.lengthSq() < 1e-8) v.copy(vWorld);
+    else v.normalize();
+  }
   const toward = v.clone().multiplyScalar(-7);
   toward.z -= 3;
   q.holder.position.x += toward.x;
@@ -1402,9 +1380,9 @@ function framePointsToSafeBox(S, p, pts, viewArr, angle) {
   const halfAlong = 0.5 * (Math.abs(view.x) * size.x + Math.abs(view.y) * size.y + Math.abs(view.z) * size.z);
   center.addScaledVector(view, -halfAlong * 0.25);
 
-  const lookingDown = Math.abs(view.z) > 0.72;
-  const upArr = lookingDown ? alignedUpForTop(view, pts) : [0, 0, 1];
-  const worldUp = lookingDown ? new THREE.Vector3().fromArray(upArr) : new THREE.Vector3(0, 0, 1);
+  const frame = planFrame(p);
+  const lookingDown = (angle === 'top') || isLookingDown(view, frame);
+  const worldUp = camUpForAngle(angle || (lookingDown ? 'top' : 'front'), view, frame, p);
 
   const near = Math.max(0.02, cam.near || 0.05);
   let minDist = near * 8;
@@ -1521,6 +1499,7 @@ function framePointsToSafeBox(S, p, pts, viewArr, angle) {
     up: worldUp.toArray(),
     view: view.toArray(),
     angle,
+    looking_down: lookingDown,
     fov: cam.fov > 1 ? cam.fov : 40,
     focus_box: fb.isEmpty() ? null : [fb.min.toArray(), fb.max.toArray()],
   };
@@ -1632,6 +1611,7 @@ function ensureBlockFrames(S, parts, p) {
     }
   }
   p._cam_plan.blocks = blocks;
+  assertPlanAxesAligned(S, parts, p);
 }
 
 function safePixelBox(W, H) {
@@ -1648,7 +1628,7 @@ function placeFrameCamera(S, fr) {
   const cam = S.camera;
   const look = new THREE.Vector3(...fr.look);
   const view = new THREE.Vector3(...fr.view);
-  const lookingDown = Math.abs(view.z) > 0.72;
+  const lookingDown = (fr.looking_down != null) ? !!fr.looking_down : Math.abs(view.z) > 0.72;
   cam.up.fromArray(fr.up);
   cam.position.copy(look).addScaledVector(view, -fr.dist);
   cam.lookAt(look);
@@ -1781,7 +1761,7 @@ function applyBlockFrame(S, p) {
   const cam = S.camera;
   const look = new THREE.Vector3(...fr.look);
   const view = new THREE.Vector3(...fr.view);
-  const lookingDown = Math.abs(view.z) > 0.72;
+  const lookingDown = (fr.looking_down != null) ? !!fr.looking_down : Math.abs(view.z) > 0.72;
   cam.up.fromArray(fr.up);
   cam.position.copy(look).addScaledVector(view, -fr.dist);
   cam.lookAt(look);
@@ -1801,11 +1781,14 @@ function applyBlockFrame(S, p) {
 
 
 const CAM_ANGLES = ['front', 'three_quarter', 'side', 'back', 'top'];
-const CAM_YAW = { front: 0, three_quarter: 42 * Math.PI / 180, side: Math.PI / 2, back: Math.PI, top: 0 };
-const CAM_PITCH = { front: 0.18, three_quarter: 0.20, side: 0.16, back: 0.18, top: 1.15 };
+// Yaw is measured in the product frame from the front axis. three_quarter
+// is the named 45° preset. Pitch is elevation only — it must not add yaw.
+const CAM_YAW = { front: 0, three_quarter: 45 * Math.PI / 180, side: Math.PI / 2, back: Math.PI, top: 0 };
+const CAM_PITCH = { front: 0.18, three_quarter: 0.20, side: 0.16, back: 0.18, top: 0 };
 const CAM_CLEAR = 1.25;   // new angle must be this much more visible
 const CAM_PUSH = 0.12;    // default one-way push-in: framed pose is START
 const MIN_PUSH = 0.04;    // still a slow one-direction push, can shrink to fit the union
+const PLAN_AXIS_ALIGN_MAX = 3.0;
 
 function resolveBeats(p) {
   const spec = p.focus_parts;
@@ -1841,23 +1824,113 @@ function hookViewFromAuthored(p) {
   return new THREE.Vector3(0, -1, 0.22).normalize();
 }
 
-function viewFromAngle(angle, horiz, right, up) {
-  if (angle === 'top') {
-    return horiz.clone().multiplyScalar(0.28).addScaledVector(up, -1).normalize();
-  }
-  const yaw = CAM_YAW[angle] || 0;
-  const h = horiz.clone().multiplyScalar(Math.cos(yaw)).addScaledVector(right, Math.sin(yaw));
-  const pitch = CAM_PITCH[angle] || 0.18;
-  return h.multiplyScalar(Math.cos(pitch)).addScaledVector(up, -Math.sin(pitch)).normalize();
+function allowsInplane(p) {
+  return !!(p && (p.allow_inplane_rotation || p.inplane_rotation
+    || (p.camera && p.camera.inplane_deg != null)));
 }
 
-function classifyView(view, horiz, right) {
-  if (-view.z > 0.72) return 'top';
-  const hx = view.x * horiz.x + view.y * horiz.y;
-  const rx = view.x * right.x + view.y * right.y;
-  const yaw = Math.atan2(rx, hx);
+function rootQuatOf(p) {
+  const rr = (p && p.root && (p.root.rot_deg || p.root.rot)) || [0, 0, 0];
+  const x = Number(Array.isArray(rr) ? rr[0] : 0) || 0;
+  const y = Number(Array.isArray(rr) ? rr[1] : 0) || 0;
+  const z = Number(Array.isArray(rr) ? rr[2] : 0) || 0;
+  return new THREE.Quaternion().setFromEuler(new THREE.Euler(x * D, y * D, z * D, 'ZYX'));
+}
+
+function asFrame(frame) {
+  if (frame && frame.up && frame.up.isVector3) return frame;
+  if (frame && (Array.isArray(frame.up) || (frame.up && frame.up.length >= 3))) {
+    return {
+      up: new THREE.Vector3().fromArray(frame.up),
+      front: new THREE.Vector3().fromArray(frame.front || [0, -1, 0]),
+      right: new THREE.Vector3().fromArray(frame.right || [1, 0, 0]),
+    };
+  }
+  return {
+    up: new THREE.Vector3(0, 0, 1),
+    front: new THREE.Vector3(0, -1, 0),
+    right: new THREE.Vector3(1, 0, 0),
+  };
+}
+
+function productFrame(p) {
+  // Assembly convention: +Z up, −Y front (latch / hook face). Root.rot_deg
+  // poses that frame in world space. Snap the authored hook look onto the
+  // nearest horizontal principal axis so "front" is exactly azimuth 0.
+  const q = rootQuatOf(p);
+  const up = new THREE.Vector3(0, 0, 1).applyQuaternion(q).normalize();
+  const axisX = new THREE.Vector3(1, 0, 0).applyQuaternion(q).normalize();
+  const axisY = new THREE.Vector3(0, 1, 0).applyQuaternion(q).normalize();
+  const hook = hookViewFromAuthored(p);
+  let h = hook.clone().addScaledVector(up, -hook.dot(up));
+  if (h.lengthSq() < 1e-8) h.copy(axisY);
+  h.normalize();
+  const cands = [axisX, axisX.clone().negate(), axisY, axisY.clone().negate()];
+  let best = cands[0], bestDot = -2;
+  for (const c of cands) {
+    const d = h.dot(c);
+    if (d > bestDot) { bestDot = d; best = c; }
+  }
+  const front = best.clone().negate().normalize();
+  const right = new THREE.Vector3().crossVectors(up, front);
+  if (right.lengthSq() < 1e-8) right.copy(axisX);
+  right.normalize();
+  front.copy(new THREE.Vector3().crossVectors(right, up).normalize());
+  return { up, front, right };
+}
+
+function planFrame(p) {
+  if (p && p._cam_plan && p._cam_plan.frame) return asFrame(p._cam_plan.frame);
+  if (p && p._product_frame) return asFrame(p._product_frame);
+  return productFrame(p);
+}
+
+function isLookingDown(view, frame) {
+  const v = viewVec(view);
+  if (v.lengthSq() < 1e-8) return false;
+  const f = asFrame(frame);
+  return v.dot(f.up) < -0.72 * v.length();
+}
+
+function camUpForAngle(angle, view, frame, p) {
+  const v = viewVec(view);
+  if (v.lengthSq() < 1e-8) v.set(0, 0, -1);
+  v.normalize();
+  const f = asFrame(frame);
+  const top = (angle === 'top') || isLookingDown(v, f);
+  // Top: image-up = product front/back axis, front at the bottom of the frame.
+  let up = top ? f.front.clone().negate() : f.up.clone();
+  if (Math.abs(up.dot(v)) > 0.94) up = f.right.clone();
+  const explicit = p && p.camera && p.camera.inplane_deg;
+  if (explicit != null && isFinite(Number(explicit))) {
+    up.applyQuaternion(new THREE.Quaternion().setFromAxisAngle(v, Number(explicit) * Math.PI / 180));
+  }
+  up.addScaledVector(v, -up.dot(v));
+  if (up.lengthSq() < 1e-8) up.copy(f.right).addScaledVector(v, -f.right.dot(v));
+  return up.normalize();
+}
+
+function viewFromAngle(angle, frame) {
+  const f = asFrame(frame);
+  if (angle === 'top') return f.up.clone().negate();
+  const named45 = (angle === '45' || angle === '45°');
+  const yaw = named45 ? CAM_YAW.three_quarter : (CAM_YAW[angle] || 0);
+  const h = f.front.clone().multiplyScalar(-Math.cos(yaw)).addScaledVector(f.right, -Math.sin(yaw));
+  const pitch = named45 ? CAM_PITCH.three_quarter : (CAM_PITCH[angle] != null ? CAM_PITCH[angle] : 0.18);
+  return h.multiplyScalar(Math.cos(pitch)).addScaledVector(f.up, -Math.sin(pitch)).normalize();
+}
+
+function classifyView(view, frame) {
+  const f = asFrame(frame);
+  const v = viewVec(view);
+  if (isLookingDown(v, f)) return 'top';
+  const horiz = v.clone().addScaledVector(f.up, -v.dot(f.up));
+  if (horiz.lengthSq() < 1e-8) return 'top';
+  horiz.normalize();
+  // viewHoriz = -front * cos(yaw) - right * sin(yaw)
+  const yaw = Math.atan2(-horiz.dot(f.right), -horiz.dot(f.front));
   const opts = [
-    [0, 'front'], [42 * D, 'three_quarter'], [-42 * D, 'three_quarter'],
+    [0, 'front'], [45 * D, 'three_quarter'], [-45 * D, 'three_quarter'],
     [Math.PI / 2, 'side'], [-Math.PI / 2, 'side'],
     [Math.PI, 'back'], [-Math.PI, 'back'],
   ];
@@ -1870,10 +1943,10 @@ function classifyView(view, horiz, right) {
   return best;
 }
 
-function scoreView(cam, view, center, pts) {
+function scoreView(cam, view, center, pts, frame, p) {
   const saved = { pos: cam.position.clone(), quat: cam.quaternion.clone(), up: cam.up.clone() };
   const dist = Math.max(4, cam.position.distanceTo(center) || 8);
-  cam.up.set(0, 0, 1);
+  cam.up.copy(camUpForAngle(isLookingDown(view, frame) ? 'top' : 'front', view, frame, p));
   cam.position.copy(center).addScaledVector(view, -dist);
   cam.lookAt(center);
   cam.updateMatrixWorld(true);
@@ -1912,12 +1985,9 @@ function pointsForBeat(parts, beat, lastIdx, p) {
       q.pos[1] + q.ex[1] * gK,
       q.pos[2] + q.ex[2] * gK,
     );
-    q.holder.rotation.set(
-      q.rot[0] + q.exr[0] * (assembled ? 0 : 1),
-      q.rot[1] + q.exr[1] * (assembled ? 0 : 1),
-      q.rot[2] + q.exr[2] * (assembled ? 0 : 1),
-      'ZYX',
-    );
+    // Explode may translate but must not pick up yaw unless authored
+    // (runtime update() also ignores explode_rot).
+    q.holder.rotation.set(q.rot[0], q.rot[1], q.rot[2], 'ZYX');
     q.holder.updateWorldMatrix(true, true);
     recs.push({ q, name: q.ps && q.ps.name });
   });
@@ -1937,24 +2007,258 @@ function pointsForBeat(parts, beat, lastIdx, p) {
   return pts;
 }
 
+
+function covAxes3(pts) {
+  const c = new THREE.Vector3();
+  let n = 0;
+  for (const pt of pts) { if (!pt) continue; c.add(pt); n += 1; }
+  if (n < 3) return { center: c, axes: [] };
+  c.multiplyScalar(1 / n);
+  let xx = 0, xy = 0, xz = 0, yy = 0, yz = 0, zz = 0;
+  for (const pt of pts) {
+    if (!pt) continue;
+    const x = pt.x - c.x, y = pt.y - c.y, z = pt.z - c.z;
+    xx += x * x; xy += x * y; xz += x * z; yy += y * y; yz += y * z; zz += z * z;
+  }
+  const A = [[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]];
+  const V = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  for (let iter = 0; iter < 16; iter++) {
+    let i = 0, j = 1, max = Math.abs(A[0][1]);
+    if (Math.abs(A[0][2]) > max) { max = Math.abs(A[0][2]); i = 0; j = 2; }
+    if (Math.abs(A[1][2]) > max) { max = Math.abs(A[1][2]); i = 1; j = 2; }
+    if (max < 1e-14) break;
+    const app = A[i][i], aqq = A[j][j], apq = A[i][j];
+    const phi = 0.5 * Math.atan2(2 * apq, (aqq - app) || 1e-20);
+    const cs = Math.cos(phi), sn = Math.sin(phi);
+    const Rp = [A[i][0], A[i][1], A[i][2]];
+    const Rq = [A[j][0], A[j][1], A[j][2]];
+    for (let k = 0; k < 3; k++) {
+      if (k === i || k === j) continue;
+      const aik = Rp[k], aiq = Rq[k];
+      A[i][k] = A[k][i] = cs * aik - sn * aiq;
+      A[j][k] = A[k][j] = sn * aik + cs * aiq;
+    }
+    A[i][i] = cs * cs * app - 2 * sn * cs * apq + sn * sn * aqq;
+    A[j][j] = sn * sn * app + 2 * sn * cs * apq + cs * cs * aqq;
+    A[i][j] = A[j][i] = 0;
+    for (let k = 0; k < 3; k++) {
+      const vip = V[k][i], viq = V[k][j];
+      V[k][i] = cs * vip - sn * viq;
+      V[k][j] = sn * vip + cs * viq;
+    }
+  }
+  const axes = [0, 1, 2].map(i => ({
+    val: A[i][i],
+    axis: new THREE.Vector3(V[0][i], V[1][i], V[2][i]).normalize(),
+  }));
+  axes.sort((a, b) => b.val - a.val);
+  return { center: c, axes: axes.map(a => a.axis) };
+}
+
+function projectedAxisAlignDeg(cam, pts, axesIn, originIn) {
+  // Prefer authored/product/holder axes. PCA of a near-square board is
+  // degenerate and reports a phantom 20–40° even when the hull is square.
+  let center, axes;
+  if (axesIn && axesIn.length) {
+    center = originIn ? originIn.clone() : new THREE.Vector3();
+    axes = axesIn;
+  } else if (pts && pts.length >= 6) {
+    const ev = covAxes3(pts);
+    const valsOk = ev.axes && ev.axes.length >= 2;
+    center = ev.center;
+    axes = valsOk ? ev.axes : [];
+  } else {
+    return 0;
+  }
+  if (!axes.length) return 0;
+  const view = new THREE.Vector3();
+  cam.getWorldDirection(view);
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const hits = [];
+  for (const axis of axes) {
+    if (!axis || axis.lengthSq() < 1e-8) continue;
+    const n = axis.clone().normalize();
+    if (Math.abs(n.dot(view)) > 0.50) continue;
+    a.copy(center);
+    b.copy(center).add(n);
+    a.project(cam);
+    b.project(cam);
+    if (!isFinite(a.x) || !isFinite(a.y) || !isFinite(b.x) || !isFinite(b.y)) continue;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-6) continue;
+    const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    const wrapped = ((ang % 90) + 90) % 90;
+    const off = Math.min(wrapped, 90 - wrapped);
+    hits.push({ off, len });
+  }
+  if (!hits.length) return 0;
+  const maxLen = Math.max(...hits.map(h => h.len));
+  const kept = hits.filter(h => h.len >= maxLen * 0.30);
+  if (!kept.length) return 0;
+  return Math.max(...kept.map(h => h.off));
+}
+
+function focusWorldAxes(parts, p, beat, extras, assembled, frame) {
+  const f = asFrame(frame || planFrame(p));
+  const names = (beat && (beat.focus || beat.names)) || null;
+  const single = (Array.isArray(names) && names.length === 1)
+    ? (parts || []).find(q => q && q.ps && q.ps.name === names[0])
+    : null;
+  if (single && single.holder) {
+    const saves = savePartXforms([single]);
+    const gK = assembled ? 0 : 1;
+    const slide = [0, 0, 0];
+    single.holder.position.set(
+      single.pos[0] + single.ex[0] * gK * (((p.timeline && p.timeline.ghost_scale) != null) ? p.timeline.ghost_scale : 0.35) + slide[0],
+      single.pos[1] + single.ex[1] * gK * (((p.timeline && p.timeline.ghost_scale) != null) ? p.timeline.ghost_scale : 0.35) + slide[1],
+      single.pos[2] + single.ex[2] * gK * (((p.timeline && p.timeline.ghost_scale) != null) ? p.timeline.ghost_scale : 0.35) + slide[2],
+    );
+    single.holder.rotation.set(single.rot[0], single.rot[1], single.rot[2], 'ZYX');
+    if (extras && extras.presentPcb && extras.presentView && isPcbPart(single.ps)) {
+      applyPcbPresent(single, extras.presentView);
+    }
+    single.holder.updateWorldMatrix(true, true);
+    const origin = new THREE.Vector3().setFromMatrixPosition(single.holder.matrixWorld);
+    const axes = [0, 1, 2].map(i => new THREE.Vector3().setFromMatrixColumn(single.holder.matrixWorld, i).normalize());
+    restorePartXforms([single], saves);
+    return { center: origin, axes };
+  }
+  const hero = heroAllowForBeat(beat);
+  const pts = collectStatePoints(parts, p, assembled ? 0 : 1, false, hero, extras);
+  let center = new THREE.Vector3();
+  if (pts && pts.length) {
+    pts.forEach(pt => center.add(pt));
+    center.multiplyScalar(1 / pts.length);
+  }
+  return { center, axes: [f.right.clone(), f.front.clone(), f.up.clone()], pts };
+}
+
+function projectedHullAlignDeg(cam, pts) {
+  if (!pts || pts.length < 8) return 0;
+  const v = new THREE.Vector3();
+  const proj = [];
+  for (const pt of pts) {
+    v.copy(pt).project(cam);
+    if (!isFinite(v.x) || !isFinite(v.y)) continue;
+    if (Math.abs(v.x) > 1.45 || Math.abs(v.y) > 1.45) continue;
+    proj.push({ x: v.x, z: v.y });
+  }
+  if (proj.length < 8) return 0;
+  const uniq = [];
+  const seen = new Set();
+  for (const pt of proj) {
+    const k = pt.x.toFixed(4) + ',' + pt.z.toFixed(4);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    uniq.push(pt);
+  }
+  uniq.sort((a, b) => (a.x === b.x ? a.z - b.z : a.x - b.x));
+  if (uniq.length < 4) return 0;
+  const cross = (o, a, b) => (a.x - o.x) * (b.z - o.z) - (a.z - o.z) * (b.x - o.x);
+  const lower = [];
+  for (const pt of uniq) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], pt) <= 0) lower.pop();
+    lower.push(pt);
+  }
+  const upper = [];
+  for (let i = uniq.length - 1; i >= 0; i--) {
+    const pt = uniq[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], pt) <= 0) upper.pop();
+    upper.push(pt);
+  }
+  upper.pop(); lower.pop();
+  const hull = lower.concat(upper);
+  if (hull.length < 4) return 0;
+  let bestArea = Infinity, bestAng = 0;
+  for (let i = 0; i < hull.length; i++) {
+    const a = hull[i], b = hull[(i + 1) % hull.length];
+    const edgeAng = Math.atan2(b.z - a.z, b.x - a.x);
+    const c = Math.cos(-edgeAng), sn = Math.sin(-edgeAng);
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const pt of hull) {
+      const x = pt.x * c - pt.z * sn;
+      const z = pt.x * sn + pt.z * c;
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+    }
+    const area = (maxX - minX) * (maxZ - minZ);
+    if (area < bestArea - 1e-12) {
+      bestArea = area;
+      let ang = edgeAng;
+      while (ang > Math.PI / 2) ang -= Math.PI;
+      while (ang < -Math.PI / 2) ang += Math.PI;
+      if (ang > Math.PI / 4) ang -= Math.PI / 2;
+      if (ang < -Math.PI / 4) ang += Math.PI / 2;
+      bestAng = ang;
+    }
+  }
+  return Math.abs(bestAng) * 180 / Math.PI;
+}
+
+function assertPlanAxesAligned(S, parts, p) {
+  if (allowsInplane(p)) return;
+  const plan = p && p._cam_plan;
+  if (!plan || !plan.blocks || !plan.beats) return;
+  const beats = plan.beats;
+  const lastIdx = beats.length - 1;
+  const issues = [];
+  const cam = S.camera;
+  const saved = {
+    pos: cam.position.clone(), quat: cam.quaternion.clone(),
+    up: cam.up.clone(), fov: cam.fov,
+  };
+  for (const b of beats) {
+    const fr = plan.blocks[b.block_id];
+    if (!fr) continue;
+    const assembled = b.idx === 0 || b.idx === lastIdx;
+    const extras = (!assembled && isPcbFocusBeat(b))
+      ? { presentPcb: true, presentView: b.view || fr.view }
+      : null;
+    const axesInfo = focusWorldAxes(parts, p, b, extras, assembled, planFrame(p));
+    const pts = axesInfo.pts || [];
+    placeFrameCamera(S, fr);
+    const axisDeg = projectedAxisAlignDeg(cam, pts, axesInfo.axes, axesInfo.center);
+    const hullPts = (pts && pts.length >= 8) ? pts : collectStatePoints(
+      parts, p, assembled ? 0 : 1, false, heroAllowForBeat(b), extras,
+    );
+    const hullDeg = projectedHullAlignDeg(cam, hullPts);
+    const deg = Math.max(axisDeg, hullDeg);
+    b.projected_axis_deg = Math.round(axisDeg * 10) / 10;
+    b.projected_hull_deg = Math.round(hullDeg * 10) / 10;
+    if (deg > PLAN_AXIS_ALIGN_MAX + 1e-6) {
+      const who = Array.isArray(b.focus) && b.focus.length ? b.focus.join('+') : (b.angle || 'shot');
+      issues.push(`${who} (${b.angle}): projected axis ${axisDeg.toFixed(1)}° / hull ${hullDeg.toFixed(1)}° (max ${PLAN_AXIS_ALIGN_MAX}°)`);
+    }
+  }
+  cam.position.copy(saved.pos);
+  cam.quaternion.copy(saved.quat);
+  cam.up.copy(saved.up);
+  cam.fov = saved.fov;
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld(true);
+  if (issues.length) {
+    throw new Error('assembly: plan axis alignment failed: ' + issues.join('; '));
+  }
+}
+
 function buildCamPlan(S, parts, p) {
   const beats = resolveBeats(p);
   const lastIdx = beats.length - 1;
   const hookView = hookViewFromAuthored(p);
-  const worldUp = new THREE.Vector3(0, 0, 1);
-  const horiz = new THREE.Vector3(hookView.x, hookView.y, 0);
-  if (horiz.lengthSq() < 1e-8) horiz.set(0, -1, 0);
-  horiz.normalize();
-  const right = new THREE.Vector3().crossVectors(worldUp, horiz);
-  if (right.lengthSq() < 1e-8) right.set(1, 0, 0);
-  right.normalize();
+  const frame = productFrame(p);
+  p._product_frame = {
+    up: frame.up.toArray(),
+    front: frame.front.toArray(),
+    right: frame.right.toArray(),
+  };
   const views = {};
-  CAM_ANGLES.forEach(a => { views[a] = viewFromAngle(a, horiz, right, worldUp); });
-  const hookAngle = classifyView(hookView, horiz, right);
-  // Hook (and the matching final loop shot) keep the authored look-direction.
-  // Snapping to a canonical "front" flattened the glasses desk shot and made the
-  // OMR sheet explode in projection, so auto-frame zoomed out.
-  views[hookAngle] = hookView.clone();
+  CAM_ANGLES.forEach(a => { views[a] = viewFromAngle(a, frame); });
+  const hookAngle = classifyView(hookView, frame);
+  // Presets live in the product frame. Do not overwrite 'front' (or any
+  // preset) with the raw authored hook vector — that leaked the hook's
+  // leftover yaw into every front shot and turned 'top' into a 3/4 tilt.
   const center = new THREE.Vector3();
   let nC = 0;
   parts.forEach(q => {
@@ -1968,7 +2272,7 @@ function buildCamPlan(S, parts, p) {
   for (const beat of beats) {
     const pts = pointsForBeat(parts, beat, lastIdx, p);
     const scores = {};
-    CAM_ANGLES.forEach(a => { scores[a] = scoreView(S.camera, views[a], center, pts); });
+    CAM_ANGLES.forEach(a => { scores[a] = scoreView(S.camera, views[a], center, pts, frame, p); });
     let angle = home, justified = true, reason;
     if (beat.idx === 0) {
       angle = hookAngle;
@@ -2174,10 +2478,8 @@ function buildCamPlan(S, parts, p) {
       S.camera.updateProjectionMatrix();
       S.camera.updateMatrixWorld(true);
     } else {
-      const lookingDown = Math.abs(view.z) > 0.72;
-      const up = lookingDown && pts.length
-        ? new THREE.Vector3().fromArray(alignedUpForTop(view, pts))
-        : new THREE.Vector3(0, 0, 1);
+      const lookingDown = isLookingDown(view, planFrame(p));
+      const up = camUpForAngle(beat.angle || (lookingDown ? 'top' : 'front'), view, planFrame(p), p);
       S.camera.up.copy(up);
       S.camera.position.copy(center).addScaledVector(view, -8);
       S.camera.lookAt(center);
@@ -2206,6 +2508,11 @@ function buildCamPlan(S, parts, p) {
     hook_angle: hookAngle,
     home_angle: home,
     center: center.toArray().map(v => Math.round(v * 1000) / 1000),
+    frame: {
+      up: frame.up.toArray().map(v => Math.round(v * 1000) / 1000),
+      front: frame.front.toArray().map(v => Math.round(v * 1000) / 1000),
+      right: frame.right.toArray().map(v => Math.round(v * 1000) / 1000),
+    },
     beats: out,
   };
 }
@@ -2342,7 +2649,7 @@ function applyBeatCamera(S, parts, p, u) {
   // Compose from a canonical distance so a leftover close-up cannot put
   // the camera inside other geometry before isolate / auto-frame run.
   const dist = 8;
-  S.camera.up.set(0, 0, 1);
+  S.camera.up.copy(camUpForAngle(beat.angle || 'front', view, planFrame(p), p));
   S.camera.position.copy(center).addScaledVector(view, -dist);
   S.camera.lookAt(center);
   S.camera.updateMatrixWorld(true);
@@ -2353,9 +2660,11 @@ function ndcTiltX(cam) {
   return -Math.atan(TARGET_NDC_Y * Math.tan(fov / 2));
 }
 
-function lookAtFocus(cam, look, upArr) {
+function lookAtFocus(cam, look, upArr, lookingDownFlag) {
   const viewGuess = cam.position.clone().sub(look);
-  const lookingDown = Math.abs(viewGuess.z) > 0.72 * Math.max(viewGuess.length(), 1e-6);
+  const lookingDown = lookingDownFlag != null
+    ? !!lookingDownFlag
+    : Math.abs(viewGuess.z) > 0.72 * Math.max(viewGuess.length(), 1e-6);
   if (upArr && upArr.length >= 3) cam.up.fromArray(upArr);
   else if (lookingDown) cam.up.set(0, 1, 0);
   else cam.up.set(0, 0, 1);
@@ -2446,7 +2755,7 @@ function applyBeatPush(S, p, u, parts) {
     : CAM_PUSH;
   const dist = base * (1 - push * t);
   S.camera.position.copy(look).addScaledVector(axis, dist);
-  lookAtFocus(S.camera, look, framed && framed.up);
+  lookAtFocus(S.camera, look, framed && framed.up, framed && framed.looking_down);
   S.camera.fov = (framed && framed.fov) || (S.camera.fov > 1 ? S.camera.fov : 40);
   S.camera.zoom = (framed && framed.zoom) || 1;
   S.camera.updateProjectionMatrix();
@@ -2472,6 +2781,9 @@ function rememberFramedPose(S, p) {
     push: (beat && beat.push != null) ? beat.push
       : (p._cam_plan && p._cam_plan.blocks && beat && p._cam_plan.blocks[beat.block_id]
          && p._cam_plan.blocks[beat.block_id].push),
+    looking_down: !!(p._cam_plan && p._cam_plan.blocks && beat
+      && p._cam_plan.blocks[beat.block_id]
+      && p._cam_plan.blocks[beat.block_id].looking_down),
   };
 }
 
@@ -2564,8 +2876,7 @@ function applyIsolateVisibility(S, parts, p) {
   const beat = p._cam_beat;
   const names = beat && beat.focus;
   if (p._contactBlob) {
-    const viewZ = beat && Array.isArray(beat.view) ? beat.view[2] : 0;
-    const lookingDown = Math.abs(viewZ) > 0.72;
+    const lookingDown = isLookingDown(beat && beat.view, planFrame(p));
     p._contactBlob.visible = !(beat && beat.closeup) && !lookingDown;
   }
   if (!Array.isArray(names) || !names.length) {

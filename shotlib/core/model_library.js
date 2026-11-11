@@ -26,8 +26,9 @@ export const LIBRARY = {
     extract: 'scene',
     up: '+Y',
     front: '+Z',
-    // Sketchfab world size after bake (~15 cm board). Instance scales to the part.
-    size_mm: [142, 10, 142],
+    // Axis-aligned hull after visual-edge snap (~113 mm). The previous 142 mm
+    // was the fat AABB of the still-yawed Sketchfab square.
+    size_mm: [113, 10, 113],
   },
 };
 
@@ -99,6 +100,67 @@ function yawAboutY(pts) {
   const ratio = Math.max(cxx, czz) / Math.max(1e-9, Math.min(cxx, czz));
   if (ratio < 1.18) return 0;
   return 0.5 * Math.atan2(2 * cxz, cxx - czz);
+}
+
+function convexHullXZ(pts) {
+  const uniq = [];
+  const seen = new Set();
+  for (const p of pts) {
+    if (!p) continue;
+    const k = p.x.toFixed(4) + ',' + p.z.toFixed(4);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    uniq.push({ x: p.x, z: p.z });
+  }
+  uniq.sort((a, b) => (a.x === b.x ? a.z - b.z : a.x - b.x));
+  if (uniq.length < 3) return uniq;
+  const cross = (o, a, b) => (a.x - o.x) * (b.z - o.z) - (a.z - o.z) * (b.x - o.x);
+  const lower = [];
+  for (const pt of uniq) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], pt) <= 0) lower.pop();
+    lower.push(pt);
+  }
+  const upper = [];
+  for (let i = uniq.length - 1; i >= 0; i--) {
+    const pt = uniq[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], pt) <= 0) upper.pop();
+    upper.push(pt);
+  }
+  upper.pop();
+  lower.pop();
+  return lower.concat(upper);
+}
+
+// Min-area-rect yaw of the XZ silhouette. Covariance yaw is 0 on a near-square
+// board, which left Sketchfab's in-plane rotation in the mesh (PCM ~22°).
+function hullYawAboutY(pts) {
+  const hull = convexHullXZ(pts);
+  if (hull.length < 4) return yawAboutY(pts);
+  let bestArea = Infinity;
+  let bestAng = 0;
+  for (let i = 0; i < hull.length; i++) {
+    const a = hull[i], b = hull[(i + 1) % hull.length];
+    const edgeAng = Math.atan2(b.z - a.z, b.x - a.x);
+    const c = Math.cos(-edgeAng), s = Math.sin(-edgeAng);
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const pt of hull) {
+      const x = pt.x * c - pt.z * s;
+      const z = pt.x * s + pt.z * c;
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+    }
+    const area = (maxX - minX) * (maxZ - minZ);
+    if (area < bestArea - 1e-12) {
+      bestArea = area;
+      let ang = edgeAng;
+      while (ang > Math.PI / 2) ang -= Math.PI;
+      while (ang < -Math.PI / 2) ang += Math.PI;
+      if (ang > Math.PI / 4) ang -= Math.PI / 2;
+      if (ang < -Math.PI / 4) ang += Math.PI / 2;
+      bestAng = ang;
+    }
+  }
+  return bestAng;
 }
 
 function covariance3(pts) {
@@ -235,7 +297,8 @@ export function normalizeObject(src, spec = {}) {
   }
 
   for (let i = 0; i < 3; i++) {
-    const yaw = yawAboutY(samplePoints(grp));
+    const pts = samplePoints(grp);
+    const yaw = isBoard ? hullYawAboutY(pts) : yawAboutY(pts);
     if (Math.abs(yaw) < 5e-4) break;
     rotateAroundWorldOrigin(grp, new THREE.Vector3(0, 1, 0), -yaw);
   }
@@ -287,7 +350,10 @@ export function normalizeObject(src, spec = {}) {
 
 export function measureAligned(obj) {
   const { size, center } = bboxOf(obj);
-  const yaw = yawAboutY(samplePoints(obj));
+  const pts = samplePoints(obj);
+  const dims = [size.x, size.y, size.z].sort((a, b) => a - b);
+  const isBoard = dims[0] < dims[1] * 0.45;
+  const yaw = isBoard ? hullYawAboutY(pts) : yawAboutY(pts);
   return {
     size: [size.x, size.y, size.z],
     center: [center.x, center.y, center.z],
