@@ -2736,6 +2736,10 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
             if is_glow_heat_label(label) and key == "mid":
                 why.extend(cream_background_issues(im, f"beat {i} {label} {key}"))
                 why.extend(hot_clip_issues(im, f"beat {i} {label} {key}"))
+                try:
+                    rec["clipped_white"] = round(hot_region_clip_frac(im), 4)
+                except Exception:
+                    pass
         pca_delta = 0.0
         valid = [a for a in axes if a is not None]
         for a, b in zip(valid, valid[1:]):

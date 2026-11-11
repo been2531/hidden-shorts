@@ -1434,10 +1434,248 @@ def test_blender_hook_2d_push_and_fallback():
         rep = apply_hybrid_hook(sb, P(d), budget_s=0)
     assert rep["used"] == "threejs" and rep["fallback"] is True
 
-if __name__ == "__main__":
-    fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
-    for f in fs: f(); print("PASS", f.__name__)
-    print(f"{len(fs)} passed")
+# --- self-fix loop (tools/episode_fix_rules.py, tools/finish_episode.py) ---
+
+HS021_WHY = [
+    "qa: beat 3 heat_spread mid hot-cell emissive 0.014 of projected cell (min 0.60)",
+    "qa: beat 3 heat_spread mid clipped-white 0.032 exceeds 0.02",
+    "video review FAIL",
+]
+HS_SHOTS = ["hook_latch", "shell_fade", "cells_focus", "heat_spread", "pcm_hold", "loop_reassembled"]
+
+
+def test_fix_rules_classify_names_fix_and_delta():
+    from tools.episode_fix_rules import classify
+    rows = {c["name"]: c for c in classify(HS021_WHY + [
+        "prerender: hook still fill 0.595 < 0.65 (framer aim 0.72)",
+        "qa: beat 1 shell_fade end product bottom 0.690 crosses caption y=0.668",
+        "qa: beat 2 cells_focus focus contrast 12.0 < ghost contrast 15.0",
+        "qa checks failed: loop_first_last_match",
+        "qa: something nobody wrote a rule for",
+    ])}
+    assert rows["heat_spread:hot_cell_emissive"]["fix"] == "heat_emit_up"
+    assert rows["heat_spread:hot_cell_emissive"]["metric"] == 0.014
+    assert rows["heat_spread:clipped_white"]["fix"] == "exposure_down"
+    assert rows["hook_latch:fill_low"]["fix"] == "framer_closer"
+    assert rows["shell_fade:caption"]["fix"] == "caption_clear"
+    assert rows["cells_focus:ghost_contrast"]["fix"] == "ghost_opacity_down"
+    assert rows["episode:loop"]["fix"] == "loop_hook_camera"
+    assert rows["episode:other"]["fix"] is None
+    lum = classify(["truth: likeness luma high all views 45.0 vs reference photos"])[0]
+    assert lum["fix"] == "exposure_down" and lum["shot"] is None
+    assert rows["heat_spread:hot_cell_emissive"]["delta"] == [("heat_emit_scale", 0.25)]
+    assert not any(n.startswith("video") for n in rows)
+
+
+def test_fix_rules_clamp_and_exhaust():
+    from tools.episode_fix_rules import FixState, classify
+    st = FixState(HS_SHOTS, max_iter=99)
+    chk = classify([HS021_WHY[0]])
+    vals = []
+    for it in range(1, 8):
+        if not st.apply_rules(chk, it):
+            break
+        vals.append(st.current("heat_spread", "heat_emit_scale"))
+    assert vals == [1.25, 1.5, 1.75, 1.8], vals  # clamped at 1.8, then exhausted
+    assert st.apply_rules(chk, 9) == []
+
+
+def test_fix_rules_caption_raise_then_pull_back():
+    from tools.episode_fix_rules import FixState, classify
+    st = FixState(HS_SHOTS, max_iter=99)
+    chk = classify(["qa: beat 1 shell_fade end product bottom 0.690 crosses caption y=0.668"])
+    lifts = []
+    for it in range(1, 6):
+        did = st.apply_rules(chk, it)
+        lifts.append([c["path"] for d in did for c in d["changes"]])
+    assert lifts[:4] == [["target_lift"]] * 4  # 0.03 .. 0.12 (max)
+    assert lifts[4] == ["framer_dist_scale"]   # lift maxed -> pull back
+    assert st.current("shell_fade", "framer_dist_scale") == 1.05
+
+
+def test_fix_rules_only_failed_shots_and_hook_loop_linked():
+    from tools.episode_fix_rules import FixState, classify
+    from amp import storyboard as sbl
+    sb = sbl.load("storyboards/hs_021_ebike_battery.json")
+    st = FixState(HS_SHOTS)
+    st.apply_rules(classify(HS021_WHY[:2] + ["prerender: hook still fill 0.595 < 0.65"]), 1)
+    assert set(st.overrides) == {"heat_spread", "hook_latch", "loop_reassembled"}
+    out = st.apply_to(sb)
+    for sc_in, sc_out in zip(sb["scenes"], out["scenes"]):
+        lab = sc_out["visual"]["label"]
+        if lab in st.overrides:
+            assert sc_out["visual"]["params"] != sc_in["visual"]["params"]
+        else:
+            assert sc_out["visual"]["params"] == sc_in["visual"]["params"], lab
+    heat = next(s for s in out["scenes"] if s["visual"]["label"] == "heat_spread")["visual"]["params"]
+    assert heat["heat_emit_scale"] == 1.25 and heat["heat_light_scale"] == 0.75
+    assert heat["stage"]["exposure"] == 0.84 and heat["stage"].get("bloom") is False  # object stage kept
+
+
+def test_fix_rules_guard_metric_unchanged_and_repeat_params():
+    from tools.episode_fix_rules import FixState, classify
+    st = FixState(HS_SHOTS, max_iter=3)
+    cont, did = st.step(classify([HS021_WHY[0]]), 1)
+    assert cont and did
+    cont, did = st.step(classify([HS021_WHY[0]]), 2)  # same 0.014 after the fix
+    assert not cont and "did not change" in st.stop_reason
+    st2 = FixState(HS_SHOTS, max_iter=9)
+    closer = classify(["prerender: hook still fill 0.595 < 0.65"])
+    farther = classify(["qa: beat 0 hook_latch fill 0.95 above 0.90 may clip"])
+    assert st2.apply_rules(closer, 1) and st2.apply_rules(farther, 2)
+    assert st2.apply_rules(closer, 3) == [] and st2.stop_reason == "repeat params"
+
+
+def test_fix_rules_needs_human_and_loop_already_hook_camera():
+    from tools.episode_fix_rules import FixState, classify
+    st = FixState(HS_SHOTS)
+    cont, _ = st.step(classify(["qa: something nobody wrote a rule for"]), 1)
+    assert not cont and st.needs_human == ["episode:other"] and st.stop_reason.startswith("needs human")
+    st = FixState(HS_SHOTS)  # fixable + unfixable together: no wasted re-render
+    cont, did = st.step(classify([HS021_WHY[0], "truth: likeness front iou 0.600 < 0.70"]), 1)
+    assert not cont and did == [] and st.overrides == {}
+    st = FixState(HS_SHOTS)
+    cont, _ = st.step(classify(["qa checks failed: loop_first_last_match"]), 1)
+    assert not cont and "exhausted" in st.stop_reason  # loop already pinned to hook_camera
+
+
+def test_rising_bar_direction_floor_cap():
+    import tools.rising_bar as rb
+    hist = [{"passed": True, "metrics": {"hot_cell_emissive": x, "clipped_white": y}}
+            for x, y in [(0.70, 0.010), (0.72, 0.008), (0.71, 0.009)]]
+    hist.append({"passed": False, "metrics": {"hot_cell_emissive": 0.01, "clipped_white": 0.5}})
+    th = rb.thresholds(hist)
+    assert th["hot_cell_emissive"]["source"] == "rolling" and abs(th["hot_cell_emissive"]["value"] - 0.68) < 1e-6
+    assert th["clipped_white"]["source"] == "rolling" and abs(th["clipped_white"]["value"] - 0.012) < 1e-6
+    assert th["focus_fill_min"] == {"value": 0.65, "source": "floor", "n": 0, "higher_better": True}
+    high = [{"passed": True, "metrics": {"hot_cell_emissive": 0.99}}] * 3
+    assert rb.thresholds(high)["hot_cell_emissive"]["source"] == "cap"
+    low = [{"passed": True, "metrics": {"hot_cell_emissive": 0.61}}] * 3
+    assert rb.thresholds(low)["hot_cell_emissive"] ["value"] == 0.60  # never below the floor
+    why = rb.gate({"hot_cell_emissive": 0.65, "clipped_white": 0.015}, th)
+    from tools.episode_fix_rules import classify
+    assert {c["fix"] for c in classify(why)} == {"heat_emit_up", "exposure_down"}
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "h.jsonl"
+        rb.append("hs_x", {"hot_cell_emissive": 0.7}, True, th, extra={"token": "nope"}, path=p)
+        row = json.loads(p.read_text())
+        assert "token" not in row and row["thresholds"]["hot_cell_emissive"]["source"] == "rolling"
+
+
+def test_ground_truth_likeness_and_pacing():
+    import numpy as np
+    from PIL import Image, ImageDraw
+    from tools import ground_truth as gt
+    def pack(w, h, col):
+        im = Image.new("RGB", (240, 400), (244, 239, 228))
+        ImageDraw.Draw(im).rounded_rectangle((120 - w // 2, 200 - h // 2, 120 + w // 2, 200 + h // 2), 18, fill=col)
+        return im
+    with tempfile.TemporaryDirectory() as d:
+        a, b, c = Path(d) / "a.png", Path(d) / "b.png", Path(d) / "c.png"
+        pack(120, 260, (40, 42, 46)).save(a); pack(120, 260, (44, 44, 48)).save(b)
+        pack(220, 80, (200, 40, 40)).save(c)
+        same, diff = gt.likeness_view(a, b), gt.likeness_view(a, c)
+        assert same["iou"] > 0.9 and same["color_sim"] > 0.8 and same["edge_sim"] > 0.8
+        assert diff["iou"] < same["iou"] and diff["color_sim"] < same["color_sim"] and diff["edge_sim"] < same["edge_sim"]
+    ref = {"cut_count": 3, "mean_shot_s": 9.8, "push_in_rate_median": 0.002, "fill_median": 1.14}
+    assert gt.pacing_distance(dict(ref), ref)["distance"] == 0.0
+    far = gt.pacing_distance({"cut_count": 20, "mean_shot_s": 1.9, "push_in_rate_median": 0.2, "fill_median": 0.4}, ref)
+    assert far["distance"] > 0.65 and far["why"]
+    prof = json.loads(gt.PROFILE.read_text())  # measured once from the reference short
+    assert prof["ref_id"] == "V7-KnUtGAa4" and prof["cut_count"] >= 1
+
+
+def test_variant_specs_need_sourced_facts():
+    from tools.variant_specs import make_specs, FACT
+    from tools.finish_episode import unfilled_facts
+    data = make_specs("ebike_battery", 5)
+    ids = [v["id"] for v in data["variants"]]
+    assert len(ids) == 5 and len(set(ids)) == 5
+    assert len({v["focus"] for v in data["variants"]}) == 5
+    assert len({v["story_angle"] for v in data["variants"]}) == 5
+    for v in data["variants"]:
+        assert v["status"] == "awaiting_owner_pick" and v["render"] is False and v["upload"] is False
+        assert unfilled_facts(v), v["id"]
+    cells = next(v for v in data["variants"] if v["focus"] == "cells")
+    assert cells["model_library"]["category"] == "cell" and "li_ion_18650" in cells["model_library"]["entries"]
+    assert FACT not in json.dumps({"scenes": [{"narration": "filled"}]})
+
+
+def test_finish_wakes_ai_only_for_no_rule_or_exhausted():
+    from tools import finish_episode as fe
+    info = fe.notify_telegram(False, "hs_x", ["qa: x"], False, dry_run=True, wake_ai=True)
+    assert info["status"] == "🙋" and "--immediate" in info["cmd"]
+    info = fe.notify_telegram(True, "hs_x", [], False, dry_run=True, wake_ai=False)
+    assert info["status"] == "✅" and "--immediate" not in info["cmd"]
+    from tools.episode_fix_rules import FixState, classify
+    with tempfile.TemporaryDirectory() as d:
+        q = Path(d) / "q.jsonl"
+        st = FixState(HS_SHOTS)
+        chk = classify(HS021_WHY)
+        iid = fe.enqueue_ai("hs_x", "hs_x_ep", chk, st, Path(d) / "finish_episode_report.json", aiq=q)
+        assert fe.enqueue_ai("hs_x", "hs_x_ep", chk, st, Path(d) / "r.json", aiq=q) == iid
+        item = json.loads(q.read_text().splitlines()[0])
+        assert item["step"] == "finish_qc_review" and item["status"] == "pending" and len(q.read_text().splitlines()) == 1
+        orig = fe.AIQ
+        try:
+            assert fe.resolve_ai("hs_x", aiq=q) == [iid]
+        finally:
+            fe.AIQ = orig
+
+
+def _fake_loop(monkey_metrics, final_ok=True, max_iter=3):
+    """Drive finish_episode.self_fix_loop with fake renders (no node, no ffmpeg)."""
+    import types
+    from tools import finish_episode as fe
+    calls = []
+    seq = iter(monkey_metrics)
+    def fake_render(sb_path, sb, mp4, w, h, fps):
+        calls.append({"size": (w, h), "heat": next((s["visual"]["params"].get("heat_emit_scale")
+                      for s in sb["scenes"] if s["visual"].get("label") == "heat_spread"), None)})
+        return {"mp4": str(mp4), "spans": []}
+    def fake_eval(sb_path, sb, log, mp4, out_dir, args, it, th):
+        if it == "final":
+            return {"ok": final_ok, "why": [] if final_ok else ["qa: weird new thing"], "metrics": {}, "truth": {}}
+        v = next(seq)
+        why = [] if v is None else [f"qa: beat 3 heat_spread mid hot-cell emissive {v:.3f} of projected cell (min 0.60)"]
+        return {"ok": v is None, "why": why, "metrics": {}, "truth": {}}
+    saved = (fe.run_render, fe.evaluate, fe.load_gate)
+    fe.run_render, fe.evaluate, fe.load_gate = fake_render, fake_eval, (lambda *a, **k: {"skipped": "test"})
+    try:
+        from amp import storyboard as sbl
+        sb = sbl.load("storyboards/hs_021_ebike_battery.json")
+        args = types.SimpleNamespace(dry_run=False, no_retry=False, max_iter=max_iter, no_gate=True)
+        with tempfile.TemporaryDirectory() as d:
+            steps, report = {}, {}
+            fe.self_fix_loop(args, Path("x.json"), sb, sb["id"], "hs_021", Path(d), Path(d) / "final.mp4",
+                             1080, 1920, 30, steps, report)
+            fixes = json.loads((Path(d) / "fixes.json").read_text())
+    finally:
+        fe.run_render, fe.evaluate, fe.load_gate = saved
+    return calls, steps, report, fixes
+
+
+def test_self_fix_loop_preview_then_single_final():
+    calls, steps, report, fixes = _fake_loop([0.014, 0.30, None])
+    assert [c["size"] for c in calls] == [(540, 960)] * 3 + [(1080, 1920)]
+    assert [c["heat"] for c in calls] == [None, 1.25, 1.5, 1.5]  # winning params reused at 1080
+    assert steps["preview"]["ok"] and steps["final_render"]["ok"]
+    assert [f["rule"] for f in fixes["fixes"]] == ["heat_emit_up", "heat_emit_up"]
+
+
+def test_self_fix_loop_stops_when_metric_does_not_move():
+    calls, steps, report, fixes = _fake_loop([0.014, 0.014, 0.014, 0.014])
+    assert [c["size"] for c in calls] == [(540, 960)] * 2  # no final render, no 3rd preview
+    assert "did not change" in report["self_fix"]["stop_reason"]
+    assert steps["final_render"]["skipped"] == "preview did not pass"
+
+
+def test_self_fix_loop_exhausts_at_max_iter():
+    calls, steps, report, fixes = _fake_loop([0.014, 0.1, 0.2, 0.3, 0.4])
+    assert len([c for c in calls if c["size"] == (540, 960)]) == 4  # initial + 3 fixes
+    assert "exhausted" in report["self_fix"]["stop_reason"]
+
+
 
 
 
@@ -1566,3 +1804,16 @@ def test_find_assembly_gltf_follows_pen_cache_name():
     pen = root / "cache/pen/assembly_d8b99850e1b2_c554313c_93ea62_540x960"
     found = find_assembly_gltf(pen if pen.is_dir() else shot)
     assert found is not None and found.is_file()
+
+
+if __name__ == "__main__":
+    import traceback
+    fs = [v for k, v in dict(globals()).items() if k.startswith("test_")]
+    failed = []
+    for f in fs:
+        try:
+            f(); print("PASS", f.__name__)
+        except Exception:
+            failed.append(f.__name__); print("FAIL", f.__name__); traceback.print_exc(limit=-2)
+    print(f"{len(fs) - len(failed)} passed, {len(failed)} failed {failed if failed else ''}")
+    sys.exit(1 if failed else 0)

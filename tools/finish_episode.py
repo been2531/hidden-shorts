@@ -4,21 +4,30 @@
     python3 tools/finish_episode.py hs_021 --dry-run
     python3 tools/finish_episode.py hs_021 --dry-run --skip-render --preview
 
-Runs, in order:
-  1. render (preview_episode / produce)
-  2. pre- and post-render gates (from the produce log)
-  3. frame-strip check (encoded-motion scrub strip)
-  4. automated video review (tools/video_review.py)
-  5. at most one root-cause-guarded re-render
-  6. if everything passed: private/scheduled Hidden Systems upload
-  7. Telegram notify (short, no paths); --immediate / wake-AI only on FAIL
+Runs, in order (self-improving, Fitness Studio pattern):
+  1. 540x960 preview render (produce; unchanged shots are cache hits)
+  2. gates: pre/post render, frame strip, video review, rising QA bar
+     (tools/rising_bar.py), ground truth (tools/ground_truth.py: likeness vs
+     reference photos, pacing vs the V7-KnUtGAa4 reference short)
+  3. each failing check carries a fix id + clamped param delta
+     (tools/episode_fix_rules.py); apply_rules() steps only the failed shots'
+     params and re-renders the preview, up to --max-iter (3). Root-cause guard:
+     a fix that does not move its metric, a repeated param set, or clamped/
+     no-rule checks stop the loop. Every step is logged to <out>/fixes.json.
+  4. preview PASS -> one final 1080x1920 render with the winning params
+  5. if everything passed: private/scheduled Hidden Systems upload
+  6. Telegram: ✅ on PASS. AI is woken (Telegram 🙋 --immediate + one
+     ai_queue item, step finish_qc_review) only for checks with no rule or an
+     exhausted/stopped loop.
 
 --dry-run never uploads and never sends Telegram. It still evaluates gates
 and prints a PASS/FAIL summary. --no-upload / --no-telegram stop just before
 those steps on a real render.
 
-By default the script detaches immediately (start_new_session) and writes a
-running log plus finish_episode_report.json on exit so it can run unattended.
+By default the script detaches immediately (start_new_session, nice 19) and
+waits in the box load gate (/home/box/routinizer/rz_loadgate.py, read-only)
+before every render. It writes a running log plus finish_episode_report.json
+on exit so it can run unattended.
 Use --foreground to stay attached. Exit 0 on PASS, 1 on FAIL (child process).
 The parent prints pid, log path, and report path, then exits 0.
 """
@@ -37,16 +46,18 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from amp import storyboard as sblib
-from amp.qa import (
-    failed_check_ids,
-    retry_is_allowed,
-    same_checks_failed_twice,
-    write_root_cause,
-)
+from amp.qa import write_root_cause
 from amp.run import produce
 from tools.video_review import write_review
 
+from tools.episode_fix_rules import FixState, classify, needs_human
+from tools import rising_bar
+from tools import ground_truth
+
 NOTIFY = Path("/home/box/routinizer/notify_telegram.py")
+AIQ = Path("/home/box/routinizer/ai_queue/hidden_systems.jsonl")
+ROUTINIZER = Path("/home/box/routinizer")
+FACT_PLACEHOLDER = "__SOURCED_FACT_REQUIRED__"
 DEFAULT_PUBLISH_AT = "2026-11-16T19:00"
 BOT_NAME = "Hidden Systems"
 
@@ -231,9 +242,10 @@ def telegram_result_text(passed: bool, why: list[str], uploaded: bool, dry_run: 
     return f"영상 검사가 실패했습니다. {head}"
 
 
-def notify_telegram(passed: bool, ep_id: str, why: list[str], uploaded: bool, dry_run: bool) -> dict:
-    status = "✅" if passed else "❌"
-    title = f"{ep_id} 마무리 완료" if passed else f"{ep_id} 마무리 실패"
+def notify_telegram(passed: bool, ep_id: str, why: list[str], uploaded: bool, dry_run: bool,
+                    wake_ai: bool = False) -> dict:
+    status = "✅" if passed else ("🙋" if wake_ai else "❌")
+    title = f"{ep_id} 마무리 완료" if passed else (f"{ep_id} 결정 필요" if wake_ai else f"{ep_id} 마무리 실패")
     result = telegram_result_text(passed, why, uploaded, dry_run)
     cmd = [
         sys.executable, str(NOTIFY),
@@ -243,8 +255,8 @@ def notify_telegram(passed: bool, ep_id: str, why: list[str], uploaded: bool, dr
         "--task", ep_id,
         "--result", result,
     ]
-    if not passed:
-        cmd.append("--immediate")  # wake AI only on FAIL
+    if wake_ai:
+        cmd.append("--immediate")  # wake AI only for no-rule / exhausted loops
     info = {"cmd": cmd[1:], "status": status, "title": title, "result": result, "sent": False}
     if dry_run or not NOTIFY.is_file():
         info["skipped"] = "dry-run" if dry_run else "notifier missing"
@@ -316,11 +328,165 @@ def write_finish_report(out_dir: Path, report: dict) -> Path:
     return dest
 
 
+def shot_labels(sb: dict) -> list[str]:
+    return [((sc.get("visual") or {}).get("label")) for sc in sb.get("scenes") or []
+            if (sc.get("visual") or {}).get("label")]
+
+
+def unfilled_facts(sb: dict) -> list[str]:
+    """Paths of sourced-fact placeholders (variant specs) that must be filled before render."""
+    hits = []
+
+    def walk(o, path):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                walk(v, f"{path}.{k}" if path else k)
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                walk(v, f"{path}[{i}]")
+        elif isinstance(o, str) and FACT_PLACEHOLDER in o:
+            hits.append(path)
+
+    walk(sb, "")
+    return hits
+
+
+def be_nice():
+    try:
+        os.nice(max(0, 19 - os.nice(0)))
+    except OSError:
+        pass
+
+
+def load_gate(args, what: str, log=print) -> dict:
+    """Wait in the shared box load gate (read-only import; never edits Routinizer)."""
+    if getattr(args, "no_gate", False):
+        return {"skipped": "--no-gate"}
+    try:
+        if str(ROUTINIZER) not in sys.path:
+            sys.path.insert(0, str(ROUTINIZER))
+        import rz_loadgate as g
+    except ImportError:
+        return {"skipped": "rz_loadgate not found"}
+    ok, why = g.check()
+    if not ok:
+        log(f"box busy ({why}): waiting before {what}", flush=True)
+        ok, why = g.wait(timeout=args.gate_timeout, poll=60)
+        if not ok:
+            raise RuntimeError(f"load gate timeout before {what}: {why}")
+    os.environ["RZ_GATED"] = "1"  # children (node/ffmpeg) inherit it
+    return {"ok": True, "why": why}
+
+
+def enqueue_ai(ep_short: str, ep_id: str, checks: list[dict], state, report_path: Path,
+               aiq: Path = AIQ) -> str | None:
+    """One pending Hidden Systems QC-review item per distinct failure set."""
+    import hashlib
+    names = sorted(c["name"] for c in checks)
+    iid = f"hidden:{ep_short}:finish_qc:{hashlib.sha1(json.dumps(names).encode()).hexdigest()[:10]}"
+    have = set()
+    if aiq.is_file():
+        for line in aiq.read_text().splitlines():
+            try:
+                have.add(json.loads(line).get("id"))
+            except ValueError:
+                pass
+    if iid in have:
+        return iid
+    item = {
+        "id": iid, "bot": "hidden_systems", "channel": "hidden", "topic_id": ep_short,
+        "step": "finish_qc_review", "needs": names,
+        "why": {c["name"]: {"why": c["why"], "metric": c.get("metric"), "rule": c.get("fix")} for c in checks},
+        "rules_tried": state.fixes if state else [],
+        "stop_reason": state.stop_reason if state else None,
+        "needs_human": state.needs_human if state else needs_human(checks),
+        "paths": {"report": str(report_path), "fixes": str(report_path.parent / "fixes.json")},
+        "brief": (f"{ep_id}: finish QC failed after rule fixes ({', '.join(names)}). Fix the engine/storyboard "
+                  f"at the root, then re-run: python3 tools/finish_episode.py {ep_short} --no-upload"),
+        "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "done_marker": f"finish_episode_report.json passed in {report_path.parent}", "status": "pending",
+    }
+    aiq.parent.mkdir(parents=True, exist_ok=True)
+    with open(aiq, "a", encoding="utf-8") as f:
+        f.write(json.dumps(item, ensure_ascii=False) + "\n")
+    return iid
+
+
+def resolve_ai(ep_short: str, aiq: Path = AIQ) -> list[str]:
+    if not aiq.is_file():
+        return []
+    lines, done = aiq.read_text().splitlines(), []
+    for i, line in enumerate(lines):
+        try:
+            it = json.loads(line)
+        except ValueError:
+            continue
+        if it.get("topic_id") == ep_short and it.get("step") == "finish_qc_review" and it.get("status") == "pending":
+            it.update({"status": "done", "done_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+                       "resolution": "auto: finish_episode PASS"})
+            lines[i] = json.dumps(it, ensure_ascii=False)
+            done.append(it["id"])
+    if done:
+        tmp = aiq.with_suffix(".jsonl.tmp")
+        tmp.write_text("\n".join(lines) + "\n")
+        os.replace(tmp, aiq)
+    return done
+
+
+def truth_scores(sb_path: Path, sb: dict, log: dict, mp4: Path | None, out_dir: Path, args, it: int) -> dict:
+    """Ground truth: pacing vs reference short (+ likeness vs reference photos)."""
+    res = {"metrics": {}, "why": [], "pacing": None, "likeness": None}
+    if getattr(args, "no_truth", False):
+        res["skipped"] = "--no-truth"
+        return res
+    try:
+        ref = ground_truth.reference_profile()
+        if mp4 and Path(mp4).is_file() and log.get("spans"):
+            ours = ground_truth.profile_from_spans(mp4, log["spans"])
+            pd = ground_truth.pacing_distance(ours, ref)
+            res["pacing"] = {"ours": ours, "ref_source": ref.get("source"), **pd}
+            if pd.get("distance") is not None:
+                res["metrics"]["pacing_distance"] = pd["distance"]
+    except Exception as e:
+        res["pacing_error"] = str(e)
+    try:
+        views = (sb.get("likeness") or {}).get("views") or []
+        if views and not getattr(args, "no_likeness_render", False) and not getattr(args, "skip_render", False):
+            from tools.likeness_check import render_view_stills
+            load_gate(args, "likeness stills")
+            stills = render_view_stills(sb, sb_path, [v for v in views if v.get("camera")],
+                                        out_dir / "likeness_views" / f"iter{it}")
+            lk = ground_truth.likeness_scores(sb, sb_path, {k: str(v) for k, v in stills.items()})
+            res["likeness"] = lk
+            res["metrics"].update(lk.get("metrics") or {})
+            res["why"].extend(lk.get("why") or [])
+    except Exception as e:
+        res["likeness_error"] = str(e)
+    return res
+
+
+def evaluate(sb_path, sb, log, mp4, out_dir, args, it, th) -> dict:
+    ok_g, why_g = gates_ok(log or {})
+    truth = truth_scores(sb_path, sb, log or {}, mp4, out_dir, args, it)
+    metrics = rising_bar.extract_metrics(log or {}, truth.get("metrics"))
+    bar_why = rising_bar.gate(metrics, th)
+    why = list(why_g) + list(truth.get("why") or [])
+    for w in bar_why:
+        # Skip a bar row when the fixed gate already reported the same metric.
+        if not any(rising_bar.LABEL.get(k, k) in w and rising_bar.LABEL.get(k, k) in g
+                   for k in metrics for g in why_g):
+            why.append(w)
+    pacing = truth.get("pacing") or {}
+    if any("pacing distance" in w for w in bar_why):
+        why.extend(pacing.get("why") or [])
+    return {"ok": not why, "why": why, "metrics": metrics, "truth": truth, "bar_why": bar_why}
+
+
 def _detach(out_dir: Path, argv, log_path=None) -> int:
     log_path = Path(log_path) if log_path else (out_dir / "finish_episode.log")
     log_path.parent.mkdir(parents=True, exist_ok=True)
     extra = list(argv) if argv is not None else sys.argv[1:]
-    cmd = [sys.executable, "-u", str(Path(__file__).resolve())] + extra
+    cmd = ["nice", "-n", "19", sys.executable, "-u", str(Path(__file__).resolve())] + extra
     env = os.environ.copy()
     env["FINISH_EPISODE_DETACHED"] = "1"
     report_path = out_dir / "finish_episode_report.json"
@@ -342,6 +508,74 @@ def _detach(out_dir: Path, argv, log_path=None) -> int:
     return 0
 
 
+def self_fix_loop(args, sb_path, sb, ep_id, short, out_dir, final_mp4, width, height, fps, steps, report):
+    """540 preview -> classify -> apply_rules (failed shots only) -> re-render, up to max_iter.
+    Final size render only after the preview passes. Returns (log, mp4)."""
+    th = rising_bar.thresholds()
+    report["_thresholds"] = th
+    state = FixState(shot_labels(sb), max_iter=max(0, args.max_iter))
+    fixes_path = out_dir / "fixes.json"
+    pw, ph = 540, 960
+    final_is_preview = (width, height) == (pw, ph)
+    preview_mp4 = out_dir / f"preview_{short}_{pw}.mp4"
+    iters, log, ev = [], None, None
+    loop_allowed = not (args.dry_run or args.no_retry)
+    it = 0
+    while True:
+        cur = state.apply_to(sb)
+        gate_info = load_gate(args, f"preview iter {it}")
+        t0 = time.time()
+        log = run_render(sb_path, cur, preview_mp4, pw, ph, fps)
+        ev = evaluate(sb_path, cur, log, preview_mp4, out_dir, args, it, th)
+        checks = classify(ev["why"])
+        row = {"iter": it, "size": f"{pw}x{ph}", "ok": ev["ok"], "wall_s": round(time.time() - t0, 1),
+               "rerendered_shots": state.failed_shots() if it else "all (cache hits allowed)",
+               "checks": checks, "metrics": ev["metrics"], "gate": gate_info}
+        iters.append(row)
+        print(f"[self-fix] iter {it}: {'PASS' if ev['ok'] else 'FAIL'} "
+              f"{[c['name'] + '->' + str(c['fix']) for c in checks]}", flush=True)
+        if ev["ok"] or not loop_allowed:
+            if not ev["ok"]:
+                state.needs_human = needs_human(checks)
+                state.stop_reason = "dry-run (proposed only)" if args.dry_run else "--no-retry"
+                state.apply_rules(checks, it + 1, "proposed") if args.dry_run else None
+            break
+        cont, did = state.step(checks, it + 1)
+        state.write(fixes_path, {"episode": ep_id, "iterations": iters})
+        if not cont:
+            print(f"[self-fix] stop: {state.stop_reason}", flush=True)
+            try:
+                write_root_cause(out_dir, log.get("qa"), log.get("postrender"), log.get("render_attempts"))
+            except Exception as e:
+                row["root_cause_error"] = str(e)
+            break
+        for d in did:
+            print(f"[self-fix] {d['rule']}: " + ", ".join(
+                f"{c['shot']}.{c['path']} {c['old']}->{c['new']}" for c in d["changes"]), flush=True)
+        it += 1
+    state.write(fixes_path, {"episode": ep_id, "iterations": iters})
+    steps["preview"] = {"ok": bool(ev and ev["ok"]),
+                        "detail": f"{len(iters)} iteration(s); {state.stop_reason or 'passed'}"}
+    steps["render"] = {"ok": bool(log and (log.get("mp4") or log.get("src")))}
+    mp4 = preview_mp4
+    if ev and ev["ok"] and not final_is_preview:
+        load_gate(args, "final render")
+        log = run_render(sb_path, state.apply_to(sb), final_mp4, width, height, fps)
+        ev = evaluate(sb_path, state.apply_to(sb), log, final_mp4, out_dir, args, "final", th)
+        mp4 = final_mp4
+        steps["final_render"] = {"ok": ev["ok"], "detail": f"{width}x{height} with winning params"}
+        if not ev["ok"]:
+            state.stop_reason = "final render failed after preview pass (no loop at final size)"
+            state.needs_human = needs_human(classify(ev["why"]))
+    elif not final_is_preview:
+        steps["final_render"] = {"ok": False, "skipped": "preview did not pass"}
+    report["_final_eval"] = ev
+    report["self_fix"] = {"iterations": len(iters), "stop_reason": state.stop_reason,
+                          "needs_human": state.needs_human, "overrides": state.overrides,
+                          "fixes": str(fixes_path), "_state": state}
+    return log, mp4
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("episode", help="episode id or storyboard path (e.g. hs_021)")
@@ -357,6 +591,14 @@ def main(argv=None) -> int:
     ap.add_argument("--foreground", action="store_true",
                     help="stay attached (default: detach and write a log)")
     ap.add_argument("--log", type=Path, help="log file when detached (default: <out>/finish_episode.log)")
+    ap.add_argument("--max-iter", type=int, default=3, help="self-fix preview iterations (default 3)")
+    ap.add_argument("--no-retry", action="store_true", help="evaluate once; no self-fix loop")
+    ap.add_argument("--no-gate", action="store_true", help="skip the box load gate")
+    ap.add_argument("--gate-timeout", type=int, default=6 * 3600)
+    ap.add_argument("--no-ai-queue", action="store_true", help="never write the Hidden Systems ai_queue")
+    ap.add_argument("--no-truth", action="store_true", help="skip likeness/pacing ground-truth gates")
+    ap.add_argument("--no-likeness-render", action="store_true", help="score pacing only (no likeness stills)")
+    ap.add_argument("--no-history", action="store_true", help="do not append to research/metrics/qa_history.jsonl")
     args = ap.parse_args(argv)
 
     sb_path = resolve_storyboard(args.episode)
@@ -366,6 +608,14 @@ def main(argv=None) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     if not args.foreground and os.environ.get("FINISH_EPISODE_DETACHED") != "1":
         return _detach(out_dir, argv, log_path=args.log)
+    be_nice()
+    holes = unfilled_facts(sb)
+    if holes and not args.skip_render:
+        print("FAIL")
+        print(f"  sourced facts not filled ({len(holes)}): {', '.join(holes[:5])}")
+        write_finish_report(out_dir, {"episode": ep_id, "passed": False, "why": ["sourced facts not filled"],
+                                      "unfilled_facts": holes})
+        return 1
     width = args.width or (540 if args.preview else 1080)
     height = args.height or (960 if args.preview else 1920)
     fps = args.fps
@@ -422,30 +672,8 @@ def _run_finish(args, sb_path, sb, ep_id, short, out_dir, mp4_path, width, heigh
         mp4_path = existing
         steps["render"] = {"ok": True, "skipped": f"reused existing {mp4_path.name}"}
     else:
-        log = run_render(sb_path, sb, mp4_path, width, height, fps)
-        if not (log.get("mp4") or log.get("src")) and not mp4_path.is_file():
-            why.append("render produced no mp4")
-            steps["render"] = {"ok": False, "detail": "no mp4"}
-        else:
-            steps["render"] = {"ok": True}
-
-        # At most one root-cause-guarded re-render (never in dry-run).
-        ok0, why0 = gates_ok(log)
-        attempts = list(log.get("render_attempts") or [])
-        if (not ok0) and (not args.dry_run) and attempts:
-            last_params = (attempts[-1].get("params") if attempts else None) or {"pipeline": "visuals+encode"}
-            next_params = dict(last_params)
-            # Only retry when the guard says the next attempt is actually different
-            # (a real structural change). Do not invent a dummy param just to retry.
-            allowed, reason = retry_is_allowed(last_params, next_params, attempts)
-            if allowed and not same_checks_failed_twice(attempts):
-                write_root_cause(mp4_path.parent / f"{mp4_path.stem}_work", log.get("qa"), log.get("postrender"), attempts)
-                log = run_render(sb_path, sb, mp4_path, width, height, fps)
-                steps["rerender"] = {"ok": True, "detail": "one guarded retry"}
-            else:
-                steps["rerender"] = {"ok": True, "skipped": reason or "same checks / same params"}
-        elif not ok0 and args.dry_run:
-            steps["rerender"] = {"ok": True, "skipped": "dry-run does not re-render"}
+        log, mp4_path = self_fix_loop(args, sb_path, sb, ep_id, short, out_dir, mp4_path,
+                                      width, height, fps, steps, report)
 
     work_dir = None
     if log and log.get("src"):
@@ -455,7 +683,16 @@ def _run_finish(args, sb_path, sb, ep_id, short, out_dir, mp4_path, width, heigh
         if guess.is_dir():
             work_dir = guess
 
-    ok_g, why_g = gates_ok(log or {})
+    ev = report.get("_final_eval") or evaluate(sb_path, sb, log or {}, mp4_path, out_dir, args, 99,
+                                               rising_bar.thresholds())
+    ok_g, why_g = ev["ok"], ev["why"]
+    report["metrics"] = ev.get("metrics")
+    report["truth"] = {k: v for k, v in (ev.get("truth") or {}).items() if k != "likeness"} | {
+        "likeness": {n: {k: x for k, x in r.items() if k != "still_mask"} for n, r in
+                     (((ev.get("truth") or {}).get("likeness") or {}).get("views") or {}).items()}}
+    steps["truth"] = {"ok": not any(w.startswith("truth:") for w in why_g),
+                      "detail": f"pacing {((ev.get('truth') or {}).get('pacing') or {}).get('distance')}"}
+    steps["bar"] = {"ok": not any(w.startswith("bar:") for w in why_g)}
     steps["prerender"] = {"ok": (log or {}).get("prerender", {}).get("ok", True)}
     if (log or {}).get("prerender", {}).get("why"):
         steps["prerender"]["detail"] = "; ".join((log["prerender"].get("why") or [])[:3])
@@ -518,11 +755,26 @@ def _run_finish(args, sb_path, sb, ep_id, short, out_dir, mp4_path, width, heigh
     else:
         steps["upload"] = {"ok": True, "skipped": "not attempted (gates failed)"}
 
+    # Wake AI only for checks with no rule or a stopped/exhausted loop.
+    checks = classify(why)
+    loop = report.get("self_fix") or {}
+    wake_ai = (not passed) and bool(needs_human(checks) or loop.get("stop_reason") or not checks)
+    report["wake_ai"] = wake_ai
+    if not args.dry_run and not args.no_history and not args.skip_render:
+        th = report.get("_thresholds") or rising_bar.thresholds()
+        rising_bar.append(ep_id, report.get("metrics") or {}, passed, th,
+                          extra={"mp4_size": f"{width}x{height}", "iterations": loop.get("iterations")})
+    ep_key = short if short.startswith("hs_") else ep_id
+    if passed and not args.dry_run and not args.no_ai_queue:
+        report["ai_queue_resolved"] = resolve_ai(ep_key)
+    if wake_ai and not args.dry_run and not args.no_ai_queue:
+        report["ai_queue"] = enqueue_ai(ep_key, ep_id, checks, loop.get("_state"),
+                                        out_dir / "finish_episode_report.json")
     if skip_telegram:
         note = {"skipped": "disabled (--no-telegram)" if args.no_telegram else "dry-run", "sent": False}
         steps["telegram"] = {"ok": True, "skipped": note["skipped"]}
     else:
-        note = notify_telegram(passed, short if short.startswith("hs_") else ep_id, why, uploaded, dry_run=False)
+        note = notify_telegram(passed, ep_key, why, uploaded, dry_run=False, wake_ai=wake_ai)
         steps["telegram"] = {
             "ok": True,
             "skipped": note.get("skipped") or (None if note.get("sent") else "not sent"),
@@ -538,6 +790,10 @@ def _run_finish(args, sb_path, sb, ep_id, short, out_dir, mp4_path, width, heigh
     report["why"] = why
     report["telegram"] = {k: note[k] for k in ("status", "title", "result", "sent", "skipped") if k in note} if note else {}
     report["publish_at_kst"] = args.publish_at_kst
+    if isinstance(report.get("self_fix"), dict):
+        report["self_fix"].pop("_state", None)
+    report.pop("_final_eval", None)
+    report["thresholds"] = report.pop("_thresholds", None)
     return 0 if passed else 1
 
 

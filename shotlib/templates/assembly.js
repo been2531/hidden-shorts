@@ -693,7 +693,7 @@ function remapBuriedCellHeat(p, parts) {
 // angle block from the union of assembled + exploded + slid states.
 const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
 const FILL_LO = 1.14, FILL_HI = 1.32, FILL_AIM = 1.20;
-const ENGINE_REV = 'hook-loop-heat-v2';
+const ENGINE_REV = 'hook-loop-heat-v3-fixparams';
 const CAPTION_TOP = 1282 / 1920;          // caption band starts at y 1282 of 1920
 const CAPTION_MARGIN = 24 / 1920;         // keep product this far above the band
 const CAPTION_FIT = CAPTION_TOP - CAPTION_MARGIN;
@@ -704,6 +704,19 @@ const VISIBLE_OPACITY = 0.05;             // parts above this must fit or hide
 const PACK_HEIGHT_FILL = 0.725;           // of the area above the caption band
 const CUT_SCALE_CLAMP = 1.45;             // autoframe cap; encoded QA is 1.50
 const TARGET_NDC_Y = 1 - (SAFE_Y0 + SAFE_Y1);   // safe-box centre → NDC y = +0.28
+
+// Optional self-fix params (tools/episode_fix_rules.py). Absent -> house
+// defaults, so existing shots keep their pixels. Each is clamped here too so
+// a bad storyboard value cannot push the framer outside the safe band.
+const clampNum = (v, lo, hi, dflt) => {
+  const x = Number(v);
+  return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : dflt;
+};
+function fillAimOf(p) { return clampNum(p && p.fill_aim, 0.62, 0.82, FILL_START_AIM); }
+function framerDistScaleOf(p) { return clampNum(p && p.framer_dist_scale, 0.82, 1.28, 1); }
+function targetLiftOf(p) { return clampNum(p && p.target_lift, 0, 0.12, 0); }
+function heatEmitScaleOf(p) { return clampNum(p && p.heat_emit_scale, 0.7, 1.8, 1); }
+function heatLightScaleOf(p) { return clampNum(p && p.heat_light_scale, 0.2, 1.0, 1); }
 
 function resolveFocusNames(spec, u) {
   if (spec == null) return null;
@@ -874,7 +887,7 @@ function applyAutoFrame(S, parts, p, u, extras) {
     }
   }
 
-  let fillLo = FILL_START_MIN, fillAim = FILL_START_AIM, fillHi = FILL_START_AIM;
+  let fillLo = FILL_START_MIN, fillAim = fillAimOf(p), fillHi = fillAimOf(p);
   // The framed pose is the START of the push-in. Aim just above the
   // 0.65 floor so the opening frame passes, then only move closer.
   // Front assembled pack: center in the area above captions and fill
@@ -888,8 +901,8 @@ function applyAutoFrame(S, parts, p, u, extras) {
     // Normalized, axis-aligned module: aim the same 0.72 start fill as
     // other isolate beats so the encoded floor (0.65) has margin.
     fillLo = FILL_START_MIN;
-    fillAim = FILL_START_AIM;
-    fillHi = FILL_START_AIM;
+    fillAim = fillAimOf(p);
+    fillHi = fillAimOf(p);
   }
   if (frontPack) {
     const packFill = (PACK_HEIGHT_FILL * CAPTION_TOP) / Math.max(SAFE_Y1 - SAFE_Y0, 1e-6);
@@ -1449,7 +1462,7 @@ function framePointsToSafeBox(S, p, pts, viewArr, angle) {
   const safe = { x0: SAFE_X0 * W, x1: SAFE_X1 * W, y0: SAFE_Y0 * H, y1: CAPTION_FIT * H };
   const safeW = safe.x1 - safe.x0;
   const safeH = safe.y1 - safe.y0;
-  const fillAim = FILL_START_AIM;
+  const fillAim = fillAimOf(p);
   const fillStartMax = FILL_END_MAX * (1 - CAM_PUSH);
   let dist = Math.max(
     minDist,
@@ -1486,7 +1499,8 @@ function framePointsToSafeBox(S, p, pts, viewArr, angle) {
   }
 
   const safeCx = (safe.x0 + safe.x1) * 0.5;
-  const safeCy = (safe.y0 + safe.y1) * 0.5;
+  // target_lift raises the subject inside the safe box (away from captions).
+  const safeCy = (safe.y0 + safe.y1) * 0.5 - targetLiftOf(p) * safeH;
   for (let iter = 0; iter < 14; iter++) {
     place(dist, center);
     const pr = projectPts(pts);
@@ -1521,6 +1535,9 @@ function framePointsToSafeBox(S, p, pts, viewArr, angle) {
     if (Math.abs(scale - 1) < 0.012 && overflowW <= 0.5 && overflowH <= 0.5) break;
     dist = Math.max(minDist, Math.min(400, dist * scale));
   }
+  // framer_dist_scale: >1 pulls back, <1 moves closer. The overflow guard
+  // below still pulls back if a closer camera leaves the safe area.
+  dist = Math.max(minDist, Math.min(400, dist * framerDistScaleOf(p)));
   for (let guard = 0; guard < 8; guard++) {
     place(dist, center);
     const pr = projectPts(pts);
@@ -1951,7 +1968,7 @@ function exportHookCamera(S, parts, p) {
     sensor_fit: 'VERTICAL',
     sensor_height: 36,
     aspect: (S.W || 1080) / (S.H || 1920),
-    fill_aim: FILL_START_AIM,
+    fill_aim: fillAimOf(p),
     dist: fr.dist,
     view: (fr.view || view).slice ? (fr.view || view).slice() : fr.view,
     looking_down: !!fr.looking_down,
@@ -3004,7 +3021,9 @@ function isHeatBeat(p) {
   return labels.some(x => /glow|heat|runaway|thermal/i.test(String(x || '')));
 }
 
-function applyHeatAppearance(parts, heatLight) {
+function applyHeatAppearance(parts, heatLight, p) {
+  const emitK = heatEmitScaleOf(p);
+  const lightK = heatLightScaleOf(p);
   // Emission lives on the visible cell body (wrapper + cap meshes), not
   // a blown-out point light. A dim light only tints neighbors; tone
   // mapping stays on so nothing clips to white.
@@ -3035,12 +3054,14 @@ function applyHeatAppearance(parts, heatLight) {
       m.emissive.setRGB(0.96, 0.34, 0.06);
       // Body/wrap is what the camera sees on the cylinder; caps stay
       // readable metal with a weaker glow.
-      m.emissiveIntensity = isCap ? Math.min(0.48, s * 0.55) : Math.min(0.92, 0.22 + s * 0.70);
+      m.emissiveIntensity = isCap
+        ? Math.min(0.48 * emitK, s * 0.55 * emitK)
+        : Math.min(0.92 * emitK, (0.22 + s * 0.70) * emitK);
       if (m.color && q.col0) {
         const idx = q.mats.indexOf(m);
         const base = (idx >= 0 && q.col0[idx]) ? q.col0[idx] : m.color;
         const hot = new THREE.Color(0.62, 0.20, 0.06);
-        m.color.copy(base).lerp(hot, s * (isCap ? 0.18 : 0.42));
+        m.color.copy(base).lerp(hot, Math.min(0.85, s * (isCap ? 0.18 : 0.42) * emitK));
       }
     });
   }
@@ -3051,7 +3072,7 @@ function applyHeatAppearance(parts, heatLight) {
       hottest.holder.getWorldPosition(wp);
       wp.z += 1.1;
       heatLight.position.copy(wp);
-      heatLight.intensity = Math.min(0.28, 0.04 + hotAmt * 0.08);
+      heatLight.intensity = Math.min(0.28, 0.04 + hotAmt * 0.08) * lightK;
       heatLight.visible = true;
     } else {
       heatLight.intensity = 0;
@@ -4397,10 +4418,10 @@ export async function build(S, p) {
       }
       applyBeatPush(S, p, u, parts);
       applyIsolateVisibility(S, parts, p);
-      applyHeatAppearance(parts, p._heatLight);
+      applyHeatAppearance(parts, p._heatLight, p);
     } else {
       applyAutoFrame(S, parts, p, u, extras);
-      applyHeatAppearance(parts, p._heatLight);
+      applyHeatAppearance(parts, p._heatLight, p);
     }
     if (p._explodeGuides && !p.mask_pass) {
       for (const g of p._explodeGuides) {

@@ -1,0 +1,392 @@
+{
+ "generated_at": "2026-11-11T14:41:18+0900",
+ "object": "ebike_battery",
+ "n": 5,
+ "note": "Specs only. No renders or uploads until the owner picks one and facts are sourced.",
+ "variants": [
+  {
+   "id": "ebike_battery_v01_cells_how_it_works",
+   "status": "awaiting_owner_pick",
+   "render": false,
+   "upload": false,
+   "object": "ebike_battery",
+   "focus": "cells",
+   "focus_parts": [
+    "cell0",
+    "cell1",
+    "cell2",
+    "cell3",
+    "cell4",
+    "cell5",
+    "cell6",
+    "cell7",
+    "cell8",
+    "cell9",
+    "cell10",
+    "cell11",
+    "cell12",
+    "cell13",
+    "cell14",
+    "cell15",
+    "cell16",
+    "cell17"
+   ],
+   "model_library": {
+    "category": "cell",
+    "entries": [
+     "li_ion_18650"
+    ]
+   },
+   "story_angle": "how_it_works",
+   "hook_draft": "What's inside an e-bike battery's cells?",
+   "beats": [
+    {
+     "label": "hook",
+     "plan": "hook: in-use action",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'hook: in-use action' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "open",
+     "plan": "open: shell fades",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'open: shell fades' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "focus",
+     "plan": "focus: cells isolate",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'focus: cells isolate' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "mechanism",
+     "plan": "mechanism: cells doing its job",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'mechanism: cells doing its job' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "consequence",
+     "plan": "consequence",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'consequence' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "loop",
+     "plan": "loop: reassembled",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'loop: reassembled' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    }
+   ],
+   "sources": [
+    {
+     "id": "SRC1",
+     "url": "__SOURCED_FACT_REQUIRED__",
+     "accessed": "__SOURCED_FACT_REQUIRED__",
+     "used_for": "__SOURCED_FACT_REQUIRED__: the claim behind the how it works beat"
+    }
+   ],
+   "fact_notes": [
+    "__SOURCED_FACT_REQUIRED__: every spoken number/claim maps to a source id"
+   ],
+   "checks_before_render": [
+    "replace every __SOURCED_FACT_REQUIRED__",
+    "focus part category matches the caption subject (model library)",
+    "owner picked this topic"
+   ]
+  },
+  {
+   "id": "ebike_battery_v02_protection_board_failure_mode",
+   "status": "awaiting_owner_pick",
+   "render": false,
+   "upload": false,
+   "object": "ebike_battery",
+   "focus": "protection board",
+   "focus_parts": [
+    "pcm"
+   ],
+   "model_library": {
+    "category": "bms",
+    "entries": [
+     "procedural_bms"
+    ]
+   },
+   "story_angle": "failure_mode",
+   "hook_draft": "What happens when an e-bike battery's protection board fails?",
+   "beats": [
+    {
+     "label": "hook",
+     "plan": "hook: in-use action",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'hook: in-use action' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "open",
+     "plan": "open: shell fades",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'open: shell fades' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "focus",
+     "plan": "focus: protection board isolate",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'focus: protection board isolate' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "failure",
+     "plan": "failure: what goes wrong (sourced)",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'failure: what goes wrong (sourced)' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "protection / prevention",
+     "plan": "protection / prevention",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'protection / prevention' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "loop",
+     "plan": "loop: reassembled",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'loop: reassembled' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    }
+   ],
+   "sources": [
+    {
+     "id": "SRC1",
+     "url": "__SOURCED_FACT_REQUIRED__",
+     "accessed": "__SOURCED_FACT_REQUIRED__",
+     "used_for": "__SOURCED_FACT_REQUIRED__: the claim behind the failure mode beat"
+    }
+   ],
+   "fact_notes": [
+    "__SOURCED_FACT_REQUIRED__: every spoken number/claim maps to a source id"
+   ],
+   "checks_before_render": [
+    "replace every __SOURCED_FACT_REQUIRED__",
+    "focus part category matches the caption subject (model library)",
+    "owner picked this topic"
+   ]
+  },
+  {
+   "id": "ebike_battery_v03_nickel_strips_by_the_numbers",
+   "status": "awaiting_owner_pick",
+   "render": false,
+   "upload": false,
+   "object": "ebike_battery",
+   "focus": "nickel strips",
+   "focus_parts": [
+    "strip0",
+    "strip1",
+    "strip2"
+   ],
+   "model_library": {
+    "category": null,
+    "entries": []
+   },
+   "story_angle": "by_the_numbers",
+   "hook_draft": "One number explains an e-bike battery's nickel strips.",
+   "beats": [
+    {
+     "label": "hook",
+     "plan": "hook: number on screen",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'hook: number on screen' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "open",
+     "plan": "open: shell fades",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'open: shell fades' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "focus",
+     "plan": "focus: nickel strips isolate",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'focus: nickel strips isolate' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "scale",
+     "plan": "scale: the number in context (sourced)",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'scale: the number in context (sourced)' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "why it matters",
+     "plan": "why it matters",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'why it matters' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "loop",
+     "plan": "loop: reassembled",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'loop: reassembled' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    }
+   ],
+   "sources": [
+    {
+     "id": "SRC1",
+     "url": "__SOURCED_FACT_REQUIRED__",
+     "accessed": "__SOURCED_FACT_REQUIRED__",
+     "used_for": "__SOURCED_FACT_REQUIRED__: the claim behind the by the numbers beat"
+    }
+   ],
+   "fact_notes": [
+    "__SOURCED_FACT_REQUIRED__: every spoken number/claim maps to a source id"
+   ],
+   "checks_before_render": [
+    "replace every __SOURCED_FACT_REQUIRED__",
+    "focus part category matches the caption subject (model library)",
+    "owner picked this topic"
+   ]
+  },
+  {
+   "id": "ebike_battery_v04_latch_and_rail_myth_check",
+   "status": "awaiting_owner_pick",
+   "render": false,
+   "upload": false,
+   "object": "ebike_battery",
+   "focus": "latch and rail",
+   "focus_parts": [
+    "foot",
+    "latch",
+    "rail"
+   ],
+   "model_library": {
+    "category": null,
+    "entries": []
+   },
+   "story_angle": "myth_check",
+   "hook_draft": "Is this an e-bike battery myth about the latch and rail true?",
+   "beats": [
+    {
+     "label": "hook",
+     "plan": "hook: common claim",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'hook: common claim' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "open",
+     "plan": "open: shell fades",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'open: shell fades' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "focus",
+     "plan": "focus: latch and rail isolate",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'focus: latch and rail isolate' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "evidence (sourced)",
+     "plan": "evidence (sourced)",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'evidence (sourced)' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "verdict",
+     "plan": "verdict",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'verdict' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "loop",
+     "plan": "loop: reassembled",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'loop: reassembled' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    }
+   ],
+   "sources": [
+    {
+     "id": "SRC1",
+     "url": "__SOURCED_FACT_REQUIRED__",
+     "accessed": "__SOURCED_FACT_REQUIRED__",
+     "used_for": "__SOURCED_FACT_REQUIRED__: the claim behind the myth check beat"
+    }
+   ],
+   "fact_notes": [
+    "__SOURCED_FACT_REQUIRED__: every spoken number/claim maps to a source id"
+   ],
+   "checks_before_render": [
+    "replace every __SOURCED_FACT_REQUIRED__",
+    "focus part category matches the caption subject (model library)",
+    "owner picked this topic"
+   ]
+  },
+  {
+   "id": "ebike_battery_v05_charge_leds_design_tradeoff",
+   "status": "awaiting_owner_pick",
+   "render": false,
+   "upload": false,
+   "object": "ebike_battery",
+   "focus": "charge LEDs",
+   "focus_parts": [
+    "led_window",
+    "led0",
+    "led1",
+    "led2",
+    "led3"
+   ],
+   "model_library": {
+    "category": null,
+    "entries": []
+   },
+   "story_angle": "design_tradeoff",
+   "hook_draft": "Why is an e-bike battery's charge LEDs built like this?",
+   "beats": [
+    {
+     "label": "hook",
+     "plan": "hook: in-use action",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'hook: in-use action' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "open",
+     "plan": "open: shell fades",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'open: shell fades' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "focus",
+     "plan": "focus: charge LEDs isolate",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'focus: charge LEDs isolate' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "alternative design",
+     "plan": "alternative design",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'alternative design' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "trade-off (sourced)",
+     "plan": "trade-off (sourced)",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'trade-off (sourced)' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    },
+    {
+     "label": "loop",
+     "plan": "loop: reassembled",
+     "narration": "__SOURCED_FACT_REQUIRED__: <one sentence for 'loop: reassembled' backed by a source>",
+     "source": "__SOURCED_FACT_REQUIRED__"
+    }
+   ],
+   "sources": [
+    {
+     "id": "SRC1",
+     "url": "__SOURCED_FACT_REQUIRED__",
+     "accessed": "__SOURCED_FACT_REQUIRED__",
+     "used_for": "__SOURCED_FACT_REQUIRED__: the claim behind the design tradeoff beat"
+    }
+   ],
+   "fact_notes": [
+    "__SOURCED_FACT_REQUIRED__: every spoken number/claim maps to a source id"
+   ],
+   "checks_before_render": [
+    "replace every __SOURCED_FACT_REQUIRED__",
+    "focus part category matches the caption subject (model library)",
+    "owner picked this topic"
+   ]
+  }
+ ]
+}

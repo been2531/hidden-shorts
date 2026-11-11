@@ -1,0 +1,19 @@
+{
+ "duration_s": 39.23,
+ "cut_count": 3,
+ "shot_lengths_s": [
+  17.733,
+  13.2,
+  2.5,
+  5.8
+ ],
+ "mean_shot_s": 9.808,
+ "median_shot_s": 9.5,
+ "push_in_rate_median": 0.0021,
+ "fill_median": 1.1384,
+ "fill_p10": 1.1049,
+ "source": "measured",
+ "file": "V7-KnUtGAa4.mp4",
+ "scene_thr": 0.28,
+ "ref_id": "V7-KnUtGAa4"
+}

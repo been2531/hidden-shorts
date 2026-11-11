@@ -4,7 +4,38 @@ Standing rules for anyone (human or agent) changing this repo or rendering an ep
 
 ## Finishing an episode
 
-`python3 tools/finish_episode.py <ep> [--dry-run]` is the single entrypoint: render, pre/post gates, frame-strip check, `tools/video_review.py`, at most one root-cause-guarded re-render, then (if everything passed) private/scheduled Hidden Systems upload and a short Telegram notify with no paths. Wake/immediate notify only on FAIL. `--dry-run` never uploads or sends Telegram. `--no-upload` / `--no-telegram` stop just before those steps on a real render. The script detaches by default (writes `<out>/finish_episode.log` and `<out>/finish_episode_report.json` on exit); use `--foreground` to stay attached.
+`python3 tools/finish_episode.py <ep> [--dry-run]` is the single entrypoint: render, pre/post gates, frame-strip check, `tools/video_review.py`, ground-truth + rising-bar gates, the self-fix loop below, then (if everything passed) private/scheduled Hidden Systems upload and a short Telegram notify with no paths. `--dry-run` never uploads or sends Telegram. `--no-upload` / `--no-telegram` stop just before those steps on a real render. The script detaches by default under `nice -n 19` (writes `<out>/finish_episode.log`, `<out>/finish_episode_report.json`, `<out>/fixes.json` on exit); use `--foreground` to stay attached. Every render waits on the box load gate (`/home/box/routinizer/rz_loadgate.py`, imported read-only; `--no-gate` to skip, `--gate-timeout` seconds).
+
+### Self-fix loop (scripted, no AI)
+
+Each failing check is classified by `tools/episode_fix_rules.py` into `shot:kind` + a fix id + a bounded param delta:
+
+| check | fix | param (clamp) |
+|---|---|---|
+| fill low / high | `framer_closer` / `framer_farther` | `framer_dist_scale` 0.82–1.28, then `fill_aim` 0.62–0.82 |
+| caption-band cross | `caption_clear` | raise `target_lift` 0–0.12, then pull back `framer_dist_scale` |
+| clipped-white | `exposure_down` | `heat_light_scale` 0.2–1.0 + `stage.exposure` 0.55–1.1 |
+| hot-cell emissive low | `heat_emit_up` | `heat_emit_scale` 0.7–1.8 |
+| ghost contrast | `ghost_opacity_down` | `timeline.ghost_alpha0` 0.08–0.40 |
+| loop mismatch | `loop_hook_camera` | already structural (loop pose = `hook_camera`), so it is exhausted -> AI |
+| likeness luma, all views the same sign | `exposure_up` / `exposure_down` | `stage.exposure` |
+
+Overrides go only on the failed shots' `visual.params` (framing fixes also hit the linked hook/loop shots), so the other shots are shot-cache hits. The loop re-renders at 540 preview (`preview_<ep>_540.mp4`) up to `--max-iter` (3). The final size renders once, only after a preview passes, with the winning params. A failure at the final size is not looped. The loop stops (root-cause guard) when a fix did not move its own metric in the expected direction, when params repeat, when every rule is clamped, when max_iter is reached, or when any failing check has no rule (`needs_human`). On stop it writes `root_cause.md`. `--no-retry` evaluates once.
+
+AI is woken (Telegram 🙋 `--immediate` + one deduped `finish_qc_review` item in `/home/box/routinizer/ai_queue/hidden_systems.jsonl`) only for no-rule failures or an exhausted/stopped loop. A pass resolves that episode's pending item. `--no-ai-queue` skips the queue.
+
+### Rising bar
+
+Every finished run appends its QA metrics to `research/metrics/qa_history.jsonl` (`tools/rising_bar.py`; no paths or secrets; `--no-history` to skip; dry-runs do not append). Per metric, direction-aware: threshold = max(fixed floor, mean of the last 10 PASSED episodes minus a margin), capped at the achievable `cap`, and the rolling value needs at least 3 passes. The report's `thresholds` records the value and `source` (floor/rolling/cap) that applied. Do not lower floors to clear a failure.
+
+### Ground truth (`tools/ground_truth.py`)
+
+- Likeness: per `likeness.views` angle, the rendered still (`likeness_check.render_view_stills`, gated) vs the real reference photo gives silhouette IoU (likeness_check masks + alignment), a masked colour histogram, and Canny edge F1. IoU/edge misses are geometry, so they go to needs_human. `--no-truth` / `--no-likeness-render` to skip.
+- Pacing: distance (0 = same, 1 = far) of cut count, mean shot length, push-in rate and median fill (capped at 1) to the reference short V7-KnUtGAa4. Its profile was measured once into `research/reference/V7-KnUtGAa4_profile.json` (`python3 tools/ground_truth.py profile <mp4>`; `--stored` falls back to hs_008 storyboard stats). Our cuts come from the produce-log spans. A fill gap maps to the framer rules; a cut or shot-length gap is editorial, so it goes to needs_human.
+
+### Variants (specs only)
+
+`python3 tools/variant_specs.py <object> --n 5` writes `research/variants/<object>_<date>.json`: N specs, each with a different focus part group (with its model-library category) and story angle, status `awaiting_owner_pick`. Every narration/source carries `__SOURCED_FACT_REQUIRED__`; `finish_episode.py` refuses to render a storyboard that still contains it. No renders or uploads until the owner picks one.
 
 ## When a render fails gates, do not retry blindly
 
