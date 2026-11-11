@@ -249,6 +249,131 @@ def ensure_focus_parts(params, sb):
     if beats[0][0] > 1e-6:
         beats.insert(0, [0.0, None])
     params["focus_parts"] = beats
+    clamp_actions_to_beats(params)
+    return params
+
+
+def _key_u(k):
+    try:
+        return float(k[0]) if isinstance(k, (list, tuple)) and k else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _key_val(k):
+    return k[1] if isinstance(k, (list, tuple)) and len(k) > 1 else None
+
+
+def _vals_close(a, b):
+    if a is None or b is None:
+        return a == b
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        if len(a) != len(b):
+            return False
+        try:
+            return all(abs(float(x) - float(y)) < 1e-6 for x, y in zip(a, b))
+        except (TypeError, ValueError):
+            return list(a) == list(b)
+    try:
+        return abs(float(a) - float(b)) < 1e-6
+    except (TypeError, ValueError):
+        return a == b
+
+
+def _beat_windows(params):
+    timed = _timed_focus_parts(params.get("focus_parts"))
+    if not timed:
+        return []
+    wins = []
+    for i, (u0, names) in enumerate(timed):
+        u1 = timed[i + 1][0] if i + 1 < len(timed) else 1.0
+        wins.append((float(u0), float(u1), names))
+    return wins
+
+
+def _owning_beat(u_mid, wins):
+    for u0, u1, names in wins:
+        if u0 - 1e-9 <= u_mid < u1 - 1e-9:
+            return (u0, u1, names)
+    if wins and u_mid >= wins[-1][1] - 1e-9:
+        return wins[-1]
+    return None
+
+
+def _part_in_focus(name, names):
+    if not name or not isinstance(names, list):
+        return False
+    nl = str(name).lower()
+    for n in names:
+        fl = str(n or "").lower()
+        if not fl:
+            continue
+        if nl == fl or nl.startswith(fl) or (fl.startswith(nl) and len(nl) >= 3):
+            return True
+    return False
+
+
+def clamp_actions_to_beats(params):
+    """A part-state track cannot outlive the beat that owns its active keys.
+
+    Each move/scale/emit/alpha track is assigned to the beat covering the
+    midpoint of its non-rest keys. Keys after that beat u1 are dropped and
+    the rest value is forced at u1. Scale/move/emit on parts that are not
+    the owning beat named focus are neutralized (a leftover tray pulse
+    must not animate during a cells hold).
+    """
+    wins = _beat_windows(params)
+    actions = params.get("actions")
+    if not wins or not isinstance(actions, list):
+        return params
+    out = []
+    for act in actions:
+        if not isinstance(act, dict):
+            out.append(act)
+            continue
+        a = dict(act)
+        parts = list(a.get("parts") or [])
+        for key in ("move", "scale", "emit", "alpha"):
+            track = a.get(key)
+            if not (isinstance(track, list) and track):
+                continue
+            rest = _key_val(track[0])
+            active_us = []
+            for k in track:
+                u = _key_u(k)
+                if u is None:
+                    continue
+                if not _vals_close(_key_val(k), rest):
+                    active_us.append(u)
+            if not active_us:
+                continue
+            owned = _owning_beat(0.5 * (min(active_us) + max(active_us)), wins)
+            if not owned:
+                continue
+            u0, u1, names = owned
+            if key in ("move", "scale", "emit") and isinstance(names, list) and names:
+                if parts and not any(_part_in_focus(n, names) for n in parts):
+                    a[key] = [[0.0, rest], [1.0, rest]]
+                    continue
+            new_track = []
+            for k in track:
+                u = _key_u(k)
+                if u is None:
+                    continue
+                if u > u1 + 1e-9:
+                    continue
+                new_track.append(k if isinstance(k, list) else list(k))
+            if (
+                not new_track
+                or abs((_key_u(new_track[-1]) or 0) - u1) > 1e-6
+                or not _vals_close(_key_val(new_track[-1]), rest)
+            ):
+                new_track.append([round(float(u1), 5), rest])
+            if abs((_key_u(new_track[-1]) or 0) - 1.0) > 1e-6:
+                new_track.append([1.0, rest])
+            a[key] = new_track
+        out.append(a)
+    params["actions"] = out
     return params
 
 

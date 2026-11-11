@@ -782,12 +782,20 @@ def camera_path_check(plan):
                 why.append(f"final beat angle {angle} != hook {hook}")
         if prev_angle and angle == prev_angle and not going_home and not justified:
             why.append(f"beat {i} keeps {angle} without justification")
+        focus = b.get("focus")
+        if isinstance(focus, list) and focus and b.get("focus_visible_ok") is False:
+            why.append(
+                f"beat {i} focus {focus} is not the largest unoccluded part "
+                f"from {angle} (largest={b.get('largest_part')})"
+            )
         prev_angle = angle
         rows.append({
             "idx": i,
             "u0": b.get("u0"),
             "u1": b.get("u1"),
             "focus": b.get("focus"),
+            "focus_visible_ok": b.get("focus_visible_ok"),
+            "largest_part": b.get("largest_part"),
             "angle": angle,
             "move": move,
             "reason": reason,
@@ -1040,12 +1048,12 @@ def solid_focus_stats(im, dist_min=SOLID_DIST, caption_clip=True):
 
 
 def reference_part_mask(im, caption_clip=True):
-    """Mask of the stable main object (base/rail/module), not exploding extras.
+    """Mask of a rigid unanimated structural part, not the whole silhouette.
 
-    Takes the largest connected product component after closing heat bloom
-    into the module. A sliding board or fading shell becomes a smaller
-    sibling component and is ignored. A real camera orbit still rotates
-    this component.
+    Drops dithered contact-shadow grain (light unsaturated gray on cream)
+    and prefers the darker rail/base core, which is never keyed to scale
+    or emit. A sliding board or fading shell becomes a sibling component
+    and is ignored. A real camera orbit still rotates this core.
     """
     from PIL import Image
     import numpy as np
@@ -1054,12 +1062,19 @@ def reference_part_mask(im, caption_clip=True):
     arr = np.asarray(im.convert("RGB")).astype(np.float32)
     cream = np.array(CREAM, dtype=np.float32)
     dist = np.abs(arr - cream).sum(-1)
-    product = _keep_product_mask(dist > 48, caption_clip=caption_clip)
+    r, g, bch = arr[..., 0], arr[..., 1], arr[..., 2]
+    luma = 0.299 * r + 0.587 * g + 0.114 * bch
+    sat = arr.max(-1) - arr.min(-1)
+    shadow_like = (luma > 145) & (sat < 42) & (dist < 170)
+    product = _keep_product_mask((dist > 48) & ~shadow_like, caption_clip=caption_clip)
     if product is None or not np.any(product):
         return None
     ref = product
     try:
         from scipy import ndimage as ndi
+        # Close heat bloom back into the module so a runaway cell does
+        # not punch a hole that walks the centroid. Shadow grain is
+        # already excluded above; exploding extras stay a sibling CC.
         closed = ndi.binary_closing(product, iterations=6)
         labeled, nlab = ndi.label(closed)
         if nlab:
@@ -1580,10 +1595,60 @@ def extract_video_frame(mp4, t, path, fps=24):
     return path
 
 
+SPEC_SCORE_MAX = 2.4
+SPEC_FRAC_MAX = 0.06
+
+
+def background_speckle_score(im):
+    """High-frequency residual on cream / light-shadow background pixels."""
+    from PIL import Image
+    import numpy as np
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    cream = np.array(CREAM, dtype=np.float32)
+    dist = np.abs(arr - cream).sum(-1)
+    r, g, bch = arr[..., 0], arr[..., 1], arr[..., 2]
+    luma = 0.299 * r + 0.587 * g + 0.114 * bch
+    region = (luma > 145) & (dist < 170)
+    try:
+        from scipy import ndimage as ndi
+        region = ndi.binary_erosion(region, iterations=3)
+        if int(region.sum()) < 400:
+            return {"score": 0.0, "frac": 0.0}
+        blurred = ndi.uniform_filter(luma, size=5)
+        resid = np.abs(luma - blurred)
+        return {
+            "score": float(resid[region].mean()),
+            "frac": float((resid[region] > 5.5).mean()),
+        }
+    except Exception:
+        return {"score": 0.0, "frac": 0.0}
+
+
+def background_speckle_issues(im, label=""):
+    r = background_speckle_score(im)
+    if r["score"] > SPEC_SCORE_MAX or r["frac"] > SPEC_FRAC_MAX:
+        tag = f"{label} " if label else ""
+        return [
+            f"{tag}background speckle score {r['score']:.2f} "
+            f"frac {r['frac']:.3f} (max {SPEC_SCORE_MAX:.1f} / {SPEC_FRAC_MAX:.2f})"
+        ]
+    return []
+
+
 def shot_sample_times(t0, t1, fps=24):
+    """Sample start one frame after the shared cut so a leaked tail
+    from the previous beat cannot be measured as this beat's opening."""
     t0, t1 = float(t0), float(t1)
-    end = max(t0, t1 - (1.0 / max(fps, 1)))
-    return (t0, (t0 + t1) / 2.0, end)
+    dt = 1.0 / max(float(fps), 1.0)
+    start = t0 + dt
+    end = t1 - dt
+    if start >= end:
+        start = t0
+        end = max(t0, t1 - dt) if (t1 - t0) > dt else t1
+    mid = 0.5 * (start + end)
+    return (start, mid, end)
 
 
 def make_shot_scrub_strip(frame_rows, out_jpg, thumb_w=180):
@@ -1684,6 +1749,8 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
             try:
                 extract_video_frame(mp4, t, fp, fps=fps)
                 im = Image.open(fp)
+                if not is_part_motion_label(label):
+                    why.extend(background_speckle_issues(im, f"beat {i} {label} {key}"))
                 full = solid_focus_stats(im)
                 ref = reference_part_stats(im) or full
                 st = dict(full) if full else (dict(ref) if ref else None)

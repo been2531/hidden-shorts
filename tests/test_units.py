@@ -533,6 +533,19 @@ def test_camera_path_check():
     st2 = camera_path_check(step)
     assert st2["ok"], st2
 
+    hidden = {"home_angle": "front", "beats": [
+        {"idx": 0, "angle": "front", "move": "static", "justified": True, "path": [],
+         "focus": ["pcm"], "focus_visible_ok": False, "largest_part": "cell0"},
+    ]}
+    hv = camera_path_check(hidden)
+    assert not hv["ok"] and any("largest unoccluded" in w for w in hv["why"]), hv
+
+    shown = {"home_angle": "front", "beats": [
+        {"idx": 0, "angle": "front", "move": "static", "justified": True, "path": [],
+         "focus": ["pcm"], "focus_visible_ok": True, "largest_part": "pcm"},
+    ]}
+    assert camera_path_check(shown)["ok"]
+
 
 def test_camera_render_check():
     from tools.frame_check import camera_render_check
@@ -578,6 +591,58 @@ def test_ensure_focus_parts_from_storyboard():
     pcm = [b for b in fp if abs(b[0] - 0.65) < 1e-6][0]
     assert pcm[1] == ["pcm"], pcm
 
+
+def test_clamp_actions_to_beats():
+    from amp.shots import clamp_actions_to_beats, ensure_focus_parts
+    params = {
+        "parts": [{"name": n} for n in ("cell0", "cell7", "pcm", "tray")],
+        "focus_parts": [
+            [0.0, None],
+            [0.30, ["cell0", "cell7"]],
+            [0.50, ["cell0", "cell7"]],
+            [0.65, ["pcm"]],
+            [0.73, None],
+        ],
+        "actions": [
+            {"parts": ["cell7"], "emit": [
+                [0, 0], [0.498, 0], [0.515, 2.6], [0.64, 2.0], [0.662, 0], [1, 0],
+            ]},
+            {"parts": ["tray"], "scale": [
+                [0.0, [1, 1, 1]], [0.374, [1, 1, 1]], [0.396, [1.06, 1.06, 1.06]],
+                [0.448, [1, 1, 1]], [1.0, [1, 1, 1]],
+            ]},
+        ],
+    }
+    clamp_actions_to_beats(params)
+    emit = params["actions"][0]["emit"]
+    us = [k[0] for k in emit]
+    assert max(u for u in us if u < 1.0 - 1e-9) <= 0.65 + 1e-6, emit
+    assert any(abs(k[0] - 0.65) < 1e-4 and k[1] == 0 for k in emit), emit
+    assert not any(abs(k[0] - 0.662) < 1e-4 for k in emit), emit
+    scale = params["actions"][1]["scale"]
+    assert all(
+        (not isinstance(k[1], list)) or all(abs(float(v) - 1.0) < 1e-6 for v in k[1])
+        for k in scale
+    ), scale
+
+    # Also runs through ensure_focus_parts on a storyboard.
+    params2 = {
+        "parts": [{"name": n} for n in ("cell7", "pcm")],
+        "actions": [{"parts": ["cell7"], "emit": [
+            [0, 0], [0.51, 2.0], [0.66, 0], [1, 0],
+        ]}],
+    }
+    sb = {"scenes": [
+        {"visual": {"label": "hook", "params": {"window": [0.0, 0.3]}}},
+        {"visual": {"label": "heat_spread", "params": {"window": [0.3, 0.64]}}},
+        {"visual": {"label": "pcm_hold", "params": {"window": [0.64, 0.73]}}},
+        {"visual": {"label": "loop_reassembled", "params": {"window": [0.73, 1.0]}}},
+    ]}
+    ensure_focus_parts(params2, sb)
+    emit2 = params2["actions"][0]["emit"]
+    assert max(k[0] for k in emit2 if k[0] < 0.999) <= 0.64 + 1e-6, emit2
+
+
 def test_encoded_motion_helpers():
     from PIL import Image, ImageDraw
     from tools.frame_check import solid_focus_stats, centroid_drift, scale_ratio
@@ -601,6 +666,32 @@ def test_encoded_motion_helpers():
     mid = blob(100, 100, 25, 25)
     assert scale_ratio(tight, mid) < 1.5
 
+
+def test_shot_sample_times_skips_cut_frame():
+    from tools.frame_check import shot_sample_times
+    start, mid, end = shot_sample_times(10.0, 16.0, fps=24)
+    dt = 1.0 / 24.0
+    assert abs(start - (10.0 + dt)) < 1e-9
+    assert abs(end - (16.0 - dt)) < 1e-9
+    assert start < mid < end
+
+
+def test_background_speckle_check():
+    from PIL import Image, ImageDraw
+    import numpy as np
+    from tools.frame_check import background_speckle_issues
+    cream = (244, 239, 228)
+    clean = Image.new("RGB", (200, 360), cream)
+    ImageDraw.Draw(clean).rectangle((70, 80, 130, 220), fill=(40, 42, 46))
+    assert not background_speckle_issues(clean, "clean"), background_speckle_issues(clean, "clean")
+
+    rng = np.random.default_rng(0)
+    arr = np.array(clean, dtype=np.int16)
+    noise = rng.integers(-18, 19, size=arr.shape)
+    arr = np.clip(arr + noise, 0, 255).astype(np.uint8)
+    grainy = Image.fromarray(arr, "RGB")
+    ImageDraw.Draw(grainy).rectangle((70, 80, 130, 220), fill=(40, 42, 46))
+    assert background_speckle_issues(grainy, "grainy")
 
 
 def test_direction_defaults():

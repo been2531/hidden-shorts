@@ -542,7 +542,7 @@ function remapBuriedCellHeat(p, parts) {
 // angle block from the union of assembled + exploded + slid states.
 const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
 const FILL_LO = 1.14, FILL_HI = 1.32, FILL_AIM = 1.20;
-const ENGINE_REV = 'visible-block-frame-v2';
+const ENGINE_REV = 'focus-visible-front-v1';
 const CAPTION_TOP = 1282 / 1920;          // caption band starts at y 1282 of 1920
 const CAPTION_MARGIN = 24 / 1920;         // keep product this far above the band
 const CAPTION_FIT = CAPTION_TOP - CAPTION_MARGIN;
@@ -1187,7 +1187,52 @@ function pickDominantBeat(group) {
   return score > 0 ? best : null;
 }
 
-function collectStatePoints(parts, p, explodeK, useSlide, allow) {
+function isPcbFocusBeat(beat) {
+  const names = (beat && (beat.focus || beat.names)) || null;
+  return Array.isArray(names) && names.some(n => /^(pcm|bms|pcb)$/i.test(n || ''));
+}
+
+function heroAllowForBeat(beat) {
+  const names = (beat && (beat.focus || beat.names)) || null;
+  if (!Array.isArray(names) || !names.length) return null;
+  return new Set(names);
+}
+
+function viewVec(view) {
+  if (view && view.isVector3) return view.clone();
+  if (Array.isArray(view) && view.length >= 3) return new THREE.Vector3(view[0], view[1], view[2]);
+  return new THREE.Vector3(0, -1, 0.22);
+}
+
+function applyPcbPresent(q, view) {
+  // Slide the board toward the camera and a bit down, then face it so
+  // traces / MOSFETs / the balance connector are readable. Held pose,
+  // not an in-shot spin.
+  if (!q || !q.holder || !isPcbPart(q.ps)) return;
+  const v = viewVec(view);
+  if (v.lengthSq() < 1e-8) v.set(0, -1, 0.22);
+  v.normalize();
+  const toward = v.clone().multiplyScalar(-7);
+  toward.z -= 3;
+  q.holder.position.x += toward.x;
+  q.holder.position.y += toward.y;
+  q.holder.position.z += toward.z;
+  const face = v.clone().multiplyScalar(-1);
+  if (face.lengthSq() > 1e-8) {
+    face.normalize();
+    const extra = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), face);
+    q.holder.quaternion.premultiply(extra);
+  }
+  q.holder.updateWorldMatrix(true, true);
+}
+
+function applyPcbPresentForBeat(parts, beat) {
+  if (!isPcbFocusBeat(beat)) return;
+  const view = viewVec(beat && beat.view);
+  (parts || []).forEach(q => applyPcbPresent(q, view));
+}
+
+function collectStatePoints(parts, p, explodeK, useSlide, allow, extras) {
   const gK = ((p.timeline && p.timeline.ghost_scale) != null) ? p.timeline.ghost_scale : 0.35;
   const kk = explodeK * gK;
   const saves = savePartXforms(parts);
@@ -1204,6 +1249,9 @@ function collectStatePoints(parts, p, explodeK, useSlide, allow) {
     );
     // Explode translations only — no explode_rot, no action spin.
     q.holder.rotation.set(q.rot[0], q.rot[1], q.rot[2], 'ZYX');
+    if (extras && extras.presentPcb && extras.presentView && isPcbPart(q.ps)) {
+      applyPcbPresent(q, extras.presentView);
+    }
     q.holder.updateWorldMatrix(true, true);
     recs.push({ q, name: q.ps && q.ps.name });
   });
@@ -1382,20 +1430,31 @@ function ensureBlockFrames(S, parts, p) {
     const dominant = pickDominantBeat(group);
     let unionPts = [];
     let domPts = [];
+    const view = (dominant || group[0]).view || [0, -1, 0.22];
+    const angle = (dominant || group[0]).angle || 'front';
     for (const b of group) {
       const allow = visibleAllowForBeat(b, parts);
       const assembled = b.idx === 0 || b.idx === lastIdx;
+      const extras = (!assembled && isPcbFocusBeat(b))
+        ? { presentPcb: true, presentView: view }
+        : null;
       const pts = assembled
-        ? collectStatePoints(parts, p, 0, false, allow)
+        ? collectStatePoints(parts, p, 0, false, allow, extras)
         : [].concat(
-            collectStatePoints(parts, p, 1, false, allow),
-            collectStatePoints(parts, p, 1, true, allow),
+            collectStatePoints(parts, p, 1, false, allow, extras),
+            collectStatePoints(parts, p, 1, true, allow, extras),
           );
       unionPts = unionPts.concat(pts);
-      if (dominant && b === dominant) domPts = pts.slice();
+      if (dominant && b === dominant) {
+        const hero = heroAllowForBeat(b) || allow;
+        domPts = assembled
+          ? collectStatePoints(parts, p, 0, false, hero, extras)
+          : [].concat(
+              collectStatePoints(parts, p, 1, false, hero, extras),
+              collectStatePoints(parts, p, 1, true, hero, extras),
+            );
+      }
     }
-    const view = (dominant || group[0]).view || [0, -1, 0.22];
-    const angle = (dominant || group[0]).angle || 'front';
     const uniFr = framePointsToSafeBox(S, p, unionPts, view, angle);
     const domFr = (domPts.length && dominant)
       ? framePointsToSafeBox(S, p, domPts, view, angle)
@@ -1403,7 +1462,12 @@ function ensureBlockFrames(S, parts, p) {
     let fr = uniFr || domFr;
     // Focus-dominant shot sets the scale: do not pull back farther than
     // the ratio that would drop that shot's fill below 0.65 (fillAim is 0.90).
-    if (fr && domFr && uniFr && domFr.dist > 1e-6) {
+    // A PCB isolate frames on the presented board itself so the board is
+    // the large hero; the assembled loop in the same home block must not
+    // pull the look back to the whole pack (loop frames are replaced).
+    if (domFr && dominant && isPcbFocusBeat(dominant)) {
+      fr = domFr;
+    } else if (fr && domFr && uniFr && domFr.dist > 1e-6) {
       const maxDist = domFr.dist * (0.90 / 0.65);
       fr = Object.assign({}, uniFr, { dist: Math.min(uniFr.dist, maxDist) });
     }
@@ -1712,12 +1776,19 @@ function buildCamPlan(S, parts, p) {
     const blockFrame = cells.length ? cells : (cover.length ? cover : null);
     for (let i = 0; i < out.length; i++) {
       if (i >= best.lo && i <= best.hi) {
-        if (out[i].angle !== best.angle) {
+        const pcbOnly = Array.isArray(out[i].focus) && out[i].focus.some(n => /^(pcm|bms|pcb)$/i.test(n || ''))
+          && !out[i].focus.some(n => /^cell/i.test(n || ''));
+        if (pcbOnly) {
+          // A board under the stack is invisible from top. Return this
+          // isolate to front (still one top excursion on cells/heat).
+          if (out[i].angle !== home) {
+            restamp(out[i], home, `home ${home}; pcb isolate returns to front so the board is visible`);
+          }
+        } else if (out[i].angle !== best.angle) {
           restamp(out[i], best.angle, `same ${best.angle} excursion (${best.count} justified beats)`);
         }
-        const pcbOnly = Array.isArray(out[i].focus) && out[i].focus.some(n => /^(pcm|bms|pcb)$/i.test(n || ''));
         out[i].closeup = Array.isArray(out[i].focus) && out[i].focus.length === 1 && !pcbOnly;
-        out[i].block_frame = blockFrame;
+        out[i].block_frame = pcbOnly ? null : blockFrame;
       } else if (out[i].angle !== home) {
         restamp(out[i], home, `home ${home}; outside the one ${best.angle} excursion`);
       }
@@ -1758,11 +1829,148 @@ function buildCamPlan(S, parts, p) {
       out[i].focus = nearestCellCluster(f[0], 3);
     }
   }
+  // Plan-time check: a focus beat must be shot from the angle where its
+  // focus part is the largest unoccluded part. If not, try home (front)
+  // — returning a buried board to front is still one excursion.
+  const savedCam = {
+    pos: S.camera.position.clone(),
+    quat: S.camera.quaternion.clone(),
+    up: S.camera.up.clone(),
+  };
+  function evaluateFocusVisibility(beat) {
+    const names = beat.focus;
+    if (!Array.isArray(names) || !names.length) {
+      beat.focus_visible_ok = true;
+      return;
+    }
+    const assembled = beat.idx === 0 || beat.idx === lastIdx;
+    const gK = assembled ? 0 : ((p.timeline && p.timeline.ghost_scale) || 0.35);
+    const view = viewVec(beat.view);
+    const saves = savePartXforms(parts);
+    const visible = [];
+    const allow = visibleAllowForBeat(beat, parts);
+    parts.forEach(q => {
+      if (!q.holder || q._absorbed) return;
+      q.holder.position.set(
+        q.pos[0] + q.ex[0] * gK,
+        q.pos[1] + q.ex[1] * gK,
+        q.pos[2] + q.ex[2] * gK,
+      );
+      q.holder.rotation.set(q.rot[0], q.rot[1], q.rot[2], 'ZYX');
+      if (!assembled && isPcbFocusBeat(beat) && isPcbPart(q.ps)) applyPcbPresent(q, view);
+      q.holder.updateWorldMatrix(true, true);
+      if (allow.has(q.ps && q.ps.name)) visible.push(q);
+    });
+    const pts = collectWorldPoints(visible.map(q => ({ q, name: q.ps && q.ps.name })));
+    const hero = visible.filter(q => names.includes(q.ps && q.ps.name));
+    const heroPts = collectWorldPoints(hero.map(q => ({ q, name: q.ps && q.ps.name })));
+    const fr = framePointsToSafeBox(S, p, (heroPts.length ? heroPts : pts), beat.view || view.toArray(), beat.angle || home);
+    if (fr) {
+      const look = new THREE.Vector3(...fr.look);
+      const v = new THREE.Vector3(...fr.view);
+      S.camera.up.fromArray(fr.up);
+      S.camera.position.copy(look).addScaledVector(v, -fr.dist);
+      S.camera.lookAt(look);
+      if (fr.fov) S.camera.fov = fr.fov;
+      S.camera.updateProjectionMatrix();
+      S.camera.updateMatrixWorld(true);
+    } else {
+      const lookingDown = Math.abs(view.z) > 0.72;
+      const up = lookingDown && pts.length
+        ? new THREE.Vector3().fromArray(alignedUpForTop(view, pts))
+        : new THREE.Vector3(0, 0, 1);
+      S.camera.up.copy(up);
+      S.camera.position.copy(center).addScaledVector(view, -8);
+      S.camera.lookAt(center);
+      S.camera.updateMatrixWorld(true);
+    }
+    const areas = splatUnoccludedAreas(S.camera, visible);
+    restorePartXforms(parts, saves);
+    const vis = focusVisibilityFromAreas(areas, names);
+    beat.focus_visible_ok = vis.focus_visible_ok;
+    beat.focus_area = vis.focus_area;
+    beat.largest_part = vis.largest_part;
+    beat.largest_area = vis.largest_area;
+  }
+  for (const beat of out) {
+    evaluateFocusVisibility(beat);
+    if (beat.focus_visible_ok !== false) continue;
+    if ((beat.angle || home) === home) continue;
+    restamp(beat, home, `home ${home}; focus not the largest unoccluded part from ${beat.angle}`);
+    evaluateFocusVisibility(beat);
+  }
+  S.camera.position.copy(savedCam.pos);
+  S.camera.quaternion.copy(savedCam.quat);
+  S.camera.up.copy(savedCam.up);
+  S.camera.updateMatrixWorld(true);
   return {
     hook_angle: hookAngle,
     home_angle: home,
     center: center.toArray().map(v => Math.round(v * 1000) / 1000),
     beats: out,
+  };
+}
+
+function splatUnoccludedAreas(cam, parts) {
+  const GW = 96, GH = 170;
+  const depth = new Float32Array(GW * GH);
+  depth.fill(1e9);
+  const owner = new Int32Array(GW * GH);
+  owner.fill(-1);
+  const v = new THREE.Vector3();
+  const inv = cam.matrixWorldInverse;
+  const near = cam.near || 0.05;
+  (parts || []).forEach((q, i) => {
+    if (!q || !q.holder || q._absorbed) return;
+    const pts = collectWorldPoints([{ q, name: q.ps && q.ps.name }]);
+    for (const pt of pts) {
+      v.copy(pt).applyMatrix4(inv);
+      const d = -v.z;
+      if (!(d > near)) continue;
+      v.copy(pt).project(cam);
+      if (!isFinite(v.x) || !isFinite(v.y)) continue;
+      if (v.x < -1 || v.x > 1 || v.y < -1 || v.y > 1) continue;
+      const x = Math.min(GW - 1, Math.max(0, Math.floor((v.x * 0.5 + 0.5) * GW)));
+      const y = Math.min(GH - 1, Math.max(0, Math.floor((-v.y * 0.5 + 0.5) * GH)));
+      const k = y * GW + x;
+      if (d < depth[k]) { depth[k] = d; owner[k] = i; }
+    }
+  });
+  const areas = {};
+  (parts || []).forEach((q, i) => {
+    const nm = q && q.ps && q.ps.name;
+    if (!nm) return;
+    let n = 0;
+    for (let k = 0; k < owner.length; k++) if (owner[k] === i) n++;
+    areas[nm] = n;
+  });
+  return areas;
+}
+
+function focusFamilyHas(nm, names) {
+  if (!nm) return false;
+  if (names.includes(nm)) return true;
+  const pcb = names.some(n => /^(pcm|bms|pcb)$/i.test(n || ''));
+  const cell = names.some(n => /^cell/i.test(n || ''));
+  if (pcb) return /^(pcm|bms|pcb)$/i.test(nm);
+  if (cell) return isCellModuleName(nm);
+  return false;
+}
+
+function focusVisibilityFromAreas(areas, names) {
+  let largestName = null, largestArea = -1;
+  let namedFocusArea = 0;
+  for (const [nm, a] of Object.entries(areas || {})) {
+    const area = a || 0;
+    if (area > largestArea) { largestArea = area; largestName = nm; }
+    if (names.includes(nm)) namedFocusArea += area;
+  }
+  const ok = !!largestName && focusFamilyHas(largestName, names) && namedFocusArea > 0;
+  return {
+    focus_visible_ok: ok,
+    focus_area: namedFocusArea,
+    largest_part: largestName,
+    largest_area: largestArea,
   };
 }
 
@@ -2039,7 +2247,11 @@ function dimPart(q, shade) {
 function applyIsolateVisibility(S, parts, p) {
   const beat = p._cam_beat;
   const names = beat && beat.focus;
-  if (p._contactBlob) p._contactBlob.visible = !(beat && beat.closeup);
+  if (p._contactBlob) {
+    const viewZ = beat && Array.isArray(beat.view) ? beat.view[2] : 0;
+    const lookingDown = Math.abs(viewZ) > 0.72;
+    p._contactBlob.visible = !(beat && beat.closeup) && !lookingDown;
+  }
   if (!Array.isArray(names) || !names.length) {
     parts.forEach(q => { if (q.holder && !q._absorbed) q.holder.visible = true; });
     return;
@@ -2267,12 +2479,71 @@ export async function build(S, p) {
   if (p.near) { S.camera.near = p.near; S.camera.updateProjectionMatrix(); }   // thin layered parts: more depth precision (SwiftShader)
   // soft contact shadow (world floor, radial-gradient blob) - premium product-shot grounding
   let blob = null;
-  if (p.contact_shadow) { const c = p.contact_shadow, cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
-    const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.45, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  if (p.contact_shadow) {
+    const c = p.contact_shadow;
+    const size = 512;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = size;
+    const g = cv.getContext('2d');
+    const cx = size / 2;
+    const gr = g.createRadialGradient(cx, cx, 0, cx, cx, cx);
+    gr.addColorStop(0, 'rgba(0,0,0,0.70)');
+    gr.addColorStop(0.22, 'rgba(0,0,0,0.38)');
+    gr.addColorStop(0.48, 'rgba(0,0,0,0.16)');
+    gr.addColorStop(0.72, 'rgba(0,0,0,0.05)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, size, size);
+    // Box-blur the gradient so SwiftShader cannot dither a low-res blob
+    // into a grainy gray speckle under the module.
+    try {
+      const img = g.getImageData(0, 0, size, size);
+      const src = new Uint8ClampedArray(img.data);
+      const rad = 8;
+      const tmp = new Uint8ClampedArray(src.length);
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          let r = 0, ga2 = 0, b = 0, a = 0, n = 0;
+          for (let k = -rad; k <= rad; k++) {
+            const xx = Math.min(size - 1, Math.max(0, x + k));
+            const i = (y * size + xx) * 4;
+            r += src[i]; ga2 += src[i + 1]; b += src[i + 2]; a += src[i + 3]; n += 1;
+          }
+          const o = (y * size + x) * 4;
+          tmp[o] = r / n; tmp[o + 1] = ga2 / n; tmp[o + 2] = b / n; tmp[o + 3] = a / n;
+        }
+      }
+      for (let x = 0; x < size; x++) {
+        for (let y = 0; y < size; y++) {
+          let r = 0, ga2 = 0, b = 0, a = 0, n = 0;
+          for (let k = -rad; k <= rad; k++) {
+            const yy = Math.min(size - 1, Math.max(0, y + k));
+            const i = (yy * size + x) * 4;
+            r += tmp[i]; ga2 += tmp[i + 1]; b += tmp[i + 2]; a += tmp[i + 3]; n += 1;
+          }
+          const o = (y * size + x) * 4;
+          img.data[o] = r / n; img.data[o + 1] = ga2 / n; img.data[o + 2] = b / n; img.data[o + 3] = a / n;
+        }
+      }
+      g.putImageData(img, 0, 0);
+    } catch (err) { /* keep the unblurred gradient */ }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
     const sop = Math.min(0.18, Math.max(0.12, c.opacity ?? 0.15));
-    const m = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), color: K.col(c.color ?? SHADOW_TINT), transparent: true, opacity: sop, depthWrite: false, toneMapped: false });
-    blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); blob.scale.set(...(c.size ?? [3, 3]), 1); blob.position.set(...(c.pos ?? [0, 0, -2])); blob.renderOrder = -1; S.scene.add(blob); p._contactBlob = blob; }
+    const m = new THREE.MeshBasicMaterial({
+      map: tex, color: K.col(c.color ?? SHADOW_TINT),
+      transparent: true, opacity: sop, depthWrite: false, toneMapped: false,
+    });
+    if ('dithering' in m) m.dithering = false;
+    blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m);
+    blob.scale.set(...(c.size ?? [3, 3]), 1);
+    blob.position.set(...(c.pos ?? [0, 0, -2]));
+    blob.renderOrder = -1;
+    S.scene.add(blob);
+    p._contactBlob = blob;
+  }
   // extras: paper sheet + ink stroke (the "it writes" payoff), keyed alpha/grow
   const extras = (p.extras || []).map(x => {
     if (x.type === 'sheet') { const m = K.toon(x.color ?? [0.97, 0.96, 0.93], { rough: 0.92 }); m.transparent = true;
@@ -2737,6 +3008,7 @@ export async function build(S, p) {
     }
     } else {
       applyBeatCamera(S, parts, p, u);
+      applyPcbPresentForBeat(parts, p._cam_beat);
     }
     if (p.camera_rules !== false && !p._scaleCam) {
       const beat = p._cam_beat;
