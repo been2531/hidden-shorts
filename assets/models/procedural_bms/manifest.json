@@ -1,0 +1,11 @@
+{
+  "id": "procedural_bms",
+  "category": "bms",
+  "title": "Procedural li-ion protection board (BMS/PCM strip)",
+  "author": "Hidden Systems procedural",
+  "license": "internal-procedural",
+  "size_mm": [92, 16, 28],
+  "up": "+Z",
+  "front": "+Y",
+  "notes": "Long green FR4 strip modeled after typical 10S–13S e-bike/scooter protection boards (Daly/JBD-style layout): TO-252 MOSFET row, balance IC, shunt, B-/P-/C- copper pads with solder, JST-style balance header with colored wires. No brand marks or copied CAD. Built because Sketchfab downloadable CC0/BY search did not return a real BMS strip (access 2026-11-11)."
+}

@@ -51,6 +51,7 @@ function loadGltf(rel) {
 
 const why = [];
 for (const [id, spec] of Object.entries(LIBRARY)) {
+  if (spec.procedural || !spec.url) continue;
   try {
     const gltf = await loadGltf(spec.url);
     const norm = normalizeObject(gltf.scene, { ...spec, id });

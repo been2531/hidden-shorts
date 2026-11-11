@@ -65,8 +65,8 @@ parts = []
 # no silver/blue brand graphic.
 parts.append(part(
     "housing", {"type": "box", "size": [9.6, 9.0, 24.5], "bevel": 0.95},
-    [0.07, 0.075, 0.08], [0, 0, 0], metal=0.22, rough=0.20,
-    explode=[0, -11.5, 0], at=0.80, fly=0.035, side="double", env_k=1.45,
+    [0.07, 0.075, 0.08], [0, 0, 0], metal=0.04, rough=0.40,
+    explode=[0, -6.5, 0], at=0.80, fly=0.035, side="double", env_k=1.15,
     gloss=True, clearcoat=0.78, clearcoat_rough=0.18,
 ))
 
@@ -74,49 +74,49 @@ parts.append(part(
 # Loop sits ON TOP of the case and slightly toward camera so the hole reads.
 parts.append(part(
     "handle_top", {"type": "box", "size": [9.15, 2.70, 1.95], "bevel": 0.85},
-    [0.07, 0.075, 0.08], [0, -1.35, 15.40], metal=0.22, rough=0.20,
-    explode=[0, -11.5, 0], at=0.80, fly=0.03, env_k=1.45,
+    [0.07, 0.075, 0.08], [0, -1.35, 15.40], metal=0.04, rough=0.38,
+    explode=[0, -3.2, 4.4], at=0.80, fly=0.03, env_k=1.45,
     gloss=True, clearcoat=0.78, clearcoat_rough=0.18,
 ))
 parts.append(part(
     "handle_l", {"type": "box", "size": [2.20, 2.70, 4.55], "bevel": 0.70},
-    [0.07, 0.075, 0.08], [-3.48, -1.35, 13.20], metal=0.22, rough=0.20,
-    explode=[0, -11.5, 0], at=0.80, fly=0.03, env_k=1.45,
+    [0.07, 0.075, 0.08], [-3.48, -1.35, 13.20], metal=0.04, rough=0.38,
+    explode=[0, -3.2, 4.4], at=0.80, fly=0.03, env_k=1.45,
     gloss=True, clearcoat=0.78, clearcoat_rough=0.18,
 ))
 parts.append(part(
     "handle_r", {"type": "box", "size": [2.20, 2.70, 4.55], "bevel": 0.70},
-    [0.07, 0.075, 0.08], [3.48, -1.35, 13.20], metal=0.22, rough=0.20,
-    explode=[0, -11.5, 0], at=0.80, fly=0.03, env_k=1.45,
+    [0.07, 0.075, 0.08], [3.48, -1.35, 13.20], metal=0.04, rough=0.38,
+    explode=[0, -3.2, 4.4], at=0.80, fly=0.03, env_k=1.45,
     gloss=True, clearcoat=0.78, clearcoat_rough=0.18,
 ))
 # Opaque top deck under the handle so internals never read through the hole
 parts.append(part(
     "top_deck", {"type": "box", "size": [9.35, 8.7, 0.62], "bevel": 0.28},
-    [0.07, 0.075, 0.08], [0, 0.05, 12.22], metal=0.22, rough=0.20,
-    explode=[0, -11.5, 0], at=0.80, fly=0.03, env_k=1.45,
+    [0.07, 0.075, 0.08], [0, 0.05, 12.22], metal=0.04, rough=0.38,
+    explode=[0, -3.2, 4.4], at=0.80, fly=0.03, env_k=1.15,
     gloss=True, clearcoat=0.78, clearcoat_rough=0.18,
 ))
 # Stepped foot like a real downtube / rack pack
 parts.append(part(
     "foot", {"type": "box", "size": [8.6, 8.15, 2.35], "bevel": 0.55},
-    [0.065, 0.068, 0.072], [0, 0.20, -13.30], metal=0.22, rough=0.22,
-    explode=[0, -11.5, 0], at=0.80, fly=0.03, env_k=1.4,
+    [0.065, 0.068, 0.072], [0, 0.20, -13.30], metal=0.04, rough=0.42,
+    explode=[0, -3.2, -4.4], at=0.80, fly=0.03, env_k=1.15,
     gloss=True, clearcoat=0.6, clearcoat_rough=0.24,
 ))
 
 # Sliding latch under the handle (hook click).
 parts.append(part(
     "latch", {"type": "box", "size": [2.6, 1.20, 1.40], "bevel": 0.22},
-    [0.06, 0.062, 0.065], [0, -4.15, 12.05], metal=0.18, rough=0.35,
-    explode=[0, -11.5, 0], at=0.80, fly=0.028,
+    [0.06, 0.062, 0.065], [0, -4.15, 12.05], metal=0.12, rough=0.38,
+    explode=[0, -3.2, 4.4], at=0.80, fly=0.028,
     gloss=True, clearcoat=0.4, clearcoat_rough=0.28,
 ))
 # Recessed LED window like a real handle-top pack
 parts.append(part(
     "led_window", {"type": "box", "size": [5.6, 0.14, 1.85], "bevel": 0.06},
     [0.22, 0.23, 0.24], [0, -4.52, 10.15], metal=0.35, rough=0.32,
-    explode=[0, -11.5, 0], at=0.80, fly=0.02,
+    explode=[0, -3.2, 4.4], at=0.80, fly=0.02,
 ))
 
 # Four status LEDs in a small window under the handle — no numerals or text.
@@ -125,7 +125,7 @@ for i, x in enumerate(led_xs):
     parts.append(part(
         f"led{i}", {"type": "cyl", "r": 0.16, "h": 0.12, "seg": 16},
         [0.18, 0.78, 0.42], [x, -4.58, 10.15], metal=0.08, rough=0.16,
-        rot=[90, 0, 0], explode=[0, -11.5, 0], at=0.80, fly=0.02,
+        rot=[90, 0, 0], explode=[0, -3.2, 4.4], at=0.80, fly=0.02,
         emit=[0.25, 1.0, 0.45], emitStrength=0,
     ))
 
@@ -170,8 +170,8 @@ for i, z in enumerate([z + CELL_H + 0.08 for z in zs]):
 # Protection / PCM board — opaque FR4-green PCB with chips, traces, weld pads.
 # Must read as a real board (not a glass pane) on "A protection board".
 parts.append(part(
-    "pcm", {"type": "pcb", "size": [6.6, 5.2, 0.40]},
-    [0.045, 0.16, 0.07], [0, 0.05, -11.55], metal=0.04, rough=0.62,
+    "pcm", {"type": "bms", "size": [9.2, 2.8, 0.16]},
+    [0.045, 0.26, 0.11], [0, 0.05, -11.55], metal=0.04, rough=0.55,
     explode=[0, 2.2, -2.4], at=0.79, fly=0.025,
     sub=[
         {"geo": {"type": "box", "size": [1.55, 1.15, 0.32], "bevel": 0.04},
@@ -230,6 +230,10 @@ SHELL = {
 }
 for _p in parts:
     n = _p["name"]
+    if n == "pcm":
+        _p["category"] = "bms"
+    if n.startswith("cell"):
+        _p["category"] = "cell"
     if n in SHELL:
         _p["at"] = 0.90
     elif n.startswith("cell"):
@@ -432,7 +436,7 @@ obj = {
         "tray": "inner plastic cell rack",
         "cell0": "18650-class cylinder + steel cap (illustrative rack of 18)",
         "strip0": "nickel bus strips across each layer",
-        "pcm": "opaque FR4-green protection board with chips, traces, weld pads (illustrative)",
+        "pcm": "long green FR4 BMS/PCM strip with MOSFET row, balance IC, shunt, B-/P-/C- pads, and balance wires",
         "contact0": "gold discharge pads at the bottom",
         "rail": "plain rear mounting rail, no brand key",
     },

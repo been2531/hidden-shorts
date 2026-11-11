@@ -2076,6 +2076,124 @@ def thumbnail_issues(im):
     return why
 
 
+
+HOT_CLIP_MAX = 0.02
+CREAM_DE_MAX = 4.0
+OPACITY_POP_REL = 0.15
+
+
+def _srgb_u8_to_lab(arr):
+    import numpy as np
+    rgb = np.asarray(arr, dtype=np.float64) / 255.0
+    lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    m = np.array([
+        [0.4124564, 0.3575761, 0.1804375],
+        [0.2126729, 0.7151522, 0.0721750],
+        [0.0193339, 0.1191920, 0.9503041],
+    ])
+    xyz = lin @ m.T
+    white = np.array([0.95047, 1.0, 1.08883])
+    xyz = xyz / white
+    d = 6.0 / 29.0
+    f = np.where(xyz > d ** 3, np.cbrt(xyz), xyz / (3 * d * d) + 4.0 / 29.0)
+    L = 116.0 * f[..., 1] - 16.0
+    a = 500.0 * (f[..., 0] - f[..., 1])
+    b = 200.0 * (f[..., 1] - f[..., 2])
+    return np.stack([L, a, b], axis=-1)
+
+
+def cream_outside_deltaE(im, dilate_px=8):
+    """Mean CIE76 ΔE of pixels outside a dilated product bbox vs cream."""
+    from PIL import Image
+    import numpy as np
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB"))
+    h, w = arr.shape[:2]
+    dist = np.abs(arr.astype(np.float32) - np.array(CREAM, dtype=np.float32)).sum(-1)
+    solid = dist > SOLID_DIST
+    solid[int(h * 0.64):, :] = False
+    if not solid.any():
+        return 0.0
+    ys, xs = np.where(solid)
+    x0 = max(0, int(xs.min()) - dilate_px)
+    x1 = min(w, int(xs.max()) + 1 + dilate_px)
+    y0 = max(0, int(ys.min()) - dilate_px)
+    y1 = min(int(h * 0.64), int(ys.max()) + 1 + dilate_px)
+    outside = np.ones((h, w), dtype=bool)
+    outside[y0:y1, x0:x1] = False
+    outside[int(h * 0.64):, :] = False
+    if not outside.any():
+        return 0.0
+    lab = _srgb_u8_to_lab(arr)
+    cream_lab = _srgb_u8_to_lab(np.array(CREAM, dtype=np.uint8).reshape(1, 1, 3))[0, 0]
+    dE = np.linalg.norm(lab - cream_lab, axis=-1)
+    return float(dE[outside].mean())
+
+
+def cream_background_issues(im, where="frame", max_de=CREAM_DE_MAX):
+    de = cream_outside_deltaE(im)
+    if de > max_de + 1e-6:
+        return [f"{where} cream background ΔE {de:.1f} exceeds {max_de:.1f}"]
+    return []
+
+
+def hot_region_clip_frac(im):
+    """Fraction of the hot/emissive region that is clipped near-white."""
+    import numpy as np
+    from PIL import Image
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    hot = emissive_pixel_mask(im)
+    n = int(hot.sum())
+    if n < 40:
+        return 0.0
+    arr = np.asarray(im.convert("RGB"))
+    clip = (arr[..., 0] >= 250) & (arr[..., 1] >= 250) & (arr[..., 2] >= 250)
+    return float((clip & hot).sum() / n)
+
+
+def hot_clip_issues(im, where="hot cell", max_frac=HOT_CLIP_MAX):
+    frac = hot_region_clip_frac(im)
+    if frac > max_frac + 1e-9:
+        return [f"{where} clipped-white {frac:.3f} exceeds {max_frac:.2f}"]
+    return []
+
+
+def frame_occupancy(im):
+    """Soft product occupancy used to detect one-frame visibility pops."""
+    import numpy as np
+    from PIL import Image
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    arr = np.asarray(im.convert("RGB")).astype(np.float32)
+    h, w = arr.shape[:2]
+    dist = np.abs(arr - np.array(CREAM, dtype=np.float32)).sum(-1)
+    dist[int(h * 0.64):, :] = 0
+    wgt = np.clip((dist - 48.0) / max(SOLID_DIST - 48.0, 1.0), 0, 1)
+    return float(wgt.mean())
+
+
+def opacity_pop_issues(frames, max_rel=OPACITY_POP_REL):
+    """Fail if product occupancy jumps more than max_rel of itself in one step."""
+    why = []
+    prev = None
+    for i, im in enumerate(frames or []):
+        if im is None:
+            continue
+        occ = frame_occupancy(im)
+        if prev is not None:
+            denom = max(prev, occ, 1e-6)
+            rel = abs(occ - prev) / denom
+            if rel > max_rel + 1e-9:
+                why.append(
+                    f"opacity/visibility pop {rel:.3f} at step {i} "
+                    f"(occupancy {prev:.4f} -> {occ:.4f}, max {max_rel:.2f})"
+                )
+        prev = occ
+    return why
+
+
 def extract_video_frame(mp4, t, path, fps=24):
     import subprocess
     path = Path(path)
@@ -2430,12 +2548,30 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
                     )
             if key == "mid" or key == "end":
                 why.extend(focus_dominance_issues(im, label))
+            if is_glow_heat_label(label) and key == "mid":
+                why.extend(cream_background_issues(im, f"beat {i} {label} {key}"))
+                why.extend(hot_clip_issues(im, f"beat {i} {label} {key}"))
         pca_delta = 0.0
         valid = [a for a in axes if a is not None]
         for a, b in zip(valid, valid[1:]):
             d = angle_delta_deg(a, b)
             if d is not None:
                 pca_delta = max(pca_delta, d)
+        if "shell_fade" in str(label).lower() or "explode" in str(label).lower():
+            dense = []
+            n = 18
+            span_s = min(1.25, max(0.4, t1 - t0))
+            for k in range(n):
+                tt = t0 + span_s * k / max(n - 1, 1)
+                if duration is not None:
+                    tt = min(tt, max(0.0, duration - 2.0 / max(fps, 1)))
+                fp = work_dir / f"{i:02d}_{label}_pop{k:02d}.jpg"
+                try:
+                    extract_video_frame(mp4, tt, fp, fps=fps)
+                    dense.append(Image.open(fp))
+                except Exception:
+                    pass
+            why.extend(f"beat {i} {label} {msg}" for msg in opacity_pop_issues(dense))
         rec["pca_inplane_deg"] = round(pca_delta, 3)
         est_delta = 0.0
         est_n = 0

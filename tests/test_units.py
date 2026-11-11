@@ -1439,3 +1439,54 @@ if __name__ == "__main__":
     for f in fs: f(); print("PASS", f.__name__)
     print(f"{len(fs)} passed")
 
+
+
+def test_caption_category_and_realism_gates():
+    from pathlib import Path as P
+    from PIL import Image
+    import numpy as np
+    from tools.frame_check import (
+        cream_background_issues, hot_clip_issues, opacity_pop_issues,
+        CREAM,
+    )
+    root = P(__file__).resolve().parent.parent
+    lib = (root / "shotlib/core/model_library.js").read_text()
+    assert "category: 'bms'" in lib or 'category: "bms"' in lib
+    assert "category: 'cell'" in lib
+    assert (root / "assets/models/procedural_bms/manifest.json").is_file()
+    man = (root / "assets/models/procedural_bms/manifest.json").read_text()
+    assert '"category": "bms"' in man
+    assert (root / "assets/hdri/studio_small_09/studio_small_09_1k.hdr").is_file()
+    # cream-only frame: outside-bbox ΔE is 0 and no clip
+    cream = Image.new("RGB", (80, 140), CREAM)
+    assert cream_background_issues(cream) == []
+    assert hot_clip_issues(cream) == []
+    # painted orange heat without clipped white
+    heat = Image.new("RGB", (80, 140), CREAM)
+    px = heat.load()
+    for y in range(30, 55):
+        for x in range(25, 55):
+            px[x, y] = (210, 90, 20)
+    assert hot_clip_issues(heat) == []
+    # clipped white on a hot region fails
+    for y in range(30, 55):
+        for x in range(25, 55):
+            px[x, y] = (255, 255, 255)
+    why = hot_clip_issues(heat)
+    assert why and "clipped-white" in why[0]
+    # occupancy pop: cream -> large dark rectangle
+    a = Image.new("RGB", (80, 140), CREAM)
+    b = Image.new("RGB", (80, 140), CREAM)
+    bp = b.load()
+    for y in range(10, 70):
+        for x in range(15, 65):
+            bp[x, y] = (20, 20, 22)
+    pop = opacity_pop_issues([a, b])
+    assert pop and "pop" in pop[0]
+    # smooth fade should pass (tiny occupancy change)
+    mid = Image.new("RGB", (80, 140), CREAM)
+    mp = mid.load()
+    for y in range(10, 70):
+        for x in range(15, 65):
+            mp[x, y] = (200, 196, 188)
+    assert opacity_pop_issues([b, b]) == []

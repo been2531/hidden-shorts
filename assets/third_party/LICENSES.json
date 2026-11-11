@@ -126,6 +126,25 @@
       "downloaded_at": "2026-11-11T10:20:19+09:00",
       "used_in": [],
       "note": "Rejected for hs_021: CAD cell array without cap detail; not individually addressable for the heat story."
+    },
+    {
+      "name": "studio_small_09",
+      "title": "Studio Small 09",
+      "source": "polyhaven",
+      "license": "CC0",
+      "author": "Sergej Majboroda",
+      "credit_required": false,
+      "credit_line": "\"Studio Small 09\" by Sergej Majboroda (https://polyhaven.com/a/studio_small_09) \u2014 CC0.",
+      "source_page": "https://polyhaven.com/a/studio_small_09",
+      "download_url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr",
+      "local_path": "assets/hdri/studio_small_09/studio_small_09_1k.hdr",
+      "sha256": "e7cfda5f4e98e623db12b8bfd0184e048488e4855d9c83e2751fb44a32e80c45",
+      "bytes": 1615248,
+      "downloaded_at": "2026-11-11T12:25:12+09:00",
+      "formats": [
+        "hdr"
+      ],
+      "use": "environment_reflections"
     }
   ]
 }

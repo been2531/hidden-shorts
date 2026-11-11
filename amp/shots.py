@@ -401,6 +401,9 @@ def apply_house_look(params, scene, idx, visual, raw_params, sb):
     """
     params = dict(params)
     params["shot_label"] = visual.get("label") or scene.get("id") or ""
+    cap = scene.get("caption") or ""
+    if cap:
+        params["caption"] = cap
     ensure_focus_parts(params, sb)
     params["bg"] = list(CREAM)  # house void; do not keep an object's older cream
     if params.get("floor"):

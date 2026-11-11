@@ -4,6 +4,7 @@
 // axes snapped to XYZ. Instance helpers then rotate into the Z-up assembly.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { buildProceduralBms } from './procedural_bms.js';
 
 export const MM_TO_SCENE = 0.1; // 1 assembly unit = 10 mm
 
@@ -17,6 +18,7 @@ export const LIBRARY = {
     up: '+Y',
     front: '+Z',
     size_mm: [18, 65, 18],
+    category: 'cell',
   },
   circuit_board: {
     url: 'assets/models/circuit_board_free_download/scene.gltf',
@@ -29,6 +31,15 @@ export const LIBRARY = {
     // Axis-aligned hull after visual-edge snap (~113 mm). The previous 142 mm
     // was the fat AABB of the still-yawed Sketchfab square.
     size_mm: [113, 10, 113],
+    category: 'pcb',
+  },
+  procedural_bms: {
+    title: 'Procedural li-ion protection board (BMS/PCM strip)',
+    author: 'Hidden Systems procedural',
+    license: 'internal-procedural',
+    procedural: true,
+    size_mm: [92, 16, 28],
+    category: 'bms',
   },
 };
 
@@ -479,4 +490,22 @@ export function instanceBoard(extraMats, { size = [6.6, 5.2, 0.4] } = {}) {
   });
   collectMats(grp, extraMats);
   return grp;
+}
+
+
+export function instanceBms(extraMats, opts = {}) {
+  const grp = buildProceduralBms(extraMats, opts);
+  collectMats(grp, extraMats);
+  return grp;
+}
+
+export function categoryForCaption(caption) {
+  const s = String(caption || '').toLowerCase();
+  if (/protection board|battery management|\bbms\b|\bpcm\b/.test(s)) return 'bms';
+  if (/lithium cells|cells in a rack|rows of lithium|\b18650\b/.test(s)) return 'cell';
+  return null;
+}
+
+export function libraryCategory(id) {
+  return (LIBRARY[id] && LIBRARY[id].category) || null;
 }

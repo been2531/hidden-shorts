@@ -49,7 +49,7 @@ import * as THREE from 'three';
 import * as K from '../core/kit.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildNamedPart, buildPackHousing, buildLatchLock, buildMountRail } from '../lib/parts.js';
-import { preloadLibrary, instanceCell, instanceBoard, libraryHas } from '../core/model_library.js';
+import { preloadLibrary, instanceCell, instanceBoard, instanceBms, libraryHas, categoryForCaption } from '../core/model_library.js';
 
 const CREAM = [0.957, 0.937, 0.894];          // #F4EFE4 sRGB (benchmark §7.3)
 const SHADOW_TINT = [196 / 255, 187 / 255, 174 / 255];  // #C4BBAE
@@ -223,8 +223,47 @@ function isLiIonCell(ps) {
 function isPcbPart(ps) {
   if (!ps) return false;
   const t = (ps.geo && ps.geo.type) || '';
-  if (t === 'pcb' || t === 'fr4' || t === 'board') return true;
+  if (t === 'pcb' || t === 'fr4' || t === 'board' || t === 'bms' || t === 'pcm') return true;
   return /^(pcm|bms)$/i.test(ps.name || '');
+}
+function partModelCategory(ps) {
+  if (!ps) return 'part';
+  if (ps.category) return ps.category;
+  const t = (ps.geo && ps.geo.type) || '';
+  if (t === 'bms' || t === 'pcm' || /^(pcm|bms)$/i.test(ps.name || '')) return 'bms';
+  if (isPcbPart(ps)) return 'pcb';
+  if (isLiIonCell(ps)) return 'cell';
+  if (/^strip/i.test(ps.name || '')) return 'busbar';
+  if (t === 'cell_holder' || ps.name === 'tray') return 'holder';
+  return t || 'part';
+}
+function assertFocusCategoryMatchesCaption(p, parts) {
+  const caption = p && (p.caption || p.shot_caption || '');
+  const need = categoryForCaption(caption);
+  if (!need) return;
+  const beats = (p._cam_plan && p._cam_plan.beats) || [];
+  const w = p.window;
+  const issues = [];
+  for (const b of beats) {
+    if (w && (b.u1 <= w[0] + 1e-9 || b.u0 >= w[1] - 1e-9)) continue;
+    const names = Array.isArray(b.focus) ? b.focus : [];
+    if (!names.length) continue;
+    const cats = names.map((n) => {
+      const q = (parts || []).find(x => x && x.ps && x.ps.name === n);
+      return partModelCategory(q && q.ps);
+    });
+    if (!cats.includes(need)) {
+      issues.push(
+        `caption '${caption}' needs category ${need} but focus [${names.join(',')}] ` +
+        `has [${cats.join(',')}]`
+      );
+    }
+  }
+  if (issues.length) {
+    const err = new Error('plan category mismatch: ' + issues.join('; '));
+    err.code = 'PLAN_CATEGORY';
+    throw err;
+  }
 }
 function wrapLooksGenericGray(c) {
   if (!c || c.length < 3) return true;
@@ -537,7 +576,9 @@ function buildCellHolder(ps, _mat, extraMats, layout) {
     layers.get(k).push(c);
   }
   for (const layerCells of layers.values()) {
-    const topZ = Math.max(...layerCells.map(c => c.lz + c.h)) + 0.04;
+    // Contact: sit the busbar on the cell-body top (0.3 mm = 0.03 units).
+    const barH = 0.045;
+    const topZ = Math.max(...layerCells.map(c => c.lz + c.h));
     const rows = new Map();
     for (const c of layerCells) {
       const yk = Math.round(c.ly * 40) / 40;
@@ -547,15 +588,17 @@ function buildCellHolder(ps, _mat, extraMats, layout) {
     for (const row of rows.values()) {
       const xs = row.map(c => c.lx);
       const minX = Math.min(...xs) - 0.12, maxX = Math.max(...xs) + 0.12;
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.4, maxX - minX), 0.30, 0.045), nick);
-      bar.position.set((minX + maxX) / 2, row[0].ly, topZ);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.4, maxX - minX), 0.30, barH), nick);
+      bar.position.set((minX + maxX) / 2, row[0].ly, topZ + barH / 2);
       bar.castShadow = true;
+      bar.userData.attached = 'cell_tops';
       grp.add(bar);
       for (const c of row) {
-        const spot = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.055, 12), nick);
+        const spotH = 0.04;
+        const spot = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, spotH, 12), nick);
         spot.rotation.x = Math.PI / 2;
-        spot.position.set(c.lx, c.ly, topZ + 0.03);
-        grp.add(spot);
+        spot.position.set(c.lx - bar.position.x, c.ly - bar.position.y, barH / 2 + spotH / 2);
+        bar.add(spot);
       }
     }
   }
@@ -650,7 +693,7 @@ function remapBuriedCellHeat(p, parts) {
 // angle block from the union of assembled + exploded + slid states.
 const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
 const FILL_LO = 1.14, FILL_HI = 1.32, FILL_AIM = 1.20;
-const ENGINE_REV = 'ghost-contrast-tune-v1';
+const ENGINE_REV = 'realism-root-v1';
 const CAPTION_TOP = 1282 / 1920;          // caption band starts at y 1282 of 1920
 const CAPTION_MARGIN = 24 / 1920;         // keep product this far above the band
 const CAPTION_FIT = CAPTION_TOP - CAPTION_MARGIN;
@@ -1517,6 +1560,89 @@ function assignAngleBlocks(beats) {
   return bid + 1;
 }
 
+
+const CONTACT_MM = 0.3;
+const CONTACT_MAX = CONTACT_MM * 0.1; // 1 scene unit = 10 mm
+
+function aabbGap(a, b) {
+  const axis = (amin, amax, bmin, bmax) => {
+    if (amax < bmin) return bmin - amax;
+    if (bmax < amin) return amin - bmax;
+    return -Math.min(amax - bmin, bmax - amin);
+  };
+  const gx = axis(a.min.x, a.max.x, b.min.x, b.max.x);
+  const gy = axis(a.min.y, a.max.y, b.min.y, b.max.y);
+  const gz = axis(a.min.z, a.max.z, b.min.z, b.max.z);
+  if (gx > 0 || gy > 0 || gz > 0) {
+    return Math.hypot(Math.max(gx, 0), Math.max(gy, 0), Math.max(gz, 0));
+  }
+  return Math.max(gx, gy, gz);
+}
+
+function snapNickelOntoCells(parts) {
+  const cells = (parts || []).filter(q => q && q.holder && /^cell\d+$/i.test((q.ps && q.ps.name) || ''));
+  const tray = (parts || []).find(q => q && q.holder && q.ps && q.ps.name === 'tray');
+  if (!tray || cells.length < 2) return;
+  cells.forEach(c => c.holder.updateWorldMatrix(true, true));
+  tray.holder.updateWorldMatrix(true, true);
+  const cellBoxes = cells.map(c => new THREE.Box3().setFromObject(c.holder));
+  const nickels = [];
+  tray.holder.traverse((o) => {
+    if (o.isMesh && o.userData && o.userData.attached === 'cell_tops') nickels.push(o);
+  });
+  for (const n of nickels) {
+    n.updateWorldMatrix(true, true);
+    const nb = new THREE.Box3().setFromObject(n);
+    let top = -Infinity;
+    for (const cb of cellBoxes) {
+      const overlapX = !(nb.max.x < cb.min.x || nb.min.x > cb.max.x);
+      const overlapY = !(nb.max.y < cb.min.y || nb.min.y > cb.max.y);
+      if (overlapX && overlapY) top = Math.max(top, cb.max.z);
+    }
+    if (!Number.isFinite(top)) continue;
+    const gapZ = nb.min.z - top;
+    if (Math.abs(gapZ) > 1e-5) n.position.z -= gapZ;
+  }
+}
+
+function assertAttachedContact(parts) {
+  const cells = (parts || []).filter(q => q && q.holder && /^cell\d+$/i.test((q.ps && q.ps.name) || ''));
+  const tray = (parts || []).find(q => q && q.holder && q.ps && q.ps.name === 'tray');
+  if (!tray || cells.length < 2) return;
+  const saves = (parts || []).map(q => q && q.holder && [q.holder, q.holder.position.clone(), q.holder.quaternion.clone()]).filter(Boolean);
+  (parts || []).forEach(q => {
+    if (!q || !q.holder) return;
+    q.holder.position.set(q.pos[0], q.pos[1], q.pos[2]);
+    q.holder.rotation.set(q.rot[0], q.rot[1], q.rot[2], 'ZYX');
+  });
+  cells.forEach(c => c.holder.updateWorldMatrix(true, true));
+  tray.holder.updateWorldMatrix(true, true);
+  const cellBoxes = cells.map(c => new THREE.Box3().setFromObject(c.holder));
+  const nickels = [];
+  tray.holder.traverse((o) => {
+    if (o.isMesh && o.userData && o.userData.attached === 'cell_tops') nickels.push(o);
+  });
+  const issues = [];
+  for (const n of nickels) {
+    const nb = new THREE.Box3().setFromObject(n);
+    let best = Infinity;
+    for (const cb of cellBoxes) {
+      const g = aabbGap(nb, cb);
+      if (g < best) best = g;
+    }
+    if (best > CONTACT_MAX + 1e-6) {
+      issues.push(`attached nickel is ${ (best * 10).toFixed(2) } mm from the nearest cell (max ${CONTACT_MM} mm)`);
+    }
+  }
+  if (issues.length) {
+    saves.forEach(s => { s[0].position.copy(s[1]); s[0].quaternion.copy(s[2]); });
+    const err = new Error('plan contact failed: ' + issues.slice(0, 4).join('; '));
+    err.code = 'PLAN_CONTACT';
+    throw err;
+  }
+  saves.forEach(s => { s[0].position.copy(s[1]); s[0].quaternion.copy(s[2]); });
+}
+
 function ensureBlockFrames(S, parts, p) {
   if (!p._cam_plan || p._cam_plan.blocks) return;
   const beats = p._cam_plan.beats || [];
@@ -1614,6 +1740,8 @@ function ensureBlockFrames(S, parts, p) {
   }
   p._cam_plan.blocks = blocks;
   assertPlanAxesAligned(S, parts, p);
+  assertFocusCategoryMatchesCaption(p, parts);
+  assertAttachedContact(parts);
   tuneFocusGhostContrast(S, parts, p);
 }
 
@@ -2589,52 +2717,48 @@ function isHeatBeat(p) {
   return labels.some(x => /glow|heat|runaway|thermal/i.test(String(x || '')));
 }
 
-function applyHeatAppearance(parts) {
-  // Neighbor bloom: a runaway cell lights adjacent cells so the emissive
-  // footprint is a visible bloom, not a single cap. Intensity scales
-  // continuously with keyed emit — a 0.12 on/off floor plus a 4.0
-  // intensity minimum popped every cap to flat white in one frame.
-  const cells = (parts || []).filter(q => q && q.pos && /^cell\d+$/i.test(((q.ps && q.ps.name) || '')));
-  const own = new Map(cells.map(q => [q, q._heatAmt || 0]));
-  const shown = new Map();
+function applyHeatAppearance(parts, heatLight) {
+  // 3D emissive on cells that actually have keyed heat, capped so the
+  // cap detail survives (no pure-white clip). Neighbors pick up color
+  // from a small point light, not from a 2D additive sprite.
+  const cells = (parts || []).filter(q => q && q.holder && /^cell\d+$/i.test(((q.ps && q.ps.name) || '')));
+  let hottest = null, hotAmt = 0;
   for (const q of cells) {
-    let amt = own.get(q) || 0;
-    for (const o of cells) {
-      if (o === q) continue;
-      const src = own.get(o) || 0;
-      if (src <= 0) continue;
-      const dx = q.pos[0] - o.pos[0], dy = q.pos[1] - o.pos[1], dz = q.pos[2] - o.pos[2];
-      const dist = Math.hypot(dx, dy, dz);
-      if (dist < 3.2) {
-        const falloff = Math.max(0, 1 - dist / 3.2);
-        amt = Math.max(amt, src * 0.55 * falloff);
-      }
-    }
-    shown.set(q, amt);
-  }
-  for (const q of parts) {
-    if (!q || !q.mats) continue;
-    const heatAmt = shown.has(q) ? shown.get(q) : (q._heatAmt || 0);
+    const heatAmt = q._heatAmt || 0;
+    if (heatAmt > hotAmt) { hotAmt = heatAmt; hottest = q; }
     const t = Math.max(0, Math.min(1, heatAmt / 2.4));
     const s = t * t * (3 - 2 * t);
     q.mats.forEach((m) => {
       if (!m) return;
       if (m.userData && m.userData.heatHalo) {
-        const gain = m.userData.haloGain == null ? 1 : m.userData.haloGain;
-        m.opacity = Math.min(0.98, s * (0.85 + heatAmt * 0.22) * gain);
-        m.depthTest = false;
+        m.opacity = 0;
+        m.visible = false;
         return;
       }
       if (s <= 1e-4) return;
-      // Keep the core orange, not cream-white, so the glow detector can
-      // see it against the studio background. Halo bloom carries area.
-      m.emissive.setRGB(1.0, 0.50, 0.08);
-      m.emissiveIntensity = s * (0.55 + heatAmt * 0.95);
-      if (m.color) {
-        const hot = new THREE.Color(1.0, 0.58, 0.14);
-        m.color.lerp(hot, s * 0.42);
+      m.emissive.setRGB(0.95, 0.28, 0.04);
+      m.emissiveIntensity = Math.min(0.72, s * 0.85);
+      if (m.color && q.col0) {
+        const idx = q.mats.indexOf(m);
+        const base = (idx >= 0 && q.col0[idx]) ? q.col0[idx] : m.color;
+        const hot = new THREE.Color(0.55, 0.18, 0.06);
+        m.color.copy(base).lerp(hot, s * 0.28);
       }
     });
+  }
+  if (heatLight) {
+    if (hottest && hotAmt > 0.05) {
+      hottest.holder.updateWorldMatrix(true, true);
+      const wp = new THREE.Vector3();
+      hottest.holder.getWorldPosition(wp);
+      wp.z += 1.1;
+      heatLight.position.copy(wp);
+      heatLight.intensity = Math.min(2.4, 0.35 + hotAmt * 0.7);
+      heatLight.visible = true;
+    } else {
+      heatLight.intensity = 0;
+      heatLight.visible = false;
+    }
   }
 }
 
@@ -3277,7 +3401,8 @@ export async function build(S, p) {
   // tuple as linear and wash it). Same void for the 1 s in-use hook.
   const bg = p.bg ?? CREAM;
   S.scene.background = new THREE.Color().setRGB(bg[0], bg[1], bg[2], THREE.SRGBColorSpace);
-  K.studioEnv(S, p.env ?? (p.quality_rig ? 1.05 : 0.7));
+  if (K.loadStudioHDRI) await K.loadStudioHDRI(S, p.env ?? (p.quality_rig ? 1.05 : 0.7));
+  else K.studioEnv(S, p.env ?? (p.quality_rig ? 1.05 : 0.7));
   const lights = p.lights ?? (p.quality_rig
     ? [[[6, -8, 11], 2.8, [1.0, 0.96, 0.88]], [[-7, -3, 5], 0.55, [0.62, 0.74, 0.95]], [[3, 9, 2], 1.9, [0.85, 0.90, 1.0]]]
     : [[[5, -6, 9], 2.4, [1, 0.97, 0.9]], [[-6, -2, 4], 1.15, [0.7, 0.84, 1.0]], [[2, 6, -3], 1.7, [0.72, 0.84, 1.0]]]);
@@ -3285,6 +3410,10 @@ export async function build(S, p) {
     if (i === 0 && p.shadows !== false) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); const sc = l.shadow.camera, e = p.shadow_extent ?? 12; sc.left = sc.bottom = -e; sc.right = sc.top = e; sc.near = 0.5; sc.far = 80; l.shadow.bias = -0.0004; l.shadow.normalBias = 0.02; l.position.multiplyScalar(4); }
     S.scene.add(l); });
   S.scene.add(new THREE.HemisphereLight(K.col([0.85, 0.92, 1.0]), K.col([0.5, 0.45, 0.4]), p.hemi ?? (p.quality_rig ? 0.22 : 0.5)));
+  const heatLight = new THREE.PointLight(new THREE.Color(1.0, 0.38, 0.08), 0, 7.5, 2);
+  heatLight.visible = false;
+  S.scene.add(heatLight);
+  p._heatLight = heatLight;
   const R = p.root ?? {}, root = new THREE.Group(); root.position.set(...(R.pos ?? [0, 0, 0])); S.scene.add(root);
   // Visible floor disk disabled unless floor.force: a large lit circle of a different
   // value than the world reads as a horizon, and studio lights blow it toward white.
@@ -3303,8 +3432,7 @@ export async function build(S, p) {
     if (isLiIonCell(ps)) {
       const r = (ps.geo && ps.geo.r) || 0.9, h = (ps.geo && ps.geo.h) || 6.5;
       o = libraryHas('li_ion_18650') ? instanceCell(extraMats, { r, h }) : null;
-      if (o) addCellHeatHalos(o, extraMats, r, h);
-      else o = buildLiIonCell(ps, mat, extraMats);
+      if (!o) o = buildLiIonCell(ps, mat, extraMats);
     } else if ((ps.geo && ps.geo.type === 'cell_holder') || (ps.name === 'tray' && hasCellModule)) {
       o = buildCellHolder(ps, mat, extraMats, cellLayout);
     } else if (isPcbPart(ps)) {
@@ -3312,7 +3440,13 @@ export async function build(S, p) {
       const L = 0.2126 * luma[0] + 0.7152 * luma[1] + 0.0722 * luma[2];
       const pcb = { ...ps, geo: { ...(ps.geo || {}), type: 'pcb' }, color: L < 0.28 ? ps.color : [0.045, 0.16, 0.07] };
       delete pcb.emit;
-      o = libraryHas('circuit_board') ? instanceBoard(extraMats, { size: (ps.geo && ps.geo.size) || [6.6, 5.2, 0.4] }) : null;
+      const wantBms = ((ps.geo && ps.geo.type) === 'bms') || /^(pcm|bms)$/i.test(ps.name || '') || ps.category === 'bms';
+      if (wantBms) {
+        o = instanceBms(extraMats, { size: (ps.geo && ps.geo.size) || [9.2, 2.8, 0.16] });
+        ps.category = ps.category || 'bms';
+      } else {
+        o = libraryHas('circuit_board') ? instanceBoard(extraMats, { size: (ps.geo && ps.geo.size) || [6.6, 5.2, 0.4] }) : null;
+      }
       if (!o) o = buildNamedPart(pcb, mat, extraMats) || mesh(pcb, mat, extraMats);
       mat.emissive.setRGB(0, 0, 0);
       mat.emissiveIntensity = 0;
@@ -3356,6 +3490,26 @@ export async function build(S, p) {
       sc: ps.scale ?? [1, 1, 1] };
   });
   parts.forEach(q => { if (q._absorbed) hidePart(q); });
+  parts.forEach(q => {
+    if (!q.holder) return;
+    q.holder.position.set(q.pos[0], q.pos[1], q.pos[2]);
+    q.holder.rotation.set(q.rot[0], q.rot[1], q.rot[2], 'ZYX');
+  });
+  snapNickelOntoCells(parts);
+  const guideMat = new THREE.MeshBasicMaterial({
+    color: 0x9a9288, transparent: true, opacity: 0.42, depthWrite: false,
+  });
+  const explodeGuides = [];
+  for (const q of parts) {
+    const nm = (q.ps && q.ps.name) || '';
+    if (!/^(handle_|foot|housing|top_deck|latch)/.test(nm)) continue;
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 6), guideMat);
+    mesh.visible = false;
+    mesh.renderOrder = 2;
+    root.add(mesh);
+    explodeGuides.push({ q, mesh });
+  }
+  p._explodeGuides = explodeGuides;
   remapBuriedCellHeat(p, parts);
   const byName = Object.fromEntries(parts.map(q => [q.ps.name, q]));
   const acts = (p.actions || []).map(a => ({ ...a, tgt: (a.parts || []).map(n => { if (!byName[n]) throw new Error('assembly: action part ' + n); return byName[n]; }) }));
@@ -3725,13 +3879,23 @@ export async function build(S, p) {
         const hookEnd = (storyBeats.length > 1) ? storyBeats[0].u1 : (I ? I.start : Math.min(0.08, 1.2 / (p.master_seconds || 30)));
         const back = (storyBeats.length > 1) ? storyBeats[storyBeats.length - 1].u0 : 0.88;
         const span = (I && I.end > I.start) ? Math.max(0.02, I.end - I.start) : 0.04;
-        if (u + 1e-6 < hookEnd) e = 1;
-        else if (u >= back - 1e-6) e = 1;
+        if (u + 1e-6 < hookEnd) { e = 1; q._shellFade = 1; }
+        else if (u >= back - 1e-6) { e = 1; q._shellFade = 1; }
         else {
-          const n = order.length;
-          const d0 = hookEnd + span * (I && I.stagger != null ? I.stagger : 0.3) * idx / Math.max(1, n - 1);
-          e = 1 - burst(clamp01((u - d0) / span));
-          if (u >= hookEnd + span) e = Math.min(e, 0);
+          // Fade the case to translucent for at least 0.8 s, THEN translate.
+          const Tsec = p.master_seconds || 30;
+          const fadeU = Math.max(0.8 / Tsec, 1e-4);
+          const fadeT = clamp01((u - hookEnd) / fadeU);
+          q._shellFade = 1 - smooth(fadeT);
+          const moveStart = hookEnd + fadeU;
+          const moveSpan = Math.max(span, 0.03);
+          if (u < moveStart) e = 1;
+          else {
+            const n = order.length;
+            const d0 = moveStart + moveSpan * (I && I.stagger != null ? I.stagger : 0.15) * idx / Math.max(1, n - 1);
+            e = 1 - smooth(clamp01((u - d0) / moveSpan));
+            if (u >= moveStart + moveSpan + moveSpan * 0.2) e = Math.min(e, 0);
+          }
         }
       }
       const bob = T.float * (1 - Math.min(1, e)), w = 2 * Math.PI * T.float_cycles * u;   // integer cycles over u -> same pose at u=0 and u=1
@@ -3783,12 +3947,11 @@ export async function build(S, p) {
       q._smokeAmt = 0;
       if (T.ghost && q.shell) {
         if (T.ghost_smoked) {
-          // See-through comes from transmission + dark attenuation, not dest-over
-          // of ~0.30 dark over cream (that composite is the milky toy look).
           q._smokeAmt = 1 - e;
         } else {
-          // Fade the shell all the way to 0 — no stacked translucent ghost.
-          const ga = e; alpha = alpha === null ? ga : Math.min(alpha, ga);
+          const fade = (q._shellFade != null) ? q._shellFade : e;
+          const ga = 0.16 + 0.84 * fade;
+          alpha = alpha === null ? ga : Math.min(alpha, ga);
         }
       }
       q.holder.position.set(q.pos[0] + q.ex[0] * ex * gK + off[0], q.pos[1] + q.ex[1] * ex * gK + off[1],
@@ -3912,10 +4075,25 @@ export async function build(S, p) {
       }
       applyBeatPush(S, p, u, parts);
       applyIsolateVisibility(S, parts, p);
-      applyHeatAppearance(parts);
+      applyHeatAppearance(parts, p._heatLight);
     } else {
       applyAutoFrame(S, parts, p, u, extras);
-      applyHeatAppearance(parts);
+      applyHeatAppearance(parts, p._heatLight);
+    }
+    if (p._explodeGuides && !p.mask_pass) {
+      for (const g of p._explodeGuides) {
+        const q = g.q;
+        if (!q || !q.holder) { g.mesh.visible = false; continue; }
+        const rest = new THREE.Vector3(q.pos[0], q.pos[1], q.pos[2]);
+        const cur = q.holder.position;
+        const d = cur.clone().sub(rest);
+        const len = d.length();
+        if (len < 0.45) { g.mesh.visible = false; continue; }
+        g.mesh.visible = true;
+        g.mesh.position.copy(rest).addScaledVector(d, 0.5);
+        g.mesh.scale.set(1, len, 1);
+        g.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+      }
     }
     if (T.shake && shake > 0 && (p.camera_rules === false || p._scaleCam)) { camBase.copy(S.camera.position); const a = T.shake * shake; S.camera.position.set(camBase.x + a * Math.sin(u * 4000), camBase.y, camBase.z + a * Math.cos(u * 5100)); }
     if (p.camera_rules !== false && !p._scaleCam && !p.mask_pass) recordCamSample(S, p, u);

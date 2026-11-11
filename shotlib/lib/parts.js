@@ -168,9 +168,14 @@ function housingPlasticMaps() {
   g.fillStyle = '#1a1c1e';
   g.fillRect(0, 0, 256, 256);
   const id = g.getImageData(0, 0, 256, 256);
-  for (let i = 0; i < id.data.length; i += 4) {
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+    const i = (y * 256 + x) * 4;
     const n = (Math.random() - 0.5) * 12;
-    id.data[i] += n; id.data[i + 1] += n; id.data[i + 2] += n;
+    const edge = Math.min(x, y, 255 - x, 255 - y);
+    const wear = edge < 18 ? (18 - edge) / 18 : 0;
+    id.data[i] += n + wear * 28;
+    id.data[i + 1] += n + wear * 26;
+    id.data[i + 2] += n + wear * 24;
   }
   g.putImageData(id, 0, 0);
   g.strokeStyle = 'rgba(0,0,0,0.22)';
@@ -184,8 +189,11 @@ function housingPlasticMaps() {
   rc.width = rc.height = 256;
   const rg = rc.getContext('2d');
   const rid = rg.createImageData(256, 256);
-  for (let i = 0; i < rid.data.length; i += 4) {
-    const n = 168 + Math.floor(Math.random() * 22);
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+    const i = (y * 256 + x) * 4;
+    const edge = Math.min(x, y, 255 - x, 255 - y);
+    const wear = edge < 18 ? (18 - edge) / 18 : 0;
+    const n = 168 + Math.floor(Math.random() * 22) + Math.floor(wear * 40);
     rid.data[i] = rid.data[i + 1] = rid.data[i + 2] = n;
     rid.data[i + 3] = 255;
   }

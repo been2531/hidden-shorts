@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
 // ---------- deterministic random ----------
 export function rng(seed = 7) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -84,9 +85,25 @@ export function sun(S, dir, intensity = 3, color = [1, 0.96, 0.85], { shadow = 1
   if (shadow) { L.castShadow = true; L.shadow.mapSize.set(shadow, shadow); const c = L.shadow.camera; c.left = c.bottom = -extent; c.right = c.top = extent; c.near = 1; c.far = 80; L.shadow.bias = -0.0005; L.shadow.normalBias = 0.02; }
   S.scene.add(L); return L;
 }
+const STUDIO_HDRI = '/project/assets/hdri/studio_small_09/studio_small_09_1k.hdr';
+
 export function studioEnv(S, intensity = 1) {
   const pm = new THREE.PMREMGenerator(S.renderer); S.scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; S.scene.environmentIntensity = intensity;
 }
+
+export async function loadStudioHDRI(S, intensity = 1) {
+  const pm = new THREE.PMREMGenerator(S.renderer);
+  try {
+    const tex = await new RGBELoader().loadAsync(STUDIO_HDRI);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    S.scene.environment = pm.fromEquirectangular(tex).texture;
+    tex.dispose();
+  } catch (err) {
+    S.scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  }
+  S.scene.environmentIntensity = intensity;
+}
+
 
 // ---------- worlds ----------
 // caustic-like worley-edge texture (tileable), computed once
