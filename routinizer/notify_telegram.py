@@ -35,7 +35,7 @@ the CLI prints `blocked` and exits 0. Queued items from those bots are marked
 """
 from __future__ import annotations
 
-import argparse, datetime as dt, glob, json, os, re, sys, time, urllib.error, urllib.request
+import argparse, datetime as dt, glob, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
@@ -649,6 +649,36 @@ def format_x_intent(link):
     return f"X에 바로 올리기: {link}"
 
 
+X_SLOT_KO = {"post_1": "원글 1", "post_2": "원글 2"}
+
+
+def format_x_intent_html(link, slot="", summary=""):
+    """One-line summary + short tappable label instead of the raw intent URL."""
+    import html as _h
+    slot = (slot or "").strip()
+    # Already-Korean labels from rz_stock_watch (e.g. '원글 1/2', '답글 1/3')
+    if slot.startswith("원글") or slot.startswith("답글"):
+        label = slot
+    elif slot.startswith("reply_"):
+        label = "답글 " + slot.split("_", 1)[1]
+    else:
+        label = X_SLOT_KO.get(slot, "X 글")
+    summary = (summary or "").strip()
+    if not summary:
+        try:
+            q = urllib.parse.urlparse(link).query
+            body = (urllib.parse.parse_qs(q).get("text") or [""])[0]
+        except Exception:
+            body = ""
+        first = body.strip().split("\n", 1)[0]
+        summary = re.split(r"(?<=[.?!])\s", first, maxsplit=1)[0]
+    if len(summary) > 80:
+        summary = summary[:80] + "…"
+    kind = "답글 달기" if "in_reply_to=" in link else "올리기"
+    return (f"📝 <b>{_h.escape(label)}</b> · {_h.escape(summary)}\n"
+            f'👉 <a href="{_h.escape(link, quote=True)}">{kind}</a>')
+
+
 def item_from_alert(rec, now=None, st=None):
     rec = enrich_alert(rec)
     kind = str(rec.get("kind") or "")
@@ -780,10 +810,10 @@ def _http(req, timeout=30):
         return 0, {"error": type(e).__name__}
 
 
-def send_text(text, dry_run=False, creds=None, disable_preview=False):
+def send_text(text, dry_run=False, creds=None, disable_preview=False, html=False):
     """POST sendMessage. Never logs token or chat_id. Retries 429/5xx; else queues."""
-    text = sanitize_outgoing((text or "").strip())
-    if len(text) > MAX_LEN:
+    text = (text or "").strip() if html else sanitize_outgoing((text or "").strip())
+    if len(text) > MAX_LEN and not html:
         text = text[:MAX_LEN - 20] + "\n…(잘림)"
     if dry_run:
         return {"sent": False, "dry_run": True, "chars": len(text), "disable_preview": bool(disable_preview)}
@@ -794,6 +824,8 @@ def send_text(text, dry_run=False, creds=None, disable_preview=False):
         return {"sent": False, "error": "creds_missing", "queued": True}
     url = f"https://api.telegram.org/bot{creds['token']}/sendMessage"
     body = {"chat_id": creds["chat_id"], "text": text}
+    if html:
+        body["parse_mode"] = "HTML"
     if disable_preview:
         body["disable_web_page_preview"] = True
     payload = json.dumps(body).encode()
@@ -969,8 +1001,9 @@ def notify(item, dry_run=False, force=False):
         return {"sent": False, "blocked": True, "queued": False}
     if is_x_intent_item(item):
         link = item.get("link") or extract_link(item)
-        text = format_x_intent(link)
-        r = send_text(text, dry_run=dry_run, disable_preview=True)
+        link = sanitize_link(link)
+        text = format_x_intent_html(link, item.get("result") or "", item.get("summary") or "")
+        r = send_text(text, dry_run=dry_run, disable_preview=True, html=True)
         r["immediate"] = True
         r["x_intent"] = True
         r["text"] = text if dry_run else None

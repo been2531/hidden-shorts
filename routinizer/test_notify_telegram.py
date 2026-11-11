@@ -115,15 +115,52 @@ class T(unittest.TestCase):
 
     def test_x_intent_dry_run_format(self):
         sent = []
-        self.NT.send_text = lambda text, dry_run=False, creds=None, disable_preview=False: (
-            sent.append((text, disable_preview)) or {"sent": False, "dry_run": dry_run})
-        url = "https://x.com/intent/tweet?text=hello"
+        def capture(text, dry_run=False, creds=None, disable_preview=False, html=False):
+            sent.append((text, disable_preview, html))
+            return {"sent": False, "dry_run": dry_run}
+        self.NT.send_text = capture
+        url = "https://x.com/intent/tweet?text=First%20sentence.%20Second"
         r = self.NT.notify({"status": self.NT.OK, "kind": "x_intent", "link": url,
                             "title": "should not appear", "bot": "Routinizer",
-                            "result": "card"}, dry_run=True)
+                            "result": "원글 2/2", "summary": "한 줄 요약"}, dry_run=True)
         self.assertTrue(r.get("immediate")); self.assertTrue(r.get("x_intent"))
-        self.assertEqual(sent, [("X에 바로 올리기: " + url, True)])
-        self.assertNotIn("봇:", sent[0][0]); self.assertNotIn("card", sent[0][0])
+        self.assertEqual(len(sent), 1)
+        text, preview, html = sent[0]
+        self.assertTrue(preview); self.assertTrue(html)
+        self.assertIn("📝 <b>원글 2/2</b> · 한 줄 요약", text)
+        self.assertIn('👉 <a href=', text)
+        self.assertIn(">올리기</a>", text)
+        self.assertNotIn("봇:", text)
+        self.assertNotIn("should not appear", text)
+        # long raw intent URL is only the href target, not shown as the message body
+        self.assertIn('👉 <a href="https://x.com/intent/tweet?text=First%20sentence.%20Second">올리기</a>', text)
+
+    def test_format_x_intent_html_fallback_and_no_truncate(self):
+        NT = self.NT
+        # slot names map; missing summary falls back to first sentence in the intent text
+        import urllib.parse as _up
+        url = "https://x.com/intent/tweet?text=" + _up.quote(
+            "First sentence here. Second stays out.\nThird line")
+        text = NT.format_x_intent_html(url, slot="post_2")
+        self.assertIn("📝 <b>원글 2</b> · First sentence here.", text)
+        self.assertNotIn("Second stays out", text)
+        reply = "https://x.com/intent/tweet?text=hi&in_reply_to=123"
+        rtext = NT.format_x_intent_html(reply, slot="답글 1/3", summary="짧은 답글")
+        self.assertIn("📝 <b>답글 1/3</b> · 짧은 답글", rtext)
+        self.assertIn(">답글 달기</a>", rtext)
+        # HTML mode must not cut a long intent URL at MAX_LEN
+        long_body = "A" * (NT.MAX_LEN + 200)
+        long_url = "https://x.com/intent/tweet?text=" + long_body
+        html = NT.format_x_intent_html(long_url, slot="post_1", summary="요약")
+        # summary is capped, but the href keeps the full URL
+        self.assertIn("📝 <b>원글 1</b> · 요약", html)
+        self.assertGreater(len(html), NT.MAX_LEN)
+        self.assertIn(long_url, html)
+        dry = NT.send_text(html, dry_run=True, disable_preview=True, html=True)
+        self.assertEqual(dry["chars"], len(html.strip()))
+        self.assertNotIn("잘림", html)
+        cut = NT.send_text("x" * (NT.MAX_LEN + 50), dry_run=True, html=False)
+        self.assertLessEqual(cut["chars"], NT.MAX_LEN)
 
     def test_notify_upload_link_immediate_dry(self):
         sent = []

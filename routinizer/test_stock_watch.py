@@ -196,7 +196,35 @@ class T(unittest.TestCase):
                      notify=self.fake_notify, watchlist_path=self.wl_path, xposts_root=self.xp)
         self.assertEqual(len(self.notices), n2)
 
+    def test_xpost_summary_json_and_fallback(self):
+        day = "2026-11-12"
+        folder = self._write_xpost_day(day, n_replies=1)
+        open(os.path.join(folder, "post_1.txt"), "w").write(
+            "First sentence from the body. Second sentence stays out.")
+        open(os.path.join(folder, "reply1.txt"), "w").write("Reply body first line\nMore")
+        json.dump({"post_1": "한 줄 요약", "post_2": "둘째 원글"},
+                  open(os.path.join(folder, "summary.json"), "w"), ensure_ascii=False)
+        now = dt.datetime(2026, 11, 12, 7, 30, tzinfo=self.SW.KST)
+        planned = {it["slot"]: it for it in self.SW.schedule_xposts(day, folder, now)}
+        self.assertEqual(planned["post_1"]["summary"], "한 줄 요약")
+        self.assertEqual(planned["post_2"]["summary"], "둘째 원글")
+        self.assertEqual(planned["reply_1"]["summary"], "Reply body first line")
+        # no summary.json: fall back to first sentence
+        os.remove(os.path.join(folder, "summary.json"))
+        planned2 = {it["slot"]: it for it in self.SW.schedule_xposts(day, folder, now)}
+        self.assertEqual(planned2["post_1"]["summary"], "First sentence from the body.")
+        self.assertEqual(self.SW.xpost_first_sentence("Hello world. More"), "Hello world.")
+        # send_xpost_item passes summary through and keeps Korean labels
+        got = []
+        self.SW.send_xpost_item(planned["post_1"], dry=True,
+                                notify=lambda item, dry_run=False: got.append(item) or {"ok": True},
+                                siblings=list(planned.values()))
+        self.assertEqual(got[0]["result"], "원글 1/2")
+        self.assertEqual(got[0]["summary"], "한 줄 요약")
+        self.assertEqual(got[0]["kind"], "x_intent")
+
     def test_x_intent_url_and_qc_fail(self):
+
         day = "2026-11-10"
         folder = os.path.join(self.xp, day)
         os.makedirs(folder)

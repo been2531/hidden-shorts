@@ -11,9 +11,10 @@ notify_globeflip.jsonl). The parent must wake Stock Manager when new lines appea
 X posts: poll /workspace/xposts/YYYY-MM-DD/ every few minutes. Process a day only
 after done.flag exists, once. Send post_1 immediately, then replies every 15 min,
 and post_2 at 12:30 KST the same day (or last reply + 30 min if 12:30 is not
-later than that, so post_2 never precedes or interleaves replies). Each Telegram
-message is only "X에 바로 올리기: {URL}" (no preview). QC: posts fail on a link,
-a hashtag, or ≥3 cashtags; replies fail on those plus >280 characters.
+later than that, so post_2 never precedes or interleaves replies). Each
+Telegram message is a one-line summary plus a short "올리기/답글 달기" link
+(no preview). QC: posts fail on a link, a hashtag, or ≥3 cashtags; replies
+fail on those plus >280 characters.
 
 CLI: rz_stock_watch.py [--interval 180] [--once] [--dry-run]
 """
@@ -444,6 +445,27 @@ def list_day_items(folder):
     return posts, replies
 
 
+
+def xpost_first_sentence(text, limit=80):
+    """First line, first sentence, capped — used when summary.json has no slot."""
+    first = (text or "").strip().split("\n", 1)[0].strip()
+    summary = re.split(r"(?<=[.?!])\s", first, maxsplit=1)[0].strip() if first else ""
+    if len(summary) > limit:
+        return summary[:limit] + "…"
+    return summary
+
+
+def load_xpost_summaries(folder):
+    try:
+        with open(os.path.join(folder, "summary.json"), encoding="utf-8") as f:
+            raw = json.load(f) or {}
+    except (OSError, ValueError):
+        raw = {}
+    if not isinstance(raw, dict):
+        return {}
+    return {str(k): str(v or "").strip() for k, v in raw.items()}
+
+
 def xpost_label(slot, items):
     """Telegram result label: '원글 1/2', '답글 1/3' (n/total by type)."""
     slot = str(slot or "")
@@ -504,14 +526,17 @@ def schedule_xposts(day, folder, now, gap_h=XPOST_GAP_H):
     if posts.get("post_2"):
         t2 = xpost_post2_at(now, last_reply)
         items.append({"slot": "post_2", "path": posts["post_2"], "at": t2, "qc": "post"})
+    summaries = load_xpost_summaries(folder)
     out = []
     for it in items:
         text = read_xpost_text(it["path"])
         gate = qc_post(text) if it["qc"] == "post" else qc_reply(text)
+        summary = summaries.get(it["slot"]) or xpost_first_sentence(text)
         out.append({
             "id": f"{day}:{it['slot']}", "day": day, "slot": it["slot"],
             "at": it["at"].isoformat(timespec="seconds"), "text": text,
             "qc_ok": gate["ok"], "qc_reasons": gate["reasons"], "sent": False,
+            "summary": summary[:80] if len(summary) > 80 else summary,
         })
     return out
 
@@ -541,6 +566,7 @@ def send_xpost_item(it, dry=False, notify=None, siblings=None):
     url = intent_url(it.get("text") or "")
     item = {"status": NT.OK, "title": "X 업로드", "bot": "Routinizer", "action": "X 업로드",
             "result": xpost_label(it.get("slot"), siblings or [it]),
+            "summary": it.get("summary") or xpost_first_sentence(it.get("text") or ""),
             "link": url, "kind": "x_intent", "immediate": True}
     r = (notify or NT.notify)(item, dry_run=dry)
     it["sent"] = True
