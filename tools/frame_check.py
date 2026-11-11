@@ -2147,6 +2147,14 @@ def hot_region_clip_frac(im):
     if not isinstance(im, Image.Image):
         im = Image.open(im)
     hot = emissive_pixel_mask(im)
+    try:
+        from scipy import ndimage as ndi
+        cell, _g = _visible_hot_cell_mask(im)
+        if cell is not None and int((cell & hot).sum()) >= 40:
+            # Judge clipping on the hot cell, not white metal highlights on cold cells.
+            hot = hot & ndi.binary_dilation(cell, iterations=3)
+    except Exception:
+        pass
     n = int(hot.sum())
     if n < 40:
         return 0.0
@@ -2175,6 +2183,44 @@ def _non_cream_mask(im):
     return mask, arr
 
 
+def _color_id_hot_cell(arr, product, glow, ndi):
+    """Cell IDs by colour when cells sit in a tray / holder.
+
+    In a top view the tray is one solid non-cream rectangle, so the product
+    mask has no gaps between cells and distance-transform peaks land in the
+    tray webbing (hs_021: the "hot cell" disk sat between two cells and held
+    116 of 5912 glow px). Cells are instead the product pixels far from the
+    dominant (tray) colour; each hole-filled component is one cell, and the
+    one holding the most glow is the hot cell. Returns None when there is no
+    dominant holder colour (cells on bare cream), so the caller falls back.
+    """
+    import numpy as np
+    px = arr[product]
+    if px.shape[0] < 200:
+        return None
+    q = (px // 16).astype(np.int64)
+    key = q[:, 0] * 256 + q[:, 1] * 16 + q[:, 2]
+    cnt = np.bincount(key)
+    mode = int(cnt.argmax())
+    if cnt[mode] / float(px.shape[0]) < 0.2:
+        return None
+    tray = np.array([mode // 256, (mode // 16) % 16, mode % 16], dtype=np.float32) * 16 + 8
+    holder = product & (np.abs(arr - tray).sum(-1) <= 60)
+    lab_h, n_h = ndi.label(holder)
+    if n_h < 1 or ndi.sum(holder, lab_h, range(1, n_h + 1)).max() < 0.15 * product.sum():
+        return None  # dominant colour is not one connected holder
+    cells = ndi.binary_opening(product & ~holder, iterations=1)
+    lab, n = ndi.label(ndi.binary_fill_holes(cells))
+    if n < 2:
+        return None
+    g = ndi.sum(glow, lab, range(1, n + 1))
+    i = int(np.argmax(g)) + 1
+    m = lab == i
+    if g[i - 1] < 20 or m.sum() > 0.45 * product.sum():
+        return None
+    return m
+
+
 def _visible_hot_cell_mask(im):
     """Visible pixels of the hottest cell (ID/mask), not neighbors or tray.
 
@@ -2192,6 +2238,9 @@ def _visible_hot_cell_mask(im):
         from scipy import ndimage as ndi
     except Exception:
         return glow, glow
+    cid = _color_id_hot_cell(_arr, product, glow, ndi)
+    if cid is not None:
+        return cid, glow
     labeled, n = ndi.label(glow)
     if n < 1:
         return None, glow

@@ -59,6 +59,9 @@ KNOWN_LABELS = ("hook_latch", "shell_fade", "cells_focus", "heat_spread", "pcm_h
 
 # (needles, fix id, kind). First match wins; order matters.
 MATCHERS = (
+    # Pacing vs the reference short is editorial (cuts, shot lengths) or capped by
+    # the house safe-area rule (coverage): no param rule, always needs_human.
+    (("pacing ",), None, "pacing"),
     (("loop_first_last", "loop end pose", "loop_reassembled y0", "hook_camera mismatch",
       "loop end fill"), "loop_hook_camera", "loop"),
     (("clipped-white", "clip_white"), "exposure_down", "clipped_white"),
@@ -97,6 +100,42 @@ def metric_of(why: str) -> float | None:
     return float(m.group(0)) if m else None
 
 
+# A metric this many times off its threshold is a measurement/engine bug,
+# not something a bounded param nudge can close: escalate instead.
+PROBABLE_BUG_RATIO = 3.0
+# Positional or signed checks where a ratio means nothing.
+NO_RATIO_KINDS = {"caption", "loop", "likeness_luma"}
+
+_THR = (  # (regex, higher_better)
+    (re.compile(r"\(min ([0-9]*\.?[0-9]+)\)"), True),
+    (re.compile(r"< bar ([0-9]*\.?[0-9]+)"), True),
+    (re.compile(r"> bar ([0-9]*\.?[0-9]+)"), False),
+    (re.compile(r"exceeds ([0-9]*\.?[0-9]+)"), False),
+    (re.compile(r"above ([0-9]*\.?[0-9]+)"), False),
+    (re.compile(r"[0-9]*\.?[0-9]+\s*<\s*([0-9]*\.?[0-9]+)"), True),
+    (re.compile(r"[0-9]*\.?[0-9]+\s*>\s*([0-9]*\.?[0-9]+)"), False),
+)
+
+
+def threshold_of(why: str):
+    """(threshold, higher_better) parsed from a why string, or (None, None)."""
+    body = re.sub(r"\bbeat \d+ [a-z0-9_]+", "", why)
+    for rx, hb in _THR:
+        m = rx.search(body)
+        if m:
+            return float(m.group(1)), hb
+    return None, None
+
+
+def off_ratio(metric, thr, higher_better) -> float | None:
+    """How many times worse than the threshold (1 = at the line)."""
+    if metric is None or thr is None or higher_better is None:
+        return None
+    if higher_better:
+        return float("inf") if metric <= 0 else thr / metric
+    return float("inf") if thr <= 0 else metric / thr
+
+
 def classify(why_list) -> list[dict]:
     """QA why strings -> machine-readable checks (fix id or None)."""
     out, seen = [], set()
@@ -114,17 +153,31 @@ def classify(why_list) -> list[dict]:
             continue  # summary rows, not checks
         shot = shot_of(w)
         name = f"{shot or 'episode'}:{kind or 'other'}"
+        if kind == "pacing":
+            m = re.search(r"pacing ([a-z ]+?) [0-9]", low)
+            name += ":" + (m.group(1).strip().replace(" ", "_") if m else "other")
         if name in seen:
             continue
         seen.add(name)
+        metric = metric_of(w)
+        thr, hb = threshold_of(w)
+        ratio = None if kind in NO_RATIO_KINDS else off_ratio(metric, thr, hb)
+        bug = ratio is not None and ratio > PROBABLE_BUG_RATIO
         out.append({"name": name, "why": w, "shot": shot, "kind": kind,
-                    "metric": metric_of(w), "fix": fix,
+                    "metric": metric, "threshold": thr,
+                    "off_ratio": None if ratio is None else round(min(ratio, 1e6), 2),
+                    "probable_bug": bug, "fix": fix,
                     "delta": RULES.get(fix, [[]])[0] if fix else None})
     return out
 
 
 def needs_human(checks) -> list[str]:
-    return [c["name"] for c in checks if not c.get("fix")]
+    """No rule, or so far off that a nudge cannot be the answer (probable bug)."""
+    return [c["name"] for c in checks if not c.get("fix") or c.get("probable_bug")]
+
+
+def probable_bugs(checks) -> list[dict]:
+    return [c for c in checks if c.get("probable_bug")]
 
 
 def _get(params: dict, path: str):
@@ -266,17 +319,21 @@ class FixState:
         if g:
             self.stop_reason = g
             return False, []
-        if self.needs_human:
-            # A failure with no rule can never pass by re-rendering: stop now and wake AI
-            # instead of burning previews on the fixable rest.
-            self.stop_reason = "needs human: " + ", ".join(self.needs_human)
+        bugs = probable_bugs(checks)
+        if bugs:
+            self.stop_reason = "probable bug: " + "; ".join(
+                f"{c['name']} {c['metric']} vs {c['threshold']} ({c['off_ratio']}x off)" for c in bugs)
             return False, []
         if it > self.max_iter:
             self.stop_reason = f"exhausted max_iter={self.max_iter}"
             return False, []
+        # No-rule checks (editorial pacing, geometry) do not block fixing the rest;
+        # the preview cannot pass while they remain, so no final render, and the
+        # loop stops with "needs human" once nothing fixable is left.
         did = self.apply_rules(checks, it, phase)
         if not did:
-            self.stop_reason = self.stop_reason or ("no rule applies" if self.needs_human else "rules exhausted (clamped)")
+            self.stop_reason = self.stop_reason or (
+                "needs human: " + ", ".join(self.needs_human) if self.needs_human else "rules exhausted (clamped)")
             return False, []
         return True, did
 

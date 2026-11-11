@@ -33,7 +33,10 @@ SPEC = {
     # view while IoU passes); the rising bar lifts these as passed episodes accrue.
     "likeness_color_sim": (True, 0.10, 0.60, 0.03),
     "likeness_edge_sim": (True, 0.20, 0.70, 0.03),
-    "pacing_distance": (False, 0.65, 0.20, 0.03),  # calibrated: hs_021 1080 = 0.54 vs V7-KnUtGAa4
+    # Fixed a priori, not fitted to any episode: match = features average within
+    # half the reference's own scale (the same 0.5 each feature's why uses).
+    # hs_021 1080 = 0.54 fails this (cuts 5 vs 3, mean shot 6.5 vs 9.8 s).
+    "pacing_distance": (False, 0.50, 0.20, 0.03),
 }
 
 

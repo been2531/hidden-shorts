@@ -1441,6 +1441,7 @@ HS021_WHY = [
     "qa: beat 3 heat_spread mid clipped-white 0.032 exceeds 0.02",
     "video review FAIL",
 ]
+HEAT_NEAR = "qa: beat 3 heat_spread mid hot-cell emissive 0.450 of projected cell (min 0.60)"
 HS_SHOTS = ["hook_latch", "shell_fade", "cells_focus", "heat_spread", "pcm_hold", "loop_reassembled"]
 
 
@@ -1515,9 +1516,9 @@ def test_fix_rules_only_failed_shots_and_hook_loop_linked():
 def test_fix_rules_guard_metric_unchanged_and_repeat_params():
     from tools.episode_fix_rules import FixState, classify
     st = FixState(HS_SHOTS, max_iter=3)
-    cont, did = st.step(classify([HS021_WHY[0]]), 1)
+    cont, did = st.step(classify([HEAT_NEAR]), 1)
     assert cont and did
-    cont, did = st.step(classify([HS021_WHY[0]]), 2)  # same 0.014 after the fix
+    cont, did = st.step(classify([HEAT_NEAR]), 2)  # same 0.450 after the fix
     assert not cont and "did not change" in st.stop_reason
     st2 = FixState(HS_SHOTS, max_iter=9)
     closer = classify(["prerender: hook still fill 0.595 < 0.65"])
@@ -1531,9 +1532,10 @@ def test_fix_rules_needs_human_and_loop_already_hook_camera():
     st = FixState(HS_SHOTS)
     cont, _ = st.step(classify(["qa: something nobody wrote a rule for"]), 1)
     assert not cont and st.needs_human == ["episode:other"] and st.stop_reason.startswith("needs human")
-    st = FixState(HS_SHOTS)  # fixable + unfixable together: no wasted re-render
-    cont, did = st.step(classify([HS021_WHY[0], "truth: likeness front iou 0.600 < 0.70"]), 1)
-    assert not cont and did == [] and st.overrides == {}
+    st = FixState(HS_SHOTS)  # fixable + unfixable together: fix the fixable, AI later
+    cont, did = st.step(classify([HS021_WHY[1], "truth: pacing cut count 5.000 vs reference 3.000"]), 1)
+    assert cont and did and set(st.overrides) == {"heat_spread"}
+    assert st.needs_human == ["episode:pacing:cut_count"]
     st = FixState(HS_SHOTS)
     cont, _ = st.step(classify(["qa checks failed: loop_first_last_match"]), 1)
     assert not cont and "exhausted" in st.stop_reason  # loop already pinned to hook_camera
@@ -1656,7 +1658,7 @@ def _fake_loop(monkey_metrics, final_ok=True, max_iter=3):
 
 
 def test_self_fix_loop_preview_then_single_final():
-    calls, steps, report, fixes = _fake_loop([0.014, 0.30, None])
+    calls, steps, report, fixes = _fake_loop([0.40, 0.50, None])
     assert [c["size"] for c in calls] == [(540, 960)] * 3 + [(1080, 1920)]
     assert [c["heat"] for c in calls] == [None, 1.25, 1.5, 1.5]  # winning params reused at 1080
     assert steps["preview"]["ok"] and steps["final_render"]["ok"]
@@ -1664,14 +1666,14 @@ def test_self_fix_loop_preview_then_single_final():
 
 
 def test_self_fix_loop_stops_when_metric_does_not_move():
-    calls, steps, report, fixes = _fake_loop([0.014, 0.014, 0.014, 0.014])
+    calls, steps, report, fixes = _fake_loop([0.45, 0.45, 0.45, 0.45])
     assert [c["size"] for c in calls] == [(540, 960)] * 2  # no final render, no 3rd preview
     assert "did not change" in report["self_fix"]["stop_reason"]
     assert steps["final_render"]["skipped"] == "preview did not pass"
 
 
 def test_self_fix_loop_exhausts_at_max_iter():
-    calls, steps, report, fixes = _fake_loop([0.014, 0.1, 0.2, 0.3, 0.4])
+    calls, steps, report, fixes = _fake_loop([0.30, 0.35, 0.40, 0.45, 0.50])
     assert len([c for c in calls if c["size"] == (540, 960)]) == 4  # initial + 3 fixes
     assert "exhausted" in report["self_fix"]["stop_reason"]
 
@@ -1804,6 +1806,75 @@ def test_find_assembly_gltf_follows_pen_cache_name():
     pen = root / "cache/pen/assembly_d8b99850e1b2_c554313c_93ea62_540x960"
     found = find_assembly_gltf(pen if pen.is_dir() else shot)
     assert found is not None and found.is_file()
+
+
+def test_self_fix_loop_escalates_probable_bug_without_nudging():
+    # hs_021: 0.014 vs min 0.60 is 43x off -> no x1.25 nudge, escalate as a bug.
+    calls, steps, report, fixes = _fake_loop([0.014, 0.5, None])
+    assert [c["size"] for c in calls] == [(540, 960)]
+    assert report["self_fix"]["stop_reason"].startswith("probable bug")
+    assert fixes["fixes"] == []
+    from tools.episode_fix_rules import classify, needs_human
+    c = classify([HS021_WHY[0], HS021_WHY[1]])
+    assert c[0]["probable_bug"] and c[0]["off_ratio"] > 40 and not c[1]["probable_bug"]
+    assert needs_human(c) == ["heat_spread:hot_cell_emissive"]
+
+
+def _tray_cells_frame(hot=(1, 1), hot_rgb=(236, 150, 52), ring=(62, 100, 222)):
+    """Top view like hs_021 heat mid: 2x3 cells inside one gray tray on cream,
+    white crimp dashes on every cap, one hot cell glowing orange."""
+    from PIL import Image, ImageDraw
+    from tools.frame_check import CREAM
+    im = Image.new("RGB", (540, 960), CREAM)
+    d = ImageDraw.Draw(im)
+    d.rectangle((85, 230, 458, 502), fill=(88, 88, 104))
+    for r in range(2):
+        for c in range(3):
+            cx, cy = 155 + c * 116, 300 + r * 125
+            hot_cell = (r, c) == hot
+            d.ellipse((cx - 48, cy - 48, cx + 48, cy + 48), fill=hot_rgb if hot_cell else ring)
+            d.ellipse((cx - 32, cy - 32, cx + 32, cy + 32), fill=(250, 170, 70) if hot_cell else (38, 38, 40))
+            for k in range(6):  # white specular dashes on the caps
+                import math
+                a = k * math.pi / 3
+                x, y = cx + 22 * math.cos(a), cy + 22 * math.sin(a)
+                d.rectangle((x - 3, y - 3, x + 3, y + 3), fill=(252, 252, 252) if not hot_cell else (255, 205, 120))
+    return im, (155 + hot[1] * 116, 300 + hot[0] * 125)
+
+
+def test_hot_cell_mask_finds_cell_inside_tray():
+    """Regression (hs_021 0.014): DT cell IDs on a solid tray picked the webbing
+    between cells; the mask must sit on the glowing cell."""
+    import numpy as np
+    from tools import frame_check as fc
+    im, (cx, cy) = _tray_cells_frame()
+    mask, glow = fc._visible_hot_cell_mask(im)
+    ys, xs = np.nonzero(mask)
+    assert abs(xs.mean() - cx) < 8 and abs(ys.mean() - cy) < 8, (xs.mean(), ys.mean(), cx, cy)
+    assert fc.hot_cell_emissive_frac(im) >= 0.6
+    # white highlights on cold cells are not hot-region clipping
+    assert fc.hot_region_clip_frac(im) <= 0.02
+
+
+def test_hot_cell_lavender_wrap_is_not_heat():
+    """The material half of the bug: orange emission over a mostly-blue wrap
+    renders lavender; it must not count, so the engine has to replace the albedo."""
+    from tools import frame_check as fc
+    im, _ = _tray_cells_frame(hot_rgb=(200, 184, 240))
+    assert fc.hot_cell_emissive_frac(im) < 0.6
+    js = (Path(__file__).resolve().parent.parent / "shotlib/templates/assembly.js").read_text()
+    import re
+    m = re.search(r"m\.color\.copy\(base\)\.lerp\(hot, Math\.min\(isCap \? [0-9.]+ : ([0-9.]+), s \* \(isCap \? [0-9.]+ : ([0-9.]+)\)", js)
+    assert m and float(m.group(1)) >= 0.9 and float(m.group(2)) >= 0.9, "body albedo must lerp to ember at full heat"
+
+
+def test_pacing_floor_is_a_priori_not_fitted():
+    import tools.rising_bar as rb
+    assert rb.SPEC["pacing_distance"][1] == 0.50
+    from tools.episode_fix_rules import classify
+    c = classify(["truth: pacing frame coverage 0.781 vs reference 1.000 (framer capped by safe-area rule)",
+                  "truth: pacing cut count 5.000 vs reference 3.000"])
+    assert all(x["fix"] is None and x["kind"] == "pacing" for x in c) and len(c) == 2
 
 
 if __name__ == "__main__":

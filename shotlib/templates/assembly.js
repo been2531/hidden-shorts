@@ -693,7 +693,7 @@ function remapBuriedCellHeat(p, parts) {
 // angle block from the union of assembled + exploded + slid states.
 const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
 const FILL_LO = 1.14, FILL_HI = 1.32, FILL_AIM = 1.20;
-const ENGINE_REV = 'hook-loop-heat-v3-fixparams';
+const ENGINE_REV = 'hook-loop-heat-v4-ember-albedo';
 const CAPTION_TOP = 1282 / 1920;          // caption band starts at y 1282 of 1920
 const CAPTION_MARGIN = 24 / 1920;         // keep product this far above the band
 const CAPTION_FIT = CAPTION_TOP - CAPTION_MARGIN;
@@ -3061,7 +3061,10 @@ function applyHeatAppearance(parts, heatLight, p) {
         const idx = q.mats.indexOf(m);
         const base = (idx >= 0 && q.col0[idx]) ? q.col0[idx] : m.color;
         const hot = new THREE.Color(0.62, 0.20, 0.06);
-        m.color.copy(base).lerp(hot, Math.min(0.85, s * (isCap ? 0.18 : 0.42) * emitK));
+        // Body albedo must give way to the ember colour: emission added over a
+        // mostly-blue wrap reads lavender, not hot (hs_021 heat mid p90 rgb
+        // ~200/184/240), so the body lerps nearly all the way at full heat.
+        m.color.copy(base).lerp(hot, Math.min(isCap ? 0.85 : 0.94, s * (isCap ? 0.18 : 0.92) * emitK));
       }
     });
   }

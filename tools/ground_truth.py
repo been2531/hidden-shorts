@@ -256,8 +256,11 @@ def pacing_distance(ours: dict, ref: dict) -> dict:
         parts[k] = round(d, 4)
         if d >= 0.5:
             if k == "fill_median":
-                word = "fill too small" if a < b else "fill too high above"
-                why.append(f"truth: pacing {word} {float(a):.3f} vs reference {float(b):.3f}")
+                # Not mapped to the framer: the reference runs full-bleed while the
+                # house safe-area rule caps fill_aim at 0.82 with the whole product
+                # in frame, so a framer nudge cannot close it -> needs_human.
+                why.append(f"truth: pacing frame coverage {float(a):.3f} vs reference {float(b):.3f} "
+                           f"(framer capped by safe-area rule)")
             else:
                 why.append(f"truth: pacing {label} {float(a):.3f} vs reference {float(b):.3f}")
     dist = round(float(np.mean(list(parts.values()))), 4) if parts else None
