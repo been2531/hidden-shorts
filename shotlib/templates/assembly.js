@@ -39,7 +39,9 @@
 //     (capped so the end frame still fits). Opt out with auto_frame:false.
 //   focus_parts: ["pcm"] or time-keyed [[u, ["cell7"]|null], ...] — isolate visibility only;
 //     they do not reframe the camera. Cell-module context under a PCM/BMS focus
-//     stays dimmed but opaque (not hidden). Other non-focus parts fade to 0.
+//     is washed toward cream (desat / lift / fade) so it stays below the hero
+//     in local contrast, or hidden for the whole block if the 1.2× ratio cannot
+//     be met. Other non-focus parts fade to 0.
 //   timeline.alive_skip_cell_emit: opt-in so heat-runaway actions own cell glow (no 0.55 wash).
 //   push_in_start_s=1, push_in_end_s=2.2, push_in_amount=0.16 (slow dolly after ~1s in-use; last frame stays first)
 //   frame_dolly (1.22 house default: pull back so the focus sits above the caption band)
@@ -648,7 +650,7 @@ function remapBuriedCellHeat(p, parts) {
 // angle block from the union of assembled + exploded + slid states.
 const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
 const FILL_LO = 1.14, FILL_HI = 1.32, FILL_AIM = 1.20;
-const ENGINE_REV = 'product-frame-presets-v1';
+const ENGINE_REV = 'ghost-contrast-tune-v1';
 const CAPTION_TOP = 1282 / 1920;          // caption band starts at y 1282 of 1920
 const CAPTION_MARGIN = 24 / 1920;         // keep product this far above the band
 const CAPTION_FIT = CAPTION_TOP - CAPTION_MARGIN;
@@ -1612,6 +1614,7 @@ function ensureBlockFrames(S, parts, p) {
   }
   p._cam_plan.blocks = blocks;
   assertPlanAxesAligned(S, parts, p);
+  tuneFocusGhostContrast(S, parts, p);
 }
 
 function safePixelBox(W, H) {
@@ -2872,6 +2875,217 @@ function dimPart(q, shade) {
   });
 }
 
+const CREAM_RGB = [244 / 255, 239 / 255, 228 / 255];
+const CREAM_U8 = [244, 239, 228];
+const SOLID_DIST = 155;
+const GHOST_LO = 48;
+const FOCUS_GHOST_RATIO = 1.2;
+const CAPTION_CLIP_Y = 0.64;
+
+function washContextPart(q, amount) {
+  // Recede non-focus parts toward the cream studio: desaturate, lift, fade.
+  // Darkening toward black (the old dim) raised cream-distance and made
+  // context look more "solid" than the hero.
+  if (!q || !q.holder) return;
+  const a = Math.max(0, Math.min(1, amount == null ? 0 : amount));
+  const cream = new THREE.Color(CREAM_RGB[0], CREAM_RGB[1], CREAM_RGB[2]);
+  const lift = 0.28 + 0.62 * a;
+  const satKeep = 1 - 0.80 * a;
+  const opacity = 1 - 0.78 * a;
+  q.holder.visible = true;
+  q._smokeAmt = 0;
+  (q.mats || []).forEach((m, j) => {
+    if (!m) return;
+    if (m.userData && m.userData.heatHalo) { m.visible = false; return; }
+    const src = (q.col0 && q.col0[j]) ? q.col0[j] : m.color;
+    const col = src.clone();
+    const lum = 0.2126 * col.r + 0.7152 * col.g + 0.0722 * col.b;
+    col.setRGB(
+      col.r * satKeep + lum * (1 - satKeep),
+      col.g * satKeep + lum * (1 - satKeep),
+      col.b * satKeep + lum * (1 - satKeep),
+    );
+    col.lerp(cream, lift);
+    m.color.copy(col);
+    m.opacity = Math.max(0.06, opacity);
+    m.transparent = m.opacity < 0.98;
+    m.depthWrite = m.opacity > 0.88;
+    m.needsUpdate = true;
+  });
+}
+
+function isolateNeedsContrastTune(beat) {
+  const names = beat && (beat.focus || beat.names);
+  if (!Array.isArray(names) || !names.length) return false;
+  return names.some(n => /^(pcm|bms|pcb)$/i.test(n || '')) || names.some(n => /_close/i.test(n || ''));
+}
+
+function dilateMask(mask, W, H, r) {
+  const out = new Uint8Array(mask);
+  if (!(r > 0)) return out;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (!mask[y * W + x]) continue;
+      const y0 = Math.max(0, y - r), y1 = Math.min(H - 1, y + r);
+      const x0 = Math.max(0, x - r), x1 = Math.min(W - 1, x + r);
+      for (let yy = y0; yy <= y1; yy++) {
+        for (let xx = x0; xx <= x1; xx++) out[yy * W + xx] = 1;
+      }
+    }
+  }
+  return out;
+}
+
+function measureFocusGhostContrast(S) {
+  if (!S || !S.renderer || !S.W || !S.H) return { sc: 0, gc: 0, solidN: 0, ghostN: 0, ratio: Infinity };
+  if (typeof S.render === 'function') S.render();
+  else S.renderer.render(S.scene, S.camera);
+  const gl = S.renderer.getContext();
+  const W = S.W, H = S.H;
+  const buf = new Uint8Array(W * H * 4);
+  gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+  const cap = Math.floor(H * CAPTION_CLIP_Y);
+  const solid = new Uint8Array(W * H);
+  const ghost0 = new Uint8Array(W * H);
+  const luma = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) {
+    const imgY = H - 1 - y;
+    for (let x = 0; x < W; x++) {
+      const si = (y * W + x) * 4;
+      const di = imgY * W + x;
+      const r = buf[si], g = buf[si + 1], b = buf[si + 2];
+      luma[di] = (r + g + b) / 3;
+      if (imgY >= cap) continue;
+      const dist = Math.abs(r - CREAM_U8[0]) + Math.abs(g - CREAM_U8[1]) + Math.abs(b - CREAM_U8[2]);
+      if (dist > SOLID_DIST) solid[di] = 1;
+      else if (dist > GHOST_LO) ghost0[di] = 1;
+    }
+  }
+  const halo = dilateMask(solid, W, H, 1);
+  let solidN = 0, ghostN = 0, sSum = 0, sSq = 0, gSum = 0, gSq = 0;
+  for (let i = 0; i < solid.length; i++) {
+    if (solid[i]) {
+      solidN += 1; sSum += luma[i]; sSq += luma[i] * luma[i];
+    } else if (ghost0[i] && !halo[i]) {
+      ghostN += 1; gSum += luma[i]; gSq += luma[i] * luma[i];
+    }
+  }
+  const sc = solidN ? Math.sqrt(Math.max(0, sSq / solidN - (sSum / solidN) ** 2)) : 0;
+  const gc = ghostN ? Math.sqrt(Math.max(0, gSq / ghostN - (gSum / ghostN) ** 2)) : 0;
+  const ratio = (ghostN >= 80 && gc > 1e-6) ? (sc / gc) : Infinity;
+  return { sc, gc, solidN, ghostN, ratio };
+}
+
+function posePartsForBeat(parts, p, beat, lastIdx) {
+  const assembled = beat.idx === 0 || beat.idx === lastIdx;
+  const gK = assembled ? 0 : (((p.timeline && p.timeline.ghost_scale) != null) ? p.timeline.ghost_scale : 0.35);
+  (parts || []).forEach(q => {
+    if (!q.holder) return;
+    q.holder.position.set(
+      q.pos[0] + q.ex[0] * gK,
+      q.pos[1] + q.ex[1] * gK,
+      q.pos[2] + q.ex[2] * gK,
+    );
+    q.holder.rotation.set(q.rot[0], q.rot[1], q.rot[2], 'ZYX');
+    q.holder.visible = !q._absorbed;
+  });
+  if (!assembled) applyPcbPresentForBeat(parts, beat);
+  (parts || []).forEach(q => { if (q.holder) q.holder.updateWorldMatrix(true, true); });
+}
+
+function hideBlockContext(p, beat, parts) {
+  const focus = new Set((beat && beat.focus) || []);
+  const hide = [];
+  visibleAllowForBeat(beat, parts).forEach(nm => { if (!focus.has(nm)) hide.push(nm); });
+  const beats = (p._cam_plan && p._cam_plan.beats) || [];
+  for (const b of beats) {
+    if (b.block_id !== beat.block_id) continue;
+    const cur = new Set(b.hide_overflow_parts || []);
+    hide.forEach(n => cur.add(n));
+    b.hide_overflow_parts = [...cur];
+  }
+  return hide;
+}
+
+function measureBeatFocusGhost(S, parts, p, beat, lastIdx) {
+  posePartsForBeat(parts, p, beat, lastIdx);
+  p._cam_beat = beat;
+  applyBlockFrame(S, p);
+  applyIsolateVisibility(S, parts, p);
+  return measureFocusGhostContrast(S);
+}
+
+function beatsOverlappingWindow(p, beats) {
+  const w = p && p.window;
+  if (!w || !Array.isArray(w)) return beats.slice();
+  return beats.filter(b => (b.u1 > w[0] + 1e-6) && (b.u0 < w[1] - 1e-6));
+}
+
+function tuneFocusGhostContrast(S, parts, p) {
+  if (!p || !p._cam_plan || p.auto_frame === false) return;
+  const beats = p._cam_plan.beats || [];
+  const lastIdx = beats.length - 1;
+  const targets = beatsOverlappingWindow(p, beats).filter(isolateNeedsContrastTune);
+  if (!targets.length) return;
+  if (!p._cam_plan.ghost_tune) p._cam_plan.ghost_tune = { amount: 0, hide: false };
+  const savedBeat = p._cam_beat;
+  const cam = S.camera;
+  const savedCam = {
+    pos: cam.position.clone(), quat: cam.quaternion.clone(),
+    up: cam.up.clone(), fov: cam.fov,
+  };
+  const saves = savePartXforms(parts);
+  const steps = [0, 0.25, 0.45, 0.65, 0.85];
+  const issues = [];
+  try {
+    for (const beat of targets) {
+      let ok = false;
+      let last = null;
+      p._cam_plan.ghost_tune.hide = false;
+      for (const amt of steps) {
+        p._cam_plan.ghost_tune.amount = amt;
+        last = measureBeatFocusGhost(S, parts, p, beat, lastIdx);
+        beat.focus_contrast = Math.round(last.sc * 10) / 10;
+        beat.ghost_contrast = Math.round(last.gc * 10) / 10;
+        beat.ghost_n = last.ghostN;
+        beat.focus_ghost_ratio = last.ratio === Infinity ? null : Math.round(last.ratio * 100) / 100;
+        if (last.solidN < 80) continue;
+        if (last.ratio >= FOCUS_GHOST_RATIO - 1e-6) { ok = true; break; }
+      }
+      if (!ok) {
+        const hidden = hideBlockContext(p, beat, parts);
+        p._cam_plan.ghost_tune.hide = true;
+        p._cam_plan.ghost_tune.hidden = hidden;
+        last = measureBeatFocusGhost(S, parts, p, beat, lastIdx);
+        beat.focus_contrast = Math.round(last.sc * 10) / 10;
+        beat.ghost_contrast = Math.round(last.gc * 10) / 10;
+        beat.ghost_n = last.ghostN;
+        beat.focus_ghost_ratio = last.ratio === Infinity ? null : Math.round(last.ratio * 100) / 100;
+        beat.ghost_hidden = true;
+        if (last.solidN >= 80 && last.ratio < FOCUS_GHOST_RATIO - 1e-6) {
+          const who = (beat.focus || ['isolate']).join('+');
+          issues.push(`${who}: focus contrast ${last.sc.toFixed(1)} < ${FOCUS_GHOST_RATIO}× ghost ${last.gc.toFixed(1)} (hidden context)`);
+        } else {
+          ok = true;
+        }
+      }
+      void ok;
+    }
+  } finally {
+    restorePartXforms(parts, saves);
+    p._cam_beat = savedBeat;
+    cam.position.copy(savedCam.pos);
+    cam.quaternion.copy(savedCam.quat);
+    cam.up.copy(savedCam.up);
+    cam.fov = savedCam.fov;
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld(true);
+  }
+  if (issues.length) {
+    throw new Error('assembly: plan focus contrast failed: ' + issues.join('; '));
+  }
+}
+
 function applyIsolateVisibility(S, parts, p) {
   const beat = p._cam_beat;
   const names = beat && beat.focus;
@@ -2946,8 +3160,9 @@ function applyIsolateVisibility(S, parts, p) {
     // so the board reads large on a filled silhouette, not a cream void.
     if (pcbFocus && isCellModuleName(nm)) {
       const hideSet = new Set((beat && beat.hide_overflow_parts) || []);
-      if (hideSet.has(nm)) { hidePart(q); continue; }
-      dimPart(q, 0.48);
+      const tune = (p._cam_plan && p._cam_plan.ghost_tune) || {};
+      if (hideSet.has(nm) || tune.hide) { hidePart(q); continue; }
+      washContextPart(q, tune.amount || 0);
       continue;
     }
     if (beat && Array.isArray(beat.hide_overflow_parts) && beat.hide_overflow_parts.includes(nm)) {

@@ -1716,6 +1716,25 @@ def silhouette_is_changing(label, stats_rows=None):
     return bool(glows) and (max(glows) - min(glows) > 0.008)
 
 
+def _dilate_bool(mask, radius=1):
+    """Binary dilate a 2D bool mask by ``radius`` pixels (no OpenCV)."""
+    import numpy as np
+    if radius <= 0:
+        return mask
+    out = np.array(mask, copy=True)
+    h, w = mask.shape
+    for dy in range(-radius, radius + 1):
+        for dx in range(-radius, radius + 1):
+            if dx == 0 and dy == 0:
+                continue
+            y0, y1 = max(0, dy), min(h, h + dy)
+            x0, x1 = max(0, dx), min(w, w + dx)
+            sy0, sy1 = max(0, -dy), min(h, h - dy)
+            sx0, sx1 = max(0, -dx), min(w, w - dx)
+            out[y0:y1, x0:x1] |= mask[sy0:sy1, sx0:sx1]
+    return out
+
+
 def focus_dominance_issues(im, label=""):
     """Fail when the isolate focus is not the highest-contrast, largest solid region."""
     from PIL import Image
@@ -1742,6 +1761,12 @@ def focus_dominance_issues(im, label=""):
         why.append(
             f"{label} focus unoccluded area {solid_n} < ghost area {ghost_n}"
         )
+    # The hero's anti-aliased silhouette is a cream-blend ring with high
+    # luma std. That is not context — drop the 1px solid halo before
+    # comparing (a lone board on cream must not fail against its own rim).
+    halo = _dilate_bool(solid, 1)
+    ghost = ghost & ~halo
+    ghost_n = int(ghost.sum())
     luma = arr.mean(-1)
     sc = float(luma[solid].std()) if solid_n else 0.0
     gc = float(luma[ghost].std()) if ghost_n else 0.0

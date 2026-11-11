@@ -1279,6 +1279,30 @@ def test_inplane_caption_and_focus_gates():
     why = focus_dominance_issues(hid, "pcm_hold")
     assert why and any("unoccluded" in w or "readable" in w for w in why), why
 
+    # A lone board on cream must not fail against its own 1px cream-blend
+    # rim (that ring is anti-aliasing, not context).
+    board = Image.new("RGB", (400, 700), cream)
+    ImageDraw.Draw(board).rectangle((90, 110, 310, 400), fill=(50, 70, 55))
+    arr = __import__("numpy").array(board)
+    # paint a 1px 50/50 lerp ring around the rectangle
+    for y in range(109, 402):
+        for x in range(89, 312):
+            inside = 90 <= x <= 310 and 110 <= y <= 400
+            near = 89 <= x <= 311 and 109 <= y <= 401
+            if near and not inside:
+                arr[y, x] = (arr[y, x].astype("float32") * 0.5 + __import__("numpy").array(cream, dtype="float32") * 0.5)
+    board = Image.fromarray(arr.astype("uint8"))
+    assert focus_dominance_issues(board, "pcm_hold") == [], focus_dominance_issues(board, "pcm_hold")
+
+    # A separate high-contrast washed veil next to the board still fails.
+    busy = board.copy()
+    d = ImageDraw.Draw(busy)
+    for i, x0 in enumerate(range(20, 70, 6)):
+        fill = (215, 211, 202) if i % 2 == 0 else (198, 194, 184)
+        d.rectangle((x0, 80, x0 + 5, 380), fill=fill)
+    why2 = focus_dominance_issues(busy, "pcm_hold")
+    assert any("contrast" in w or "unoccluded" in w for w in why2), why2
+
 
 def test_thumbnail_halo_from_compose():
     from PIL import Image, ImageDraw
