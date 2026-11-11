@@ -97,6 +97,8 @@ def run(mp4, dur_range=(45, 90), lufs=(-15.5, -12.5), caption_report=None, short
         em = encoded_motion_check(
             mp4, spans, angles=angles, home_angle=home,
             work_dir=_P3(mp4).with_name(_P3(mp4).stem + "_encoded_motion"),
+            beats=beats if camera_plan else None,
+            plan_center=(camera_plan or {}).get("center"),
         )
         c["encoded_motion_ok"] = bool(em.get("ok"))
         extra["encoded_motion"] = em

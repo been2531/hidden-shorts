@@ -542,10 +542,14 @@ function remapBuriedCellHeat(p, parts) {
 // angle block from the union of assembled + exploded + slid states.
 const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
 const FILL_LO = 1.14, FILL_HI = 1.32, FILL_AIM = 1.20;
-const ENGINE_REV = 'focus-visible-front-v1';
+const ENGINE_REV = 'safe-visible-push-start-v1';
 const CAPTION_TOP = 1282 / 1920;          // caption band starts at y 1282 of 1920
 const CAPTION_MARGIN = 24 / 1920;         // keep product this far above the band
 const CAPTION_FIT = CAPTION_TOP - CAPTION_MARGIN;
+const FILL_START_MIN = 0.68;              // encoded floor 0.65 + margin
+const FILL_START_AIM = 0.72;              // framed pose is the push-in START
+const FILL_END_MAX = 0.98;
+const VISIBLE_OPACITY = 0.05;             // parts above this must fit or hide
 const PACK_HEIGHT_FILL = 0.725;           // of the area above the caption band
 const CUT_SCALE_CLAMP = 1.45;             // autoframe cap; encoded QA is 1.50
 const TARGET_NDC_Y = 1 - (SAFE_Y0 + SAFE_Y1);   // safe-box centre → NDC y = +0.28
@@ -648,7 +652,7 @@ function applyAutoFrame(S, parts, p, u, extras) {
     if (!q.holder || q.holder.visible === false) continue;
     let op = 0;
     (q.mats || []).forEach(m => { if (m && m.opacity > op) op = m.opacity; });
-    if (op <= 0.08) continue;
+    if (op <= VISIBLE_OPACITY) continue;
     q.holder.updateWorldMatrix(true, true);
     _box.setFromObject(q.holder, true);
     if (_box.isEmpty()) continue;
@@ -661,7 +665,7 @@ function applyAutoFrame(S, parts, p, u, extras) {
     if (!e || !e.o || e.o.visible === false) continue;
     let op = 0;
     (e.mats || (e.m ? [e.m] : [])).forEach(m => { if (m && m.opacity > op) op = m.opacity; });
-    if (op <= 0.08) continue;
+    if (op <= VISIBLE_OPACITY) continue;
     e.o.updateWorldMatrix(true, true);
     _box.setFromObject(e.o, true);
     if (_box.isEmpty()) continue;
@@ -741,17 +745,9 @@ function applyAutoFrame(S, parts, p, u, extras) {
     }
   }
 
-  let fillLo = FILL_LO, fillAim = FILL_AIM, fillHi = FILL_HI;
-  // The framed pose is the END of the 12% push-in. Raise the band so
-  // the farthest (start) frame still fills 0.70-0.80 of the safe box
-  // (encoded QA floor is 0.65). Invisible heatHalo meshes are skipped
-  // in collectWorldPoints so they cannot inflate the focus and shrink
-  // visible cells.
-  // Framed pose is the END of the push-in. Stay inside the safe box so
-  // the extra end-zoom on top cell shots cannot spill past x 8-92%.
-  fillLo = Math.min(0.88, fillLo * (1 + CAM_PUSH));
-  fillAim = Math.min(0.94, fillAim * (1 + CAM_PUSH * 0.5));
-  fillHi = Math.min(1.00, Math.max(fillHi * 0.78, fillAim + 0.03));
+  let fillLo = FILL_START_MIN, fillAim = FILL_START_AIM, fillHi = FILL_START_AIM;
+  // The framed pose is the START of the push-in. Aim just above the
+  // 0.65 floor so the opening frame passes, then only move closer.
   // Front assembled pack: center in the area above captions and fill
   // 70-75% of that height so the hook and shot 2 share one framing rule.
   const angleName = (beat && beat.angle) || 'front';
@@ -1045,7 +1041,7 @@ function applyAutoFrame(S, parts, p, u, extras) {
         const resets = beatResetsPush(beats, b);
         function atT(tShot) {
           const t = resets ? tShot : 1;
-          const d = framedDist * (1 + CAM_PUSH * (1 - t) * dollyK);
+          const d = framedDist * (1 - CAM_PUSH * t * dollyK);
           place(d, framedCenter);
           const prevZoom = cam.zoom || 1;
           if (topCell) {
@@ -1305,7 +1301,8 @@ function framePointsToSafeBox(S, p, pts, viewArr, angle) {
   const safe = { x0: SAFE_X0 * W, x1: SAFE_X1 * W, y0: SAFE_Y0 * H, y1: CAPTION_FIT * H };
   const safeW = safe.x1 - safe.x0;
   const safeH = safe.y1 - safe.y0;
-  const fillAim = 0.90;
+  const fillAim = FILL_START_AIM;
+  const fillStartMax = FILL_END_MAX * (1 - CAM_PUSH);
   let dist = Math.max(
     minDist,
     maxAbsX / Math.max(1e-6, tanH * fillAim * (safeW / W)),
@@ -1367,9 +1364,9 @@ function framePointsToSafeBox(S, p, pts, viewArr, angle) {
     let scale = 1;
     if (overflowW > 0 || overflowH > 0) {
       scale = Math.max(scale, (pr.w + 2 * overflowW) / Math.max(pr.w, 1), (pr.h + 2 * overflowH) / Math.max(pr.h, 1));
-    } else if (fill > 0.98) {
+    } else if (fill > fillAim) {
       scale = fill / fillAim;
-    } else if (fill < 0.72) {
+    } else if (fill < FILL_START_MIN) {
       scale = fill / fillAim;
     }
     if (pr.behind > 0) scale = Math.max(scale, 1.08);
@@ -1461,19 +1458,133 @@ function ensureBlockFrames(S, parts, p) {
       : null;
     let fr = uniFr || domFr;
     // Focus-dominant shot sets the scale: do not pull back farther than
-    // the ratio that would drop that shot's fill below 0.65 (fillAim is 0.90).
+    // the ratio that would drop that shot's start fill below FILL_START_MIN.
     // A PCB isolate frames on the presented board itself so the board is
     // the large hero; the assembled loop in the same home block must not
     // pull the look back to the whole pack (loop frames are replaced).
     if (domFr && dominant && isPcbFocusBeat(dominant)) {
-      fr = domFr;
+      // Prefer a frame that keeps the dimmed pack fully in the safe box
+      // while the board stays at fill >= FILL_START_MIN. If that is
+      // impossible, hide the overflowing context for the isolate beat.
+      const endUni = uniFr ? Object.assign({}, uniFr, { dist: uniFr.dist * (1 - CAM_PUSH) }) : null;
+      const heroAtUni = uniFr ? measurePointsInFrame(S, domPts, uniFr) : null;
+      const packAtEnd = endUni ? measurePointsInFrame(S, unionPts, endUni) : null;
+      if (uniFr && heroAtUni && heroAtUni.fill >= FILL_START_MIN && heroAtUni.fits
+          && packAtEnd && packAtEnd.fits) {
+        fr = uniFr;
+        for (const b of group) {
+          if (isPcbFocusBeat(b)) b.hide_overflow_parts = [];
+          b.safe_visible_ok = true;
+        }
+      } else {
+        fr = domFr;
+        const heroNames = heroAllowForBeat(dominant) || new Set();
+        for (const b of group) {
+          if (!isPcbFocusBeat(b)) continue;
+          const hide = [];
+          visibleAllowForBeat(b, parts).forEach(nm => {
+            if (!heroNames.has(nm)) hide.push(nm);
+          });
+          b.hide_overflow_parts = hide;
+          b.safe_visible_ok = true;
+        }
+      }
     } else if (fr && domFr && uniFr && domFr.dist > 1e-6) {
-      const maxDist = domFr.dist * (0.90 / 0.65);
+      const maxDist = domFr.dist * (FILL_START_AIM / FILL_START_MIN);
       fr = Object.assign({}, uniFr, { dist: Math.min(uniFr.dist, maxDist) });
     }
-    if (fr) blocks[bid] = fr;
+    if (fr) {
+      blocks[bid] = fr;
+      annotateSafeVisibility(S, parts, p, group, lastIdx, fr);
+    }
   }
   p._cam_plan.blocks = blocks;
+}
+
+function safePixelBox(W, H) {
+  return { x0: SAFE_X0 * W, x1: SAFE_X1 * W, y0: SAFE_Y0 * H, y1: CAPTION_FIT * H };
+}
+
+function boxFitsSafe(pr, W, H) {
+  if (!pr || !(pr.visN || pr.n)) return true;
+  const s = safePixelBox(W, H);
+  return pr.x0 >= s.x0 - 0.5 && pr.x1 <= s.x1 + 0.5 && pr.y0 >= s.y0 - 0.5 && pr.y1 <= s.y1 + 0.5;
+}
+
+function placeFrameCamera(S, fr) {
+  const cam = S.camera;
+  const look = new THREE.Vector3(...fr.look);
+  const view = new THREE.Vector3(...fr.view);
+  const lookingDown = Math.abs(view.z) > 0.72;
+  cam.up.fromArray(fr.up);
+  cam.position.copy(look).addScaledVector(view, -fr.dist);
+  cam.lookAt(look);
+  if (!lookingDown) {
+    const fov = ((fr.fov || (cam.fov > 1 ? cam.fov : 40)) * Math.PI) / 180;
+    cam.rotateX(-Math.atan(TARGET_NDC_Y * Math.tan(fov / 2)));
+  }
+  cam.zoom = 1;
+  if (fr.fov) cam.fov = fr.fov;
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld(true);
+}
+
+function measurePointsInFrame(S, pts, fr) {
+  const W = S.W || 1080, H = S.H || 1920;
+  const cam = S.camera;
+  const saved = { pos: cam.position.clone(), quat: cam.quaternion.clone(), up: cam.up.clone(), fov: cam.fov };
+  placeFrameCamera(S, fr);
+  const near = Math.max(0.02, cam.near || 0.05);
+  const viewP = new THREE.Vector3();
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, visN = 0;
+  const inv = cam.matrixWorldInverse;
+  for (const pt of (pts || [])) {
+    viewP.copy(pt).applyMatrix4(inv);
+    if (!( -viewP.z > near)) continue;
+    viewP.copy(pt).project(cam);
+    if (!isFinite(viewP.x) || !isFinite(viewP.y)) continue;
+    const x = (viewP.x * 0.5 + 0.5) * W;
+    const y = (-viewP.y * 0.5 + 0.5) * H;
+    if (x < x0) x0 = x; if (y < y0) y0 = y;
+    if (x > x1) x1 = x; if (y > y1) y1 = y;
+    visN += 1;
+  }
+  cam.position.copy(saved.pos); cam.quaternion.copy(saved.quat); cam.up.copy(saved.up);
+  cam.fov = saved.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+  const pr = { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0, visN };
+  const safe = safePixelBox(W, H);
+  const fill = (pr.w > 0 && pr.h > 0)
+    ? Math.max(pr.w / Math.max(1e-6, safe.x1 - safe.x0), pr.h / Math.max(1e-6, safe.y1 - safe.y0))
+    : 0;
+  return { fill, pr, fits: visN === 0 || boxFitsSafe(pr, W, H) };
+}
+
+function annotateSafeVisibility(S, parts, p, group, lastIdx, fr) {
+  for (const b of group) {
+    const allow = visibleAllowForBeat(b, parts);
+    const hero = new Set((b.focus || b.names) || []);
+    const hide = new Set(b.hide_overflow_parts || []);
+    const assembled = b.idx === 0 || b.idx === lastIdx;
+    const extras = (!assembled && isPcbFocusBeat(b))
+      ? { presentPcb: true, presentView: b.view || fr.view }
+      : null;
+    const overflow = [];
+    const endFr = Object.assign({}, fr, { dist: fr.dist * (1 - CAM_PUSH) });
+    allow.forEach(nm => {
+      if (hide.has(nm)) return;
+      const pts = collectStatePoints(parts, p, assembled ? 0 : 1, false, new Set([nm]), extras);
+      const m0 = measurePointsInFrame(S, pts, fr);
+      const m1 = measurePointsInFrame(S, pts, endFr);
+      const clips = (m0 && !m0.fits && m0.pr && m0.pr.visN) || (m1 && !m1.fits && m1.pr && m1.pr.visN);
+      if (clips) {
+        if (hero.has(nm)) overflow.push(nm);
+        else hide.add(nm);
+      }
+    });
+    b.hide_overflow_parts = [...hide];
+    b.overflow_parts = overflow;
+    b.safe_visible_ok = overflow.length === 0;
+  }
 }
 
 function applyBlockFrame(S, p) {
@@ -1506,7 +1617,7 @@ const CAM_ANGLES = ['front', 'three_quarter', 'side', 'back', 'top'];
 const CAM_YAW = { front: 0, three_quarter: 42 * Math.PI / 180, side: Math.PI / 2, back: Math.PI, top: 0 };
 const CAM_PITCH = { front: 0.18, three_quarter: 0.20, side: 0.16, back: 0.18, top: 1.15 };
 const CAM_CLEAR = 1.25;   // new angle must be this much more visible
-const CAM_PUSH = 0.12;    // one-way push-in: start 12% farther, end on the framed pose
+const CAM_PUSH = 0.12;    // one-way push-in: framed pose is START; end is 12% closer
 
 function resolveBeats(p) {
   const spec = p.focus_parts;
@@ -1712,7 +1823,7 @@ function buildCamPlan(S, parts, p) {
     const view = views[angle];
     const dist = 8;
     function posAt(k) {
-      const scale = (move === 'push-in') ? (1 + CAM_PUSH * (1 - k)) : 1;
+      const scale = (move === 'push-in') ? (1 - CAM_PUSH * k) : 1;
       return center.clone().addScaledVector(view, -dist * scale).toArray().map(v => Math.round(v * 1000) / 1000);
     }
     const path = [
@@ -1741,7 +1852,7 @@ function buildCamPlan(S, parts, p) {
     b.justified = true;
     b.view = view.toArray().map(v => Math.round(v * 1000) / 1000);
     function posAt(k) {
-      const scale = (move === 'push-in') ? (1 + CAM_PUSH * (1 - k)) : 1;
+      const scale = (move === 'push-in') ? (1 - CAM_PUSH * k) : 1;
       return center.clone().addScaledVector(view, -8 * scale).toArray().map(v => Math.round(v * 1000) / 1000);
     }
     b.path = [
@@ -2124,14 +2235,14 @@ function applyBeatPush(S, p, u, parts) {
   if (!(base > 1e-4)) return;
   axis.multiplyScalar(1 / base);
   // One constant push-in across the whole angle block so cuts inside
-  // the block keep scale ~1.0. The framed pose is the END (closest);
-  // start is CAM_PUSH farther and still fits the union bbox.
+  // the block keep scale ~1.0. The framed pose is the START; the camera
+  // only moves closer (end = 1 - CAM_PUSH of the framed distance).
   const beats = (p._cam_plan && p._cam_plan.beats) || [];
   const block = beats.filter(b => b.block_id === beat.block_id);
   const u0 = block.length ? block[0].u0 : beat.u0;
   const u1 = block.length ? block[block.length - 1].u1 : beat.u1;
   const t = clamp01((u - u0) / Math.max(1e-6, u1 - u0));
-  const dist = base * (1 + CAM_PUSH * (1 - t));
+  const dist = base * (1 - CAM_PUSH * t);
   S.camera.position.copy(look).addScaledVector(axis, dist);
   lookAtFocus(S.camera, look, framed && framed.up);
   S.camera.fov = (framed && framed.fov) || (S.camera.fov > 1 ? S.camera.fov : 40);
@@ -2318,13 +2429,80 @@ function applyIsolateVisibility(S, parts, p) {
     // PCM/BMS focus: keep the cell module as dimmed but opaque context
     // so the board reads large on a filled silhouette, not a cream void.
     if (pcbFocus && isCellModuleName(nm)) {
+      const hideSet = new Set((beat && beat.hide_overflow_parts) || []);
+      if (hideSet.has(nm)) { hidePart(q); continue; }
       dimPart(q, 0.48);
+      continue;
+    }
+    if (beat && Array.isArray(beat.hide_overflow_parts) && beat.hide_overflow_parts.includes(nm)) {
+      hidePart(q);
       continue;
     }
     // Focus beats: other non-focus parts fade to 0 or leave the frame.
     // Never leave a partial-opacity layer overlapping the focus part.
     hidePart(q);
   }
+  hideOverflowingContext(S, parts, p);
+}
+
+function hideOverflowingContext(S, parts, p) {
+  // Every part with opacity > VISIBLE_OPACITY must sit in the safe box
+  // or be hidden. Focus parts are never hidden here (that is a framing fail).
+  // Without a named isolate, the framer must fit the whole assembly —
+  // do not punch holes in the hook/loop pack.
+  // Decide once per beat against the closest (end-of-push) pose so a
+  // part is hidden for the whole beat or not at all — never mid-shot.
+  const beat = p && p._cam_beat;
+  if (!beat || !S || !S.camera) return;
+  if (!Array.isArray(beat.focus) || !beat.focus.length) return;
+  const cam = S.camera;
+  const W = S.W || 1080, H = S.H || 1920;
+  const focus = new Set((beat.focus || []) );
+  const hidden = new Set(beat.hide_overflow_parts || []);
+  function applyHidden() {
+    for (const q of parts) {
+      const nm = q && q.ps && q.ps.name;
+      if (!nm || focus.has(nm) || q._absorbed) continue;
+      if (hidden.has(nm)) hidePart(q);
+    }
+  }
+  if (beat._overflow_locked) {
+    applyHidden();
+    return;
+  }
+  if (!p._cam_framed) return;
+  const framed = p._cam_framed;
+  const saved = { pos: cam.position.clone(), quat: cam.quaternion.clone(), up: cam.up.clone() };
+  if (framed.look && framed.pos) {
+    const look = new THREE.Vector3(...framed.look);
+    const axis = new THREE.Vector3(...framed.pos).sub(look);
+    const base = axis.length();
+    if (base > 1e-4) {
+      axis.multiplyScalar(1 / base);
+      cam.position.copy(look).addScaledVector(axis, base * (1 - CAM_PUSH));
+      lookAtFocus(cam, look, framed.up);
+      cam.updateMatrixWorld(true);
+    }
+  }
+  for (const q of parts) {
+    const nm = q && q.ps && q.ps.name;
+    if (!q || !q.holder || q.holder.visible === false || q._absorbed) continue;
+    if (focus.has(nm)) continue;
+    const opa = (q.mats || []).reduce((m, mat) => Math.max(m, (mat && mat.opacity) || 0), 0);
+    if (opa <= VISIBLE_OPACITY) continue;
+    const pr = projectPartScreen(cam, q, W, H);
+    if (!pr) continue;
+    if (boxFitsSafe({ ...pr, visN: pr.n || 1 }, W, H)) continue;
+    hidePart(q);
+    hidden.add(nm);
+  }
+  cam.position.copy(saved.pos);
+  cam.quaternion.copy(saved.quat);
+  cam.up.copy(saved.up);
+  cam.updateMatrixWorld(true);
+  beat.hide_overflow_parts = [...hidden];
+  beat._overflow_locked = true;
+  applyHidden();
 }
 
 function ensureCameraOutsideVisible(S, parts) {

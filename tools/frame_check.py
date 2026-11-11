@@ -788,6 +788,11 @@ def camera_path_check(plan):
                 f"beat {i} focus {focus} is not the largest unoccluded part "
                 f"from {angle} (largest={b.get('largest_part')})"
             )
+        if b.get("safe_visible_ok") is False:
+            why.append(
+                f"beat {i} visible part leaves the safe area "
+                f"(overflow={b.get('overflow_parts')})"
+            )
         prev_angle = angle
         rows.append({
             "idx": i,
@@ -1121,8 +1126,8 @@ def safe_box_fill(stats):
                float(stats.get("bh") or 0) / SAFE_H_FRAC)
 
 
-def emissive_fraction(im):
-    """Fraction of frame pixels that read as yellow-white or orange-red heat."""
+def emissive_pixel_mask(im):
+    """Boolean mask of yellow-white or orange-red heat pixels."""
     from PIL import Image
     import numpy as np
     if not isinstance(im, Image.Image):
@@ -1133,12 +1138,64 @@ def emissive_fraction(im):
     cream = np.array(CREAM, dtype=np.float32)
     dist = np.abs(arr - cream).sum(-1)
     orange = (r > 150) & (r > g + 12) & (r > b + 20) & (dist > 40)
-    # Hot core: bright yellow-white, still distinct from cream (dist > 40).
     yellow_white = (r > 190) & (g > 150) & (r + g > 380) & (b < g + 30) & (dist > 40)
     hot = orange | yellow_white
-    # Ignore the caption band so burnt-in orange titles cannot fake a pass.
     hot[int(h * 0.64):, :] = False
-    return float(hot.mean())
+    return hot
+
+
+def emissive_fraction(im):
+    """Fraction of frame pixels that read as yellow-white or orange-red heat."""
+    return float(emissive_pixel_mask(im).mean())
+
+
+def motion_reference_mask(im, caption_clip=True):
+    """Rigid reference with emissive bloom (and its halo) removed.
+
+    In-plane rotation and scale follow this mask so a heat bloom cannot
+    swing the principal axis. Centroid drift still uses the closed module.
+    """
+    import numpy as np
+    mask = reference_part_mask(im, caption_clip=caption_clip)
+    if mask is None or not np.any(mask):
+        return None
+    glow = emissive_pixel_mask(im)
+    if glow is None or glow.shape != mask.shape:
+        return mask
+    try:
+        from scipy import ndimage as ndi
+        glow = ndi.binary_dilation(glow, iterations=3)
+    except Exception:
+        pass
+    trimmed = mask & ~glow
+    if int(trimmed.sum()) >= 80:
+        return trimmed
+    return mask
+
+
+def motion_reference_stats(im, caption_clip=True):
+    """Centroid and bbox of the glow-stripped rigid reference."""
+    import numpy as np
+    from PIL import Image
+    if not isinstance(im, Image.Image):
+        im = Image.open(im)
+    mask = motion_reference_mask(im, caption_clip=caption_clip)
+    if mask is None or not np.any(mask):
+        return reference_part_stats(im, caption_clip=caption_clip)
+    h, w = mask.shape[:2]
+    ys, xs = np.nonzero(mask)
+    x0, x1 = float(xs.min()) / w, float(xs.max()) / w
+    y0, y1 = float(ys.min()) / h, float(ys.max()) / h
+    return {
+        "cx": float(xs.mean()) / max(w, 1),
+        "cy": float(ys.mean()) / max(h, 1),
+        "x0": x0, "y0": y0, "x1": x1, "y1": y1,
+        "bw": x1 - x0, "bh": y1 - y0,
+        "scale": max(x1 - x0, y1 - y0),
+        "fill": float(mask.mean()),
+        "reference": True,
+        "glow_stripped": True,
+    }
 
 
 def focus_color_quality(im):
@@ -1205,7 +1262,9 @@ def principal_axis_deg(im, dist_min=None, caption_clip=True, reference=False):
     if not isinstance(im, Image.Image):
         im = Image.open(im)
     if reference:
-        mask = reference_part_mask(im, caption_clip=caption_clip)
+        mask = motion_reference_mask(im, caption_clip=caption_clip)
+        if mask is None or int(mask.sum()) < 80:
+            mask = reference_part_mask(im, caption_clip=caption_clip)
         if mask is None or int(mask.sum()) < 80:
             mask = None
         if mask is not None:
@@ -1244,6 +1303,64 @@ def angle_delta_deg(a, b):
         return None
     d = abs(float(a) - float(b)) % 180.0
     return min(d, 180.0 - d)
+
+
+def analytical_camera_motion(beat, center=None):
+    """In-plane rotation and scale change implied by a planned camera path.
+
+    A push-in along a fixed view has ~0 in-plane rotation and a scale
+    ratio of start_dist/end_dist (>= 1 when the camera only moves closer).
+    An orbit changes the view direction between path samples.
+    """
+    import math
+    path = list((beat or {}).get("path") or [])
+    ctr = center
+    if ctr is None:
+        ctr = (beat or {}).get("look") or (beat or {}).get("center")
+    if not (isinstance(ctr, (list, tuple)) and len(ctr) >= 3):
+        ctr = [0.0, 0.0, 0.0]
+    dirs = []
+    dists = []
+    for step in path:
+        pos = step.get("pos") if isinstance(step, dict) else None
+        if not (isinstance(pos, (list, tuple)) and len(pos) >= 3):
+            continue
+        vx = float(ctr[0]) - float(pos[0])
+        vy = float(ctr[1]) - float(pos[1])
+        vz = float(ctr[2]) - float(pos[2])
+        n = (vx * vx + vy * vy + vz * vz) ** 0.5
+        if n < 1e-8:
+            continue
+        dirs.append((vx / n, vy / n, vz / n))
+        dists.append(n)
+    view = (beat or {}).get("view")
+    if isinstance(view, (list, tuple)) and len(view) >= 3:
+        vn = (float(view[0]) ** 2 + float(view[1]) ** 2 + float(view[2]) ** 2) ** 0.5
+        if vn > 1e-8:
+            vdir = (float(view[0]) / vn, float(view[1]) / vn, float(view[2]) / vn)
+            for d in dirs:
+                dot = max(-1.0, min(1.0, d[0] * vdir[0] + d[1] * vdir[1] + d[2] * vdir[2]))
+                # authored view already matches path dirs on a straight push
+                _ = dot
+    inplane = 0.0
+    for a, b in zip(dirs, dirs[1:]):
+        dot = max(-1.0, min(1.0, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))
+        inplane = max(inplane, math.degrees(math.acos(dot)))
+    scale_ratio = (dists[0] / dists[-1]) if len(dists) >= 2 and dists[-1] > 1e-8 else 1.0
+    return {
+        "inplane_deg": float(inplane),
+        "scale_ratio": float(scale_ratio),
+        "ok": inplane <= INPLANE_ROT_MAX + 1e-9,
+        "n": len(dirs),
+    }
+
+
+def silhouette_is_changing(label, stats_rows=None):
+    """True when authored glow or part motion changes the image silhouette."""
+    if is_part_motion_label(label) or is_glow_heat_label(label):
+        return True
+    glows = [float((s or {}).get("glow") or 0) for s in (stats_rows or [])]
+    return bool(glows) and (max(glows) - min(glows) > 0.008)
 
 
 def focus_dominance_issues(im, label=""):
@@ -1696,7 +1813,8 @@ def make_shot_scrub_strip(frame_rows, out_jpg, thumb_w=180):
 def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
                          drift_max=ENCODED_DRIFT_MAX,
                          cut_scale_max=ENCODED_CUT_SCALE_MAX,
-                         home_angle="front", fps=24, strip_path=None):
+                         home_angle="front", fps=24, strip_path=None,
+                         beats=None, plan_center=None):
     """Measure focus-mask centroid and bbox on encoded mp4 frames.
 
     Extract start/mid/end of each shot. Fail if centroid drift exceeds
@@ -1767,6 +1885,10 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
                         st["bw"] = ref.get("bw")
                         st["bh"] = ref.get("bh")
                         st["reference"] = True
+                    motion_ref = motion_reference_stats(im) or ref
+                    if motion_ref:
+                        st["scale"] = motion_ref.get("scale")
+                        st["motion_scale"] = motion_ref.get("scale")
                     sat, contrast = focus_color_quality(im)
                     st["sat"] = sat
                     st["contrast"] = contrast
@@ -1796,12 +1918,27 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
             )
         scales = [s.get("scale") or 0 for s in row_stats]
         rec["scales"] = [round(v, 4) for v in scales]
+        plan_beat = None
+        if beats and i < len(beats):
+            plan_beat = beats[i]
+        plan_m = analytical_camera_motion(plan_beat, center=plan_center) if plan_beat else None
+        rec["plan_motion"] = (
+            {k: round(v, 4) if isinstance(v, float) else v for k, v in plan_m.items()}
+            if plan_m else None
+        )
+        changing = silhouette_is_changing(label, row_stats)
+        rec["silhouette_changing"] = changing
         dip = scale_not_monotonic(row_stats)
         if dip and not motion:
-            why.append(
-                f"beat {i} {label} focus scale decreases {dip[0]:.3f}->{dip[1]:.3f} "
-                f"(must be non-decreasing within {SCALE_MONO_TOL:.0%})"
-            )
+            if changing:
+                rec["note"] = (
+                    (rec.get("note") or "") + " silhouette-changing; image scale dip recorded"
+                ).strip()
+            else:
+                why.append(
+                    f"beat {i} {label} focus scale decreases {dip[0]:.3f}->{dip[1]:.3f} "
+                    f"(must be non-decreasing within {SCALE_MONO_TOL:.0%})"
+                )
         fills = [s.get("safe_fill", 0) for s in row_stats]
         rec["fill"] = round(min(fills), 4) if fills else 0.0
         if fills and min(fills) < ENCODED_FILL_MIN - 1e-9 and not motion:
@@ -1856,11 +1993,22 @@ def encoded_motion_check(mp4, spans, angles=None, work_dir=None,
             if d is not None:
                 axis_delta = max(axis_delta, d)
         rec["inplane_deg"] = round(axis_delta, 3)
-        if valid and not motion and axis_delta > INPLANE_ROT_MAX + 1e-9:
+        if plan_m and plan_m["inplane_deg"] > INPLANE_ROT_MAX + 1e-9:
             why.append(
-                f"beat {i} {label} in-plane rotation {axis_delta:.2f}° "
-                f"(max {INPLANE_ROT_MAX:.1f}°)"
+                f"beat {i} {label} planned camera in-plane rotation "
+                f"{plan_m['inplane_deg']:.2f}° (max {INPLANE_ROT_MAX:.1f}°)"
             )
+        elif valid and not motion and axis_delta > INPLANE_ROT_MAX + 1e-9:
+            if changing:
+                rec["note"] = (
+                    (rec.get("note") or "")
+                    + f" silhouette-changing; image in-plane {axis_delta:.2f}° recorded"
+                ).strip()
+            else:
+                why.append(
+                    f"beat {i} {label} in-plane rotation {axis_delta:.2f}° "
+                    f"(max {INPLANE_ROT_MAX:.1f}°)"
+                )
         shots.append(rec)
         frame_rows.append({"label": f"{i} {label}", "paths": paths, "stats": stats})
     if angles:

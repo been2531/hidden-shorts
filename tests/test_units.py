@@ -546,6 +546,85 @@ def test_camera_path_check():
     ]}
     assert camera_path_check(shown)["ok"]
 
+    clip = {"home_angle": "front", "beats": [
+        {"idx": 0, "angle": "front", "move": "static", "justified": True, "path": [],
+         "focus": ["pcm"], "focus_visible_ok": True, "largest_part": "pcm",
+         "safe_visible_ok": False, "overflow_parts": ["cell0", "cell1"]},
+    ]}
+    cv = camera_path_check(clip)
+    assert not cv["ok"] and any("safe area" in w for w in cv["why"]), cv
+
+
+def test_glow_masked_motion_ignores_bloom():
+    """Emissive bloom must not swing the measured principal axis."""
+    from PIL import Image, ImageDraw, ImageFilter
+    from tools.frame_check import (
+        principal_axis_deg, angle_delta_deg, emissive_pixel_mask,
+    )
+    cream = (244, 239, 228)
+    dark = (36, 38, 42)
+
+    def make(glow_size):
+        im = Image.new("RGB", (200, 360), cream)
+        d = ImageDraw.Draw(im)
+        # Tall dark rail — the rigid body under measurement.
+        d.rectangle((88, 70, 112, 250), fill=dark)
+        if glow_size:
+            # Off-axis orange/yellow bloom that would rotate a full silhouette.
+            cx, cy = 130, 90
+            r = glow_size
+            d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 88, 18))
+            inner = max(4, r // 2)
+            d.ellipse((cx - inner, cy - inner, cx + inner, cy + inner), fill=(255, 230, 120))
+            im = im.filter(ImageFilter.GaussianBlur(radius=2))
+            # Re-paint the rail so blur does not eat the core.
+            d = ImageDraw.Draw(im)
+            d.rectangle((88, 70, 112, 250), fill=dark)
+        return im
+
+    a = make(18)
+    b = make(55)
+    # Glow is present and grows, so an unmasked silhouette should swing.
+    raw_a = principal_axis_deg(a, caption_clip=False, reference=False)
+    raw_b = principal_axis_deg(b, caption_clip=False, reference=False)
+    assert angle_delta_deg(raw_a, raw_b) > 1.0, (raw_a, raw_b)
+    assert emissive_pixel_mask(b).sum() > emissive_pixel_mask(a).sum()
+
+    # After masking glow, the rail axis must stay put.
+    ref_a = principal_axis_deg(a, caption_clip=False, reference=True)
+    ref_b = principal_axis_deg(b, caption_clip=False, reference=True)
+    assert angle_delta_deg(ref_a, ref_b) <= 1.0, (ref_a, ref_b)
+
+
+def test_analytical_camera_motion():
+    """In-plane rotation is read from the planned camera path, not pixels."""
+    from tools.frame_check import analytical_camera_motion
+    push = {
+        "look": [0.0, 0.0, 2.0],
+        "view": [0.0, -1.0, 0.0],
+        "path": [
+            {"t": 0.0, "pos": [0.0, -10.0, 2.0]},
+            {"t": 0.5, "pos": [0.0, -9.4, 2.0]},
+            {"t": 1.0, "pos": [0.0, -8.8, 2.0]},
+        ],
+    }
+    m = analytical_camera_motion(push, center=[0.0, 0.0, 2.0])
+    assert m["ok"], m
+    assert m["inplane_deg"] < 0.1, m
+    assert m["scale_ratio"] > 1.02, m
+
+    orbit = {
+        "look": [0.0, 0.0, 0.0],
+        "path": [
+            {"t": 0.0, "pos": [8.0, 0.0, 2.0]},
+            {"t": 0.5, "pos": [5.657, 5.657, 2.0]},
+            {"t": 1.0, "pos": [0.0, 8.0, 2.0]},
+        ],
+    }
+    o = analytical_camera_motion(orbit, center=[0.0, 0.0, 0.0])
+    assert not o["ok"], o
+    assert o["inplane_deg"] > 1.0, o
+
 
 def test_camera_render_check():
     from tools.frame_check import camera_render_check
