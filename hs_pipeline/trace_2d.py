@@ -24,6 +24,7 @@ Output contract: assets/2d/<topic>/parts.json (+ trace_report.json with every
 measurement, the mask stats and what was bridged/assumed).
 """
 from __future__ import annotations
+import math
 
 import json
 import math
@@ -199,8 +200,82 @@ def trace(photo: Path, template_name: str, out_dir: Path, hints: dict | None = N
     res = tpl.build(feats, crop, ROOT, hints or {}, obj=obj, skin=skin)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "parts.json").write_text(json.dumps(res["parts"], indent=1))
+    iou = silhouette_iou(out_dir / "parts.json", res["map"], obj, skin, tpl.SILHOUETTE)
+    edge_fit = outline_fit(out_dir / "parts.json", res["map"], obj, skin, tpl.EDGE_FIT_PARTS)
     report = {"photo": str(photo), "template": template_name, "crop": crop, "features_px": feats,
               "notes": notes + res.get("notes", []), "map": res["map"], "holdout": res.get("holdout"),
-              "mask_px": int(obj.sum()), "mate_px": int(mate.sum())}
+              "mask_px": int(obj.sum()), "mate_px": int(mate.sum()), "silhouette_iou": iou, "edge_fit": edge_fit}
     (out_dir / "trace_report.json").write_text(json.dumps(report, indent=1))
     return {"parts": out_dir / "parts.json", "report": report, "opening_real": res["opening_real"]}
+
+
+def silhouette_iou(parts_path, wmap, obj, skin, part_ids):
+    """Independent registration check: the drawn housing parts rasterised back
+    into photo crop px vs the photo's object mask (hand-occluded pixels are
+    excluded from both: unknown there)."""
+    from PIL import ImageDraw
+    from flat2d.scene import Scene
+    sc = Scene(Path(parts_path))
+    s, (tx, ty) = wmap["s"], wmap["t"]
+    H, W = obj.shape
+    im = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(im)
+    for it in sc.items(sc.defaults):
+        if it["id"] not in part_ids:
+            continue
+        for g, closed in it["geo"]:
+            pts = [((x - tx) / s, (y - ty) / s) for x, y in g]
+            if len(pts) > 2:
+                d.polygon(pts, fill=255)
+    drawn = np.asarray(im) > 0
+    from scipy import ndimage as nd
+    known = ~nd.binary_dilation(skin, iterations=4)
+    a, b = drawn & known, obj & known
+    inter, union = (a & b).sum(), (a | b).sum()
+    return round(float(inter / max(1, union)), 4)
+
+
+def outline_fit(parts_path, wmap, obj, skin, part_ids, tol_w=0.015, world_w=1000.0):
+    """Independent registration check that does NOT reuse the traced points:
+    every drawn outline sample of the housing parts is compared with the
+    nearest silhouette edge of the photo mask (world units / W).  Samples
+    whose edge is unobservable are excluded with a stated reason: next to a
+    hand (occluded) or with dark housing on both sides (an interior seam,
+    e.g. handle bottom against the dark lever plate: the mask has no edge)."""
+    from flat2d.scene import Scene, resample
+    from scipy import ndimage as nd
+    sc = Scene(Path(parts_path))
+    s, (tx, ty) = wmap["s"], wmap["t"]
+    H, W = obj.shape
+    filled = nd.binary_fill_holes(nd.binary_closing(obj, iterations=2))
+    edge = filled ^ nd.binary_erosion(filled)
+    dt = nd.distance_transform_edt(~edge)
+    near_skin = nd.binary_dilation(skin, iterations=8)
+    out = {}
+    for it in sc.items(sc.defaults):
+        if it["id"] not in part_ids:
+            continue
+        g = np.asarray(it["geo"][0][0], float)
+        P = resample(np.vstack([g, g[:1]]), 3.0)
+        ds, occl, seam = [], 0, 0
+        for i in range(len(P) - 1):
+            (x, y), (x2, y2) = P[i], P[i + 1]
+            px, py = (x - tx) / s, (y - ty) / s
+            ix, iy = int(round(px)), int(round(py))
+            if not (0 <= ix < W and 0 <= iy < H):
+                continue
+            if near_skin[iy, ix]:
+                occl += 1
+                continue
+            nx, ny = -(y2 - y), (x2 - x)
+            n = math.hypot(nx, ny) or 1.0
+            a = [(int(round(px + k * nx / n * 7)), int(round(py + k * ny / n * 7))) for k in (-1, 1)]
+            if all(0 <= u < W and 0 <= v < H and filled[v, u] for u, v in a):
+                seam += 1
+                continue
+            ds.append(dt[iy, ix] * s / world_w)
+        ds = np.asarray(ds) if ds else np.zeros(1)
+        out[it["id"]] = {"n": int(len(ds)), "occluded": occl, "seam": seam,
+                         "p50_w": round(float(np.median(ds)), 4), "p90_w": round(float(np.percentile(ds, 90)), 4),
+                         "within_tol": round(float((ds <= tol_w).mean()), 3)}
+    return out

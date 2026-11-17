@@ -1,0 +1,690 @@
+{
+ "format": "hs_parts2d_v1",
+ "topic": "fuel_nozzle",
+ "world": [
+  1000,
+  1778
+ ],
+ "license": {
+  "license": "CC0",
+  "author": "Hidden Systems (original vector drawing)",
+  "title": "Fuel nozzle automatic shut-off, schematic cross-section",
+  "source": "assets/2d/fuel_nozzle/parts.json",
+  "credit_required": false
+ },
+ "note": "Simplified schematic after US 2,582,195 / US 3,757,834 (latch balls, latch pin, diaphragm) and OPW/Husky docs; proportions illustrative. | housing traced from the opening photo; internals placed by the template (trace_2d).",
+ "vars": {
+  "open": 1,
+  "trip": 0,
+  "unlatch": 0,
+  "vac": 0,
+  "flow": 1,
+  "air": 1,
+  "level": 900,
+  "_one": 1,
+  "vfront": 0
+ },
+ "parts": [
+  {
+   "id": "tank",
+   "kind": "path",
+   "style": "vessel",
+   "z": -3,
+   "path": "M 569.2 780.0 L 829.2 780.0 L 829.2 708.0 L 903.2 708.0 L 903.2 780.0 L 931.2 780.0 L 931.2 1150.0 L 569.2 1150.0 Z"
+  },
+  {
+   "id": "tank_fuel",
+   "kind": "rect",
+   "style": "fluid",
+   "fluid": "fuel",
+   "z": -2,
+   "box": [
+    575.16,
+    786,
+    925.16,
+    1144
+   ],
+   "clip_below_var": "level",
+   "surface": true,
+   "opacity": {
+    "var": "_one",
+    "lo": 0.5,
+    "hi": 0.5
+   },
+   "impact": {
+    "x": 876.2,
+    "var": "flow"
+   }
+  },
+  {
+   "id": "hose",
+   "kind": "tube",
+   "style": "rubber",
+   "z": 0,
+   "path": "M 218.0 517.0 C 138.0 517.0 17.6 607.8 -42.4 617.8",
+   "w": 76
+  },
+  {
+   "id": "hose_bore",
+   "kind": "tube",
+   "style": "fluid",
+   "fluid": "fuel",
+   "z": 1,
+   "path": "M 224.0 517.0 C 138.0 517.0 17.6 607.8 -42.4 617.8",
+   "w": 46,
+   "opacity": {
+    "var": "_one",
+    "lo": 0.85,
+    "hi": 0.85
+   }
+  },
+  {
+   "id": "guard",
+   "kind": "tube",
+   "style": "cut",
+   "z": 1,
+   "path": "M 156.4 672.4 Q 152.4 796.8 206.8 792.8 L 428.0 714.6 Q 563.6 708.6 573.6 683.2",
+   "w": 20
+  },
+  {
+   "id": "body",
+   "kind": "path",
+   "style": "cut",
+   "z": 2,
+   "path": "M 226.4 461.0 L 226.4 461.0 L 416.8 382.3 L 432.2 381.2 L 436.4 374.2 L 475.6 377.0 L 482.6 388.2 L 495.2 389.6 L 533.0 384.0 L 549.8 449.8 L 566.6 455.4 L 596.0 486.2 L 624.0 500.2 L 631.0 494.6 L 635.2 514.2 L 682.8 531.0 L 684.2 539.4 L 684.2 556.2 L 629.6 657.0 L 573.6 689.2 L 517.6 587.0 L 226.4 573.0 Z"
+  },
+  {
+   "id": "spout",
+   "kind": "tube",
+   "style": "cut",
+   "z": 2,
+   "path": "M 684.2 539.4 Q 849.2 545.4 866.2 661.7 L 874.2 902.0",
+   "w": 40.5
+  },
+  {
+   "id": "c_inlet",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 3,
+   "box": [
+    222.0,
+    529.6,
+    363.6,
+    554.9
+   ]
+  },
+  {
+   "id": "c_lower",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 3,
+   "box": [
+    360.4,
+    523.0,
+    467.8,
+    567.0
+   ],
+   "r": 8
+  },
+  {
+   "id": "c_seat",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 3,
+   "box": [
+    389.7,
+    512.1,
+    438.5,
+    525.2
+   ]
+  },
+  {
+   "id": "c_upper",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 3,
+   "box": [
+    360.4,
+    467.0,
+    467.8,
+    514.3
+   ],
+   "r": 8
+  },
+  {
+   "id": "c_main",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 3,
+   "box": [
+    467.8,
+    524.4,
+    587.0,
+    553.3
+   ]
+  },
+  {
+   "id": "c_venturi",
+   "kind": "path",
+   "style": "cavity",
+   "z": 3,
+   "path": "M 584.7 524.4 L 607.8 534.8 L 620.6 534.8 L 643.7 525.5 L 686.5 525.5 L 686.5 553.3 L 643.7 553.3 L 620.6 544 L 607.8 544 L 584.7 553.3 Z"
+  },
+  {
+   "id": "c_spout",
+   "kind": "tube",
+   "style": "cavity",
+   "z": 3,
+   "path": "M 684.2 539.4 Q 849.2 545.4 866.2 661.7 L 874.2 902.0",
+   "w": 27.5
+  },
+  {
+   "id": "c_vac_pass",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 3,
+   "box": [
+    610.7,
+    542.9,
+    617.7,
+    621.5
+   ]
+  },
+  {
+   "id": "c_chamber",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 3,
+   "box": [
+    568.5,
+    619.2,
+    642.5,
+    647.0
+   ],
+   "r": 6
+  },
+  {
+   "id": "c_bore",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 3,
+   "box": [
+    591.6,
+    645.8,
+    618.3,
+    678.2
+   ]
+  },
+  {
+   "id": "c_sense_body",
+   "kind": "tube",
+   "style": "cavity",
+   "z": 3,
+   "path": "M 670.3 546.9 L 670.3 632 L 642.5 632",
+   "w": 10
+  },
+  {
+   "id": "f_up_inlet",
+   "kind": "rect",
+   "style": "fluid",
+   "fluid": "fuel",
+   "z": 4,
+   "box": [
+    222.0,
+    529.6,
+    363.6,
+    554.9
+   ],
+   "opacity": {
+    "var": "_one",
+    "lo": 0.85,
+    "hi": 0.85
+   }
+  },
+  {
+   "id": "f_up_lower",
+   "kind": "rect",
+   "style": "fluid",
+   "fluid": "fuel",
+   "z": 4,
+   "box": [
+    360.4,
+    523.0,
+    467.8,
+    567.0
+   ],
+   "r": 8,
+   "opacity": {
+    "var": "_one",
+    "lo": 0.85,
+    "hi": 0.85
+   }
+  },
+  {
+   "id": "f_seat",
+   "kind": "rect",
+   "style": "fluid",
+   "fluid": "fuel",
+   "z": 4,
+   "box": [
+    389.7,
+    512.1,
+    438.5,
+    525.2
+   ],
+   "opacity": {
+    "var": "flow",
+    "lo": 0.12,
+    "hi": 0.85
+   }
+  },
+  {
+   "id": "f_upper",
+   "kind": "rect",
+   "style": "fluid",
+   "fluid": "fuel",
+   "z": 4,
+   "box": [
+    360.4,
+    467.0,
+    467.8,
+    514.3
+   ],
+   "r": 8,
+   "opacity": {
+    "var": "flow",
+    "lo": 0.12,
+    "hi": 0.85
+   }
+  },
+  {
+   "id": "f_main",
+   "kind": "rect",
+   "style": "fluid",
+   "fluid": "fuel",
+   "z": 4,
+   "box": [
+    467.8,
+    524.4,
+    587.0,
+    553.3
+   ],
+   "opacity": {
+    "var": "flow",
+    "lo": 0.12,
+    "hi": 0.85
+   }
+  },
+  {
+   "id": "f_venturi",
+   "kind": "path",
+   "style": "fluid",
+   "fluid": "fuel",
+   "z": 4,
+   "path": "M 584.7 524.4 L 607.8 534.8 L 620.6 534.8 L 643.7 525.5 L 686.5 525.5 L 686.5 553.3 L 643.7 553.3 L 620.6 544 L 607.8 544 L 584.7 553.3 Z",
+   "opacity": {
+    "var": "flow",
+    "lo": 0.12,
+    "hi": 0.85
+   }
+  },
+  {
+   "id": "f_spout",
+   "kind": "tube",
+   "style": "fluid",
+   "fluid": "fuel",
+   "z": 4,
+   "path": "M 684.2 539.4 Q 849.2 545.4 866.2 661.7 L 874.2 902.0",
+   "w": 27.5,
+   "opacity": {
+    "var": "flow",
+    "lo": 0.12,
+    "hi": 0.85
+   }
+  },
+  {
+   "id": "f_vac_pass",
+   "kind": "rect",
+   "style": "fluid",
+   "z": 4,
+   "box": [
+    610.7,
+    542.9,
+    617.7,
+    621.5
+   ],
+   "color": {
+    "var": "vac",
+    "from": "air",
+    "to": "vacuum"
+   },
+   "opacity": {
+    "var": "_one",
+    "lo": 0.55,
+    "hi": 0.55
+   }
+  },
+  {
+   "id": "f_chamber",
+   "kind": "rect",
+   "style": "fluid",
+   "z": 4,
+   "box": [
+    568.5,
+    619.2,
+    642.5,
+    647.0
+   ],
+   "r": 6,
+   "color": {
+    "var": "vac",
+    "from": "air",
+    "to": "vacuum"
+   },
+   "opacity": {
+    "var": "vac",
+    "lo": 0.32,
+    "hi": 0.8
+   },
+   "glow": true
+  },
+  {
+   "id": "f_sense_body",
+   "kind": "tube",
+   "style": "fluid",
+   "z": 4,
+   "path": "M 670.3 546.9 L 670.3 632 L 642.5 632",
+   "w": 6,
+   "color": {
+    "var": "vac",
+    "from": "air",
+    "to": "vacuum"
+   },
+   "opacity": {
+    "var": "_one",
+    "lo": 0.6,
+    "hi": 0.6
+   }
+  },
+  {
+   "id": "sense_tube",
+   "kind": "tube",
+   "style": "metal",
+   "z": 5,
+   "path": "M 669.2 539.4 L 684.2 539.4 Q 849.2 545.4 866.2 661.7 L 872.7 880.0",
+   "w": 12,
+   "offset": 9.4
+  },
+  {
+   "id": "f_sense_tube",
+   "kind": "tube",
+   "style": "fluid",
+   "z": 6,
+   "path": "M 669.2 539.4 L 684.2 539.4 Q 849.2 545.4 866.2 661.7 L 872.7 880.0",
+   "w": 5,
+   "offset": 9.4,
+   "color": {
+    "var": "vac",
+    "from": "air",
+    "to": "vacuum"
+   },
+   "opacity": {
+    "var": "_one",
+    "lo": 0.75,
+    "hi": 0.75
+   }
+  },
+  {
+   "id": "tip_hole",
+   "kind": "circle",
+   "style": "key",
+   "z": 9,
+   "c": [
+    856.1,
+    882
+   ],
+   "r": 7
+  },
+  {
+   "id": "spring",
+   "kind": "spring",
+   "style": "line",
+   "z": 6,
+   "p0": [
+    414.1,
+    468.1
+   ],
+   "p1": [
+    414.1,
+    489.0
+   ],
+   "coils": 5,
+   "w": 47.2,
+   "move_end": [
+    {
+     "var": "open",
+     "base": 1,
+     "dy": -16.48
+    }
+   ],
+   "stroke": {
+    "w": 5,
+    "color": "metal_fill"
+   }
+  },
+  {
+   "id": "poppet",
+   "kind": "rect",
+   "style": "metal",
+   "z": 7,
+   "box": [
+    370.2,
+    489.0,
+    458.1,
+    497.8
+   ],
+   "r": 4,
+   "move": [
+    {
+     "var": "open",
+     "base": 1,
+     "dy": -16.48
+    }
+   ]
+  },
+  {
+   "id": "stem",
+   "kind": "rect",
+   "style": "metal",
+   "z": 6,
+   "box": [
+    404.3,
+    497.8,
+    411.3,
+    702.5
+   ],
+   "move": [
+    {
+     "var": "open",
+     "base": 1,
+     "dy": -16.48
+    }
+   ]
+  },
+  {
+   "id": "plunger",
+   "kind": "rect",
+   "style": "metal",
+   "z": 6,
+   "box": [
+    595.1,
+    651.6,
+    614.8,
+    709.5
+   ],
+   "move": [
+    {
+     "var": "trip",
+     "dy": 20.83
+    }
+   ]
+  },
+  {
+   "id": "ball_l",
+   "kind": "circle",
+   "style": "metal",
+   "z": 7,
+   "c": [
+    594.5,
+    662.0
+   ],
+   "r": 7,
+   "move": [
+    {
+     "var": "unlatch",
+     "dx": 4.63
+    },
+    {
+     "var": "trip",
+     "dy": 20.83
+    }
+   ]
+  },
+  {
+   "id": "ball_r",
+   "kind": "circle",
+   "style": "metal",
+   "z": 7,
+   "c": [
+    615.4,
+    662.0
+   ],
+   "r": 7,
+   "move": [
+    {
+     "var": "unlatch",
+     "dx": -4.63
+    },
+    {
+     "var": "trip",
+     "dy": 20.83
+    }
+   ]
+  },
+  {
+   "id": "pin",
+   "kind": "path",
+   "style": "metal",
+   "z": 8,
+   "path": "M 602.1 645.8 L 607.8 645.8 L 607.8 662 L 604.9 669 L 602.1 662 Z",
+   "move": [
+    {
+     "var": "vac",
+     "dy": -8.1
+    }
+   ]
+  },
+  {
+   "id": "lever",
+   "kind": "path",
+   "style": "metal",
+   "z": 8,
+   "path": "M 615.7 697.9 L 615.7 711.8 Q 615.7 718.7 605.8 718.7 L 274.6 722.2 Q 261.4 722.2 261.4 714.1 L 266.4 704.8 L 327.6 702.5 Z",
+   "move": [
+    {
+     "var": "open",
+     "base": 1,
+     "rot": 6.36,
+     "pivot": [
+      604.9,
+      705.4
+     ]
+    },
+    {
+     "var": "trip",
+     "dy": 20.83
+    }
+   ]
+  },
+  {
+   "id": "pivot",
+   "kind": "circle",
+   "style": "metal",
+   "z": 9,
+   "c": [
+    604.9,
+    705.4
+   ],
+   "r": 7,
+   "move": [
+    {
+     "var": "trip",
+     "dy": 20.83
+    }
+   ]
+  },
+  {
+   "id": "diaphragm",
+   "kind": "path",
+   "style": "key",
+   "z": 9,
+   "path": "M 568.5 645.8 Q 604.9 645.8 641.4 645.8",
+   "morph": {
+    "var": "vac",
+    "path": "M 568.5 645.8 Q 604.9 629.6 641.4 645.8"
+   },
+   "stroke": {
+    "w": 7,
+    "color": "key"
+   },
+   "glow": true
+  },
+  {
+   "id": "v_front",
+   "kind": "tube",
+   "style": "fluid",
+   "z": 7,
+   "path": "M 856.1 882.0 L 863.3 880.3 L 863.1 874.3 L 862.9 868.3 L 862.8 862.3 L 862.6 856.3 L 862.4 850.3 L 862.2 844.3 L 862.1 838.3 L 861.9 832.3 L 861.7 826.3 L 861.5 820.2 L 861.3 814.2 L 861.2 808.2 L 861.0 802.2 L 860.8 796.2 L 860.6 790.2 L 860.4 784.2 L 860.3 778.2 L 860.1 772.2 L 859.9 766.2 L 859.7 760.2 L 859.6 754.2 L 859.4 748.2 L 859.2 742.2 L 859.0 736.2 L 858.8 730.2 L 858.7 724.2 L 858.5 718.2 L 858.3 712.2 L 858.1 706.2 L 857.9 700.2 L 857.8 694.2 L 857.6 688.2 L 857.4 682.2 L 857.2 676.2 L 857.0 670.2 L 856.9 664.7 L 856.2 659.5 L 855.1 653.9 L 854.0 648.5 L 852.4 643.2 L 850.7 637.7 L 848.8 632.5 L 846.5 627.4 L 844.3 622.4 L 841.6 617.7 L 838.6 612.8 L 835.6 608.3 L 832.1 603.9 L 828.7 599.6 L 824.9 595.8 L 820.8 591.8 L 816.7 588.2 L 812.2 584.8 L 807.8 581.4 L 803.2 578.5 L 798.1 575.6 L 793.4 572.8 L 788.3 570.5 L 783.0 568.0 L 777.9 565.8 L 772.5 563.9 L 766.9 562.0 L 761.6 560.3 L 756.0 558.8 L 750.3 557.3 L 744.8 556.0 L 739.1 554.9 L 733.2 553.8 L 727.6 552.8 L 721.9 552.1 L 716.0 551.4 L 710.1 550.7 L 704.4 550.1 L 698.6 549.7 L 692.6 549.3 L 686.8 549.0 L 681.1 548.8 L 675.2 548.8 L 669.2 548.8 L 670.3 553.3 L 670.3 632.0 L 642.5 632.0 L 614.2 632.0",
+   "w": 7,
+   "progress_var": "vfront",
+   "head": true,
+   "fluid": "vacuum",
+   "glow": true,
+   "note": "signal front: hole blocked -> low pressure reaches the diaphragm chamber (visual metaphor, see story visual_notes)"
+  }
+ ],
+ "flows": [
+  {
+   "id": "fuel",
+   "path": "M -72.4 627.8 L 178.0 517.0 L 236.7 542.3 L 376.7 543.9 L 427.1 534.0 L 427.1 505.5 L 463.0 492.8 L 466.7 538.8 L 584.7 538.8 L 614.2 539.4 L 683.0 539.4 L 684.2 539.4 L 707.0 540.8 L 728.3 543.4 L 748.1 547.0 L 766.4 551.8 L 783.2 557.8 L 798.4 564.8 L 812.2 573.0 L 824.4 582.3 L 835.2 592.7 L 844.4 604.2 L 852.1 616.9 L 858.3 630.7 L 863.0 645.6 L 866.2 661.7 L 874.2 902.0 L 877.2 1000.0 L 880.2 1142.0",
+   "color": "fuel",
+   "rate_var": "flow",
+   "speed": 520,
+   "spacing": 30,
+   "hide_below_var": "level",
+   "size": 1.0,
+   "streak": 2.8
+  },
+  {
+   "id": "air",
+   "path": "M 822.1 886.0 L 856.1 882.0 L 863.3 880.3 L 863.1 874.3 L 862.9 868.3 L 862.8 862.3 L 862.6 856.3 L 862.4 850.3 L 862.2 844.3 L 862.1 838.3 L 861.9 832.3 L 861.7 826.3 L 861.5 820.2 L 861.3 814.2 L 861.2 808.2 L 861.0 802.2 L 860.8 796.2 L 860.6 790.2 L 860.4 784.2 L 860.3 778.2 L 860.1 772.2 L 859.9 766.2 L 859.7 760.2 L 859.6 754.2 L 859.4 748.2 L 859.2 742.2 L 859.0 736.2 L 858.8 730.2 L 858.7 724.2 L 858.5 718.2 L 858.3 712.2 L 858.1 706.2 L 857.9 700.2 L 857.8 694.2 L 857.6 688.2 L 857.4 682.2 L 857.2 676.2 L 857.0 670.2 L 856.9 664.7 L 856.2 659.5 L 855.1 653.9 L 854.0 648.5 L 852.4 643.2 L 850.7 637.7 L 848.8 632.5 L 846.5 627.4 L 844.3 622.4 L 841.6 617.7 L 838.6 612.8 L 835.6 608.3 L 832.1 603.9 L 828.7 599.6 L 824.9 595.8 L 820.8 591.8 L 816.7 588.2 L 812.2 584.8 L 807.8 581.4 L 803.2 578.5 L 798.1 575.6 L 793.4 572.8 L 788.3 570.5 L 783.0 568.0 L 777.9 565.8 L 772.5 563.9 L 766.9 562.0 L 761.6 560.3 L 756.0 558.8 L 750.3 557.3 L 744.8 556.0 L 739.1 554.9 L 733.2 553.8 L 727.6 552.8 L 721.9 552.1 L 716.0 551.4 L 710.1 550.7 L 704.4 550.1 L 698.6 549.7 L 692.6 549.3 L 686.8 549.0 L 681.1 548.8 L 675.2 548.8 L 669.2 548.8 L 670.3 553.3 L 670.3 632.0 L 642.5 632.0 L 614.2 632.0 L 614.2 581.1 L 614.2 544.0 L 619.4 539.4 L 654.1 539.4",
+   "color": "air",
+   "rate_var": "air",
+   "speed": 240,
+   "spacing": 20,
+   "size": 0.75,
+   "streak": 1.6
+  }
+ ],
+ "derived_from": {
+  "template": "fuel_nozzle_autoshutoff",
+  "map": {
+   "s": 1.4,
+   "t": [
+    -42.39999999999998,
+    176.8
+   ]
+  },
+  "k_head": 0.578
+ }
+}

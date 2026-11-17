@@ -33,6 +33,9 @@ OLD = {
 KEY = ("hose_joint", "body_back_top", "body_back_bottom", "head_top", "body_top_front", "spout_exit",
        "head_front_lower", "head_bottom_front", "guard_rear_bottom")
 REF = ("filler_mouth", "hose_end", "guard_rear_top")
+# housing parts compared with the photo mask (independent registration check)
+SILHOUETTE = ("body", "guard", "hose", "lever")
+EDGE_FIT_PARTS = ("body", "guard")   # the housing that registers with the photo
 # features that are NOT spline control points: their residual is the honest check
 HOLDOUT = ("head_top", "head_front_lower")
 
@@ -155,7 +158,7 @@ def _outline(obj, skin, feats):
         if not c.any():
             continue
         y = int(np.argmax(c))
-        above = skin[max(0, y - 14):y + 2, x].any()
+        above = skin[max(0, y - 60):y + 2, x].any()   # knuckles can leave a gap above hidden housing
         if above:
             occl.append(x)
         else:

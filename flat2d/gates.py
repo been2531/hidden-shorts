@@ -13,6 +13,7 @@ engine problem (no param can fix it -> root-cause, not retry).
 """
 from __future__ import annotations
 
+import json
 import math
 
 import numpy as np
@@ -31,8 +32,10 @@ def plan_gates_2d(story, scene, plan, style, W, H, line_scale=1.0, cfg=None, fin
     # cause/hook checks apply to the first 2D frame after the peel instead.
     t_real = 0.0
     if (story.get("opening_real") or {}).get("media"):
-        f0 = next((f for f in frames if f.get("real") is None), frames[0])
-        t_real = f0["t"]
+        t_real = next((f for f in frames if f.get("real") is None), frames[0])["t"]
+        # the cause is checked when it ACTS (first chain link / hook event), not under the photo
+        t_c = float((story.get("principle") or {}).get("hook_event_t", t_real))
+        f0 = min(frames, key=lambda f: abs(f["t"] - t_c))
     pose0 = f0["pose"]
     b0 = story["beats"][0]["id"]
     # 1. principle visible at frame 0
@@ -242,6 +245,22 @@ def _real_gates(story, scene, plan, style, W, H, final, root, rows, warn):
     if res > lim:
         bad = ",".join(f"{n}={v:.3f}" for n, (v, role) in table.items() if role == "key" and v > lim)
         why.append(f"qc: beat 0 {b0} opening real misaligned {res:.3f} > {lim:.3f} W ({bad})")
+    # independent check (2D derived from the photo makes anchor residuals ~0 by
+    # construction): drawn housing outline vs the photo's silhouette edges
+    ef = op.get("edge_fit")
+    if ef is None and op.get("trace_report") and root is not None:
+        tr = Path(root) / op["trace_report"]
+        if tr.exists():
+            ef = json.loads(tr.read_text()).get("edge_fit")
+    if ef is not None:
+        rows["opening_real_edge_fit"] = ef
+        for pid in op.get("edge_fit_key", ["body"]):
+            e = ef.get(pid)
+            if e is None or e["p90_w"] > lim or e["within_tol"] < 0.9:
+                why.append(f"qc: beat 0 {b0} opening real edge misfit {pid} "
+                           f"p90 {e and e['p90_w']} W, within {e and e['within_tol']} < 0.90")
+    elif op.get("derived_from_photo"):
+        why.append(f"qc: beat 0 {b0} opening real edge fit missing (derived 2D needs an independent check)")
     # coverage: while visible, the photo crop covers the visible lens area
     quad = real_open.photo_quad_world(op, (pw, ph))
     gap = 0

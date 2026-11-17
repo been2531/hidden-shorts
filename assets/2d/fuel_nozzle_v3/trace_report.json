@@ -1,0 +1,103 @@
+{
+ "photo": "assets/real/hs102_opening_real_gen.jpg",
+ "template": "fuel_nozzle_autoshutoff",
+ "crop": [
+  0,
+  280,
+  720,
+  1000
+ ],
+ "features_px": {
+  "spout_exit": [
+   519.0,
+   259.0
+  ],
+  "filler_mouth": [
+   615.4,
+   307.1
+  ],
+  "hose_joint": [
+   186.0,
+   243.0
+  ],
+  "body_back_top": [
+   192.0,
+   203.0
+  ],
+  "body_back_bottom": [
+   192.0,
+   283.0
+  ],
+  "handle_bottom": [
+   269.8,
+   283.0
+  ],
+  "head_top": [
+   342.0,
+   141.0
+  ],
+  "body_top_front": [
+   484.0,
+   241.0
+  ],
+  "head_front_lower": [
+   480.0,
+   343.0
+  ],
+  "head_bottom_front": [
+   440.0,
+   366.0
+  ],
+  "guard_rear_bottom": [
+   178.0,
+   440.0
+  ],
+  "guard_rear_top": [
+   142.0,
+   354.0
+  ],
+  "guard_front_bottom": [
+   336.0,
+   387.0
+  ],
+  "hose_end": [
+   0.0,
+   315.0
+  ]
+ },
+ "notes": [
+  "hose_joint x from ferrule thin-zone end (26 thin cols)",
+  "HINT hose_joint [186, 243] handle_half 40.0 (auto measure unreliable: metal ferrule + guard merge)",
+  "185 object columns partly occluded by skin (hand); upper envelope bridged there",
+  "body outline traced from the photo mask (22 pts, 143 hand-occluded cols bridged)"
+ ],
+ "map": {
+  "s": 1.4,
+  "t": [
+   -42.39999999999998,
+   176.8
+  ]
+ },
+ "holdout": [],
+ "mask_px": 49702,
+ "mate_px": 25195,
+ "silhouette_iou": 0.5273,
+ "edge_fit": {
+  "guard": {
+   "n": 269,
+   "occluded": 0,
+   "seam": 99,
+   "p50_w": 0.007,
+   "p90_w": 0.0184,
+   "within_tol": 0.792
+  },
+  "body": {
+   "n": 214,
+   "occluded": 123,
+   "seam": 95,
+   "p50_w": 0.0014,
+   "p90_w": 0.007,
+   "within_tol": 0.972
+  }
+ }
+}

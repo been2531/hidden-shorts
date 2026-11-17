@@ -110,11 +110,13 @@ def _key_box(beat, t):
     ks = [[k[0], beat.get("_real_box") if isinstance(k[1], str) else k[1]] + list(k[2:]) for k in beat["cam_keys"]]
     if t is None or t <= ks[0][0]:
         return [float(x) for x in ks[0][1]]
-    for a, b in zip(ks, ks[1:]):
-        if a[0] <= t < b[0]:
-            w = smootherstep((t - a[0]) / (b[0] - a[0]))
-            return [x + (y - x) * w for x, y in zip(a[1], b[1])]
-    return [float(x) for x in ks[-1][1]]
+    # same C1 monotone Hermite as the camera (centre + log size), so the
+    # focus box the gates see is the one the camera is actually framing
+    kk = [(float(k[0]), ((k[1][0] + k[1][2]) / 2, (k[1][1] + k[1][3]) / 2,
+                         math.log(max(1e-3, k[1][2] - k[1][0])), math.log(max(1e-3, k[1][3] - k[1][1])))) for k in ks]
+    cx, cy, lw, lh = hermite_keys(kk, t)
+    w, h = math.exp(lw), math.exp(lh)
+    return [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
 
 
 def hermite_keys(keys, t):
@@ -214,7 +216,46 @@ def burst_pose(a, c, w, F, W, H, ww, u=None):
     return (F[0] - (sx - 0.5) * W / s, F[1] - (sy - 0.5) * H / s, z)
 
 
+def _ref_box(scene: Scene, ref, vars_=None):
+    """{"parts": [...], "pad": px, "pad_y": px?} -> world box from the CURRENT drawing."""
+    if "along" in ref:   # square box centred at fraction u along a part's centreline (e.g. a signal path)
+        import numpy as _np
+        c, L = scene._center[ref["along"]]
+        i = int(_np.searchsorted(L, float(ref["u"]) * L[-1]).clip(0, len(c) - 1))
+        h = float(ref.get("size", 150)) / 2
+        return [round(c[i][0] - h, 1), round(c[i][1] - h, 1), round(c[i][0] + h, 1), round(c[i][1] + h, 1)]
+    bb = scene.bbox(ref["parts"], vars_ or scene.defaults)
+    px, py = float(ref.get("pad", 0)), float(ref.get("pad_y", ref.get("pad", 0)))
+    return [round(bb[0] - px, 1), round(bb[1] - py, 1), round(bb[2] + px, 1), round(bb[3] + py, 1)]
+
+
+def _ref_pt(scene: Scene, ref):
+    bb = scene.bbox([ref["part"]], scene.defaults)
+    fx, fy = ref.get("frac", [0.5, 0.5])
+    return [round(bb[0] + (bb[2] - bb[0]) * fx, 1), round(bb[1] + (bb[3] - bb[1]) * fy, 1)]
+
+
+def resolve_refs(story: dict, scene: Scene) -> dict:
+    """Story geometry may reference PARTS instead of coordinates (frames,
+    camera keys, label anchors, pings), so a re-derived drawing (trace_2d)
+    never needs hand-edited numbers. Resolved in place; idempotent."""
+    for b in story["beats"]:
+        if isinstance(b.get("frame"), dict):
+            b["frame"] = _ref_box(scene, b["frame"])
+        for k in b.get("cam_keys") or []:
+            if isinstance(k[1], dict):
+                k[1] = _ref_box(scene, k[1])
+        lab = b.get("label")
+        if lab and isinstance(lab.get("at"), dict):
+            lab["at"] = _ref_pt(scene, lab["at"])
+    for pg in story.get("pings") or []:
+        if isinstance(pg.get("at"), dict):
+            pg["at"] = _ref_pt(scene, pg["at"])
+    return story
+
+
 def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = None, style=None) -> dict:
+    resolve_refs(story, scene)
     fps = int(fps or story.get("fps", 30))
     snaps = [(b.get("params") or {}).get("snap_attack_s") for b in story["beats"]]
     snaps = [x for x in snaps if x is not None]
@@ -232,9 +273,16 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
         from pathlib import Path as _P
         q = real_open.photo_quad_world(op_r, real_open.photo_size(op_r, _P(__file__).resolve().parents[1]))
         rb = [min(x for x, _ in q), min(y for _, y in q), max(x for x, _ in q), max(y for _, y in q)]
+        # the OBJECT in the photo (key anchors, world): focus for the real frames
+        ka = [a[1] for a in op_r["anchors"] if (a[3] if len(a) > 3 else "key") == "key"]
+        pad = 0.04 * (max(x for x, _ in ka) - min(x for x, _ in ka))
+        ob = [min(x for x, _ in ka) - pad, min(y for _, y in ka) - pad, max(x for x, _ in ka) + pad, max(y for _, y in ka) + pad]
+        story["_real_obj_box"] = [round(v, 1) for v in ob]
         for b in beats:
             if any(isinstance(k[1], str) for k in b.get("cam_keys") or []):
-                b["_real_box"] = rb
+                b["_real_box"] = story["_real_obj_box"]
+            if b.get("frame") == "opening_real":
+                b["frame"] = story["_real_obj_box"]
     # Authored pose per beat: framed on the state at its settle point.
     starts = []
     for b, bp in zip(beats, bps):

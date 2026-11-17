@@ -77,7 +77,20 @@ def test_opening_real_gates(tmp_path=None):
     gb = plan_gates_2d(bad, sc, plan, sty, W, H, root=Path("/"))
     assert any("opening real misaligned" in w for w in gb["why"]), gb["why"]
     pend = copy.deepcopy(st)
+    pend["opening_real"] = {"pending": "needs opening photo"}
     gf = plan_gates_2d(pend, sc, base, sty, W, H, final=True)
     assert any("opening real missing" in w for w in gf["why"]), gf["why"]
+    # 2D derived from the photo: residuals are ~0 by construction, so the
+    # independent edge fit gates it; a misfit or a missing check fails
+    ef = copy.deepcopy(st2)
+    ef["opening_real"]["derived_from_photo"] = True
+    ge = plan_gates_2d(ef, sc, plan, sty, W, H, root=Path("/"))
+    assert any("edge fit missing" in w for w in ge["why"]), ge["why"]
+    ef["opening_real"]["edge_fit"] = {"body": {"p90_w": 0.031, "within_tol": 0.7}}
+    ge = plan_gates_2d(ef, sc, plan, sty, W, H, root=Path("/"))
+    assert any("edge misfit body" in w for w in ge["why"]), ge["why"]
+    ef["opening_real"]["edge_fit"] = {"body": {"p90_w": 0.007, "within_tol": 0.97}}
+    ge = plan_gates_2d(ef, sc, plan, sty, W, H, root=Path("/"))
+    assert not any("edge" in w for w in ge["why"]), ge["why"]
     c = classify(["qc: beat 0 hook opening real misaligned 0.07 > 0.015 W"])[0]
     assert c["fix"] is None and c["kind"] == "struct2d", c
