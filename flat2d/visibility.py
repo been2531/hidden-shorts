@@ -19,6 +19,7 @@ import numpy as np
 
 FRAG_MAX = 0.25        # < 25 % of the outline on screen = a fragment
 ATTACH_PAD = 0.012     # screen fraction of H
+ISLAND_MAX = 0.01      # clipped part groups smaller than 1 % of the frame
 
 
 def _resample(g: np.ndarray, closed: bool, step: float) -> np.ndarray:
@@ -56,8 +57,31 @@ def part_visibility(scene, frame: dict, W: int, H: int, hide=()) -> dict:
             ok &= np.hypot((x - lens[0]) * W / H, y - lens[1]) <= lens[2]
         fr = float(ok.mean())
         box = [float(x[ok].min()), float(y[ok].min()), float(x[ok].max()), float(y[ok].max())] if ok.any() else None
-        out[it["id"]] = (fr, box)
+        vp = np.stack([x[ok], y[ok] * H / W], 1)[:: max(1, int(ok.sum()) // 240)] if ok.any() else None
+        polys = []
+        for g, c in it["geo"]:
+            if c and len(g) >= 3:
+                g = np.asarray(g, float)
+                polys.append(np.stack([((g[:, 0] - cx) * s + W / 2) / W, ((g[:, 1] - cy) * s + H / 2) / W], 1))
+        out[it["id"]] = (fr, box, vp, polys)
     return out
+
+
+def _touch(va, vb, pad) -> bool:
+    """Visible outlines within pad (x-units of W), or one inside the other's
+    filled shape."""
+    from matplotlib.path import Path as MP
+    pa, pb = va[2], vb[2]
+    if pa is None or pb is None:
+        return False
+    d = np.hypot(pa[:, None, 0] - pb[None, :, 0], pa[:, None, 1] - pb[None, :, 1])
+    if float(d.min()) <= pad:
+        return True
+    for P, polys in ((pa, vb[3]), (pb, va[3])):
+        for poly in polys:
+            if MP(poly).contains_points(P[:: max(1, len(P) // 20)]).any():
+                return True
+    return False
 
 
 def _overlap(a, b, padx, pady):
@@ -65,26 +89,64 @@ def _overlap(a, b, padx, pady):
 
 
 def orphans(vis: dict, W: int, H: int) -> list:
-    """Part ids drawn only as a clipped, unattached fragment."""
+    """Part ids drawn only as a clipped, unattached fragment, plus small
+    clipped "islands": a group of touching parts, cut by the lens/frame,
+    whose union is < ISLAND_MAX of the frame and that is not the main group
+    (e.g. latch bits peeking in at the lens edge of a spout close-up)."""
     padx, pady = ATTACH_PAD * H / W, ATTACH_PAD
-    solid = {k: v[1] for k, v in vis.items() if v[1] is not None and v[0] >= FRAG_MAX}
+    solid = {k: v for k, v in vis.items() if v[1] is not None and v[0] >= FRAG_MAX}
     out = []
-    for pid, (fr, box) in vis.items():
+    for pid, v in vis.items():
+        fr, box = v[0], v[1]
         if box is None or fr >= FRAG_MAX:
             continue
-        if any(_overlap(box, b, padx, pady) for k, b in solid.items() if k != pid):
+        if any(_overlap(box, w[1], padx, pady) and _touch(v, w, ATTACH_PAD * H / W)
+               for k, w in solid.items() if k != pid):
             continue
         out.append(pid)
+    live = {k: v for k, v in vis.items() if v[1] is not None and k not in out}
+    comps, seen = [], set()
+    for k in live:
+        if k in seen:
+            continue
+        stack, comp = [k], []
+        seen.add(k)
+        while stack:
+            a = stack.pop()
+            comp.append(a)
+            for b in live:
+                if b not in seen and _overlap(live[a][1], live[b][1], padx, pady) and \
+                        _touch(live[a], live[b], ATTACH_PAD * H / W):
+                    seen.add(b)
+                    stack.append(b)
+        comps.append(comp)
+    if len(comps) > 1:
+        def ubox(c):
+            bs = [live[k][1] for k in c]
+            return [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)]
+        area = lambda c: (lambda u: (u[2] - u[0]) * (u[3] - u[1]))(ubox(c))   # noqa: E731
+        main = max(comps, key=area)
+        for c in comps:
+            if c is not main and area(c) < ISLAND_MAX and any(live[k][0] < 0.999 for k in c):
+                out.extend(c)
     return out
 
 
 def beat_hide(scene, frames: list, W: int, H: int, every: int = 3) -> dict:
     """{beat index: [part ids]} hidden for the whole beat: orphans at any
-    sampled frame of that beat.  Frames under the full photo are skipped."""
+    sampled frame of that beat, iterated to a fixpoint (hiding one part can
+    orphan another that was only attached through it).  Frames under the
+    full photo are skipped."""
     res = {}
-    for f in frames[::every] + frames[-1:]:
-        if f.get("real") is not None and f["real"] <= 1e-4:
-            continue
-        for pid in orphans(part_visibility(scene, f, W, H), W, H):
-            res.setdefault(f["beat"], set()).add(pid)
-    return {k: sorted(v) for k, v in res.items()}
+    sample = [f for f in frames[::every] + frames[-1:] if not (f.get("real") is not None and f["real"] <= 1e-4)]
+    for _ in range(8):
+        grew = False
+        for f in sample:
+            hid = res.setdefault(f["beat"], set())
+            new = set(orphans(part_visibility(scene, f, W, H, hide=tuple(hid)), W, H)) - hid
+            if new:
+                hid |= new
+                grew = True
+        if not grew:
+            break
+    return {k: sorted(v) for k, v in res.items() if v}
