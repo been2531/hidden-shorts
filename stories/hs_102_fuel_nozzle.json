@@ -957,7 +957,7 @@
  "version": 2,
  "opening_real": {
   "media": null,
-  "pending": "no CC0/no-login side-view match: Commons candidates are 3/4 perspective (anchor residual ~13% W); Pexels/Pixabay block non-browser fetch. Needs a photoreal still registered to the 2D frame (see docs/2d_mode.md 'Real opening').",
+  "pending": "no CC0/no-login side-view match: Commons candidates are 3/4 perspective (measured anchor residual 0.070 W > 0.015); Pexels/Pixabay block non-browser fetch. Needs a photoreal still registered to the 2D frame (see docs/2d_mode.md 'Real opening').",
   "license": null,
   "url": null,
   "crop": null,
