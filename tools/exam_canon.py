@@ -140,7 +140,7 @@ def uplink():
 
 
 def countermeasures():
-    src = (236.0, 1245.0)
+    src = (246.0, 1245.0)
     parts = [
         {"id": "thermal_cam", "kind": "rect", "style": "metal", "z": 8, "box": [0, 0, 1, 1]},
         {"id": "thermal_screen", "kind": "rect", "style": "cavity", "z": 9, "dock": True, "box": [0.10, 0.10, 0.90, 0.90], "r": 8},
@@ -154,17 +154,17 @@ def countermeasures():
         {"id": "th_alert", "kind": "rect", "style": "key", "z": 11, "dock": True, "box": [0.15, 0.15, 0.36, 0.20], "r": 4,
          "opacity": {"var": "alert", "lo": 0.0, "hi": 1.0}, "glow_gain": 2.4, "readout": True, "note": "on-screen alert tag"},
         # cross-section of a jacket over a generic warm block (no placement guide)
-        {"id": "skin", "kind": "rect", "style": "vessel", "z": 1, "box": [150, 1140, 190, 1350], "r": 8},
-        {"id": "device_generic", "kind": "rect", "style": "key", "z": 3, "box": [194, 1205, 234, 1285], "r": 6,
+        {"id": "skin", "kind": "rect", "style": "vessel", "z": 1, "box": [140, 1130, 190, 1360], "r": 8},
+        {"id": "device_generic", "kind": "rect", "style": "key", "z": 3, "box": [194, 1200, 244, 1290], "r": 6,
          "note": "generic powered block (warm, transmits)"},
-        {"id": "fabric", "kind": "rect", "style": "cut", "z": 2, "box": [238, 1130, 302, 1360], "r": 8},
-        {"id": "heat_spot", "kind": "circle", "style": "fluid", "fluid": "fuel", "z": 4, "c": [302, 1245], "r": 24,
+        {"id": "fabric", "kind": "rect", "style": "cut", "z": 2, "box": [248, 1120, 318, 1370], "r": 8},
+        {"id": "heat_spot", "kind": "circle", "style": "fluid", "fluid": "fuel", "z": 4, "c": [318, 1245], "r": 26,
          "opacity": {"var": "heat2", "lo": 0.1, "hi": 1.0}, "glow": True, "glow_gain": 2.4,
          "note": "the block's heat reaches the outer cloth"},
-    ] + handheld_detector("rf_", [670, 1110, 860, 1360], "rfm", "rfalert", "rx") + \
-        waves("wave", src, 30, 640, -34, 30, ["w1", "w2", "w3"], z=5)
+    ] + handheld_detector("rf_", [400, 1250, 560, 1450], "rfm", "rfalert", "rx") + \
+        waves("wave", src, 30, 300, -34, 30, ["w1", "w2", "w3"], z=5)
     flows = [
-        {"id": "heat", "path": "M 234 1245 L 300 1245", "color": "fuel", "rate_var": "_one", "speed": 160, "spacing": 22,
+        {"id": "heat", "path": "M 244 1245 L 316 1245", "color": "fuel", "rate_var": "_one", "speed": 160, "spacing": 22,
          "size": 1.0, "streak": 2.0, "hide_below_var": "heat2"},
     ]
     vars_ = {"heat": 1.0, "alert": 0.0, "heat2": 0.0, "burst": 0.0, "w1": 0.0, "w2": 0.0, "w3": 0.0, "rfm": 0.0,
