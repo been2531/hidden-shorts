@@ -1,0 +1,183 @@
+"""Module 3b - audio: procedural mechanical SFX + low drone bed, no narration.
+
+Everything is synthesized here (numpy), so there is no licence or API key.
+Events: [{"t": s, "kind": click|clunk|whoosh|servo|snap|latch|tick, "dur"?, "gain_db"?}].
+mix() writes a 48 kHz stereo wav normalized to the target loudness with
+ffmpeg's two-pass loudnorm (default -14 LUFS, -1.5 dBTP) and returns the
+measured integrated loudness / true peak.
+"""
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import wave
+from pathlib import Path
+
+import numpy as np
+
+SR = 48000
+
+
+def _env(n, a=0.002, r=0.08):
+    t = np.arange(n) / SR
+    att = np.clip(t / max(a, 1e-4), 0, 1)
+    return att * np.exp(-t / max(r, 1e-4))
+
+
+def _noise(n, rng):
+    return rng.standard_normal(n)
+
+
+def _lp(x, cutoff):
+    a = np.exp(-2 * np.pi * cutoff / SR)
+    y = np.empty_like(x)
+    acc = 0.0
+    for i in range(len(x)):  # short buffers only
+        acc = (1 - a) * x[i] + a * acc
+        y[i] = acc
+    return y
+
+
+def _lp_fast(x, cutoff):
+    """One-pole low-pass via cumulative filter (vectorized with scipy if present)."""
+    try:
+        from scipy.signal import lfilter
+        a = np.exp(-2 * np.pi * cutoff / SR)
+        return lfilter([1 - a], [1, -a], x)
+    except Exception:
+        return _lp(x, cutoff)
+
+
+def _hp_fast(x, cutoff):
+    return x - _lp_fast(x, cutoff)
+
+
+def sfx(kind: str, dur: float | None = None, seed: int = 1) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    if kind == "click":
+        n = int(0.05 * SR)
+        x = _hp_fast(_noise(n, rng), 2500) * _env(n, 0.0005, 0.006)
+        x += 0.5 * np.sin(2 * np.pi * 3200 * np.arange(n) / SR) * _env(n, 0.0005, 0.01)
+        return 0.9 * x
+    if kind == "tick":
+        n = int(0.03 * SR)
+        return 0.6 * _hp_fast(_noise(n, rng), 4000) * _env(n, 0.0003, 0.004)
+    if kind in ("clunk", "latch"):
+        n = int(0.35 * SR)
+        t = np.arange(n) / SR
+        body = np.sin(2 * np.pi * (95 if kind == "clunk" else 160) * t) * _env(n, 0.001, 0.09)
+        body += 0.5 * np.sin(2 * np.pi * 240 * t) * _env(n, 0.001, 0.04)
+        hit = _lp_fast(_noise(n, rng), 1800) * _env(n, 0.0005, 0.02)
+        return 0.9 * body + 0.8 * hit
+    if kind == "snap":
+        n = int(0.12 * SR)
+        return _hp_fast(_noise(n, rng), 1200) * _env(n, 0.0003, 0.015)
+    if kind == "whoosh":
+        d = dur or 0.55
+        n = int(d * SR)
+        t = np.linspace(0, 1, n)
+        x = _noise(n, rng)
+        # band sweep: low-pass cutoff rises then falls
+        lo = _lp_fast(x, 600)
+        hi = _lp_fast(x, 3500)
+        sweep = np.sin(np.pi * t) ** 2
+        y = lo * (1 - sweep) + hi * sweep
+        return 0.8 * y * np.sin(np.pi * t) ** 1.5
+    if kind == "servo":
+        d = dur or 1.5
+        n = int(d * SR)
+        t = np.arange(n) / SR
+        f = 180 + 40 * np.sin(2 * np.pi * 0.7 * t)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        tone = 0.35 * np.sign(np.sin(ph)) * 0.3 + 0.25 * np.sin(2 * ph) + 0.15 * np.sin(3 * ph)
+        tone = _lp_fast(tone, 1400)
+        grit = 0.08 * _hp_fast(_noise(n, rng), 3000)
+        fade = np.minimum(1, np.minimum(t / 0.15, (d - t) / 0.25))
+        return (tone + grit) * np.clip(fade, 0, 1) * 0.5
+    raise ValueError(f"unknown sfx kind {kind!r}")
+
+
+def drone(duration: float, base_hz: float = 55.0, seed: int = 3) -> np.ndarray:
+    n = int(duration * SR)
+    t = np.arange(n) / SR
+    rng = np.random.default_rng(seed)
+    lfo = 0.5 + 0.5 * np.sin(2 * np.pi * 0.11 * t)
+    x = (np.sin(2 * np.pi * base_hz * t) + 0.6 * np.sin(2 * np.pi * base_hz * 1.003 * 1.5 * t)
+         + 0.3 * np.sin(2 * np.pi * base_hz * 2.01 * t))
+    x += 0.25 * _lp_fast(_noise(n, rng), 220) * (0.6 + 0.4 * lfo)
+    edge = np.clip(np.minimum(t / 0.05, (duration - t) / 0.05), 0, 1)  # no click at loop seam
+    return x * (0.75 + 0.25 * lfo) * edge
+
+
+def _db(g):
+    return 10 ** (g / 20.0)
+
+
+def build_mix(duration: float, events, drone_cfg=None, stereo_spread=0.25, seed=7) -> np.ndarray:
+    n = int(round(duration * SR))
+    L, R = np.zeros(n), np.zeros(n)
+    dc = drone_cfg or {}
+    if dc is not False:
+        d = drone(duration, float(dc.get("base_hz", 55.0)), seed)
+        g = _db(float(dc.get("level_db", -20.0)))
+        L[:len(d)] += d * g
+        R[:len(d)] += d * g
+    rng = np.random.default_rng(seed)
+    for k, ev in enumerate(events or []):
+        s = sfx(ev["kind"], ev.get("dur"), seed=seed + k)
+        g = _db(float(ev.get("gain_db", -6.0)))
+        i0 = int(round(float(ev["t"]) * SR))
+        if i0 >= n:
+            continue
+        s = s[: n - i0]
+        pan = float(ev.get("pan", rng.uniform(-stereo_spread, stereo_spread)))
+        L[i0:i0 + len(s)] += s * g * (1 - pan) / 1.0
+        R[i0:i0 + len(s)] += s * g * (1 + pan) / 1.0
+    st = np.stack([L, R], 1)
+    peak = np.abs(st).max() or 1.0
+    return st / peak * 0.5
+
+
+def write_wav(path: Path, st: np.ndarray):
+    pcm = (np.clip(st, -1, 1) * 32767).astype("<i2")
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(pcm.tobytes())
+
+
+def _loudnorm_json(stderr: str) -> dict:
+    m = re.findall(r"\{[^{}]*\"input_i\"[^{}]*\}", stderr, re.S)
+    return json.loads(m[-1]) if m else {}
+
+
+def measure(path: Path) -> dict:
+    p = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af",
+                        "loudnorm=print_format=json", "-f", "null", "-"], capture_output=True, text=True)
+    j = _loudnorm_json(p.stderr)
+    return {"lufs": float(j.get("input_i", "nan")), "true_peak": float(j.get("input_tp", "nan")),
+            "lra": float(j.get("input_lra", "nan"))}
+
+
+def normalize(src: Path, dst: Path, target=-14.0, tp=-1.5) -> dict:
+    m1 = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(src), "-af",
+                         f"loudnorm=I={target}:TP={tp}:LRA=11:print_format=json", "-f", "null", "-"],
+                        capture_output=True, text=True)
+    j = _loudnorm_json(m1.stderr)
+    af = (f"loudnorm=I={target}:TP={tp}:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:"
+          f"measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:"
+          f"linear=true") if j else f"loudnorm=I={target}:TP={tp}"
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src), "-af", af,
+                    "-ar", str(SR), "-ac", "2", str(dst)], check=True)
+    return measure(dst)
+
+
+def mix(duration: float, events, out: Path, drone_cfg=None, target=-14.0) -> dict:
+    out = Path(out)
+    raw = out.with_name(out.stem + "_raw.wav")
+    write_wav(raw, build_mix(duration, events, drone_cfg))
+    m = normalize(raw, out, target)
+    raw.unlink(missing_ok=True)
+    return {"wav": str(out), **m, "target": target, "events": len(events or []), "narration": False}

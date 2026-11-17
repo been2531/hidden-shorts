@@ -72,6 +72,12 @@ def resolve_storyboard(ep: str) -> Path:
             return p
     name = Path(raw).name
     cands = []
+    for d in (ROOT / "stories",):  # story.json specs (hs_story_v1) win over legacy storyboards
+        if (d / f"{name}.json").is_file():
+            return d / f"{name}.json"
+        hits = sorted(d.glob(f"{name}_*.json"))
+        if hits:
+            return hits[0]
     direct = ROOT / "storyboards" / f"{name}.json"
     if direct.is_file():
         cands.append(direct)
@@ -369,6 +375,8 @@ def load_gate(args, what: str, log=print) -> dict:
     except ImportError:
         return {"skipped": "rz_loadgate not found"}
     ok, why = g.check()
+    if not ok and getattr(args, "no_wait", False):
+        raise RuntimeError(f"box busy ({why}): not queued before {what} (--no-wait)")
     if not ok:
         log(f"box busy ({why}): waiting before {what}", flush=True)
         ok, why = g.wait(timeout=args.gate_timeout, poll=60)
@@ -433,20 +441,59 @@ def resolve_ai(ep_short: str, aiq: Path = AIQ) -> list[str]:
     return done
 
 
-def truth_scores(sb_path: Path, sb: dict, log: dict, mp4: Path | None, out_dir: Path, args, it: int) -> dict:
+def shot_angles(log: dict) -> dict:
+    """shot label -> camera angle from the encoded-motion QA (angle blocks)."""
+    em = ((log or {}).get("qa") or {}).get("encoded_motion") or {}
+    return {r["label"]: r.get("angle") for r in (em.get("shots") or []) if isinstance(r, dict) and r.get("label")}
+
+
+class _Retired(Exception):
+    pass
+
+
+def truth_scores(sb_path: Path, sb: dict, log: dict, mp4: Path | None, out_dir: Path, args, it: int, th=None) -> dict:
     """Ground truth: pacing vs reference short (+ likeness vs reference photos)."""
     res = {"metrics": {}, "why": [], "pacing": None, "likeness": None}
     if getattr(args, "no_truth", False):
         res["skipped"] = "--no-truth"
         return res
     try:
+        if not getattr(args, "legacy_camera_gates", False):
+            # RETIRED 2026-11-17: the owner's new spec (Snap-Burst + Creep camera)
+            # supersedes "one slow push-in per shot / hard cuts only / front
+            # default"; the push-in-speed gate and V7-KnUtGAa4 pacing distance
+            # would fight it. --legacy-camera-gates re-enables them for the record.
+            res["pacing"] = {"retired": True}
+            raise _Retired()
         ref = ground_truth.reference_profile()
         if mp4 and Path(mp4).is_file() and log.get("spans"):
             ours = ground_truth.profile_from_spans(mp4, log["spans"])
             pd = ground_truth.pacing_distance(ours, ref)
-            res["pacing"] = {"ours": ours, "ref_source": ref.get("source"), **pd}
+            # Advisory only: cut count, shot length and coverage are template
+            # choices under the owner's fixed story order + safe-area rule.
+            res["pacing"] = {"ours": ours, "ref_source": ref.get("source"), "advisory": True, **pd}
+            res["advisory_why"] = list(pd.get("why") or [])
             if pd.get("distance") is not None:
                 res["metrics"]["pacing_distance"] = pd["distance"]
+            res["metrics"].update({"pacing_cut_count": ours.get("cut_count"),
+                                   "pacing_mean_shot_s": ours.get("mean_shot_s"),
+                                   "pacing_fill_median": ours.get("fill_median")})
+            # Hard gate: push-in speed per shot (owner rule). Limit = the stricter
+            # of the reference's fastest shot push and the rising bar.
+            labels = [str(sp[2]) if len(sp) > 2 else f"shot{i}" for i, sp in enumerate(log["spans"])]
+            limit = ground_truth.push_limit(ref)
+            bar = (th or {}).get("push_rate_max") or {}
+            if bar.get("value") is not None:
+                limit = min(limit, float(bar["value"]))
+            rates = ours.get("push_rates_s") or []
+            pos = [r for r in rates if r is not None and r > 0]
+            res["push"] = {"rates_s": dict(zip(labels, rates)), "limit": limit,
+                           "ref_max": ground_truth.push_limit(ref), "bar": bar.get("source", "floor")}
+            if pos:
+                res["metrics"]["push_rate_max"] = round(max(pos), 4)
+            res["why"].extend(ground_truth.push_gate(ours, labels, limit))
+    except _Retired:
+        pass
     except Exception as e:
         res["pacing_error"] = str(e)
     try:
@@ -467,19 +514,20 @@ def truth_scores(sb_path: Path, sb: dict, log: dict, mp4: Path | None, out_dir: 
 
 def evaluate(sb_path, sb, log, mp4, out_dir, args, it, th) -> dict:
     ok_g, why_g = gates_ok(log or {})
-    truth = truth_scores(sb_path, sb, log or {}, mp4, out_dir, args, it)
+    truth = truth_scores(sb_path, sb, log or {}, mp4, out_dir, args, it, th)
     metrics = rising_bar.extract_metrics(log or {}, truth.get("metrics"))
-    bar_why = rising_bar.gate(metrics, th)
+    bar_why = rising_bar.gate(metrics, th)  # advisory metrics never produce rows
     why = list(why_g) + list(truth.get("why") or [])
     for w in bar_why:
+        if "push-in rate" in w:
+            continue  # the per-shot push gate already applied this bar, with shot names
         # Skip a bar row when the fixed gate already reported the same metric.
         if not any(rising_bar.LABEL.get(k, k) in w and rising_bar.LABEL.get(k, k) in g
                    for k in metrics for g in why_g):
             why.append(w)
-    pacing = truth.get("pacing") or {}
-    if any("pacing distance" in w for w in bar_why):
-        why.extend(pacing.get("why") or [])
-    return {"ok": not why, "why": why, "metrics": metrics, "truth": truth, "bar_why": bar_why}
+    advisory = list(truth.get("advisory_why") or [])
+    return {"ok": not why, "why": why, "metrics": metrics, "truth": truth, "bar_why": bar_why,
+            "advisory": advisory}
 
 
 def _detach(out_dir: Path, argv, log_path=None) -> int:
@@ -527,6 +575,7 @@ def self_fix_loop(args, sb_path, sb, ep_id, short, out_dir, final_mp4, width, he
         t0 = time.time()
         log = run_render(sb_path, cur, preview_mp4, pw, ph, fps)
         ev = evaluate(sb_path, cur, log, preview_mp4, out_dir, args, it, th)
+        state.angles = shot_angles(log) or state.angles
         checks = classify(ev["why"])
         row = {"iter": it, "size": f"{pw}x{ph}", "ok": ev["ok"], "wall_s": round(time.time() - t0, 1),
                "rerendered_shots": state.failed_shots() if it else "all (cache hits allowed)",
@@ -576,6 +625,125 @@ def self_fix_loop(args, sb_path, sb, ep_id, short, out_dir, final_mp4, width, he
     return log, mp4
 
 
+def _seed_story_overrides(state: FixState, story: dict):
+    """Start each beat's rule params from its authored values so a +0.05 step
+    is relative to what the story asked for, not the global default."""
+    from explainer.camera import beat_params
+    for b in story["beats"]:
+        bp = beat_params(story, b)
+        state.overrides[b["id"]] = {"story_fill_aim": round(bp["fill_aim"], 4), "story_burst_s": bp["burst_s"],
+                                    "story_creep_zoom": bp["creep_zoom"], "story_creep_orbit": bp["creep_orbit"]}
+    state.seen = [state._snapshot()]
+
+
+def story_finish(args, story_path: Path, story: dict, out_dir: Path) -> int:
+    """Story spec (hs_story_v1) through the same self-fix rule loop:
+    plan+label gates (no render) -> 540 preview -> frame/audio gates; each
+    failure -> rule + clamped delta (max --max-iter); AI only for no-rule /
+    exhausted. Upload is not wired for story specs in phase 1."""
+    from tools import story_episode as SE
+    ep_id = story["id"]
+    steps, why = {}, []
+    report = {"episode": ep_id, "format": story.get("format"), "passed": False,
+              "dry_run": args.dry_run, "steps": steps, "why": why}
+    state = FixState([b["id"] for b in story["beats"]], max_iter=max(0, args.max_iter))
+    _seed_story_overrides(state, story)
+    fixes_path = out_dir / "fixes.json"
+    iters, log = [], None
+    loop_allowed = not (args.dry_run or args.no_retry)
+    pw = 540
+    ph = 960
+    it = 0
+    try:
+        while True:
+            gate_info = {"skipped": "plan stage"}
+            t0 = time.time()
+            # Plan gates first: cheap, no render, no box load.
+            log = SE.run_story(story_path, out_dir, pw, ph, overrides=state.apply_to_story(story), plan_only=True,
+                               tag=f"preview_{ep_id}_{pw}")
+            if not log["qa"]["why"] and getattr(args, "plan_only", False):
+                log["qa"]["pass"] = True
+                log["qa"]["stage"] = "plan (--plan-only)"
+            elif not log["qa"]["why"]:
+                gate_info = load_gate(args, f"story preview iter {it}")
+                log = SE.run_story(story_path, out_dir, pw, ph, overrides=state.apply_to_story(story),
+                                   tag=f"preview_{ep_id}_{pw}")
+            cur_why = list(log["qa"]["why"])
+            checks = classify(cur_why)
+            ok = bool(log["qa"]["pass"])
+            iters.append({"iter": it, "stage": log["qa"].get("stage"), "ok": ok, "checks": checks,
+                          "wall_s": round(time.time() - t0, 1), "gate": gate_info,
+                          "metrics": log.get("metrics")})
+            print(f"[self-fix] story iter {it} ({log['qa'].get('stage')}): {'PASS' if ok else 'FAIL'} "
+                  f"{[c['name'] + '->' + str(c['fix']) for c in checks]}", flush=True)
+            if ok or not loop_allowed:
+                if not ok:
+                    state.needs_human = needs_human(checks)
+                    state.stop_reason = "dry-run (proposed only)" if args.dry_run else "--no-retry"
+                break
+            cont, did = state.step(checks, it + 1)
+            state.write(fixes_path, {"episode": ep_id, "iterations": iters})
+            if not cont:
+                print(f"[self-fix] stop: {state.stop_reason}", flush=True)
+                break
+            for d in did:
+                print(f"[self-fix] {d['rule']}: " + ", ".join(
+                    f"{c['shot']}.{c['path']} {c['old']}->{c['new']}" for c in d["changes"]), flush=True)
+            it += 1
+        state.write(fixes_path, {"episode": ep_id, "iterations": iters})
+        passed = bool(log and log["qa"]["pass"])
+        why.extend(log["qa"]["why"] if log else ["no run"])
+        steps["preview"] = {"ok": passed, "detail": f"{len(iters)} iteration(s); {state.stop_reason or 'passed'}"}
+        mp4 = log.get("mp4") if log else None
+        if passed and not args.preview and not args.dry_run and not getattr(args, "plan_only", False):
+            load_gate(args, "story final render")
+            W = args.width or 1080
+            H = args.height or 1920
+            log = SE.run_story(story_path, out_dir, W, H, overrides=state.apply_to_story(story), tag=ep_id,
+                               final=True)
+            passed = bool(log["qa"]["pass"])
+            mp4 = log.get("mp4")
+            steps["final_render"] = {"ok": passed, "detail": f"{W}x{H}"}
+            if not passed:
+                why.extend(log["qa"]["why"])
+                state.stop_reason = "final render failed after preview pass (no loop at final size)"
+        else:
+            steps["final_render"] = {"ok": False, "skipped": "--preview" if args.preview else
+                                     ("dry-run" if args.dry_run else
+                                      ("--plan-only" if getattr(args, "plan_only", False) else "preview did not pass"))}
+        steps["upload"] = {"ok": True, "skipped": "story specs: upload not wired in phase 1 (owner decision)"}
+        checks = classify(why)
+        wake_ai = (not passed) and bool(needs_human(checks) or state.stop_reason or not checks)
+        report.update({"passed": passed, "mp4": mp4, "wake_ai": wake_ai,
+                       "self_fix": {"iterations": len(iters), "stop_reason": state.stop_reason,
+                                    "needs_human": state.needs_human, "overrides": state.overrides,
+                                    "fixes": str(fixes_path)},
+                       "metrics": (log or {}).get("metrics"), "frames_png": (log or {}).get("frames_png"),
+                       "plan_qc": (log or {}).get("plan_qc"), "frame_qc": (log or {}).get("frame_qc"),
+                       "audio": (log or {}).get("audio"), "credits": story.get("credits"),
+                       "localization_langs": sorted((story.get("localization") or {}).keys())})
+        if wake_ai and not args.dry_run and not args.no_ai_queue:
+            report["ai_queue"] = enqueue_ai(ep_id, ep_id, checks, state, out_dir / "finish_episode_report.json")
+        if args.dry_run or args.no_telegram or getattr(args, "plan_only", False):
+            steps["telegram"] = {"ok": True, "skipped": "dry-run" if args.dry_run else
+                                 ("--plan-only" if getattr(args, "plan_only", False) else "disabled (--no-telegram)")}
+        else:
+            note = notify_telegram(passed, ep_id, why, False, dry_run=False, wake_ai=wake_ai)
+            steps["telegram"] = {"ok": True, "detail": note.get("result")}
+        if not getattr(args, "keep_frames", False):
+            SE.cleanup_frames(out_dir)
+        print(summarize(passed, steps, why), flush=True)
+        return 0 if passed else 1
+    except Exception as exc:
+        why.append(str(exc))
+        report["error"] = str(exc)
+        print("FAIL")
+        print(f"  error: {exc}")
+        return 1
+    finally:
+        write_finish_report(out_dir, report)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("episode", help="episode id or storyboard path (e.g. hs_021)")
@@ -599,9 +767,27 @@ def main(argv=None) -> int:
     ap.add_argument("--no-truth", action="store_true", help="skip likeness/pacing ground-truth gates")
     ap.add_argument("--no-likeness-render", action="store_true", help="score pacing only (no likeness stills)")
     ap.add_argument("--no-history", action="store_true", help="do not append to research/metrics/qa_history.jsonl")
+    ap.add_argument("--keep-frames", action="store_true", help="story specs: keep rendered JPEG frames")
+    ap.add_argument("--plan-only", action="store_true", help="story specs: plan + label gates only (no render)")
+    ap.add_argument("--no-wait", action="store_true",
+                    help="if the box is busy, stop instead of waiting in the load gate (never queue)")
+    ap.add_argument("--legacy-camera-gates", action="store_true",
+                    help="re-enable the retired push-in-speed / V7 pacing gates (legacy storyboards only)")
     args = ap.parse_args(argv)
 
     sb_path = resolve_storyboard(args.episode)
+    from tools import story_episode as SE
+    try:
+        raw_spec = json.loads(Path(sb_path).read_text())
+    except (OSError, ValueError):
+        raw_spec = {}
+    if SE.is_story(raw_spec):
+        out_dir = ROOT / "out" / raw_spec["id"]
+        out_dir.mkdir(parents=True, exist_ok=True)
+        if not args.foreground and os.environ.get("FINISH_EPISODE_DETACHED") != "1":
+            return _detach(out_dir, argv, log_path=args.log)
+        be_nice()
+        return story_finish(args, Path(sb_path), raw_spec, out_dir)
     sb = json.loads(json.dumps(sblib.load(str(sb_path))))
     ep_id = sb["id"]
     out_dir = episode_out_dir(sb)
@@ -690,8 +876,14 @@ def _run_finish(args, sb_path, sb, ep_id, short, out_dir, mp4_path, width, heigh
     report["truth"] = {k: v for k, v in (ev.get("truth") or {}).items() if k != "likeness"} | {
         "likeness": {n: {k: x for k, x in r.items() if k != "still_mask"} for n, r in
                      (((ev.get("truth") or {}).get("likeness") or {}).get("views") or {}).items()}}
+    tr = ev.get("truth") or {}
+    report["advisory"] = {"pacing_distance": (tr.get("pacing") or {}).get("distance"),
+                          "pacing_parts": (tr.get("pacing") or {}).get("parts"),
+                          "why": ev.get("advisory") or [], "blocking": False}
     steps["truth"] = {"ok": not any(w.startswith("truth:") for w in why_g),
-                      "detail": f"pacing {((ev.get('truth') or {}).get('pacing') or {}).get('distance')}"}
+                      "detail": f"push max {((tr.get('push') or {}).get('rates_s'))} limit "
+                                f"{(tr.get('push') or {}).get('limit')}; pacing (advisory) "
+                                f"{(tr.get('pacing') or {}).get('distance')}"}
     steps["bar"] = {"ok": not any(w.startswith("bar:") for w in why_g)}
     steps["prerender"] = {"ok": (log or {}).get("prerender", {}).get("ok", True)}
     if (log or {}).get("prerender", {}).get("why"):

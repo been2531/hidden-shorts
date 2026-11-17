@@ -1,0 +1,448 @@
+{
+ "format": "hs_topic_queue_v1",
+ "created": "2026-11-17",
+ "source": "owner spec 2026-11-17 (two-track 10 topics)",
+ "policy": {
+  "licenses": "CC0 / CC-BY only (credit CC-BY in description)",
+  "keys": "no API keys; Sketchfab search is keyless, downloads need a browser login so only Poly Haven/local assets were downloaded",
+  "downloaded": "only topic 1 (Poly Haven ceiling_fan 1k, 1.9 MB)",
+  "verify": "re-check each Sketchfab license on the model page before download"
+ },
+ "queue": [
+  {
+   "rank": 1,
+   "track": "A",
+   "topic": "ceiling_fan",
+   "title_en": "Ceiling fan motor",
+   "angle": "The motor is inside out: the shell + magnets spin around coils that never move.",
+   "status": "story_written",
+   "story": "stories/hs_101_ceiling_fan.json",
+   "candidates": [
+    {
+     "source": "polyhaven",
+     "title": "Ceiling Fan (Ulan Cabanilla)",
+     "url": "https://polyhaven.com/a/ceiling_fan",
+     "license": "CC0",
+     "download": "python3 tools/fetch_asset.py polyhaven ceiling_fan --res 1k (keyless)",
+     "downloaded": true,
+     "note": "2 meshes (body, blades); stator/magnet ring are procedural inserts"
+    },
+    {
+     "source": "sketchfab",
+     "title": "Ceiling Fan",
+     "url": "https://sketchfab.com/3d-models/7fe2a7dd27b2467da79c935a32de0eb2",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 3926
+    },
+    {
+     "source": "sketchfab",
+     "title": "Ceiling_Fan_LP",
+     "url": "https://sketchfab.com/3d-models/20026b96c5144e5b923f1c8c4f8d41e7",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 3944
+    },
+    {
+     "source": "sketchfab",
+     "title": "Simple Ceiling Fan",
+     "url": "https://sketchfab.com/3d-models/226e34b1a7b3470cb0ba095af68af90c",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 1298
+    },
+    {
+     "source": "sketchfab",
+     "title": "Ceiling Ventilator - Dirt (Animated)",
+     "url": "https://sketchfab.com/3d-models/140fda1faf9040a8986e00bbf6f86b80",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 14214
+    }
+   ],
+   "angle_status": "draft - every number/claim must be sourced before the story ships"
+  },
+  {
+   "rank": 2,
+   "track": "A",
+   "topic": "pressure_cooker_valve",
+   "title_en": "Pressure cooker valve",
+   "angle": "A loose weight on a hole holds 1 bar of steam; a backup plug melts if it jams.",
+   "status": "model_candidates",
+   "candidates": [
+    {
+     "source": "sketchfab",
+     "title": "Pressure Cooker",
+     "url": "https://sketchfab.com/3d-models/b19091a1e1f040e08c8ae3641385bc40",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 5750
+    },
+    {
+     "source": "sketchfab",
+     "title": "Pressure Cooker",
+     "url": "https://sketchfab.com/3d-models/b25d36f293614a709e04c54650fa9dc4",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 33626
+    },
+    {
+     "source": "sketchfab",
+     "title": "Pressure Cooker",
+     "url": "https://sketchfab.com/3d-models/02e915caaca8477b9c0df2ade6af5edd",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 203016
+    }
+   ],
+   "gap": "no licensed valve internals - weight valve / gasket / safety plug as procedural inserts",
+   "angle_status": "draft - every number/claim must be sourced before the story ships"
+  },
+  {
+   "rank": 3,
+   "track": "A",
+   "topic": "scooter_brake",
+   "title_en": "Scooter brake",
+   "angle": "Squeeze the lever: a cable or fluid pushes pads onto a spinning disc (or drum shoes outward).",
+   "status": "model_candidates",
+   "candidates": [
+    {
+     "source": "sketchfab",
+     "title": "Brake Disk and Caliper",
+     "url": "https://sketchfab.com/3d-models/5feda9dbf20a49cf9fd29d550e55e4b9",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 6204
+    },
+    {
+     "source": "sketchfab",
+     "title": "Car Disc Brake",
+     "url": "https://sketchfab.com/3d-models/9e2440a2fa624b31abd0963902217407",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 16896
+    },
+    {
+     "source": "sketchfab",
+     "title": "Electric Scooter (Low-poly, game-ready)",
+     "url": "https://sketchfab.com/3d-models/e22bffc784b04a93acc83599fa7a81c0",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 16469
+    },
+    {
+     "source": "sketchfab",
+     "title": "Tier scooter",
+     "url": "https://sketchfab.com/3d-models/9479a6d3f1474971afde26b33fe96c55",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 83323
+    },
+    {
+     "source": "sketchfab",
+     "title": "Brake Shoe",
+     "url": "https://sketchfab.com/3d-models/c2b2e708f2fd4bd297c353776abb39a9",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 100416,
+     "note": "drum-brake variant"
+    }
+   ],
+   "gap": "no scooter-specific caliper; car disc brake is the closest licensed internal",
+   "angle_status": "draft - every number/claim must be sourced before the story ships"
+  },
+  {
+   "rank": 4,
+   "track": "A",
+   "topic": "power_bank",
+   "title_en": "Power bank",
+   "angle": "Cells in parallel + a board that boosts 3.7 V to 5 V and cuts off before damage.",
+   "status": "model_candidates",
+   "candidates": [
+    {
+     "source": "sketchfab",
+     "title": "Power Bank_",
+     "url": "https://sketchfab.com/3d-models/588cc68d0d944c01ba400cdf2c5113a5",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 16794
+    },
+    {
+     "source": "sketchfab",
+     "title": "PowerBank",
+     "url": "https://sketchfab.com/3d-models/fdda396efebb4e20be5f21bf062688c6",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 2623
+    },
+    {
+     "source": "sketchfab",
+     "title": "Solar charger powerbank",
+     "url": "https://sketchfab.com/3d-models/dfbaa3239eb746538505dbab0de4ff5c",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 3160
+    },
+    {
+     "source": "local",
+     "title": "Li-ion 18650 (MidPoly) - damir CGI",
+     "license": "CC-BY-4.0",
+     "url": "https://sketchfab.com/3d-models/eefe894897f746f689b899f80b15d325",
+     "downloaded": true,
+     "path": "assets/models/li-ion_18650_midpoly/"
+    },
+    {
+     "source": "local",
+     "title": "procedural BMS strip",
+     "license": "internal-procedural",
+     "downloaded": true,
+     "path": "assets/models/procedural_bms/"
+    }
+   ],
+   "angle_status": "draft - every number/claim must be sourced before the story ships"
+  },
+  {
+   "rank": 5,
+   "track": "A",
+   "topic": "mosquito_racket",
+   "title_en": "Electric mosquito racket",
+   "angle": "Two AA cells charge a capacitor to ~2,000 V across a 3-layer mesh; a bug closes the gap.",
+   "status": "model_candidates",
+   "candidates": [
+    {
+     "source": "sketchfab",
+     "title": "Handheld Bug Zapper Racket",
+     "url": "https://sketchfab.com/3d-models/05671940f47d40c79adcb85376df5ea9",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 7150
+    },
+    {
+     "source": "sketchfab",
+     "title": "Free electric bug zapper",
+     "url": "https://sketchfab.com/3d-models/d5572b3afb53400ca172b849de4153d1",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 2984
+    },
+    {
+     "source": "sketchfab",
+     "title": "Fly Swatter",
+     "url": "https://sketchfab.com/3d-models/1cbb42b179424bcc8d051e7363e3829d",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 60552,
+     "note": "plain swatter, not electric"
+    }
+   ],
+   "gap": "HV oscillator + capacitor + 3-layer mesh internals as procedural inserts",
+   "angle_status": "draft - every number/claim must be sourced before the story ships"
+  },
+  {
+   "rank": 6,
+   "track": "B",
+   "topic": "padlock",
+   "title_en": "Padlock",
+   "angle": "Pin tumblers: the right key lifts every pin split to the shear line at once.",
+   "status": "model_candidates",
+   "candidates": [
+    {
+     "source": "sketchfab",
+     "title": "Gate padlock",
+     "url": "https://sketchfab.com/3d-models/ad7f2fabc69847e59d803cdbed8eb308",
+     "license": "CC0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 63138
+    },
+    {
+     "source": "sketchfab",
+     "title": "Locker Padlock",
+     "url": "https://sketchfab.com/3d-models/e838003d4a154ce081b1b58578cd4f63",
+     "license": "CC0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 96
+    },
+    {
+     "source": "sketchfab",
+     "title": "Pad Lock",
+     "url": "https://sketchfab.com/3d-models/e262db68a6d74938b5477bf3d0bc3db5",
+     "license": "CC0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 414884,
+     "note": "heavy"
+    },
+    {
+     "source": "sketchfab",
+     "title": "Padlock & Key",
+     "url": "https://sketchfab.com/3d-models/745c1c723d26498e9681cc0d7d065b3c",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 1714
+    },
+    {
+     "source": "sketchfab",
+     "title": "Combination padlock",
+     "url": "https://sketchfab.com/3d-models/756916ba62b7489294fc9c862503c53d",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 877272,
+     "note": "heavy; combination variant"
+    }
+   ],
+   "gap": "pin stack / cam internals procedural",
+   "angle_status": "draft - every number/claim must be sourced before the story ships"
+  },
+  {
+   "rank": 7,
+   "track": "B",
+   "topic": "fuel_nozzle",
+   "title_en": "Fuel nozzle auto shut-off",
+   "angle": "A tiny venturi tube sucks air; when fuel covers its tip, the vacuum snaps the valve shut.",
+   "status": "model_candidates",
+   "candidates": [
+    {
+     "source": "sketchfab",
+     "title": "Gas Pump Nozzle",
+     "url": "https://sketchfab.com/3d-models/5343a980106c41609a4ba34786d8a088",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 10214
+    },
+    {
+     "source": "sketchfab",
+     "title": "Old Rusty Gaspump Nozzle | GameReady",
+     "url": "https://sketchfab.com/3d-models/f8336313268c4a28b27810e5a4f08961",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 4156
+    },
+    {
+     "source": "sketchfab",
+     "title": "Weathered Fuelpump",
+     "url": "https://sketchfab.com/3d-models/b2b84045953446ebaa82a933d2bde195",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 13056
+    }
+   ],
+   "gap": "venturi + diaphragm + latch internals procedural; avoid brand marks (no Shell model)",
+   "angle_status": "draft - every number/claim must be sourced before the story ships"
+  },
+  {
+   "rank": 8,
+   "track": "B",
+   "topic": "atm",
+   "title_en": "ATM cash dispenser",
+   "angle": "Notes are picked one at a time by friction rollers and double-checked by thickness sensors.",
+   "status": "model_candidates",
+   "candidates": [
+    {
+     "source": "sketchfab",
+     "title": "ATM Machine",
+     "url": "https://sketchfab.com/3d-models/22ca75eb5e0d4ee0a02c5b5100a55006",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 4710
+    },
+    {
+     "source": "sketchfab",
+     "title": "ATM Machine",
+     "url": "https://sketchfab.com/3d-models/a46268e7c6ad4950bf5b346ce3981568",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 2458
+    },
+    {
+     "source": "sketchfab",
+     "title": "Simple Mini-ATM",
+     "url": "https://sketchfab.com/3d-models/297bb83c296b49cf93bfbf157f9ca431",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 2970
+    }
+   ],
+   "gap": "cassette / pick rollers / safe internals procedural",
+   "angle_status": "draft - every number/claim must be sourced before the story ships"
+  },
+  {
+   "rank": 9,
+   "track": "B",
+   "topic": "airplane_toilet",
+   "title_en": "Airplane toilet",
+   "angle": "No big water flush: cabin-vs-outside pressure difference sucks it to a tank at ~ 100 km/h.",
+   "status": "model_candidates",
+   "candidates": [
+    {
+     "source": "sketchfab",
+     "title": "Airplane Toilet",
+     "url": "https://sketchfab.com/3d-models/c21e7460636541be95b1131b473af031",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 10589
+    },
+    {
+     "source": "sketchfab",
+     "title": "toilet airplane base",
+     "url": "https://sketchfab.com/3d-models/e669822f8ed847b38356e01775bb9d3c",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 54450
+    }
+   ],
+   "gap": "flush valve + vacuum line + waste tank procedural; excluded meme models (skibidi)",
+   "angle_status": "draft - every number/claim must be sourced before the story ships"
+  },
+  {
+   "rank": 10,
+   "track": "B",
+   "topic": "mechanical_watch",
+   "title_en": "Mechanical watch",
+   "angle": "A balance wheel swings 8 times a second; the escapement lets the gears move one tooth per swing.",
+   "status": "model_candidates",
+   "candidates": [
+    {
+     "source": "polyhaven",
+     "title": "Pocket Watch",
+     "url": "https://polyhaven.com/a/pocket_watch",
+     "license": "CC0",
+     "download": "python3 tools/fetch_asset.py polyhaven pocket_watch --res 1k (keyless)",
+     "downloaded": false
+    },
+    {
+     "source": "polyhaven",
+     "title": "Vintage Pocket Watch",
+     "url": "https://polyhaven.com/a/vintage_pocket_watch",
+     "license": "CC0",
+     "download": "python3 tools/fetch_asset.py polyhaven vintage_pocket_watch --res 1k (keyless)",
+     "downloaded": false
+    },
+    {
+     "source": "sketchfab",
+     "title": "Swiss lever escapement mechanism",
+     "url": "https://sketchfab.com/3d-models/96cf82a6bdcd4ddda7635fbd33d0e016",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 47720,
+     "note": "best internals match"
+    },
+    {
+     "source": "sketchfab",
+     "title": "mechanical watch mechanism",
+     "url": "https://sketchfab.com/3d-models/56e60ad7abf94f16a9dbf92f319ffdf7",
+     "license": "CC-BY-4.0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 301757
+    },
+    {
+     "source": "sketchfab",
+     "title": "Pocket watch",
+     "url": "https://sketchfab.com/3d-models/f5f6785f33234709bc297ee27725d5d0",
+     "license": "CC0",
+     "download": "needs Sketchfab login (browser) - no API key used; not downloaded",
+     "faces": 300612
+    }
+   ],
+   "angle_status": "draft - every number/claim must be sourced before the story ships"
+  }
+ ]
+}

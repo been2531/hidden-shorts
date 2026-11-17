@@ -139,7 +139,7 @@ def _run(cmd):
     return subprocess.run(cmd, capture_output=True, text=True)
 
 
-def _frames(mp4: Path, fps: int = 6, w: int = 180):
+def _frames(mp4: Path, fps: int = 6, w: int = 360):
     pr = json.loads(_run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(mp4)]).stdout)
     v = next(s for s in pr["streams"] if s["codec_type"] == "video")
     h = int(round(int(v["height"]) * w / int(v["width"]) / 2) * 2)
@@ -165,6 +165,61 @@ def frame_fill(fr: np.ndarray) -> tuple[float, float]:
     return float(min(fill, 1.5)), float(np.sqrt(bw * bh) / w)
 
 
+def similarity_scale(a: np.ndarray, b: np.ndarray) -> float | None:
+    """Camera zoom between two frames from matched ORB features (RANSAC similarity).
+    Works on full-bleed frames where a product bbox is pinned at the frame edge."""
+    import cv2
+    ga, gb = (cv2.cvtColor(x, cv2.COLOR_RGB2GRAY) for x in (a, b))
+    m = np.zeros_like(ga); m[:int(ga.shape[0] * CAPTION_TOP)] = 255
+    orb = cv2.ORB_create(1500)
+    ka, da = orb.detectAndCompute(ga, m); kb, db = orb.detectAndCompute(gb, m)
+    if da is None or db is None or len(ka) < 12 or len(kb) < 12:
+        return None
+    mt = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True).match(da, db)
+    if len(mt) < 12:
+        return None
+    pa = np.float32([ka[x.queryIdx].pt for x in mt]); pb = np.float32([kb[x.trainIdx].pt for x in mt])
+    M, inl = cv2.estimateAffinePartial2D(pa, pb, method=cv2.RANSAC, ransacReprojThreshold=2.0)
+    if M is None or inl is None or int(inl.sum()) < 10:
+        return None
+    return float(np.hypot(M[0, 0], M[1, 0]))
+
+
+def shot_push_rates(frames, fps, bounds) -> list[float | None]:
+    """Per-shot push-in speed: median log-zoom per second between consecutive
+    frames (+ = pushing in, - = pulling out). None when too few matches."""
+    t = np.arange(len(frames)) / fps
+    out = []
+    for a, b in zip(bounds, bounds[1:]):
+        idx = [i for i, ti in enumerate(t) if a + 0.2 <= ti <= b - 0.2]
+        ls = []
+        for i, j in zip(idx, idx[1:]):
+            sc = similarity_scale(frames[i], frames[j])
+            if sc:
+                ls.append(float(np.log(sc)) * fps)
+        out.append(round(float(np.median(ls)), 4) if len(ls) >= 3 else None)
+    return out
+
+
+def push_limit(ref: dict) -> float:
+    """Hard push-in limit = the fastest per-shot push the reference itself uses
+    ("very slow one-direction push-in like the reference"): any shot at or below
+    it pushes no faster than an approved shot. Taken from the reference only."""
+    rates = [r for r in (ref.get("push_rates_s") or []) if r is not None and r > 0]
+    return round(max(rates), 4) if rates else float(ref.get("push_in_rate_max") or 0.05)
+
+
+def push_gate(ours: dict, labels: list[str], limit: float) -> list[str]:
+    """One why per push-in shot faster than the limit. Pull-outs (the loop
+    returning to hook_camera by design) are logged, not gated here."""
+    why = []
+    for i, (lab, r) in enumerate(zip(labels, ours.get("push_rates_s") or [])):
+        if r is not None and r > limit + 1e-9:
+            why.append(f"truth: beat {i} {lab} push-in rate {r:.4f} > {limit:.4f} log-scale/s "
+                       f"(reference max shot push)")
+    return why
+
+
 def _profile_from(duration, cuts, frames, fps) -> dict:
     bounds = [0.0] + cuts + [duration]
     shots = [round(b - a, 3) for a, b in zip(bounds, bounds[1:]) if b - a > 0.05]
@@ -178,11 +233,18 @@ def _profile_from(duration, cuts, frames, fps) -> dict:
             slope = float(np.polyfit(t[idx], sc, 1)[0])
             rates.append(slope)
         fills.extend(ff[i][0] for i in idx)
+    push = shot_push_rates(frames, fps, bounds)
+    pos = [r for r in push if r is not None and r > 0]
     return {
         "duration_s": round(duration, 2), "cut_count": len(cuts), "shot_lengths_s": shots,
         "mean_shot_s": round(float(np.mean(shots)), 3) if shots else None,
         "median_shot_s": round(float(np.median(shots)), 3) if shots else None,
-        "push_in_rate_median": round(float(np.median([r for r in rates if r > 0] or [0.0])), 4),
+        # Camera push from feature zoom (bbox rates read ~0 on full-bleed frames
+        # and pick up explode motion as push); bbox kept only for audit.
+        "push_rates_s": push,
+        "push_in_rate_median": round(float(np.median(pos)), 4) if pos else 0.0,
+        "push_in_rate_max": round(float(max(pos)), 4) if pos else 0.0,
+        "bbox_push_rate_median": round(float(np.median([r for r in rates if r > 0] or [0.0])), 4),
         "fill_median": round(float(np.median(fills)), 4) if fills else None,
         "fill_p10": round(float(np.percentile(fills, 10)), 4) if fills else None,
     }
@@ -238,7 +300,6 @@ def reference_profile(refresh: bool = False) -> dict:
 _FEATURES = {
     "cut_count": (3.0, "cut count"),
     "mean_shot_s": (0.6, "mean shot"),
-    "push_in_rate_median": (0.03, "push-in rate"),
     "fill_median": (0.10, "fill"),
 }
 

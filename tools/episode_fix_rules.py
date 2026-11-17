@@ -29,6 +29,20 @@ PARAMS = {
     "stage.exposure": (0.9, 0.55, 1.1),
     "timeline.ghost_alpha0": (0.30, 0.08, 0.40),
     "loop_use_hook_camera": (True, None, None),
+    # Per-shot push-in distance scale (engine pushScaleOf). Never zero: still a
+    # one-way push; the start pose (t=0) is unchanged so it stays framed.
+    "push_scale": (1.0, 0.15, 1.0),
+    # --- story engine (hs_story_v1, spec 2026-11-17). Paths are beat params
+    # (tools/story_episode.BEAT_PARAM); "episode" overrides hit every beat.
+    "story_fill_aim": (0.68, 0.50, 0.80),
+    "story_target_lift": (0.0, -0.10, 0.15),
+    "story_burst_s": (0.7, 0.6, 0.8),
+    "story_ease_smooth": (0, 0, 1),
+    "story_creep_zoom": (0.018, 0.004, 0.06),
+    "story_creep_orbit": (1.2, -4.0, 4.0),
+    "label_slot": (-1, -1, 7),
+    "label_lead_s": (0.0, 0.0, 0.45),
+    "plate_pad_scale": (1.0, 1.0, 1.6),
 }
 
 # fix id -> ordered alternatives; each alternative is [(param, delta|("set", v))].
@@ -42,13 +56,27 @@ RULES = {
     "heat_emit_up": [[("heat_emit_scale", +0.25)]],
     "ghost_opacity_down": [[("timeline.ghost_alpha0", -0.06)]],
     "loop_hook_camera": [[("loop_use_hook_camera", ("set", True))]],
+    # Proportional: rate ~ push distance, so scale by threshold/measured with a
+    # 10% margin, landing just under the reference limit in one step.
+    "push_slower": [[("push_scale", ("ratio", 0.9))]],
+    # story engine rules (one bounded step per iteration)
+    "story_closer": [[("story_fill_aim", +0.05)]],
+    "story_farther": [[("story_fill_aim", -0.05)]],
+    "story_lift": [[("story_target_lift", +0.04)]],
+    "label_reslot": [[("label_slot", +1)]],
+    "label_lead": [[("label_lead_s", +0.15)]],
+    "plate_pad_up": [[("plate_pad_scale", +0.15)]],
+    "burst_soften": [[("story_ease_smooth", ("set", 1))], [("story_burst_s", +0.1)]],
+    "creep_up": [[("story_creep_zoom", +0.01)], [("story_creep_orbit", +0.8)]],
 }
 
 # metric direction each fix should move (+1 up, -1 down) for the guard.
 FIX_EXPECT = {
     "framer_closer": +1, "framer_farther": -1, "caption_clear": -1,
     "exposure_down": -1, "exposure_up": +1, "heat_emit_up": +1,
-    "ghost_opacity_down": -1, "loop_hook_camera": -1,
+    "ghost_opacity_down": -1, "loop_hook_camera": -1, "push_slower": -1,
+    "story_closer": +1, "story_farther": -1, "story_lift": -1, "label_reslot": -1,
+    "label_lead": +1, "plate_pad_up": +1, "burst_soften": -1, "creep_up": -1,
 }
 
 # Framing changes must hit every shot that shares the camera (hook <-> loop).
@@ -59,8 +87,26 @@ KNOWN_LABELS = ("hook_latch", "shell_fade", "cells_focus", "heat_spread", "pcm_h
 
 # (needles, fix id, kind). First match wins; order matters.
 MATCHERS = (
+    # --- story engine QC (overlay_qc.qc) - matched first; strings start "qc:".
+    (("occupancy high",), "story_farther", "occupancy_high"),
+    (("occupancy",), "story_closer", "occupancy"),
+    (("offscreen clipping",), "story_farther", "offscreen"),
+    (("bottom band intrusion",), "story_lift", "bottom_band"),
+    (("label overlap", "label safe margin", "label bottom band", "marker bottom band"), "label_reslot", "label_place"),
+    (("text dwell",), "label_lead", "text_dwell"),
+    (("plate pad",), "plate_pad_up", "plate_pad"),
+    (("jolt frame",), "burst_soften", "jolt"),
+    (("frozen",), "creep_up", "frozen"),
+    # Structural / editorial / probable bugs: no param rule -> needs_human.
+    (("text lock moved", "label jump", "labels per screen", "label words", "label width"), None, "label_struct"),
+    (("background missing", "empty frames"), None, "background"),
+    (("loop seam",), None, "loop_seam"),
+    (("loudness", "true peak", "narration present", "audio stream missing"), None, "audio"),
+    (("duration", "size "), None, "format"),
+    (("render failed",), None, "render"),
     # Pacing vs the reference short is editorial (cuts, shot lengths) or capped by
     # the house safe-area rule (coverage): no param rule, always needs_human.
+    (("push-in rate",), "push_slower", "push_rate"),
     (("pacing ",), None, "pacing"),
     (("loop_first_last", "loop end pose", "loop_reassembled y0", "hook_camera mismatch",
       "loop end fill"), "loop_hook_camera", "loop"),
@@ -79,7 +125,7 @@ _NUM = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?")
 
 
 def _strip_prefix(w: str) -> str:
-    return re.sub(r"^(qa|postrender|prerender|bar|truth):\s*", "", str(w).strip())
+    return re.sub(r"^(qa|postrender|prerender|bar|truth|qc):\s*", "", str(w).strip())
 
 
 def shot_of(why: str) -> str | None:
@@ -104,7 +150,8 @@ def metric_of(why: str) -> float | None:
 # not something a bounded param nudge can close: escalate instead.
 PROBABLE_BUG_RATIO = 3.0
 # Positional or signed checks where a ratio means nothing.
-NO_RATIO_KINDS = {"caption", "loop", "likeness_luma"}
+NO_RATIO_KINDS = {"caption", "loop", "likeness_luma", "offscreen", "bottom_band", "label_place",
+                  "jolt", "frozen", "text_dwell", "plate_pad"}
 
 _THR = (  # (regex, higher_better)
     (re.compile(r"\(min ([0-9]*\.?[0-9]+)\)"), True),
@@ -197,12 +244,18 @@ def _set(params: dict, path: str, val):
     d[keys[-1]] = val
 
 
-def _step(path: str, old, delta):
+def _step(path: str, old, delta, check=None):
     dflt, lo, hi = PARAMS[path]
     if isinstance(delta, tuple) and delta and delta[0] == "set":
         return delta[1]
     base = dflt if old is None else float(old)
-    new = base + float(delta)
+    if isinstance(delta, tuple) and delta and delta[0] == "ratio":
+        m, thr = (check or {}).get("metric"), (check or {}).get("threshold")
+        if not m or not thr or m <= 0:
+            return round(base, 4)
+        new = base * min(1.0, thr / m) * float(delta[1])
+    else:
+        new = base + float(delta)
     if lo is not None:
         new = max(lo, min(hi, new))
     return round(new, 4)
@@ -224,8 +277,9 @@ def _object_json(name) -> dict:
 class FixState:
     """Per-shot param overrides plus the guard history for one finish run."""
 
-    def __init__(self, shots=None, max_iter: int = 3):
+    def __init__(self, shots=None, max_iter: int = 3, angles=None):
         self.shots = list(shots or [])
+        self.angles = dict(angles or {})  # shot -> camera angle (blocks = same-angle runs)
         self.max_iter = max_iter
         self.overrides: dict[str, dict] = {}
         self.fixes: list[dict] = []
@@ -246,10 +300,39 @@ class FixState:
             shot = "loop_reassembled"
         if not shot:
             return list(self.shots)
+        if check.get("fix") == "push_slower":
+            return self.block_of(shot)  # keep one continuous push across the block's cuts
         out = [shot]
         if check.get("fix") in FRAMING_FIXES:
             out += [s for s in LINKED_SHOTS.get(shot, []) if s in self.shots or not self.shots]
         return out
+
+    def _target_pairs(self, cs):
+        """(shot, check) pairs; a shot reached by several checks takes the worst one."""
+        best = {}
+        for c in cs:
+            for s in self.targets(c):
+                prev = best.get(s)
+                if prev is None or (c.get("off_ratio") or 0) > (prev.get("off_ratio") or 0):
+                    best[s] = c
+        return list(best.items())
+
+    def block_of(self, shot) -> list[str]:
+        """Same-angle run around shot, minus hook (first) and loop (last): those use
+        their own beat window, the rest share one continuous block push."""
+        if shot not in self.shots or not self.angles:
+            return [shot]
+        i = self.shots.index(shot)
+        ends = {0, len(self.shots) - 1}
+        if i in ends:
+            return [shot]
+        ang = self.angles.get(shot)
+        out = [shot]
+        for step in (-1, 1):
+            j = i + step
+            while 0 <= j < len(self.shots) and j not in ends and self.angles.get(self.shots[j]) == ang:
+                out.append(self.shots[j]); j += step
+        return [s for s in self.shots if s in out]
 
     def metric_guard(self, checks) -> str | None:
         """Stop if a fix applied last iteration did not move its own metric."""
@@ -279,12 +362,12 @@ class FixState:
         for fix, cs in pending.items():
             for alt in RULES.get(fix, []):
                 steps = []
-                for shot in dict.fromkeys(s for c in cs for s in self.targets(c)):
+                for shot, c in self._target_pairs(cs):
                     for path, delta in alt:
                         if (shot, path) in touched:
                             continue
                         old = self.current(shot, path)
-                        new = _step(path, old, delta)
+                        new = _step(path, old, delta, c)
                         eff_old = PARAMS[path][0] if old is None else old
                         if new == eff_old:
                             continue  # clamped / exhausted
@@ -362,6 +445,10 @@ class FixState:
                     params[top] = copy.deepcopy(obj[top])
                 _set(params, path, v)
         return sb
+
+    def apply_to_story(self, story: dict) -> dict:
+        """Overrides dict for tools/story_episode.run_story (beat id -> params)."""
+        return copy.deepcopy(self.overrides)
 
     def write(self, path: Path, extra: dict | None = None) -> Path:
         path = Path(path)

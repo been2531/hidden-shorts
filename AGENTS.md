@@ -2,6 +2,17 @@
 
 Standing rules for anyone (human or agent) changing this repo or rendering an episode.
 
+## Story engine (owner spec 2026-11-17) — new episodes
+
+A new episode is ONE `stories/<id>.json` (`format: hs_story_v1`): licensed asset (CC0/CC-BY + credit), procedural inserts for hidden internals, explode vectors, 12–18 s of beats (hook sentence + cutaway from 0.0 s, no empty intro), 1–2-word English labels, SFX events, drone bed, `localization` en/hi/es/pt. No narration.
+
+- Module 1 `explainer/asset_normalizer.py`: glTF/GLB → +Z up, front faces −Y, centred, longest side = 1 unit, per-part bbox + hull sample index, license block.
+- Module 2 `explainer/camera.py`: per-beat key pose auto-framed so the focus fills 0.50–0.80 of W or H; Snap-Burst + Creep (0.6–0.8 s burst: `snap` = expo-out with a smootherstep attack, zoom changes > 2.5x ride `smootherstep`; then hold with micro-creep dolly + orbit, never static ≥ 2 s); explode, cutaway clip plane, spin; seamless loop (last beat creeps into hook frame 0, spin aligned to symmetry). The Three.js template `shotlib/templates/explainer.js` only replays the plan.
+- Modules 3/4 `overlay_qc/` (channel-agnostic, see its README): labels, audio, compose, QC gates.
+- `python3 tools/story_episode.py stories/<id>.json [--plan-only]` renders one story; `tools/finish_episode.py <id>` routes story specs through the same self-fix rule loop (plan + label gates first, no render; then 540 preview; rules in `tools/episode_fix_rules.py`: `story_closer/farther`, `story_lift`, `label_reslot`, `label_lead`, `plate_pad_up`, `burst_soften`, `creep_up`; structural/editorial failures go to AI). `--no-wait` stops instead of queueing when the box is busy. Story upload is not wired yet (owner decision).
+- SUPERSEDED for story episodes: "one slow push-in per shot", "hard cuts only", "front default, ≤ 1 excursion", the push-in-speed gate and the V7-KnUtGAa4 pacing distance. Both gates are retired everywhere (`--legacy-camera-gates` re-enables them for the record; `push_rate_max` is advisory in the rising bar). The legacy rules below still describe `assembly.js` storyboards only.
+- Topic queue: `research/topics/queue_20261117.json` (two tracks, 10 topics, licensed model candidates).
+
 ## Finishing an episode
 
 `python3 tools/finish_episode.py <ep> [--dry-run]` is the single entrypoint: render, pre/post gates, frame-strip check, `tools/video_review.py`, ground-truth + rising-bar gates, the self-fix loop below, then (if everything passed) private/scheduled Hidden Systems upload and a short Telegram notify with no paths. `--dry-run` never uploads or sends Telegram. `--no-upload` / `--no-telegram` stop just before those steps on a real render. The script detaches by default under `nice -n 19` (writes `<out>/finish_episode.log`, `<out>/finish_episode_report.json`, `<out>/fixes.json` on exit); use `--foreground` to stay attached. Every render waits on the box load gate (`/home/box/routinizer/rz_loadgate.py`, imported read-only; `--no-gate` to skip, `--gate-timeout` seconds).
@@ -31,7 +42,7 @@ Every finished run appends its QA metrics to `research/metrics/qa_history.jsonl`
 ### Ground truth (`tools/ground_truth.py`)
 
 - Likeness: per `likeness.views` angle, the rendered still (`likeness_check.render_view_stills`, gated) vs the real reference photo gives silhouette IoU (likeness_check masks + alignment), a masked colour histogram, and Canny edge F1. IoU/edge misses are geometry, so they go to needs_human. `--no-truth` / `--no-likeness-render` to skip.
-- Pacing: distance (0 = same, 1 = far) of cut count, mean shot length, push-in rate and median fill (capped at 1) to the reference short V7-KnUtGAa4. Its profile was measured once into `research/reference/V7-KnUtGAa4_profile.json` (`python3 tools/ground_truth.py profile <mp4>`; `--stored` falls back to hs_008 storyboard stats). Our cuts come from the produce-log spans. The floor is 0.50, fixed a priori: features average within half the reference's own scale. Never set it to fit an episode. Every pacing gap goes to needs_human: cuts and shot length are editorial, and coverage is capped by the house safe-area rule, since the reference runs full-bleed while `fill_aim` stops at 0.82.
+- Pacing (RETIRED 2026-11-17, see Story engine): distance (0 = same, 1 = far) of cut count, mean shot length, push-in rate and median fill (capped at 1) to the reference short V7-KnUtGAa4. Its profile was measured once into `research/reference/V7-KnUtGAa4_profile.json` (`python3 tools/ground_truth.py profile <mp4>`; `--stored` falls back to hs_008 storyboard stats). Our cuts come from the produce-log spans. The floor is 0.50, fixed a priori: features average within half the reference's own scale. Never set it to fit an episode. Every pacing gap goes to needs_human: cuts and shot length are editorial, and coverage is capped by the house safe-area rule, since the reference runs full-bleed while `fill_aim` stops at 0.82.
 
 ### Variants (specs only)
 

@@ -1,0 +1,111 @@
+"""Module 3c - composite overlays onto rendered frames and encode with audio.
+
+Reads a directory of rendered frames (0001.jpg ...), draws the locked label
+plates + 3-layer leaders per frame, measures FrameStats for the QC gate on
+the way through (no second decode), and pipes RGB to ffmpeg with the mixed
+audio.
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from . import labels as L
+from .config import OverlayConfig
+
+
+def _hex(c):
+    c = c.lstrip("#")
+    return np.array([int(c[i:i + 2], 16) for i in (0, 2, 4)], float)
+
+
+def frame_stats(raw: np.ndarray, bg_rgb, product_box, prev_small, W, H, ring=0.015, pad=0.03):
+    """bg_missing: share of the border ring, outside the (padded) product box,
+    that is not background. content: share of non-background pixels."""
+    diff = np.abs(raw.astype(np.int16) - bg_rgb.astype(np.int16)).sum(2)
+    nonbg = diff > 40
+    mask = np.zeros((H, W), bool)
+    r = max(2, int(ring * min(W, H)))
+    mask[:r, :] = mask[-r:, :] = True
+    mask[:, :r] = mask[:, -r:] = True
+    if product_box:
+        x0 = int(max(0, (product_box[0] - pad) * W)); x1 = int(min(W, (product_box[2] + pad) * W))
+        y0 = int(max(0, (product_box[1] - pad) * H)); y1 = int(min(H, (product_box[3] + pad) * H))
+        mask[y0:y1, x0:x1] = False
+    ring_n = int(mask.sum())
+    bg_missing = float((nonbg & mask).sum() / ring_n) if ring_n else 0.0
+    content = float(nonbg.mean())
+    return bg_missing, content
+
+
+def small_gray(img: Image.Image):
+    return np.asarray(img.convert("L").resize((135, 240), Image.BILINEAR), np.float32)
+
+
+def probe(mp4: Path) -> dict:
+    p = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
+                        "stream=codec_type,width,height:format=duration", "-of", "json", str(mp4)],
+                       capture_output=True, text=True)
+    j = json.loads(p.stdout or "{}")
+    v = next((s for s in j.get("streams", []) if s.get("codec_type") == "video"), {})
+    a = any(s.get("codec_type") == "audio" for s in j.get("streams", []))
+    return {"width": v.get("width"), "height": v.get("height"),
+            "duration": float((j.get("format") or {}).get("duration") or 0), "audio": a}
+
+
+def compose(frames_dir: Path, plan: dict, lays: list, recs: list, wav: Path | None, out_mp4: Path,
+            bg="#F4EFE4", cfg: OverlayConfig | None = None, crf=20, preset="veryfast",
+            keep_frames: list[int] | None = None, frames_out: Path | None = None) -> dict:
+    cfg = cfg or OverlayConfig()
+    frames_dir, out_mp4 = Path(frames_dir), Path(out_mp4)
+    files = sorted(frames_dir.glob("*.jpg"))
+    n = len(files)
+    if n == 0:
+        raise RuntimeError(f"no frames in {frames_dir}")
+    W, H, fps = plan["width"], plan["height"], plan["fps"]
+    plates = {lay["id"]: L.render_plate(lay, W, cfg) for lay in lays}
+    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+           "-s", f"{W}x{H}", "-r", str(fps), "-i", "-"]
+    if wav:
+        cmd += ["-i", str(wav)]
+    cmd += ["-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-pix_fmt", "yuv420p",
+            "-threads", "2"]
+    if wav:
+        cmd += ["-c:a", "aac", "-b:a", "192k", "-shortest"]
+    cmd += ["-movflags", "+faststart", str(out_mp4)]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    bg_rgb = _hex(bg)
+    stats, prev, first = [], None, None
+    keep = set(keep_frames or [])
+    if frames_out:
+        Path(frames_out).mkdir(parents=True, exist_ok=True)
+    try:
+        for i, fp in enumerate(files):
+            raw = Image.open(fp).convert("RGB")
+            if raw.size != (W, H):
+                raw = raw.resize((W, H), Image.LANCZOS)
+            arr = np.asarray(raw)
+            pf = plan["frames"][min(i, len(plan["frames"]) - 1)]
+            bgm, content = frame_stats(arr, bg_rgb, pf.get("product_box"), None, W, H)
+            out = L.composite(raw, i, fps, lays, recs, plates, cfg, W, H)
+            sg = small_gray(out)
+            delta = float(np.abs(sg - prev).mean()) if prev is not None else 0.0
+            if first is None:
+                first = sg
+            prev = sg
+            stats.append({"i": i, "bg_missing": round(bgm, 5), "content": round(content, 4),
+                          "delta": round(delta, 3)})
+            if i in keep and frames_out:
+                out.save(Path(frames_out) / f"frame_{i:04d}.png")
+            proc.stdin.write(out.tobytes())
+    finally:
+        proc.stdin.close()
+        rc = proc.wait()
+    if rc != 0:
+        raise RuntimeError(f"ffmpeg encode failed rc={rc}")
+    stats[-1]["seam"] = round(float(np.abs(prev - first).mean()), 3)
+    return {"mp4": str(out_mp4), "frames": n, "stats": stats, "probe": probe(out_mp4)}

@@ -21,6 +21,26 @@ HISTORY = ROOT / "research" / "metrics" / "qa_history.jsonl"
 WINDOW = 10
 MIN_SAMPLES = 3
 
+def _ref_push() -> tuple[float, float]:
+    """(fastest, median) per-shot push-in of the reference short, log-scale/s."""
+    import json as _json
+    try:
+        p = _json.loads((Path(__file__).resolve().parents[1] / "research/reference/V7-KnUtGAa4_profile.json").read_text())
+        pos = [x for x in p.get("push_rates_s") or [] if x is not None and x > 0]
+        if pos:
+            return round(max(pos), 4), round(statistics.median(pos), 4)
+    except (OSError, ValueError):
+        pass
+    return 0.0682, 0.0231
+
+
+_REF_PUSH = _ref_push()
+
+# Logged + thresholded for the record but never blocking.
+# push_rate_max retired 2026-11-17 (Snap-Burst + Creep camera supersedes the
+# one-slow-push-in rule): still logged for legacy runs, never blocking.
+ADVISORY = {"pacing_distance", "pacing_cut_count", "pacing_mean_shot_s", "pacing_fill_median", "push_rate_max"}
+
 # name -> (higher_better, floor, cap, margin). floor = today's fixed gate.
 SPEC = {
     "focus_fill_min": (True, 0.65, 0.80, 0.02),
@@ -33,10 +53,12 @@ SPEC = {
     # view while IoU passes); the rising bar lifts these as passed episodes accrue.
     "likeness_color_sim": (True, 0.10, 0.60, 0.03),
     "likeness_edge_sim": (True, 0.20, 0.70, 0.03),
-    # Fixed a priori, not fitted to any episode: match = features average within
-    # half the reference's own scale (the same 0.5 each feature's why uses).
-    # hs_021 1080 = 0.54 fails this (cuts 5 vs 3, mean shot 6.5 vs 9.8 s).
+    # Pacing vs the reference is ADVISORY (owner fixed story order + safe area,
+    # so cuts / shot length / full-bleed coverage are template choices): logged
+    # with thresholds for the record, never blocking. 0.50 = a-priori line.
     "pacing_distance": (False, 0.50, 0.20, 0.03),
+    # Push-in speed: RETIRED as a gate 2026-11-17 (see ADVISORY); kept for the record.
+    "push_rate_max": (False, _REF_PUSH[0], _REF_PUSH[1], 0.003),
 }
 
 
@@ -95,7 +117,7 @@ def extract_metrics(log: dict, truth: dict | None = None) -> dict:
     if qa.get("loop_first_last_diff") is not None:
         m["loop_first_last_diff"] = float(qa["loop_first_last_diff"])
     for k, v in (truth or {}).items():
-        if k in SPEC and v is not None:
+        if (k in SPEC or k in ADVISORY) and v is not None:
             m[k] = round(float(v), 4)
     return m
 
@@ -105,7 +127,7 @@ LABEL = {
     "neighbor_warm": "neighbor warm tint", "clipped_white": "clipped-white",
     "loop_first_last_diff": "loop_first_last diff", "likeness_iou_min": "likeness iou",
     "likeness_color_sim": "likeness color", "likeness_edge_sim": "likeness edge",
-    "pacing_distance": "pacing distance",
+    "pacing_distance": "pacing distance", "push_rate_max": "push-in rate",
 }
 
 
@@ -115,7 +137,7 @@ def gate(metrics: dict, th: dict) -> list[str]:
     why = []
     for name, v in metrics.items():
         t = th.get(name)
-        if not t or v is None:
+        if not t or v is None or name in ADVISORY:
             continue
         hi, lim = t["higher_better"], t["value"]
         bad = v < lim - 1e-9 if hi else v > lim + 1e-9

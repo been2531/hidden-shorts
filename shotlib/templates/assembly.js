@@ -693,7 +693,7 @@ function remapBuriedCellHeat(p, parts) {
 // angle block from the union of assembled + exploded + slid states.
 const SAFE_X0 = 0.08, SAFE_X1 = 0.92, SAFE_Y0 = 0.08, SAFE_Y1 = 0.64;
 const FILL_LO = 1.14, FILL_HI = 1.32, FILL_AIM = 1.20;
-const ENGINE_REV = 'hook-loop-heat-v4-ember-albedo';
+const ENGINE_REV = 'hook-loop-heat-v5-push-scale';
 const CAPTION_TOP = 1282 / 1920;          // caption band starts at y 1282 of 1920
 const CAPTION_MARGIN = 24 / 1920;         // keep product this far above the band
 const CAPTION_FIT = CAPTION_TOP - CAPTION_MARGIN;
@@ -716,6 +716,11 @@ function fillAimOf(p) { return clampNum(p && p.fill_aim, 0.62, 0.82, FILL_START_
 function framerDistScaleOf(p) { return clampNum(p && p.framer_dist_scale, 0.82, 1.28, 1); }
 function targetLiftOf(p) { return clampNum(p && p.target_lift, 0, 0.12, 0); }
 function heatEmitScaleOf(p) { return clampNum(p && p.heat_emit_scale, 0.7, 1.8, 1); }
+// Self-fix: per-shot push-in distance scale (start pose stays framed: t=0 is
+// unchanged; a smaller push only moves the end pose outward, so the safe-area
+// solve at the push end still holds). Never zero: still a one-way push.
+function pushScaleOf(p) { return clampNum(p && p.push_scale, 0.15, 1.0, 1.0); }
+
 function heatLightScaleOf(p) { return clampNum(p && p.heat_light_scale, 0.2, 1.0, 1); }
 
 function resolveFocusNames(spec, u) {
@@ -3207,7 +3212,7 @@ function applyBeatPush(S, p, u, parts) {
     : (beat && beat.push != null) ? beat.push
     : (blk && blk.push != null) ? blk.push
     : CAM_PUSH;
-  const dist = base * (1 - push * t);
+  const dist = base * (1 - push * pushScaleOf(p) * t);
   S.camera.position.copy(look).addScaledVector(axis, dist);
   if ((useHookStart || useLoopEnd) && framed.quat) {
     S.camera.quaternion.fromArray(framed.quat);

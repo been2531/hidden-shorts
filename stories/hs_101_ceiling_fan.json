@@ -1,0 +1,73 @@
+{
+  "format": "hs_story_v1",
+  "id": "hs_101_ceiling_fan",
+  "topic": "ceiling_fan",
+  "track": "A",
+  "status": "proof_preview",
+  "fact_notes": "Outer-rotor layout is standard for ceiling fans (shell + blades spin around a fixed stator on the downrod). The magnet ring visual is the BLDC variant; induction fans use a steel/aluminium cage instead - verify before publishing.",
+  "duration_s": 15.0,
+  "fps": 30,
+  "size": [1080, 1920],
+  "background": "#F4EFE4",
+  "spin_symmetry": {"ceiling_fan_blades": 90, "rotor_magnets": 60},
+  "asset": {
+    "path": "assets/3d/polyhaven/ceiling_fan/ceiling_fan_1k.gltf",
+    "fetch": "python3 tools/fetch_asset.py polyhaven ceiling_fan --res 1k",
+    "up": "+Y",
+    "front": "+Z",
+    "real_mm": 1463,
+    "license": {
+      "license": "CC0",
+      "author": "Ulan Cabanilla",
+      "title": "Ceiling Fan",
+      "source": "https://polyhaven.com/a/ceiling_fan",
+      "credit_required": false
+    },
+    "materials": {"ceiling_fan": "keep", "ceiling_fan_blades": "keep"}
+  },
+  "inserts": [
+    {"name": "stator", "kind": "coil_ring", "at": [0.0, 0.0, -0.09], "r": 0.072, "h": 0.034, "material": "copper",
+     "note": "procedural stand-in for the hidden stator (not in the licensed mesh)"},
+    {"name": "rotor_magnets", "kind": "ring", "at": [0.0, 0.0, -0.09], "r": 0.088, "h": 0.03, "material": "magnet",
+     "note": "procedural permanent-magnet ring on the spinning shell"}
+  ],
+  "explode": {
+    "ceiling_fan_blades": [0.0, 0.0, -0.32],
+    "rotor_magnets": [0.0, 0.0, -0.16]
+  },
+  "explode_s": 0.7,
+  "camera": {"fov": 30, "burst_s": 0.7, "ease": "snap", "creep_zoom": 0.018, "creep_orbit": 1.2},
+  "hook": {"text": "The motor is inside out", "t": [0.0, 2.6]},
+  "beats": [
+    {"id": "hook", "t": [0.0, 2.6], "focus": ["ceiling_fan", "ceiling_fan_blades"], "fill": 0.8,
+     "az": -22, "el": 14, "explode": 0, "spin": {"ceiling_fan_blades": 45, "rotor_magnets": 45},
+     "cutaway": {"ceiling_fan": 0.55}, "sfx": [{"t": 0.0, "kind": "whoosh"}, {"t": 0.15, "kind": "servo", "dur": 2.3}]},
+    {"id": "blades", "t": [2.6, 5.4], "focus": ["ceiling_fan_blades"], "fill": 0.72, "az": 18, "el": 22,
+     "explode": 1, "spin": {"ceiling_fan_blades": 20, "rotor_magnets": 20},
+     "cutaway": {"ceiling_fan": 0.55},
+     "label": {"text": "Blades", "target": "ceiling_fan_blades", "anchor": [0.42, 0.0, 0.0]},
+     "sfx": [{"t": 2.6, "kind": "whoosh"}, {"t": 3.25, "kind": "clunk"}]},
+    {"id": "rotor", "t": [5.4, 8.4], "focus": ["rotor_magnets"], "fill": 0.70, "az": -30, "el": 18,
+     "explode": 1, "spin": {"rotor_magnets": 30}, "opacity": {"ceiling_fan_blades": 0.0},
+     "cutaway": {"ceiling_fan": 1.0},
+     "label": {"text": "Outer rotor", "target": "rotor_magnets", "anchor": [0.08, -0.04, 0.0]},
+     "sfx": [{"t": 5.4, "kind": "whoosh"}, {"t": 6.0, "kind": "click"}, {"t": 6.1, "kind": "servo", "dur": 2.2}]},
+    {"id": "stator", "t": [8.4, 11.6], "focus": ["stator"], "fill": 0.68, "az": 25, "el": 30,
+     "explode": 1, "spin": {"rotor_magnets": 30}, "opacity": {"ceiling_fan_blades": 0.0, "rotor_magnets": 0.25},
+     "cutaway": {"ceiling_fan": 1.0},
+     "label": {"text": "Fixed coils", "target": "stator", "anchor": [0.06, -0.03, 0.0]},
+     "sfx": [{"t": 8.4, "kind": "whoosh"}, {"t": 9.0, "kind": "click"}]},
+    {"id": "loop", "t": [11.6, 15.0], "focus": ["ceiling_fan", "ceiling_fan_blades"], "fill": 0.8,
+     "az": -22, "el": 14, "explode": 0, "spin": {"ceiling_fan_blades": 45, "rotor_magnets": 45},
+     "cutaway": {"ceiling_fan": 0.0},
+     "sfx": [{"t": 11.6, "kind": "whoosh"}, {"t": 12.3, "kind": "clunk"}, {"t": 12.4, "kind": "servo", "dur": 2.5}]}
+  ],
+  "audio": {"lufs": -14.0, "drone": {"base_hz": 55, "level_db": -20}, "narration": false},
+  "localization": {
+    "en": {"title": "The ceiling fan motor is inside out", "description": "The outside spins around coils that never move. #shorts #howitworks"},
+    "hi": {"title": "सीलिंग फैन की मोटर उल्टी है", "description": "बाहर का हिस्सा घूमता है, अंदर की कॉइल स्थिर रहती है। #shorts"},
+    "es": {"title": "El motor del ventilador de techo está al revés", "description": "La carcasa gira alrededor de bobinas que nunca se mueven. #shorts"},
+    "pt": {"title": "O motor do ventilador de teto é ao contrário", "description": "A carcaça gira em volta de bobinas que nunca se movem. #shorts"}
+  },
+  "credits": ["Ceiling Fan by Ulan Cabanilla (Poly Haven, CC0)"]
+}

@@ -108,3 +108,14 @@ Visual JSON: `{"type":"shot","template":"machine_action","params":{"machine":"ca
 - `tools/obj_roadster.py` -> `shotlib/objects/roadster_thrusters.json` (generic red two-seater, no logo: 2 COPV tanks, valve, 10 nozzles + plumes, 4 suction fans, skirt, wheels, body, canopy, lights, road plank; hover / suction / upside-down roll / rear-thrust launch / hop).
 - `tools/sb_hs006.py` -> `storyboards/hs_006_roadster_thrusters.json` (all figures attributed as Tesla/Musk claims).
 - `tools/preview_obj.py`: quick stills of any assembly object at master times (contact sheet in /workspace).
+
+## 2026-11-17 story engine (owner spec: one story.json per episode)
+| Module | Interface | Input → Output | Test |
+|---|---|---|---|
+| `explainer/asset_normalizer.py` | `normalize(path, up, front, real_mm, license, ...)`, `index_for_story(story)`; CLI `python3 -m explainer.asset_normalizer <glb>` | CC0/CC-BY glTF/GLB → `parts_index.json` (transform, per-part bbox/centre/size/hull, materials, license) | `tests/test_story.py` |
+| `explainer/camera.py` | `plan_story(story, index, W, H)`, `frame_part()`, eases `snap`/`expo_out`/`smootherstep` | story + index → per-frame plan (camera, part offset/opacity/cut/spin, focus/product screen boxes) | `tests/test_story.py` |
+| `shotlib/templates/explainer.js` | runner template `explainer` | plan + model → frames (replays the plan verbatim) | preview |
+| `overlay_qc/` | `labels.layout/frame_records/composite`, `audio.mix`, `compose.compose`, `qc.plan_gates/label_gates/frame_gates/audio_gates/encode_gates` | channel-agnostic overlay, −14 LUFS SFX bed, QC why strings | `tests/test_story.py` |
+| `tools/story_episode.py` | `run_story(story_path, out_dir, W, H, overrides, plan_only)`; CLI | story.json → plan gates → render → overlay+audio → mp4 + QC log | `tests/test_story.py` |
+| `tools/finish_episode.py` | story specs: `story_finish()`; flags `--plan-only`, `--no-wait`, `--keep-frames`, `--legacy-camera-gates` | self-fix loop over story QC (rules in `episode_fix_rules.py`) | `tests/test_story.py` |
+| `research/topics/queue_20261117.json` | data | 10 topics (Track A/B) + licensed model candidates | — |
