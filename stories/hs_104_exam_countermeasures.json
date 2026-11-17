@@ -638,8 +638,8 @@
  "version": 1,
  "opening_real": {
   "t1": 0.35,
-  "scan_s": 0.65,
-  "scan_ease": "sine",
+  "scan_s": 1.5,
+  "scan_ease": "trapezoid",
   "loop_back": true,
   "fit": "similarity",
   "max_resid_w": 0.015,
@@ -745,7 +745,10 @@
   "edge_fit_key": [
    "thermal_cam"
   ],
-  "outline_lead_s": 0.2
+  "outline_lead_s": 0.25,
+  "loop_scan_s": 1.5,
+  "feather": 0.25,
+  "anticipation_s": 0.15
  },
  "pinned_comment": "Thermal, RF, or entry check — which would you trust most? 👇",
  "firstComment": "Thermal, RF, or entry check — which would you trust most? 👇"

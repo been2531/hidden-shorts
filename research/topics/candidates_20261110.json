@@ -1,0 +1,1141 @@
+{
+ "generated_at": "2026-11-10T07:39:15+09:00",
+ "sources": {
+  "wikipedia": "pageviews + most-read (Wikimedia REST)",
+  "youtube": true,
+  "youtube_searches": 24,
+  "pytrends": false,
+  "benchmark": "benchmark.json"
+ },
+ "notes": [
+  "pytrends not installed (skipped)"
+ ],
+ "covered_excluded": [
+  {
+   "brand": "hidden_systems",
+   "topic": "Undersea internet cables",
+   "matched": [
+    "undersea",
+    "submarine cable",
+    "internet crosses the ocean"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "Airport baggage systems",
+   "matched": [
+    "baggage"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "Data centers",
+   "matched": [
+    "data center",
+    "datacenter"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "Elevators",
+   "matched": [
+    "elevator"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "I-35W Mississippi River bridge collapse (NTSB)",
+   "matched": [
+    "i-35w"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "Francis Scott Key Bridge collapse (NTSB)",
+   "matched": [
+    "key bridge"
+   ]
+  }
+ ],
+ "scoring": "0.35 wiki interest + 0.15 trend + 0.35 YouTube Shorts demand + 0.10 benchmark fit + 0.05 fresh (without YouTube: 0.55/0.20/0.15/0.10)",
+ "candidates": [
+  {
+   "brand": "failure_autopsy",
+   "topic": "2026 Palm Beach County Learjet 60 crash (fresh, most-read 2 of last 7 days)",
+   "yt_query": "2026 Palm Beach County Learjet 60 crash explained",
+   "fresh": true,
+   "description": "Aviation accident in Florida, US",
+   "wiki": {
+    "article": "2026 Palm Beach County Learjet 60 crash",
+    "url": "https://en.wikipedia.org/wiki/2026_Palm_Beach_County_Learjet_60_crash",
+    "avg_daily": 252758,
+    "trend": 2.0
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "2026 Palm Beach County Learjet 60 crash explained",
+    "median_views": 3379452,
+    "top": [
+     {
+      "title": "BREAKING! Private Jet Crashes In Florida",
+      "channel": "Mentour Pilot",
+      "views": 5112706,
+      "url": "https://www.youtube.com/shorts/gkGCXzlMa-g"
+     },
+     {
+      "title": "Florida Learjet Crash: Where’s the Debris? (3D Animation) #Shorts #Learjet #Plan",
+      "channel": "Robots Taught Me",
+      "views": 4662430,
+      "url": "https://www.youtube.com/shorts/lm07bZ88F3s"
+     },
+     {
+      "title": "What Happened to Learjet N722BD? Florida jet crash (Real ATC Audio)",
+      "channel": "Tuesdayat3",
+      "views": 4309444,
+      "url": "https://www.youtube.com/shorts/NawDyMAtOuI"
+     }
+    ]
+   },
+   "caution": "fresh event: check for an official investigation report before scripting",
+   "score_parts": {
+    "wiki_interest": 1.0,
+    "trend": 1.0,
+    "youtube_demand": 0.933,
+    "benchmark_fit": 0.0,
+    "fresh": 1.0
+   },
+   "score": 87.6,
+   "rank": 1,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/2026_Palm_Beach_County_Learjet_60_crash",
+    "https://www.youtube.com/shorts/gkGCXzlMa-g",
+    "https://www.youtube.com/shorts/lm07bZ88F3s",
+    "https://www.youtube.com/shorts/NawDyMAtOuI"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "AWS us-east-1 outage",
+   "yt_query": "aws outage explained",
+   "wiki": {
+    "article": "Amazon Web Services",
+    "url": "https://en.wikipedia.org/wiki/Amazon_Web_Services",
+    "avg_daily": 2319,
+    "last7_avg": 2204,
+    "trend": 0.94
+   },
+   "official": null,
+   "benchmark_matches": [
+    {
+     "title": "What We Know So Far About The East Palestine Ohio Train Derailment",
+     "views": 128699,
+     "url": "https://www.youtube.com/shorts/7nx-YtpPt5A"
+    }
+   ],
+   "youtube": {
+    "query": "aws outage explained",
+    "median_views": 217905,
+    "top": [
+     {
+      "title": "Entire Internet DIED For Few Minutes! HOW is This Even POSSIBLE? Amazon AWS #sho",
+      "channel": "FactTechz",
+      "views": 4696530,
+      "url": "https://www.youtube.com/shorts/P2oR1IMktO0"
+     },
+     {
+      "title": "AWS for the Haters in 100 Seconds",
+      "channel": "Fireship",
+      "views": 1092277,
+      "url": "https://www.youtube.com/shorts/ZzI9JE0i6Lc"
+     },
+     {
+      "title": "How half the internet just went down… #c#carterpcstech #aws #awsoutage",
+      "channel": "CarterPCs",
+      "views": 998737,
+      "url": "https://www.youtube.com/shorts/HWHYHiqqYAY"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.841,
+    "trend": 0.0,
+    "youtube_demand": 0.763,
+    "benchmark_fit": 1.0,
+    "fresh": 0.0
+   },
+   "score": 66.1,
+   "rank": 2,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Amazon_Web_Services",
+    "https://www.youtube.com/shorts/P2oR1IMktO0",
+    "https://www.youtube.com/shorts/ZzI9JE0i6Lc",
+    "https://www.youtube.com/shorts/HWHYHiqqYAY",
+    "https://www.youtube.com/shorts/7nx-YtpPt5A"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "Railway signalling",
+   "yt_query": "how train signals work",
+   "wiki": {
+    "article": "Railway signalling",
+    "url": "https://en.wikipedia.org/wiki/Railway_signalling",
+    "avg_daily": 99,
+    "last7_avg": 95,
+    "trend": 0.95
+   },
+   "official": null,
+   "benchmark_matches": [
+    {
+     "title": "What We Know So Far About The East Palestine Ohio Train Derailment",
+     "views": 128699,
+     "url": "https://www.youtube.com/shorts/7nx-YtpPt5A"
+    }
+   ],
+   "youtube": {
+    "query": "how train signals work",
+    "median_views": 11216480,
+    "top": [
+     {
+      "title": "Train is coming 😁 #train #signal #funny #adventure #railway",
+      "channel": "Kuku Fun World ",
+      "views": 26702492,
+      "url": "https://www.youtube.com/shorts/KE29AAcweI0"
+     },
+     {
+      "title": "Pointsman hand signal All types #pointsman #groupd #indianrailways",
+      "channel": "railway employee",
+      "views": 17178844,
+      "url": "https://www.youtube.com/shorts/iA0D9DF1tRA"
+     },
+     {
+      "title": "HOW DO TRAIN TRACK SIGNALS WORK #shortsvideo #3dvideo #trainsafety #trainsignal ",
+      "channel": "Ansh Decodes",
+      "views": 13907398,
+      "url": "https://www.youtube.com/shorts/b-SqJFdlUJw"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.5,
+    "trend": 0.0,
+    "youtube_demand": 1.0,
+    "benchmark_fit": 1.0,
+    "fresh": 0.0
+   },
+   "score": 62.5,
+   "rank": 3,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Railway_signalling",
+    "https://www.youtube.com/shorts/KE29AAcweI0",
+    "https://www.youtube.com/shorts/iA0D9DF1tRA",
+    "https://www.youtube.com/shorts/b-SqJFdlUJw",
+    "https://www.youtube.com/shorts/7nx-YtpPt5A"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "Dams",
+   "yt_query": "how dams work",
+   "wiki": {
+    "article": "Hoover Dam",
+    "url": "https://en.wikipedia.org/wiki/Hoover_Dam",
+    "avg_daily": 1270,
+    "last7_avg": 1292,
+    "trend": 1.02
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "how dams work",
+    "median_views": 37023104,
+    "top": [
+     {
+      "title": "how a dam works",
+      "channel": "Indian scientist",
+      "views": 137342023,
+      "url": "https://www.youtube.com/shorts/mal3UkL0pxA"
+     },
+     {
+      "title": "Dam Modernization Works",
+      "channel": "Human Machine",
+      "views": 103830687,
+      "url": "https://www.youtube.com/shorts/CsE4YPrEAQE"
+     },
+     {
+      "title": "Hirakud Dam Alert For Opening Gates 2 🚨 #shorts #hirakuddam #dam #sambalpur",
+      "channel": "The Life Of Travel",
+      "views": 74872013,
+      "url": "https://www.youtube.com/shorts/etsjSrUABt8"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.776,
+    "trend": 0.02,
+    "youtube_demand": 1.0,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 62.5,
+   "rank": 4,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Hoover_Dam",
+    "https://www.youtube.com/shorts/mal3UkL0pxA",
+    "https://www.youtube.com/shorts/CsE4YPrEAQE",
+    "https://www.youtube.com/shorts/etsjSrUABt8"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "How the subway works",
+   "yt_query": "how subway works",
+   "wiki": {
+    "article": "Rapid transit",
+    "url": "https://en.wikipedia.org/wiki/Rapid_transit",
+    "avg_daily": 695,
+    "last7_avg": 756,
+    "trend": 1.12
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "how subway works",
+    "median_views": 43991971,
+    "top": [
+     {
+      "title": "Subway POV: Meatball Sub with Cheese",
+      "channel": "Milad POV",
+      "views": 194199491,
+      "url": "https://www.youtube.com/shorts/lIygisDR43Q"
+     },
+     {
+      "title": "When you take Subway Surfers too seriously 🏃‍♂️ DJI Osmo Action 4 🎬 @olivernordi",
+      "channel": "DJI",
+      "views": 83394840,
+      "url": "https://www.youtube.com/shorts/6INx1DMo7y4"
+     },
+     {
+      "title": "4K Immersive Interactive Warm-up | 🚇POV Subway Surfers Run 🛹 |Viral Challenge | ",
+      "channel": "ImmerZone Fitness ",
+      "views": 49405752,
+      "url": "https://www.youtube.com/shorts/gQT0C2cxmhw"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.711,
+    "trend": 0.12,
+    "youtube_demand": 1.0,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 61.7,
+   "rank": 5,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Rapid_transit",
+    "https://www.youtube.com/shorts/lIygisDR43Q",
+    "https://www.youtube.com/shorts/6INx1DMo7y4",
+    "https://www.youtube.com/shorts/gQT0C2cxmhw"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "Air traffic control",
+   "yt_query": "how air traffic control works",
+   "wiki": {
+    "article": "Air traffic control",
+    "url": "https://en.wikipedia.org/wiki/Air_traffic_control",
+    "avg_daily": 278,
+    "last7_avg": 357,
+    "trend": 1.41
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "how air traffic control works",
+    "median_views": 6144167,
+    "top": [
+     {
+      "title": "Pilot: Too close For Missiles - Funny ATC 😂",
+      "channel": "4viator",
+      "views": 17299416,
+      "url": "https://www.youtube.com/shorts/l0afZRKskLU"
+     },
+     {
+      "title": "Air Traffic Control Watching This 😳😂",
+      "channel": "Red Bull",
+      "views": 11418349,
+      "url": "https://www.youtube.com/shorts/Bfg8BfKv1ic"
+     },
+     {
+      "title": "Pilots vs Air Traffic Controller 😳 (Parody)",
+      "channel": "4viator",
+      "views": 9321138,
+      "url": "https://www.youtube.com/shorts/8BvQM2rXsjU"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.611,
+    "trend": 0.41,
+    "youtube_demand": 0.97,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 61.5,
+   "rank": 6,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Air_traffic_control",
+    "https://www.youtube.com/shorts/l0afZRKskLU",
+    "https://www.youtube.com/shorts/Bfg8BfKv1ic",
+    "https://www.youtube.com/shorts/8BvQM2rXsjU"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "How GPS works",
+   "yt_query": "how gps works",
+   "wiki": {
+    "article": "Global Positioning System",
+    "url": "https://en.wikipedia.org/wiki/Global_Positioning_System",
+    "avg_daily": 985,
+    "last7_avg": 898,
+    "trend": 0.89
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "how gps works",
+    "median_views": 10461706,
+    "top": [
+     {
+      "title": "▶️ Mini Portable Magnetic GPS Tracker – Discreet Real-Time Asset Tracking",
+      "channel": "MaviGadget",
+      "views": 166107087,
+      "url": "https://www.youtube.com/shorts/WLZ8GAD_Mus"
+     },
+     {
+      "title": "How House Arrest Actually Works",
+      "channel": "Law By Mike",
+      "views": 111065432,
+      "url": "https://www.youtube.com/shorts/o3MZzAwwVtI"
+     },
+     {
+      "title": "Smartwatch के GPS Tracker ने बचा लिया😰 #shorts",
+      "channel": "Tech Ronax",
+      "views": 14129616,
+      "url": "https://www.youtube.com/shorts/JG2eueKtgyg"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.748,
+    "trend": 0.0,
+    "youtube_demand": 1.0,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 61.2,
+   "rank": 7,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Global_Positioning_System",
+    "https://www.youtube.com/shorts/WLZ8GAD_Mus",
+    "https://www.youtube.com/shorts/o3MZzAwwVtI",
+    "https://www.youtube.com/shorts/JG2eueKtgyg"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "Tacoma Narrows Bridge collapse",
+   "yt_query": "tacoma narrows bridge collapse explained",
+   "wiki": {
+    "article": "Tacoma Narrows Bridge (1940)",
+    "url": "https://en.wikipedia.org/wiki/Tacoma_Narrows_Bridge_%281940%29",
+    "avg_daily": 507,
+    "last7_avg": 688,
+    "trend": 1.53
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "tacoma narrows bridge collapse explained",
+    "median_views": 259977,
+    "top": [
+     {
+      "title": "Tacoma Bridge Collapse: The Wobbliest Bridge in the World? (1940) | British Path",
+      "channel": "British Pathé",
+      "views": 4532228,
+      "url": "https://www.youtube.com/shorts/XggxeuFDaDU"
+     },
+     {
+      "title": "The Tacoma Narrows Fallacy",
+      "channel": "minutephysics",
+      "views": 846375,
+      "url": "https://www.youtube.com/shorts/6ai2QFxStxo"
+     },
+     {
+      "title": "Why Tacoma Bridge Collapsed?",
+      "channel": "Pro-Level Civil Engineering",
+      "views": 607247,
+      "url": "https://www.youtube.com/shorts/Y0opv4I8QQg"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.676,
+    "trend": 0.53,
+    "youtube_demand": 0.774,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 58.7,
+   "rank": 8,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Tacoma_Narrows_Bridge_%281940%29",
+    "https://www.youtube.com/shorts/XggxeuFDaDU",
+    "https://www.youtube.com/shorts/6ai2QFxStxo",
+    "https://www.youtube.com/shorts/Y0opv4I8QQg"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "How the power grid works",
+   "yt_query": "how the power grid works",
+   "wiki": {
+    "article": "Electrical grid",
+    "url": "https://en.wikipedia.org/wiki/Electrical_grid",
+    "avg_daily": 209,
+    "last7_avg": 244,
+    "trend": 1.24
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "how the power grid works",
+    "median_views": 6546873,
+    "top": [
+     {
+      "title": "Opening of 33kv Isolator at Electrical Substation #shorts",
+      "channel": "Deepakkumar Yadav",
+      "views": 27456845,
+      "url": "https://www.youtube.com/shorts/FYgZ5u5ZbbM"
+     },
+     {
+      "title": "Biggest Myths About Solar Energy Debunked!",
+      "channel": "Dhruv Rathee Shorts",
+      "views": 12777950,
+      "url": "https://www.youtube.com/shorts/fzSTXSUf1Xo"
+     },
+     {
+      "title": "Average power grid mod experience",
+      "channel": "Shin47",
+      "views": 11864381,
+      "url": "https://www.youtube.com/shorts/B5xbZAfPXNc"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.581,
+    "trend": 0.24,
+    "youtube_demand": 0.974,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 58.0,
+   "rank": 9,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Electrical_grid",
+    "https://www.youtube.com/shorts/FYgZ5u5ZbbM",
+    "https://www.youtube.com/shorts/fzSTXSUf1Xo",
+    "https://www.youtube.com/shorts/B5xbZAfPXNc"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "Nuclear power plants",
+   "yt_query": "how nuclear power plant works",
+   "wiki": {
+    "article": "Nuclear power plant",
+    "url": "https://en.wikipedia.org/wiki/Nuclear_power_plant",
+    "avg_daily": 387,
+    "last7_avg": 385,
+    "trend": 0.99
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "how nuclear power plant works",
+    "median_views": 16338558,
+    "top": [
+     {
+      "title": "Inside a Nuclear Plant Cooling Tower: The Wildest Natural Reverb",
+      "channel": "WSDG",
+      "views": 72968773,
+      "url": "https://www.youtube.com/shorts/aT2YGXxYx-w"
+     },
+     {
+      "title": "India's Nuclear Secret - Jadugoda! @ranveerallahbadia",
+      "channel": "KK Create",
+      "views": 61432678,
+      "url": "https://www.youtube.com/shorts/wEjJE9rIrns"
+     },
+     {
+      "title": "Viral 12yr Old boy🫣Jackson Oswalt Made Nuclear Fusion Reactor #shortsfeed #news",
+      "channel": "Aditya Gautam",
+      "views": 21305962,
+      "url": "https://www.youtube.com/shorts/PHc17WU_tGc"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.647,
+    "trend": 0.0,
+    "youtube_demand": 1.0,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 57.7,
+   "rank": 10,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Nuclear_power_plant",
+    "https://www.youtube.com/shorts/aT2YGXxYx-w",
+    "https://www.youtube.com/shorts/wEjJE9rIrns",
+    "https://www.youtube.com/shorts/PHc17WU_tGc"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "2021 Texas power crisis",
+   "yt_query": "texas power grid failure explained",
+   "wiki": {
+    "article": "2021 Texas power crisis",
+    "url": "https://en.wikipedia.org/wiki/2021_Texas_power_crisis",
+    "avg_daily": 307,
+    "last7_avg": 456,
+    "trend": 1.75
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "texas power grid failure explained",
+    "median_views": 66233,
+    "top": [
+     {
+      "title": "The Pentagon's 90-day plan if US power grids go dark | FOX 10 Phoenix",
+      "channel": "FOX 10 Phoenix",
+      "views": 581139,
+      "url": "https://www.youtube.com/shorts/FwRkEd-MoLo"
+     },
+     {
+      "title": "Texas Ignored Report Predicting Power Grid Emergency For 10 Years | MTP Daily | ",
+      "channel": "MS NOW",
+      "views": 167807,
+      "url": "https://www.youtube.com/shorts/J8uFGFglNOA"
+     },
+     {
+      "title": "How Texas Power Grid Failed Against Winter Blast | NBC Nightly News",
+      "channel": "NBC News",
+      "views": 134954,
+      "url": "https://www.youtube.com/shorts/wDaFcDRJUxM"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.622,
+    "trend": 0.75,
+    "youtube_demand": 0.689,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 57.1,
+   "rank": 11,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/2021_Texas_power_crisis",
+    "https://www.youtube.com/shorts/FwRkEd-MoLo",
+    "https://www.youtube.com/shorts/J8uFGFglNOA",
+    "https://www.youtube.com/shorts/wDaFcDRJUxM"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "Traffic lights",
+   "yt_query": "how traffic lights work",
+   "wiki": {
+    "article": "Traffic light",
+    "url": "https://en.wikipedia.org/wiki/Traffic_light",
+    "avg_daily": 295,
+    "last7_avg": 291,
+    "trend": 0.98
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "how traffic lights work",
+    "median_views": 33597535,
+    "top": [
+     {
+      "title": "Traffic Light Rules for Kids  | How to Cross the Road Safely🚦",
+      "channel": "Twin Twin",
+      "views": 239121138,
+      "url": "https://www.youtube.com/shorts/bU17m3CMXqo"
+     },
+     {
+      "title": "Kids Learn Traffic Lights! 🚦 Stop, Wait & Go!",
+      "channel": "Aidenya Kids",
+      "views": 144889424,
+      "url": "https://www.youtube.com/shorts/1mVKlUYPB14"
+     },
+     {
+      "title": "LEDG is trying traffic light controller 😵😵😵",
+      "channel": "LEDG",
+      "views": 131984422,
+      "url": "https://www.youtube.com/shorts/1pw4vh6etWo"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.618,
+    "trend": 0.0,
+    "youtube_demand": 1.0,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 56.6,
+   "rank": 12,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Traffic_light",
+    "https://www.youtube.com/shorts/bU17m3CMXqo",
+    "https://www.youtube.com/shorts/1mVKlUYPB14",
+    "https://www.youtube.com/shorts/1pw4vh6etWo"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "Surfside condominium collapse (NIST)",
+   "yt_query": "surfside condo collapse explained",
+   "wiki": {
+    "article": "Surfside condominium collapse",
+    "url": "https://en.wikipedia.org/wiki/Surfside_condominium_collapse",
+    "avg_daily": 1070,
+    "last7_avg": 983,
+    "trend": 0.9
+   },
+   "official": "https://www.nist.gov/disaster-failure-studies/champlain-towers-south-collapse",
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "surfside condo collapse explained",
+    "median_views": 628069,
+    "top": [
+     {
+      "title": "MIAMI CONDO COLLAPSE | rapid response video - failure visualization pt1",
+      "channel": "Mike Bell",
+      "views": 1669069,
+      "url": "https://www.youtube.com/shorts/hynHiWE818c"
+     },
+     {
+      "title": "Security camera video shows moment condo building collapsed in Surfside, Florida",
+      "channel": "6abc Philadelphia",
+      "views": 1274497,
+      "url": "https://www.youtube.com/shorts/I0bH7zkeack"
+     },
+     {
+      "title": "The Terrifying First Moments of the Surfside Condo Collapse",
+      "channel": "Inside Edition",
+      "views": 1273101,
+      "url": "https://www.youtube.com/shorts/og4fVjtHjFA"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.757,
+    "trend": 0.0,
+    "youtube_demand": 0.828,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 55.5,
+   "rank": 13,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Surfside_condominium_collapse",
+    "https://www.nist.gov/disaster-failure-studies/champlain-towers-south-collapse",
+    "https://www.youtube.com/shorts/hynHiWE818c",
+    "https://www.youtube.com/shorts/I0bH7zkeack",
+    "https://www.youtube.com/shorts/og4fVjtHjFA"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "Shipping containers & ports",
+   "yt_query": "how container ports work",
+   "wiki": {
+    "article": "Intermodal container",
+    "url": "https://en.wikipedia.org/wiki/Intermodal_container",
+    "avg_daily": 327,
+    "last7_avg": 270,
+    "trend": 0.78
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "how container ports work",
+    "median_views": 2341628,
+    "top": [
+     {
+      "title": "Spreader Bar Technology: Advanced Equipment for Container Loading and Unloading",
+      "channel": "Innoforge Studio",
+      "views": 16437824,
+      "url": "https://www.youtube.com/shorts/ILLWb3YD1Zw"
+     },
+     {
+      "title": "No Humans? China's Smart Ports Are Run by Robots! #shorts",
+      "channel": "Science Mind Bangla",
+      "views": 11388298,
+      "url": "https://www.youtube.com/shorts/91DedQdlOHE"
+     },
+     {
+      "title": "Time-lapse Container Stacker",
+      "channel": "Human Machine",
+      "views": 5379948,
+      "url": "https://www.youtube.com/shorts/GmIiIcjo34M"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.629,
+    "trend": 0.0,
+    "youtube_demand": 0.91,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 53.9,
+   "rank": 14,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Intermodal_container",
+    "https://www.youtube.com/shorts/ILLWb3YD1Zw",
+    "https://www.youtube.com/shorts/91DedQdlOHE",
+    "https://www.youtube.com/shorts/GmIiIcjo34M"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "Samsung Galaxy Note 7 battery recall",
+   "yt_query": "galaxy note 7 explosion explained",
+   "wiki": {
+    "article": "Samsung Galaxy Note 7",
+    "url": "https://en.wikipedia.org/wiki/Samsung_Galaxy_Note_7",
+    "avg_daily": 307,
+    "last7_avg": 259,
+    "trend": 0.81
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "galaxy note 7 explosion explained",
+    "median_views": 1890594,
+    "top": [
+     {
+      "title": "Note 7 #alert#alertnotification#overheating#note7#Samsung#stinkyturtle2#phone #A",
+      "channel": "Stinkyturtle2",
+      "views": 7686846,
+      "url": "https://www.youtube.com/shorts/8H6jz30Im_Y"
+     },
+     {
+      "title": "ESSE CELULAR DA SAMSUNG É UMA BOMBA! #shorts",
+      "channel": "Léo Crunfli",
+      "views": 4759348,
+      "url": "https://www.youtube.com/shorts/joqeJoWZIkk"
+     },
+     {
+      "title": "Samsung Note 7 Exploding Scandal",
+      "channel": "Mr Techpedia",
+      "views": 4534195,
+      "url": "https://www.youtube.com/shorts/xG6kdNSj0rQ"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.622,
+    "trend": 0.0,
+    "youtube_demand": 0.897,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 53.2,
+   "rank": 15,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Samsung_Galaxy_Note_7",
+    "https://www.youtube.com/shorts/8H6jz30Im_Y",
+    "https://www.youtube.com/shorts/joqeJoWZIkk",
+    "https://www.youtube.com/shorts/xG6kdNSj0rQ"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "2025 Iberian Peninsula blackout",
+   "yt_query": "spain portugal blackout explained",
+   "wiki": {
+    "article": "2025 Iberian Peninsula blackout",
+    "url": "https://en.wikipedia.org/wiki/2025_Iberian_Peninsula_blackout",
+    "avg_daily": 258,
+    "last7_avg": 340,
+    "trend": 1.47
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "spain portugal blackout explained",
+    "median_views": 96233,
+    "top": [
+     {
+      "title": "What really caused the Spanish blackout",
+      "channel": "Simon Clark",
+      "views": 232571,
+      "url": "https://www.youtube.com/shorts/LURcwA8R6G8"
+     },
+     {
+      "title": "Panne d’électricité massive en Espagne et au Portugal, l’origine de l’incident i",
+      "channel": "FRANCE 24",
+      "views": 221559,
+      "url": "https://www.youtube.com/shorts/S0Pbi37A42g"
+     },
+     {
+      "title": "Blackout chaos in Spain with power off to almost the whole of the country",
+      "channel": "Sky News",
+      "views": 215020,
+      "url": "https://www.youtube.com/shorts/lnUkzirCUf0"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.603,
+    "trend": 0.47,
+    "youtube_demand": 0.712,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 53.1,
+   "rank": 16,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/2025_Iberian_Peninsula_blackout",
+    "https://www.youtube.com/shorts/LURcwA8R6G8",
+    "https://www.youtube.com/shorts/S0Pbi37A42g",
+    "https://www.youtube.com/shorts/lnUkzirCUf0"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "Boeing 737 MAX MCAS crashes",
+   "yt_query": "737 max mcas explained",
+   "wiki": {
+    "article": "Boeing 737 MAX groundings",
+    "url": "https://en.wikipedia.org/wiki/Boeing_737_MAX_groundings",
+    "avg_daily": 461,
+    "last7_avg": 493,
+    "trend": 1.09
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "737 max mcas explained",
+    "median_views": 492752,
+    "top": [
+     {
+      "title": "The Story of Lion Air Flight 610 😞 (sad)",
+      "channel": "Zack D. Films",
+      "views": 14814352,
+      "url": "https://www.youtube.com/shorts/BVTm6jYgs-k"
+     },
+     {
+      "title": "DOWNFALL: The Case Against Boeing | Official Trailer | Netflix",
+      "channel": "Netflix",
+      "views": 4681570,
+      "url": "https://www.youtube.com/shorts/vt-IJkUbAxY"
+     },
+     {
+      "title": "Airplane Warning System Test Boeing 737",
+      "channel": "LuxPlanes",
+      "views": 2181872,
+      "url": "https://www.youtube.com/shorts/aqWzqrdYUYU"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.666,
+    "trend": 0.09,
+    "youtube_demand": 0.813,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 53.1,
+   "rank": 17,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Boeing_737_MAX_groundings",
+    "https://www.youtube.com/shorts/BVTm6jYgs-k",
+    "https://www.youtube.com/shorts/vt-IJkUbAxY",
+    "https://www.youtube.com/shorts/aqWzqrdYUYU"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "2003 Northeast blackout",
+   "yt_query": "2003 blackout explained",
+   "wiki": {
+    "article": "Northeast blackout of 2003",
+    "url": "https://en.wikipedia.org/wiki/Northeast_blackout_of_2003",
+    "avg_daily": 635,
+    "last7_avg": 824,
+    "trend": 1.43
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "2003 blackout explained",
+    "median_views": 9049,
+    "top": [
+     {
+      "title": "The Boiled One Explained (Analog Horror)| #doctornowhere #boiledone #horror #ani",
+      "channel": "Grimly",
+      "views": 61720,
+      "url": "https://www.youtube.com/shorts/-hyH5_xtH2w"
+     },
+     {
+      "title": "20 years later: Revisiting the blackout of 2003",
+      "channel": "Eyewitness News ABC7NY",
+      "views": 31294,
+      "url": "https://www.youtube.com/shorts/aDK1x5by8e4"
+     },
+     {
+      "title": "20 years since blackout of 2003",
+      "channel": "CBS New York",
+      "views": 21476,
+      "url": "https://www.youtube.com/shorts/oJ3td9h1-oo"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.701,
+    "trend": 0.43,
+    "youtube_demand": 0.565,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 50.8,
+   "rank": 18,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Northeast_blackout_of_2003",
+    "https://www.youtube.com/shorts/-hyH5_xtH2w",
+    "https://www.youtube.com/shorts/aDK1x5by8e4",
+    "https://www.youtube.com/shorts/oJ3td9h1-oo"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "Hyatt Regency walkway collapse",
+   "yt_query": "hyatt regency walkway collapse",
+   "wiki": {
+    "article": "Hyatt Regency walkway collapse",
+    "url": "https://en.wikipedia.org/wiki/Hyatt_Regency_walkway_collapse",
+    "avg_daily": 880,
+    "last7_avg": 906,
+    "trend": 1.04
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "hyatt regency walkway collapse",
+    "median_views": 69464,
+    "top": [
+     {
+      "title": "CASE 3517 - Hyatt Regency (1981) Phone call approved the rod redesign #shorts #e",
+      "channel": "error-log",
+      "views": 524467,
+      "url": "https://www.youtube.com/shorts/x24Rf1Yc9M0"
+     },
+     {
+      "title": "Hyatt-Regency Engineering Mistake",
+      "channel": "Road Guy Rob",
+      "views": 254118,
+      "url": "https://www.youtube.com/shorts/8VX7mhWP08Q"
+     },
+     {
+      "title": "Hyatt Regency Walkway Tragedy",
+      "channel": "deadhost",
+      "views": 196326,
+      "url": "https://www.youtube.com/shorts/NXWylKzmsVg"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.736,
+    "trend": 0.04,
+    "youtube_demand": 0.692,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 50.6,
+   "rank": 19,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Hyatt_Regency_walkway_collapse",
+    "https://www.youtube.com/shorts/x24Rf1Yc9M0",
+    "https://www.youtube.com/shorts/8VX7mhWP08Q",
+    "https://www.youtube.com/shorts/NXWylKzmsVg"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "Alaska Airlines 1282 door plug (NTSB)",
+   "yt_query": "alaska airlines door plug explained",
+   "wiki": {
+    "article": "Alaska Airlines Flight 1282",
+    "url": "https://en.wikipedia.org/wiki/Alaska_Airlines_Flight_1282",
+    "avg_daily": 303,
+    "last7_avg": 349,
+    "trend": 1.21
+   },
+   "official": "https://www.ntsb.gov/investigations/Pages/DCA24MA063.aspx",
+   "benchmark_matches": [],
+   "youtube": {
+    "query": "alaska airlines door plug explained",
+    "median_views": 113619,
+    "top": [
+     {
+      "title": "Alaska Airlines Ad - SNL",
+      "channel": "Saturday Night Live",
+      "views": 4409174,
+      "url": "https://www.youtube.com/shorts/IZf0bNDWH4s"
+     },
+     {
+      "title": "Alaska Air's Boeing 737 Max 9 Loses Fuselage Section",
+      "channel": "Bloomberg Television",
+      "views": 190487,
+      "url": "https://www.youtube.com/shorts/uPzNKmbDAIg"
+     },
+     {
+      "title": "Alaska Airlines passenger details chaos, terror as door plug blew loose from fli",
+      "channel": "ABC 7 Chicago",
+      "views": 156174,
+      "url": "https://www.youtube.com/shorts/e1YHyG6rxaA"
+     }
+    ]
+   },
+   "score_parts": {
+    "wiki_interest": 0.621,
+    "trend": 0.21,
+    "youtube_demand": 0.722,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 50.2,
+   "rank": 20,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Alaska_Airlines_Flight_1282",
+    "https://www.ntsb.gov/investigations/Pages/DCA24MA063.aspx",
+    "https://www.youtube.com/shorts/IZf0bNDWH4s",
+    "https://www.youtube.com/shorts/uPzNKmbDAIg",
+    "https://www.youtube.com/shorts/e1YHyG6rxaA"
+   ]
+  }
+ ]
+}

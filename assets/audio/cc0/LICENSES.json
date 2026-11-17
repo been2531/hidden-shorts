@@ -1,0 +1,58 @@
+{
+ "kenney": {
+  "license": "CC0 1.0",
+  "author": "Kenney (www.kenney.nl)",
+  "packs": [
+   "Impact Sounds 1.0",
+   "Interface Sounds 1.0"
+  ],
+  "url": "https://kenney.nl/assets/impact-sounds , https://kenney.nl/assets/interface-sounds"
+ },
+ "beds": {
+  "gurgle": {
+   "source": "https://commons.wikimedia.org/wiki/File:Pouring_water_bottles.ogg",
+   "license": "Public domain (Wikimedia Commons)",
+   "seconds": 6.0
+  },
+  "flow": {
+   "source": "https://commons.wikimedia.org/wiki/File:Water_flowing_pouring_trickling.ogg",
+   "license": "Public domain (Wikimedia Commons)",
+   "seconds": 8.0
+  },
+  "faucet": {
+   "source": "https://commons.wikimedia.org/wiki/File:Faucet_water_into_sink.ogg",
+   "license": "Public domain (Wikimedia Commons)",
+   "seconds": 8.0
+  },
+  "whistle": {
+   "source": "https://commons.wikimedia.org/wiki/File:Air_duster.ogg",
+   "license": "Public domain (Wikimedia Commons)",
+   "seconds": 6.0
+  },
+  "hiss": {
+   "source": "https://commons.wikimedia.org/wiki/File:Can_of_compressed_air.ogg",
+   "license": "Public domain (Wikimedia Commons)",
+   "seconds": 4.0
+  },
+  "room": {
+   "source": "https://commons.wikimedia.org/wiki/File:Cooker_hood.ogg",
+   "license": "Public domain (Wikimedia Commons)",
+   "seconds": 8.0
+  },
+  "hydraulic": {
+   "source": "https://commons.wikimedia.org/wiki/File:Hydraulic_lift_down.ogg",
+   "license": "Public domain (Wikimedia Commons)",
+   "seconds": 6.0
+  },
+  "static": {
+   "source": "https://commons.wikimedia.org/wiki/File:Static_B.wav",
+   "license": "Public domain (Wikimedia Commons)",
+   "seconds": 2.0
+  },
+  "scan": {
+   "source": "https://commons.wikimedia.org/wiki/File:Alien_technology_scanning_device.ogg",
+   "license": "Public domain (Wikimedia Commons)",
+   "seconds": 1.66
+  }
+ }
+}

@@ -89,6 +89,29 @@ def opening_pose(op, photo_wh, W, H, world_w, lens_r, lens_c=(0.5, 0.45), margin
     return (cw.real, cy, z)
 
 
+def _trapezoid(u, r=0.2):
+    """Constant-speed travel with short soft starts/stops (velocity is a
+    trapezoid, ramps r of the duration): the visual change per frame stays
+    flat instead of peaking mid-way (formula transition.max_frame_change)."""
+    u = min(1.0, max(0.0, u))
+    vmax = 1.0 / (1.0 - r)
+    if u < r:
+        return 0.5 * vmax * u * u / r
+    if u > 1 - r:
+        return 1.0 - 0.5 * vmax * (1 - u) ** 2 / r
+    return 0.5 * vmax * r + vmax * (u - r)
+
+
+_EASES = {"sine": lambda u: 0.5 - 0.5 * math.cos(math.pi * u),
+          "smootherstep": lambda u: u * u * u * (u * (u * 6 - 15) + 10),
+          "trapezoid": _trapezoid}
+
+
+def loop_s(op, default=0.55) -> float:
+    """Duration of the closing re-cover (reverse peel)."""
+    return float(op.get("loop_scan_s", op.get("scan_s", default)))
+
+
 def wipe_at(op, t, scan_s, dur=None):
     """None = real layer gone; else 0 (photo full) .. 1 (fully peeled).
     With "loop_back" (default) the last scan_s seconds re-cover the 2D with
@@ -96,10 +119,10 @@ def wipe_at(op, t, scan_s, dur=None):
     t1 = float(op.get("t1", 1.0))
     # "sine" keeps the scan line visibly travelling for most of scan_s
     # (smootherstep spends ~half of it nearly still at the ends).
-    ease = (lambda u: 0.5 - 0.5 * math.cos(math.pi * u)) if op.get("scan_ease") == "sine" else \
-        (lambda u: u * u * u * (u * (u * 6 - 15) + 10))
-    if dur and op.get("loop_back", True) and t >= dur - scan_s - 1.0 / 30:
-        u = min(1.0, max(0.0, (dur - 1.0 / 30 - t) / scan_s))
+    ease = _EASES.get(op.get("scan_ease"), _EASES["smootherstep"])
+    ls = float(op.get("loop_scan_s", scan_s))     # the re-cover may be slower than the peel
+    if dur and op.get("loop_back", True) and t >= dur - ls - 1.0 / 30:
+        u = min(1.0, max(0.0, (dur - 1.0 / 30 - t) / ls))
         return ease(u)
     if t < t1:
         return 0.0

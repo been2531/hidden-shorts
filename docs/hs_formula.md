@@ -50,3 +50,16 @@ themselves. After a passing final render qc writes `out/<ep>/review/contact_shee
 `runs/<ep>/review_request.json`, then pauses with ONE wake (`needs: videoReview`).
 READY is written only after `python3 -m hs_pipeline.review <ep> --score X --by videoReview`
 records a score >= 7 for the exact mp4 (sha256); a lower score fails qc with the notes.
+
+## v3 — review_1117b (hs_102 v5 = 5/10, 2026-11-17)
+
+Why the gates passed what the reviewer rejected, and the structural fix for each:
+
+| finding | root cause (gate blind spot) | fix |
+|---|---|---|
+| (a) loop 2D→photo jump, (e) peel sudden | seam gate only compared last==first (0.37); nothing measured per-frame change during peel/re-cover (v5: 7.15–8.2 mean \|dGray\|) | `frame_change_gate` (post-render, cuts exempt, + loop wrap) max 6.0; peel is feathered (≥0.12 H), trapezoid-eased (constant speed, soft ramps), ≥1.2 s each way, with an anticipation glint ≥0.12 s; idle gate counts photo re-cover as change |
+| (b) audio thin/synthetic, weak final third | audio gates checked only integrated LUFS and SFX coverage | `audio_richness`: ≥6 of 8 octave bands within 30 dB in ≥90% of 1 s windows, each third within ±1.5 LU of integrated, floor drop ≤14 LU; layered real foley (Kenney CC0 transients + Wikimedia Commons PD/CC0 beds, `assets/audio/cc0/LICENSES.json`) + room tone + short stereo room reverb |
+| (c) latch very thin | size gate measured only chain-link bboxes; latch pin/spring/stem never measured (pin 9.4 px) | `thickness`: every moving part (auto-detected by geometry change) ≥12 px drawn thickness at 1080 (fluids/cut/cavity excluded, hand exempt); canon pin ×1.7, spring 7, v_front 11 |
+| (d) cut air-hole→diaphragm breaks causality | no rule that consecutive causal links shown across a cut share an on-screen element | `continuity`: across each cut between chain links, a shared anchor (the link parts or `principle.anchors`) must be ≥60% on screen on both sides |
+
+Frame-change calibration: a pixel's total photo→2D change is fixed by contrast, so the per-frame floor is contrast / peel frames. With the hook principle required by 1.2 s (≥50% of the part uncovered, same 0.5 share as part_visibility), our bright photos floor at ~5.0–5.9; every rejected value (7.15+) is above the 6.0 limit.

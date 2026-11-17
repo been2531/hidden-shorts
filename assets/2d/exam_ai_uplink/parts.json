@@ -14,7 +14,8 @@
  },
  "note": "Abstract news-level schematic, not a product and not a how-to. Three nodes (camera, cloud AI, answer screen) plus a handheld RF detector. No device models, concealment, or wiring. Will be re-anchored to the opening photo later. | housing traced from the opening photo (tight crop); hall crop restored for the first shot. | housing traced from the opening photo (tight crop); hall crop restored for the first shot. | housing traced from the opening photo (tight crop); hall crop restored for the first shot. | housing traced from the opening photo (tight crop); hall crop restored for the first shot. | housing traced from the opening photo (tight crop); hall crop restored for the first shot. | housing traced from the opening photo (tight crop); hall crop restored for the first shot. | housing traced from the opening photo (tight crop); hall crop restored for the first shot. | housing traced from the opening photo (tight crop); hall crop restored for the first shot. | housing traced from the opening photo (tight crop); hall crop restored for the first shot. | housing traced from the opening photo (tight crop); hall crop restored for the first shot. | housing traced from the opening photo (tight crop); hall crop restored for the first shot.",
  "vars": {
-  "hand": 0
+  "hand": 0,
+  "think": 0.0
  },
  "parts": [
   {
@@ -85,7 +86,13 @@
     500,
     470
    ],
-   "r": 36
+   "r": 36,
+   "opacity": {
+    "var": "think",
+    "lo": 0.45,
+    "hi": 1.0
+   },
+   "note": "lights while the AI computes the answer (var think)"
   },
   {
    "id": "screen_node",

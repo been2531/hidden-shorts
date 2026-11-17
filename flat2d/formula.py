@@ -18,6 +18,8 @@ import math
 import re
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 FORMULA_PATH = ROOT / "brand" / "hs_formula.json"
 
@@ -83,7 +85,8 @@ def salient_events(story, plan, lays, ambient=()) -> list:
         t1, ss = float(op.get("t1", 1.0)), float(op.get("scan_s", 0.55))
         ev |= {t1, t1 + ss}
         if op.get("loop_back", True):
-            ev.add(float(plan["duration_s"]) - ss)
+            from .real_open import loop_s as _ls
+            ev.add(float(plan["duration_s"]) - _ls(op))
     return sorted(ev)
 
 
@@ -147,8 +150,10 @@ def formula_gates(story: dict, scene, plan: dict, lays: list, W: int, H: int, fo
         for f in fr:
             if f["t"] > g["principle_visible_by_s"] + 1e-6:
                 break
-            if f.get("real") is not None or hp in (f.get("hide") or ()):
+            if hp in (f.get("hide") or ()):
                 continue
+            if f.get("real") is not None and not _above_peel(scene, f, hp, W, H, op):
+                continue                    # still (partly) under the photo
             v = part_visibility(scene, f, W, H).get(hp)
             if v and v[0] >= 0.5:
                 seen = f["t"]
@@ -193,7 +198,8 @@ def formula_gates(story: dict, scene, plan: dict, lays: list, W: int, H: int, fo
     if gmax[0] > g["max_gap_s"] + 1e-6:
         why.append(f"qc: episode formula rehook gap {gmax[0]:.2f} s at {gmax[1]:.2f} > {g['max_gap_s']:.2f} "
                    f"(salient changes only)")
-    wipe0 = dur - float(op.get("scan_s", 0.55)) if story.get("opening_real") and op.get("loop_back", True) else dur
+    from .real_open import loop_s as _loop_s
+    wipe0 = dur - _loop_s(op) if story.get("opening_real") and op.get("loop_back", True) else dur
     last = max([t for t in sal if t < wipe0 - 1e-6] or [0.0])
     tail = wipe0 - last
     rows["static_tail_s"] = round(tail, 3)
@@ -321,6 +327,64 @@ def formula_gates(story: dict, scene, plan: dict, lays: list, W: int, H: int, fo
         if float(op.get("outline_lead_s", 0.0)) < g["outline_lead_s"] - 1e-6:
             why.append(f"qc: beat 0 formula transition outline lead {float(op.get('outline_lead_s', 0.0)):.2f} s < {g['outline_lead_s']:.2f}")
 
+    # thickness: every part that MOVES on screen (auto-detected, not only the
+    # chain links - v5 root cause: the latch pin/stem/lever were never
+    # measured, and bbox size says nothing about a 3 px line) must be drawn
+    # at least min_px thick (at 1080 W) while it moves
+    g = gate(F, "thickness")
+    if g:
+        ww = plan["world"][0]
+        thin = {}
+        for fa, fb in zip(fr, fr[1:]):
+            if fb.get("real") is not None or fb.get("cut"):
+                continue
+            hide = set(fb.get("hide") or ())
+            ia = {it["id"]: it for it in scene.items(fa["vars"])}
+            for it in scene.items(fb["vars"]):
+                pid = it["id"]
+                if pid in hide or pid in g.get("exempt", []) or it["opacity"] < 0.3 or pid not in ia:
+                    continue
+                if it["style"] in ("cut", "cavity", "vessel", "fluid") or scene.by_id[pid].get("kind") == "flow":
+                    continue                       # housings / channels / fluids are not linkage
+                ga, gb = ia[pid]["geo"], it["geo"]
+                if len(ga) != len(gb) or all(len(x) == len(y) and np.allclose(x, y, atol=0.3) for (x, _), (y, _) in zip(ga, gb)):
+                    continue                       # not moving in this frame
+                th = part_thickness(scene.by_id[pid], gb) * fb["pose"][2] * 1080.0 / ww
+                if th < thin.get(pid, (1e9, 0))[0]:
+                    thin[pid] = (th, fb["t"])
+        rows["moving_thickness_px"] = {k: round(v[0], 1) for k, v in thin.items()}
+        for pid, (th, t) in sorted(thin.items()):
+            if th < g["min_px"] - 1e-6:
+                why.append(f"qc: episode formula moving part {pid} thickness {th:.1f} px at {t:.2f} s < {g['min_px']:.1f} px @1080")
+
+    # causal continuity: consecutive chain links shown in different shots
+    # must share an on-screen anchor across every cut between them (v5 root
+    # cause: air hole -> diaphragm hard cut, nothing in common on screen)
+    g = gate(F, "continuity")
+    if g:
+        cuts = [i for i, f in enumerate(fr) if f.get("cut")]
+        anchors_all = pr.get("anchors") or {}
+        for (pa, ta), (pb, tb) in zip(chain, chain[1:]):
+            for ci in [i for i in cuts if ta < fr[i]["t"] <= tb]:
+                cand = [pa, pb] + list(anchors_all.get(f"{pa}->{pb}", [])) + list(pr.get("anchor_parts", []))
+                ok = [pid for pid in cand if pid in scene.by_id and
+                      _on_screen(scene, fr[ci - 1], pid, W, H, g["min_visible"]) and
+                      _on_screen(scene, fr[ci], pid, W, H, g["min_visible"])]
+                rows.setdefault("continuity", []).append({"link": f"{pa}->{pb}", "cut_t": fr[ci]["t"], "anchors": ok})
+                if not ok:
+                    why.append(f"qc: episode formula continuity {pa}->{pb} cut at {fr[ci]['t']:.2f} s has no shared on-screen anchor")
+
+    # transition rate (plan side): peel / re-cover long enough, feathered
+    g = gate(F, "transition")
+    if g and story.get("opening_real"):
+        from .real_open import loop_s as _ls2
+        for k, v, mn in (("scan_s", float(op.get("scan_s", 0.55)), g.get("peel_min_s", 0)),
+                         ("loop_scan_s", _ls2(op) if op.get("loop_back", True) else 99, g.get("loop_min_s", 0)),
+                         ("feather", float(op.get("feather", 0.0)), g.get("feather_min", 0)),
+                         ("anticipation_s", float(op.get("anticipation_s", 0.0)), g.get("anticipation_min_s", 0))):
+            if v < mn - 1e-6:
+                why.append(f"qc: beat 0 formula transition {k} {v:.2f} < {mn:.2f}")
+
     # loop: last frame = frame 0 (pose; photo fully back when the episode opens on it)
     a, z = fr[0], fr[-1]
     pd = max(abs(a["pose"][0] - z["pose"][0]) / plan["world"][0], abs(a["pose"][1] - z["pose"][1]) / plan["world"][0],
@@ -338,6 +402,66 @@ def formula_gates(story: dict, scene, plan: dict, lays: list, W: int, H: int, fo
     if not re.match(g["pattern"], core) or len(title) > g["max_chars"]:
         why.append(f"qc: episode formula title '{title}' does not match '{g['pattern']}' (<= {g['max_chars']} chars)")
     return {"ok": not why, "why": why, "rows": rows}
+
+
+def part_thickness(p, geo) -> float:
+    """World-unit thickness of a part as drawn: stroked open path -> stroke
+    width; closed shape -> 2 * area / perimeter (a long bar of width w gives
+    ~w), max over its polygons."""
+    sk = (p.get("stroke") or {}).get("w")
+    best = 0.0
+    for g, closed in geo:
+        g = np.asarray(g, float)
+        if len(g) < 2:
+            continue
+        if not closed:
+            best = max(best, float(sk or 2.0))
+            continue
+        x, y = g[:, 0], g[:, 1]
+        area = 0.5 * abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
+        per = float(np.sum(np.hypot(np.diff(np.r_[x, x[0]]), np.diff(np.r_[y, y[0]]))))
+        if per > 0:
+            best = max(best, 2 * area / per, float(sk or 0) * 0)
+    return best
+
+
+def _above_peel(scene, f, pid, W, H, op) -> bool:
+    """At least half of the part's screen height is above the peel band
+    (already 2D, photo alpha 0) - the same 0.5 share part_visibility uses;
+    mirrors render._real_layer's band position."""
+    from .camera2d import box_screen
+    b = scene.bbox([pid], f["vars"])
+    if not b:
+        return False
+    sb = box_screen(f["pose"], b, W, H, scene.world[0])
+    ln = f.get("lens")
+    ly0, ly1 = (max(0.0, ln[1] - ln[2]), min(1.0, ln[1] + ln[2])) if ln and ln[2] > 0 else (0.0, 1.0)
+    F = max(3.0 / H, float(op.get("feather", 0.0)))
+    w = float(f["real"])
+    top = ly0 - F - 4.0 / H + (ly1 - ly0 + F + 8.0 / H) * w      # band top: photo alpha 0 above it
+    hgt = max(1e-6, sb[3] - sb[1])
+    return (top - sb[1]) / hgt >= 0.5
+
+
+def _on_screen(scene, f, pid, W, H, min_visible) -> bool:
+    """>= min_visible of the part's screen bbox inside the frame (and the stage lens)."""
+    from .camera2d import box_screen
+    b = scene.bbox([pid], f["vars"])
+    if not b or pid in (f.get("hide") or ()):
+        return False
+    sb = box_screen(f["pose"], b, W, H, scene.world[0])
+    if f.get("lens") and f["lens"][2] > 0:
+        ln = f["lens"]
+        lx0, lx1 = ln[0] - ln[2] * H / W, ln[0] + ln[2] * H / W
+        ly0, ly1 = ln[1] - ln[2], ln[1] + ln[2]
+    else:
+        lx0, ly0, lx1, ly1 = 0, 0, 1, 1
+    ix = max(0.0, min(sb[2], lx1, 1) - max(sb[0], lx0, 0))
+    iy = max(0.0, min(sb[3], ly1, 1) - max(sb[1], ly0, 0))
+    area = max(1e-9, (sb[2] - sb[0]) * (sb[3] - sb[1]))
+    if (sb[2] - sb[0]) < 1e-6 or (sb[3] - sb[1]) < 1e-6:     # a line: use length overlap
+        return (ix if sb[3] - sb[1] < 1e-6 else iy) / max(1e-9, max(sb[2] - sb[0], sb[3] - sb[1])) >= min_visible
+    return ix * iy / area >= min_visible
 
 
 def _covered(frames, t, fps):
@@ -385,4 +509,45 @@ def glow_gate(story, scene, plan, frames_dir, W, H, F=None) -> dict:
         if c < g["contrast_min"]:
             out["ok"] = False
             out["why"].append(f"qc: episode formula glow {part} contrast {c:.2f} at {t:.2f} s ({tag}) < {g['contrast_min']:.2f}")
+    return out
+
+
+def frame_change_gate(plan, frames_dir, F=None) -> dict:
+    """Rendered-frame check (formula rules.transition max_frame_change): mean
+    |dGray| (270x480) between consecutive frames, hard cuts exempt, plus the
+    loop wrap last -> first.  Catches a sudden peel / re-cover that the
+    pixel-equal seam check (last == first) cannot see."""
+    from pathlib import Path
+    from PIL import Image
+    F = F or load_formula()
+    g = gate(F, "transition")
+    out = {"ok": True, "why": [], "rows": {}}
+    if not g or not g.get("max_frame_change"):
+        return out
+    fr = plan["frames"]
+
+    def ld(i):
+        p = Path(frames_dir) / f"{i + 1:04d}.jpg"
+        return np.asarray(Image.open(p).convert("L").resize((270, 480), Image.BILINEAR), np.float32) if p.exists() else None
+    prev, worst, worst_t = ld(0), 0.0, 0.0
+    first = prev
+    for i in range(1, len(fr)):
+        cur = ld(i)
+        if cur is None or prev is None:
+            prev = cur
+            continue
+        if not fr[i].get("cut"):
+            d = float(np.abs(cur - prev).mean())
+            if d > worst:
+                worst, worst_t = d, fr[i]["t"]
+        prev = cur
+    wrap = float(np.abs(prev - first).mean()) if prev is not None and first is not None else 0.0
+    out["rows"] = {"max_frame_change": round(worst, 2), "at_s": worst_t, "loop_wrap": round(wrap, 2)}
+    lim = float(g["max_frame_change"])
+    if worst > lim + 1e-6:
+        out["ok"] = False
+        out["why"].append(f"qc: episode formula transition frame change {worst:.2f} at {worst_t:.2f} s > {lim:.2f}")
+    if wrap > lim + 1e-6:
+        out["ok"] = False
+        out["why"].append(f"qc: episode formula loop wrap change {wrap:.2f} > {lim:.2f}")
     return out

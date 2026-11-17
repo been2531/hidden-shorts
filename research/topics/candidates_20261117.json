@@ -1,0 +1,627 @@
+{
+ "generated_at": "2026-11-17T14:13:12+09:00",
+ "sources": {
+  "wikipedia": "pageviews + most-read (Wikimedia REST)",
+  "youtube": false,
+  "youtube_searches": 0,
+  "pytrends": false,
+  "benchmark": "benchmark.json"
+ },
+ "notes": [
+  "YouTube skipped: token refresh failed (invalid_grant; Testing-mode tokens expire after 7 days, re-run tools/youtube_auth.py)",
+  "pytrends not installed (skipped)"
+ ],
+ "covered_excluded": [
+  {
+   "brand": "hidden_systems",
+   "topic": "Undersea internet cables",
+   "matched": [
+    "undersea",
+    "submarine cable",
+    "internet crosses the ocean"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "Airport baggage systems",
+   "matched": [
+    "baggage"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "Data centers",
+   "matched": [
+    "data center",
+    "datacenter"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "Elevators",
+   "matched": [
+    "elevator"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "I-35W Mississippi River bridge collapse (NTSB)",
+   "matched": [
+    "i-35w"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "Francis Scott Key Bridge collapse (NTSB)",
+   "matched": [
+    "key bridge"
+   ]
+  }
+ ],
+ "scoring": "0.35 wiki interest + 0.15 trend + 0.35 YouTube Shorts demand + 0.10 benchmark fit + 0.05 fresh (without YouTube: 0.55/0.20/0.15/0.10)",
+ "candidates": [
+  {
+   "brand": "failure_autopsy",
+   "topic": "Hyatt Regency walkway collapse",
+   "yt_query": "hyatt regency walkway collapse",
+   "wiki": {
+    "article": "Hyatt Regency walkway collapse",
+    "url": "https://en.wikipedia.org/wiki/Hyatt_Regency_walkway_collapse",
+    "avg_daily": 1230,
+    "last7_avg": 2185,
+    "trend": 2.33
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.773,
+    "trend": 1.0,
+    "youtube_demand": null,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 62.5,
+   "rank": 1,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Hyatt_Regency_walkway_collapse"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "Surfside condominium collapse (NIST)",
+   "yt_query": "surfside condo collapse explained",
+   "wiki": {
+    "article": "Surfside condominium collapse",
+    "url": "https://en.wikipedia.org/wiki/Surfside_condominium_collapse",
+    "avg_daily": 1232,
+    "last7_avg": 2205,
+    "trend": 2.39
+   },
+   "official": "https://www.nist.gov/disaster-failure-studies/champlain-towers-south-collapse",
+   "benchmark_matches": [],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.773,
+    "trend": 1.0,
+    "youtube_demand": null,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 62.5,
+   "rank": 2,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Surfside_condominium_collapse",
+    "https://www.nist.gov/disaster-failure-studies/champlain-towers-south-collapse"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "AWS us-east-1 outage",
+   "yt_query": "aws outage explained",
+   "wiki": {
+    "article": "Amazon Web Services",
+    "url": "https://en.wikipedia.org/wiki/Amazon_Web_Services",
+    "avg_daily": 2290,
+    "last7_avg": 2261,
+    "trend": 0.98
+   },
+   "official": null,
+   "benchmark_matches": [
+    {
+     "title": "What We Know So Far About The East Palestine Ohio Train Derailment",
+     "views": 128699,
+     "url": "https://www.youtube.com/shorts/7nx-YtpPt5A"
+    }
+   ],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.84,
+    "trend": 0.0,
+    "youtube_demand": null,
+    "benchmark_fit": 1.0,
+    "fresh": 0.0
+   },
+   "score": 61.2,
+   "rank": 3,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Amazon_Web_Services",
+    "https://www.youtube.com/shorts/7nx-YtpPt5A"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "2021 Texas power crisis",
+   "yt_query": "texas power grid failure explained",
+   "wiki": {
+    "article": "2021 Texas power crisis",
+    "url": "https://en.wikipedia.org/wiki/2021_Texas_power_crisis",
+    "avg_daily": 962,
+    "last7_avg": 3041,
+    "trend": 9.24
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.746,
+    "trend": 1.0,
+    "youtube_demand": null,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 61.0,
+   "rank": 4,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/2021_Texas_power_crisis"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "CrowdStrike global IT outage (2024)",
+   "yt_query": "crowdstrike outage explained",
+   "wiki": {
+    "article": "2024 CrowdStrike-related IT outages",
+    "url": "https://en.wikipedia.org/wiki/2024_CrowdStrike-related_IT_outages",
+    "avg_daily": 879,
+    "last7_avg": 2456,
+    "trend": 6.15
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.736,
+    "trend": 1.0,
+    "youtube_demand": null,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 60.5,
+   "rank": 5,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/2024_CrowdStrike-related_IT_outages"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "2003 Northeast blackout",
+   "yt_query": "2003 blackout explained",
+   "wiki": {
+    "article": "Northeast blackout of 2003",
+    "url": "https://en.wikipedia.org/wiki/Northeast_blackout_of_2003",
+    "avg_daily": 857,
+    "last7_avg": 1405,
+    "trend": 2.03
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.733,
+    "trend": 1.0,
+    "youtube_demand": null,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 60.3,
+   "rank": 6,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Northeast_blackout_of_2003"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "Air traffic control",
+   "yt_query": "how air traffic control works",
+   "wiki": {
+    "article": "Air traffic control",
+    "url": "https://en.wikipedia.org/wiki/Air_traffic_control",
+    "avg_daily": 421,
+    "last7_avg": 902,
+    "trend": 3.29
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.656,
+    "trend": 1.0,
+    "youtube_demand": null,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 56.1,
+   "rank": 7,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Air_traffic_control"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "2025 Iberian Peninsula blackout",
+   "yt_query": "spain portugal blackout explained",
+   "wiki": {
+    "article": "2025 Iberian Peninsula blackout",
+    "url": "https://en.wikipedia.org/wiki/2025_Iberian_Peninsula_blackout",
+    "avg_daily": 308,
+    "last7_avg": 399,
+    "trend": 1.42
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.622,
+    "trend": 0.42,
+    "youtube_demand": null,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 42.6,
+   "rank": 8,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/2025_Iberian_Peninsula_blackout"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "Railway signalling",
+   "yt_query": "how train signals work",
+   "wiki": {
+    "article": "Railway signalling",
+    "url": "https://en.wikipedia.org/wiki/Railway_signalling",
+    "avg_daily": 99,
+    "last7_avg": 86,
+    "trend": 0.84
+   },
+   "official": null,
+   "benchmark_matches": [
+    {
+     "title": "What We Know So Far About The East Palestine Ohio Train Derailment",
+     "views": 128699,
+     "url": "https://www.youtube.com/shorts/7nx-YtpPt5A"
+    }
+   ],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.5,
+    "trend": 0.0,
+    "youtube_demand": null,
+    "benchmark_fit": 1.0,
+    "fresh": 0.0
+   },
+   "score": 42.5,
+   "rank": 9,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Railway_signalling",
+    "https://www.youtube.com/shorts/7nx-YtpPt5A"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "Dams",
+   "yt_query": "how dams work",
+   "wiki": {
+    "article": "Hoover Dam",
+    "url": "https://en.wikipedia.org/wiki/Hoover_Dam",
+    "avg_daily": 1240,
+    "last7_avg": 1163,
+    "trend": 0.92
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.773,
+    "trend": 0.0,
+    "youtube_demand": null,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 42.5,
+   "rank": 10,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Hoover_Dam"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "Boeing 737 MAX MCAS crashes",
+   "yt_query": "737 max mcas explained",
+   "wiki": {
+    "article": "Boeing 737 MAX groundings",
+    "url": "https://en.wikipedia.org/wiki/Boeing_737_MAX_groundings",
+    "avg_daily": 500,
+    "last7_avg": 581,
+    "trend": 1.22
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.675,
+    "trend": 0.22,
+    "youtube_demand": null,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 41.5,
+   "rank": 11,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Boeing_737_MAX_groundings"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "How GPS works",
+   "yt_query": "how gps works",
+   "wiki": {
+    "article": "Global Positioning System",
+    "url": "https://en.wikipedia.org/wiki/Global_Positioning_System",
+    "avg_daily": 947,
+    "last7_avg": 856,
+    "trend": 0.88
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.744,
+    "trend": 0.0,
+    "youtube_demand": null,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 40.9,
+   "rank": 12,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Global_Positioning_System"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "How the subway works",
+   "yt_query": "how subway works",
+   "wiki": {
+    "article": "Rapid transit",
+    "url": "https://en.wikipedia.org/wiki/Rapid_transit",
+    "avg_daily": 695,
+    "last7_avg": 705,
+    "trend": 1.02
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.711,
+    "trend": 0.02,
+    "youtube_demand": null,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 39.5,
+   "rank": 13,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Rapid_transit"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "Tacoma Narrows Bridge collapse",
+   "yt_query": "tacoma narrows bridge collapse explained",
+   "wiki": {
+    "article": "Tacoma Narrows Bridge (1940)",
+    "url": "https://en.wikipedia.org/wiki/Tacoma_Narrows_Bridge_%281940%29",
+    "avg_daily": 525,
+    "last7_avg": 512,
+    "trend": 0.97
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.68,
+    "trend": 0.0,
+    "youtube_demand": null,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 37.4,
+   "rank": 14,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Tacoma_Narrows_Bridge_%281940%29"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "Nuclear power plants",
+   "yt_query": "how nuclear power plant works",
+   "wiki": {
+    "article": "Nuclear power plant",
+    "url": "https://en.wikipedia.org/wiki/Nuclear_power_plant",
+    "avg_daily": 396,
+    "last7_avg": 404,
+    "trend": 1.03
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.65,
+    "trend": 0.03,
+    "youtube_demand": null,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 36.3,
+   "rank": 15,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Nuclear_power_plant"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "East Palestine train derailment (NTSB)",
+   "yt_query": "east palestine derailment explained",
+   "wiki": {
+    "article": "2023 Ohio train derailment",
+    "url": "https://en.wikipedia.org/wiki/2023_Ohio_train_derailment",
+    "avg_daily": 34,
+    "last7_avg": 29,
+    "trend": 0.83
+   },
+   "official": null,
+   "benchmark_matches": [
+    {
+     "title": "What We Know So Far About The East Palestine Ohio Train Derailment",
+     "views": 128699,
+     "url": "https://www.youtube.com/shorts/7nx-YtpPt5A"
+    }
+   ],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.386,
+    "trend": 0.0,
+    "youtube_demand": null,
+    "benchmark_fit": 1.0,
+    "fresh": 0.0
+   },
+   "score": 36.2,
+   "rank": 16,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/2023_Ohio_train_derailment",
+    "https://www.youtube.com/shorts/7nx-YtpPt5A"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "Lac-Megantic rail disaster (TSB)",
+   "yt_query": "lac megantic disaster explained",
+   "wiki": {
+    "article": "Lac-Mégantic rail disaster",
+    "url": "https://en.wikipedia.org/wiki/Lac-M%C3%A9gantic_rail_disaster",
+    "avg_daily": 322,
+    "last7_avg": 263,
+    "trend": 0.77
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.627,
+    "trend": 0.0,
+    "youtube_demand": null,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 34.5,
+   "rank": 17,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Lac-M%C3%A9gantic_rail_disaster"
+   ]
+  },
+  {
+   "brand": "hidden_systems",
+   "topic": "Shipping containers & ports",
+   "yt_query": "how container ports work",
+   "wiki": {
+    "article": "Intermodal container",
+    "url": "https://en.wikipedia.org/wiki/Intermodal_container",
+    "avg_daily": 310,
+    "last7_avg": 309,
+    "trend": 1.0
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.623,
+    "trend": 0.0,
+    "youtube_demand": null,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 34.3,
+   "rank": 18,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Intermodal_container"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "Alaska Airlines 1282 door plug (NTSB)",
+   "yt_query": "alaska airlines door plug explained",
+   "wiki": {
+    "article": "Alaska Airlines Flight 1282",
+    "url": "https://en.wikipedia.org/wiki/Alaska_Airlines_Flight_1282",
+    "avg_daily": 310,
+    "last7_avg": 296,
+    "trend": 0.94
+   },
+   "official": "https://www.ntsb.gov/investigations/Pages/DCA24MA063.aspx",
+   "benchmark_matches": [],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.623,
+    "trend": 0.0,
+    "youtube_demand": null,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 34.3,
+   "rank": 19,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Alaska_Airlines_Flight_1282",
+    "https://www.ntsb.gov/investigations/Pages/DCA24MA063.aspx"
+   ]
+  },
+  {
+   "brand": "failure_autopsy",
+   "topic": "Takata airbag recall",
+   "yt_query": "takata airbag recall explained",
+   "wiki": {
+    "article": "Takata Corporation",
+    "url": "https://en.wikipedia.org/wiki/Takata_Corporation",
+    "avg_daily": 196,
+    "last7_avg": 217,
+    "trend": 1.14
+   },
+   "official": null,
+   "benchmark_matches": [],
+   "youtube": null,
+   "score_parts": {
+    "wiki_interest": 0.574,
+    "trend": 0.14,
+    "youtube_demand": null,
+    "benchmark_fit": 0.0,
+    "fresh": 0.0
+   },
+   "score": 34.3,
+   "rank": 20,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Takata_Corporation"
+   ]
+  }
+ ]
+}

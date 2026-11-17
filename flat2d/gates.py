@@ -89,7 +89,8 @@ def plan_gates_2d(story, scene, plan, style, W, H, line_scale=1.0, cfg=None, fin
     pings = [pg["t"] for pg in story.get("pings") or []]
     run, best, best_at = 0, 0, 0
     for a, c in zip(frames, frames[1:]):
-        changed = any(abs(c["vars"].get(k, 0) - a["vars"].get(k, 0)) > 1e-4 for k in c["vars"])
+        changed = any(abs(c["vars"].get(k, 0) - a["vars"].get(k, 0)) > 1e-4 for k in c["vars"]) or \
+            (c.get("real") != a.get("real"))          # the photo peeling / re-covering is visible change
         moving = any((float(scene.state(c["vars"]).get(fl.get("rate_var"), 1.0)) if fl.get("rate_var") else 1.0) >= 0.3
                      for fl in scene.flows)
         pinging = any(0 <= c["t"] - pt <= 0.45 for pt in pings)

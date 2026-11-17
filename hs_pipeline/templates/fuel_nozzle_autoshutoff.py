@@ -392,7 +392,7 @@ def build(feats, crop, root: Path, hints: dict, obj=None, skin=None, full=None) 
     for pp in parts:
         if pp["id"] == "v_front":
             pp["path"] = _poly_path(up_path + body_pass, close=False)
-            pp["w"] = round(p.get("w", 7), 1)
+            pp["w"] = round(next(c_ for c_ in canon["parts"] if c_["id"] == "v_front").get("w", 7), 1)   # (was the loop's last part)
     out["note"] = canon.get("note", "") + " | housing traced from the opening photo; internals placed by the template (trace_2d)."
     out["derived_from"] = {"template": "fuel_nozzle_autoshutoff", "map": {"s": s, "t": list(t)}, "k_head": round(k_head, 3)}
     # anchors: photo feature (orig px) <-> where the DRAWING put that feature

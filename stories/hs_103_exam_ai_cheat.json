@@ -5,7 +5,7 @@
  "topic": "exam_ai_uplink_detect",
  "track": "A",
  "status": "traced",
- "duration_s": 13.0,
+ "duration_s": 13.2,
  "fps": 30,
  "size": [
   1080,
@@ -148,12 +148,45 @@
     "smootherstep"
    ],
    [
-    12.95,
+    13.15,
     0
    ],
    [
-    12.95,
+    13.15,
     1,
+    "step"
+   ]
+  ],
+  "think": [
+   [
+    0,
+    0
+   ],
+   [
+    4.3,
+    0
+   ],
+   [
+    5.9,
+    1,
+    "smootherstep"
+   ],
+   [
+    8.3,
+    1
+   ],
+   [
+    8.6,
+    0.45,
+    "smootherstep"
+   ],
+   [
+    13.15,
+    0.45
+   ],
+   [
+    13.15,
+    0,
     "step"
    ]
   ]
@@ -353,7 +386,7 @@
    "id": "payoff",
    "t": [
     9.7,
-    13.0
+    13.2
    ],
    "fill": 0.62,
    "lens": false,
@@ -414,6 +447,18 @@
     "var": "burst",
     "mode": "level",
     "gain_db": -12.0
+   },
+   {
+    "kind": "static",
+    "var": "burst",
+    "mode": "level",
+    "gain_db": -16.0
+   },
+   {
+    "kind": "suction",
+    "var": "think",
+    "mode": "level",
+    "gain_db": -15.0
    }
   ]
  },
@@ -571,9 +616,9 @@
  },
  "version": 1,
  "opening_real": {
-  "t1": 0.35,
-  "scan_s": 0.65,
-  "scan_ease": "sine",
+  "t1": 0.25,
+  "scan_s": 1.5,
+  "scan_ease": "trapezoid",
   "loop_back": true,
   "fit": "similarity",
   "max_resid_w": 0.015,
@@ -679,7 +724,10 @@
   "edge_fit_key": [
    "detector"
   ],
-  "outline_lead_s": 0.2
+  "outline_lead_s": 0.25,
+  "loop_scan_s": 1.5,
+  "feather": 0.25,
+  "anticipation_s": 0.15
  },
  "pinned_comment": "Would you have caught it? 📡 What should exams check next?",
  "firstComment": "Would you have caught it? 📡 What should exams check next?"

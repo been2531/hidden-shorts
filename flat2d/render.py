@@ -404,8 +404,14 @@ class Renderer:
         else:
             ly0, ly1 = 0.0, float(H)
         w = float(frame["real"])
-        sy = ly0 - 4 + (ly1 - ly0 + 8) * w
-        rows = np.clip((np.arange(H, dtype=np.float32) - sy) / 3.0 + 0.5, 0, 1)[:, None]
+        # feathered peel edge (opening_real.feather, fraction of H): the photo
+        # dissolves across a soft band instead of a hard line, so the per-frame
+        # visual change stays low (formula rules.transition max_frame_change)
+        F = max(3.0, float(op.get("feather", 0.0)) * H)
+        sy = ly0 - F - 4 + (ly1 - ly0 + F + 8) * w
+        rows = np.clip((np.arange(H, dtype=np.float32) - sy) / F, 0, 1)[:, None]
+        rows = rows * rows * (3 - 2 * rows)
+        sy = sy + 0.5 * F           # the scan line rides the middle of the band
         m = (m * rows)[..., None]
         out = arr * (1 - m) + img * m
         # Registered 2D outline drawn ON the photo just before / during the
@@ -420,9 +426,14 @@ class Renderer:
                 oa = (np.asarray(ol.getchannel("A"), np.float32) / 255.0)[..., None] * m
                 oc = np.asarray(ol.convert("RGB"), np.float32)
                 out = out * (1 - oa) + oc * oa
-        if 0 < w < 1:
+        pre = float(op.get("anticipation_s", 0.0))
+        t_, t1_ = float(frame["t"]), float(op.get("t1", 1.0))
+        glint = w <= 0 and pre > 0 and t1_ - pre <= t_ < t1_       # scan line lights up in place, then moves
+        if 0 < w < 1 or glint:
             col = np.array(_hex(self.st["scan"]["color"]), np.float32)
-            fade = math.sin(math.pi * w)
+            fade = max(math.sin(math.pi * w), 0.35) if not glint else 0.35 * (t_ - (t1_ - pre)) / pre
+            if w > 0 and pre > 0 and t_ < t1_ + 0.5:
+                fade = max(fade, 0.35)
             d = np.abs(np.arange(H, dtype=np.float32) - sy)[:, None, None]
             core = np.clip(1.5 - d / max(1.0, self.lw(self.st["scan"]["px"]) / self.ss), 0, 1)
             halo = np.exp(-(d / (14 * self.k * 2)) ** 2) * 0.55

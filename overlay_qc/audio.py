@@ -1,6 +1,7 @@
 """Module 3b - audio: procedural mechanical SFX + low drone bed, no narration.
 
-Everything is synthesized here (numpy), so there is no licence or API key.
+Synthesis here (numpy) + recorded CC0 / public-domain foley layers
+(overlay_qc.foley, assets/audio/cc0 - no API key).
 Events: [{"t": s, "kind": click|clunk|whoosh|servo|snap|latch|tick, "dur"?, "gain_db"?}].
 mix() writes a 48 kHz stereo wav normalized to the target loudness with
 ffmpeg's two-pass loudnorm (default -14 LUFS, -1.5 dBTP) and returns the
@@ -170,10 +171,22 @@ def bed(kind: str, n: int, value: np.ndarray, seed: int = 11) -> np.ndarray:
         ph = 2 * np.pi * np.cumsum(f) / SR
         tone = np.sin(ph) + 0.35 * np.sin(2 * ph)
         return 0.45 * tone + 0.25 * _lp_fast(_noise(n, rng), 1500)
+    if kind == "static":     # radio burst: band-limited crackle
+        x = _hp_fast(_lp_fast(_noise(n, rng), 5000), 900)
+        crack = (rng.random(n) < 0.002) * rng.standard_normal(n) * 4
+        return 0.35 * x + 0.3 * _lp_fast(crack, 3000)
+    if kind == "room":
+        return 0.3 * _lp_fast(_noise(n, rng), 600)
     raise ValueError(f"unknown bed kind {kind!r}")
 
 
-def build_mix(duration: float, events, drone_cfg=None, stereo_spread=0.25, seed=7, beds=None, fps=30) -> np.ndarray:
+def build_mix(duration: float, events, drone_cfg=None, stereo_spread=0.25, seed=7, beds=None, fps=30,
+              room_db=-24.0, foley=True) -> np.ndarray:
+    """Beds (state-driven) + room tone + drone + layered SFX + short room
+    reverb.  With ``foley`` (default) recorded CC0 layers are mixed under/over
+    the synthesis (overlay_qc.foley); without the library it is synth only."""
+    from . import foley as FL
+    use = foley and FL.available()
     n = int(round(duration * SR))
     L, R = np.zeros(n), np.zeros(n)
     for bi, b in enumerate(beds or []):
@@ -181,9 +194,15 @@ def build_mix(duration: float, events, drone_cfg=None, stereo_spread=0.25, seed=
         ts = np.arange(n) / SR
         env = np.interp(ts, tf, np.asarray(b["env"], float))
         val = np.interp(ts, tf, np.asarray(b.get("value", b["env"]), float))
-        x = bed(b["kind"], n, val, seed=seed + 100 + bi) * env * _db(float(b.get("gain_db", -12.0)))
+        src = FL.bed(b["kind"], n, val, seed=seed + 100 + bi, synth=bed) if use else bed(b["kind"], n, val, seed=seed + 100 + bi)
+        x = src * env * _db(float(b.get("gain_db", -12.0)))
         L += x
-        R += x
+        R += np.roll(x, int(0.0007 * SR))          # slight width
+    if use and room_db is not None:
+        rm = FL.bed("room", n, np.zeros(n), seed=seed)
+        edge = np.clip(np.minimum(np.arange(n) / (0.03 * SR), (n - np.arange(n)) / (0.03 * SR)), 0, 1)
+        L += rm * _db(room_db) * edge
+        R += np.roll(rm, int(0.37 * SR)) * _db(room_db) * edge
     dc = drone_cfg or {}
     if dc is not False:
         d = drone(duration, float(dc.get("base_hz", 55.0)), seed)
@@ -192,7 +211,7 @@ def build_mix(duration: float, events, drone_cfg=None, stereo_spread=0.25, seed=
         R[:len(d)] += d * g
     rng = np.random.default_rng(seed)
     for k, ev in enumerate(events or []):
-        s = sfx(ev["kind"], ev.get("dur"), seed=seed + k)
+        s = FL.sfx(ev["kind"], ev.get("dur"), seed=seed + k, synth=sfx) if use else sfx(ev["kind"], ev.get("dur"), seed=seed + k)
         g = _db(float(ev.get("gain_db", -6.0)))
         i0 = int(round(float(ev["t"]) * SR))
         if i0 >= n:
@@ -202,6 +221,8 @@ def build_mix(duration: float, events, drone_cfg=None, stereo_spread=0.25, seed=
         L[i0:i0 + len(s)] += s * g * (1 - pan) / 1.0
         R[i0:i0 + len(s)] += s * g * (1 + pan) / 1.0
     st = np.stack([L, R], 1)
+    if use:
+        st = FL.room_reverb(st)
     peak = np.abs(st).max() or 1.0
     return st / peak * 0.5
 

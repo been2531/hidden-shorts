@@ -67,7 +67,8 @@ def build_labels_2d(story, plan, W, H, cfg: OverlayConfig, style):
     op = story.get("opening_real") or {}
     if hook and hook.get("text") and op and op.get("loop_back", True) and hook.get("reprise", True):
         dur = float(plan["duration_s"])
-        reprise_t0 = dur - float(op.get("scan_s", (style.get("scan") or {}).get("dur_s", 0.55)))
+        from flat2d.real_open import loop_s
+        reprise_t0 = dur - loop_s(op, float((style.get("scan") or {}).get("dur_s", 0.55)))
         out.append({"id": "hook_reprise", "text": out[0]["text"], "t0": reprise_t0, "t1": dur + 1.0, "title": True,
                     "slot": 0, "slots": out[0]["slots"]})
     for bi, b in enumerate(story["beats"]):
@@ -185,8 +186,11 @@ def run_story_2d(story, story_path, out_dir, width=540, height=960, plan_only=Fa
                      "stage": "render"}
         (work / "story_log.json").write_text(json.dumps(log, indent=1, default=str))
         return log
-    from flat2d.formula import glow_gate
+    from flat2d.formula import frame_change_gate, glow_gate
     gg = glow_gate(story, scene, plan, frames_dir, width, height)   # principle glow visible (rendered frames)
+    fcg = frame_change_gate(plan, frames_dir)                        # no sudden peel / re-cover / loop wrap
+    gg["why"] = gg["why"] + fcg["why"]
+    gg["frame_change"] = fcg["rows"]
     log["glow_qc"] = gg
     au = story.get("audio") or {}
     from flat2d.sound import bed_envelopes, default_beds
@@ -194,6 +198,13 @@ def run_story_2d(story, story_path, out_dir, width=540, height=960, plan_only=Fa
     audio = mix(plan["duration_s"], sfx_events(story), work / "mix.wav", au.get("drone"), float(au.get("lufs", -14.0)),
                 beds=beds, fps=fps)
     log["audio"] = audio
+    from flat2d.formula import gate as _fg2, load_formula as _lf2
+    from overlay_qc.richness import gate as _rich_gate, measure as _rich
+    rg_cfg = _fg2(_lf2(), "audio_richness")
+    if rg_cfg:                                                       # layered + full to the end (no thin tail)
+        rich = _rich(work / "mix.wav")
+        log["audio_richness"] = {k: v for k, v in rich.items() if k != "bands_per_window"}
+        gg["why"] = gg["why"] + _rich_gate(rich, rg_cfg)
     mp4 = Path(out_dir) / f"{tag}.mp4"
     comp = compose(frames_dir, plan, lays, recs, work / "mix.wav", mp4, style["ground"], oc,
                    crf=17 if final else 20, preset="slow" if final else "veryfast",

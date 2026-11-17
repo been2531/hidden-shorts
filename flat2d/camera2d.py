@@ -295,7 +295,7 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
         # the reverse wipe so the loop seam keeps it
         te = float(op_r.get("t1", 1.0)) + float(op_r.get("scan_s", scan_s))
         hf = float(op_r.get("hand_fade_after_s", 0.45))
-        sb = float(op_r.get("scan_s", scan_s))
+        sb = real_open.loop_s(op_r, scan_s)
         story.setdefault("tracks", {})["hand"] = [[0, 1], [te + hf, 1], [te + hf + 0.6, 0],
                                                   [dur - sb - 0.5, 0], [dur - sb, 1], [dur, 1]]
     if real_open.ready(op_r):
