@@ -174,10 +174,41 @@ def normalize(src: Path, dst: Path, target=-14.0, tp=-1.5) -> dict:
     return measure(dst)
 
 
-def mix(duration: float, events, out: Path, drone_cfg=None, target=-14.0) -> dict:
+def soft_limit(st: np.ndarray, reduce_db: float) -> np.ndarray:
+    """Tame transient peaks by ``reduce_db`` with a tanh knee; the bed and
+    body of each SFX (well below the knee) are untouched."""
+    pk = float(np.abs(st).max()) or 1.0
+    th = pk * _db(-reduce_db)
+    knee = 0.6 * th
+    a = np.abs(st)
+    over = a > knee
+    out = st.copy()
+    out[over] = np.sign(st[over]) * (knee + (th - knee) * np.tanh((a[over] - knee) / (th - knee)))
+    return out
+
+
+def mix(duration: float, events, out: Path, drone_cfg=None, target=-14.0, tp_max=-1.0, tries=4) -> dict:
+    """Mix -> two-pass LINEAR loudnorm. Linear gain only reaches ``target``
+    under ``tp_max`` if the peak-to-loudness ratio (true peak - LUFS) is at
+    most ``tp_max - target`` (13 dB); otherwise loudnorm drops into its
+    dynamic limiter and overshoots. So the raw transients are soft-limited
+    until the ratio fits (with 0.7 dB margin), then normalized."""
     out = Path(out)
     raw = out.with_name(out.stem + "_raw.wav")
-    write_wav(raw, build_mix(duration, events, drone_cfg))
+    st = build_mix(duration, events, drone_cfg)
+    allowed = (tp_max - 0.7) - target
+    limited = 0.0
+    for _ in range(tries):
+        write_wav(raw, st)
+        r = measure(raw)
+        plr = r["true_peak"] - r["lufs"]
+        if not (plr > allowed):
+            break
+        red = plr - allowed + 0.2
+        st = soft_limit(st, red)
+        limited += red
+    write_wav(raw, st)
     m = normalize(raw, out, target)
     raw.unlink(missing_ok=True)
-    return {"wav": str(out), **m, "target": target, "events": len(events or []), "narration": False}
+    return {"wav": str(out), **m, "target": target, "events": len(events or []), "narration": False,
+            "peak_limited_db": round(limited, 2)}

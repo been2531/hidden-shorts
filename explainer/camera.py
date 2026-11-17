@@ -358,7 +358,11 @@ def plan_story(story: dict, index: dict, width: int, height: int, fps: int | Non
             # (e.g. the bottom 15 % band) while the camera moves.
             v = cur
             if i > 0 and bval(i - 1) < cur:
-                v = bval(i - 1) + (cur - bval(i - 1)) * _ramp(t, beats[i]["t"][0], fade_s)
+                # Fade-ins wait for half the burst: a part appearing while the
+                # camera is still on the old close-up lands outside the new
+                # framing (e.g. exploded blades in the bottom band).
+                d0 = beats[i]["t"][0] + 0.5 * keys[i]["params"]["burst_s"]
+                v = bval(i - 1) + (cur - bval(i - 1)) * _ramp(t, d0, fade_s)
             if i + 1 < len(beats) and bval(i + 1) < cur:
                 v = v + (bval(i + 1) - v) * _ramp(t, beats[i]["t"][1] - fade_s, fade_s)
             return v

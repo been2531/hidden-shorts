@@ -50,11 +50,12 @@ def plan_gates(plan: dict, qc: QCConfig | None = None, oc: OverlayConfig | None 
         low = sum(1 for f in settled if f["focus_box"] and f["focus_box"][3] > 1 - oc.bottom_empty)
         # Owner rule 2026-11-17: the whole visible product (not just the
         # focus or the labels) stays out of the bottom band.
-        plow = sum(1 for f in settled if f.get("product_box") and f["product_box"][3] > 1 - oc.bottom_empty + 1e-3)
+        # Every frame, bursts included: the pixel gate sees them all.
+        plow = sum(1 for f in fs if f.get("product_box") and f["product_box"][3] > 1 - oc.bottom_empty + 1e-3)
         lo_fill, hi_fill = min(fills), max(fills)
         rows[bid] = {"fill_min": round(lo_fill, 3), "fill_max": round(hi_fill, 3), "offscreen_frames": off,
                      "bottom_band_frames": low, "product_bottom_frames": plow,
-                     "product_bottom_max": round(max((f["product_box"][3] for f in settled if f.get("product_box")),
+                     "product_bottom_max": round(max((f["product_box"][3] for f in fs if f.get("product_box")),
                                                      default=0.0), 4)}
         if lo_fill < qc.occupancy_fail:
             why.append(f"qc: beat {bi} {bid} occupancy {lo_fill:.3f} < {qc.occupancy_fail:.2f}")
