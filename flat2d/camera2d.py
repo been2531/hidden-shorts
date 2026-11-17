@@ -228,13 +228,15 @@ def _ref_box(scene: Scene, ref, vars_=None):
         i = int(_np.searchsorted(L, float(ref["u"]) * L[-1]).clip(0, len(c) - 1))
         h = float(ref.get("size", 150)) / 2
         return [round(c[i][0] - h, 1), round(c[i][1] - h, 1), round(c[i][0] + h, 1), round(c[i][1] + h, 1)]
-    bb = scene.bbox(ref["parts"], vars_ or scene.defaults)
+    # geometry must not depend on the default visibility state (per-beat
+    # opacity groups are 0 in the default state)
+    bb = scene.bbox(ref["parts"], vars_ or scene.defaults, visible_only=False)
     px, py = float(ref.get("pad", 0)), float(ref.get("pad_y", ref.get("pad", 0)))
     return [round(bb[0] - px, 1), round(bb[1] - py, 1), round(bb[2] + px, 1), round(bb[3] + py, 1)]
 
 
 def _ref_pt(scene: Scene, ref):
-    bb = scene.bbox([ref["part"]], scene.defaults)
+    bb = scene.bbox([ref["part"]], scene.defaults, visible_only=False)
     fx, fy = ref.get("frac", [0.5, 0.5])
     return [round(bb[0] + (bb[2] - bb[0]) * fx, 1), round(bb[1] + (bb[3] - bb[1]) * fy, 1)]
 
@@ -245,6 +247,9 @@ def resolve_refs(story: dict, scene: Scene) -> dict:
     never needs hand-edited numbers. Resolved in place; idempotent."""
     for b in story["beats"]:
         if isinstance(b.get("frame"), dict):
+            # keep the named subject parts: gates ask "is this framing a
+            # mechanism?" about WHAT the beat frames, not about its box
+            b["_frame_parts"] = [p for p in (b["frame"].get("parts") or []) if isinstance(p, str)]
             b["frame"] = _ref_box(scene, b["frame"])
         for k in b.get("cam_keys") or []:
             if isinstance(k[1], dict):

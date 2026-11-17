@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import statistics
 
+from flat2d.ink import ink_cover
+
 from .config import OverlayConfig, QCConfig
 
 
@@ -144,8 +146,16 @@ def label_gates(lays, recs, plan, W, H, qc: QCConfig | None = None, oc: OverlayC
         px = lay["font_px"]
         if lay["pad_x"] < qc.plate_pad_em[0] * px - 1e-6 or lay["pad_y"] < qc.plate_pad_em[1] * px - 1e-6:
             why.append(f"qc: {tag(lay)} plate pad {lay['pad_x'] / px:.2f} < {qc.plate_pad_em[0]:.2f}")
+        # Instant-read size on a 1080-wide phone: the measured text height
+        # (cap height x bbox, not the em size) must sit in the formula band.
+        th1080 = lay["text_h"] * 1080.0 / W
+        lo, hi = qc.label_text_px
+        if th1080 < lo - 0.5:
+            why.append(f"qc: {tag(lay)} label text height {th1080:.0f} px@1080 < {lo:.0f}")
+        elif th1080 > hi + 0.5:
+            why.append(f"qc: {tag(lay)} label text height {th1080:.0f} px@1080 > {hi:.0f}")
     # Per-frame checks.
-    lock_bad, jump_bad, multi, overl = {}, {}, {}, {}
+    lock_bad, jump_bad, multi, overl, ink_bad = {}, {}, {}, {}, {}
     prev = {}
     for i, row in enumerate(recs):
         f = frames[min(i, len(frames) - 1)]
@@ -163,6 +173,12 @@ def label_gates(lays, recs, plan, W, H, qc: QCConfig | None = None, oc: OverlayC
         for r in labels:
             if fbox and _ov(r["box"], fbox) > qc.label_overlap_max:
                 overl[key] = overl.get(key, 0) + 1
+            # the plate may not sit on the drawing itself
+            ink = r.get("ink") or []
+            cov = ink_cover(r["box"], ink, W, H) if ink else 0.0
+            if f.get("real") is None and cov > qc.label_ink_overlap_max:
+                ink_bad[key] = max(ink_bad.get(key, 0.0), cov)
+                break
             p = prev.get(r["id"])
             if p:
                 if max(abs(u - v) for u, v in zip(p["box"], r["box"])) > qc.text_lock_px:
@@ -178,6 +194,8 @@ def label_gates(lays, recs, plan, W, H, qc: QCConfig | None = None, oc: OverlayC
         why.append(f"qc: {k} labels per screen {v} frames > 0")
     for k, v in overl.items():
         why.append(f"qc: {k} label overlap {v} frames > 0")
+    for k, v in ink_bad.items():
+        why.append(f"qc: {k} label covers drawing {v:.2f} > {qc.label_ink_overlap_max:.2f} of its plate area")
     for k, v in lock_bad.items():
         why.append(f"qc: {k} text lock moved {v} frames > 0")
     for k, v in jump_bad.items():

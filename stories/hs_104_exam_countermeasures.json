@@ -46,8 +46,7 @@
  },
  "principle": {
   "parts": [
-   "thermal_cam",
-   "rf_detector"
+   "thermal_cam"
   ],
   "hook_part": "thermal_cam",
   "chain": [
@@ -63,7 +62,7 @@
   "payoff_t": 10.5,
   "hook_event_t": 0.18,
   "one_line": "A powered device can give itself away twice: as a warm patch on the outer cloth that a thermal camera sees, and as a radio burst that makes an RF detector's meter spike while it transmits.",
-  "note": "Question-first hook: real aisle still, thermal camera showing a warm patch on a jacket; the peel lands on the same 2D thermal view. Then two real measures: heat reaching the cloth surface, and the transmit burst radiating to a handheld RF detector (antenna, meter spike, LED). Payoff: the patch flares on the thermal screen with an alert tag; it stays lit into the photo. Limits stay honest (surface only; RF only while transmitting).",
+  "note": "Question-first hook: real aisle still, thermal camera showing a warm patch on a jacket; the peel lands on the same 2D thermal view. Heat beat: the cloth stack in cross-section (lining / padding / outer shell) with the powered block opened (board, chip, antenna trace, cell) and heat reaching the outer surface. RF beat: the same block's transmission arcs into an opened handheld detector (antenna, meter spike, LED). Payoff: the patch flares on the thermal screen with an alert tag, and stays lit into the photo. Limits stay honest (surface only; RF only while transmitting).",
   "glow_part": "th_spot",
   "glow_t": [
    0.5,
@@ -357,6 +356,90 @@
     0,
     "step"
    ]
+  ],
+  "cam": [
+   [
+    0,
+    1
+   ],
+   [
+    3.35,
+    1
+   ],
+   [
+    3.55,
+    0,
+    "smootherstep"
+   ],
+   [
+    10.0,
+    0
+   ],
+   [
+    10.2,
+    1,
+    "smootherstep"
+   ],
+   [
+    14.5,
+    1
+   ]
+  ],
+  "cut": [
+   [
+    0,
+    0
+   ],
+   [
+    3.3,
+    0
+   ],
+   [
+    3.5,
+    1,
+    "smootherstep"
+   ],
+   [
+    10.2,
+    1,
+    "smootherstep"
+   ],
+   [
+    10.4,
+    0
+   ],
+   [
+    14.5,
+    0
+   ]
+  ],
+  "rfd": [
+   [
+    0,
+    0
+   ],
+   [
+    6.82,
+    0
+   ],
+   [
+    7.02,
+    1,
+    "smootherstep"
+   ],
+   [
+    9.9,
+    1
+   ],
+   [
+    10.1,
+    0,
+    "smootherstep"
+   ],
+   [
+    14.5,
+    0
+   ]
   ]
  },
  "pings": [
@@ -466,9 +549,9 @@
      "fabric",
      "heat_spot"
     ],
-    "pad": 60
+    "pad": 14
    },
-   "fill": 0.66,
+   "fill": 0.72,
    "label": {
     "text": "Surface heat",
     "at": {
@@ -498,8 +581,16 @@
      "kind": "tick"
     },
     {
+     "t": 5.0,
+     "kind": "clack"
+    },
+    {
      "t": 5.3,
      "kind": "click"
+    },
+    {
+     "t": 5.6,
+     "kind": "clack"
     },
     {
      "t": 5.65,
@@ -508,6 +599,10 @@
     {
      "t": 6.0,
      "kind": "click"
+    },
+    {
+     "t": 6.2,
+     "kind": "pop"
     },
     {
      "t": 6.35,
@@ -528,12 +623,13 @@
    "frame": {
     "parts": [
      "device_generic",
+     "fabric",
      "rf_detector",
      "rf_ant_tip"
     ],
-    "pad": 40
+    "pad": 24
    },
-   "fill": 0.66,
+   "fill": 0.72,
    "label": {
     "text": "Signal burst",
     "at": {
@@ -688,7 +784,7 @@
     "kind": "suction",
     "var": "heat2",
     "mode": "level",
-    "gain_db": -25.0
+    "gain_db": -21.0
    }
   ]
  },
@@ -851,12 +947,12 @@
   }
  ],
  "visual_notes": [
-  "Four layered measures in one 18 s loop: clothing-surface heat, RF burst, entry check, human inspector.",
-  "Thermal beat is a side cut of skin + fabric + a generic powered block (no model, no hide point). Amber heat reaches the outer cloth; the camera reads the surface, not an X-ray view. A faint 'thick cloth hides it' cue is enough — do not demonstrate evasion.",
-  "RF beat: a cyan uplink pulse, then BLE presence and a Wi-Fi burst on a handheld detector. Show that it stays dark until a transmission happens.",
-  "Payoff / entry: phone bin, glasses check, inspector with a wand. 'AI inspector' is a person.",
+  "One 14.5 s loop, two measures of the SAME powered block: clothing-surface heat, then the RF burst it gives off while transmitting. The payoff is the thermal screen flaring with an alert tag, carried into the photo. Entry checks and human inspectors were cut from this cut (they belong to the entry-check episode, not this mechanism).",
+  "Heat beat is a side cut: skin (epidermis + tissue) / the powered block opened (board, two chips, antenna trace, battery cell) / the cloth in layers (lining, padded fibres, outer shell). Amber heat lines reach the outer surface at the heat spot; the camera reads the surface, not an X-ray view. Do not demonstrate evasion.",
+  "RF beat: the same block's cyan burst arcs out through the cloth into an opened handheld detector (antenna, meter spike on the screen, alert LED). It stays dark until a transmission happens.",
+  "Payoff: back on the thermal camera, the warm patch flares under the alert tag and stays lit into the photo, so the loop seam is the same state.",
   "No names, no faces, no Korean on-screen text. Wordless.",
-  "v1: hook 0-4 (photo + peel ~1 s), thermal 4-8.5, RF 8.5-13, entry+inspector 13-18, loop back to the photo."
+  "Timing (v2, 14.5 s): hook 0-3.5 (photo, peel ~1.6 s), heat 3.5-7.0, RF 7.0-10.0, payoff 10.0-14.5 with the reverse peel back to the photo."
  ],
  "youtube_policy": {
   "fit": "educational mechanism short about security screening, not instruction",

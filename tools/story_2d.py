@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 from flat2d import gates as G2  # noqa: E402
 from flat2d.camera2d import plan_story_2d, to_screen  # noqa: E402
+from flat2d.ink import ink_boxes  # noqa: E402
 from flat2d.render import load_style, render_frames  # noqa: E402
 from flat2d.scene import Scene  # noqa: E402
 from overlay_qc import labels as LB  # noqa: E402
@@ -49,12 +50,15 @@ def episode_param(story, key, default):
     return max(vals) if vals else default
 
 
-def build_labels_2d(story, plan, W, H, cfg: OverlayConfig, style):
+def build_labels_2d(story, plan, W, H, cfg: OverlayConfig, style, scene=None):
     frames = plan["frames"]
     fps, n = plan["fps"], len(frames)
     ww = plan["world"][0]
     up = (style.get("label") or {}).get("uppercase", False)
     out, anchors = [], {}
+    # Where the drawing is, per frame: a plate must not cover it (review_1117:
+    # "SIGNAL BURST" sat on the housing, "ENTRY CHECK" on a grey box).
+    ink = [ink_boxes(scene, f, W, H) if scene is not None else [] for f in frames]
     hook = story.get("hook")
     if hook and hook.get("text"):
         out.append({"id": "hook", "text": hook["text"].upper() if up else hook["text"], "t0": float(hook["t"][0]),
@@ -95,7 +99,7 @@ def build_labels_2d(story, plan, W, H, cfg: OverlayConfig, style):
         anchors[lid] = trk
         slot = pr.get("label_slot")
         out.append({"id": lid, "text": lab["text"].upper() if up else lab["text"], "t0": t0, "t1": t1,
-                    "anchor": trk, "avoid": avoid, "slot": None if slot is None or slot < 0 else int(slot),
+                    "anchor": trk, "avoid": avoid, "ink": ink, "slot": None if slot is None or slot < 0 else int(slot),
                     "pad_scale": float(pr.get("plate_pad_scale", 1.0))})
     lays, reserved = [], []
     for lab in out:
@@ -111,7 +115,7 @@ def build_labels_2d(story, plan, W, H, cfg: OverlayConfig, style):
         lays.append(lay)
         if lab.get("title"):
             reserved.append((lay["box"], lab["t0"], lab["t1"]))
-    return lays, LB.frame_records(lays, n, fps, W, H, cfg, anchors)
+    return lays, LB.frame_records(lays, n, fps, W, H, cfg, anchors, ink=ink)
 
 
 def bg_tolerance(style) -> float:
@@ -133,7 +137,13 @@ def bg_tolerance(style) -> float:
 
 
 def run_story_2d(story, story_path, out_dir, width=540, height=960, plan_only=False, tag=None, keep_png=True,
-                 final=False) -> dict:
+                 final=False, resume=False, frame_range=None) -> dict:
+    """resume / frame_range: render in slices on a small box.
+
+    A 435-frame 1080 render is ~4-5 min; when the worker's own call window is
+    shorter than that, the same output directory can be filled in slices
+    (``frame_range=(0, 150)``, then ``(150, 300)``, ...); the last call sees
+    every frame present, skips the render and does audio / compose / gates."""
     from tools.story_episode import sfx_events
     try:
         os.nice(19 - os.nice(0))  # heavy work at nice 19 (owner rule)
@@ -157,7 +167,7 @@ def run_story_2d(story, story_path, out_dir, width=540, height=960, plan_only=Fa
     plan_path.write_text(json.dumps(plan))
     pg = QC.plan_gates(plan, qcc, oc)
     p2 = G2.plan_gates_2d(story, scene, plan, style, width, height, line_scale=line_scale, final=final, root=ROOT)
-    lays, recs = build_labels_2d(story, plan, width, height, oc, style)
+    lays, recs = build_labels_2d(story, plan, width, height, oc, style, scene=scene)
     lg = QC.label_gates(lays, recs, plan, width, height, qcc, oc)
     from flat2d.formula import formula_gates
     fq = formula_gates(story, scene, plan, lays, width, height)   # HS shorts formula, every episode
@@ -170,17 +180,34 @@ def run_story_2d(story, story_path, out_dir, width=540, height=960, plan_only=Fa
         (work / "story_log.json").write_text(json.dumps(log, indent=1, default=str))
         return log
     frames_dir = work / "frames"
-    if frames_dir.exists():
+    if frames_dir.exists() and not resume:
         shutil.rmtree(frames_dir)
+    have = {p.name for p in frames_dir.glob("*.jpg")} if frames_dir.exists() else set()
     keep = sorted({int(round((b["t"][0] + (b["t"][1] - b["t"][0]) * 0.6) * fps)) for b in story["beats"]}
                   | {0, plan["n"] - 1} | {min(plan["n"] - 1, int(round(t * fps))) for t in (0.3, 0.5, 0.7)})
     keep = [min(plan["n"] - 1, k) for k in keep]
+    need = {f"{i + 1:04d}.jpg" for i in range(plan["n"])}
+    only = None
+    if resume and need <= have:
+        only = []                                   # every frame already rendered
+    elif frame_range:
+        only = range(int(frame_range[0]), min(plan["n"], int(frame_range[1])))
     try:
-        r = render_frames(scene, style, plan, frames_dir, ss=ss, line_scale=line_scale, pings=story.get("pings"),
-                          probe=set(keep), opening_real=story.get("opening_real"))
+        if only == []:
+            r = {"ok": True, "frames": 0, "wall_s": 0.0, "s_per_frame": None, "aa": {}, "real_f0_diff": None,
+                 "resumed": True}
+        else:
+            r = render_frames(scene, style, plan, frames_dir, ss=ss, line_scale=line_scale, pings=story.get("pings"),
+                              probe=set(keep), opening_real=story.get("opening_real"), only=only)
     except Exception as exc:  # surfaced to the loop as a render failure (needs_human)
         r = {"ok": False, "rc": 1, "errs": [repr(exc)[:200]]}
     log["steps"]["render"] = r
+    missing = sorted(need - {p.name for p in frames_dir.glob("*.jpg")})
+    if r["ok"] and missing:
+        log["qa"] = {"pass": False, "why": [], "stage": "render-partial",
+                     "missing": len(missing), "next": missing[0]}
+        (work / "story_log.json").write_text(json.dumps(log, indent=1, default=str))
+        return log
     if not r["ok"]:
         log["qa"] = {"pass": False, "why": [f"render failed rc={r.get('rc')}: {'; '.join(r.get('errs', []))[:200]}"],
                      "stage": "render"}

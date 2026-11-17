@@ -103,3 +103,26 @@ Root causes and structural fixes (no gate was loosened):
    match it within 0.05.
 
 Tests: `tests/test_review_1117c.py`.
+
+## v3.2 — review_1117d (hs_104: gate green, 3/10 again; labels too small; render/story drift)
+
+What the owner saw in `renders/2026-11-17/hs_104`: an 18 s entry-check cut played
+by a 14.5 s story (labels `ENTRY CHECK` on screen, `Heat patch` in the JSON), part
+labels at 30-45 px that read as captions rather than callouts, and a cutaway that
+was three grey boxes and a dot although every gate was green.
+
+| finding | root cause | fix |
+|---|---|---|
+| story ≠ mp4 (labels/duration) | the published mp4 was a hand-kept file; nothing tied it to the story, and the story's `visual_notes` still described the old 18 s entry-check cut | story rewritten to the 14.5 s two-measure cut (heat → RF → payoff) and re-rendered; `visual_notes` now state the timing and beats that are actually on screen; the review sheet (`tools/hs_review_sheet.py`) decodes the mp4 with PyAV and prints the label crops at native size |
+| part labels too small | `font_px_at_1080` 64 → measured cap height 44-46 px; the gate only had a 28 px floor | label em 76 (measured text height 57 px); QC band `label_text_px` 54-64 px at 1080; the plate may cover at most `label_ink_overlap_max` of its own area with drawing (`flat2d.ink`), and `labels.layout` scores slots by that union coverage instead of summed part bboxes (a long tube's bbox used to veto every slot) |
+| grey boxes pass the gates | every check asked "is the part on screen / does something change", never "is this a mechanism" | `structure` gate (`flat2d.formula.structure_gate`, `brand/hs_formula.json rules.structure`): every close-up beat needs >= 6 parts in frame, >= 3 shape classes, <= 35 % plain rectangles, and every framed housing holds >= 2 drawn internals. hs_102/hs_103 pass it; the old hs_104 asset fails it (4 parts, 2 classes, fabric 0 internals) |
+| the cutaway had no innards | asset was schematic: skin/block/cloth as three filled rects | `tools/upgrade_hs104_structure.py`: cloth layers (lining / padded fibres / outer shell), the block opened (board, two chips, antenna trace, battery cell, heat marks), the RF detector opened (PCB, cell, chips, coil, grille, screws), camera hardware + thermal viewfinder (bezel, brackets, reticle, scale) |
+| the camera and the detector cluttered every beat | one global visibility for all parts | part-level `vis` var (`flat2d.scene`): `cam` / `cut` / `rfd` groups fade per beat; the framed subject is the only mechanism in frame. Independent of the part's own `opacity` animation, so a readout can fade AND belong to a group |
+| a collapsed morph arc was culled as a "stray line" | `beat_hide` judged a morphing part at its base state (a bare line) | `visibility.morph_collapsed`: a morphing part is exempt from orphan culling until its shape has formed (same exemption in the orphan gate) |
+| render could not fit a worker's call window | one shot of 435 frames at 1080 | `tools/story_2d.run_story_2d(..., resume=True, frame_range=(a,b))` renders in slices into the same work dir; the last call resumes (skips the render), then audio / compose / gates |
+
+Also: the look's fonts now ship in `brand/fonts` (`GeistMono`, `Montserrat`, both
+OFL) and come first in `FONT_CANDIDATES`, so a box without the absolute
+`/usr/share/...` paths no longer silently falls back to PIL's bitmap default.
+
+Tests: `tests/test_review_1117d.py`.

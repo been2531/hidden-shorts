@@ -13,7 +13,7 @@
   "title": "Exam-hall countermeasures (thermal, RF), schematic",
   "source": "assets/2d/exam_countermeasures/parts.json"
  },
- "note": "Schematic of two detection layers, not a concealment guide: a generic warm block shows as a heat patch on the outer cloth (thermal camera), and its radio burst makes a handheld RF detector's meter spike. Housing = canonical rounded rect registered to the opening photo.",
+ "note": "Schematic of two detection layers, not a concealment guide: a generic warm block shows as a heat patch on the outer cloth (thermal camera), and its radio burst makes a handheld RF detector's meter spike. Housing = canonical rounded rect registered to the opening photo. | review_1117d: cutaway structure (cloth layers, opened block, opened RF detector, camera hardware) + per-beat opacity groups cam/cut/rfd. | review_1117d: cutaway structure (cloth layers, opened block, opened RF detector, camera hardware) + per-beat opacity groups cam/cut/rfd. | review_1117d: cutaway structure (cloth layers, opened block, opened RF detector, camera hardware) + per-beat opacity groups cam/cut/rfd. | review_1117d: cutaway structure (cloth layers, opened block, opened RF detector, camera hardware) + per-beat opacity groups cam/cut/rfd. | review_1117d: cutaway structure (cloth layers, opened block, opened RF detector, camera hardware) + per-beat opacity groups cam/cut/rfd. | review_1117d: cutaway structure (cloth layers, opened block, opened RF detector, camera hardware) + per-beat opacity groups cam/cut/rfd. | review_1117d: cutaway structure (cloth layers, opened block, opened RF detector, camera hardware) + per-beat opacity groups cam/cut/rfd.",
  "vars": {
   "heat": 1.0,
   "alert": 0.0,
@@ -25,7 +25,10 @@
   "rfm": 0.0,
   "rfalert": 0.0,
   "rx": 0.0,
-  "_one": 1.0
+  "_one": 1.0,
+  "cam": 1.0,
+  "cut": 0.0,
+  "rfd": 0.0
  },
  "flows": [
   {
@@ -44,7 +47,7 @@
   {
    "id": "thermal_cam",
    "kind": "path",
-   "style": "metal",
+   "style": "rubber",
    "z": 8,
    "path": "M 615.74 519.44 L 622.15 520.08 L 628.32 521.95 L 634.00 524.98 L 638.98 529.07 L 643.07 534.06 L 646.11 539.74 L 647.98 545.91 L 648.61 552.32 L 648.61 1101.85 L 647.98 1108.26 L 646.11 1114.43 L 643.07 1120.11 L 638.98 1125.09 L 634.00 1129.18 L 628.32 1132.22 L 622.15 1134.09 L 615.74 1134.72 L 316.21 1134.72 L 309.79 1134.09 L 303.63 1132.22 L 297.94 1129.18 L 292.96 1125.09 L 288.87 1120.11 L 285.84 1114.43 L 283.97 1108.26 L 283.33 1101.85 L 283.33 552.32 L 283.97 545.91 L 285.84 539.74 L 288.87 534.06 L 292.96 529.07 L 297.94 524.98 L 303.63 521.95 L 309.79 520.08 L 316.21 519.44 Z",
    "traced": false,
@@ -67,14 +70,24 @@
      283.33,
      1134.72
     ]
-   ]
+   ],
+   "vis": {
+    "var": "cam",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "thermal_screen",
    "kind": "path",
    "style": "cavity",
    "z": 9,
-   "path": "M 604.08 580.97 L 607.14 581.58 L 609.74 583.32 L 611.47 585.91 L 612.08 588.97 L 612.08 1065.19 L 611.47 1068.26 L 609.74 1070.85 L 607.14 1072.59 L 604.08 1073.19 L 327.86 1073.19 L 324.80 1072.59 L 322.20 1070.85 L 320.47 1068.26 L 319.86 1065.19 L 319.86 588.97 L 320.47 585.91 L 322.20 583.32 L 324.80 581.58 L 327.86 580.97 Z"
+   "path": "M 604.08 580.97 L 607.14 581.58 L 609.74 583.32 L 611.47 585.91 L 612.08 588.97 L 612.08 1065.19 L 611.47 1068.26 L 609.74 1070.85 L 607.14 1072.59 L 604.08 1073.19 L 327.86 1073.19 L 324.80 1072.59 L 322.20 1070.85 L 320.47 1068.26 L 319.86 1065.19 L 319.86 588.97 L 320.47 585.91 L 322.20 583.32 L 324.80 581.58 L 327.86 580.97 Z",
+   "vis": {
+    "var": "cam",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "th_body",
@@ -83,7 +96,12 @@
    "fluid": "vacuum",
    "z": 10,
    "path": "M 334.47 1057.81 L 345.43 888.61 L 385.61 814.78 L 436.75 796.32 L 495.19 796.32 L 546.33 814.78 L 586.51 888.61 L 597.47 1057.81 Z",
-   "note": "thermal view of a back (cool = violet)"
+   "note": "thermal view of a back (cool = violet)",
+   "vis": {
+    "var": "cam",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "th_head",
@@ -95,7 +113,12 @@
     469.62,
     710.18
    ],
-   "r": 47.49
+   "r": 47.49,
+   "vis": {
+    "var": "cam",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "th_spot",
@@ -116,7 +139,12 @@
    "glow": true,
    "glow_gain": 2.6,
    "readout": true,
-   "note": "warm patch on the outer cloth (var heat)"
+   "note": "warm patch on the outer cloth (var heat)",
+   "vis": {
+    "var": "cam",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "th_alert",
@@ -131,7 +159,12 @@
    "glow_gain": 2.4,
    "readout": true,
    "note": "on-screen alert tag",
-   "path": "M 410.83 611.74 L 412.36 612.04 L 413.66 612.91 L 414.53 614.21 L 414.83 615.74 L 414.83 638.50 L 414.53 640.03 L 413.66 641.33 L 412.36 642.20 L 410.83 642.50 L 342.12 642.50 L 340.59 642.20 L 339.30 641.33 L 338.43 640.03 L 338.12 638.50 L 338.12 615.74 L 338.43 614.21 L 339.30 612.91 L 340.59 612.04 L 342.12 611.74 Z"
+   "path": "M 410.83 611.74 L 412.36 612.04 L 413.66 612.91 L 414.53 614.21 L 414.83 615.74 L 414.83 638.50 L 414.53 640.03 L 413.66 641.33 L 412.36 642.20 L 410.83 642.50 L 342.12 642.50 L 340.59 642.20 L 339.30 641.33 L 338.43 640.03 L 338.12 638.50 L 338.12 615.74 L 338.43 614.21 L 339.30 612.91 L 340.59 612.04 L 342.12 611.74 Z",
+   "vis": {
+    "var": "cam",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "skin",
@@ -144,12 +177,17 @@
     190,
     1360
    ],
-   "r": 8
+   "r": 8,
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "device_generic",
    "kind": "rect",
-   "style": "key",
+   "style": "cavity",
    "z": 3,
    "box": [
     194,
@@ -157,13 +195,18 @@
     244,
     1290
    ],
-   "r": 6,
-   "note": "generic powered block (warm, transmits)"
+   "r": 4,
+   "note": "generic powered block, opened: board + cell + antenna (never a brand, never a hide point)",
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "fabric",
    "kind": "rect",
-   "style": "cut",
+   "style": "line",
    "z": 2,
    "box": [
     248,
@@ -171,7 +214,12 @@
     318,
     1370
    ],
-   "r": 8
+   "r": 0,
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "heat_spot",
@@ -183,7 +231,7 @@
     318,
     1245
    ],
-   "r": 26,
+   "r": 18,
    "opacity": {
     "var": "heat2",
     "lo": 0.1,
@@ -191,7 +239,12 @@
    },
    "glow": true,
    "glow_gain": 2.4,
-   "note": "the block's heat reaches the outer cloth"
+   "note": "the block's heat reaches the outer cloth",
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "rf_antenna",
@@ -204,7 +257,12 @@
     535.2,
     1260.0
    ],
-   "r": 6.4
+   "r": 6.4,
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "rf_ant_tip",
@@ -215,7 +273,12 @@
     528.0,
     1186.0
    ],
-   "r": 12.0
+   "r": 12.0,
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "rf_rx",
@@ -233,7 +296,12 @@
     "hi": 1.0
    },
    "glow_gain": 2.2,
-   "note": "antenna catches the burst"
+   "note": "antenna catches the burst",
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "rf_detector",
@@ -247,7 +315,12 @@
     1450
    ],
    "r": 19.2,
-   "convex": true
+   "convex": true,
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "rf_screen",
@@ -260,7 +333,12 @@
     540.8,
     1342.0
    ],
-   "r": 6.4
+   "r": 6.4,
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "rf_meter",
@@ -278,7 +356,12 @@
    },
    "glow": true,
    "glow_gain": 1.8,
-   "readout": true
+   "readout": true,
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "rf_alert",
@@ -296,7 +379,12 @@
     "hi": 1.0
    },
    "glow_gain": 2.6,
-   "readout": true
+   "readout": true,
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "rf_btn1",
@@ -309,7 +397,12 @@
     464.0,
     1384.0
    ],
-   "r": 4.8
+   "r": 4.8,
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "rf_btn2",
@@ -322,76 +415,96 @@
     507.2,
     1384.0
    ],
-   "r": 4.8
+   "r": 4.8,
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "wave1",
    "kind": "path",
    "style": "line",
    "z": 5,
-   "path": "M 270.871 1228.224 L 271.625 1229.400 L 272.323 1230.609 L 272.964 1231.849 L 273.546 1233.118 L 274.069 1234.412 L 274.532 1235.729 L 274.932 1237.067 L 275.270 1238.422 L 275.544 1239.791 L 275.755 1241.171 L 275.901 1242.559 L 275.982 1243.953 L 275.998 1245.349 L 275.949 1246.744 L 275.836 1248.136 L 275.657 1249.521 L 275.415 1250.895 L 275.109 1252.258 L 274.740 1253.604 L 274.308 1254.932 L 273.816 1256.238 L 273.263 1257.520 L 272.651 1258.775 L 271.981 1260.000",
+   "path": "M 270.871 1228.224 L 271.625 1229.4 L 272.323 1230.609 L 272.964 1231.849 L 273.546 1233.118 L 274.069 1234.412 L 274.532 1235.729 L 274.932 1237.067 L 275.27 1238.422 L 275.544 1239.791 L 275.755 1241.171 L 275.901 1242.559 L 275.982 1243.953 L 275.998 1245.349 L 275.949 1246.744 L 275.836 1248.136 L 275.657 1249.521 L 275.415 1250.895 L 275.109 1252.258 L 274.74 1253.604 L 274.308 1254.932 L 273.816 1256.238 L 273.263 1257.52 L 272.651 1258.775 L 271.981 1260",
    "morph": {
     "var": "w1",
-    "path": "M 494.711 1077.242 L 502.247 1088.995 L 509.228 1101.086 L 515.638 1113.489 L 521.465 1126.176 L 526.695 1139.121 L 531.317 1152.295 L 535.321 1165.670 L 538.699 1179.216 L 541.442 1192.906 L 543.546 1206.708 L 545.005 1220.592 L 545.817 1234.530 L 545.980 1248.491 L 545.492 1262.443 L 544.357 1276.359 L 542.575 1290.206 L 540.150 1303.955 L 537.089 1317.577 L 533.397 1331.041 L 529.083 1344.319 L 524.155 1357.382 L 518.625 1370.202 L 512.505 1382.750 L 505.808 1395.000"
+    "path": "M 324.711 1077.242 L 332.247 1088.995 L 339.228 1101.086 L 345.638 1113.489 L 351.465 1126.176 L 356.695 1139.121 L 361.317 1152.295 L 365.321 1165.67 L 368.699 1179.216 L 371.442 1192.906 L 373.546 1206.708 L 375.005 1220.592 L 375.817 1234.53 L 375.98 1248.491 L 375.492 1262.443 L 374.357 1276.359 L 372.575 1290.206 L 370.15 1303.955 L 367.089 1317.577 L 363.397 1331.041 L 359.083 1344.319 L 354.155 1357.382 L 348.625 1370.202 L 342.505 1382.75 L 335.808 1395"
    },
    "stroke": {
-    "w": 15,
+    "w": 7.0,
     "color": "air"
    },
    "glow": true,
-   "glow_gain": 1.4,
+   "glow_gain": 1.2,
    "opacity": {
     "var": "burst",
     "lo": 0.0,
     "hi": 1.0
    },
-   "note": "radio wave front leaving the uplink antenna"
+   "note": "radio wave front leaving the uplink antenna",
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "wave2",
    "kind": "path",
    "style": "line",
    "z": 5,
-   "path": "M 270.871 1228.224 L 271.625 1229.400 L 272.323 1230.609 L 272.964 1231.849 L 273.546 1233.118 L 274.069 1234.412 L 274.532 1235.729 L 274.932 1237.067 L 275.270 1238.422 L 275.544 1239.791 L 275.755 1241.171 L 275.901 1242.559 L 275.982 1243.953 L 275.998 1245.349 L 275.949 1246.744 L 275.836 1248.136 L 275.657 1249.521 L 275.415 1250.895 L 275.109 1252.258 L 274.740 1253.604 L 274.308 1254.932 L 273.816 1256.238 L 273.263 1257.520 L 272.651 1258.775 L 271.981 1260.000",
+   "path": "M 270.871 1228.224 L 271.625 1229.4 L 272.323 1230.609 L 272.964 1231.849 L 273.546 1233.118 L 274.069 1234.412 L 274.532 1235.729 L 274.932 1237.067 L 275.27 1238.422 L 275.544 1239.791 L 275.755 1241.171 L 275.901 1242.559 L 275.982 1243.953 L 275.998 1245.349 L 275.949 1246.744 L 275.836 1248.136 L 275.657 1249.521 L 275.415 1250.895 L 275.109 1252.258 L 274.74 1253.604 L 274.308 1254.932 L 273.816 1256.238 L 273.263 1257.52 L 272.651 1258.775 L 271.981 1260",
    "morph": {
     "var": "w2",
-    "path": "M 494.711 1077.242 L 502.247 1088.995 L 509.228 1101.086 L 515.638 1113.489 L 521.465 1126.176 L 526.695 1139.121 L 531.317 1152.295 L 535.321 1165.670 L 538.699 1179.216 L 541.442 1192.906 L 543.546 1206.708 L 545.005 1220.592 L 545.817 1234.530 L 545.980 1248.491 L 545.492 1262.443 L 544.357 1276.359 L 542.575 1290.206 L 540.150 1303.955 L 537.089 1317.577 L 533.397 1331.041 L 529.083 1344.319 L 524.155 1357.382 L 518.625 1370.202 L 512.505 1382.750 L 505.808 1395.000"
+    "path": "M 324.711 1077.242 L 332.247 1088.995 L 339.228 1101.086 L 345.638 1113.489 L 351.465 1126.176 L 356.695 1139.121 L 361.317 1152.295 L 365.321 1165.67 L 368.699 1179.216 L 371.442 1192.906 L 373.546 1206.708 L 375.005 1220.592 L 375.817 1234.53 L 375.98 1248.491 L 375.492 1262.443 L 374.357 1276.359 L 372.575 1290.206 L 370.15 1303.955 L 367.089 1317.577 L 363.397 1331.041 L 359.083 1344.319 L 354.155 1357.382 L 348.625 1370.202 L 342.505 1382.75 L 335.808 1395"
    },
    "stroke": {
-    "w": 15,
+    "w": 7.0,
     "color": "air"
    },
    "glow": true,
-   "glow_gain": 1.4,
+   "glow_gain": 1.2,
    "opacity": {
     "var": "burst",
     "lo": 0.0,
     "hi": 1.0
    },
-   "note": "radio wave front leaving the uplink antenna"
+   "note": "radio wave front leaving the uplink antenna",
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "wave3",
    "kind": "path",
    "style": "line",
    "z": 5,
-   "path": "M 270.871 1228.224 L 271.625 1229.400 L 272.323 1230.609 L 272.964 1231.849 L 273.546 1233.118 L 274.069 1234.412 L 274.532 1235.729 L 274.932 1237.067 L 275.270 1238.422 L 275.544 1239.791 L 275.755 1241.171 L 275.901 1242.559 L 275.982 1243.953 L 275.998 1245.349 L 275.949 1246.744 L 275.836 1248.136 L 275.657 1249.521 L 275.415 1250.895 L 275.109 1252.258 L 274.740 1253.604 L 274.308 1254.932 L 273.816 1256.238 L 273.263 1257.520 L 272.651 1258.775 L 271.981 1260.000",
+   "path": "M 270.871 1228.224 L 271.625 1229.4 L 272.323 1230.609 L 272.964 1231.849 L 273.546 1233.118 L 274.069 1234.412 L 274.532 1235.729 L 274.932 1237.067 L 275.27 1238.422 L 275.544 1239.791 L 275.755 1241.171 L 275.901 1242.559 L 275.982 1243.953 L 275.998 1245.349 L 275.949 1246.744 L 275.836 1248.136 L 275.657 1249.521 L 275.415 1250.895 L 275.109 1252.258 L 274.74 1253.604 L 274.308 1254.932 L 273.816 1256.238 L 273.263 1257.52 L 272.651 1258.775 L 271.981 1260",
    "morph": {
     "var": "w3",
-    "path": "M 494.711 1077.242 L 502.247 1088.995 L 509.228 1101.086 L 515.638 1113.489 L 521.465 1126.176 L 526.695 1139.121 L 531.317 1152.295 L 535.321 1165.670 L 538.699 1179.216 L 541.442 1192.906 L 543.546 1206.708 L 545.005 1220.592 L 545.817 1234.530 L 545.980 1248.491 L 545.492 1262.443 L 544.357 1276.359 L 542.575 1290.206 L 540.150 1303.955 L 537.089 1317.577 L 533.397 1331.041 L 529.083 1344.319 L 524.155 1357.382 L 518.625 1370.202 L 512.505 1382.750 L 505.808 1395.000"
+    "path": "M 324.711 1077.242 L 332.247 1088.995 L 339.228 1101.086 L 345.638 1113.489 L 351.465 1126.176 L 356.695 1139.121 L 361.317 1152.295 L 365.321 1165.67 L 368.699 1179.216 L 371.442 1192.906 L 373.546 1206.708 L 375.005 1220.592 L 375.817 1234.53 L 375.98 1248.491 L 375.492 1262.443 L 374.357 1276.359 L 372.575 1290.206 L 370.15 1303.955 L 367.089 1317.577 L 363.397 1331.041 L 359.083 1344.319 L 354.155 1357.382 L 348.625 1370.202 L 342.505 1382.75 L 335.808 1395"
    },
    "stroke": {
-    "w": 15,
+    "w": 7.0,
     "color": "air"
    },
    "glow": true,
-   "glow_gain": 1.4,
+   "glow_gain": 1.2,
    "opacity": {
     "var": "burst",
     "lo": 0.0,
     "hi": 1.0
    },
-   "note": "radio wave front leaving the uplink antenna"
+   "note": "radio wave front leaving the uplink antenna",
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "body",
@@ -401,6 +514,1274 @@
    "path": "M -2384.26 519.44 -2377.85 520.08 -2371.68 521.95 -2366.00 524.98 -2361.02 529.07 -2356.93 534.06 -2353.89 539.74 -2352.02 545.91 -2351.39 552.32 -2351.39 1101.85 -2352.02 1108.26 -2353.89 1114.43 -2356.93 1120.11 -2361.02 1125.09 -2366.00 1129.18 -2371.68 1132.22 -2377.85 1134.09 -2384.26 1134.72 -2683.79 1134.72 -2690.21 1134.09 -2696.37 1132.22 -2702.06 1129.18 -2707.04 1125.09 -2711.13 1120.11 -2714.16 1114.43 -2716.03 1108.26 -2716.67 1101.85 -2716.67 552.32 -2716.03 545.91 -2714.16 539.74 -2711.13 534.06 -2707.04 529.07 -2702.06 524.98 -2696.37 521.95 -2690.21 520.08 -2683.79 519.44 Z",
    "traced": false,
    "note": "off-world solid outer; shape_class hook only"
+  },
+  {
+   "id": "x4_cam_bezel",
+   "kind": "rect",
+   "style": "line",
+   "z": 8.6,
+   "box": [
+    314,
+    575,
+    618,
+    1079
+   ],
+   "r": 10,
+   "stroke": {
+    "w": 3.5,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cam",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_view_tl",
+   "kind": "path",
+   "style": "line",
+   "z": 11.3,
+   "path": "M 332 596 L 332 620 M 332 596 L 356 596",
+   "stroke": {
+    "w": 2.2,
+    "color": "air"
+   }
+  },
+  {
+   "id": "x4_view_tr",
+   "kind": "path",
+   "style": "line",
+   "z": 11.3,
+   "path": "M 600 596 L 600 620 M 600 596 L 576 596",
+   "stroke": {
+    "w": 2.2,
+    "color": "air"
+   }
+  },
+  {
+   "id": "x4_view_bl",
+   "kind": "path",
+   "style": "line",
+   "z": 11.3,
+   "path": "M 332 1058 L 332 1034 M 332 1058 L 356 1058",
+   "stroke": {
+    "w": 2.2,
+    "color": "air"
+   }
+  },
+  {
+   "id": "x4_view_br",
+   "kind": "path",
+   "style": "line",
+   "z": 11.3,
+   "path": "M 600 1058 L 600 1034 M 600 1058 L 576 1058",
+   "stroke": {
+    "w": 2.2,
+    "color": "air"
+   }
+  },
+  {
+   "id": "x4_reticle_h",
+   "kind": "path",
+   "style": "line",
+   "z": 11.3,
+   "path": "M 512 873 L 566 873",
+   "stroke": {
+    "w": 1.6,
+    "color": "air"
+   }
+  },
+  {
+   "id": "x4_reticle_v",
+   "kind": "path",
+   "style": "line",
+   "z": 11.3,
+   "path": "M 539 846 L 539 900",
+   "stroke": {
+    "w": 1.6,
+    "color": "air"
+   }
+  },
+  {
+   "id": "x4_scale",
+   "kind": "path",
+   "style": "line",
+   "z": 11.3,
+   "path": "M 594 640 L 594 1010",
+   "stroke": {
+    "w": 1.6,
+    "color": "air"
+   }
+  },
+  {
+   "id": "x4_scale_t",
+   "kind": "path",
+   "style": "line",
+   "z": 11.3,
+   "path": "M 588 680 L 594 680 M 588 760 L 594 760 M 588 840 L 594 840 M 588 920 L 594 920",
+   "stroke": {
+    "w": 1.6,
+    "color": "air"
+   }
+  },
+  {
+   "id": "x4_cam_screw1",
+   "kind": "circle",
+   "style": "metal",
+   "z": 11.2,
+   "c": [
+    294,
+    530
+   ],
+   "r": 2.6,
+   "vis": {
+    "var": "cam",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_cam_screw2",
+   "kind": "circle",
+   "style": "metal",
+   "z": 11.2,
+   "c": [
+    638,
+    530
+   ],
+   "r": 2.6,
+   "vis": {
+    "var": "cam",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_cam_screw3",
+   "kind": "circle",
+   "style": "metal",
+   "z": 11.2,
+   "c": [
+    294,
+    1124
+   ],
+   "r": 2.6,
+   "vis": {
+    "var": "cam",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_cam_led",
+   "kind": "circle",
+   "style": "fluid",
+   "z": 11.2,
+   "c": [
+    628,
+    1118
+   ],
+   "r": 3.4,
+   "fluid": "air",
+   "vis": {
+    "var": "cam",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_cam_grille",
+   "kind": "path",
+   "style": "line",
+   "z": 11.2,
+   "path": "M 606 540 L 606 566",
+   "stroke": {
+    "w": 2.0,
+    "color": "air"
+   },
+   "vis": {
+    "var": "cam",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_cam_grille2",
+   "kind": "path",
+   "style": "line",
+   "z": 11.2,
+   "path": "M 618 540 L 618 566",
+   "stroke": {
+    "w": 2.0,
+    "color": "air"
+   },
+   "vis": {
+    "var": "cam",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_cam_grille3",
+   "kind": "path",
+   "style": "line",
+   "z": 11.2,
+   "path": "M 630 540 L 630 566",
+   "stroke": {
+    "w": 2.0,
+    "color": "air"
+   },
+   "vis": {
+    "var": "cam",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_neck",
+   "kind": "rect",
+   "style": "fluid",
+   "z": 10.05,
+   "box": [
+    446,
+    748,
+    496,
+    806
+   ],
+   "r": 4,
+   "fluid": "vacuum",
+   "vis": {
+    "var": "cam",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_skin_epi",
+   "kind": "rect",
+   "style": "cut",
+   "z": 1.2,
+   "box": [
+    178,
+    1130,
+    190,
+    1360
+   ],
+   "r": 3,
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_skin_t1",
+   "kind": "path",
+   "style": "line",
+   "z": 1.3,
+   "path": "M 148 1164 Q 158 1176 149 1188 Q 140 1200 150 1212",
+   "stroke": {
+    "w": 1.5,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_skin_t2",
+   "kind": "path",
+   "style": "line",
+   "z": 1.3,
+   "path": "M 158 1214 Q 168 1226 159 1238 Q 150 1250 160 1262",
+   "stroke": {
+    "w": 1.5,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_skin_t3",
+   "kind": "path",
+   "style": "line",
+   "z": 1.3,
+   "path": "M 148 1292 Q 158 1304 149 1316 Q 140 1328 150 1340",
+   "stroke": {
+    "w": 1.5,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_dev_pcb",
+   "kind": "rect",
+   "style": "cut",
+   "z": 3.1,
+   "box": [
+    199,
+    1204,
+    239,
+    1218
+   ],
+   "r": 1.5,
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_dev_chip",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 3.2,
+   "box": [
+    203,
+    1206,
+    215,
+    1216
+   ],
+   "r": 1,
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_dev_chip2",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 3.2,
+   "box": [
+    220,
+    1207,
+    228,
+    1215
+   ],
+   "r": 1,
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_dev_ant",
+   "kind": "path",
+   "style": "line",
+   "z": 3.3,
+   "path": "M 231 1211 L 234 1206 L 237 1211 L 240 1206",
+   "stroke": {
+    "w": 1.6,
+    "color": "air"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_dev_batt",
+   "kind": "rect",
+   "style": "metal",
+   "z": 3.1,
+   "box": [
+    199,
+    1244,
+    239,
+    1286
+   ],
+   "r": 4,
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_dev_batt_tab",
+   "kind": "path",
+   "style": "line",
+   "z": 3.2,
+   "path": "M 205 1244 L 205 1250 M 233 1244 L 233 1250",
+   "stroke": {
+    "w": 1.6,
+    "color": "air"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_dev_trace",
+   "kind": "path",
+   "style": "line",
+   "z": 3.2,
+   "path": "M 205 1222 L 205 1242 M 212 1222 L 212 1242 M 227 1222 L 227 1242",
+   "stroke": {
+    "w": 1.4,
+    "color": "air"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_dev_hot",
+   "kind": "rect",
+   "style": "fluid",
+   "z": 3.2,
+   "box": [
+    204,
+    1262,
+    234,
+    1278
+   ],
+   "r": 3,
+   "fluid": "fuel",
+   "glow": true,
+   "glow_gain": 1.3,
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_cloth_lining",
+   "kind": "rect",
+   "style": "vessel",
+   "z": 2.05,
+   "box": [
+    248,
+    1120,
+    256,
+    1370
+   ],
+   "r": 2,
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_cloth_pad",
+   "kind": "rect",
+   "style": "cut",
+   "z": 2.1,
+   "box": [
+    256,
+    1128,
+    306,
+    1362
+   ],
+   "r": 2,
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_cloth_outer",
+   "kind": "rect",
+   "style": "vessel",
+   "z": 2.2,
+   "box": [
+    306,
+    1120,
+    318,
+    1370
+   ],
+   "r": 2,
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave0",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 260 1146 L 269 1152",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave1",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 276 1146 L 285 1152",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave2",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 292 1146 L 301 1152",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave3",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 260 1168 L 269 1174",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave4",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 276 1168 L 285 1174",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave5",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 292 1168 L 301 1174",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave6",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 260 1190 L 269 1196",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave7",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 276 1190 L 285 1196",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave8",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 292 1190 L 301 1196",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave9",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 260 1212 L 269 1218",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave10",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 276 1212 L 285 1218",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave11",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 292 1212 L 301 1218",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave12",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 260 1234 L 269 1240",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave13",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 276 1234 L 285 1240",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave14",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 292 1234 L 301 1240",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave15",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 260 1256 L 269 1262",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave16",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 276 1256 L 285 1262",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave17",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 292 1256 L 301 1262",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave18",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 260 1278 L 269 1284",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave19",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 276 1278 L 285 1284",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave20",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 292 1278 L 301 1284",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave21",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 260 1300 L 269 1306",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave22",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 276 1300 L 285 1306",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave23",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 292 1300 L 301 1306",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave24",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 260 1322 L 269 1328",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave25",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 276 1322 L 285 1328",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave26",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 292 1322 L 301 1328",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave27",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 260 1344 L 269 1350",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave28",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 276 1344 L 285 1350",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_weave29",
+   "kind": "path",
+   "style": "line",
+   "z": 2.3,
+   "path": "M 292 1344 L 301 1350",
+   "stroke": {
+    "w": 1.1,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_seam0",
+   "kind": "path",
+   "style": "line",
+   "z": 2.35,
+   "path": "M 306 1150 L 318 1156",
+   "stroke": {
+    "w": 1.4,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_seam1",
+   "kind": "path",
+   "style": "line",
+   "z": 2.35,
+   "path": "M 306 1210 L 318 1216",
+   "stroke": {
+    "w": 1.4,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_seam2",
+   "kind": "path",
+   "style": "line",
+   "z": 2.35,
+   "path": "M 306 1270 L 318 1276",
+   "stroke": {
+    "w": 1.4,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_seam3",
+   "kind": "path",
+   "style": "line",
+   "z": 2.35,
+   "path": "M 306 1330 L 318 1336",
+   "stroke": {
+    "w": 1.4,
+    "color": "line"
+   },
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_heat0",
+   "kind": "path",
+   "style": "line",
+   "z": 3.9,
+   "path": "M 230 1236 Q 262 1222 286 1240 Q 304 1252 316 1244",
+   "stroke": {
+    "w": 2.2,
+    "color": "fuel"
+   },
+   "opacity": {
+    "var": "heat2",
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "glow": true,
+   "glow_gain": 1.2,
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_heat1",
+   "kind": "path",
+   "style": "line",
+   "z": 3.9,
+   "path": "M 230 1252 Q 264 1246 288 1258 Q 306 1266 316 1258",
+   "stroke": {
+    "w": 2.2,
+    "color": "fuel"
+   },
+   "opacity": {
+    "var": "heat2",
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "glow": true,
+   "glow_gain": 1.2,
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_heat2",
+   "kind": "path",
+   "style": "line",
+   "z": 3.9,
+   "path": "M 230 1268 Q 262 1278 286 1266 Q 304 1256 316 1264",
+   "stroke": {
+    "w": 2.2,
+    "color": "fuel"
+   },
+   "opacity": {
+    "var": "heat2",
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "glow": true,
+   "glow_gain": 1.2,
+   "vis": {
+    "var": "cut",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_rf_pcb",
+   "kind": "rect",
+   "style": "cut",
+   "z": 8.05,
+   "box": [
+    406,
+    1388,
+    554,
+    1444
+   ],
+   "r": 3,
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_rf_batt",
+   "kind": "rect",
+   "style": "metal",
+   "z": 8.1,
+   "box": [
+    410,
+    1392,
+    468,
+    1440
+   ],
+   "r": 4,
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_rf_batt_tab",
+   "kind": "path",
+   "style": "line",
+   "z": 8.15,
+   "path": "M 416 1392 L 416 1398 M 462 1392 L 462 1398",
+   "stroke": {
+    "w": 1.6,
+    "color": "air"
+   },
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_rf_chip",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 8.2,
+   "box": [
+    476,
+    1396,
+    506,
+    1420
+   ],
+   "r": 2,
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_rf_chip2",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 8.2,
+   "box": [
+    510,
+    1396,
+    524,
+    1410
+   ],
+   "r": 1.5,
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_rf_coil",
+   "kind": "path",
+   "style": "line",
+   "z": 8.25,
+   "path": "M 480 1432 L 488 1426 L 496 1432 L 504 1426 L 512 1432",
+   "stroke": {
+    "w": 1.6,
+    "color": "air"
+   },
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_rf_grille",
+   "kind": "path",
+   "style": "line",
+   "z": 8.3,
+   "path": "M 512 1418 L 546 1418 M 512 1426 L 546 1426 M 512 1434 L 546 1434",
+   "stroke": {
+    "w": 1.8,
+    "color": "air"
+   },
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_rf_screw1",
+   "kind": "circle",
+   "style": "metal",
+   "z": 8.4,
+   "c": [
+    405,
+    1386
+   ],
+   "r": 2.2,
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x4_rf_screw2",
+   "kind": "circle",
+   "style": "metal",
+   "z": 8.4,
+   "c": [
+    555,
+    1446
+   ],
+   "r": 2.2,
+   "vis": {
+    "var": "rfd",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   }
  ],
  "derived_from": {

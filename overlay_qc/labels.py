@@ -15,6 +15,8 @@ from functools import lru_cache
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+from flat2d.ink import ink_cover
+
 from .config import OverlayConfig
 
 
@@ -77,10 +79,29 @@ def layout(label: dict, W: int, H: int, cfg: OverlayConfig, fps: int, reserved=(
     """Fix the plate box for the label's lifetime. Returns layout dict."""
     pw, ph, px, tw, th, pad_x, pad_y = plate_geometry(label["text"], W, cfg, label.get("title", False))
     f0, f1 = int(round(label["t0"] * fps)), int(round(label["t1"] * fps))
-    avoid = [b for b in (label.get("avoid") or [])[f0:f1] if b]
+
+    def _boxes(v):
+        """A frame entry may be one box or several (drawing ink + focus box)."""
+        if not v:
+            return []
+        return [b for b in v if b] if isinstance(v[0], (list, tuple)) else [v]
+
+    avoid = [b for fr_ in (label.get("avoid") or [])[f0:f1] for b in _boxes(fr_)]
     anchors = [a for a in (label.get("anchor") or [])[f0:f1] if a]
     ax = sum(a[0] for a in anchors) / len(anchors) if anchors else W / 2
     ay = sum(a[1] for a in anchors) / len(anchors) if anchors else H / 2
+    # union-coverage of the drawing per frame (sampled): summing per-part boxes
+    # double counts and a single long tube's bbox would veto every slot, so
+    # the layout scores slots with the same metric the gate uses
+    ink = label.get("ink") or []
+    ink_frames = [i for i in range(f0, min(f1, len(ink))) if ink[i]][::3] or \
+                 [i for i in range(f0, min(f1, len(ink)))]
+
+    def ink_cost(box):
+        if not ink_frames:
+            return 0.0
+        return max(ink_cover(box, ink[i], W, H, grid=60) for i in ink_frames)
+
     cands = []
     slots = list(label.get("slots") or cfg.slots)
     for si, (sx, sy) in enumerate(slots):
@@ -92,19 +113,22 @@ def layout(label: dict, W: int, H: int, cfg: OverlayConfig, fps: int, reserved=(
         box = [box[0] + dx, box[1] + dy, box[2] + dx, box[3] + dy]
         ov = sum(_overlap(box, b) for b in avoid) + sum(_overlap(box, r) for r in reserved)
         dist = math.hypot((box[0] + box[2]) / 2 - ax, (box[1] + box[3]) / 2 - ay)
-        cands.append({"slot": si, "box": box, "overlap": ov, "dist": dist, "inside": _inside(box, W, H, cfg)})
+        cands.append({"slot": si, "box": box, "overlap": ov, "ink": ink_cost(box), "dist": dist,
+                      "inside": _inside(box, W, H, cfg)})
     forced = label.get("slot")
     if forced is not None and 0 <= int(forced) < len(cands):
         pick = cands[int(forced)]
     else:
         ok = [c for c in cands if c["inside"] and c["overlap"] <= 0] or [c for c in cands if c["inside"]] or cands
-        # nearest free slot that still leaves a visible leader (>= 6% W)
-        pick = min(ok, key=lambda c: (c["overlap"], c["dist"] if c["dist"] > 0.06 * W else 1e9 + c["dist"]))
+        # least drawing under the plate first, then the nearest free slot that
+        # still leaves a visible leader (>= 6% W)
+        pick = min(ok, key=lambda c: (round(c["ink"] * 20), c["overlap"],
+                                      c["dist"] if c["dist"] > 0.06 * W else 1e9 + c["dist"]))
     return {"id": label.get("id"), "text": label["text"], "title": bool(label.get("title")),
             "t0": label["t0"], "t1": label["t1"], "f0": f0, "f1": f1,
             "box": [round(v, 3) for v in pick["box"]], "slot": pick["slot"], "font_px": px,
             "text_w": tw, "text_h": th, "pad_x": pad_x, "pad_y": pad_y,
-            "overlap": pick["overlap"], "inside": pick["inside"], "candidates": len(cands)}
+            "overlap": pick["overlap"], "ink": pick.get("ink", 0.0), "inside": pick["inside"], "candidates": len(cands)}
 
 
 def alpha_at(lay, t, cfg):
@@ -183,8 +207,11 @@ def render_leader(lay, tip, W, H, cfg: OverlayConfig) -> tuple[Image.Image, tupl
     return img.resize((max(1, w), max(1, h)), Image.LANCZOS), (ox, oy)
 
 
-def frame_records(lays, n, fps, W, H, cfg, anchors):
-    """Per-frame record of what is on screen (for QC), tips edge-clamped."""
+def frame_records(lays, n, fps, W, H, cfg, anchors, ink=None):
+    """Per-frame record of what is on screen (for QC), tips edge-clamped.
+
+    ink: optional per-frame list of normalised drawing boxes (see
+    flat2d.ink) so the gate can prove no plate sits on the drawing."""
     rec = []
     for i in range(n):
         t = i / fps
@@ -199,6 +226,10 @@ def frame_records(lays, n, fps, W, H, cfg, anchors):
                         "tip": None if tip is None else [round(tip[0], 3), round(tip[1], 3)],
                         "tip_raw": raw})
         rec.append(row)
+    if ink is not None:
+        for i, row in enumerate(rec):
+            for r in row:
+                r["ink"] = ink[i] if i < len(ink) else []
     return rec
 
 

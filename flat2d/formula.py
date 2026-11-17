@@ -386,6 +386,13 @@ def formula_gates(story: dict, scene, plan: dict, lays: list, W: int, H: int, fo
         rows["causal_change"] = cc["rows"]
         why += cc["why"]
 
+    # structure: a framed cutaway must carry a mechanism (not grey boxes)
+    g = gate(F, "structure")
+    if g:
+        sg = structure_gate(story, scene, plan, W, H, g)
+        rows["structure"] = sg["rows"]
+        why += sg["why"]
+
     # trace shape (review_1117c: lumpy auto-traced housing, floating hand
     # scribbles passed the 3 px curvature gate - wobble is mid-scale)
     g = gate(F, "trace_shape")
@@ -675,6 +682,108 @@ def causal_change(story, scene, plan, W, H, g) -> dict:
         if best < g["min_delta"] - 1e-6:
             why.append(f"qc: beat {bi} {beats[bi]['id']} formula causal: {kind} {pid} does not visibly change in its beat "
                        f"(delta {best:.1f} < {g['min_delta']:.1f})")
+    return {"why": why, "rows": rows}
+
+
+def _shape_class(p, geo) -> str:
+    k = p.get("kind", "path")
+    if k == "circle":
+        return "circle"
+    if k == "tube":
+        return "tube"
+    if k == "spring":
+        return "spring"
+    if k == "rect":
+        return "rect_round" if float(p.get("r", 0)) > 2.0 else "rect_sharp"
+    if any(not c for _g, c in geo):
+        return "line"
+    return "path"
+
+
+def structure_gate(story, scene, plan, W, H, g) -> dict:
+    """Cutaway structure: the mechanism the camera frames must BE a mechanism.
+
+    review_1117 (hs_103 3/10 with every gate green, hs_104 the same): a beat
+    framed three grey rectangles and a dot - each check passed (a part was on
+    screen, a readout changed, the label pointed at it) and the drawing still
+    said nothing about how the thing works.  For every close-up beat:
+
+      * enough distinct parts in the framed region to carry a mechanism;
+      * every housing the beat frames (a subject part that encloses others)
+        holds >= min_internal_parts drawn inside it (a cross-section has
+        internals, a grey box does not);
+      * the parts are polymorphic: >= min_shape_classes shape classes and at
+        most max_plain_share of them plain unadorned rectangles.
+
+    Analytic (plan + parts), runs before any render.
+    """
+    from .camera2d import box_screen
+    beats = story["beats"]
+    fr = plan["frames"]
+    ww = plan["world"][0]
+    why, rows = [], {}
+    for bi, b in enumerate(beats):
+        subj = b.get("_frame_parts") or (b.get("frame") or {}).get("parts") \
+            if isinstance(b.get("frame"), dict) else b.get("_frame_parts")
+        if b.get("shot_pose") or not subj:
+            continue                      # wide / photo beats are not judged
+        subj = [s for s in subj if isinstance(s, str) and s in scene.by_id]
+        if not subj:
+            continue
+        t = b["t"][0] + 0.6 * (b["t"][1] - b["t"][0])
+        f = min(fr, key=lambda q: abs(q["t"] - t))
+        reg = f.get("focus_box")
+        if not reg:
+            continue
+        x0, y0, x1, y1 = [max(0.0, reg[0]), max(0.0, reg[1]), min(1.0, reg[2]), min(1.0, reg[3])]
+        rarea = max(1e-6, (x1 - x0) * (y1 - y0))
+        hide = tuple(f.get("hide") or ())
+        seen = {}
+        for it in scene.items(f["vars"], hide=hide):
+            if it["opacity"] < 0.25:
+                continue
+            bb = scene.bbox([it["id"]], f["vars"])
+            sb = box_screen(f["pose"], bb, W, H, ww) if bb else None
+            if not sb:
+                continue
+            cx, cy = (max(0.0, sb[0]) + min(1.0, sb[2])) / 2, (max(0.0, sb[1]) + min(1.0, sb[3])) / 2
+            if not (x0 <= cx <= x1 and y0 <= cy <= y1):
+                continue
+            area = max(0.0, min(1.0, sb[2]) - max(0.0, sb[0])) * max(0.0, min(1.0, sb[3]) - max(0.0, sb[1]))
+            if area < 0.002:
+                continue
+            p = scene.by_id[it["id"]]
+            seen[it["id"]] = {"area": area, "class": _shape_class(p, it["geo"]), "z": it["z"],
+                              "plain": (p.get("kind") == "rect" and float(p.get("r", 0)) <= 2.0
+                                        and not p.get("stroke") and not p.get("opacity")), "sb": sb, "bb": bb, "it": it}
+        if len(seen) < g["min_parts"]:
+            why.append(f"qc: beat {bi} {b['id']} formula structure: {len(seen)} parts in frame "
+                       f"< {g['min_parts']} (too abstract)")
+        classes = sorted({v["class"] for v in seen.values()})
+        rows[f"{b['id']}_classes"] = classes
+        if len(classes) < g["min_shape_classes"]:
+            why.append(f"qc: beat {bi} {b['id']} formula structure: {len(classes)} shape classes {classes} "
+                       f"< {g['min_shape_classes']} (grey boxes read alike)")
+        plain = [k for k, v in seen.items() if v["plain"]]
+        share = len(plain) / max(1, len(seen))
+        rows[f"{b['id']}_plain_share"] = round(share, 2)
+        if share > g["max_plain_share"] + 1e-6:
+            why.append(f"qc: beat {bi} {b['id']} formula structure: plain rectangles {len(plain)}/{len(seen)} "
+                       f"= {share:.2f} > {g['max_plain_share']:.2f} ({','.join(plain[:4])})")
+        # housing internals: a subject part that encloses others must hold them
+        for pid in subj:
+            v = seen.get(pid)
+            if not v or not v["bb"]:
+                continue
+            hb = v["bb"]
+            if v["area"] < 0.10 * rarea:
+                continue                       # not a housing in this framing
+            inside = [k for k, q in seen.items() if k != pid and q["bb"] and q["z"] >= v["z"] and
+                      hb[0] <= q["bb"][0] and q["bb"][2] <= hb[2] and hb[1] <= q["bb"][1] and q["bb"][3] <= hb[3]]
+            rows[f"{b['id']}_{pid}_internals"] = len(inside)
+            if len(inside) < g["min_internal_parts"]:
+                why.append(f"qc: beat {bi} {b['id']} formula structure: housing {pid} contains "
+                           f"{len(inside)} parts < {g['min_internal_parts']} (no inner structure)")
     return {"why": why, "rows": rows}
 
 
