@@ -94,7 +94,7 @@
 | hidden_topics | 같은 폴더 `hidden_topics_weekly.py` | 1시간 | 주제 후보 리서치 |
 | rz_ai_queue | `rz_ai_queue.py loop` | 30분 | AI 단계 큐 갱신 (AI 없음, 네트워크 없음) |
 | rz_auto_upload | `rz_auto_upload.py` | 10분 | 조건이 다 갖춰지면 통합 업로더 실행 (게시 주기에 맞지 않거나 이미 예약된 슬롯이면 알림 1건 후 대기) |
-| rz_backup | `rz_backup.py` | 매일 | 코드와 설정을 저장소에 미러링 (시크릿 제외) |
+| rz_backup | `rz_backup.py` | 1시간 | 코드·설정·상태·심볼릭 링크 맵을 저장소에 미러링 (시크릿은 저장소 전용 폴더만) |
 | globeflip_render | 같은 폴더 `globeflip_render_watch.py` | 10분 | 승인된 GlobeFlip 주제를 기존 렌더러로 렌더하고 `<mp4>.qc.json` 작성 (업로드 없음) |
 | hidden_slot_stats | `repos/hidden-shorts-routinizer/routinizer/hidden_slot_stats.py` | 1시간 | Hidden 시간대 로테이션 영상의 24h/72h 조회수 기록, 시간대 순위 요약 (AI 없음, readonly API) |
 
@@ -123,17 +123,18 @@
   - 기타: `ai_step_pending`, `watcher_restarted`, `watcher_reloaded`, `watcher_crashloop`, `backup_secret_skipped`
 
 ## 5. 박스 리셋 후 재시작
-- 평소에는 `~/.bashrc` 6번째 줄 훅이 셸을 열 때마다 `supervisor.py --ensure`를 실행하므로 따로 할 일이 없다.
+- 평소에는 `~/.bashrc` 6–7번째 줄 훅이 셸을 열 때마다 `rz_guardian.py --ensure`와 `supervisor.py --ensure`를 실행하므로 따로 할 일이 없다.
 - 상태 확인: `python3 /home/box/routinizer/supervisor.py --status`
-- 박스가 초기화되었다면 `bash /cursor/stores/store-ca49152d-d638-4eb6-a4e0-feb399d3dc80/backups/routinizer/restore.sh`를 실행한다. 순서:
-  1. 토큰이 없으면 저장소 백업에서 복사
-  2. 코드 복원 (git worktree가 있으면 유지, 없으면 미러에서 복사)
-  3. 심볼릭 링크 복원
-  4. 승인 파일과 AI 큐 복원
+- 박스가 초기화(롤백)되었다면 `RZ_RESTART=1 bash /cursor/stores/store-ca49152d-d638-4eb6-a4e0-feb399d3dc80/backups/routinizer/restore.sh`를 실행한다. 순서:
+  0. 보류 파일 먼저 복원 (hidden_render_hold, publish_hold.json, upload_hold.json, build_hold.json)
+  1. 시크릿: 저장소 사본이 더 새것이거나 박스에 없으면 복사 (텔레그램 env, YouTube 토큰)
+  2. 코드: git worktree를 fast-forward (변경이 있으면 건드리지 않음), 없으면 미러에서 복사
+  3. 루트 심볼릭 링크: MANIFEST의 symlinks 맵대로 다시 만든다 (복사본이 있으면 `.pre_restore_copy`로 옮김)
+  4. 데이터: MANIFEST.files에 있는 approvals/ai_queue/state/uploads/flipcut 파일만, 박스에 없거나 저장소 쪽이 더 새것일 때 복원 (옮기거나 지운 파일은 되살리지 않는다)
   5. next6 업로드 스크립트 복원
-  6. bashrc 훅 복원
-  7. supervisor 기동
-- 상태 파일(게이트 큐, 업로드 기록, 로그)은 백업하지 않는다. 리셋 뒤에는 게이트 큐를 YouTube 기준으로 다시 확인해야 한다.
+  6. bashrc 훅(guardian + supervisor) 복원, 기동
+- `rz_backup.py`는 1시간마다 코드, 설정, 상태(state/ 보류·다이제스트·커서, uploads 업로드 기록, 게이트 큐, ai_queue 커서)와 루트 심볼릭 링크 맵을 미러링한다. 저장소 사본이 박스 파일보다 새것이면 덮어쓰지 않는다(롤백된 박스가 백업을 덮는 것 방지, MANIFEST `store_newer`).
+- 시크릿은 git과 미러(`box/`)에 넣지 않는다. 저장소 전용 폴더(`backups/telegram`, `backups/hiddensystems`, `backups/shorts-labs`)에만 같은 규칙으로 복사한다.
 - 코드 원본은 git이다.
   - hidden-shorts(been2531/hidden-shorts) 브랜치 `routinizer/watchers`: 위치 `/home/box/routinizer/repos/hidden-shorts-routinizer`. 푸시할 때 `HIDDEN_SHORTS_GH_TOKEN`을 일회성 http.extraheader로 쓴다.
   - flipcut 브랜치 `routinizer/watchers`: 로컬 커밋만 하고, 푸시는 Shorts Studio가 한다.

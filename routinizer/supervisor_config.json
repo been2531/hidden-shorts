@@ -150,7 +150,7 @@
     "-u",
     "repos/hidden-shorts-routinizer/routinizer/rz_backup.py",
     "--interval",
-    "86400"
+    "3600"
    ],
    "log": "logs/rz_backup.log",
    "heartbeat": "state/rz_backup.heartbeat.json",

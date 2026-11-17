@@ -168,7 +168,7 @@ The unified uploader reproduces what the old uploaders sent. Defaults are per ch
 - `test_pending_unified.py` is a fake-API harness for brasilia-capital and an hs_008-style meta.
 
 ## AI queue / auto-upload / backup (2026-11-04, owner pt21u)
-See OPERATIONS.md (Korean). `rz_ai_queue.py` (scan/pending/status/loop, 30 min), `rz_auto_upload.py` (10 min), `rz_backup.py` (daily mirror to the store, no secrets), `restore.sh`. hidden_render_watch also renders topic-approved storyboards once rz_ai_queue reports script+assets ready. Tests: `test_ai_queue.py`, `test_pending_unified.py`.
+See OPERATIONS.md (Korean). `rz_ai_queue.py` (scan/pending/status/loop, 30 min), `rz_auto_upload.py` (10 min), `rz_backup.py` (hourly mirror of code, config, state/, upload records, root symlink map to the store; rollback guard keeps newer store copies; secrets only in store-only dirs), `restore.sh`. hidden_render_watch also renders topic-approved storyboards once rz_ai_queue reports script+assets ready. Tests: `test_ai_queue.py`, `test_pending_unified.py`.
 
 ## rz_stock_screen.py: weekly first-pass US stock screen (Saturday ~22:00 KST)
 
