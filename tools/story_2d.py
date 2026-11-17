@@ -124,7 +124,7 @@ def run_story_2d(story, story_path, out_dir, width=540, height=960, plan_only=Fa
     plan_path = work / "plan.json"
     plan_path.write_text(json.dumps(plan))
     pg = QC.plan_gates(plan, qcc, oc)
-    p2 = G2.plan_gates_2d(story, scene, plan, style, width, height, line_scale=line_scale)
+    p2 = G2.plan_gates_2d(story, scene, plan, style, width, height, line_scale=line_scale, final=final, root=ROOT)
     lays, recs = build_labels_2d(story, plan, width, height, oc, style)
     lg = QC.label_gates(lays, recs, plan, width, height, qcc, oc)
     log["plan_qc"], log["plan2d_qc"], log["label_qc"] = pg, p2, lg
@@ -143,7 +143,7 @@ def run_story_2d(story, story_path, out_dir, width=540, height=960, plan_only=Fa
     keep = [min(plan["n"] - 1, k) for k in keep]
     try:
         r = render_frames(scene, style, plan, frames_dir, ss=ss, line_scale=line_scale, pings=story.get("pings"),
-                          probe=set(keep))
+                          probe=set(keep), opening_real=story.get("opening_real"))
     except Exception as exc:  # surfaced to the loop as a render failure (needs_human)
         r = {"ok": False, "rc": 1, "errs": [repr(exc)[:200]]}
     log["steps"]["render"] = r
@@ -166,6 +166,11 @@ def run_story_2d(story, story_path, out_dir, width=540, height=960, plan_only=Fa
     a2 = {"ok": True, "why": [], "aa_ratio": aa_vals}
     if aa_vals and min(aa_vals) < 0.18:
         a2 = {"ok": False, "why": [f"qc: episode aliasing edge aa ratio {min(aa_vals):.3f} < 0.18"], "aa_ratio": aa_vals}
+    if r.get("real_f0_diff") is not None:
+        a2["real_f0_diff"] = r["real_f0_diff"]
+        if r["real_f0_diff"] < 12.0:   # frame 0 must visibly be the photo, not the 2D state
+            a2["ok"] = False
+            a2["why"].append(f"qc: beat 0 {story['beats'][0]['id']} opening real not visible at frame 0 diff {r['real_f0_diff']:.1f} < 12.0")
     log["frame_qc"], log["audio_qc"], log["encode_qc"], log["aa_qc"] = fg, ag, eg, a2
     log["probe"] = comp["probe"]
     log["mp4"] = str(mp4)

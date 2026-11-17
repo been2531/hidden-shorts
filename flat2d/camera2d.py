@@ -17,6 +17,7 @@ import math
 from explainer.camera import EASES, beat_params, smootherstep, snap_out
 
 from .scene import Scene
+from . import real_open
 
 
 def _ease(name, x, attack=0.12):
@@ -105,8 +106,53 @@ def lens_need(fbs, W, H):
     return d
 
 
-def focus_bbox(scene: Scene, beat, vars_):
-    """Beat focus in world units: explicit "frame" box, else the focus parts' bbox."""
+def _key_box(beat, t):
+    ks = beat["cam_keys"]
+    if t is None or t <= ks[0][0]:
+        return [float(x) for x in ks[0][1]]
+    for a, b in zip(ks, ks[1:]):
+        if a[0] <= t < b[0]:
+            w = smootherstep((t - a[0]) / (b[0] - a[0]))
+            return [x + (y - x) * w for x, y in zip(a[1], b[1])]
+    return [float(x) for x in ks[-1][1]]
+
+
+def hermite_keys(keys, t):
+    """keys [(t, (v...))]: C1 cubic through every key (one continuous camera
+    move, no stop-start at keys); tangents are clamped to 0 at the ends and
+    where a component turns around (no overshoot)."""
+    if t <= keys[0][0]:
+        return keys[0][1]
+    if t >= keys[-1][0]:
+        return keys[-1][1]
+    n = len(keys)
+    def tan(k):
+        if k == 0 or k == n - 1:
+            return [0.0] * len(keys[k][1])
+        out = []
+        for c in range(len(keys[k][1])):
+            a, b, m = keys[k - 1][1][c], keys[k + 1][1][c], keys[k][1][c]
+            if (m - a) * (b - m) <= 0:
+                out.append(0.0)
+            else:
+                out.append((b - a) / (keys[k + 1][0] - keys[k - 1][0]))
+        return out
+    for k in range(n - 1):
+        t0, t1 = keys[k][0], keys[k + 1][0]
+        if t0 <= t < t1:
+            h = t1 - t0
+            u = (t - t0) / h
+            h00, h10, h01, h11 = 2*u**3 - 3*u**2 + 1, u**3 - 2*u**2 + u, -2*u**3 + 3*u**2, u**3 - u**2
+            m0, m1 = tan(k), tan(k + 1)
+            return tuple(h00 * a + h10 * h * ma + h01 * b + h11 * h * mb
+                         for a, b, ma, mb in zip(keys[k][1], keys[k + 1][1], m0, m1))
+    return keys[-1][1]
+
+
+def focus_bbox(scene: Scene, beat, vars_, t=None):
+    """Beat focus in world units: camera-key box, explicit "frame" box, else the focus parts' bbox."""
+    if beat.get("cam_keys"):
+        return _key_box(beat, t)
     if beat.get("frame"):
         return [float(x) for x in beat["frame"]]
     return scene.bbox(beat.get("focus"), vars_)
@@ -189,6 +235,19 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
             lens_b.append((min(wide, fit_lens_r(W, H), lens_need(fbs, W, H) * 1.03), 1.0))
         else:
             lens_b.append((wide, 0.0))
+    # Continuous-shot beats ("cam_keys": [[t, box, fill?], ...]): one C1 move.
+    key_poses = {}
+    for bi, (b, bp) in enumerate(zip(beats, bps)):
+        if b.get("cam_keys"):
+            kp = []
+            for k in b["cam_keys"]:
+                bpk = {**bp, "fill_aim": float(k[2]) if len(k) > 2 else bp["fill_aim"]}
+                cx, cy, z = frame_pose(scene, story, {**b, "frame": k[1], "lens": False, "cam_keys": None}, bpk,
+                                       vars_at(story, k[0]), W, H)
+                kp.append((float(k[0]), (cx, cy, math.log(z))))
+            key_poses[bi] = kp
+            starts[bi] = (kp[0][1][0], kp[0][1][1], math.exp(kp[0][1][2]))
+            lens_b[bi] = (wide_lens_r(0.15, bp), 0.0)
     # Loop: last beat must creep INTO pose 0.
     lb, lbp = beats[-1], bps[-1]
     hold = lb["t"][1] - lb["t"][0] - lbp["burst_s"]
@@ -203,6 +262,9 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
         anchors.append(((fb0[0] + fb0[2]) / 2, (fb0[1] + fb0[3]) / 2))
 
     def creep_pose(bi, t):
+        if bi in key_poses:
+            cx, cy, lz = hermite_keys(key_poses[bi], t)
+            return (cx, cy, math.exp(lz))
         b, bp = beats[bi], bps[bi]
         t0 = b["t"][0] + (bp["burst_s"] if bi > 0 else 0.0)
         dt = max(0.0, t - t0)
@@ -215,8 +277,13 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
                 return i
         return len(beats) - 1
 
+    # Flow speeds are authored for the widest framing: on-screen particle speed
+    # never exceeds that, zoomed beats read as slow motion (a close-up frame 0
+    # must not make every other beat strobe).
+    z_ref = min(p[2] for p in starts)
     speed_scale = {b["id"]: float((b.get("params") or {}).get("flow_speed", 1.0)) for b in beats}
     frames, flow_d = [], {f["id"]: 0.0 for f in scene.flows}
+    op_real = real_open.spec(story)
     for i in range(n):
         t = i / fps
         bi = beat_of(t)
@@ -227,7 +294,10 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
             a = creep_pose(bi - 1, t0)
             c = starts[bi]
             ease = bp["ease"]
-            if ease == "snap" and max(a[2], c[2]) / min(a[2], c[2]) > 2.5:
+            zr = max(a[2], c[2]) / min(a[2], c[2])
+            # big zooms never snap; pull-outs already lead the zoom (cubic) in
+            # burst_pose, so snap on top of that front-loads twice -> lower bar
+            if ease == "snap" and (zr > 2.5 or (c[2] < a[2] and zr > 1.8)):
                 ease = "smootherstep"
             w = EASES.get(ease, snap_out)((t - t0) / bp["burst_s"])
             pose = burst_pose(a, c, w, anchors[bi], W, H, ww, u=(t - t0) / bp["burst_s"])
@@ -246,7 +316,11 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
         if wipe and bi > 0 and t < t0 + scan_s:
             fr["scan"] = round(smootherstep((t - t0) / scan_s), 5)
             fr["vars_prev"] = vars_at(story, t0 - 1e-4)
-        fr["focus_box"] = box_screen(pose, focus_bbox(scene, b, v), W, H, ww)
+        if real_open.ready(op_real):
+            rw = real_open.wipe_at(op_real, t, scan_s)
+            if rw is not None:
+                fr["real"] = round(rw, 5)
+        fr["focus_box"] = box_screen(pose, focus_bbox(scene, b, v, t), W, H, ww)
         pb = scene.bbox(None, v)
         if fr.get("vars_prev"):
             pa = scene.bbox(None, fr["vars_prev"])
@@ -256,12 +330,17 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
         lens = (lens[0], lens[1], lens[2], lens[3] * min(1.0, max(0.0, (rf + 1e-6 - lens[2]) / 0.015 + 1.0)) if lens[2] <= rf + 1e-6 else 0.0)
         fr["lens"] = [round(x, 5) for x in lens]
         fr["product_box"] = clip_lens(box_screen(pose, pb, W, H, ww), lens, W, H)
+        if fr.get("real") is not None:
+            # the registered photo fills the stage lens: it IS the product there
+            rx = lens[2] * H / W
+            fr["product_box"] = [round(max(0.0, lens[0] - rx), 5), round(max(0.0, lens[1] - lens[2]), 5),
+                                 round(min(1.0, lens[0] + rx), 5), round(min(0.85, lens[1] + lens[2]), 5)]
         # integrate flow travel (world units) with the current rate
         for f in scene.flows:
             rate = float(scene.state(v).get(f.get("rate_var"), 1.0)) if f.get("rate_var") else 1.0
             # world speed / zoom ratio: on-screen particle speed stays the hook's
             # (zoomed beats read as slow motion instead of strobing)
-            flow_d[f["id"]] += float(f.get("speed", 300)) * speed_scale[b["id"]] * rate / fps * (p0[2] / pose[2])
+            flow_d[f["id"]] += float(f.get("speed", 300)) * speed_scale[b["id"]] * rate / fps * (z_ref / pose[2])
         fr["flow_d"] = {k: round(x, 3) for k, x in flow_d.items()}
         fr["parts"] = {"state": v, "flow": fr["flow_d"]}
         frames.append(fr)

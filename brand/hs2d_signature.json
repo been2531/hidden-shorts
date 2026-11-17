@@ -95,5 +95,11 @@
    "Bold"
   ],
   "uppercase": true
+ },
+ "opening_real": {
+  "required": true,
+  "t1_s": 1.0,
+  "wipe": "scan",
+  "note": "LOCKED: 0.0-~1.0 s = real photo/footage of the everyday moment, registered to the 2D world (>=3 anchors, similarity fit, residual <= 1.5% W at the peel), shown inside the stage lens; the teal scan line peels it top->bottom into the same-framing cutaway. Preview may run with media pending (warning); a final render fails without it."
  }
 }

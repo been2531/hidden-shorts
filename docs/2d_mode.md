@@ -61,3 +61,37 @@ Change the look only with owner approval; every episode reads it from this file.
 
 Plus all existing story gates (occupancy, bottom band, product bottom band, jolts,
 frozen, labels, loudness, true peak, loop seam, encode).
+
+## Real opening (HS Signal, locked) — `opening_real`
+
+0.0 – ~1.0 s shows a **real photo/still of the everyday moment** (e.g. a hand
+holding a fuel nozzle in a car filler), registered to the 2D world; at `t1`
+the teal scan line peels it top → bottom into the same-framing cutaway.
+
+```json
+"opening_real": {
+  "media": "assets/real/<topic>/<file>.jpg",   // null + "pending" while not sourced
+  "license": "CC0 1.0", "url": "https://…", "author": "…",
+  "crop": [x0, y0, x1, y1], "flip": false,
+  "anchors": [[[px, py], [wx, wy]], …],       // >= 3, photo px (before flip) <-> world
+  "t1": 1.0, "max_resid_w": 0.015
+}
+```
+
+* Map photo → world = least-squares similarity (scale/rotation/translation);
+  `flat2d/real_open.py`. The renderer draws the photo with the frame's camera
+  pose (it creeps with the world), clipped to the stage lens; the plan marks
+  `frames[i].real` = peel progress (0 = full photo).
+* Gates (`flat2d/gates.py::_real_gates`, all → needs_human):
+  `opening real missing` (style requires it; preview with `media: null` only
+  warns, a final render fails), `not at frame 0`, `misaligned <resid> > 0.015 W`
+  (anchor residual at the peel), `coverage gap` (photo must fill the visible
+  lens), `license/url missing`, and after render `not visible at frame 0`
+  (frame 0 must differ from the 2D-only render, mean diff ≥ 12).
+* Sourcing order: CC0 / no-login / no-key (Wikimedia Commons, Pexels, Pixabay);
+  record license + URL in `assets/real/LICENSES.csv`. A 3/4-perspective photo
+  will not register to a true side-view cutaway (Commons "Gas Nozzle
+  (14319856710)", CC BY 2.0, measured 0.070 W residual) — then request a
+  photoreal still generated to the 2D reference framing.
+* Authoring: the hook's first `cam_keys` pose must be the photo framing and
+  hold (creep) until `t1 + scan` before diving to the cause.

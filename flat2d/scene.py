@@ -166,6 +166,14 @@ class Scene:
             self._geo[p["id"]] = self._base_geom(p)
             if p.get("morph"):
                 self._geo[p["id"] + "#morph"] = self._base_geom({**p, "path": p["morph"]["path"]})
+        self._center = {}
+        for p in d["parts"]:
+            if p.get("progress_var"):
+                c = np.array(parse_path(p["path"])[0][0], float)
+                if p.get("offset"):
+                    c = offset_line(resample(c, 4.0), p["offset"])
+                c = resample(c, 2.0)
+                self._center[p["id"]] = (c, polyline_len(c))
         self._flow_geo = {}
         for f in self.flows:
             pl = np.array(parse_path(f["path"])[0][0], float)
@@ -233,8 +241,24 @@ class Scene:
                 op = o.get("lo", 0.0) + (o.get("hi", 1.0) - o.get("lo", 0.0)) * w
             if op <= 0.003:
                 continue
+            head = None
             if p.get("kind") == "spring":
                 geo = self._spring(p, v)
+            elif p.get("progress_var"):
+                # a front travelling along a tube (e.g. vacuum racing up a passage)
+                u = max(0.0, min(1.0, float(v.get(p["progress_var"], 0.0))))
+                if u <= 0.002:
+                    continue
+                c, L = self._center[p["id"]]
+                cut = u * L[-1]
+                k = int(np.searchsorted(L, cut))
+                pts = c[:max(1, k)]
+                end = np.array([np.interp(cut, L, c[:, 0]), np.interp(cut, L, c[:, 1])])
+                pts = np.concatenate([pts, end[None]], 0)
+                if len(pts) < 2:
+                    continue
+                geo = [(tube_polygon(pts, p["w"], 0.0), True)]
+                head = end if p.get("head") and u < 0.999 else None
             else:
                 geo = self._geo[p["id"]]
                 if p.get("morph"):
@@ -253,7 +277,8 @@ class Scene:
             out.append({"id": p["id"], "style": p.get("style", "metal"), "geo": geo, "opacity": op,
                         "z": p.get("z", 0), "fluid": p.get("fluid"), "color": col, "stroke": p.get("stroke"),
                         "surface": p.get("surface"), "level": v.get(p.get("clip_below_var")) if p.get("clip_below_var") else None,
-                        "glow": p.get("glow", p.get("style") == "key")})
+                        "glow": p.get("glow", p.get("style") == "key"), "head": head,
+                        "impact": p.get("impact"), "impact_on": float(v.get((p.get("impact") or {}).get("var", "_"), 0.0))})
         return out
 
     def bbox(self, names, vars_) -> list | None:

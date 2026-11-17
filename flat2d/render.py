@@ -35,7 +35,7 @@ def _c(style, name):
 
 class Renderer:
     def __init__(self, scene: Scene, style: dict, W: int, H: int, ss: int = 3, line_scale: float = 1.0,
-                 pings=None):
+                 pings=None, opening_real=None):
         self.sc, self.st, self.W, self.H, self.ss = scene, style, W, H, int(ss)
         self.k = W / 1080.0                       # px per 1080-px
         self.line_scale = line_scale
@@ -44,6 +44,17 @@ class Renderer:
         self.ground = self._ground()
         g = np.random.default_rng(11).normal(0, style.get("grain", 0), (H, W, 1))
         self.grain = g.astype(np.float32)          # static paper grain (not temporal noise)
+        self.real = None
+        from . import real_open
+        if real_open.ready(opening_real):
+            ph = Image.open(ROOT / opening_real["media"]).convert("RGB")
+            pw, phh = ph.size
+            x0, y0, x1, y1 = [int(round(v)) for v in (opening_real.get("crop") or [0, 0, pw, phh])]
+            m = Image.new("L", ph.size, 0)
+            ImageDraw.Draw(m).rectangle([x0, y0, x1 - 1, y1 - 1], fill=255)
+            if opening_real.get("flip"):
+                ph, m = ph.transpose(Image.FLIP_LEFT_RIGHT), m.transpose(Image.FLIP_LEFT_RIGHT)
+            self.real = (opening_real, ph, m.filter(ImageFilter.GaussianBlur(2)), pw)
 
     # -- helpers ---------------------------------------------------------
     def lw(self, px):
@@ -161,17 +172,18 @@ class Renderer:
                 bot = mix_rgb(base, (0, 0, 0), 0.35)
                 self._grad_paste(img, closed, [top, bot], op)
                 if it.get("surface") and it.get("level") is not None and closed:
-                    xs = [x for poly in closed for x, _ in poly]
-                    _, ly = self.P([(0, it["level"])], T)[0]
-                    seg = np.linspace(min(xs), max(xs), 40)
-                    wav = [(x, ly + math.sin(x / (14 * self.ss * self.k) + t * 7.0) * 1.2 * self.ss * self.k) for x in seg]
-                    hi = mix_rgb(base, (255, 255, 255), 0.55)
-                    d.line(wav, fill=hi + (int(255 * op),), width=lw_in, joint="curve")
-                    glow.line([(x * gk, y * gk) for x, y in wav], fill=base + (int(230 * op),),
-                              width=max(2, int(lw_in * gk * 2)))
+                    self._surface(d, md, glow, closed, it, base, T, t, op)
                 if it["glow"]:
                     for p in closed:
                         glow.polygon([(x * gk, y * gk) for x, y in p], fill=base + (int(70 * op),))
+                if it.get("head") is not None:
+                    (hx, hy), = self.P([it["head"]], T)
+                    r = 5.5 * self.k * self.ss
+                    core = mix_rgb(base, (255, 255, 255), 0.6)
+                    d.ellipse([hx - r, hy - r, hx + r, hy + r], fill=core + (255,))
+                    md.ellipse([hx - r, hy - r, hx + r, hy + r], fill=255)
+                    R2 = r * 2.6 * gk
+                    glow.ellipse([hx * gk - R2, hy * gk - R2, hx * gk + R2, hy * gk + R2], fill=base + (255,))
                 continue
             elif sty == "key":
                 self._grad_paste(img, closed, [_hex(c) for c in st["key_fill"]], op)
@@ -210,6 +222,49 @@ class Renderer:
                 glow.line([((x - dx) * gk, (y - dy) * gk), ((x + dx) * gk, (y + dy) * gk)], fill=col + (al,),
                           width=max(2, int(size * gk * 2.4)))
         return img, mask_img
+
+    def _surface(self, d, md, glow, closed, it, base, T, t, op):
+        """Live liquid surface (HS Signal): two-harmonic wave, a soft lit band
+        under it, drifting shine dashes and impact ripples where a stream lands."""
+        gk = 1.0 / self.ss
+        xs = [x for poly in closed for x, _ in poly]
+        x0, x1 = min(xs), max(xs)
+        _, ly = self.P([(0, it["level"])], T)[0]
+        u = self.k * self.ss
+        s_ = T[0]
+        def wy(x):
+            return ly + (math.sin(x / (16 * u) + t * 6.0) * 1.6 + math.sin(x / (7 * u) - t * 9.5) * 0.7) * u
+        seg = np.linspace(x0, x1, 80)
+        wav = [(x, wy(x)) for x in seg]
+        hi = mix_rgb(base, (255, 255, 255), 0.6)
+        band = mix_rgb(base, (255, 255, 255), 0.28)
+        lw_in = self.lw(self.st["inner_line_px"])
+        # lit band just under the surface (meniscus glow)
+        d.polygon(wav + [(x1, ly + 9 * u), (x0, ly + 9 * u)], fill=band + (int(110 * op),))
+        d.line(wav, fill=hi + (int(255 * op),), width=lw_in, joint="curve")
+        glow.line([(x * gk, y * gk) for x, y in wav], fill=base + (int(230 * op),), width=max(2, int(lw_in * gk * 2)))
+        # drifting shine dashes
+        span = x1 - x0
+        for j in range(5):
+            ph = ((t * 0.09 + j * 0.211) % 1.0)
+            cx = x0 + span * (0.06 + 0.88 * ph)
+            ln = (10 + 6 * (j % 2)) * u
+            a = int(200 * op * math.sin(math.pi * ph))
+            pts = [(cx - ln, wy(cx - ln) + 3 * u), (cx + ln, wy(cx + ln) + 3 * u)]
+            d.line(pts, fill=(255, 250, 230, a), width=max(1, lw_in // 2 + 1))
+            glow.line([(x * gk, y * gk) for x, y in pts], fill=hi + (a,), width=max(2, int(lw_in * gk * 1.5)))
+        # impact ripples where the stream lands
+        imp = it.get("impact")
+        if imp and it.get("impact_on", 0) > 0.3:
+            (ix, _), = self.P([(imp["x"], 0)], T)
+            for j in range(3):
+                ph = (t * 1.6 + j / 3.0) % 1.0
+                rx, ry = (4 + 26 * ph) * u, (1.2 + 5 * ph) * u
+                a = int(220 * op * (1 - ph) * min(1.0, it["impact_on"]))
+                cy = wy(ix)
+                d.ellipse([ix - rx, cy - ry, ix + rx, cy + ry], outline=hi + (a,), width=max(1, lw_in // 2 + 1))
+                glow.ellipse([(ix - rx) * gk, (cy - ry) * gk, (ix + rx) * gk, (cy + ry) * gk], outline=base + (a,),
+                             width=max(2, int(lw_in * gk)))
 
     def draw_pings(self, d, glow, T, t):
         st = self.st
@@ -286,6 +341,39 @@ class Renderer:
             d.line(seg, fill=al, width=w)
         img.paste(Image.new("RGB", img.size, _hex(g["color"])), (0, 0), m)
 
+    def _real_layer(self, arr, frame, lens):
+        """Real opening: registered photo inside the stage lens, peeled away
+        top -> bottom by the teal scan line (2D above the line, photo below)."""
+        from . import real_open
+        op, ph, pm, pw = self.real
+        W, H = self.W, self.H
+        co = real_open.inverse_affine(op, pw, frame["pose"], W, H, self.sc.world[0])
+        img = np.asarray(ph.transform((W, H), Image.AFFINE, co, resample=Image.BICUBIC), np.float32)
+        m = np.asarray(pm.transform((W, H), Image.AFFINE, co, resample=Image.BILINEAR), np.float32) / 255.0
+        if lens:
+            lm = np.asarray(self._lens_mask((lens[0], lens[1], lens[2], 0)).reduce(self.ss), np.float32) / 255.0
+            m = m * lm
+            ly0, ly1 = max(0.0, lens[1] - lens[2]) * H, min(1.0, lens[1] + lens[2]) * H
+        else:
+            ly0, ly1 = 0.0, float(H)
+        w = float(frame["real"])
+        sy = ly0 - 4 + (ly1 - ly0 + 8) * w
+        rows = np.clip((np.arange(H, dtype=np.float32) - sy) / 3.0 + 0.5, 0, 1)[:, None]
+        m = (m * rows)[..., None]
+        out = arr * (1 - m) + img * m
+        if 0 < w < 1:
+            col = np.array(_hex(self.st["scan"]["color"]), np.float32)
+            fade = math.sin(math.pi * w)
+            d = np.abs(np.arange(H, dtype=np.float32) - sy)[:, None, None]
+            core = np.clip(1.5 - d / max(1.0, self.lw(self.st["scan"]["px"]) / self.ss), 0, 1)
+            halo = np.exp(-(d / (14 * self.k * 2)) ** 2) * 0.55
+            inl = (np.asarray(self._lens_mask((lens[0], lens[1], lens[2] + 0.012, 0)).reduce(self.ss), np.float32)
+                   / 255.0)[..., None] if lens else 1.0
+            a = np.clip(core + halo, 0, 1) * fade * inl
+            hot = col + (255 - col) * 0.6 * core
+            out = out * (1 - a) + hot * a
+        return out
+
     def render(self, frame: dict) -> Image.Image:
         T = self.xf(frame["pose"])
         t = frame["t"]
@@ -339,27 +427,36 @@ class Renderer:
         arr = np.asarray(out, np.float32)
         ga = (np.asarray(gl, np.float32) * self.st["glow_strength"] + np.asarray(gl2, np.float32) * 0.45) / 255.0
         arr = 255 - (255 - arr) * (1 - np.clip(ga, 0, 1))      # screen blend
+        if self.real is not None and frame.get("real") is not None:
+            arr = self._real_layer(arr, frame, lens)
         arr = arr + self.grain
         return Image.fromarray(arr.clip(0, 255).astype(np.uint8), "RGB")
 
 
 def render_frames(scene: Scene, style: dict, plan: dict, out_dir: Path, ss=3, line_scale=1.0, pings=None,
-                  quality=95, only=None, probe=()) -> dict:
+                  quality=95, only=None, probe=(), opening_real=None) -> dict:
     """Render JPEG frames; ``probe`` frame indices get the aliasing measure on
     the exact pixels before JPEG (no codec ringing in the metric)."""
     from .gates import aa_ratio
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    R = Renderer(scene, style, plan["width"], plan["height"], ss=ss, line_scale=line_scale, pings=pings)
+    R = Renderer(scene, style, plan["width"], plan["height"], ss=ss, line_scale=line_scale, pings=pings,
+                 opening_real=opening_real)
     import time
     t0 = time.time()
     idx = only if only is not None else range(plan["n"])
     aa = {}
+    real_f0 = None
     for i in idx:
         im = R.render(plan["frames"][i])
         if i in probe:
             aa[i] = round(aa_ratio(im), 4)
+        if i == 0 and R.real is not None:
+            # pixel proof that frame 0 IS the real shot: differs from the 2D-only render
+            f2 = {k: v for k, v in plan["frames"][0].items() if k != "real"}
+            d = np.abs(np.asarray(im, np.float32) - np.asarray(R.render(f2), np.float32)).mean()
+            real_f0 = round(float(d), 2)
         im.save(out_dir / f"{i + 1:04d}.jpg", quality=quality, subsampling=0)
     n = len(list(idx)) if only is not None else plan["n"]
     return {"ok": True, "frames": n, "wall_s": round(time.time() - t0, 1),
-            "s_per_frame": round((time.time() - t0) / max(1, n), 3), "aa": aa}
+            "s_per_frame": round((time.time() - t0) / max(1, n), 3), "aa": aa, "real_f0_diff": real_f0}

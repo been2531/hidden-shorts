@@ -20,7 +20,7 @@ import numpy as np
 from .camera2d import LENS_CX, LENS_CY, box_screen, to_screen
 
 
-def plan_gates_2d(story, scene, plan, style, W, H, line_scale=1.0, cfg=None) -> dict:
+def plan_gates_2d(story, scene, plan, style, W, H, line_scale=1.0, cfg=None, final=False, root=None) -> dict:
     cfg = {"principle_min": 0.035, "flow_min_px": 0.6, "flow_max_frac": 0.035, "hook_event_max_s": 0.8,
            "stroke_min_px": 1.25, "lens_slack": 1.02, **(cfg or {})}
     why, rows = [], {}
@@ -55,6 +55,36 @@ def plan_gates_2d(story, scene, plan, style, W, H, line_scale=1.0, cfg=None) -> 
                     c and _inside_poly(g, centre) for g, c in it["geo"]):
                 why.append(f"qc: beat 0 {b0} principle part hidden {pid} under {it['id']}")
                 break
+    # 1b. causal chain: each link part is on screen (inside the stage lens,
+    # above the bottom band) at the moment it acts
+    for pid, tt in (story.get("principle") or {}).get("chain", []):
+        f = min(frames, key=lambda fr: abs(fr["t"] - tt))
+        bb = scene.bbox([pid], f["vars"])
+        sb = box_screen(f["pose"], bb, W, H, ww) if bb else None
+        ok = bool(sb) and 0 <= sb[0] and sb[2] <= 1 and 0 <= sb[1] and sb[3] <= 0.85
+        if ok and f.get("lens"):
+            cx, cy = (sb[0] + sb[2]) / 2, (sb[1] + sb[3]) / 2
+            ok = math.hypot((cx - f["lens"][0]) * W, (cy - f["lens"][1]) * H) / H < f["lens"][2]
+        if not ok:
+            why.append(f"qc: beat {f['beat']} {f['beat_id']} chain part offscreen {pid} at {tt:.2f} s")
+    # 1c. no idle hold: something in the mechanism changes (a var, a moving
+    # flow, a ping) at least every idle_max_s - camera creep alone does not count
+    idle_max = float(cfg.get("idle_max_s", 1.0))
+    fps = plan["fps"]
+    pings = [pg["t"] for pg in story.get("pings") or []]
+    run, best, best_at = 0, 0, 0
+    for a, c in zip(frames, frames[1:]):
+        changed = any(abs(c["vars"].get(k, 0) - a["vars"].get(k, 0)) > 1e-4 for k in c["vars"])
+        moving = any((float(scene.state(c["vars"]).get(fl.get("rate_var"), 1.0)) if fl.get("rate_var") else 1.0) >= 0.3
+                     for fl in scene.flows)
+        pinging = any(0 <= c["t"] - pt <= 0.45 for pt in pings)
+        run = 0 if (changed or moving or pinging) else run + 1
+        if run > best:
+            best, best_at = run, c["i"]
+    if best / fps > idle_max:
+        f = frames[best_at]
+        why.append(f"qc: beat {f['beat']} {f['beat_id']} idle hold {best / fps:.2f} > {idle_max:.2f} s")
+    rows["idle_max_s"] = round(best / fps, 3)
     # 2. detail lens holds the focus
     for bi, b in enumerate(story["beats"]):
         fs = [f for f in frames if f["beat"] == bi and f["phase"] != "burst"]
@@ -74,19 +104,31 @@ def plan_gates_2d(story, scene, plan, style, W, H, line_scale=1.0, cfg=None) -> 
         if b.get("lens", bool(b.get("frame"))):
             continue
         fs = [f for f in frames if f["beat"] == bi and f["phase"] != "burst"]
-        worst = 0.0
+        worst, worst_id = 0.0, ""
         for f in (fs[0], fs[-1]) if fs else ():
             ln = f["lens"]
             s_ = f["pose"][2] * W / ww
             for it in scene.items(f["vars"]):
-                for g, c in it["geo"]:
-                    for x, y in g:
-                        sx = ((x - f["pose"][0]) * s_ + W / 2) / W
-                        sy = ((y - f["pose"][1]) * s_ + H / 2) / H
-                        if 0 <= sx <= 1 and 0 <= sy <= 1:
-                            worst = max(worst, math.hypot((sx - ln[0]) * W, (sy - ln[1]) * H) / H / ln[2])
+                pts = [(((x - f["pose"][0]) * s_ + W / 2) / W, ((y - f["pose"][1]) * s_ + H / 2) / H)
+                       for g, c in it["geo"] for x, y in g]
+                if not pts:
+                    continue
+                # Only parts that sit (mostly) inside the frame are judged: a part
+                # that runs off the frame edge is already cropped by the close
+                # framing, the circle cutting it is the intended porthole.
+                xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+                bw, bh = max(xs) - min(xs), max(ys) - min(ys)
+                iw = max(0.0, min(1.0, max(xs)) - max(0.0, min(xs)))
+                ih = max(0.0, min(1.0, max(ys)) - max(0.0, min(ys)))
+                if bw * bh > 1e-9 and iw * ih / (bw * bh) < cfg.get("lens_part_in_frame", 0.7):
+                    continue
+                for sx, sy in pts:
+                    if 0 <= sx <= 1 and 0 <= sy <= 1:
+                        d_ = math.hypot((sx - ln[0]) * W, (sy - ln[1]) * H) / H / ln[2]
+                        if d_ > worst:
+                            worst, worst_id = d_, it["id"]
         if worst > 1.0:
-            why.append(f"qc: beat {bi} {b['id']} lens clipping product {worst:.3f} > 1.00")
+            why.append(f"qc: beat {bi} {b['id']} lens clipping product {worst:.3f} > 1.00 ({worst_id})")
     # 3. flow motion per beat (screen px / frame of the fastest visible flow)
     for bi, b in enumerate(story["beats"]):
         fs = [f for f in frames if f["beat"] == bi]
@@ -120,24 +162,23 @@ def plan_gates_2d(story, scene, plan, style, W, H, line_scale=1.0, cfg=None) -> 
         why.append(f"qc: episode loop state mismatch {','.join(bad)}")
     # 5b. part snap: a moving part may not jump > snap_max W in one frame as a
     # spike vs its neighbours (the pixel jolt gate would catch it after render)
+    # Part motion is isolated from the camera: both states are projected with
+    # the SAME (later) pose, so zoom/creep never counts as a snap; parts that
+    # are entirely off screen are ignored.
     movers = [p["id"] for p in scene.parts if p.get("move") or p.get("morph") or p.get("kind") == "spring"]
-    track = {}
-    for f in frames:
-        s_ = f["pose"][2] * W / ww
-        for pid in movers:
-            bb = scene.bbox([pid], f["vars"])
-            if bb:
-                track.setdefault(pid, []).append((f["i"], (bb[0] * s_, bb[1] * s_, bb[2] * s_, bb[3] * s_), f["pose"]))
     worst = {}
-    for pid, rows_ in track.items():
-        for (ia, ba, pa), (ib, bb_, pb) in zip(rows_, rows_[1:]):
-            if pa != pb and abs(pa[2] - pb[2]) / pa[2] > 0.01:
-                continue  # camera move frames are the plan zoom/jolt gates' job
-            if frames[ib].get("scan") is not None:
-                continue  # state reset revealed by the signature scan wipe (intended)
-            dmove = max(abs(x - y) for x, y in zip(ba, bb_)) / W
+    for fa, fb in zip(frames, frames[1:]):
+        if fb.get("scan") is not None:
+            continue  # state reset revealed by the signature scan wipe (intended)
+        for pid in movers:
+            ba, bb_ = scene.bbox([pid], fa["vars"]), scene.bbox([pid], fb["vars"])
+            if not ba or not bb_ or ba == bb_:
+                continue
+            sa, sb = box_screen(fb["pose"], ba, W, H, ww), box_screen(fb["pose"], bb_, W, H, ww)
+            if sb[2] < 0 or sb[0] > 1 or sb[3] < 0 or sb[1] > 1:
+                continue
+            dmove = max(abs(sa[0] - sb[0]), abs(sa[2] - sb[2]), abs(sa[1] - sb[1]) * H / W, abs(sa[3] - sb[3]) * H / W)
             if dmove > cfg.get("snap_max", 0.04):
-                fb = frames[ib]
                 key = (fb["beat"], fb["beat_id"])
                 worst[key] = max(worst.get(key, 0.0), dmove)
     for (bi, bid), d in worst.items():
@@ -148,7 +189,77 @@ def plan_gates_2d(story, scene, plan, style, W, H, line_scale=1.0, cfg=None) -> 
     rows["stroke_min_px"] = round(thin, 3)
     if thin < cfg["stroke_min_px"]:
         why.append(f"qc: episode stroke thin {thin:.2f} < {cfg['stroke_min_px']:.2f} px")
-    return {"ok": not why, "why": why, "rows": rows}
+    # 7. HS Signal real opening (locked): frame 0 is the registered real shot,
+    # the photo -> 2D registration holds, the photo fills the lens until peeled
+    warn = []
+    why += _real_gates(story, scene, plan, style, W, H, final, root, rows, warn)
+    return {"ok": not why, "why": why, "rows": rows, "warn": warn}
+
+
+def _real_gates(story, scene, plan, style, W, H, final, root, rows, warn):
+    from pathlib import Path
+    from . import real_open
+    why = []
+    req = bool((style.get("opening_real") or {}).get("required"))
+    op = real_open.spec(story)
+    b0 = story["beats"][0]["id"]
+    frames = plan["frames"]
+    ww = scene.world[0]
+    if not op:
+        if req:
+            why.append(f"qc: beat 0 {b0} opening real missing (HS Signal requires a real first shot)")
+        return why
+    if not real_open.ready(op):
+        msg = f"opening real pending: {op.get('pending', 'no media')}"
+        rows["opening_real"] = "PENDING"
+        if req and final:
+            why.append(f"qc: beat 0 {b0} opening real missing media (pending)")
+        else:
+            warn.append(msg)
+        return why
+    if len(op.get("anchors") or []) < 3:
+        why.append(f"qc: beat 0 {b0} opening real anchors {len(op.get('anchors') or [])} < 3")
+        return why
+    if not (op.get("license") and op.get("url")):
+        why.append(f"qc: beat 0 {b0} opening real license/url missing")
+    root = Path(root or Path(__file__).resolve().parents[1])
+    pw, ph = real_open.photo_size(op, root)
+    if frames[0].get("real") != 0.0:
+        why.append(f"qc: beat 0 {b0} opening real not at frame 0")
+    # alignment: anchor residual at the moment the peel starts (screen px / W)
+    t1 = float(op.get("t1", 1.0))
+    fw = min(frames, key=lambda f: abs(f["t"] - t1))
+    res = real_open.resid_frac(op, pw, fw["pose"], W, ww)
+    lim = float(op.get("max_resid_w", 0.015))
+    rows["opening_real_resid_w"] = round(res, 4)
+    if res > lim:
+        why.append(f"qc: beat 0 {b0} opening real misaligned {res:.3f} > {lim:.3f} W")
+    # coverage: while visible, the photo crop covers the visible lens area
+    quad = real_open.photo_quad_world(op, (pw, ph))
+    gap = 0
+    for f in frames:
+        if f.get("real") is None:
+            continue
+        ln = f["lens"]
+        rx = ln[2] * H / W
+        box = [max(0.0, ln[0] - rx), max(0.0, ln[1] - ln[2]), min(1.0, ln[0] + rx), min(1.0, ln[1] + ln[2])]
+        s_ = f["pose"][2] * W / ww
+        q = [(((x - f["pose"][0]) * s_ + W / 2) / W, ((y - f["pose"][1]) * s_ + H / 2) / H) for x, y in quad]
+        for x in (box[0], box[2]):
+            for y in (box[1], box[3]):
+                # lens-box corners outside the circle need no photo
+                if math.hypot((x - ln[0]) * W, (y - ln[1]) * H) / H > ln[2]:
+                    continue
+                if not _inside_poly(q, (x, y)):
+                    gap += 1
+        for x, y in ((ln[0], ln[1] - ln[2] * 0.98), (ln[0], ln[1] + ln[2] * 0.98),
+                     (ln[0] - rx * 0.98, ln[1]), (ln[0] + rx * 0.98, ln[1])):
+            if 0 <= x <= 1 and 0 <= y <= 1 and not _inside_poly(q, (x, y)):
+                gap += 1
+    rows["opening_real_gap_pts"] = gap
+    if gap:
+        why.append(f"qc: beat 0 {b0} opening real coverage gap {gap} lens points uncovered")
+    return why
 
 
 def _inside_poly(poly, pt):

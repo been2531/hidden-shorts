@@ -25,11 +25,21 @@
  },
  "principle": {
   "parts": [
-   "diaphragm"
+   "tip_hole"
+  ],
+  "chain": [
+   [
+    "tip_hole",
+    0.6
+   ],
+   [
+    "diaphragm",
+    1.9
+   ]
   ],
   "one_line": "Fuel covers a tiny air hole at the spout tip; the venturi's suction then pulls a diaphragm that trips the latch and the spring slams the valve shut.",
   "hook_event_t": 0.6,
-  "note": "tip_hole (14 units) is introduced in the 'tip' beat; at hook zoom it is ~1.5% W, below the 3.5% visibility bar, so the hook's principle part is the diaphragm (it moves at 0.42 s)"
+  "note": "v2: frame 0 is a close-up of the spout tip so the CAUSE (air hole) is in frame from 0.0 s at real size; the camera follows the vacuum front to the diaphragm in one continuous move."
  },
  "camera": {
   "burst_s": 0.7,
@@ -41,45 +51,63 @@
   "text": "No electronics",
   "t": [
    0.0,
-   2.6
+   2.4
   ]
  },
  "tracks": {
   "level": [
    [
     0,
-    925
+    900
    ],
    [
-    0.34,
-    866,
-    "smootherstep"
-   ],
-   [
-    2.6,
-    866
-   ],
-   [
-    2.6,
-    930,
-    "step"
-   ],
-   [
-    6.6,
-    930
-   ],
-   [
-    8.8,
+    0.8,
     866,
     "linear"
    ],
    [
-    12.8,
+    3.0,
     866
    ],
    [
-    12.8,
-    925,
+    3.0,
+    905,
+    "step"
+   ],
+   [
+    5.6,
+    905
+   ],
+   [
+    5.6,
+    866,
+    "step"
+   ],
+   [
+    8.6,
+    866
+   ],
+   [
+    8.6,
+    930,
+    "step"
+   ],
+   [
+    8.9,
+    930
+   ],
+   [
+    10.7,
+    866,
+    "linear"
+   ],
+   [
+    11.8,
+    866
+   ],
+   [
+    11.8,
+    900,
     "step"
    ]
   ],
@@ -89,37 +117,120 @@
     1
    ],
    [
-    0.18,
+    0.45,
     1
    ],
    [
-    0.3,
+    0.65,
     0
    ],
    [
-    2.6,
+    3.0,
     0
    ],
    [
-    2.6,
+    3.0,
     1,
     "step"
    ],
    [
-    8.05,
+    5.6,
     1
    ],
    [
-    8.55,
+    5.6,
+    0,
+    "step"
+   ],
+   [
+    8.6,
     0
    ],
    [
-    12.8,
-    0
-   ],
-   [
-    12.8,
+    8.6,
     1,
+    "step"
+   ],
+   [
+    9.75,
+    1
+   ],
+   [
+    10.15,
+    0
+   ],
+   [
+    11.8,
+    0
+   ],
+   [
+    11.8,
+    1,
+    "step"
+   ]
+  ],
+  "vfront": [
+   [
+    0,
+    0
+   ],
+   [
+    0.65,
+    0
+   ],
+   [
+    1.75,
+    1,
+    "smootherstep"
+   ],
+   [
+    3.0,
+    1
+   ],
+   [
+    3.0,
+    0,
+    "step"
+   ],
+   [
+    5.6,
+    0
+   ],
+   [
+    5.6,
+    0.7,
+    "step"
+   ],
+   [
+    6.3,
+    1,
+    "smootherstep"
+   ],
+   [
+    8.6,
+    1
+   ],
+   [
+    8.6,
+    0,
+    "step"
+   ],
+   [
+    10.15,
+    0
+   ],
+   [
+    10.6,
+    1,
+    "smootherstep"
+   ],
+   [
+    11.8,
+    1
+   ],
+   [
+    11.8,
+    0,
     "step"
    ]
   ],
@@ -129,38 +240,56 @@
     0
    ],
    [
-    0.28,
+    1.65,
     0
    ],
    [
-    0.42,
+    1.95,
     1,
     "snap"
    ],
    [
-    2.6,
+    3.0,
     1
    ],
    [
-    2.6,
+    3.0,
     0,
     "step"
    ],
    [
-    8.7,
+    6.2,
     0
    ],
    [
-    10.6,
+    7.0,
     1,
     "smootherstep"
    ],
    [
-    12.8,
+    8.6,
     1
    ],
    [
-    12.8,
+    8.6,
+    0,
+    "step"
+   ],
+   [
+    10.55,
+    0
+   ],
+   [
+    10.75,
+    1,
+    "snap"
+   ],
+   [
+    11.8,
+    1
+   ],
+   [
+    11.8,
     0,
     "step"
    ]
@@ -171,38 +300,56 @@
     0
    ],
    [
-    0.4,
+    1.92,
     0
    ],
    [
-    0.46,
-    1,
-    "snap"
-   ],
-   [
-    2.6,
-    1
-   ],
-   [
-    2.6,
-    0,
-    "step"
-   ],
-   [
-    10.6,
-    0
-   ],
-   [
-    10.8,
+    2.1,
     1,
     "smootherstep"
    ],
    [
-    12.8,
+    3.0,
     1
    ],
    [
-    12.8,
+    3.0,
+    0,
+    "step"
+   ],
+   [
+    7.0,
+    0
+   ],
+   [
+    7.2,
+    1,
+    "smootherstep"
+   ],
+   [
+    8.6,
+    1
+   ],
+   [
+    8.6,
+    0,
+    "step"
+   ],
+   [
+    10.72,
+    0
+   ],
+   [
+    10.83,
+    1,
+    "snap"
+   ],
+   [
+    11.8,
+    1
+   ],
+   [
+    11.8,
     0,
     "step"
    ]
@@ -213,38 +360,56 @@
     0
    ],
    [
-    0.45,
+    1.98,
     0
    ],
    [
-    0.53,
-    1,
-    "snap"
-   ],
-   [
-    2.6,
-    1
-   ],
-   [
-    2.6,
-    0,
-    "step"
-   ],
-   [
-    10.8,
-    0
-   ],
-   [
-    11.1,
+    2.42,
     1,
     "smootherstep"
    ],
    [
-    12.8,
+    3.0,
     1
    ],
    [
-    12.8,
+    3.0,
+    0,
+    "step"
+   ],
+   [
+    7.2,
+    0
+   ],
+   [
+    7.5,
+    1,
+    "smootherstep"
+   ],
+   [
+    8.6,
+    1
+   ],
+   [
+    8.6,
+    0,
+    "step"
+   ],
+   [
+    10.78,
+    0
+   ],
+   [
+    10.98,
+    1,
+    "snap"
+   ],
+   [
+    11.8,
+    1
+   ],
+   [
+    11.8,
     0,
     "step"
    ]
@@ -255,38 +420,56 @@
     1
    ],
    [
-    0.5,
+    2.08,
     1
    ],
    [
-    0.6,
-    0,
-    "snap"
-   ],
-   [
-    2.6,
-    0
-   ],
-   [
-    2.6,
-    1,
-    "step"
-   ],
-   [
-    11.08,
-    1
-   ],
-   [
-    11.4,
+    2.44,
     0,
     "smootherstep"
    ],
    [
-    12.8,
+    3.0,
     0
    ],
    [
-    12.8,
+    3.0,
+    1,
+    "step"
+   ],
+   [
+    7.5,
+    1
+   ],
+   [
+    7.8,
+    0,
+    "smootherstep"
+   ],
+   [
+    8.6,
+    0
+   ],
+   [
+    8.6,
+    1,
+    "step"
+   ],
+   [
+    10.88,
+    1
+   ],
+   [
+    11.04,
+    0,
+    "snap"
+   ],
+   [
+    11.8,
+    0
+   ],
+   [
+    11.8,
     1,
     "step"
    ]
@@ -297,37 +480,53 @@
     1
    ],
    [
-    0.52,
+    2.15,
     1
    ],
    [
-    0.72,
+    2.4,
     0
    ],
    [
-    2.6,
+    3.0,
     0
    ],
    [
-    2.6,
+    3.0,
     1,
     "step"
    ],
    [
-    11.15,
+    7.6,
     1
    ],
    [
-    11.45,
-    0,
-    "linear"
-   ],
-   [
-    12.8,
+    7.95,
     0
    ],
    [
-    12.8,
+    8.6,
+    0
+   ],
+   [
+    8.6,
+    1,
+    "step"
+   ],
+   [
+    10.95,
+    1
+   ],
+   [
+    11.2,
+    0
+   ],
+   [
+    11.8,
+    0
+   ],
+   [
+    11.8,
     1,
     "step"
    ]
@@ -335,7 +534,7 @@
  },
  "pings": [
   {
-   "t": 0.3,
+   "t": 0.62,
    "at": [
     880,
     882
@@ -343,7 +542,7 @@
    "color": "air"
   },
   {
-   "t": 0.42,
+   "t": 1.85,
    "at": [
     635,
     600
@@ -351,7 +550,23 @@
    "color": "key"
   },
   {
-   "t": 8.5,
+   "t": 2.42,
+   "at": [
+    336,
+    450
+   ],
+   "color": "fuel"
+  },
+  {
+   "t": 6.95,
+   "at": [
+    635,
+    600
+   ],
+   "color": "key"
+  },
+  {
+   "t": 10.15,
    "at": [
     880,
     882
@@ -359,7 +574,7 @@
    "color": "air"
   },
   {
-   "t": 10.55,
+   "t": 10.7,
    "at": [
     635,
     600
@@ -367,7 +582,7 @@
    "color": "key"
   },
   {
-   "t": 11.3,
+   "t": 11.0,
    "at": [
     336,
     450
@@ -380,45 +595,127 @@
    "id": "hook",
    "t": [
     0.0,
-    2.6
+    3.0
    ],
-   "fill": 0.8,
+   "cam_keys": [
+    [
+     0.0,
+     [
+      832,
+      826,
+      942,
+      936
+     ],
+     0.62
+    ],
+    [
+     0.55,
+     [
+      836,
+      830,
+      938,
+      932
+     ],
+     0.64
+    ],
+    [
+     0.95,
+     [
+      809.8,
+      726.8,
+      959.8,
+      876.8
+     ],
+     0.62
+    ],
+    [
+     1.25,
+     [
+      751.5,
+      381.3,
+      901.5,
+      531.3
+     ],
+     0.62
+    ],
+    [
+     1.5,
+     [
+      639.7,
+      513.0,
+      789.7,
+      663.0
+     ],
+     0.62
+    ],
+    [
+     1.85,
+     [
+      560,
+      548,
+      712,
+      700
+     ],
+     0.62
+    ],
+    [
+     2.35,
+     [
+      520,
+      500,
+      760,
+      760
+     ],
+     0.66
+    ],
+    [
+     3.0,
+     [
+      230,
+      330,
+      975,
+      1160
+     ],
+     0.8
+    ]
+   ],
+   "fill": 0.62,
    "sfx": [
     {
      "t": 0.0,
      "kind": "servo",
-     "dur": 0.6
+     "dur": 0.7
     },
     {
-     "t": 0.26,
+     "t": 0.62,
      "kind": "tick"
     },
     {
-     "t": 0.42,
+     "t": 0.7,
+     "kind": "whoosh"
+    },
+    {
+     "t": 1.85,
      "kind": "snap"
     },
     {
-     "t": 0.5,
+     "t": 2.08,
      "kind": "latch"
     },
     {
-     "t": 0.6,
+     "t": 2.4,
      "kind": "clunk"
     }
    ],
-   "frame": [
-    230,
-    330,
-    975,
-    1160
-   ],
-   "lens": false
+   "params": {
+    "snap_attack_s": 0.08
+   }
   },
   {
    "id": "venturi",
    "t": [
-    2.6,
-    6.2
+    3.0,
+    5.6
    ],
    "frame": [
     586,
@@ -436,57 +733,21 @@
    },
    "sfx": [
     {
-     "t": 2.6,
+     "t": 3.0,
      "kind": "whoosh"
     },
     {
-     "t": 3.1,
-     "kind": "servo",
-     "dur": 3.0
-    }
-   ]
-  },
-  {
-   "id": "tip",
-   "t": [
-    6.2,
-    9.6
-   ],
-   "frame": [
-    800,
-    800,
-    990,
-    990
-   ],
-   "fill": 0.66,
-   "label": {
-    "text": "Air hole",
-    "at": [
-     880,
-     882
-    ]
-   },
-   "sfx": [
-    {
-     "t": 6.2,
-     "kind": "whoosh"
-    },
-    {
-     "t": 6.6,
+     "t": 3.4,
      "kind": "servo",
      "dur": 2.0
-    },
-    {
-     "t": 8.5,
-     "kind": "tick"
     }
    ]
   },
   {
    "id": "diaphragm",
    "t": [
-    9.6,
-    12.8
+    5.6,
+    8.6
    ],
    "frame": [
     556,
@@ -504,48 +765,93 @@
    },
    "sfx": [
     {
-     "t": 9.6,
+     "t": 5.6,
      "kind": "whoosh"
     },
     {
-     "t": 10.55,
+     "t": 6.95,
      "kind": "snap"
     },
     {
-     "t": 10.85,
+     "t": 7.3,
      "kind": "latch"
     },
     {
-     "t": 11.3,
+     "t": 7.75,
      "kind": "clunk"
     }
    ]
   },
   {
-   "id": "loop",
+   "id": "payoff",
    "t": [
-    12.8,
-    15.0
+    8.6,
+    11.8
    ],
-   "fill": 0.8,
+   "frame": [
+    440,
+    330,
+    985,
+    1160
+   ],
+   "fill": 0.72,
+   "lens": false,
    "sfx": [
     {
-     "t": 12.8,
+     "t": 8.6,
      "kind": "whoosh"
     },
     {
-     "t": 13.4,
+     "t": 9.0,
      "kind": "servo",
-     "dur": 1.4
+     "dur": 1.0
+    },
+    {
+     "t": 10.15,
+     "kind": "tick"
+    },
+    {
+     "t": 10.7,
+     "kind": "snap"
+    },
+    {
+     "t": 10.82,
+     "kind": "latch"
+    },
+    {
+     "t": 11.0,
+     "kind": "clunk"
     }
    ],
-   "frame": [
-    230,
-    330,
-    975,
-    1160
+   "params": {
+    "snap_attack_s": 0.08
+   }
+  },
+  {
+   "id": "loop",
+   "t": [
+    11.8,
+    15.0
    ],
-   "lens": false
+   "frame": [
+    832,
+    826,
+    942,
+    936
+   ],
+   "fill": 0.62,
+   "lens": false,
+   "sfx": [
+    {
+     "t": 11.8,
+     "kind": "whoosh"
+    },
+    {
+     "t": 12.4,
+     "kind": "servo",
+     "dur": 2.4
+    }
+   ]
   }
  ],
  "audio": {
@@ -644,8 +950,38 @@
  ],
  "visual_notes": [
   "Schematic, not a specific product: the diaphragm chamber is drawn under the venturi for a short readable air path; real nozzles (OPW 11A etc.) put the cap on top.",
-  "Hook shows the real event at real speed (~0.3 s from hole covered to valve shut); the diaphragm beat replays it slowed down.",
-  "Fuel level drops between beats are hidden by the signature scan wipe (resets, not physics).",
-  "Diaphragm beat replays the trip slowed down (~0.3 s per move, smootherstep) so the zoomed parts never jump > 4% W per frame."
- ]
+  "v2 hook: one continuous camera move from the spout tip (cause) to the diaphragm (effect) to the wide shot; the purple front racing up the tube is a visual metaphor for the blocked air bleed letting the venturi's vacuum reach the diaphragm chamber (in reality the pressure drop is near-instant everywhere).",
+  "The shut-off is shown at real speed twice (hook at 2.2 s, payoff at 11.0 s) and once slowed down in the diaphragm beat.",
+  "State resets between beats are hidden by the signature scan wipe (resets, not physics)."
+ ],
+ "version": 2,
+ "opening_real": {
+  "media": null,
+  "pending": "no CC0/no-login side-view match: Commons candidates are 3/4 perspective (anchor residual ~13% W); Pexels/Pixabay block non-browser fetch. Needs a photoreal still registered to the 2D frame (see docs/2d_mode.md 'Real opening').",
+  "license": null,
+  "url": null,
+  "crop": null,
+  "flip": false,
+  "anchors_world": {
+   "hose_junction": [
+    118,
+    517
+   ],
+   "spout_collar": [
+    772,
+    428
+   ],
+   "body_top_front": [
+    690,
+    362
+   ],
+   "lever_pivot": [
+    635,
+    715
+   ]
+  },
+  "anchors": [],
+  "t1": 1.0,
+  "max_resid_w": 0.015
+ }
 }

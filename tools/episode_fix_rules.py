@@ -106,7 +106,9 @@ MATCHERS = (
     # --- 2D mode (flat2d.gates) - before the generic story matchers.
     (("principle part small",), "story_closer", "principle_small"),
     (("principle part offscreen", "lens clipping"), "story_farther", "lens_clip"),
-    (("principle part hidden", "hook event late", "loop state mismatch"), None, "struct2d"),
+    (("principle part hidden", "hook event late", "loop state mismatch", "chain part offscreen", "idle hold",
+      "opening real"),
+     None, "struct2d"),
     (("flow motion low",), "flow_faster", "flow_motion"),
     (("flow strobe",), "flow_slower", "flow_strobe"),
     (("stroke thin",), "line_thicker", "stroke"),

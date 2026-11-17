@@ -44,3 +44,40 @@ def test_render_antialiased():
     plan = plan_story_2d(st, sc, 270, 480, 30, style=sty)
     im = Renderer(sc, sty, 270, 480, ss=3, pings=st.get("pings")).render(plan["frames"][0])
     assert aa_ratio(im) >= 0.18
+
+
+def test_opening_real_gates(tmp_path=None):
+    """Registered photo passes (frame 0 real, residual ~0, lens covered);
+    a perturbed anchor fails the alignment gate; final render without media fails."""
+    import copy
+    import tempfile
+    from PIL import Image
+    st, sc, sty = _load()
+    W, H, ww = 540, 960, sc.world[0]
+    base = plan_story_2d(st, sc, W, H, 30, style=sty)
+    pose = base["frames"][0]["pose"]
+    # "photo" = a 2x render of the 2D frame-0 framing, larger than the frame (covers the lens)
+    big = Image.new("RGB", (W * 2, H * 2), (90, 80, 70))
+    d = tempfile.mkdtemp()
+    p = Path(d) / "photo.jpg"
+    big.save(p)
+    s1 = pose[2] * W / ww
+    def to_photo(wx, wy):   # world -> photo px (photo = screen at 2x, centred)
+        return [((wx - pose[0]) * s1 + W / 2) * 2, ((wy - pose[1]) * s1 + H / 2) * 2]
+    pts = [(860, 880), (900, 920), (870, 930), (820, 860)]
+    st2 = copy.deepcopy(st)
+    st2["opening_real"] = {"media": str(p), "license": "test", "url": "test", "crop": None,
+                           "anchors": [[to_photo(*w), list(w)] for w in pts], "t1": 1.0}
+    plan = plan_story_2d(st2, sc, W, H, 30, style=sty)
+    g = plan_gates_2d(st2, sc, plan, sty, W, H, root=Path("/"))
+    assert plan["frames"][0]["real"] == 0.0
+    assert g["rows"]["opening_real_resid_w"] < 0.002, g["rows"]
+    bad = copy.deepcopy(st2)
+    bad["opening_real"]["anchors"][0][0][0] += 120
+    gb = plan_gates_2d(bad, sc, plan, sty, W, H, root=Path("/"))
+    assert any("opening real misaligned" in w for w in gb["why"]), gb["why"]
+    pend = copy.deepcopy(st)
+    gf = plan_gates_2d(pend, sc, base, sty, W, H, final=True)
+    assert any("opening real missing" in w for w in gf["why"]), gf["why"]
+    c = classify(["qc: beat 0 hook opening real misaligned 0.07 > 0.015 W"])[0]
+    assert c["fix"] is None and c["kind"] == "struct2d", c
