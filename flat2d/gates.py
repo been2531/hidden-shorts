@@ -21,6 +21,12 @@ import numpy as np
 from .camera2d import LENS_CX, LENS_CY, box_screen, to_screen
 
 
+def _closeup(b) -> bool:
+    """A framed close-up (frame = world box or part list); "opening_real"
+    framing / a shot_pose is the wide establishing shot."""
+    return isinstance(b.get("frame"), (list, dict)) and not b.get("shot_pose")
+
+
 def plan_gates_2d(story, scene, plan, style, W, H, line_scale=1.0, cfg=None, final=False, root=None) -> dict:
     cfg = {"principle_min": 0.035, "flow_min_px": 0.6, "flow_max_frac": 0.035, "hook_event_max_s": 0.8,
            "stroke_min_px": 1.25, "lens_slack": 1.02, **(cfg or {})}
@@ -97,7 +103,10 @@ def plan_gates_2d(story, scene, plan, style, W, H, line_scale=1.0, cfg=None, fin
     # 2. detail lens holds the focus
     for bi, b in enumerate(story["beats"]):
         fs = [f for f in frames if f["beat"] == bi and f["phase"] != "burst"]
-        if not fs or not b.get("lens", bool(b.get("frame"))):
+        # close-ups (frame = box / parts) keep the focus inside whichever lens
+        # they use - the detail magnifier or, with camera.lens_constant, the
+        # stage lens (formula v2); wide shots are judged by 2b instead
+        if not fs or not (b.get("lens", bool(b.get("frame"))) or _closeup(b)):
             continue
         need = 0.0
         for f in fs:
@@ -110,7 +119,7 @@ def plan_gates_2d(story, scene, plan, style, W, H, line_scale=1.0, cfg=None, fin
     # 2b. wide beats: the stage lens must not visibly cut the product (only the
     # frame edge may crop it, e.g. a hose leaving the frame)
     for bi, b in enumerate(story["beats"]):
-        if b.get("lens", bool(b.get("frame"))):
+        if b.get("lens", bool(b.get("frame"))) or _closeup(b):
             continue
         fs = [f for f in frames if f["beat"] == bi and f["phase"] != "burst"]
         worst, worst_id = 0.0, ""

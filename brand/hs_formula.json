@@ -1,6 +1,6 @@
 {
  "name": "HS shorts formula",
- "version": 1,
+ "version": 2,
  "date": "2026-11-17",
  "note": "Distilled READ-ONLY from existing analyses (no new channel research). Every rule cites its source; flat2d gates enforce the 'gate' fields for every 2D episode (flat2d/formula.py).",
  "sources": {
@@ -12,7 +12,8 @@
   "hs_2d_study": "research/topics/2d_vs_3d_sustained_20261117.md (Know Art etc.: one moving idea, 11-21 s, why-title, light labels, loop-friendly motion)",
   "hs_global": "research/topics/global_popularity_20261117.md (>=1M niche shorts: wordless loop hits 5-18 s; short literal titles, clear payoff, loops)",
   "hs_backlog": "research/topics/backlog_by_product.md (title convention: keyword first, ends with emoji)",
-  "owner_1117": "owner direction 2026-11-17 (question-first hook, <=4 shots, chain with dwell, first 2 s top priority)"
+  "owner_1117": "owner direction 2026-11-17 (question-first hook, <=4 shots, chain with dwell, first 2 s top priority)",
+  "review_1117": "independent videoReview of hs_102 v4 (2026-11-17 17:39 KST, 5/10): dead air 10-14 s, sparse sound, hand vanishes at the peel, glow not visible, linkage too small on a phone, floating lens cuts"
  },
  "rules": {
   "hook": {
@@ -30,35 +31,42 @@
    ]
   },
   "rehook": {
-   "rule": "Something new every 2-3 s: a state change, a label, an SFX beat or a cut. Never more than 3 s without a new event.",
+   "rule": "Something NEW every 2-3 s: a state change of the mechanism, a new label, a cut, a causal event, or the scan. Ambient motion (flow particles, pings, camera creep, grain) and SFX alone do NOT count.",
    "gate": {
-    "max_gap_s": 3.0
+    "max_gap_s": 2.5,
+    "ambient_vars": [
+     "hand"
+    ]
    },
    "src": [
     "hookbench (시각 변화 0.5~3초마다; 3초마다 화면·자막이 바뀐다)",
-    "pro_style (2-3 s per visual)"
+    "pro_style (2-3 s per visual)",
+    "review_1117 (v4 passed a 3 s gap that counted pings/ticks; viewer saw 4 s of dead air)"
    ]
   },
   "camera": {
-   "rule": "<= 4 shots per 15 s, hard cuts only at shot boundaries, each shot one slow single-direction push-in (no whips, punch-ins, zoom bursts).",
+   "rule": "<= 4 shots per 15 s, hard cuts only at shot boundaries, each shot one slow single-direction push-in (no whips, punch-ins, zoom bursts). Close-ups keep the SAME stage lens as the wide shots (no smaller floating ringed magnifier): a cut changes the content, never the mask.",
    "gate": {
     "max_shots": 4,
     "min_shot_s": 2.5,
     "push_max_ratio": 1.25,
-    "max_zoom_rate_per_s": 0.12
+    "max_zoom_rate_per_s": 0.12,
+    "lens_constant": true
    },
    "src": [
     "pro_style (mostly hard cuts; no whips, no zoom punches; slow 3-5% Ken Burns)",
     "globeflip_qc (CAM_LOCKED_OR_SINGLE; HOLD push is monotone)",
-    "owner_1117"
+    "owner_1117",
+    "review_1117 (hard cuts into floating circular lens masks) - cuts kept per pro_style/globeflip, lens mask held constant"
    ]
   },
   "payoff": {
-   "rule": "One cause->effect chain shown in order with dwell; the payoff (effect complete) lands by ~75% of runtime and holds >= 1.5 s before the loop.",
+   "rule": "One cause->effect chain shown in order with dwell; the payoff (effect complete) lands by ~75% of runtime and holds >= 1.5 s before the loop. After the last salient event, at most 1.5 s of static frame before the loop wipe.",
    "gate": {
     "payoff_by_frac": 0.75,
     "payoff_hold_s": 1.5,
-    "min_link_gap_s": 0.4
+    "min_link_gap_s": 0.4,
+    "static_tail_max_s": 1.5
    },
    "src": [
     "naro (counter-intuitive physical cross-section shown step by step)",
@@ -108,14 +116,19 @@
    ]
   },
   "sfx": {
-   "rule": "An SFX on the hook event (<= 0.5 s) and on every causal link of the chain (within 0.15 s); faint bed only, -14 LUFS.",
+   "rule": "Dense, synced sound for a wordless short: continuous beds driven by the mechanism (fuel gurgle under flow, air whistle at the hole, rising suction with the vacuum), an SFX within 0.2 s of every state change not carried by a bed, >= 2 SFX per shot, an SFX on every causal link and the hook, a subtle drone bed, never > 1 s without a salient sound.",
    "gate": {
     "link_sync_s": 0.15,
-    "lufs": -14.0
+    "lufs": -14.0,
+    "onset_sync_s": 0.2,
+    "min_sfx_per_shot": 2,
+    "silent_max_s": 1.0,
+    "bed_min_db": -30.0
    },
    "src": [
     "owner_1117 (fuel click-off CLACK on the hook)",
-    "pro_style (music faint or none; loudness -15..-29 LUFS, energy from content)"
+    "pro_style (music faint or none; loudness -15..-29 LUFS, energy from content)",
+    "review_1117 (sound too sparse)"
    ]
   },
   "title": {
@@ -128,6 +141,37 @@
     "hs_backlog (keyword first, ends with 🤔)",
     "hs_global (short literal titles: 'How Gas Pumps Know When To Stop')",
     "hs_2d_study (everyday object + a why title)"
+   ]
+  },
+  "size": {
+   "rule": "Moving principle parts read on a phone: each action part >= 4.5% of the frame width (sqrt of its on-screen box area, at 1080) while it acts.",
+   "gate": {
+    "action_min_w": 0.045
+   },
+   "src": [
+    "review_1117 (linkage too small on phone)",
+    "naro (legibility floor: >= 28 px text at 1080 - same phone-size reasoning)"
+   ]
+  },
+  "glow": {
+   "rule": "The principle part's signal-red glow is clearly visible when revealed and when it acts: redness contrast (R-(G+B)/2, top 30% in the part box +60% vs median of the ring 2.5-4 box-sizes out, /255) >= contrast_min. Calibrated: hs_102 v4 (reviewed 'not visible') = 0.17-0.20.",
+   "gate": {
+    "contrast_min": 0.3
+   },
+   "src": [
+    "review_1117 (diaphragm red glow not visible)",
+    "brand/hs2d_signature.json (exactly one red KEY part that glows when it acts)"
+   ]
+  },
+  "transition": {
+   "rule": "The opening photo's subject never pops: its 2D outline (incl. the hand as an ivory line) is drawn registered on the photo before the peel, and the hand line fades out only after the reveal.",
+   "gate": {
+    "outline_lead_s": 0.15,
+    "hand_fade_after_s": 0.4
+   },
+   "src": [
+    "review_1117 (hand vanishes instantly; shape mismatch perceived)",
+    "brand/hs2d_signature.json (opening real registered to the 2D world)"
    ]
   }
  }

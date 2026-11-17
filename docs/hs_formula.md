@@ -32,3 +32,21 @@ from existing studies; no new channel research.
   < 25 % of its outline and touching nothing well-visible is hidden for the
   whole shot; gate `orphan line fragment` fails any that is still drawn.
 - SFX kinds `clack` (click-off) and `hiss` (air into the hole) in overlay_qc/audio.py.
+
+## v2 (2026-11-17, after the independent review of hs_102 v4: 5/10)
+
+| Review finding | Root cause | v2 rule / gate (brand/hs_formula.json) | Engine change |
+|---|---|---|---|
+| Dead air 10-14 s | the re-hook gate counted pings, tick SFX and ambient flow as "events" (v4 payoff had a ping + tick every 0.8 s, so a 4 s static stretch passed) | `rehook`: only salient changes count (state-var onsets/settles, label in, cut, chain link, scan) - max gap 2.5 s; `payoff.static_tail_max_s` 1.5 | `formula.salient_events()` |
+| Sound too sparse | SFX only on a few beats, no beds | `sfx`: every state change has an SFX within 0.2 s or a bed drives it; >= 2 SFX per shot; no silence > 1.0 s (SFX or active bed); drone bed present | `flat2d/sound.py` beds from the scene itself: gurgle (fluid flows), whistle (air/signal flows), suction (progress vars, while rising); `overlay_qc/audio.py` bed synthesis + new SFX (pop, drip, slosh) |
+| Hand vanishes / shape pops at the peel | the photo's hand had no 2D counterpart; nothing registered the drawing to the photo before the peel | `transition`: outline drawn on the photo >= 0.15 s before the peel; hand line fades only >= 0.4 s after the reveal | `trace_2d.hand_part` (skin mask, border-touching, moderate saturation -> open ivory line, var `hand`); auto `hand` track; `render.outline_layer` over the photo |
+| Glow not visible | key glow too thin for a phone | `glow`: redness contrast >= 0.30 at the reveal / when the part acts (v4 measured 0.17-0.20) | per-part `glow_gain` (asset), checked on rendered frames (`formula.glow_gate`) |
+| Linkage too small | close-up framed the whole chamber | `size`: each moving principle part >= 4.5 % W while it acts | measured as sqrt(L x max(S, L/4)) on screen |
+| Cuts into floating lens masks | close-ups used a smaller ringed magnifier | `camera.lens_constant`: hard cuts stay (pro_style, GlobeFlip CAM_LOCKED_OR_SINGLE), but every shot uses the same stage lens - a cut changes content, never the mask | camera default `lens: false` in shots mode; close-ups keep the focus inside the stage lens |
+
+**Review stage (pipeline QC).** Automatic gates no longer make an episode READY by
+themselves. After a passing final render qc writes `out/<ep>/review/contact_sheet.png`
+(every 0.25 s), `out/<ep>/review/audio.png` (waveform, RMS, onsets, silences > 1 s) and
+`runs/<ep>/review_request.json`, then pauses with ONE wake (`needs: videoReview`).
+READY is written only after `python3 -m hs_pipeline.review <ep> --score X --by videoReview`
+records a score >= 7 for the exact mp4 (sha256); a lower score fails qc with the notes.

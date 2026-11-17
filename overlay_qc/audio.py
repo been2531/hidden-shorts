@@ -99,6 +99,23 @@ def sfx(kind: str, dur: float | None = None, seed: int = 1) -> np.ndarray:
         t = np.linspace(0, 1, n)
         x = _hp_fast(_lp_fast(_noise(n, rng), 7000), 2500)
         return 0.35 * x * np.sin(np.pi * t) ** 0.8
+    if kind == "pop":
+        # soft UI pop for a label appearing
+        n = int(0.18 * SR)
+        t = np.arange(n) / SR
+        f = 900 * np.exp(-t / 0.05) + 500
+        return 0.6 * np.sin(2 * np.pi * np.cumsum(f) / SR) * _env(n, 0.002, 0.04)
+    if kind == "drip":
+        n = int(0.3 * SR)
+        t = np.arange(n) / SR
+        f = 1400 - 900 * np.clip(t / 0.06, 0, 1)
+        return 0.7 * np.sin(2 * np.pi * np.cumsum(f) / SR) * _env(n, 0.001, 0.05)
+    if kind == "slosh":
+        d = dur or 0.7
+        n = int(d * SR)
+        t = np.linspace(0, 1, n)
+        x = _lp_fast(_noise(n, rng), 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 7 * t))
+        return 0.9 * x * np.sin(np.pi * t) ** 1.2
     if kind == "servo":
         d = dur or 1.5
         n = int(d * SR)
@@ -129,9 +146,44 @@ def _db(g):
     return 10 ** (g / 20.0)
 
 
-def build_mix(duration: float, events, drone_cfg=None, stereo_spread=0.25, seed=7) -> np.ndarray:
+def bed(kind: str, n: int, value: np.ndarray, seed: int = 11) -> np.ndarray:
+    """Continuous texture (length n samples); ``value`` (0..1 per sample)
+    drives pitch/brightness where it matters."""
+    rng = np.random.default_rng(seed)
+    t = np.arange(n) / SR
+    if kind == "gurgle":     # liquid flow: low rumble + random bubbles
+        x = _lp_fast(_noise(n, rng), 380) * 1.6
+        k = int(0.035 * SR)
+        bub = np.zeros(n)
+        for i0 in rng.integers(0, max(1, n - k), size=max(1, int(n / SR * 14))):
+            f = rng.uniform(260, 620)
+            tt = np.arange(k) / SR
+            bub[i0:i0 + k] += np.sin(2 * np.pi * (f + 4000 * tt) * tt) * np.exp(-tt / 0.012)
+        return 0.7 * x + 0.35 * bub
+    if kind == "whistle":    # air drawn through a small hole
+        f = 2100 + 160 * np.sin(2 * np.pi * 5.3 * t)
+        tone = np.sin(2 * np.pi * np.cumsum(f) / SR)
+        hiss = _hp_fast(_lp_fast(_noise(n, rng), 6000), 2500)
+        return 0.22 * tone + 0.45 * hiss
+    if kind == "suction":    # vacuum building: rising tone, pitch follows the value
+        f = 160 + 420 * np.clip(value, 0, 1)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        tone = np.sin(ph) + 0.35 * np.sin(2 * ph)
+        return 0.45 * tone + 0.25 * _lp_fast(_noise(n, rng), 1500)
+    raise ValueError(f"unknown bed kind {kind!r}")
+
+
+def build_mix(duration: float, events, drone_cfg=None, stereo_spread=0.25, seed=7, beds=None, fps=30) -> np.ndarray:
     n = int(round(duration * SR))
     L, R = np.zeros(n), np.zeros(n)
+    for bi, b in enumerate(beds or []):
+        tf = np.arange(len(b["env"])) / float(fps)
+        ts = np.arange(n) / SR
+        env = np.interp(ts, tf, np.asarray(b["env"], float))
+        val = np.interp(ts, tf, np.asarray(b.get("value", b["env"]), float))
+        x = bed(b["kind"], n, val, seed=seed + 100 + bi) * env * _db(float(b.get("gain_db", -12.0)))
+        L += x
+        R += x
     dc = drone_cfg or {}
     if dc is not False:
         d = drone(duration, float(dc.get("base_hz", 55.0)), seed)
@@ -202,7 +254,8 @@ def soft_limit(st: np.ndarray, reduce_db: float) -> np.ndarray:
     return out
 
 
-def mix(duration: float, events, out: Path, drone_cfg=None, target=-14.0, tp_max=-1.0, tries=4) -> dict:
+def mix(duration: float, events, out: Path, drone_cfg=None, target=-14.0, tp_max=-1.0, tries=4, beds=None,
+        fps=30) -> dict:
     """Mix -> two-pass LINEAR loudnorm. Linear gain only reaches ``target``
     under ``tp_max`` if the peak-to-loudness ratio (true peak - LUFS) is at
     most ``tp_max - target`` (13 dB); otherwise loudnorm drops into its
@@ -210,7 +263,7 @@ def mix(duration: float, events, out: Path, drone_cfg=None, target=-14.0, tp_max
     until the ratio fits (with 0.7 dB margin), then normalized."""
     out = Path(out)
     raw = out.with_name(out.stem + "_raw.wav")
-    st = build_mix(duration, events, drone_cfg)
+    st = build_mix(duration, events, drone_cfg, beds=beds, fps=fps)
     allowed = (tp_max - 0.7) - target
     limited = 0.0
     for _ in range(tries):
@@ -225,5 +278,6 @@ def mix(duration: float, events, out: Path, drone_cfg=None, target=-14.0, tp_max
     write_wav(raw, st)
     m = normalize(raw, out, target)
     raw.unlink(missing_ok=True)
-    return {"wav": str(out), **m, "target": target, "events": len(events or []), "narration": False,
+    return {"wav": str(out), **m, "target": target, "events": len(events or []), "beds": len(beds or []),
+            "narration": False,
             "peak_limited_db": round(limited, 2)}

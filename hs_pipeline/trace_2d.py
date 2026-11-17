@@ -241,6 +241,10 @@ def trace(photo: Path, template_name: str, out_dir: Path, hints: dict | None = N
     full = object_mask_full(img, crop, obj, skin)
     res = tpl.build(feats, crop, ROOT, hints or {}, obj=obj, skin=skin, full=full)
     out_dir.mkdir(parents=True, exist_ok=True)
+    hand = hand_part(skin, res["map"], rgb=img.convert("RGB").crop(tuple(crop)))
+    if hand:      # the photo's hand carried into the 2D as an ivory line (no pop at the peel)
+        res["parts"]["parts"] = [p for p in res["parts"]["parts"] if p["id"] != "hand"] + [hand]
+        res["parts"].setdefault("vars", {})["hand"] = 0
     (out_dir / "parts.json").write_text(json.dumps(res["parts"], indent=1))
     iou = silhouette_iou(out_dir / "parts.json", res["map"], obj, skin, tpl.SILHOUETTE)
     edge_fit = outline_fit(out_dir / "parts.json", res["map"], full, skin, tpl.EDGE_FIT_PARTS)   # whole-object mask
@@ -256,6 +260,64 @@ def trace(photo: Path, template_name: str, out_dir: Path, hints: dict | None = N
               "shape_class": shape}
     (out_dir / "trace_report.json").write_text(json.dumps(report, indent=1))
     return {"parts": out_dir / "parts.json", "report": report, "opening_real": res["opening_real"]}
+
+
+def hand_part(skin, wmap, min_frac=0.01, smooth_px=3.0, rgb=None, sat_max=0.58):
+    """Hand (occluder) outline from the skin mask -> open ivory line part in
+    world coords (style "line", opacity var "hand").  Edges on the crop
+    border are dropped (the hand leaves the frame there, no fake contour)."""
+    import cv2
+    from scipy import ndimage as nd
+    if rgb is not None:   # real skin is moderately saturated; false-colour screens (thermal) are not a hand
+        hsv = np.asarray(rgb.convert("HSV"), np.float32) / 255.0
+        skin = skin & (hsv[..., 1] < sat_max)
+    m = nd.binary_opening(nd.binary_closing(skin, iterations=3), iterations=2)
+    lab, n = nd.label(m)
+    if not n:
+        return None
+    sizes = nd.sum(m, lab, range(1, n + 1))
+    # a holding hand enters from the frame edge: skin-coloured blobs that do
+    # not touch the crop border (a face / warm patch on a screen) are not it
+    b = 6     # (the open/close above erodes ~3 px off the border)
+    edge = set(np.unique(np.r_[lab[:b].ravel(), lab[-b:].ravel(), lab[:, :b].ravel(), lab[:, -b:].ravel()])) - {0}
+    keep = [i + 1 for i, a in enumerate(sizes) if a >= min_frac * m.size and (i + 1) in edge]
+    if not keep:
+        return None
+    m = np.isin(lab, keep).astype(np.uint8)
+    cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    H_, W_ = m.shape
+    s, (tx, ty) = wmap["s"], wmap["t"]
+    subs = []
+    for c in cs:
+        P = c[:, 0, :].astype(float)
+        if len(P) < 30:
+            continue
+        P = np.c_[nd.gaussian_filter1d(P[:, 0], smooth_px, mode="wrap"), nd.gaussian_filter1d(P[:, 1], smooth_px, mode="wrap")]
+        on = (P[:, 0] > 8) & (P[:, 0] < W_ - 9) & (P[:, 1] > 8) & (P[:, 1] < H_ - 9)
+        # split into runs of interior points (closed loop if nothing touches the border)
+        if on.all():
+            runs = [np.r_[np.arange(len(P)), 0]]
+        else:
+            k = int(np.argmin(on))
+            idx = np.roll(np.arange(len(P)), -k)
+            runs, cur = [], []
+            for i in idx:
+                if on[i]:
+                    cur.append(i)
+                elif cur:
+                    runs.append(np.array(cur)); cur = []
+            if cur:
+                runs.append(np.array(cur))
+        for r in runs:
+            if len(r) < 20:
+                continue
+            Q = resample_arc(P[r], 4.0)
+            subs.append(" ".join(("M" if j == 0 else "L") + f" {s * x + tx:.1f} {s * y + ty:.1f}" for j, (x, y) in enumerate(Q)))
+    if not subs:
+        return None
+    return {"id": "hand", "kind": "path", "style": "line", "z": 12, "path": " ".join(subs),
+            "stroke": {"w": 3.2, "color": "line"}, "opacity": {"var": "hand", "lo": 0.0, "hi": 0.85},
+            "note": "the opening photo's hand as an ivory outline (trace_2d.hand_part); fades after the reveal"}
 
 
 def silhouette_iou(parts_path, wmap, obj, skin, part_ids):

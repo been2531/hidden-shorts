@@ -5,7 +5,7 @@
  "topic": "exam_countermeasures",
  "track": "A",
  "status": "traced",
- "duration_s": 18.0,
+ "duration_s": 14.5,
  "fps": 30,
  "size": [
   1080,
@@ -57,17 +57,22 @@
    ],
    [
     "detector",
-    9.0
+    7.5
    ],
    [
     "inspector",
-    14.2
+    10.8
    ]
   ],
-  "payoff_t": 13.5,
+  "payoff_t": 10.8,
   "hook_event_t": 0.18,
   "one_line": "A hidden powered device can give itself away as a temperature patch on the outer cloth, as a radio burst when it sends a photo, or at the door — if someone is actually looking.",
-  "note": "Question-first hook: frame 0 is a real aisle still, a handheld thermal camera showing a small anomalous patch on a jacket. Peel by ~1.0 s onto the clothing cross-section. Then four real measures with dwell: surface heat, RF sweep, entry check, human inspector. Limits are visible, not waved away."
+  "note": "Question-first hook: frame 0 is a real aisle still, a handheld thermal camera showing a small anomalous patch on a jacket. Peel by ~1.0 s onto the clothing cross-section. Then four real measures with dwell: surface heat, RF sweep, entry check, human inspector. Limits are visible, not waved away.",
+  "glow_part": "heat_spot",
+  "glow_t": [
+   4.7,
+   12.25
+  ]
  },
  "camera": {
   "mode": "shots",
@@ -77,33 +82,89 @@
   "text": "How do they see it?",
   "t": [
    0.0,
-   3.4
+   3.3
   ],
   "pattern": "question_first",
   "slot_y": 0.135
  },
  "tracks": {
+  "heat": [
+   [
+    0,
+    0.3
+   ],
+   [
+    0.2,
+    0.3
+   ],
+   [
+    0.7,
+    1,
+    "smootherstep"
+   ],
+   [
+    3.5,
+    1
+   ],
+   [
+    3.5,
+    0.3,
+    "step"
+   ],
+   [
+    4.0,
+    0.3
+   ],
+   [
+    4.6,
+    1,
+    "smootherstep"
+   ],
+   [
+    14.45,
+    1
+   ],
+   [
+    14.45,
+    0.3,
+    "step"
+   ]
+  ],
   "burst": [
    [
     0,
     0
    ],
    [
-    8.6,
+    7.1,
     0
    ],
    [
-    9.0,
+    7.5,
     1,
     "smootherstep"
    ],
    [
-    9.8,
+    8.3,
     0,
     "smootherstep"
    ],
    [
-    17.95,
+    12.0,
+    0
+   ],
+   [
+    12.25,
+    0.6,
+    "smootherstep"
+   ],
+   [
+    12.6,
+    0,
+    "smootherstep"
+   ],
+   [
+    14.45,
     0
    ]
   ]
@@ -131,35 +192,35 @@
    "color": "fuel"
   },
   {
-   "t": 6.4,
+   "t": 6.0,
    "at": {
     "part": "thermal_cam"
    },
    "color": "key"
   },
   {
-   "t": 9.0,
+   "t": 7.5,
    "at": {
     "part": "uplink_burst"
    },
    "color": "air"
   },
   {
-   "t": 10.4,
+   "t": 8.6,
    "at": {
     "part": "detector"
    },
    "color": "key"
   },
   {
-   "t": 14.2,
+   "t": 10.8,
    "at": {
     "part": "inspector"
    },
    "color": "key"
   },
   {
-   "t": 16.0,
+   "t": 12.25,
    "at": {
     "part": "detector"
    },
@@ -171,7 +232,7 @@
    "id": "hook",
    "t": [
     0.0,
-    4.0
+    3.5
    ],
    "shot_pose": "opening_real",
    "fill": 0.62,
@@ -187,7 +248,23 @@
      "dur": 0.7
     },
     {
+     "t": 0.7,
+     "kind": "pop"
+    },
+    {
      "t": 1.05,
+     "kind": "tick"
+    },
+    {
+     "t": 1.8,
+     "kind": "tick"
+    },
+    {
+     "t": 2.6,
+     "kind": "tick"
+    },
+    {
+     "t": 3.3,
      "kind": "tick"
     }
    ],
@@ -209,8 +286,8 @@
   {
    "id": "thermal",
    "t": [
-    4.0,
-    8.5
+    3.5,
+    7.0
    ],
    "frame": {
     "parts": [
@@ -231,12 +308,24 @@
    },
    "sfx": [
     {
-     "t": 4.6,
-     "kind": "whoosh",
-     "dur": 1.2
+     "t": 4.0,
+     "kind": "hiss",
+     "dur": 0.6
     },
     {
-     "t": 6.4,
+     "t": 4.6,
+     "kind": "tick"
+    },
+    {
+     "t": 5.3,
+     "kind": "tick"
+    },
+    {
+     "t": 6.0,
+     "kind": "tick"
+    },
+    {
+     "t": 6.6,
      "kind": "tick"
     }
    ]
@@ -244,8 +333,8 @@
   {
    "id": "rf",
    "t": [
-    8.5,
-    13.0
+    7.0,
+    10.5
    ],
    "frame": {
     "parts": [
@@ -263,15 +352,24 @@
    },
    "sfx": [
     {
-     "t": 9.0,
+     "t": 7.1,
+     "kind": "whoosh",
+     "dur": 0.4
+    },
+    {
+     "t": 7.5,
      "kind": "clack"
     },
     {
-     "t": 10.4,
+     "t": 8.3,
      "kind": "tick"
     },
     {
-     "t": 11.8,
+     "t": 9.1,
+     "kind": "tick"
+    },
+    {
+     "t": 9.9,
      "kind": "tick"
     }
    ]
@@ -279,8 +377,8 @@
   {
    "id": "payoff",
    "t": [
-    13.0,
-    18.0
+    10.5,
+    14.5
    ],
    "fill": 0.62,
    "lens": false,
@@ -292,25 +390,33 @@
    },
    "sfx": [
     {
+     "t": 10.55,
+     "kind": "tick"
+    },
+    {
+     "t": 10.8,
+     "kind": "snap"
+    },
+    {
+     "t": 11.5,
+     "kind": "tick"
+    },
+    {
+     "t": 12.0,
+     "kind": "pop"
+    },
+    {
+     "t": 12.6,
+     "kind": "tick"
+    },
+    {
      "t": 13.2,
      "kind": "tick"
     },
     {
-     "t": 14.2,
-     "kind": "snap"
-    },
-    {
-     "t": 16.0,
-     "kind": "tick"
-    },
-    {
-     "t": 17.2,
+     "t": 13.8,
      "kind": "whoosh",
-     "dur": 0.7
-    },
-    {
-     "t": 13.5,
-     "kind": "clack"
+     "dur": 0.65
     }
    ],
    "shot_pose": "opening_real",
@@ -336,7 +442,21 @@
    "base_hz": 55,
    "level_db": -20
   },
-  "narration": false
+  "narration": false,
+  "beds": [
+   {
+    "kind": "whistle",
+    "var": "burst",
+    "mode": "level",
+    "gain_db": -12.0
+   },
+   {
+    "kind": "suction",
+    "var": "heat",
+    "mode": "rise",
+    "gain_db": -14.0
+   }
+  ]
  },
  "localization": {
   "en": {
@@ -624,7 +744,8 @@
   "derived_from_photo": true,
   "edge_fit_key": [
    "thermal_cam"
-  ]
+  ],
+  "outline_lead_s": 0.2
  },
  "pinned_comment": "Thermal, RF, or entry check — which would you trust most? 👇",
  "firstComment": "Thermal, RF, or entry check — which would you trust most? 👇"

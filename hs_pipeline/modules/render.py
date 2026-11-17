@@ -21,7 +21,7 @@ def stage(ctx) -> str:
         return ctx["force_stage"]
     q = read_status(ctx["ep"], "qc") or {}
     info = q.get("info") or {}
-    return "final" if info.get("verdict") in ("preview_pass", "ready") and info.get("story_hash") == story_hash(ctx) else "preview"
+    return "final" if info.get("verdict") in ("preview_pass", "ready", "review_pending", "review_failed") and info.get("story_hash") == story_hash(ctx) else "preview"
 
 
 def story_hash(ctx) -> str:

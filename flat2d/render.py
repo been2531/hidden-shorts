@@ -149,8 +149,9 @@ class Renderer:
                         d.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], fill=col + (int(255 * op),))
                     md.line(pts, fill=255, width=wpx)
                     if it["glow"]:
-                        glow.line([(x * gk, y * gk) for x, y in pts], fill=col + (int(200 * op),),
-                                  width=max(2, int(wpx * gk * 1.6)), joint="curve")
+                        gg = it.get("glow_gain", 1.0)
+                        glow.line([(x * gk, y * gk) for x, y in pts], fill=col + (min(255, int(200 * op * gg)),),
+                                  width=max(2, int(wpx * gk * 1.6 * gg)), joint="curve")
                 continue
             if sty == "cut":
                 crop = self._grad_paste(img, closed, [_hex(c) for c in st["cut_fill"]], op)
@@ -203,8 +204,9 @@ class Renderer:
                 pts = p + ([p[0]] if c else [])
                 d.line(pts, fill=ecol + (int(255 * op),), width=edge_w, joint="curve")
                 if it["glow"]:
-                    glow.line([(x * gk, y * gk) for x, y in pts], fill=_hex(st["key"]) + (int(220 * op),),
-                              width=max(2, int(edge_w * gk * 2.2)), joint="curve")
+                    gg = it.get("glow_gain", 1.0)     # per-part (asset) bloom strength, formula rules.glow
+                    glow.line([(x * gk, y * gk) for x, y in pts], fill=_hex(st["key"]) + (min(255, int(220 * op * gg)),),
+                              width=max(2, int(edge_w * gk * 2.2 * gg)), joint="curve")
         # flows
         pr = st["particle_px"] * self.k * self.ss
         for f in self.sc.flows:
@@ -360,6 +362,28 @@ class Renderer:
         self.real_upscale = {"mag": round(mag, 2), "k": k, "method": "lanczos+unsharp(r=0.6k,60%,t2)"}
         return up, k
 
+    OUTLINE_STYLES = ("cut", "rubber")
+
+    def outline_layer(self, frame, alpha=1.0):
+        """Ivory strokes of the housing silhouette parts (+ the hand line) at
+        output size, RGBA - drawn over the opening photo before the peel."""
+        T = self.xf(frame["pose"])
+        img = Image.new("RGBA", (self.SW, self.SH), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        col = _hex(self.st["line"])
+        wpx = self.lw(self.st["line_px"])
+        v = dict(frame["vars"])
+        v["hand"] = 1.0
+        for it in self.sc.items(v, hide=tuple(frame.get("hide") or ())):
+            if it["style"] not in self.OUTLINE_STYLES and it["id"] != "hand":
+                continue
+            for g, c in it["geo"]:
+                pts = self.P(g, T)
+                if len(pts) < 2:
+                    continue
+                d.line(pts + ([pts[0]] if c else []), fill=col + (int(255 * alpha),), width=wpx, joint="curve")
+        return img.reduce(self.ss)
+
     def _real_layer(self, arr, frame, lens):
         """Real opening: registered photo inside the stage lens, peeled away
         top -> bottom by the teal scan line (2D above the line, photo below)."""
@@ -382,6 +406,18 @@ class Renderer:
         rows = np.clip((np.arange(H, dtype=np.float32) - sy) / 3.0 + 0.5, 0, 1)[:, None]
         m = (m * rows)[..., None]
         out = arr * (1 - m) + img * m
+        # Registered 2D outline drawn ON the photo just before / during the
+        # peel (opening_real.outline_lead_s): the viewer sees the drawing
+        # lock onto the real object, so nothing pops when the photo goes.
+        lead = float(op.get("outline_lead_s", 0.0))
+        if lead > 0:
+            t, t1 = float(frame["t"]), float(op.get("t1", 1.0))
+            a_ol = min(1.0, max(0.0, (t - (t1 - lead)) / lead)) if t < t1 + 2.0 else min(1.0, w / 0.35)
+            if a_ol > 0.01:
+                ol = self.outline_layer(frame, alpha=a_ol)
+                oa = (np.asarray(ol.getchannel("A"), np.float32) / 255.0)[..., None] * m
+                oc = np.asarray(ol.convert("RGB"), np.float32)
+                out = out * (1 - oa) + oc * oa
         if 0 < w < 1:
             col = np.array(_hex(self.st["scan"]["color"]), np.float32)
             fade = math.sin(math.pi * w)

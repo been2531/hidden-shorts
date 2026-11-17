@@ -1,0 +1,852 @@
+{
+ "format": "hs_story_v1",
+ "mode": "2d",
+ "id": "hs_102_fuel_nozzle",
+ "topic": "fuel_nozzle",
+ "track": "A",
+ "status": "proof_preview",
+ "duration_s": 15.0,
+ "fps": 30,
+ "size": [
+  1080,
+  1920
+ ],
+ "style": "brand/hs2d_signature.json",
+ "asset": {
+  "kind": "vector2d",
+  "path": "assets/2d/fuel_nozzle_v3/parts.json",
+  "license": {
+   "license": "CC0",
+   "author": "Hidden Systems (original vector drawing)",
+   "title": "Fuel nozzle automatic shut-off, cross-section derived from the opening photo",
+   "source": "assets/2d/fuel_nozzle_v3/parts.json",
+   "credit_required": false
+  }
+ },
+ "principle": {
+  "parts": [
+   "diaphragm"
+  ],
+  "hook_part": "diaphragm",
+  "chain": [
+   [
+    "tip_hole",
+    4.5
+   ],
+   [
+    "diaphragm",
+    7.6
+   ],
+   [
+    "poppet",
+    9.2
+   ]
+  ],
+  "payoff_t": 9.8,
+  "hook_event_t": 1.0,
+  "one_line": "Fuel covers a tiny air hole at the spout tip; the venturi's suction then pulls a diaphragm that trips the latch and the spring slams the valve shut.",
+  "note": "v4 (HS formula): question-first hook - frame 0 is the real photo at the click-off (CLACK), the scan peels it by 0.95 s onto the diaphragm still glowing red and the flow stopping; then ONE causal chain in order with dwell over 3 more shots."
+ },
+ "camera": {
+  "mode": "shots",
+  "push": 1.06
+ },
+ "hook": {
+  "text": "Why did it stop?",
+  "t": [
+   0.0,
+   2.8
+  ],
+  "pattern": "question_first",
+  "slot_y": 0.135
+ },
+ "tracks": {
+  "level": [
+   [
+    0,
+    866
+   ],
+   [
+    3.0,
+    866
+   ],
+   [
+    3.0,
+    900,
+    "step"
+   ],
+   [
+    4.0,
+    900
+   ],
+   [
+    4.6,
+    866,
+    "linear"
+   ],
+   [
+    14.95,
+    866
+   ]
+  ],
+  "air": [
+   [
+    0,
+    0
+   ],
+   [
+    3.0,
+    0
+   ],
+   [
+    3.0,
+    1,
+    "step"
+   ],
+   [
+    4.35,
+    1
+   ],
+   [
+    4.55,
+    0,
+    "smootherstep"
+   ],
+   [
+    14.95,
+    0
+   ]
+  ],
+  "vfront": [
+   [
+    0,
+    1
+   ],
+   [
+    3.0,
+    1
+   ],
+   [
+    3.0,
+    0,
+    "step"
+   ],
+   [
+    5.5,
+    0
+   ],
+   [
+    6.9,
+    1,
+    "smootherstep"
+   ],
+   [
+    14.95,
+    1
+   ]
+  ],
+  "vac": [
+   [
+    0,
+    1
+   ],
+   [
+    3.0,
+    1
+   ],
+   [
+    3.0,
+    0,
+    "step"
+   ],
+   [
+    7.3,
+    0
+   ],
+   [
+    8.0,
+    1,
+    "smootherstep"
+   ],
+   [
+    14.95,
+    1
+   ]
+  ],
+  "unlatch": [
+   [
+    0,
+    0
+   ],
+   [
+    0.12,
+    0
+   ],
+   [
+    0.22,
+    1,
+    "smootherstep"
+   ],
+   [
+    3.0,
+    1
+   ],
+   [
+    3.0,
+    0,
+    "step"
+   ],
+   [
+    8.4,
+    0
+   ],
+   [
+    8.6,
+    1,
+    "smootherstep"
+   ],
+   [
+    14.95,
+    1
+   ],
+   [
+    14.95,
+    0,
+    "step"
+   ]
+  ],
+  "trip": [
+   [
+    0,
+    0
+   ],
+   [
+    0.18,
+    0
+   ],
+   [
+    0.7,
+    1,
+    "smootherstep"
+   ],
+   [
+    3.0,
+    1
+   ],
+   [
+    3.0,
+    0,
+    "step"
+   ],
+   [
+    8.6,
+    0
+   ],
+   [
+    8.9,
+    1,
+    "smootherstep"
+   ],
+   [
+    14.95,
+    1
+   ],
+   [
+    14.95,
+    0,
+    "step"
+   ]
+  ],
+  "open": [
+   [
+    0,
+    1
+   ],
+   [
+    0.3,
+    1
+   ],
+   [
+    1.1,
+    0,
+    "smootherstep"
+   ],
+   [
+    3.0,
+    0
+   ],
+   [
+    3.0,
+    1,
+    "step"
+   ],
+   [
+    9.0,
+    1
+   ],
+   [
+    9.4,
+    0,
+    "smootherstep"
+   ],
+   [
+    14.95,
+    0
+   ],
+   [
+    14.95,
+    1,
+    "step"
+   ]
+  ],
+  "flow": [
+   [
+    0,
+    1
+   ],
+   [
+    0.4,
+    1
+   ],
+   [
+    1.3,
+    0,
+    "smootherstep"
+   ],
+   [
+    3.0,
+    0
+   ],
+   [
+    3.0,
+    1,
+    "step"
+   ],
+   [
+    9.1,
+    1
+   ],
+   [
+    9.8,
+    0,
+    "smootherstep"
+   ],
+   [
+    14.95,
+    0
+   ],
+   [
+    14.95,
+    1,
+    "step"
+   ]
+  ]
+ },
+ "pings": [
+  {
+   "t": 1.0,
+   "at": {
+    "part": "diaphragm"
+   },
+   "color": "key"
+  },
+  {
+   "t": 2.0,
+   "at": {
+    "part": "poppet"
+   },
+   "color": "fuel"
+  },
+  {
+   "t": 4.5,
+   "at": {
+    "part": "tip_hole"
+   },
+   "color": "air"
+  },
+  {
+   "t": 7.6,
+   "at": {
+    "part": "diaphragm"
+   },
+   "color": "key"
+  },
+  {
+   "t": 9.2,
+   "at": {
+    "part": "poppet"
+   },
+   "color": "fuel"
+  },
+  {
+   "t": 10.2,
+   "at": {
+    "part": "diaphragm"
+   },
+   "color": "key"
+  },
+  {
+   "t": 11.6,
+   "at": {
+    "part": "tip_hole"
+   },
+   "color": "air"
+  },
+  {
+   "t": 12.4,
+   "at": {
+    "part": "diaphragm"
+   },
+   "color": "key"
+  },
+  {
+   "t": 13.2,
+   "at": {
+    "part": "poppet"
+   },
+   "color": "fuel"
+  },
+  {
+   "t": 14.0,
+   "at": {
+    "part": "diaphragm"
+   },
+   "color": "key"
+  }
+ ],
+ "beats": [
+  {
+   "id": "hook",
+   "t": [
+    0.0,
+    3.0
+   ],
+   "shot_pose": "opening_real",
+   "fill": 0.62,
+   "lens": false,
+   "sfx": [
+    {
+     "t": 0.15,
+     "kind": "clack"
+    },
+    {
+     "t": 0.3,
+     "kind": "whoosh",
+     "dur": 0.7
+    },
+    {
+     "t": 1.0,
+     "kind": "tick"
+    },
+    {
+     "t": 2.0,
+     "kind": "tick"
+    }
+   ],
+   "frame": "opening_real",
+   "params": {
+    "push": 1.03
+   }
+  },
+  {
+   "id": "air_hole",
+   "t": [
+    3.0,
+    7.0
+   ],
+   "frame": [
+    690,
+    620,
+    930,
+    940
+   ],
+   "fill": 0.66,
+   "label": {
+    "text": "Air hole",
+    "at": {
+     "part": "tip_hole"
+    }
+   },
+   "sfx": [
+    {
+     "t": 3.05,
+     "kind": "hiss",
+     "dur": 1.4
+    },
+    {
+     "t": 4.5,
+     "kind": "tick"
+    },
+    {
+     "t": 5.5,
+     "kind": "whoosh",
+     "dur": 1.4
+    }
+   ]
+  },
+  {
+   "id": "diaphragm",
+   "t": [
+    7.0,
+    11.0
+   ],
+   "frame": {
+    "parts": [
+     "c_chamber",
+     "plunger",
+     "pivot",
+     "poppet",
+     "c_upper"
+    ],
+    "pad": 20
+   },
+   "fill": 0.66,
+   "label": {
+    "text": "Diaphragm",
+    "at": {
+     "part": "diaphragm"
+    }
+   },
+   "sfx": [
+    {
+     "t": 7.6,
+     "kind": "snap"
+    },
+    {
+     "t": 8.4,
+     "kind": "latch"
+    },
+    {
+     "t": 8.65,
+     "kind": "clack"
+    },
+    {
+     "t": 9.2,
+     "kind": "clunk"
+    },
+    {
+     "t": 10.2,
+     "kind": "tick"
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "t": [
+    11.0,
+    15.0
+   ],
+   "frame": "opening_real",
+   "fill": 0.62,
+   "lens": false,
+   "label": {
+    "text": "No electronics",
+    "at": {
+     "part": "body",
+     "frac": [
+      0.45,
+      0.3
+     ]
+    }
+   },
+   "sfx": [
+    {
+     "t": 11.6,
+     "kind": "tick"
+    },
+    {
+     "t": 12.4,
+     "kind": "tick"
+    },
+    {
+     "t": 13.2,
+     "kind": "tick"
+    },
+    {
+     "t": 14.0,
+     "kind": "tick"
+    },
+    {
+     "t": 14.3,
+     "kind": "whoosh",
+     "dur": 0.7
+    }
+   ]
+  }
+ ],
+ "audio": {
+  "lufs": -14.0,
+  "drone": {
+   "base_hz": 55,
+   "level_db": -20
+  },
+  "narration": false
+ },
+ "localization": {
+  "en": {
+   "title": "Fuel Nozzle: How It Knows Your Tank Is Full 🤔",
+   "description": "No sensor, no chip. Fuel covers a tiny hole at the spout tip, suction pulls a diaphragm, and a spring slams the valve shut. #shorts #howitworks"
+  },
+  "hi": {
+   "title": "पेट्रोल नोज़ल को कैसे पता चलता है कि टंकी भर गई",
+   "description": "कोई सेंसर नहीं, कोई चिप नहीं। टोंटी के सिरे का छोटा छेद ईंधन से ढकते ही सक्शन डायाफ्राम को खींचता है और स्प्रिंग वाल्व बंद कर देती है। #shorts"
+  },
+  "es": {
+   "title": "Cómo sabe la pistola de gasolina que el tanque está lleno",
+   "description": "Sin sensores ni chips. El combustible tapa un agujerito en la punta, la succión tira de un diafragma y un resorte cierra la válvula. #shorts"
+  },
+  "pt": {
+   "title": "Como o bico da bomba sabe que o tanque encheu",
+   "description": "Sem sensor, sem chip. O combustível cobre um furinho na ponta, a sucção puxa um diafragma e uma mola fecha a válvula. #shorts"
+  }
+ },
+ "credits": [
+  "Original vector schematic by Hidden Systems (CC0)"
+ ],
+ "sources": {
+  "husky_bulletin": {
+   "cite": "Husky Corporation, Technical Bulletin 'Pressure Activated/Interlock Nozzles'",
+   "url": "https://www.husky.com/technical-bulletins/pressure-activated-interlock-nozzles/"
+  },
+  "us3757834": {
+   "cite": "US Patent 3,757,834 (M. Carder), 'Fluid dispensing nozzle and latchpin therefor' - background describes US 2,582,195 (Duerr) and US 3,540,496 (Myers)",
+   "url": "https://www.freepatentsonline.com/3757834.html"
+  },
+  "us3646974": {
+   "cite": "US Patent 3,646,974 (Dover Corp.), 'Automatic shutoff dispensing nozzle venturi'",
+   "url": "https://www.freepatentsonline.com/3646974.html"
+  },
+  "opw_11a": {
+   "cite": "OPW, 11A/11B Troubleshooting Guide for Conventional Nozzles (H15891PAE)",
+   "url": "https://www.opwglobal.com/docs/libraries/retail-fueling/manuals/above-ground/11a_and_11b_troubleshooting_guide_-_english_h15891pae.pdf"
+  },
+  "pei_wiki": {
+   "cite": "Petroleum Equipment Institute, 'Automatic Nozzle' (PEI wiki)",
+   "url": "https://pei.org/wiki_pei/automatic-nozzle/"
+  }
+ },
+ "claims": [
+  {
+   "text": "Shut-off is purely mechanical (no electronics): venturi suction, a diaphragm and a latch",
+   "where": [
+    "beat payoff label",
+    "localization.*.description"
+   ],
+   "source": "us3757834",
+   "quote": "When the end of the nozzle is immersed in gasoline, the suction from the Venturi evacuates the pressure chamber, and causes the diaphragm to pull the latch pin from the plunger."
+  },
+  {
+   "text": "Fuel flowing through a venturi pulls air through a small passage from the spout tip",
+   "where": [
+    "visual"
+   ],
+   "source": "us3757834",
+   "quote": "A passage from this chamber to a point near the outlet end of the nozzle permits air to be drawn into the chamber as air is drawn out of it by a Venturi in the gasoline flow passage"
+  },
+  {
+   "text": "Liquid must cover the port at the spout tip for shut-off",
+   "where": [
+    "beat air_hole label"
+   ],
+   "source": "opw_11a",
+   "quote": "Liquid must cover the venturi port on the spout tip for shut off"
+  },
+  {
+   "text": "Blocked port -> vacuum rises in the chamber above the latch -> latch pulls apart -> main poppet closes",
+   "where": [
+    "beat diaphragm label"
+   ],
+   "source": "husky_bulletin",
+   "quote": "When the nozzle sensing port is blocked, that vacuum bleed is now restricted and the vacuum in the chamber above the latching assembly increases. The increased vacuum pulls the latching assembly apart, which moves the lever and closes the main poppet valve"
+  },
+  {
+   "text": "Latch balls retract and the plunger (lever pivot) drops; a spring closes the main valve",
+   "where": [
+    "visual"
+   ],
+   "source": "us3757834",
+   "quote": "The latching balls in the plunger then move radially inward and allow the plunger to drop."
+  }
+ ],
+ "visual_notes": [
+  "Schematic, not a specific product: the diaphragm chamber is drawn under the venturi for a short readable air path; real nozzles (OPW 11A etc.) put the cap on top.",
+  "The purple front racing up the tube is a visual metaphor for the blocked air bleed letting the venturi's vacuum reach the diaphragm chamber (in reality the pressure drop is near-instant everywhere).",
+  "v4: the shut-off is shown at real speed in the hook (under the click-off) and once in order with dwell (air hole -> purple front -> diaphragm -> latch -> poppet); state resets happen only on hard cuts or under the full photo (loop)."
+ ],
+ "version": 4,
+ "opening_real": {
+  "crop": [
+   0,
+   280,
+   720,
+   1000
+  ],
+  "anchors": [
+   [
+    [
+     186.0,
+     523.0
+    ],
+    [
+     218.0,
+     517.0
+    ],
+    "hose_joint",
+    "key"
+   ],
+   [
+    [
+     192.0,
+     483.0
+    ],
+    [
+     226.4,
+     461.0
+    ],
+    "body_back_top",
+    "key"
+   ],
+   [
+    [
+     192.0,
+     563.0
+    ],
+    [
+     226.4,
+     573.0
+    ],
+    "body_back_bottom",
+    "key"
+   ],
+   [
+    [
+     342.0,
+     421.0
+    ],
+    [
+     439.0,
+     376.0
+    ],
+    "head_top",
+    "key"
+   ],
+   [
+    [
+     484.0,
+     521.0
+    ],
+    [
+     635.2,
+     514.2
+    ],
+    "body_top_front",
+    "key"
+   ],
+   [
+    [
+     519.0,
+     539.0
+    ],
+    [
+     684.2,
+     539.4
+    ],
+    "spout_exit",
+    "key"
+   ],
+   [
+    [
+     480.0,
+     623.0
+    ],
+    [
+     629.5,
+     657.1
+    ],
+    "head_front_lower",
+    "key"
+   ],
+   [
+    [
+     440.0,
+     646.0
+    ],
+    [
+     573.8,
+     689.2
+    ],
+    "head_bottom_front",
+    "key"
+   ],
+   [
+    [
+     178.0,
+     720.0
+    ],
+    [
+     206.8,
+     792.8
+    ],
+    "guard_rear_bottom",
+    "key"
+   ],
+   [
+    [
+     615.4,
+     587.1
+    ],
+    [
+     819.2,
+     606.7
+    ],
+    "filler_mouth",
+    "ref"
+   ],
+   [
+    [
+     0.0,
+     595.0
+    ],
+    [
+     -42.4,
+     617.8
+    ],
+    "hose_end",
+    "ref"
+   ],
+   [
+    [
+     142.0,
+     634.0
+    ],
+    [
+     156.4,
+     672.4
+    ],
+    "guard_rear_top",
+    "ref"
+   ]
+  ],
+  "fit": "similarity",
+  "media": "assets/real/hs102_opening_real_gen.jpg",
+  "license": "owner-commissioned AI-generated photoreal (own asset, Grok Bot image tool)",
+  "url": "own-generated (2026-11-17)",
+  "backup": "store-ca49152d-d638-4eb6-a4e0-feb399d3dc80/backups/hiddensystems/real/hs102_opening_real_gen.jpg",
+  "t1": 0.3,
+  "focus_px": [
+   380,
+   600
+  ],
+  "max_resid_w": 0.015,
+  "flip": false,
+  "derived_by": "hs_pipeline.trace_2d fuel_nozzle_autoshutoff",
+  "trace_report": "assets/2d/fuel_nozzle_v3/trace_report.json",
+  "derived_from_photo": true,
+  "edge_fit_key": [
+   "body"
+  ],
+  "scan_s": 0.65,
+  "scan_ease": "sine",
+  "loop_back": true
+ }
+}

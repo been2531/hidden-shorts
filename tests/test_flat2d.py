@@ -186,3 +186,61 @@ def test_orphan_fragment_hidden_and_gated():
         f.pop("hide", None)
     g = plan_gates_2d(st, sc, p2, sty, 540, 960)
     assert any("orphan line fragment tank" in w for w in g["why"]), g["why"]
+
+
+def test_formula_v2_catches_v4_dead_air_and_sparse_sound():
+    """review_1117: the v4 story (5/10, dead air 10-14 s, sparse sound) must
+    fail formula v2; the current story passes.  Root cause of the miss: pings,
+    ticks and ambient flow counted as 're-hooks' - now salient changes only."""
+    from overlay_qc.config import OverlayConfig
+    from tools.story_2d import build_labels_2d
+    from flat2d.formula import formula_gates
+    v4 = json.loads((ROOT / "tests/fixtures_hs_102_v4_story.json").read_text())
+    sty = load_style()
+    sc = Scene(ROOT / v4["asset"]["path"])
+    plan = plan_story_2d(v4, sc, 540, 960, 30, style=sty)
+    lays, _ = build_labels_2d(v4, plan, 540, 960, OverlayConfig(), sty)
+    why = " | ".join(formula_gates(v4, sc, plan, lays, 540, 960)["why"])
+    for k in ("rehook gap", "static tail", "sfx unsynced", "silent"):
+        assert k in why, (k, why)
+    st, sc2, sty2 = _load()
+    plan2 = plan_story_2d(st, sc2, 540, 960, 30, style=sty2)
+    lays2, _ = build_labels_2d(st, plan2, 540, 960, OverlayConfig(), sty2)
+    g = formula_gates(st, sc2, plan2, lays2, 540, 960)
+    assert g["ok"], g["why"]
+    assert g["rows"]["rehook_max_gap_s"] <= 2.5 and g["rows"]["static_tail_s"] <= 1.5 and g["rows"]["silent_max_s"] <= 1.0
+    assert all(v >= 0.045 for v in g["rows"]["action_size_w"].values())
+
+
+def test_glow_contrast_metric():
+    import numpy as np
+    from PIL import Image
+    from flat2d.glowcheck import glow_contrast
+    a = np.full((400, 400, 3), (11, 18, 38), np.uint8)
+    a[195:205, 150:250] = (255, 75, 58)                    # thin red key line, no bloom
+    weak = glow_contrast(Image.fromarray(a), [150, 195, 250, 205], 400)
+    b = a.copy()
+    yy, xx = np.mgrid[0:400, 0:400]
+    halo = np.exp(-(np.maximum(0, np.abs(xx - 200) - 50) ** 2 + np.maximum(0, np.abs(yy - 200) - 5) ** 2) / 400.0)
+    b = np.clip(b + halo[..., None] * np.array([200, 40, 30]), 0, 255).astype(np.uint8)
+    strong = glow_contrast(Image.fromarray(b), [150, 195, 250, 205], 400)
+    assert strong > weak + 0.1 and strong >= 0.30, (weak, strong)
+
+
+def test_hand_outline_from_skin_touches_border_only():
+    import numpy as np
+    from hs_pipeline.trace_2d import hand_part
+    m = np.zeros((200, 200), bool)
+    m[0:80, 0:60] = True          # hand entering from the corner
+    m[120:160, 120:160] = True    # skin-coloured blob inside the frame (e.g. a face on a screen)
+    p = hand_part(m, {"s": 1.0, "t": [0, 0]})
+    assert p and p["id"] == "hand" and p["opacity"]["var"] == "hand" and " Z" not in p["path"]
+    xs = [float(t) for t in p["path"].replace("M", " ").replace("L", " ").split()[0::2]]
+    assert max(xs) < 100                                     # only the border-touching blob
+
+
+if __name__ == "__main__":
+    for n, f in list(globals().items()):
+        if n.startswith("test_"):
+            f()
+            print("ok", n)

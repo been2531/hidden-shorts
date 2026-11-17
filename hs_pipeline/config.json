@@ -38,5 +38,10 @@
    "hs_102_fuel_nozzle"
   ],
   "order_note": "owner 2026-11-17 17:44 KST: upload order hs_103 -> hs_104 -> hs_102 (exam topics first: suneung 11/19). Publish stays disabled until the owner's explicit yes."
+ },
+ "review": {
+  "enabled": true,
+  "min_score": 7,
+  "note": "READY only after an independent videoReview score >= min_score is recorded for the exact mp4 (python3 -m hs_pipeline.review <ep> --score X)."
  }
 }

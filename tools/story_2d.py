@@ -185,8 +185,14 @@ def run_story_2d(story, story_path, out_dir, width=540, height=960, plan_only=Fa
                      "stage": "render"}
         (work / "story_log.json").write_text(json.dumps(log, indent=1, default=str))
         return log
+    from flat2d.formula import glow_gate
+    gg = glow_gate(story, scene, plan, frames_dir, width, height)   # principle glow visible (rendered frames)
+    log["glow_qc"] = gg
     au = story.get("audio") or {}
-    audio = mix(plan["duration_s"], sfx_events(story), work / "mix.wav", au.get("drone"), float(au.get("lufs", -14.0)))
+    from flat2d.sound import bed_envelopes, default_beds
+    beds = bed_envelopes(default_beds(story, scene), plan)        # state-driven beds (gurgle / whistle / suction)
+    audio = mix(plan["duration_s"], sfx_events(story), work / "mix.wav", au.get("drone"), float(au.get("lufs", -14.0)),
+                beds=beds, fps=fps)
     log["audio"] = audio
     mp4 = Path(out_dir) / f"{tag}.mp4"
     comp = compose(frames_dir, plan, lays, recs, work / "mix.wav", mp4, style["ground"], oc,
@@ -215,7 +221,7 @@ def run_story_2d(story, story_path, out_dir, width=540, height=960, plan_only=Fa
     log["mp4"] = str(mp4)
     log["frames_png"] = sorted(str(p) for p in (Path(out_dir) / f"{tag}_frames").glob("*.png"))
     (work / "frame_stats.json").write_text(json.dumps(comp["stats"]))
-    why = fg["why"] + ag["why"] + eg["why"] + a2["why"]
+    why = fg["why"] + ag["why"] + eg["why"] + a2["why"] + gg["why"]
     log["qa"] = {"pass": not why, "why": why, "stage": "frames"}
     log["metrics"] = {
         "story_fill_min": min(v["fill_min"] for v in pg["beats"].values()),

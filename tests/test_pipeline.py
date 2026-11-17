@@ -112,6 +112,7 @@ def test_publish_disabled_touches_nothing():
 
     def boom(*a, **k):
         raise AssertionError("publish ran a subprocess while disabled")
+    orig_run = subprocess.run          # (P.subprocess IS subprocess: save before patching)
     P.subprocess.run = boom
     ctx = {"ep": "t6", "cfg": _cfg()}
     assert ctx["cfg"]["publish"]["enabled"] is False          # shipped config: disabled
@@ -121,7 +122,7 @@ def test_publish_disabled_touches_nothing():
     cfg["publish"] = {**cfg["publish"], "enabled": True, "channel_id": "UCwrong"}
     r = C.run_module(P.Publish(), {"ep": "t6b", "cfg": cfg})
     assert r["state"] == "failed" and "channel" in r["why"][0]
-    P.subprocess.run = subprocess.run
+    P.subprocess.run = orig_run
 
 
 def test_story_validation():
@@ -208,6 +209,49 @@ def test_post_comment_inserts_verifies_and_never_claims_pin():
     assert post[1] == "commentThreads" and post[3]["snippet"]["videoId"] == "V1"
     assert post[3]["snippet"]["topLevelComment"]["snippet"]["textOriginal"] == "hi"
     assert r["verified"] and r["thread_id"] == "T1" and r["pinned"] is False and "Studio" in r["pin"]
+
+
+def test_review_gate_blocks_ready_until_score():
+    """A passing FINAL render is not READY: qc writes a review pack + request
+    and pauses (one wake); a score < 7 fails; >= 7 for the same mp4 -> READY."""
+    import subprocess
+    from hs_pipeline import review as RV
+    from hs_pipeline.modules import qc as Q
+    d = _sandbox()
+    for sub in ("publish", "out/ep_r"):
+        (d / sub).mkdir(parents=True)
+    mp4 = d / "out/ep_r/ep_r.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=108x192:d=2:r=10", "-f", "lavfi",
+                    "-i", "sine=f=440:d=2", "-shortest", "-pix_fmt", "yuv420p", str(mp4)], check=True)
+    saved = (Q.ROOT, RV.ROOT, Q.story_hash, Q.mirror)
+    Q.ROOT = RV.ROOT = d
+    Q.story_hash = lambda ctx: "h1"
+    Q.mirror = lambda *a, **k: None
+    try:
+        ctx = {"ep": "ep_r", "force_stage": "final", "spec": {}, "cfg": _cfg(), "story": lambda: {"beats": [{"id": "a"}]}}
+        rp = C.run_dir("ep_r") / "render_final.json"
+        rp.write_text(json.dumps({"pass": True, "story_hash": "h1", "mp4": str(mp4), "why": []}))
+        r = C.run_module(Q.QC(), ctx)
+        assert r["state"] == C.PAUSED and r["info"]["verdict"] == "review_pending", r
+        req = json.loads(RV.request_path("ep_r").read_text())
+        assert req["sha256"] == RV.sha256(mp4) and req["min_score"] == 7
+        assert (d / req["contact_sheet"]).exists() and (d / req["audio_plot"]).exists()
+        assert not (d / "out/ep_r/READY.json").exists()
+        r2 = C.run_module(Q.QC(), ctx)                      # same inputs: stays paused, no new wake
+        assert r2.get("skipped") or r2["state"] == C.PAUSED
+        RV.record("ep_r", 5, "test", "dead air")
+        r3 = C.run_module(Q.QC(), ctx)
+        assert r3["state"] == C.FAILED and "review score 5.0 < 7.0" in r3["why"][0]
+        assert not (d / "out/ep_r/READY.json").exists()
+        RV.record("ep_r", 8, "test", "ok")
+        r4 = C.run_module(Q.QC(), ctx)
+        assert r4["state"] == C.DONE and r4["info"]["verdict"] == "ready", r4
+        rd = json.loads((d / "out/ep_r/READY.json").read_text())
+        assert rd["review"]["score"] == 8
+        mp4.write_bytes(mp4.read_bytes() + b"x")                # a different mp4 needs its own review
+        assert RV.recorded("ep_r", mp4) is None
+    finally:
+        Q.ROOT, RV.ROOT, Q.story_hash, Q.mirror = saved
 
 
 if __name__ == "__main__":

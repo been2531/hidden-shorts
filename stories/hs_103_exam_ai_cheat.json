@@ -5,7 +5,7 @@
  "topic": "exam_ai_uplink_detect",
  "track": "A",
  "status": "traced",
- "duration_s": 15.0,
+ "duration_s": 13.0,
  "fps": 30,
  "size": [
   1080,
@@ -56,21 +56,26 @@
   "chain": [
    [
     "camera_node",
-    4.0
+    3.5
    ],
    [
     "ai_node",
-    6.4
+    5.9
    ],
    [
     "screen_node",
-    8.8
+    8.3
    ]
   ],
-  "payoff_t": 11.0,
+  "payoff_t": 9.7,
   "hook_event_t": 0.16,
   "one_line": "A hidden camera's question photo has to go over the air to a generative AI; that short uplink burst is what a hall RF detector is built to catch.",
-  "note": "Question-first hook: frame 0 is a real exam-hall still at the moment a handheld detector spikes. The scan peels by ~1.0 s onto the detector still lit. Then one news-level chain (camera → AI → answer screen) with dwell, and the same burst lighting the detector as the payoff. Dramatized detection, not a recreation of how this case was found."
+  "note": "Question-first hook: frame 0 is a real exam-hall still at the moment a handheld detector spikes. The scan peels by ~1.0 s onto the detector still lit. Then one news-level chain (camera → AI → answer screen) with dwell, and the same burst lighting the detector as the payoff. Dramatized detection, not a recreation of how this case was found.",
+  "glow_part": "uplink_burst",
+  "glow_t": [
+   3.55,
+   9.75
+  ]
  },
  "camera": {
   "mode": "shots",
@@ -80,7 +85,7 @@
   "text": "What did it catch?",
   "t": [
    0.0,
-   3.4
+   2.9
   ],
   "pattern": "question_first",
   "slot_y": 0.135
@@ -92,48 +97,62 @@
     1
    ],
    [
-    0.5,
+    1.15,
     1
    ],
    [
-    0.8,
+    1.6,
     0,
     "smootherstep"
+   ],
+   [
+    3.0,
+    0
    ],
    [
     3.5,
-    0
-   ],
-   [
-    4.0,
     1,
     "smootherstep"
    ],
    [
-    4.6,
+    4.1,
     0,
     "smootherstep"
    ],
    [
-    10.6,
+    9.3,
     0
+   ],
+   [
+    9.7,
+    1,
+    "smootherstep"
+   ],
+   [
+    10.5,
+    0,
+    "smootherstep"
    ],
    [
     11.0,
-    1,
+    0
+   ],
+   [
+    11.25,
+    0.6,
     "smootherstep"
    ],
    [
-    11.8,
+    11.6,
     0,
     "smootherstep"
    ],
    [
-    14.95,
+    12.95,
     0
    ],
    [
-    14.95,
+    12.95,
     1,
     "step"
    ]
@@ -155,46 +174,39 @@
    "color": "air"
   },
   {
-   "t": 4.0,
+   "t": 3.5,
    "at": {
     "part": "camera_node"
    },
    "color": "air"
   },
   {
-   "t": 6.4,
+   "t": 5.9,
    "at": {
     "part": "ai_node"
    },
    "color": "key"
   },
   {
-   "t": 8.8,
+   "t": 8.3,
    "at": {
     "part": "screen_node"
    },
    "color": "fuel"
   },
   {
-   "t": 11.0,
+   "t": 9.7,
    "at": {
     "part": "detector"
    },
    "color": "key"
   },
   {
-   "t": 12.4,
+   "t": 11.25,
    "at": {
     "part": "uplink_burst"
    },
    "color": "air"
-  },
-  {
-   "t": 13.6,
-   "at": {
-    "part": "detector"
-   },
-   "color": "key"
   }
  ],
  "beats": [
@@ -202,7 +214,7 @@
    "id": "hook",
    "t": [
     0.0,
-    3.5
+    3.0
    ],
    "shot_pose": "opening_real",
    "fill": 0.62,
@@ -218,7 +230,23 @@
      "dur": 0.7
     },
     {
+     "t": 0.5,
+     "kind": "tick"
+    },
+    {
      "t": 1.05,
+     "kind": "tick"
+    },
+    {
+     "t": 1.8,
+     "kind": "tick"
+    },
+    {
+     "t": 2.55,
+     "kind": "tick"
+    },
+    {
+     "t": 1.6,
      "kind": "tick"
     }
    ],
@@ -238,8 +266,8 @@
   {
    "id": "camera",
    "t": [
-    3.5,
-    7.0
+    3.0,
+    6.5
    ],
    "frame": {
     "parts": [
@@ -258,16 +286,21 @@
    },
    "sfx": [
     {
-     "t": 4.0,
+     "t": 3.0,
+     "kind": "whoosh",
+     "dur": 1.1
+    },
+    {
+     "t": 3.5,
      "kind": "tick"
     },
     {
-     "t": 5.2,
+     "t": 4.7,
      "kind": "whoosh",
      "dur": 1.0
     },
     {
-     "t": 6.4,
+     "t": 5.9,
      "kind": "tick"
     }
    ]
@@ -275,8 +308,8 @@
   {
    "id": "ai_screen",
    "t": [
-    7.0,
-    11.0
+    6.5,
+    9.7
    ],
    "frame": {
     "parts": [
@@ -294,20 +327,33 @@
    },
    "sfx": [
     {
-     "t": 7.15,
+     "t": 6.65,
      "kind": "tick"
     },
     {
-     "t": 8.8,
+     "t": 7.5,
+     "kind": "tick"
+    },
+    {
+     "t": 8.3,
      "kind": "snap"
+    },
+    {
+     "t": 9.0,
+     "kind": "tick"
+    },
+    {
+     "t": 9.3,
+     "kind": "whoosh",
+     "dur": 0.4
     }
    ]
   },
   {
    "id": "payoff",
    "t": [
-    11.0,
-    15.0
+    9.7,
+    13.0
    ],
    "fill": 0.62,
    "lens": false,
@@ -319,21 +365,25 @@
    },
    "sfx": [
     {
-     "t": 11.0,
+     "t": 9.7,
      "kind": "clack"
     },
     {
-     "t": 12.4,
+     "t": 10.5,
      "kind": "tick"
     },
     {
-     "t": 13.6,
+     "t": 11.0,
+     "kind": "pop"
+    },
+    {
+     "t": 11.6,
      "kind": "tick"
     },
     {
-     "t": 14.3,
+     "t": 12.3,
      "kind": "whoosh",
-     "dur": 0.7
+     "dur": 0.65
     }
    ],
    "shot_pose": "opening_real",
@@ -357,7 +407,15 @@
    "base_hz": 55,
    "level_db": -20
   },
-  "narration": false
+  "narration": false,
+  "beds": [
+   {
+    "kind": "whistle",
+    "var": "burst",
+    "mode": "level",
+    "gain_db": -12.0
+   }
+  ]
  },
  "localization": {
   "en": {
@@ -620,7 +678,8 @@
   "derived_from_photo": true,
   "edge_fit_key": [
    "detector"
-  ]
+  ],
+  "outline_lead_s": 0.2
  },
  "pinned_comment": "Would you have caught it? 📡 What should exams check next?",
  "firstComment": "Would you have caught it? 📡 What should exams check next?"

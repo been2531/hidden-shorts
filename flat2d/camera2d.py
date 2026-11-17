@@ -277,12 +277,27 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
     # (beat) boundaries, no scan wipe between shots unless a beat asks.
     shots = (story.get("camera") or {}).get("mode") == "shots"
     if shots:
+        # close-ups keep the stage lens (formula camera.lens_constant): no
+        # smaller ringed magnifier, a cut changes content, never the mask
+        if (story.get("camera") or {}).get("lens_constant", True):
+            for b in beats:
+                b.setdefault("lens", False)
         for b, bp in zip(beats, bps):
             push = float((b.get("params") or {}).get("push", (story.get("camera") or {}).get("push", 1.06)))
             b["_push"] = push
             bp["burst_s"] = 0.0
             bp["creep_zoom"] = math.log(push) / max(0.5, b["t"][1] - b["t"][0])
             bp["creep_orbit"] = 0.0
+    if real_open.ready(op_r) and "hand" not in (story.get("tracks") or {}) and \
+            "hand" in scene.by_id:
+        # the photo's hand stays as an ivory line through the peel, fades
+        # once the reveal settled (formula rules.transition), and returns for
+        # the reverse wipe so the loop seam keeps it
+        te = float(op_r.get("t1", 1.0)) + float(op_r.get("scan_s", scan_s))
+        hf = float(op_r.get("hand_fade_after_s", 0.45))
+        sb = float(op_r.get("scan_s", scan_s))
+        story.setdefault("tracks", {})["hand"] = [[0, 1], [te + hf, 1], [te + hf + 0.6, 0],
+                                                  [dur - sb - 0.5, 0], [dur - sb, 1], [dur, 1]]
     if real_open.ready(op_r):
         # "opening_real" camera keys frame the photo's real content (world bbox)
         from pathlib import Path as _P

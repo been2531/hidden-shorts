@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from ..common import DONE, FAILED, ROOT, Module, rel, mirror, now, run_dir
+from ..common import DONE, FAILED, PAUSED, ROOT, Module, rel, mirror, now, run_dir
 from .render import overrides_path, result_path, stage, story_hash
 
 
@@ -52,7 +52,8 @@ class QC(Module):
     version = 1
 
     def inputs(self, ctx):
-        return [result_path(ctx), fix_state_path(ctx)]
+        from .. import review as RV
+        return [result_path(ctx), fix_state_path(ctx), RV.score_path(ctx["ep"])]
 
     def outputs(self, ctx):
         return []
@@ -70,10 +71,35 @@ class QC(Module):
         if r["pass"]:
             if stg == "preview":
                 return {"state": DONE, "info": {"verdict": "preview_pass", "story_hash": sh}}
+            # independent review gate: automatic gates passed, but READY needs
+            # a recorded videoReview score >= min for THIS mp4 (hs_pipeline.review)
+            from .. import review as RV
+            rq = ctx["cfg"].get("review") or {}
+            if rq.get("enabled", True):
+                min_s = float(rq.get("min_score", RV.MIN_SCORE))
+                rec = RV.recorded(ctx["ep"], Path(r["mp4"]))
+                if rec is None:
+                    req_p = RV.request_path(ctx["ep"])
+                    old = json.loads(req_p.read_text()) if req_p.exists() else {}
+                    if old.get("sha256") != RV.sha256(Path(r["mp4"])):
+                        RV.make_request(ctx["ep"], Path(r["mp4"]), sh, min_s)
+                        mirror([RV.review_dir(ctx["ep"]) / "contact_sheet.png", RV.review_dir(ctx["ep"]) / "audio.png"],
+                               ctx["cfg"], "pipeline")
+                    return {"state": PAUSED, "why": ["awaiting independent videoReview score >= %.0f" % min_s],
+                            "needs": {"who": "ai", "what": "videoReview", "request": rel(req_p),
+                                      "record": f"python3 -m hs_pipeline.review {ctx['ep']} --score X --by videoReview"},
+                            "info": {"verdict": "review_pending", "story_hash": sh, "mp4": r["mp4"]},
+                            "wake_reason": "review pending " + RV.sha256(Path(r["mp4"]))[:10]}
+                if rec["score"] < min_s:
+                    return {"state": FAILED, "why": [f"qc: episode review score {rec['score']:.1f} < {min_s:.1f}: {rec.get('notes', '')}"[:400]],
+                            "needs": {"who": "ai", "what": "root-cause fix from review notes", "review": rel(RV.score_path(ctx["ep"]))},
+                            "info": {"verdict": "review_failed", "story_hash": sh, "mp4": r["mp4"]},
+                            "wake_reason": "review failed " + rec["sha256"][:10]}
             ready = ROOT / "out" / ctx["ep"] / "READY.json"
             meta = write_publish_meta(ctx, r["mp4"])
             ready.write_text(json.dumps({"ep": ctx["ep"], "mp4": r["mp4"], "meta": rel(meta),
-                                         "qa_pass": True, "t": now(), "metrics": r.get("metrics")}, indent=1, default=str))
+                                         "qa_pass": True, "t": now(), "metrics": r.get("metrics"),
+                                         "review": RV.recorded(ctx["ep"], Path(r["mp4"])) if rq.get("enabled", True) else None}, indent=1, default=str))
             mirror([Path(r["mp4"]), ready], ctx["cfg"], "pipeline")
             return {"state": DONE, "outputs": [ready, meta], "info": {"verdict": "ready", "story_hash": sh, "mp4": r["mp4"]}}
         story = ctx["story"]()

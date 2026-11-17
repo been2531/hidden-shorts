@@ -277,7 +277,7 @@ class Scene:
             out.append({"id": p["id"], "style": p.get("style", "metal"), "geo": geo, "opacity": op,
                         "z": p.get("z", 0), "fluid": p.get("fluid"), "color": col, "stroke": p.get("stroke"),
                         "surface": p.get("surface"), "level": v.get(p.get("clip_below_var")) if p.get("clip_below_var") else None,
-                        "glow": p.get("glow", p.get("style") == "key"), "head": head,
+                        "glow": p.get("glow", p.get("style") == "key"), "glow_gain": float(p.get("glow_gain", 1.0)), "head": head,
                         "impact": p.get("impact"), "impact_on": float(v.get((p.get("impact") or {}).get("var", "_"), 0.0))})
         return out
 

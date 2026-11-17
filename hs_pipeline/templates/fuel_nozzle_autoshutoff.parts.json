@@ -634,10 +634,11 @@
     "path": "M 572 612 Q 635 584 698 612"
    },
    "stroke": {
-    "w": 7,
+    "w": 9,
     "color": "key"
    },
-   "glow": true
+   "glow": true,
+   "glow_gain": 2.6
   },
   {
    "id": "v_front",
