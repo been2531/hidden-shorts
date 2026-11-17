@@ -107,7 +107,7 @@ def lens_need(fbs, W, H):
 
 
 def _key_box(beat, t):
-    ks = beat["cam_keys"]
+    ks = [[k[0], beat.get("_real_box") if isinstance(k[1], str) else k[1]] + list(k[2:]) for k in beat["cam_keys"]]
     if t is None or t <= ks[0][0]:
         return [float(x) for x in ks[0][1]]
     for a, b in zip(ks, ks[1:]):
@@ -135,7 +135,13 @@ def hermite_keys(keys, t):
             if (m - a) * (b - m) <= 0:
                 out.append(0.0)
             else:
-                out.append((b - a) / (keys[k + 1][0] - keys[k - 1][0]))
+                # Fritsch-Carlson limit: tangent <= 3x the smaller neighbouring
+                # secant, so a long fast segment never overshoots a short slow one
+                d0 = (m - a) / (keys[k][0] - keys[k - 1][0])
+                d1 = (b - m) / (keys[k + 1][0] - keys[k][0])
+                tg = (b - a) / (keys[k + 1][0] - keys[k - 1][0])
+                lim = 3.0 * min(abs(d0), abs(d1))
+                out.append(max(-lim, min(lim, tg)))
         return out
     for k in range(n - 1):
         t0, t1 = keys[k][0], keys[k + 1][0]
@@ -220,6 +226,15 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
     beats = story["beats"]
     scan_s = float(((style or {}).get("scan") or {}).get("dur_s", 0.55))
     bps = [beat_params(story, b) for b in beats]
+    op_r = real_open.spec(story)
+    if real_open.ready(op_r):
+        # "opening_real" camera keys frame the photo's real content (world bbox)
+        from pathlib import Path as _P
+        q = real_open.photo_quad_world(op_r, real_open.photo_size(op_r, _P(__file__).resolve().parents[1]))
+        rb = [min(x for x, _ in q), min(y for _, y in q), max(x for x, _ in q), max(y for _, y in q)]
+        for b in beats:
+            if any(isinstance(k[1], str) for k in b.get("cam_keys") or []):
+                b["_real_box"] = rb
     # Authored pose per beat: framed on the state at its settle point.
     starts = []
     for b, bp in zip(beats, bps):
@@ -241,6 +256,15 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
         if b.get("cam_keys"):
             kp = []
             for k in b["cam_keys"]:
+                if k[1] == "opening_real":
+                    # first key derived FROM the registered photo (2D fitted to the photo)
+                    from pathlib import Path as _P
+                    opr = real_open.spec(story)
+                    pwh = real_open.photo_size(opr, _P(__file__).resolve().parents[1])
+                    cx, cy, z = real_open.opening_pose(opr, pwh, W, H, ww, wide_lens_r(0.15, bp))
+                    z *= float(k[2]) if len(k) > 2 else 1.0
+                    kp.append((float(k[0]), (cx, cy, math.log(z))))
+                    continue
                 bpk = {**bp, "fill_aim": float(k[2]) if len(k) > 2 else bp["fill_aim"]}
                 cx, cy, z = frame_pose(scene, story, {**b, "frame": k[1], "lens": False, "cam_keys": None}, bpk,
                                        vars_at(story, k[0]), W, H)
@@ -317,7 +341,7 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
             fr["scan"] = round(smootherstep((t - t0) / scan_s), 5)
             fr["vars_prev"] = vars_at(story, t0 - 1e-4)
         if real_open.ready(op_real):
-            rw = real_open.wipe_at(op_real, t, scan_s)
+            rw = real_open.wipe_at(op_real, t, scan_s, dur)
             if rw is not None:
                 fr["real"] = round(rw, 5)
         fr["focus_box"] = box_screen(pose, focus_bbox(scene, b, v, t), W, H, ww)

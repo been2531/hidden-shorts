@@ -95,3 +95,22 @@ the teal scan line peels it top → bottom into the same-framing cutaway.
   photoreal still generated to the 2D reference framing.
 * Authoring: the hook's first `cam_keys` pose must be the photo framing and
   hold (creep) until `t1 + scan` before diving to the cause.
+
+### Fitting the 2D to the photo (camera key from the photo)
+
+* `cam_keys` entries `[t, "opening_real", zoom_mul?]` derive the camera pose
+  from the photo fit (`real_open.opening_pose`): the photo's real-content
+  `crop` (letterbox removed) covers the visible stage lens, centred on
+  `focus_px`. The photo is never warped; the 2D is fitted to it.
+* Anchors carry a name and role: `"key"` (object being peeled, fitted and
+  gated) or `"ref"` (context such as the filler face, reported only). The
+  gate lists every failing key anchor with its residual.
+* `"fit": "scale_translate"` keeps the photo upright (pure camera fit);
+  `"similarity"` also rotates the photo.
+* `loop_back` (default on): the last scan duration re-covers the 2D with the
+  photo, so the last frame equals frame 0.
+* Camera keys use a monotone (Fritsch-Carlson limited) Hermite: no zoom
+  overshoot between a slow hold key and a fast dive key.
+* Dissolve-assisted wipe: not enabled. A principled bound would be ~1/3 of
+  the object's body thickness (crossfaded contours inside the object read as
+  a morph, about 0.045 W here); hs_102's generated photo exceeds even that (0.069 W).

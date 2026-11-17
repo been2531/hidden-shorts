@@ -957,31 +957,135 @@
  "version": 2,
  "opening_real": {
   "media": null,
-  "pending": "no CC0/no-login side-view match: Commons candidates are 3/4 perspective (measured anchor residual 0.070 W > 0.015); Pexels/Pixabay block non-browser fetch. Needs a photoreal still registered to the 2D frame (see docs/2d_mode.md 'Real opening').",
+  "pending": "registration fails: best fit (similarity) key-anchor residual 0.069 W > 0.015 (body_top_front 0.069, body_bottom_front 0.064, body_back_top 0.042, spout_exit 0.030); the 2D housing proportions differ from the photo nozzle (taller head, slimmer handle, spout exits on the handle line, short guard). Not loosened. Fix = redraw 2D housing to the photo or regenerate the photo to the 2D pose.",
+  "candidate": {
+   "media": "assets/real/hs102_opening_real_gen.jpg",
+   "license": "owner-commissioned AI-generated photoreal (own asset, Grok Bot image tool)",
+   "url": "own-generated (2026-11-17)",
+   "crop": [
+    0,
+    280,
+    720,
+    1000
+   ],
+   "fit": "similarity",
+   "focus_px": [
+    380,
+    600
+   ],
+   "anchors": [
+    [
+     [
+      185,
+      535
+     ],
+     [
+      118,
+      517
+     ],
+     "hose_joint",
+     "key"
+    ],
+    [
+     [
+      455,
+      452
+     ],
+     [
+      690,
+      362
+     ],
+     "body_top_front",
+     "key"
+    ],
+    [
+     [
+      515,
+      540
+     ],
+     [
+      772,
+      428
+     ],
+     "spout_exit",
+     "key"
+    ],
+    [
+     [
+      190,
+      502
+     ],
+     [
+      112,
+      404
+     ],
+     "body_back_top",
+     "key"
+    ],
+    [
+     [
+      420,
+      640
+     ],
+     [
+      700,
+      666
+     ],
+     "body_bottom_front",
+     "key"
+    ],
+    [
+     [
+      560,
+      560
+     ],
+     [
+      860,
+      470
+     ],
+     "spout_mid",
+     "key"
+    ],
+    [
+     [
+      395,
+      632
+     ],
+     [
+      730,
+      664
+     ],
+     "lever_front",
+     "ref"
+    ],
+    [
+     [
+      605,
+      598
+     ],
+     [
+      897,
+      708
+     ],
+     "filler_mouth",
+     "ref"
+    ]
+   ],
+   "t1": 0.9,
+   "measured": {
+    "similarity_max_key_w": 0.069,
+    "scale_translate_max_key_w": 0.092,
+    "affine_max_key_w": 0.066,
+    "lever_front_ref_w": 0.134,
+    "filler_mouth_ref_w": 0.159
+   }
+  },
   "license": null,
   "url": null,
   "crop": null,
   "flip": false,
-  "anchors_world": {
-   "hose_junction": [
-    118,
-    517
-   ],
-   "spout_collar": [
-    772,
-    428
-   ],
-   "body_top_front": [
-    690,
-    362
-   ],
-   "lever_pivot": [
-    635,
-    715
-   ]
-  },
   "anchors": [],
-  "t1": 1.0,
+  "t1": 0.9,
   "max_resid_w": 0.015
  }
 }

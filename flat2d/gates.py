@@ -27,6 +27,12 @@ def plan_gates_2d(story, scene, plan, style, W, H, line_scale=1.0, cfg=None, fin
     frames = plan["frames"]
     ww = scene.world[0]
     f0 = frames[0]
+    # With a registered real opening, frame 0 is the photo (recognition); the
+    # cause/hook checks apply to the first 2D frame after the peel instead.
+    t_real = 0.0
+    if (story.get("opening_real") or {}).get("media"):
+        f0 = next((f for f in frames if f.get("real") is None), frames[0])
+        t_real = f0["t"]
     pose0 = f0["pose"]
     b0 = story["beats"][0]["id"]
     # 1. principle visible at frame 0
@@ -148,16 +154,16 @@ def plan_gates_2d(story, scene, plan, style, W, H, line_scale=1.0, cfg=None, fin
         elif fastest > cfg["flow_max_frac"] * W:
             why.append(f"qc: beat {bi} {b['id']} flow strobe {fastest / W:.4f} > {cfg['flow_max_frac']:.4f} W/frame")
     # 4. hook event early
-    ht = float((story.get("principle") or {}).get("hook_event_t", 99))
+    ht = float((story.get("principle") or {}).get("hook_event_t", 99)) - t_real
     if ht > cfg["hook_event_max_s"]:
         why.append(f"qc: beat 0 {b0} hook event late {ht:.2f} > {cfg['hook_event_max_s']:.2f} s")
     changed = [k for k in f0["vars"] if any(abs(f["vars"].get(k, 0) - f0["vars"][k]) > 1e-3
-                                              for f in frames if f["t"] <= cfg["hook_event_max_s"])]
+                                              for f in frames if t_real <= f["t"] <= t_real + cfg["hook_event_max_s"])]
     if not changed:
         why.append(f"qc: beat 0 {b0} hook event late no state change by {cfg['hook_event_max_s']:.2f} s")
     # 5. loop state
     fl = frames[-1]
-    bad = [k for k in f0["vars"] if abs(fl["vars"].get(k, 0) - f0["vars"][k]) > 1e-3]
+    bad = [k for k in frames[0]["vars"] if abs(fl["vars"].get(k, 0) - frames[0]["vars"][k]) > 1e-3]
     if bad:
         why.append(f"qc: episode loop state mismatch {','.join(bad)}")
     # 5b. part snap: a moving part may not jump > snap_max W in one frame as a
@@ -229,11 +235,13 @@ def _real_gates(story, scene, plan, style, W, H, final, root, rows, warn):
     # alignment: anchor residual at the moment the peel starts (screen px / W)
     t1 = float(op.get("t1", 1.0))
     fw = min(frames, key=lambda f: abs(f["t"] - t1))
-    res = real_open.resid_frac(op, pw, fw["pose"], W, ww)
+    res, table = real_open.resid_frac(op, pw, fw["pose"], W, ww)
     lim = float(op.get("max_resid_w", 0.015))
     rows["opening_real_resid_w"] = round(res, 4)
+    rows["opening_real_anchors"] = table
     if res > lim:
-        why.append(f"qc: beat 0 {b0} opening real misaligned {res:.3f} > {lim:.3f} W")
+        bad = ",".join(f"{n}={v:.3f}" for n, (v, role) in table.items() if role == "key" and v > lim)
+        why.append(f"qc: beat 0 {b0} opening real misaligned {res:.3f} > {lim:.3f} W ({bad})")
     # coverage: while visible, the photo crop covers the visible lens area
     quad = real_open.photo_quad_world(op, (pw, ph))
     gap = 0
