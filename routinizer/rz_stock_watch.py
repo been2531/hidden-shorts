@@ -74,8 +74,15 @@ def qc_reply(text):
     return r
 
 
-def intent_url(text):
-    return "https://x.com/intent/tweet?text=" + urllib.parse.quote(text or "", safe="")
+def intent_url(text, reply=False):
+    text = text or ""
+    if reply:
+        first, _, rest = text.partition("\n")
+        tid = first.strip()
+        if tid.isdigit():
+            return ("https://x.com/intent/tweet?in_reply_to=" + tid + "&text="
+                    + urllib.parse.quote(rest.strip(), safe=""))
+    return "https://x.com/intent/tweet?text=" + urllib.parse.quote(text, safe="")
 
 
 def load_watchlist(path=None):
@@ -563,10 +570,16 @@ def send_xpost_item(it, dry=False, notify=None, siblings=None):
         it["sent"] = True
         it["qc_failed"] = True
         return {"qc_failed": True, "reasons": it.get("qc_reasons")}
-    url = intent_url(it.get("text") or "")
+    is_reply = str(it.get("slot") or "").startswith("reply_")
+    url = intent_url(it.get("text") or "", reply=is_reply)
+    body = it.get("text") or ""
+    if is_reply:
+        first, _, rest = body.partition("\n")
+        if first.strip().isdigit():
+            body = rest.strip()
     item = {"status": NT.OK, "title": "X 업로드", "bot": "Routinizer", "action": "X 업로드",
             "result": xpost_label(it.get("slot"), siblings or [it]),
-            "summary": it.get("summary") or xpost_first_sentence(it.get("text") or ""),
+            "summary": it.get("summary") or xpost_first_sentence(body),
             "link": url, "kind": "x_intent", "immediate": True}
     r = (notify or NT.notify)(item, dry_run=dry)
     it["sent"] = True

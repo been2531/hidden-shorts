@@ -342,6 +342,35 @@ class T(unittest.TestCase):
         self.assertFalse(any(l.get("kind") == "filing" and l.get("accession") == "0000000000-26-000555" for l in new_lines))
 
 
+    def test_reply_intent_url_in_reply_to(self):
+        """reply_ slots whose first line is a tweet ID -> ?in_reply_to=ID&text=<rest>."""
+        import urllib.parse as up
+        u = self.SW.intent_url("1857000000000000001\nSecond line here #x", reply=True)
+        self.assertTrue(u.startswith("https://x.com/intent/tweet?in_reply_to=1857000000000000001&text="))
+        q = up.parse_qs(up.urlparse(u).query)
+        self.assertEqual(q["in_reply_to"], ["1857000000000000001"])
+        self.assertEqual(q["text"], ["Second line here #x"])
+        # no numeric first line -> plain text intent, whole body kept
+        u2 = self.SW.intent_url("Not an id\nbody", reply=True)
+        self.assertTrue(u2.startswith("https://x.com/intent/tweet?text="))
+        self.assertNotIn("in_reply_to", u2)
+        self.assertEqual(up.parse_qs(up.urlparse(u2).query)["text"], ["Not an id\nbody"])
+        # original posts never get in_reply_to even with a numeric first line
+        u3 = self.SW.intent_url("123\nbody")
+        self.assertNotIn("in_reply_to", u3)
+
+    def test_send_reply_slot_uses_in_reply_to_and_body_summary(self):
+        got = []
+        it = {"slot": "reply_1", "qc_ok": True, "text": "1857000000000000002\nFirst sentence. More."}
+        self.SW.send_xpost_item(it, notify=lambda item, dry_run=False: got.append(item) or {"ok": True},
+                                siblings=[it])
+        self.assertIn("in_reply_to=1857000000000000002", got[0]["link"])
+        self.assertNotIn("1857000000000000002", got[0]["summary"])
+        it2 = {"slot": "post_1", "qc_ok": True, "text": "1857000000000000003\nbody"}
+        got2 = []
+        self.SW.send_xpost_item(it2, notify=lambda item, dry_run=False: got2.append(item) or {"ok": True},
+                                siblings=[it2])
+        self.assertNotIn("in_reply_to", got2[0]["link"])
 
 
 if __name__ == "__main__":
