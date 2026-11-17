@@ -75,6 +75,10 @@ class Trace2D(Module):
             sp.write_text(new)
         mirror(self.outputs(ctx), ctx["cfg"], "pipeline")
         info = {"edge_fit": ef, "silhouette_iou": r["report"]["silhouette_iou"], "notes": r["report"]["notes"]}
+        shp = r["report"].get("shape_class")
+        if shp and (shp["iou_icon"] < shp["iou_icon_min"] or shp["solidity"] < shp["solidity_min"]):
+            bad.append("shape_class")
+            ef = {**ef, "shape_class": shp}
         if bad:
             return {"state": FAILED, "why": [f"edge misfit {b}: {ef.get(b)}" for b in bad], "info": info,
                     "needs": {"who": "ai", "what": "template/hints: housing does not follow the photo"},

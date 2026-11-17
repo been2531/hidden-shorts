@@ -67,6 +67,47 @@ def object_mask(img: Image.Image, crop, lum_max=70, sat_max=40):
     return obj, mate, skin
 
 
+def object_mask_full(img: Image.Image, crop, obj, skin, iters=6):
+    """Whole object incl. its highlights (the dark mask misses lit plastic):
+    GrabCut seeded with the dark mask as sure/probable object, far pixels as
+    background and the occluder (hand) as background -- the hand is never
+    part of the object; what it hides is reconstructed from the template
+    prior, not traced.  Largest component, holes filled."""
+    import cv2
+    from scipy import ndimage as nd
+    a = np.asarray(img.convert("RGB").crop(tuple(crop)))
+    m = np.full(obj.shape, cv2.GC_PR_BGD, np.uint8)
+    dist = nd.distance_transform_edt(~obj)
+    m[dist < 15] = cv2.GC_PR_FGD
+    m[nd.binary_erosion(obj, iterations=3)] = cv2.GC_FGD
+    m[dist > 70] = cv2.GC_BGD
+    m[nd.binary_dilation(skin, iterations=2)] = cv2.GC_BGD
+    cv2.setRNGSeed(7)
+    bg, fg = np.zeros((1, 65), np.float64), np.zeros((1, 65), np.float64)
+    cv2.grabCut(cv2.cvtColor(a, cv2.COLOR_RGB2BGR), m, None, bg, fg, iters, cv2.GC_INIT_WITH_MASK)
+    seg = (m == cv2.GC_FGD) | (m == cv2.GC_PR_FGD)
+    lab, n = nd.label(seg)
+    if n == 0:
+        return obj
+    sz = nd.sum(seg, lab, range(1, n + 1))
+    return nd.binary_fill_holes(lab == (1 + int(np.argmax(sz))))
+
+
+def prior_fit(x, data, conf, prior, lam=0.03, mu=40.0):
+    """Edge reconstruction with a shape prior: minimise
+         sum_conf (y-d)^2 + lam*sum (y-prior)^2 + mu*sum (y'')^2
+    Visible columns follow the photo, hidden ones follow the template prior,
+    and the curvature penalty keeps the whole edge smooth (no ridge)."""
+    from scipy import sparse
+    from scipy.sparse.linalg import spsolve
+    n = len(x)
+    w = conf.astype(float)
+    D = sparse.diags([np.ones(n - 2), -2 * np.ones(n - 2), np.ones(n - 2)], [0, 1, 2], shape=(n - 2, n))
+    A = sparse.diags(w + lam) + mu * (D.T @ D)
+    b = w * np.nan_to_num(data) + lam * prior
+    return spsolve(A.tocsc(), b)
+
+
 def runs(col, gap=3, min_len=3):
     ys = np.where(col)[0]
     if not len(ys):
@@ -197,14 +238,22 @@ def trace(photo: Path, template_name: str, out_dir: Path, hints: dict | None = N
     crop = (hints or {}).get("crop") or content_crop(img)
     obj, mate, skin = object_mask(img, crop, **(hints or {}).get("mask", {}))
     feats, notes = tpl.measure(obj, mate, skin, (hints or {}).get("features"))
-    res = tpl.build(feats, crop, ROOT, hints or {}, obj=obj, skin=skin)
+    full = object_mask_full(img, crop, obj, skin)
+    res = tpl.build(feats, crop, ROOT, hints or {}, obj=obj, skin=skin, full=full)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "parts.json").write_text(json.dumps(res["parts"], indent=1))
     iou = silhouette_iou(out_dir / "parts.json", res["map"], obj, skin, tpl.SILHOUETTE)
-    edge_fit = outline_fit(out_dir / "parts.json", res["map"], obj, skin, tpl.EDGE_FIT_PARTS)
+    edge_fit = outline_fit(out_dir / "parts.json", res["map"], full, skin, tpl.EDGE_FIT_PARTS)   # whole-object mask
+    shape = None
+    if hasattr(tpl, "shape_class"):
+        from flat2d.scene import Scene as _S
+        _sc = _S(out_dir / "parts.json")
+        _g = next(i for i in _sc.items(_sc.defaults) if i["id"] == "body")["geo"][0][0]
+        shape = {**tpl.shape_class(_g), **getattr(tpl, "SHAPE_MIN", {})}
     report = {"photo": str(Path(photo).resolve().relative_to(ROOT)) if ROOT in Path(photo).resolve().parents else str(photo), "template": template_name, "crop": crop, "features_px": feats,
               "notes": notes + res.get("notes", []), "map": res["map"], "holdout": res.get("holdout"),
-              "mask_px": int(obj.sum()), "mate_px": int(mate.sum()), "silhouette_iou": iou, "edge_fit": edge_fit}
+              "mask_px": int(obj.sum()), "mate_px": int(mate.sum()), "silhouette_iou": iou, "edge_fit": edge_fit,
+              "shape_class": shape}
     (out_dir / "trace_report.json").write_text(json.dumps(report, indent=1))
     return {"parts": out_dir / "parts.json", "report": report, "opening_real": res["opening_real"]}
 

@@ -156,61 +156,111 @@ def _poly_path(pts, close=True):
     return d + (" Z" if close else "")
 
 
-def _outline(obj, skin, feats):
-    """Housing silhouette (crop px): upper envelope joint -> spout exit with
-    hand-occluded columns bridged, front edge down to the head's lower front,
-    underside back along the handle bottom."""
+# Shape class of a side-on automatic nozzle housing (unit bbox, y down):
+# low cylindrical handle at the rear, tall rounded head forward, collar and
+# spout exit at handle height.  Used as the silhouette PRIOR for hidden edges
+# and by the shape-class gate (a blob or a ridge cannot pass).
+ICON = [(0.0, 0.28), (0.38, 0.28), (0.47, 0.05), (0.55, 0.0), (0.72, 0.02), (0.86, 0.30), (0.96, 0.45),
+        (1.0, 0.52), (1.0, 0.60), (0.88, 0.88), (0.76, 1.0), (0.62, 0.82), (0.40, 0.63), (0.0, 0.63)]
+
+
+# shape-class limits (gate): ICON IoU after bbox normalisation and solidity.
+# Calibrated: smooth photo-derived housing 0.875/0.755; the v3 hand-ridge
+# outline 0.761 (fails); an ellipse/blob 0.649 (fails).
+SHAPE_MIN = {"iou_icon_min": 0.80, "solidity_min": 0.70}
+
+
+def _outline(obj, skin, feats, full=None):
+    """Housing silhouette (crop px).  Top edge: the WHOLE-object mask (incl.
+    highlights, hand = background) where the edge is visible; where the hand
+    hides it, the template prior (handle top parallel to the handle bottom,
+    rounded shoulder up to the visible crown) fills in; a curvature-penalised
+    fit joins both (no ridge, no hand bumps).  Front + underside: centripetal
+    Catmull-Rom through measured points.  Real corners stay sharp (listed)."""
+    from scipy import ndimage as nd
+    from scipy.interpolate import PchipInterpolator
+    from hs_pipeline.trace_2d import catmull_rom, prior_fit
+    m = full if full is not None else obj
     xj, ex = int(feats["hose_joint"][0]), int(feats["spout_exit"][0])
-    H = obj.shape[0]
-    top = {}
-    occl = []
-    for x in range(xj, ex):
-        c = obj[:, x]
+    bt, bb = feats["body_back_top"], feats["body_back_bottom"]
+    hbt = feats.get("handle_bottom") or (bt[0] + 80, bb[1])
+    hid = nd.binary_dilation(skin, iterations=10)
+    xs = np.arange(xj + 6, ex + 1)
+    d = np.full(len(xs), np.nan)
+    conf = np.zeros(len(xs), bool)
+    for i, x in enumerate(xs):
+        c = m[:, x]
         if not c.any():
             continue
         y = int(np.argmax(c))
-        above = skin[max(0, y - 60):y + 2, x].any()   # knuckles can leave a gap above hidden housing
-        if above:
-            occl.append(x)
-        else:
-            top[x] = y
-    # upper hull of the visible top points: a hand can only HIDE housing, so
-    # the occluded span is bridged by the hull (never by the hand's outline)
-    pts_ = sorted((x, y) for x, y in top.items())
-    pts_ = [(xj + 6, float(feats["body_back_top"][1]))] + pts_
-    hull = []
-    for p_ in pts_:
-        while len(hull) >= 2 and ((hull[-1][0] - hull[-2][0]) * (p_[1] - hull[-2][1]) -
-                                  (hull[-1][1] - hull[-2][1]) * (p_[0] - hull[-2][0])) <= 0:
-            hull.pop()
-        hull.append(p_)
-    hx = np.array([p_[0] for p_ in hull], float)
-    hy = np.array([p_[1] for p_ in hull], float)
-    prof = []
-    for x in range(xj + 6, ex):
-        if x in top:
-            prof.append((x, float(top[x])))          # visible: the real silhouette (keeps the neck concavity)
-        else:
-            prof.append((x, float(np.interp(x, hx, hy))))   # occluded: hull bridge
-    hb, hf = feats["head_bottom_front"], feats["head_front_lower"]
-    bb = feats["body_back_bottom"][1]
-    # top: C2 smoothing spline of the column profile (no polygon facets);
-    # front + underside: centripetal Catmull-Rom through the measured points.
-    # Real corners (back top/bottom, spout collar) stay sharp and are listed.
-    from hs_pipeline.trace_2d import smooth_profile, catmull_rom
-    sp = smooth_profile(prof)
-    xs = np.arange(xj + 6, ex + 0.01, 0.25)
-    top_c = [tuple(feats["body_back_top"])] + [(float(x), float(sp(x))) for x in xs]
+        d[i] = y
+        conf[i] = not hid[max(0, y - 25):y + 12, max(0, x - 16):x + 17].any()   # hand beside OR above: edge not observable
+    # handle top prior: parallel to the handle bottom, one handle-thickness up
+    slope = (hbt[1] - bb[1]) / max(1.0, hbt[0] - bb[0])
+    thick = bb[1] - bt[1]
+    hy = lambda x: bb[1] + slope * (x - bb[0]) - thick   # noqa: E731
+    # first visible crown point (clearly above the handle line)
+    crown = [i for i in range(len(xs)) if conf[i] and d[i] < hy(xs[i]) - 0.25 * thick]
+    pr = np.array([hy(x) for x in xs], float)
+    if crown:
+        i0 = crown[0]
+        rise = hy(xs[i0]) - d[i0]
+        xn = max(xs[0] + 2, xs[i0] - 0.6 * rise)        # rounded shoulder (template: head back rises ~60 deg)
+        knots_x = [xs[0], xn, xs[i0]] + [xs[k] for k in range(i0 + 1, len(xs)) if conf[k]][::6]
+        knots_y = [hy(xs[0]), hy(xn), d[i0]] + [d[k] for k in range(i0 + 1, len(xs)) if conf[k]][::6]
+        kx, ky = np.array(knots_x, float), np.array(knots_y, float)
+        keep = np.r_[True, np.diff(kx) > 0]
+        pr = PchipInterpolator(kx[keep], ky[keep], extrapolate=True)(xs)
+    # handle columns left of the shoulder are trusted only if they agree with the cylinder prior
+    y = prior_fit(xs.astype(float), d, conf & ~np.isnan(d), pr)
     sx, sy = feats["spout_exit"]
-    collar = top_c[-1]                     # head front-top: the collar steps down to the spout exit (real edge)
+    top_c = [tuple(bt)] + [(float(a), float(b)) for a, b in zip(xs, y)]
+    collar = top_c[-1]
     top_c.append((float(sx), float(sy)))
-    front = catmull_rom([(ex, sy + 12), tuple(hf), tuple(hb), (hb[0] - 40, bb + 10), (xj + 6, bb)], n_per=40)
+    hb, hf = feats["head_bottom_front"], feats["head_front_lower"]
+    front = catmull_rom([(ex, sy + 12), tuple(hf), tuple(hb), (hb[0] - 40, bb[1] + 10), (xj + 6, bb[1])], n_per=40)
     pts = top_c + front
-    corners = [tuple(feats["body_back_top"]), collar, (float(sx), float(sy)), (ex, sy + 12), (xj + 6, bb)]
-    return pts, len(occl), corners
+    corners = [tuple(bt), collar, (float(sx), float(sy)), (ex, sy + 12), (xj + 6, bb[1])]
+    return pts, int((~conf).sum()), corners
 
 
-def build(feats, crop, root: Path, hints: dict, obj=None, skin=None) -> dict:
+def shape_class(pts, icon=None):
+    """Silhouette shape metrics vs the template class (crop or world coords):
+    iou_icon   IoU with ICON after normalising both to the unit bbox
+    solidity   area / convex-hull area (a ridge of bumps or a dented blob drops)
+    roughness  perimeter / perimeter of a Gaussian-smoothed copy (jaggedness)."""
+    from PIL import Image, ImageDraw as _D
+    from scipy import ndimage as nd
+    from scipy.spatial import ConvexHull
+    P = np.asarray(pts, float)
+    x0, y0 = P.min(0)
+    x1, y1 = P.max(0)
+    U = (P - [x0, y0]) / [max(1e-6, x1 - x0), max(1e-6, y1 - y0)]
+    N = 400
+
+    def rast(Q):
+        im = Image.new("L", (N, N), 0)
+        _D.Draw(im).polygon([(qx * (N - 1), qy * (N - 1)) for qx, qy in Q], fill=1)
+        return np.asarray(im, bool)
+    a, b = rast(U), rast(icon or ICON)
+    iou = float((a & b).sum() / max(1, (a | b).sum()))
+    def area(Q):
+        q = np.asarray(Q)
+        return 0.5 * abs(np.dot(q[:, 0], np.roll(q[:, 1], 1)) - np.dot(q[:, 1], np.roll(q[:, 0], 1)))
+    hull = ConvexHull(U)
+    solidity = float(area(U) / max(1e-9, hull.volume))
+    per = float(np.hypot(*np.diff(np.vstack([U, U[:1]]), axis=0).T).sum())
+    # resample uniformly then smooth (sigma ~2 % of the outline length)
+    L = np.r_[0, np.cumsum(np.hypot(*np.diff(np.vstack([U, U[:1]]), axis=0).T))]
+    t = np.linspace(0, L[-1], 1000, endpoint=False)
+    Uc = np.vstack([U, U[:1]])
+    R = np.c_[np.interp(t, L, Uc[:, 0]), np.interp(t, L, Uc[:, 1])]
+    Sm = np.c_[nd.gaussian_filter1d(R[:, 0], 20, mode="wrap"), nd.gaussian_filter1d(R[:, 1], 20, mode="wrap")]
+    per_s = float(np.hypot(*np.diff(np.vstack([Sm, Sm[:1]]), axis=0).T).sum())
+    return {"iou_icon": round(iou, 3), "solidity": round(solidity, 3), "roughness": round(per / max(1e-9, per_s), 3)}
+
+
+def build(feats, crop, root: Path, hints: dict, obj=None, skin=None, full=None) -> dict:
     from flat2d.scene import parse_path, offset_line, resample
     canon = json.loads(CANON.read_text())
     s = float(hints.get("scale", 1.4))
@@ -292,7 +342,7 @@ def build(feats, crop, root: Path, hints: dict, obj=None, skin=None) -> dict:
         elif pid == "body":
             if obj is not None:
                 from hs_pipeline.trace_2d import resample_arc, screen_step_world
-                pts, n_occ, corners = _outline(obj, skin, feats)
+                pts, n_occ, corners = _outline(obj, skin, feats, full)
                 step = screen_step_world(hints)
                 wc = [W(c) for c in corners]
                 # resample each corner-to-corner run separately so corners stay exact

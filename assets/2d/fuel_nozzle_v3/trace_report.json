@@ -69,7 +69,7 @@
   "hose_joint x from ferrule thin-zone end (26 thin cols)",
   "HINT hose_joint [186, 243] handle_half 40.0 (auto measure unreliable: metal ferrule + guard merge)",
   "185 object columns partly occluded by skin (hand); upper envelope bridged there",
-  "body outline traced from the photo mask: smoothing spline + Catmull-Rom, 2802 pts at 0.46 world step, 143 hand-occluded cols bridged"
+  "body outline traced from the photo mask: smoothing spline + Catmull-Rom, 2893 pts at 0.46 world step, 159 hand-occluded cols bridged"
  ],
  "map": {
   "s": 1.4,
@@ -81,23 +81,30 @@
  "holdout": [],
  "mask_px": 49702,
  "mate_px": 25195,
- "silhouette_iou": 0.522,
+ "silhouette_iou": 0.4679,
  "edge_fit": {
   "guard": {
-   "n": 269,
+   "n": 154,
    "occluded": 0,
-   "seam": 99,
-   "p50_w": 0.007,
-   "p90_w": 0.0184,
-   "within_tol": 0.792
+   "seam": 214,
+   "p50_w": 0.0058,
+   "p90_w": 0.0151,
+   "within_tol": 0.87
   },
   "body": {
-   "n": 215,
-   "occluded": 117,
-   "seam": 100,
-   "p50_w": 0.0014,
-   "p90_w": 0.0063,
-   "within_tol": 0.967
+   "n": 129,
+   "occluded": 105,
+   "seam": 212,
+   "p50_w": 0.0,
+   "p90_w": 0.0072,
+   "within_tol": 1.0
   }
+ },
+ "shape_class": {
+  "iou_icon": 0.875,
+  "solidity": 0.755,
+  "roughness": 1.072,
+  "iou_icon_min": 0.8,
+  "solidity_min": 0.7
  }
 }

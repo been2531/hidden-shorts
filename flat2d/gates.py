@@ -308,6 +308,17 @@ def _real_gates(story, scene, plan, style, W, H, final, root, rows, warn):
         tr = Path(root) / op["trace_report"]
         if tr.exists():
             ef = json.loads(tr.read_text()).get("edge_fit")
+    shp = None
+    if op.get("trace_report") and root is not None and (Path(root) / op["trace_report"]).exists():
+        shp = json.loads((Path(root) / op["trace_report"]).read_text()).get("shape_class")
+    shp = op.get("shape_class", shp)
+    if shp:
+        rows["opening_real_shape_class"] = shp
+        if shp["iou_icon"] < shp.get("iou_icon_min", 0.8) or shp["solidity"] < shp.get("solidity_min", 0.7):
+            why.append(f"qc: beat 0 {b0} silhouette not the mechanism's shape class: iou {shp['iou_icon']} "
+                       f"(min {shp.get('iou_icon_min', 0.8)}), solidity {shp['solidity']} (min {shp.get('solidity_min', 0.7)})")
+    elif op.get("derived_from_photo"):
+        why.append(f"qc: beat 0 {b0} silhouette shape class missing (derived 2D needs a class check)")
     if ef is not None:
         rows["opening_real_edge_fit"] = ef
         for pid in op.get("edge_fit_key", ["body"]):
