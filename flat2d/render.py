@@ -362,8 +362,6 @@ class Renderer:
         self.real_upscale = {"mag": round(mag, 2), "k": k, "method": "lanczos+unsharp(r=0.6k,60%,t2)"}
         return up, k
 
-    OUTLINE_STYLES = ("cut", "rubber")
-
     def outline_layer(self, frame, alpha=1.0):
         """Ivory strokes of the housing silhouette parts (+ the hand line) at
         output size, RGBA - drawn over the opening photo before the peel."""
@@ -374,8 +372,12 @@ class Renderer:
         wpx = self.lw(self.st["line_px"])
         v = dict(frame["vars"])
         v["hand"] = 1.0
+        op = self.real[0]
+        # only parts registered to the photo (traced housing + the hand), never
+        # the schematic-only parts that have no counterpart in the photo
+        keep = set(op.get("outline_parts") or op.get("edge_fit_key") or ()) | {"hand"}
         for it in self.sc.items(v, hide=tuple(frame.get("hide") or ())):
-            if it["style"] not in self.OUTLINE_STYLES and it["id"] != "hand":
+            if it["id"] not in keep:
                 continue
             for g, c in it["geo"]:
                 pts = self.P(g, T)

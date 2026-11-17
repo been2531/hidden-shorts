@@ -78,6 +78,11 @@ class QC(Module):
             if rq.get("enabled", True):
                 min_s = float(rq.get("min_score", RV.MIN_SCORE))
                 rec = RV.recorded(ctx["ep"], Path(r["mp4"]))
+                if rec is None or rec["score"] < min_s:
+                    # an older READY (previous render) must not survive a new, unreviewed mp4
+                    old_ready = ROOT / "out" / ctx["ep"] / "READY.json"
+                    if old_ready.exists():
+                        old_ready.replace(old_ready.with_name("READY.superseded.json"))
                 if rec is None:
                     req_p = RV.request_path(ctx["ep"])
                     old = json.loads(req_p.read_text()) if req_p.exists() else {}

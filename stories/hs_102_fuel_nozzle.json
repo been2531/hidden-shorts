@@ -836,6 +836,12 @@
   "scan_ease": "sine",
   "loop_back": true,
   "outline_lead_s": 0.2,
-  "hand_fade_after_s": 0.45
+  "hand_fade_after_s": 0.45,
+  "outline_parts": [
+   "body",
+   "guard",
+   "spout",
+   "hose"
+  ]
  }
 }

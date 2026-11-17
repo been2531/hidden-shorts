@@ -95,8 +95,15 @@ def audio_plot(mp4: Path, out: Path, sr: int = 22050) -> dict:
         spec.append(np.abs(np.fft.rfft(seg * np.hanning(win))))
     S = np.log1p(np.array(spec))
     flux = np.r_[0, np.maximum(0, np.diff(S, axis=0)).sum(1)]
-    thr = np.median(flux) + 2.5 * flux.std()
-    on = [i for i in range(1, nfr - 1) if flux[i] > thr and flux[i] >= flux[i - 1] and flux[i] >= flux[i + 1]]
+    # transient = local peak standing well above its own 0.5 s neighbourhood
+    # (a global threshold misses SFX that sit on a loud bed)
+    on = []
+    for i in range(1, nfr - 1):
+        lo, hi = max(0, i - 25), min(nfr, i + 26)
+        base = float(np.median(flux[lo:hi]))
+        if flux[i] == flux[max(0, i - 5):i + 6].max() and flux[i] - base > max(30.0, 1.0 * base):
+            if not on or i - on[-1] > 8:
+                on.append(i)
     t = np.arange(nfr) / 100.0
     quiet = rms < -45
     sil, run0 = [], None

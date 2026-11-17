@@ -231,8 +231,10 @@ def test_review_gate_blocks_ready_until_score():
         ctx = {"ep": "ep_r", "force_stage": "final", "spec": {}, "cfg": _cfg(), "story": lambda: {"beats": [{"id": "a"}]}}
         rp = C.run_dir("ep_r") / "render_final.json"
         rp.write_text(json.dumps({"pass": True, "story_hash": "h1", "mp4": str(mp4), "why": []}))
+        (d / "out/ep_r/READY.json").write_text("{}")         # stale READY of an older render
         r = C.run_module(Q.QC(), ctx)
         assert r["state"] == C.PAUSED and r["info"]["verdict"] == "review_pending", r
+        assert (d / "out/ep_r/READY.superseded.json").exists()
         req = json.loads(RV.request_path("ep_r").read_text())
         assert req["sha256"] == RV.sha256(mp4) and req["min_score"] == 7
         assert (d / req["contact_sheet"]).exists() and (d / req["audio_plot"]).exists()
