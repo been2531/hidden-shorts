@@ -182,10 +182,16 @@ def _outline(obj, skin, feats, full=None):
     from hs_pipeline.trace_2d import catmull_rom, prior_fit
     m = full if full is not None else obj
     xj, ex = int(feats["hose_joint"][0]), int(feats["spout_exit"][0])
+    # The head's front-top ends at the concave head/collar junction
+    # (body_top_front); right of it the mask top is the collar / spout /
+    # filler ring, not the housing: the fit stops there and the collar edge
+    # runs straight to the spout exit (declared corner, never smoothed over).
+    btf = feats.get("body_top_front")
+    xe = int(btf[0]) if btf is not None and xj + 40 < btf[0] < ex else ex
     bt, bb = feats["body_back_top"], feats["body_back_bottom"]
     hbt = feats.get("handle_bottom") or (bt[0] + 80, bb[1])
     hid = nd.binary_dilation(skin, iterations=10)
-    xs = np.arange(xj + 6, ex + 1)
+    xs = np.arange(xj + 6, xe + 1)
     d = np.full(len(xs), np.nan)
     conf = np.zeros(len(xs), bool)
     for i, x in enumerate(xs):
@@ -211,8 +217,14 @@ def _outline(obj, skin, feats, full=None):
         kx, ky = np.array(knots_x, float), np.array(knots_y, float)
         keep = np.r_[True, np.diff(kx) > 0]
         pr = PchipInterpolator(kx[keep], ky[keep], extrapolate=True)(xs)
+    if xe != ex:   # the junction itself is measured: pin the end of the fit to it
+        d[-4:] = float(btf[1])
+        conf[-4:] = True
+        pr[-4:] = float(btf[1])
     # handle columns left of the shoulder are trusted only if they agree with the cylinder prior
     y = prior_fit(xs.astype(float), d, conf & ~np.isnan(d), pr)
+    if xe != ex:
+        y[-1] = float(btf[1])
     sx, sy = feats["spout_exit"]
     top_c = [tuple(bt)] + [(float(a), float(b)) for a, b in zip(xs, y)]
     collar = top_c[-1]

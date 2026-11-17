@@ -20,6 +20,10 @@ from .scene import Scene
 from . import real_open
 
 
+def clamp(x, a, b):
+    return max(a, min(b, x))
+
+
 def _ease(name, x, attack=0.12):
     x = min(1.0, max(0.0, x))
     if name == "step":
@@ -268,6 +272,17 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
     scan_s = float(((style or {}).get("scan") or {}).get("dur_s", 0.55))
     bps = [beat_params(story, b) for b in beats]
     op_r = real_open.spec(story)
+    # "shots" camera (HS formula, brand/hs_formula.json rules.camera): <= 4
+    # shots, each ONE slow single-direction push-in, hard cuts only at shot
+    # (beat) boundaries, no scan wipe between shots unless a beat asks.
+    shots = (story.get("camera") or {}).get("mode") == "shots"
+    if shots:
+        for b, bp in zip(beats, bps):
+            push = float((b.get("params") or {}).get("push", (story.get("camera") or {}).get("push", 1.06)))
+            b["_push"] = push
+            bp["burst_s"] = 0.0
+            bp["creep_zoom"] = math.log(push) / max(0.5, b["t"][1] - b["t"][0])
+            bp["creep_orbit"] = 0.0
     if real_open.ready(op_r):
         # "opening_real" camera keys frame the photo's real content (world bbox)
         from pathlib import Path as _P
@@ -288,6 +303,13 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
     for b, bp in zip(beats, bps):
         ts = b["t"][0] + (bp["burst_s"] if b is not beats[0] else 0.0)
         starts.append(frame_pose(scene, story, b, bp, vars_at(story, min(ts, b["t"][1] - 1e-3)), W, H))
+    if shots:
+        for bi, (b, bp) in enumerate(zip(beats, bps)):
+            if b.get("shot_pose") == "opening_real" and real_open.ready(op_r):
+                from pathlib import Path as _P
+                pwh = real_open.photo_size(op_r, _P(__file__).resolve().parents[1])
+                cx, cy, z = real_open.opening_pose(op_r, pwh, W, H, ww, wide_lens_r(0.15, bp))
+                starts[bi] = (cx, cy, z)
     lens_b = []
     for b, bp, p in zip(beats, bps, starts):
         wide = wide_lens_r(0.15, bp)
@@ -325,6 +347,8 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
     hold = lb["t"][1] - lb["t"][0] - lbp["burst_s"]
     p0 = starts[0]
     starts[-1] = (p0[0] - lbp["creep_orbit"] * 4.0 * hold, p0[1], p0[2] / math.exp(lbp["creep_zoom"] * hold))
+    if shots:
+        lens_b[-1] = lens_b[0]   # the payoff shot ends ON frame 0's framing (loop)
 
     # Burst anchor = the new focus centre: it travels a straight screen path
     # while zoom changes, so the new focus never leaves the frame mid-burst.
@@ -333,7 +357,19 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
         fb0 = focus_bbox(scene, b, vars_at(story, b["t"][0] + 0.7))
         anchors.append(((fb0[0] + fb0[2]) / 2, (fb0[1] + fb0[3]) / 2))
 
+    def shot_pose(bi, t):
+        b = beats[bi]
+        u = clamp((t - b["t"][0]) / max(1e-6, b["t"][1] - b["t"][0] - 1.0 / fps), 0.0, 1.0)
+        u = 0.5 - 0.5 * math.cos(math.pi * u)      # gentle in/out, still monotone
+        if bi == len(beats) - 1:
+            u = clamp((t - b["t"][0]) / max(1e-6, b["t"][1] - b["t"][0] - 1.0 / fps), 0.0, 1.0)
+            u = math.sin(0.5 * math.pi * u)        # land on pose 0 with zero speed only at the end
+        cx, cy, z = starts[bi]
+        return (cx, cy, z * math.exp(math.log(b["_push"]) * u))
+
     def creep_pose(bi, t):
+        if shots:
+            return shot_pose(bi, t)
         if bi in key_poses:
             cx, cy, lz = hermite_keys(key_poses[bi], t)
             return (cx, cy, math.exp(lz))
@@ -362,7 +398,11 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
         b, bp = beats[bi], bps[bi]
         t0 = b["t"][0]
         phase, w = "creep", 1.0
-        if bi > 0 and t < t0 + bp["burst_s"]:
+        if shots:
+            pose = creep_pose(bi, t)
+            lens = (LENS_CX, LENS_CY) + lens_b[bi]
+            phase = "shot"
+        elif bi > 0 and t < t0 + bp["burst_s"]:
             a = creep_pose(bi - 1, t0)
             c = starts[bi]
             ease = bp["ease"]
@@ -384,12 +424,14 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
               "pose": [round(x, 5) for x in pose],
               "cam": {"eye": [pose[0], pose[1], ww / pose[2]], "target": [pose[0], pose[1], 0.0], "fov": 30.0},
               "vars": v}
-        wipe = b.get("wipe", bi > 0)
+        if shots and bi > 0 and i == int(math.ceil(t0 * fps - 1e-6)):
+            fr["cut"] = True          # hard cut: continuity gates are exempt here
+        wipe = b.get("wipe", bi > 0 and not shots)
         if wipe and bi > 0 and t < t0 + scan_s:
             fr["scan"] = round(smootherstep((t - t0) / scan_s), 5)
             fr["vars_prev"] = vars_at(story, t0 - 1e-4)
         if real_open.ready(op_real):
-            rw = real_open.wipe_at(op_real, t, scan_s, dur)
+            rw = real_open.wipe_at(op_real, t, float(op_real.get("scan_s", scan_s)), dur)
             if rw is not None:
                 fr["real"] = round(rw, 5)
         fr["focus_box"] = box_screen(pose, focus_bbox(scene, b, v, t), W, H, ww)
@@ -416,6 +458,13 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
         fr["flow_d"] = {k: round(x, 3) for k, x in flow_d.items()}
         fr["parts"] = {"state": v, "flow": fr["flow_d"]}
         frames.append(fr)
-    return {"width": W, "height": H, "fps": fps, "n": n, "duration_s": dur, "frames": frames,
+    # Orphan fragments (a part clipped by the lens down to a loose line, not
+    # attached to anything visible) are hidden for the whole beat/shot.
+    from .visibility import beat_hide
+    bh = beat_hide(scene, frames, W, H)
+    for fr in frames:
+        if bh.get(fr["beat"]):
+            fr["hide"] = bh[fr["beat"]]
+    return {"width": W, "height": H, "fps": fps, "n": n, "duration_s": dur, "frames": frames, "beat_hide": bh,
             "mode": "2d", "world": list(scene.world), "beat_poses": [list(p) for p in starts],
             "beat_lens": [list(x) for x in lens_b]}

@@ -38,6 +38,19 @@ def validate_story(st: dict) -> list[str]:
         why.append("principle needs parts, chain, one_line")
     if not st.get("beats"):
         why.append("story has no beats")
+    # HS shorts formula (brand/hs_formula.json): title + question-first hook
+    # are checked at story time, before any planning or render.
+    import re
+    from flat2d.formula import gate, load_formula
+    F = load_formula()
+    g = gate(F, "title")
+    title = ((st.get("localization") or {}).get("en") or {}).get("title", "")
+    core = re.sub(r"[\U0001F000-\U0001FFFF\u2600-\u27BF\uFE0F\s]+$", "", title)
+    if not re.match(g["pattern"], core) or len(title) > g["max_chars"]:
+        why.append(f"formula: en title {title!r} must match '<Object>: Why/How ...' (<= {g['max_chars']} chars)")
+    hk = st.get("hook") or {}
+    if hk.get("pattern", "question_first") == "question_first" and not str(hk.get("text", "")).strip().endswith("?"):
+        why.append("formula: question_first hook text must be a question")
     return why
 
 

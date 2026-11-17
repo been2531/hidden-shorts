@@ -94,14 +94,17 @@ def wipe_at(op, t, scan_s, dur=None):
     With "loop_back" (default) the last scan_s seconds re-cover the 2D with
     the photo (reverse peel), so the last frame equals frame 0."""
     t1 = float(op.get("t1", 1.0))
+    # "sine" keeps the scan line visibly travelling for most of scan_s
+    # (smootherstep spends ~half of it nearly still at the ends).
+    ease = (lambda u: 0.5 - 0.5 * math.cos(math.pi * u)) if op.get("scan_ease") == "sine" else \
+        (lambda u: u * u * u * (u * (u * 6 - 15) + 10))
     if dur and op.get("loop_back", True) and t >= dur - scan_s - 1.0 / 30:
         u = min(1.0, max(0.0, (dur - 1.0 / 30 - t) / scan_s))
-        return u * u * u * (u * (u * 6 - 15) + 10)
+        return ease(u)
     if t < t1:
         return 0.0
     if t < t1 + scan_s:
-        u = (t - t1) / scan_s
-        return u * u * u * (u * (u * 6 - 15) + 10)
+        return ease((t - t1) / scan_s)
     return None
 
 

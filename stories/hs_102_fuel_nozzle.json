@@ -25,239 +25,137 @@
  },
  "principle": {
   "parts": [
-   "tip_hole"
+   "diaphragm"
   ],
+  "hook_part": "diaphragm",
   "chain": [
    [
     "tip_hole",
-    2.12
+    4.5
    ],
    [
     "diaphragm",
-    3.4
+    7.6
+   ],
+   [
+    "poppet",
+    9.2
    ]
   ],
+  "payoff_t": 9.8,
+  "hook_event_t": 1.0,
   "one_line": "Fuel covers a tiny air hole at the spout tip; the venturi's suction then pulls a diaphragm that trips the latch and the spring slams the valve shut.",
-  "hook_event_t": 2.12,
-  "note": "v3: frame 0 is the REAL photo (recognition), the scan peels it into the photo-derived cutaway, the camera dives to the spout tip (cause) and follows the vacuum front to the diaphragm."
+  "note": "v4 (HS formula): question-first hook - frame 0 is the real photo at the click-off (CLACK), the scan peels it by 0.95 s onto the diaphragm still glowing red and the flow stopping; then ONE causal chain in order with dwell over 3 more shots."
  },
  "camera": {
-  "burst_s": 0.7,
-  "ease": "snap",
-  "creep_zoom": 0.02,
-  "creep_orbit": 0.0
+  "mode": "shots",
+  "push": 1.06
  },
  "hook": {
-  "text": "No electronics",
+  "text": "Why did it stop?",
   "t": [
-   0.1,
-   2.6
-  ]
+   0.0,
+   2.8
+  ],
+  "pattern": "question_first",
+  "slot_y": 0.135
  },
  "tracks": {
   "level": [
    [
-    0.0,
-    900
-   ],
-   [
-    1.8,
-    900
-   ],
-   [
-    2.3,
-    866,
-    "linear"
-   ],
-   [
-    4.5,
+    0,
     866
    ],
    [
-    4.5,
-    905,
-    "step"
-   ],
-   [
-    6.8,
-    905
-   ],
-   [
-    6.8,
-    866,
-    "step"
-   ],
-   [
-    9.4,
+    3.0,
     866
    ],
    [
-    9.4,
-    930,
-    "step"
-   ],
-   [
-    9.6813,
-    930
-   ],
-   [
-    11.3687,
-    866,
-    "linear"
-   ],
-   [
-    12.4,
-    866
-   ],
-   [
-    12.4,
+    3.0,
     900,
     "step"
+   ],
+   [
+    4.0,
+    900
+   ],
+   [
+    4.6,
+    866,
+    "linear"
+   ],
+   [
+    14.95,
+    866
    ]
   ],
   "air": [
    [
-    0.0,
-    1
-   ],
-   [
-    1.95,
-    1
-   ],
-   [
-    2.15,
-    0
-   ],
-   [
-    4.5,
-    0
-   ],
-   [
-    4.5,
-    1,
-    "step"
-   ],
-   [
-    6.8,
-    1
-   ],
-   [
-    6.8,
     0,
-    "step"
-   ],
-   [
-    9.4,
     0
    ],
    [
-    9.4,
+    3.0,
+    0
+   ],
+   [
+    3.0,
     1,
     "step"
    ],
    [
-    10.4781,
+    4.35,
     1
    ],
    [
-    10.8531,
-    0
+    4.55,
+    0,
+    "smootherstep"
    ],
    [
-    12.4,
+    14.95,
     0
-   ],
-   [
-    12.4,
-    1,
-    "step"
    ]
   ],
   "vfront": [
    [
-    0.0,
-    0
-   ],
-   [
-    2.15,
-    0
-   ],
-   [
-    3.25,
-    1,
-    "smootherstep"
-   ],
-   [
-    4.5,
+    0,
     1
    ],
    [
-    4.5,
+    3.0,
+    1
+   ],
+   [
+    3.0,
     0,
     "step"
    ],
    [
-    6.8,
+    5.5,
     0
    ],
    [
-    6.8,
-    0.7,
-    "step"
-   ],
-   [
-    7.4067,
+    6.9,
     1,
     "smootherstep"
    ],
    [
-    9.4,
+    14.95,
     1
-   ],
-   [
-    9.4,
-    0,
-    "step"
-   ],
-   [
-    10.8531,
-    0
-   ],
-   [
-    11.275,
-    1,
-    "smootherstep"
-   ],
-   [
-    12.4,
-    1
-   ],
-   [
-    12.4,
-    0,
-    "step"
    ]
   ],
   "vac": [
    [
-    0.0,
-    0
-   ],
-   [
-    3.15,
-    0
-   ],
-   [
-    3.45,
-    1,
-    "snap"
-   ],
-   [
-    4.5,
+    0,
     1
    ],
    [
-    4.5,
+    3.0,
+    1
+   ],
+   [
+    3.0,
     0,
     "step"
    ],
@@ -266,272 +164,179 @@
     0
    ],
    [
-    7.95,
+    8.0,
     1,
     "smootherstep"
    ],
    [
-    9.4,
+    14.95,
     1
-   ],
-   [
-    9.4,
-    0,
-    "step"
-   ],
-   [
-    11.2281,
-    0
-   ],
-   [
-    11.4156,
-    1,
-    "snap"
-   ],
-   [
-    12.4,
-    1
-   ],
-   [
-    12.4,
-    0,
-    "step"
    ]
   ],
   "unlatch": [
    [
-    0.0,
+    0,
     0
    ],
    [
-    3.42,
+    0.12,
     0
    ],
    [
-    3.6,
+    0.22,
     1,
     "smootherstep"
    ],
    [
-    4.5,
+    3.0,
     1
    ],
    [
-    4.5,
+    3.0,
     0,
     "step"
    ],
    [
-    7.95,
+    8.4,
     0
    ],
    [
-    8.15,
+    8.6,
     1,
     "smootherstep"
    ],
    [
-    9.4,
+    14.95,
     1
    ],
    [
-    9.4,
-    0,
-    "step"
-   ],
-   [
-    11.3875,
-    0
-   ],
-   [
-    11.4906,
-    1,
-    "snap"
-   ],
-   [
-    12.4,
-    1
-   ],
-   [
-    12.4,
+    14.95,
     0,
     "step"
    ]
   ],
   "trip": [
    [
-    0.0,
+    0,
     0
    ],
    [
-    3.48,
+    0.18,
     0
    ],
    [
-    3.92,
+    0.7,
     1,
     "smootherstep"
    ],
    [
-    4.5,
+    3.0,
     1
    ],
    [
-    4.5,
+    3.0,
     0,
     "step"
    ],
    [
-    8.15,
+    8.6,
     0
    ],
    [
-    8.55,
+    8.9,
     1,
     "smootherstep"
    ],
    [
-    9.4,
+    14.95,
     1
    ],
    [
-    9.4,
-    0,
-    "step"
-   ],
-   [
-    11.4437,
-    0
-   ],
-   [
-    11.6313,
-    1,
-    "snap"
-   ],
-   [
-    12.4,
-    1
-   ],
-   [
-    12.4,
+    14.95,
     0,
     "step"
    ]
   ],
   "open": [
    [
-    0.0,
+    0,
     1
    ],
    [
-    3.58,
+    0.3,
     1
    ],
    [
-    3.94,
+    1.1,
     0,
     "smootherstep"
    ],
    [
-    4.5,
+    3.0,
     0
    ],
    [
-    4.5,
+    3.0,
     1,
     "step"
    ],
    [
-    8.5,
+    9.0,
     1
    ],
    [
-    8.95,
+    9.4,
     0,
     "smootherstep"
    ],
    [
-    9.4,
+    14.95,
     0
    ],
    [
-    9.4,
-    1,
-    "step"
-   ],
-   [
-    11.5375,
-    1
-   ],
-   [
-    11.6875,
-    0,
-    "snap"
-   ],
-   [
-    12.4,
-    0
-   ],
-   [
-    12.4,
+    14.95,
     1,
     "step"
    ]
   ],
   "flow": [
    [
-    0.0,
+    0,
     1
    ],
    [
-    3.65,
+    0.4,
     1
    ],
    [
-    3.9,
-    0
-   ],
-   [
-    4.5,
-    0
-   ],
-   [
-    4.5,
-    1,
-    "step"
-   ],
-   [
-    8.6,
-    1
-   ],
-   [
-    9.0,
+    1.3,
     0,
     "smootherstep"
    ],
    [
-    9.4,
+    3.0,
     0
    ],
    [
-    9.4,
+    3.0,
     1,
     "step"
    ],
    [
-    11.6031,
+    9.1,
     1
    ],
    [
-    11.8375,
+    9.8,
+    0,
+    "smootherstep"
+   ],
+   [
+    14.95,
     0
    ],
    [
-    12.4,
-    0
-   ],
-   [
-    12.4,
+    14.95,
     1,
     "step"
    ]
@@ -539,53 +344,74 @@
  },
  "pings": [
   {
-   "t": 2.12,
-   "at": {
-    "part": "tip_hole"
-   },
-   "color": "air"
-  },
-  {
-   "t": 3.35,
+   "t": 1.0,
    "at": {
     "part": "diaphragm"
    },
    "color": "key"
   },
   {
-   "t": 3.92,
+   "t": 2.0,
    "at": {
     "part": "poppet"
    },
    "color": "fuel"
   },
   {
-   "t": 7.95,
-   "at": {
-    "part": "diaphragm"
-   },
-   "color": "key"
-  },
-  {
-   "t": 10.853,
+   "t": 4.5,
    "at": {
     "part": "tip_hole"
    },
    "color": "air"
   },
   {
-   "t": 11.369,
+   "t": 7.6,
    "at": {
     "part": "diaphragm"
    },
    "color": "key"
   },
   {
-   "t": 11.65,
+   "t": 9.2,
    "at": {
     "part": "poppet"
    },
    "color": "fuel"
+  },
+  {
+   "t": 10.2,
+   "at": {
+    "part": "diaphragm"
+   },
+   "color": "key"
+  },
+  {
+   "t": 11.6,
+   "at": {
+    "part": "tip_hole"
+   },
+   "color": "air"
+  },
+  {
+   "t": 12.4,
+   "at": {
+    "part": "diaphragm"
+   },
+   "color": "key"
+  },
+  {
+   "t": 13.2,
+   "at": {
+    "part": "poppet"
+   },
+   "color": "fuel"
+  },
+  {
+   "t": 14.0,
+   "at": {
+    "part": "diaphragm"
+   },
+   "color": "key"
   }
  ],
  "beats": [
@@ -593,186 +419,86 @@
    "id": "hook",
    "t": [
     0.0,
-    4.5
+    3.0
    ],
-   "cam_keys": [
-    [
-     0.0,
-     "opening_real",
-     1.0
-    ],
-    [
-     1.45,
-     "opening_real",
-     1.03
-    ],
-    [
-     2.0,
-     {
-      "parts": [
-       "tip_hole"
-      ],
-      "pad": 48
-     },
-     0.62
-    ],
-    [
-     2.15,
-     {
-      "parts": [
-       "tip_hole"
-      ],
-      "pad": 46
-     },
-     0.64
-    ],
-    [
-     2.5,
-     {
-      "along": "v_front",
-      "u": 0.25,
-      "size": 150
-     },
-     0.62
-    ],
-    [
-     2.8,
-     {
-      "along": "v_front",
-      "u": 0.5,
-      "size": 150
-     },
-     0.62
-    ],
-    [
-     3.05,
-     {
-      "along": "v_front",
-      "u": 0.72,
-      "size": 150
-     },
-     0.62
-    ],
-    [
-     3.4,
-     {
-      "parts": [
-       "c_chamber"
-      ],
-      "pad": 40
-     },
-     0.62
-    ],
-    [
-     3.9,
-     {
-      "parts": [
-       "c_chamber",
-       "plunger",
-       "pivot"
-      ],
-      "pad": 50
-     },
-     0.66
-    ],
-    [
-     4.5,
-     {
-      "parts": [
-       "body",
-       "spout",
-       "tank"
-      ],
-      "pad": 10
-     },
-     0.8
-    ]
-   ],
+   "shot_pose": "opening_real",
    "fill": 0.62,
+   "lens": false,
    "sfx": [
     {
-     "t": 0.9,
-     "kind": "whoosh"
+     "t": 0.15,
+     "kind": "clack"
     },
     {
-     "t": 1.5,
-     "kind": "servo",
-     "dur": 0.6
+     "t": 0.3,
+     "kind": "whoosh",
+     "dur": 0.7
     },
     {
-     "t": 2.12,
+     "t": 1.0,
      "kind": "tick"
     },
     {
-     "t": 2.2,
-     "kind": "whoosh"
-    },
-    {
-     "t": 3.35,
-     "kind": "snap"
-    },
-    {
-     "t": 3.58,
-     "kind": "latch"
-    },
-    {
-     "t": 3.9,
-     "kind": "clunk"
+     "t": 2.0,
+     "kind": "tick"
     }
    ],
+   "frame": "opening_real",
    "params": {
-    "snap_attack_s": 0.08
+    "push": 1.03
    }
   },
   {
-   "id": "venturi",
+   "id": "air_hole",
    "t": [
-    4.5,
-    6.8
+    3.0,
+    7.0
    ],
-   "frame": {
-    "parts": [
-     "c_venturi",
-     "c_vac_pass"
-    ],
-    "pad": 22
-   },
+   "frame": [
+    560,
+    520,
+    880,
+    900
+   ],
    "fill": 0.66,
    "label": {
-    "text": "Venturi",
+    "text": "Air hole",
     "at": {
-     "part": "c_venturi",
-     "frac": [
-      0.45,
-      0.5
-     ]
+     "part": "tip_hole"
     }
    },
    "sfx": [
     {
-     "t": 4.5,
-     "kind": "whoosh"
+     "t": 3.05,
+     "kind": "hiss",
+     "dur": 1.4
     },
     {
-     "t": 4.854,
-     "kind": "servo",
-     "dur": 2.0
+     "t": 4.5,
+     "kind": "tick"
+    },
+    {
+     "t": 5.5,
+     "kind": "whoosh",
+     "dur": 1.4
     }
    ]
   },
   {
    "id": "diaphragm",
    "t": [
-    6.8,
-    9.4
+    7.0,
+    11.0
    ],
    "frame": {
     "parts": [
      "c_chamber",
-     "c_bore",
-     "plunger"
+     "plunger",
+     "pivot",
+     "poppet",
+     "c_upper"
     ],
-    "pad": 16
+    "pad": 20
    },
    "fill": 0.66,
    "label": {
@@ -783,88 +509,67 @@
    },
    "sfx": [
     {
-     "t": 6.8,
-     "kind": "whoosh"
-    },
-    {
-     "t": 7.9,
+     "t": 7.6,
      "kind": "snap"
     },
     {
-     "t": 8.15,
+     "t": 8.4,
      "kind": "latch"
     },
     {
-     "t": 8.55,
+     "t": 8.65,
+     "kind": "clack"
+    },
+    {
+     "t": 9.2,
      "kind": "clunk"
+    },
+    {
+     "t": 10.2,
+     "kind": "tick"
     }
    ]
   },
   {
    "id": "payoff",
    "t": [
-    9.4,
-    12.4
-   ],
-   "frame": {
-    "parts": [
-     "body",
-     "spout",
-     "tank"
-    ],
-    "pad": 10
-   },
-   "fill": 0.72,
-   "lens": false,
-   "sfx": [
-    {
-     "t": 9.4,
-     "kind": "whoosh"
-    },
-    {
-     "t": 9.775,
-     "kind": "servo",
-     "dur": 1.0
-    },
-    {
-     "t": 10.853,
-     "kind": "tick"
-    },
-    {
-     "t": 11.369,
-     "kind": "snap"
-    },
-    {
-     "t": 11.481,
-     "kind": "latch"
-    },
-    {
-     "t": 11.65,
-     "kind": "clunk"
-    }
-   ],
-   "params": {
-    "snap_attack_s": 0.08
-   }
-  },
-  {
-   "id": "loop",
-   "t": [
-    12.4,
+    11.0,
     15.0
    ],
    "frame": "opening_real",
    "fill": 0.62,
    "lens": false,
+   "label": {
+    "text": "No electronics",
+    "at": {
+     "part": "body",
+     "frac": [
+      0.45,
+      0.3
+     ]
+    }
+   },
    "sfx": [
     {
-     "t": 12.4,
-     "kind": "whoosh"
+     "t": 11.6,
+     "kind": "tick"
     },
     {
-     "t": 12.887,
-     "kind": "servo",
-     "dur": 2.4
+     "t": 12.4,
+     "kind": "tick"
+    },
+    {
+     "t": 13.2,
+     "kind": "tick"
+    },
+    {
+     "t": 14.0,
+     "kind": "tick"
+    },
+    {
+     "t": 14.3,
+     "kind": "whoosh",
+     "dur": 0.7
     }
    ]
   }
@@ -879,7 +584,7 @@
  },
  "localization": {
   "en": {
-   "title": "How the fuel nozzle knows your tank is full",
+   "title": "Fuel Nozzle: How It Knows Your Tank Is Full 🤔",
    "description": "No sensor, no chip. Fuel covers a tiny hole at the spout tip, suction pulls a diaphragm, and a spring slams the valve shut. #shorts #howitworks"
   },
   "hi": {
@@ -924,7 +629,7 @@
   {
    "text": "Shut-off is purely mechanical (no electronics): venturi suction, a diaphragm and a latch",
    "where": [
-    "hook",
+    "beat payoff label",
     "localization.*.description"
    ],
    "source": "us3757834",
@@ -933,7 +638,7 @@
   {
    "text": "Fuel flowing through a venturi pulls air through a small passage from the spout tip",
    "where": [
-    "beat venturi label"
+    "visual"
    ],
    "source": "us3757834",
    "quote": "A passage from this chamber to a point near the outlet end of the nozzle permits air to be drawn into the chamber as air is drawn out of it by a Venturi in the gasoline flow passage"
@@ -941,7 +646,7 @@
   {
    "text": "Liquid must cover the port at the spout tip for shut-off",
    "where": [
-    "beat tip label"
+    "beat air_hole label"
    ],
    "source": "opw_11a",
    "quote": "Liquid must cover the venturi port on the spout tip for shut off"
@@ -965,11 +670,10 @@
  ],
  "visual_notes": [
   "Schematic, not a specific product: the diaphragm chamber is drawn under the venturi for a short readable air path; real nozzles (OPW 11A etc.) put the cap on top.",
-  "v2 hook: one continuous camera move from the spout tip (cause) to the diaphragm (effect) to the wide shot; the purple front racing up the tube is a visual metaphor for the blocked air bleed letting the venturi's vacuum reach the diaphragm chamber (in reality the pressure drop is near-instant everywhere).",
-  "The shut-off is shown at real speed twice (hook at 2.2 s, payoff at 11.0 s) and once slowed down in the diaphragm beat.",
-  "State resets between beats are hidden by the signature scan wipe (resets, not physics)."
+  "The purple front racing up the tube is a visual metaphor for the blocked air bleed letting the venturi's vacuum reach the diaphragm chamber (in reality the pressure drop is near-instant everywhere).",
+  "v4: the shut-off is shown at real speed in the hook (under the click-off) and once in order with dwell (air hole -> purple front -> diaphragm -> latch -> poppet); state resets happen only on hard cuts or under the full photo (loop)."
  ],
- "version": 3,
+ "version": 4,
  "opening_real": {
   "crop": [
    0,
@@ -1032,8 +736,8 @@
      521.0
     ],
     [
-     654.6,
-     474.6
+     635.2,
+     514.2
     ],
     "body_top_front",
     "key"
@@ -1128,7 +832,7 @@
   "license": "owner-commissioned AI-generated photoreal (own asset, Grok Bot image tool)",
   "url": "own-generated (2026-11-17)",
   "backup": "store-ca49152d-d638-4eb6-a4e0-feb399d3dc80/backups/hiddensystems/real/hs102_opening_real_gen.jpg",
-  "t1": 0.9,
+  "t1": 0.3,
   "focus_px": [
    380,
    600
@@ -1140,6 +844,9 @@
   "derived_from_photo": true,
   "edge_fit_key": [
    "body"
-  ]
+  ],
+  "scan_s": 0.65,
+  "scan_ease": "sine",
+  "loop_back": true
  }
 }

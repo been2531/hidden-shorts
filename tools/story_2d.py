@@ -58,7 +58,8 @@ def build_labels_2d(story, plan, W, H, cfg: OverlayConfig, style):
     hook = story.get("hook")
     if hook and hook.get("text"):
         out.append({"id": "hook", "text": hook["text"].upper() if up else hook["text"], "t0": float(hook["t"][0]),
-                    "t1": float(hook["t"][1]), "title": True, "slot": 0, "slots": [(0.5, 0.10)]})
+                    "t1": float(hook["t"][1]), "title": True, "slot": 0,
+                    "slots": [(0.5, float(hook.get("slot_y", 0.135)))]})   # inside the formula safe top
     for bi, b in enumerate(story["beats"]):
         lab = b.get("label")
         if not lab:
@@ -145,9 +146,11 @@ def run_story_2d(story, story_path, out_dir, width=540, height=960, plan_only=Fa
     p2 = G2.plan_gates_2d(story, scene, plan, style, width, height, line_scale=line_scale, final=final, root=ROOT)
     lays, recs = build_labels_2d(story, plan, width, height, oc, style)
     lg = QC.label_gates(lays, recs, plan, width, height, qcc, oc)
-    log["plan_qc"], log["plan2d_qc"], log["label_qc"] = pg, p2, lg
+    from flat2d.formula import formula_gates
+    fq = formula_gates(story, scene, plan, lays, width, height)   # HS shorts formula, every episode
+    log["plan_qc"], log["plan2d_qc"], log["label_qc"], log["formula_qc"] = pg, p2, lg, fq
     log["labels"] = [{k: v for k, v in l.items() if k not in ("anchor", "avoid")} for l in lays]
-    why = list(pg["why"]) + list(p2["why"]) + list(lg["why"])
+    why = list(pg["why"]) + list(p2["why"]) + list(lg["why"]) + list(fq["why"])
     if why or plan_only:
         log["qa"] = {"pass": not why and not plan_only, "why": why, "stage": "plan"}
         log["steps"]["render"] = {"ok": False, "skipped": "plan gates failed" if why else "--plan-only"}

@@ -120,3 +120,69 @@ def test_outline_smoothness_gate():
     m2 = outline_smoothness(st, Scene(tp), plan)["body"]
     assert m2["facet_px"] > OUTLINE_MAX_SEG_PX, m2
     assert body.get("traced") and body.get("corners")
+
+
+def _plan_v4():
+    st, sc, sty = _load()
+    return st, sc, sty, plan_story_2d(st, sc, 540, 960, 30, style=sty)
+
+
+def test_shots_camera_hard_cuts_and_monotone_push():
+    """HS formula camera: <= 4 shots, cut only at beat starts, each shot one
+    single-direction push, the last shot lands exactly on frame 0's pose."""
+    from flat2d.formula import shots_of
+    st, sc, sty, plan = _plan_v4()
+    shots = shots_of(plan)
+    assert len(shots) == len(st["beats"]) <= 4
+    assert [round(a, 2) for a, _, _, _ in shots] == [b["t"][0] for b in st["beats"]]
+    for a, b, i0, i1 in shots:
+        z = [f["pose"][2] for f in plan["frames"][i0:i1]]
+        assert all(y >= x - 1e-9 for x, y in zip(z, z[1:]))
+    assert plan["frames"][-1]["pose"] == plan["frames"][0]["pose"]
+    assert plan["frames"][-1]["real"] == 0.0
+
+
+def test_formula_gates_pass_and_catch():
+    import copy
+    from overlay_qc.config import OverlayConfig
+    from tools.story_2d import build_labels_2d
+    from flat2d.formula import formula_gates
+    st, sc, sty, plan = _plan_v4()
+    lays, _ = build_labels_2d(st, plan, 540, 960, OverlayConfig(), sty)
+    g = formula_gates(st, sc, plan, lays, 540, 960)
+    assert g["ok"], g["why"]
+    assert g["rows"]["hook_event_s"] <= 0.5 and g["rows"]["principle_visible_s"] <= 1.2
+    bad = copy.deepcopy(st)
+    bad["hook"]["text"] = "No electronics"                 # not a question
+    bad["localization"]["en"]["title"] = "How the fuel nozzle knows your tank is full"
+    bad["beats"][0]["sfx"] = [e for e in bad["beats"][0]["sfx"] if e["t"] > 0.5]
+    bad["principle"]["chain"] = [["tip_hole", 4.5], ["diaphragm", 4.6], ["poppet", 10.9]]
+    why = " | ".join(formula_gates(bad, sc, plan, lays, 540, 960)["why"])
+    for k in ("question_first", "first sfx", "title", "chain tip_hole->diaphragm gap", "sfx missing"):
+        assert k in why, (k, why)
+    # a 1-frame zoom snap inside a shot breaks the single-direction push
+    p2 = copy.deepcopy(plan)
+    f = p2["frames"][150]
+    f["pose"] = [f["pose"][0], f["pose"][1], f["pose"][2] * 0.9]
+    why = " | ".join(formula_gates(st, sc, p2, lays, 540, 960)["why"])
+    assert "zoom direction changes" in why and "zoom rate" in why
+
+
+def test_orphan_fragment_hidden_and_gated():
+    """v3 at 3.4 s: the lens clipped the tank down to its top edge (a stray
+    white line).  The planner hides such orphans per shot; the gate fails one
+    that is still drawn."""
+    import copy
+    from flat2d.visibility import orphans, part_visibility
+    st, sc, sty, plan = _plan_v4()
+    hidden = {pid for v in plan["beat_hide"].values() for pid in v}
+    assert "tank" in hidden
+    for f in plan["frames"][::3]:
+        if f.get("real") is not None and f["real"] <= 1e-4:
+            continue
+        assert not orphans(part_visibility(sc, f, 540, 960, hide=tuple(f.get("hide") or ())), 540, 960)
+    p2 = copy.deepcopy(plan)
+    for f in p2["frames"]:
+        f.pop("hide", None)
+    g = plan_gates_2d(st, sc, p2, sty, 540, 960)
+    assert any("orphan line fragment tank" in w for w in g["why"]), g["why"]

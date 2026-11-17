@@ -1,0 +1,134 @@
+{
+ "name": "HS shorts formula",
+ "version": 1,
+ "date": "2026-11-17",
+ "note": "Distilled READ-ONLY from existing analyses (no new channel research). Every rule cites its source; flat2d gates enforce the 'gate' fields for every 2D episode (flat2d/formula.py).",
+ "sources": {
+  "pro_style": "/workspace/flipcut-archive/xshorts/pro_style_study.md (2026-10-16; 11 high-engagement explainer shorts, frame + cut analysis)",
+  "hookbench": "/workspace/legacy/hookbench/docs/market-shorts-study.md (KR market shorts: hook rate, 0.5-3 s visual change, loop)",
+  "naro": "/workspace/flipcut-archive/next6/NARO_SUCCESS_AND_BATCH5_PLAN.md (FlipCut breakout 12.6k views, 3.35% like rate: typography floor, counter-intuitive cross-section, tight pacing)",
+  "globeflip_qc": "/workspace/wt-v2core/ggt_template/QC_RULES.md + REFERENCE_COVERAGE.md (CAM_LOCKED_OR_SINGLE, monotone hold push, loop-rhyme camera, label safe area)",
+  "next6_loop": "/workspace/wt-v2core/next6/host/README_flags.md (loopEnd: last frame leads into frame 0)",
+  "hs_2d_study": "research/topics/2d_vs_3d_sustained_20261117.md (Know Art etc.: one moving idea, 11-21 s, why-title, light labels, loop-friendly motion)",
+  "hs_global": "research/topics/global_popularity_20261117.md (>=1M niche shorts: wordless loop hits 5-18 s; short literal titles, clear payoff, loops)",
+  "hs_backlog": "research/topics/backlog_by_product.md (title convention: keyword first, ends with emoji)",
+  "owner_1117": "owner direction 2026-11-17 (question-first hook, <=4 shots, chain with dwell, first 2 s top priority)"
+ },
+ "rules": {
+  "hook": {
+   "rule": "Open on the RESULT as a question: a visible + audible event in the first 0.5 s (e.g. click-off CLACK), hook text complete at frame 0-0.1 s, the principle part visible by 1.2 s; no slow establishing, no greeting.",
+   "gate": {
+    "event_by_s": 0.5,
+    "sfx_by_s": 0.5,
+    "text_by_s": 0.15,
+    "principle_visible_by_s": 1.2
+   },
+   "src": [
+    "hookbench (훅 패턴: 결과 먼저; 첫 프레임 훅 자막; 금지: 안녕하세요)",
+    "pro_style (headline complete at frame 0 = muted hook)",
+    "owner_1117"
+   ]
+  },
+  "rehook": {
+   "rule": "Something new every 2-3 s: a state change, a label, an SFX beat or a cut. Never more than 3 s without a new event.",
+   "gate": {
+    "max_gap_s": 3.0
+   },
+   "src": [
+    "hookbench (시각 변화 0.5~3초마다; 3초마다 화면·자막이 바뀐다)",
+    "pro_style (2-3 s per visual)"
+   ]
+  },
+  "camera": {
+   "rule": "<= 4 shots per 15 s, hard cuts only at shot boundaries, each shot one slow single-direction push-in (no whips, punch-ins, zoom bursts).",
+   "gate": {
+    "max_shots": 4,
+    "min_shot_s": 2.5,
+    "push_max_ratio": 1.25,
+    "max_zoom_rate_per_s": 0.12
+   },
+   "src": [
+    "pro_style (mostly hard cuts; no whips, no zoom punches; slow 3-5% Ken Burns)",
+    "globeflip_qc (CAM_LOCKED_OR_SINGLE; HOLD push is monotone)",
+    "owner_1117"
+   ]
+  },
+  "payoff": {
+   "rule": "One cause->effect chain shown in order with dwell; the payoff (effect complete) lands by ~75% of runtime and holds >= 1.5 s before the loop.",
+   "gate": {
+    "payoff_by_frac": 0.75,
+    "payoff_hold_s": 1.5,
+    "min_link_gap_s": 0.4
+   },
+   "src": [
+    "naro (counter-intuitive physical cross-section shown step by step)",
+    "pro_style (hold the verdict frame 1.5 s, then loop)",
+    "hs_2d_study (one moving idea)"
+   ]
+  },
+  "length": {
+   "rule": "12-18 s for wordless mechanism loops.",
+   "gate": {
+    "min_s": 12.0,
+    "max_s": 18.0
+   },
+   "src": [
+    "hs_2d_study (high-performing band 11-21 s)",
+    "hs_global (wordless loop hits 5-18 s)"
+   ]
+  },
+  "loop": {
+   "rule": "Last frame = first frame (reverse wipe back to the opening photo); no CTA card.",
+   "gate": {
+    "loop_seam_max": 0.5
+   },
+   "src": [
+    "next6_loop (loopEnd)",
+    "hookbench (루프/재시청: 끝→처음 자연 연결)",
+    "pro_style (no CTA cards; just loops)",
+    "globeflip_qc (loop-rhyme camera)"
+   ]
+  },
+  "text": {
+   "rule": "One label per beat max, 1-3 words (hook question <= 5), >= 28 px at 1080 (hook text >= 64 px), inside the safe area (top 192 px .. bottom 1500 px at 1920).",
+   "gate": {
+    "labels_per_beat": 1,
+    "max_words": 3,
+    "min_px_1080": 28,
+    "hook_min_px_1080": 64,
+    "safe_top_px_1920": 192,
+    "safe_bottom_px_1920": 1500,
+    "hook_max_words": 5
+   },
+   "src": [
+    "naro (>= 28 px font floor; 2-4 words per label; BigNum 64-92 px)",
+    "hs_2d_study (labels stay light, 1-2 words)",
+    "globeflip_qc / ggt README (anchors inside top 192 / bottom 1500)",
+    "owner_1117 (one label per beat)"
+   ]
+  },
+  "sfx": {
+   "rule": "An SFX on the hook event (<= 0.5 s) and on every causal link of the chain (within 0.15 s); faint bed only, -14 LUFS.",
+   "gate": {
+    "link_sync_s": 0.15,
+    "lufs": -14.0
+   },
+   "src": [
+    "owner_1117 (fuel click-off CLACK on the hook)",
+    "pro_style (music faint or none; loudness -15..-29 LUFS, energy from content)"
+   ]
+  },
+  "title": {
+   "rule": "'<Everyday object>: Why/How <specific literal question>' + one emoji, keyword first, <= 60 chars.",
+   "gate": {
+    "pattern": "^[^:]{2,30}: (Why|How) .{8,}$",
+    "max_chars": 60
+   },
+   "src": [
+    "hs_backlog (keyword first, ends with 🤔)",
+    "hs_global (short literal titles: 'How Gas Pumps Know When To Stop')",
+    "hs_2d_study (everyday object + a why title)"
+   ]
+  }
+ }
+}

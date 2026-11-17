@@ -177,8 +177,10 @@ def plan_gates_2d(story, scene, plan, style, W, H, line_scale=1.0, cfg=None, fin
     movers = [p["id"] for p in scene.parts if p.get("move") or p.get("morph") or p.get("kind") == "spring"]
     worst = {}
     for fa, fb in zip(frames, frames[1:]):
-        if fb.get("scan") is not None:
-            continue  # state reset revealed by the signature scan wipe (intended)
+        if fb.get("scan") is not None or fb.get("cut"):
+            continue  # state reset revealed by the scan wipe / a hard shot cut (intended)
+        if fb.get("real") is not None and fb["real"] <= 1e-4:
+            continue  # the photo fully covers the 2D: a reset there is invisible (loop)
         for pid in movers:
             ba, bb_ = scene.bbox([pid], fa["vars"]), scene.bbox([pid], fb["vars"])
             if not ba or not bb_ or ba == bb_:
@@ -192,6 +194,18 @@ def plan_gates_2d(story, scene, plan, style, W, H, line_scale=1.0, cfg=None, fin
                 worst[key] = max(worst.get(key, 0.0), dmove)
     for (bi, bid), d in worst.items():
         why.append(f"qc: beat {bi} {bid} part snap {d:.3f} > {cfg.get('snap_max', 0.04):.3f} W/frame")
+    # 5c. orphan fragments: a drawn part clipped by the lens/frame down to a
+    # loose line (< 25 % of its outline visible) that touches no well-visible
+    # part reads as a stray line (hs_102 v3, tank top at 3.4 s).
+    from .visibility import orphans, part_visibility
+    orph = {}
+    for f in frames[::3]:
+        if f.get("real") is not None and f["real"] <= 1e-4:
+            continue
+        for pid in orphans(part_visibility(scene, f, W, H, hide=tuple(f.get("hide") or ())), W, H):
+            orph.setdefault((f["beat"], f["beat_id"], pid), f["t"])
+    for (bi, bid, pid), t in orph.items():
+        why.append(f"qc: beat {bi} {bid} orphan line fragment {pid} at {t:.2f} s > 0")
     # 6. line weight at output size
     k = W / 1080.0 * line_scale
     thin = min(style["inner_line_px"], style["line_px"]) * k

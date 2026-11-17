@@ -119,7 +119,7 @@ class Renderer:
         img.paste(Image.new("RGB", m.size, _hex(self.st["line"])), (x0, y0), L)
 
     # -- one state -------------------------------------------------------
-    def draw_state(self, vars_, flow_d, T, t, glow: ImageDraw.ImageDraw):
+    def draw_state(self, vars_, flow_d, T, t, glow: ImageDraw.ImageDraw, hide=()):
         st = self.st
         img = Image.fromarray(np.zeros((self.SH, self.SW, 3), np.uint8))  # transparent stand-in
         mask_img = Image.new("L", (self.SW, self.SH), 0)
@@ -128,7 +128,7 @@ class Renderer:
         lw_out, lw_in = self.lw(st["line_px"]), self.lw(st["inner_line_px"])
         line = _hex(st["line"])
         gk = 1.0 / self.ss
-        for it in self.sc.items(vars_):
+        for it in self.sc.items(vars_, hide=hide):
             sty, op = it["style"], it["opacity"]
             polys = [(self.P(g, T), c) for g, c in it["geo"]]
             closed = [p for p, c in polys if c and len(p) >= 3]
@@ -403,10 +403,11 @@ class Renderer:
         self._grid(base, T)
         glow = Image.new("RGB", (self.W, self.H), (0, 0, 0))
         gd = ImageDraw.Draw(glow, "RGBA")
-        layer, mask = self.draw_state(frame["vars"], frame["flow_d"], T, t, gd)
+        layer, mask = self.draw_state(frame["vars"], frame["flow_d"], T, t, gd, hide=tuple(frame.get("hide") or ()))
         if frame.get("scan") is not None and frame.get("vars_prev") is not None:
             glow_a = Image.new("RGB", (self.W, self.H), (0, 0, 0))
-            la, ma = self.draw_state(frame["vars_prev"], frame["flow_d"], T, t, ImageDraw.Draw(glow_a, "RGBA"))
+            la, ma = self.draw_state(frame["vars_prev"], frame["flow_d"], T, t, ImageDraw.Draw(glow_a, "RGBA"),
+                                     hide=tuple(frame.get("hide") or ()))
             pb = frame.get("product_box") or [0, 0, 1, 1]
             sy = (pb[1] - 0.02 + (pb[3] - pb[1] + 0.04) * frame["scan"]) * self.SH
             rows = (np.arange(self.SH, dtype=np.float32)[:, None] - sy) / (3 * self.ss)

@@ -126,3 +126,8 @@ The gate `outline faceted` checks traced parts at max zoom on the final width an
 | radius of curvature, over a ~3 px window | ≥ 4 px |
 
 hs_102 scores 3.1 px and 9.0 px; the old polygon outline had 1900 px facets. The body edge fit remains p90 0.63 %W.
+
+
+## HS shorts formula
+
+Every episode is held to the formula in `brand/hs_formula.json` (hook in 0–1 s with a question, re-hook <= 3 s, <= 4 shots of single pushes, payoff by 75 %, 12–18 s, loop, text and title rules). Gates and sources: [hs_formula.md](hs_formula.md).

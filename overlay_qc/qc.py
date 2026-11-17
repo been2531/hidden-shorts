@@ -94,6 +94,8 @@ def zoom_spikes(frames, qc: QCConfig, floor=0.06):
         med = statistics.median(win) if win else 0.0
         if v > floor and v > qc.jolt_ratio * max(med, 0.004):
             f = frames[i + 1]
+            if f.get("cut"):
+                continue  # authored hard cut at a shot boundary (shots camera)
             out.append((f["beat"], f["beat_id"], v, med))
     return out
 
@@ -216,6 +218,8 @@ def frame_gates(stats: list[dict], plan: dict, qc: QCConfig | None = None) -> di
             continue
         med = statistics.median(win)
         if d[i] > qc.jolt_floor and d[i] > qc.jolt_ratio * max(med, 0.25):
+            if frames[min(i + 1, len(frames) - 1)].get("cut"):
+                continue  # authored hard cut (shot boundary), not a snap
             jolts.append(i + 1)
     for i in jolts:
         f = frames[min(i, len(frames) - 1)]

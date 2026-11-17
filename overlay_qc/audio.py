@@ -84,6 +84,21 @@ def sfx(kind: str, dur: float | None = None, seed: int = 1) -> np.ndarray:
         sweep = np.sin(np.pi * t) ** 2
         y = lo * (1 - sweep) + hi * sweep
         return 0.8 * y * np.sin(np.pi * t) ** 1.5
+    if kind == "clack":
+        # click-off: sharp metallic transient + short resonant body (nozzle shut-off)
+        n = int(0.4 * SR)
+        t = np.arange(n) / SR
+        hit = _hp_fast(_noise(n, rng), 1500) * _env(n, 0.0002, 0.012)
+        ring = (np.sin(2 * np.pi * 1850 * t) * 0.5 + np.sin(2 * np.pi * 2730 * t) * 0.3) * _env(n, 0.0005, 0.05)
+        body = np.sin(2 * np.pi * 130 * t) * _env(n, 0.001, 0.08)
+        return 1.1 * hit + 0.6 * ring + 0.8 * body
+    if kind == "hiss":
+        # air drawn into a small hole: soft high band, swells in and out
+        d = dur or 0.8
+        n = int(d * SR)
+        t = np.linspace(0, 1, n)
+        x = _hp_fast(_lp_fast(_noise(n, rng), 7000), 2500)
+        return 0.35 * x * np.sin(np.pi * t) ** 0.8
     if kind == "servo":
         d = dur or 1.5
         n = int(d * SR)
