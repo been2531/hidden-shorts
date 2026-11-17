@@ -46,6 +46,9 @@ BEAT_PARAM = {
     "story_creep_zoom": "creep_zoom", "story_creep_orbit": "creep_orbit",
     "story_ease_smooth": "ease_smooth", "label_slot": "label_slot", "label_lead_s": "label_lead_s",
     "plate_pad_scale": "plate_pad_scale", "story_bottom_margin": "bottom_margin",
+    # 2D mode (flat2d)
+    "story2d_flow_speed": "flow_speed", "story2d_line_scale": "line_scale", "story2d_supersample": "supersample",
+    "story2d_snap_attack_s": "snap_attack_s",
 }
 
 
@@ -129,10 +132,13 @@ def build_labels(story, plan, index, W, H, cfg: OverlayConfig):
             c2 = copy.copy(cfg)
             c2.pad_x_em *= lab["pad_scale"]
             c2.pad_y_em *= lab["pad_scale"]
-        lay = LB.layout(lab, W, H, c2, fps, reserved=reserved if not lab.get("title") else ())
+        # Reserve the title box only for labels that are on screen with it
+        # (a label after the hook may use the top slot).
+        res = [bx for (bx, a, b) in reserved if a < lab["t1"] and lab["t0"] < b]
+        lay = LB.layout(lab, W, H, c2, fps, reserved=res if not lab.get("title") else ())
         lays.append(lay)
         if lab.get("title"):
-            reserved.append(lay["box"])
+            reserved.append((lay["box"], lab["t0"], lab["t1"]))
     recs = LB.frame_records(lays, n, fps, W, H, cfg, anchors)
     return lays, recs
 
@@ -174,6 +180,10 @@ def render_frames(story, index, plan_path: Path, frames_dir: Path, W, H, fps, th
 def run_story(story_path: Path, out_dir: Path, width=540, height=960, overrides=None, plan_only=False,
               tag=None, keep_png=True, final=False) -> dict:
     story = apply_overrides(load_story(story_path), overrides)
+    if story.get("mode") == "2d":
+        from tools.story_2d import run_story_2d
+        return run_story_2d(story, story_path, out_dir, width, height, plan_only=plan_only, tag=tag,
+                            keep_png=keep_png, final=final)
     fps = int(story.get("fps", 30))
     tag = tag or f"{story['id']}_{width}"
     work = Path(out_dir) / f"{tag}_work"

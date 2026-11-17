@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""2D cross-section episodes (story "mode": "2d") through the same modules:
+
+  flat2d.scene + camera2d -> plan (same schema as explainer.camera)
+  plan gates (overlay_qc.qc) + 2D gates (flat2d.gates) + label gates  -> before any render
+  flat2d.render (locked HS Signal look) -> JPEG frames
+  overlay_qc labels / audio / compose -> mp4, then frame/audio/encode + aliasing gates
+
+Called from tools/story_episode.run_story, so tools/finish_episode.py's
+self-fix loop (rules in tools/episode_fix_rules.py) drives it unchanged.
+"""
+from __future__ import annotations
+
+import copy
+import dataclasses
+import json
+import os
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+from flat2d import gates as G2  # noqa: E402
+from flat2d.camera2d import plan_story_2d, to_screen  # noqa: E402
+from flat2d.render import load_style, render_frames  # noqa: E402
+from flat2d.scene import Scene  # noqa: E402
+from overlay_qc import labels as LB  # noqa: E402
+from overlay_qc import qc as QC  # noqa: E402
+from overlay_qc.audio import mix  # noqa: E402
+from overlay_qc.compose import compose  # noqa: E402
+from overlay_qc.config import OverlayConfig, QCConfig  # noqa: E402
+
+
+def overlay_cfg(style: dict) -> OverlayConfig:
+    lab = style.get("label") or {}
+    oc = OverlayConfig()
+    kw = {}
+    for k in ("plate_rgba", "text_rgb", "accent_rgb", "dark_rgb"):
+        if k in lab:
+            kw[k] = tuple(lab[k])
+    if lab.get("font"):
+        kw["font_candidates"] = (tuple(lab["font"]),) + tuple(oc.font_candidates)
+    return dataclasses.replace(oc, **kw)
+
+
+def episode_param(story, key, default):
+    vals = [(b.get("params") or {}).get(key) for b in story["beats"]]
+    vals = [v for v in vals if v is not None]
+    return max(vals) if vals else default
+
+
+def build_labels_2d(story, plan, W, H, cfg: OverlayConfig, style):
+    frames = plan["frames"]
+    fps, n = plan["fps"], len(frames)
+    ww = plan["world"][0]
+    up = (style.get("label") or {}).get("uppercase", False)
+    out, anchors = [], {}
+    hook = story.get("hook")
+    if hook and hook.get("text"):
+        out.append({"id": "hook", "text": hook["text"].upper() if up else hook["text"], "t0": float(hook["t"][0]),
+                    "t1": float(hook["t"][1]), "title": True, "slot": 0, "slots": [(0.5, 0.10)]})
+    for bi, b in enumerate(story["beats"]):
+        lab = b.get("label")
+        if not lab:
+            continue
+        pr = b.get("params") or {}
+        burst = float(pr.get("burst_s", (story.get("camera") or {}).get("burst_s", 0.7)))
+        lead = float(pr.get("label_lead_s", 0.0))
+        t0 = b["t"][0] + max(0.15, burst * 0.6 - lead)
+        t1 = b["t"][1] - 0.12
+        trk, avoid = [None] * n, [None] * n
+        for f in frames:
+            if not (t0 <= f["t"] < t1):
+                continue
+            sx, sy = to_screen(f["pose"], lab["at"], W, H, ww)
+            trk[f["i"]] = (float(sx * W), float(sy * H))
+            fb = f.get("focus_box")
+            if fb:
+                avoid[f["i"]] = [fb[0] * W, fb[1] * H, fb[2] * W, fb[3] * H]
+        lid = f"b{bi}_{b['id']}"
+        anchors[lid] = trk
+        slot = pr.get("label_slot")
+        out.append({"id": lid, "text": lab["text"].upper() if up else lab["text"], "t0": t0, "t1": t1,
+                    "anchor": trk, "avoid": avoid, "slot": None if slot is None or slot < 0 else int(slot),
+                    "pad_scale": float(pr.get("plate_pad_scale", 1.0))})
+    lays, reserved = [], []
+    for lab in out:
+        c2 = cfg
+        if lab.get("pad_scale", 1.0) != 1.0:
+            c2 = copy.copy(cfg)
+            c2.pad_x_em *= lab["pad_scale"]
+            c2.pad_y_em *= lab["pad_scale"]
+        # Reserve the title box only for labels that are on screen with it
+        # (a label after the hook may use the top slot).
+        res = [bx for (bx, a, b) in reserved if a < lab["t1"] and lab["t0"] < b]
+        lay = LB.layout(lab, W, H, c2, fps, reserved=res if not lab.get("title") else ())
+        lays.append(lay)
+        if lab.get("title"):
+            reserved.append((lay["box"], lab["t0"], lab["t1"]))
+    return lays, LB.frame_records(lays, n, fps, W, H, cfg, anchors)
+
+
+def run_story_2d(story, story_path, out_dir, width=540, height=960, plan_only=False, tag=None, keep_png=True,
+                 final=False) -> dict:
+    from tools.story_episode import sfx_events
+    try:
+        os.nice(19 - os.nice(0))  # heavy work at nice 19 (owner rule)
+    except OSError:
+        pass
+    fps = int(story.get("fps", 30))
+    tag = tag or f"{story['id']}_{width}"
+    work = Path(out_dir) / f"{tag}_work"
+    work.mkdir(parents=True, exist_ok=True)
+    style = load_style(ROOT / story["style"] if story.get("style") else None)
+    qcc = QCConfig(size=tuple(story.get("size", (1080, 1920))) if final else None)
+    oc = overlay_cfg(style)
+    line_scale = float(episode_param(story, "line_scale", 1.0))
+    ss = int(episode_param(story, "supersample", 3 if width <= 720 else 2))
+    log = {"story": str(story_path), "id": story["id"], "mode": "2d", "size": f"{width}x{height}", "fps": fps,
+           "credits": story.get("credits") or [], "license": story["asset"].get("license"), "steps": {},
+           "style": style.get("name"), "supersample": ss, "line_scale": line_scale}
+    scene = Scene(ROOT / story["asset"]["path"])
+    plan = plan_story_2d(story, scene, width, height, fps, style=style)
+    plan_path = work / "plan.json"
+    plan_path.write_text(json.dumps(plan))
+    pg = QC.plan_gates(plan, qcc, oc)
+    p2 = G2.plan_gates_2d(story, scene, plan, style, width, height, line_scale=line_scale)
+    lays, recs = build_labels_2d(story, plan, width, height, oc, style)
+    lg = QC.label_gates(lays, recs, plan, width, height, qcc, oc)
+    log["plan_qc"], log["plan2d_qc"], log["label_qc"] = pg, p2, lg
+    log["labels"] = [{k: v for k, v in l.items() if k not in ("anchor", "avoid")} for l in lays]
+    why = list(pg["why"]) + list(p2["why"]) + list(lg["why"])
+    if why or plan_only:
+        log["qa"] = {"pass": not why and not plan_only, "why": why, "stage": "plan"}
+        log["steps"]["render"] = {"ok": False, "skipped": "plan gates failed" if why else "--plan-only"}
+        (work / "story_log.json").write_text(json.dumps(log, indent=1, default=str))
+        return log
+    frames_dir = work / "frames"
+    if frames_dir.exists():
+        shutil.rmtree(frames_dir)
+    keep = sorted({int(round((b["t"][0] + (b["t"][1] - b["t"][0]) * 0.6) * fps)) for b in story["beats"]}
+                  | {0, plan["n"] - 1} | {min(plan["n"] - 1, int(round(t * fps))) for t in (0.3, 0.5, 0.7)})
+    keep = [min(plan["n"] - 1, k) for k in keep]
+    try:
+        r = render_frames(scene, style, plan, frames_dir, ss=ss, line_scale=line_scale, pings=story.get("pings"),
+                          probe=set(keep))
+    except Exception as exc:  # surfaced to the loop as a render failure (needs_human)
+        r = {"ok": False, "rc": 1, "errs": [repr(exc)[:200]]}
+    log["steps"]["render"] = r
+    if not r["ok"]:
+        log["qa"] = {"pass": False, "why": [f"render failed rc={r.get('rc')}: {'; '.join(r.get('errs', []))[:200]}"],
+                     "stage": "render"}
+        (work / "story_log.json").write_text(json.dumps(log, indent=1, default=str))
+        return log
+    au = story.get("audio") or {}
+    audio = mix(plan["duration_s"], sfx_events(story), work / "mix.wav", au.get("drone"), float(au.get("lufs", -14.0)))
+    log["audio"] = audio
+    mp4 = Path(out_dir) / f"{tag}.mp4"
+    comp = compose(frames_dir, plan, lays, recs, work / "mix.wav", mp4, style["ground"], oc,
+                   crf=17 if final else 20, preset="slow" if final else "veryfast",
+                   keep_frames=keep if keep_png else None, frames_out=Path(out_dir) / f"{tag}_frames")
+    fg = QC.frame_gates(comp["stats"], plan, qcc)
+    ag = QC.audio_gates(audio, qcc)
+    eg = QC.encode_gates(comp["probe"], qcc)
+    aa_vals = list((r.get("aa") or {}).values())
+    a2 = {"ok": True, "why": [], "aa_ratio": aa_vals}
+    if aa_vals and min(aa_vals) < 0.18:
+        a2 = {"ok": False, "why": [f"qc: episode aliasing edge aa ratio {min(aa_vals):.3f} < 0.18"], "aa_ratio": aa_vals}
+    log["frame_qc"], log["audio_qc"], log["encode_qc"], log["aa_qc"] = fg, ag, eg, a2
+    log["probe"] = comp["probe"]
+    log["mp4"] = str(mp4)
+    log["frames_png"] = sorted(str(p) for p in (Path(out_dir) / f"{tag}_frames").glob("*.png"))
+    (work / "frame_stats.json").write_text(json.dumps(comp["stats"]))
+    why = fg["why"] + ag["why"] + eg["why"] + a2["why"]
+    log["qa"] = {"pass": not why, "why": why, "stage": "frames"}
+    log["metrics"] = {
+        "story_fill_min": min(v["fill_min"] for v in pg["beats"].values()),
+        "story_jolts": len(fg["jolts"]), "story_frozen_max_s": fg["frozen_max_s"],
+        "story_loop_seam": fg["loop_seam"], "story_lufs": audio.get("lufs"),
+        "story_bg_missing_frames": fg["bg_missing_frames"], "aa_min": min(aa_vals) if aa_vals else None,
+        "render_s_per_frame": r.get("s_per_frame"),
+    }
+    (work / "story_log.json").write_text(json.dumps(log, indent=1, default=str))
+    return log

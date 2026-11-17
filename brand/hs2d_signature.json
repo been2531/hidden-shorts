@@ -1,0 +1,99 @@
+{
+ "name": "HS Signal",
+ "version": 1,
+ "locked": "2026-11-17 owner: one recognisable look for every 2D episode. Change only with owner approval.",
+ "notes": [
+  "Ink-blue blueprint ground with a world-locked grid that moves with the camera.",
+  "Ivory line art at ONE screen-space weight (does not scale with zoom).",
+  "Cut faces = graphite with ivory 45-degree hatch; moving parts = brushed steel.",
+  "Exactly one signal-red KEY part per episode (the principle) - it glows and pings when it acts.",
+  "Energy colours glow: amber = the product's working fluid/force, cyan = air/signal, violet = vacuum/absence.",
+  "Signature transition: a cyan scan line sweeps the subject between beats; the new state is revealed behind it.",
+  "Labels: dark pill, ivory mono uppercase text, amber leader."
+ ],
+ "ground": "#0A1020",
+ "ground_center": "#111B31",
+ "grid": {
+  "spacing": 40,
+  "major_every": 5,
+  "color": "#6F93C8",
+  "minor_alpha": 0.03,
+  "major_alpha": 0.065,
+  "px": 1.0
+ },
+ "grain": 1.4,
+ "vignette": 0.0,
+ "line": "#EDE6D3",
+ "line_px": 3.4,
+ "inner_line_px": 2.6,
+ "cut_fill": [
+  "#22304B",
+  "#151E33"
+ ],
+ "hatch": {
+  "spacing_px": 9.0,
+  "alpha": 0.17,
+  "px": 1.3
+ },
+ "metal_fill": [
+  "#A9B5C9",
+  "#647189"
+ ],
+ "rubber_fill": [
+  "#3A4152",
+  "#262B38"
+ ],
+ "cavity": "#060A15",
+ "vessel_fill": "#0D1528",
+ "key": "#FF4B3A",
+ "key_fill": [
+  "#FF6B4F",
+  "#D9301F"
+ ],
+ "fuel": "#FFB01F",
+ "fuel_deep": "#E07A00",
+ "air": "#43E8FF",
+ "vacuum": "#8C5BFF",
+ "glow_px": 10.0,
+ "glow_strength": 0.95,
+ "particle_px": 5.2,
+ "scan": {
+  "color": "#43E8FF",
+  "px": 3.0,
+  "glow_px": 16.0,
+  "dur_s": 0.55
+ },
+ "ping": {
+  "dur_s": 0.45,
+  "r_px": 70.0,
+  "px": 3.0
+ },
+ "label": {
+  "plate_rgba": [
+   9,
+   15,
+   30,
+   232
+  ],
+  "text_rgb": [
+   241,
+   236,
+   222
+  ],
+  "accent_rgb": [
+   255,
+   176,
+   31
+  ],
+  "dark_rgb": [
+   3,
+   5,
+   11
+  ],
+  "font": [
+   "/usr/share/fonts/truetype/sand-box/google/Geist Mono/GeistMono-VariableFont_wght.ttf",
+   "Bold"
+  ],
+  "uppercase": true
+ }
+}

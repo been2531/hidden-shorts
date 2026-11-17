@@ -44,6 +44,11 @@ PARAMS = {
     "label_lead_s": (0.0, 0.0, 0.45),
     "plate_pad_scale": (1.0, 1.0, 1.6),
     "story_bottom_margin": (0.02, 0.0, 0.10),
+    # 2D mode (flat2d): flow particle speed, line weight, supersampling
+    "story2d_flow_speed": (1.0, 0.5, 2.0),
+    "story2d_line_scale": (1.0, 1.0, 1.6),
+    "story2d_supersample": (3, 2, 4),
+    "story2d_snap_attack_s": (0.05, 0.05, 0.2),
 }
 
 # fix id -> ordered alternatives; each alternative is [(param, delta|("set", v))].
@@ -72,6 +77,12 @@ RULES = {
     "plate_pad_up": [[("plate_pad_scale", +0.15)]],
     "burst_soften": [[("story_ease_smooth", ("set", 1))], [("story_burst_s", +0.1)]],
     "creep_up": [[("story_creep_zoom", +0.01)], [("story_creep_orbit", +0.8)]],
+    # 2D mode
+    "flow_faster": [[("story2d_flow_speed", +0.25)]],
+    "flow_slower": [[("story2d_flow_speed", -0.2)]],
+    "line_thicker": [[("story2d_line_scale", +0.15)]],
+    "supersample_up": [[("story2d_supersample", +1)], [("story2d_line_scale", +0.15)]],
+    "snap_soften": [[("story2d_snap_attack_s", +0.04)]],
 }
 
 # metric direction each fix should move (+1 up, -1 down) for the guard.
@@ -81,6 +92,7 @@ FIX_EXPECT = {
     "ghost_opacity_down": -1, "loop_hook_camera": -1, "push_slower": -1,
     "story_closer": +1, "story_farther": -1, "story_lift": -1, "story_clear_bottom": -1, "label_reslot": -1,
     "label_lead": +1, "plate_pad_up": +1, "burst_soften": -1, "creep_up": -1,
+    "flow_faster": +1, "flow_slower": -1, "line_thicker": +1, "supersample_up": +1, "snap_soften": -1,
 }
 
 # Framing changes must hit every shot that shares the camera (hook <-> loop).
@@ -91,6 +103,15 @@ KNOWN_LABELS = ("hook_latch", "shell_fade", "cells_focus", "heat_spread", "pcm_h
 
 # (needles, fix id, kind). First match wins; order matters.
 MATCHERS = (
+    # --- 2D mode (flat2d.gates) - before the generic story matchers.
+    (("principle part small",), "story_closer", "principle_small"),
+    (("principle part offscreen", "lens clipping"), "story_farther", "lens_clip"),
+    (("principle part hidden", "hook event late", "loop state mismatch"), None, "struct2d"),
+    (("flow motion low",), "flow_faster", "flow_motion"),
+    (("flow strobe",), "flow_slower", "flow_strobe"),
+    (("stroke thin",), "line_thicker", "stroke"),
+    (("aliasing",), "supersample_up", "aliasing"),
+    (("part snap",), "snap_soften", "part_snap"),
     # --- story engine QC (overlay_qc.qc) - matched first; strings start "qc:".
     (("occupancy high",), "story_farther", "occupancy_high"),
     (("occupancy",), "story_closer", "occupancy"),
