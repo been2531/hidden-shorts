@@ -1,0 +1,17 @@
+{
+ "hints": {
+  "crop": [
+   166,
+   396,
+   553,
+   926
+  ],
+  "mask": {
+   "lum_max": 70,
+   "sat_max": 40
+  },
+  "photo_w": 720,
+  "photo_h": 1280
+ },
+ "note": "Tight crop around the handheld RF detector so object_mask does not pick desks. opening_real.crop is restored to the full hall still in build()."
+}

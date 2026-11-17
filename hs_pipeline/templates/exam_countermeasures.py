@@ -1,11 +1,18 @@
 """Mechanism template: how exam-hall countermeasures physically work.
 
-Schematic only: clothing-surface thermal contrast, an RF detector (BLE presence
-+ Wi-Fi uplink burst), an entry check, and a human 'AI inspector'. Not a how-to
-for concealment or evasion. Opening photo + pose are for real_opening; internals
-are placed after the photo exists.
+The handheld thermal camera is traced from the opening photo. Clothing-surface
+heat, an RF burst, and an entry check stay schematic. See _exam_device.
 """
 from __future__ import annotations
+
+from pathlib import Path
+
+from hs_pipeline.templates._exam_device import (
+    ICON, SHAPE_MIN, build as _build, measure as _measure, shape_class,
+)
+
+HERE = Path(__file__).resolve().parent
+CANON = HERE.parent.parent / "assets" / "2d" / "exam_countermeasures" / "parts.json"
 
 OPENING_PROMPT = (
     "Photorealistic 9:16 portrait still of a quiet exam-hall aisle. In the foreground, "
@@ -32,3 +39,16 @@ POSE_SPEC = {
 REQUIRED_HINTS = ()
 SILHOUETTE = ("thermal_cam",)
 EDGE_FIT_PARTS = ("thermal_cam",)
+EDGE_FIT_KEY = ("thermal_cam",)
+KEY = ("device_tl", "device_tr", "device_br", "device_bl", "device_top")
+REF = ("screen_c", "device_c")
+HOLDOUT = ("device_top",)
+
+
+def measure(obj, mate, skin, hints=None):
+    return _measure(obj, mate, skin, hints)
+
+
+def build(feats, crop, root, hints, obj=None, skin=None, full=None):
+    return _build(feats, crop, root, hints, obj=obj, skin=skin, full=full,
+                  canon_path=CANON, housing_id="thermal_cam")

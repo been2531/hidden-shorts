@@ -4,7 +4,7 @@
  "id": "hs_104_exam_countermeasures",
  "topic": "exam_countermeasures",
  "track": "A",
- "status": "awaiting_opening_photo",
+ "status": "traced",
  "duration_s": 18.0,
  "fps": 30,
  "size": [
@@ -190,7 +190,21 @@
      "t": 1.05,
      "kind": "tick"
     }
-   ]
+   ],
+   "frame": {
+    "parts": [
+     "skin",
+     "fabric",
+     "device_generic",
+     "heat_spot",
+     "thermal_cam",
+     "detector",
+     "uplink_burst",
+     "entry_bin",
+     "inspector"
+    ],
+    "pad": 0
+   }
   },
   {
    "id": "thermal",
@@ -268,7 +282,6 @@
     13.0,
     18.0
    ],
-   "frame": "opening_real",
    "fill": 0.62,
    "lens": false,
    "label": {
@@ -294,8 +307,27 @@
      "t": 17.2,
      "kind": "whoosh",
      "dur": 0.7
+    },
+    {
+     "t": 13.5,
+     "kind": "clack"
     }
-   ]
+   ],
+   "shot_pose": "opening_real",
+   "frame": {
+    "parts": [
+     "skin",
+     "fabric",
+     "device_generic",
+     "heat_spot",
+     "thermal_cam",
+     "detector",
+     "uplink_burst",
+     "entry_bin",
+     "inspector"
+    ],
+    "pad": 0
+   }
   }
  ],
  "audio": {
@@ -490,6 +522,110 @@
   "scan_ease": "sine",
   "loop_back": true,
   "fit": "similarity",
-  "max_resid_w": 0.015
- }
+  "max_resid_w": 0.015,
+  "media": "assets/real/hs_104_exam_countermeasures_opening_real_gen.jpg",
+  "license": "owner-commissioned AI-generated photoreal (own asset, Grok Bot image tool)",
+  "url": "own-generated (2026-11-17)",
+  "backup": "store-ca49152d-d638-4eb6-a4e0-feb399d3dc80/backups/hiddensystems/real/hs_104_exam_countermeasures_opening_real_gen.jpg",
+  "note": "thermal screen warm patch on the jacket shoulder kept as generated",
+  "crop": [
+   0,
+   0,
+   720,
+   1280
+  ],
+  "anchors": [
+   [
+    [
+     234.0,
+     372.0
+    ],
+    [
+     325.0,
+     516.7
+    ],
+    "device_tl",
+    "key"
+   ],
+   [
+    [
+     497.0,
+     330.0
+    ],
+    [
+     690.3,
+     458.3
+    ],
+    "device_tr",
+    "key"
+   ],
+   [
+    [
+     457.0,
+     800.0
+    ],
+    [
+     634.7,
+     1111.1
+    ],
+    "device_br",
+    "key"
+   ],
+   [
+    [
+     225.0,
+     819.0
+    ],
+    [
+     312.5,
+     1137.5
+    ],
+    "device_bl",
+    "key"
+   ],
+   [
+    [
+     465.0,
+     330.0
+    ],
+    [
+     645.8,
+     458.3
+    ],
+    "device_top",
+    "key"
+   ],
+   [
+    [
+     335.4,
+     595.5
+    ],
+    [
+     465.8,
+     827.1
+    ],
+    "screen_c",
+    "ref"
+   ],
+   [
+    [
+     347.4,
+     588.2
+    ],
+    [
+     482.5,
+     816.9
+    ],
+    "device_c",
+    "ref"
+   ]
+  ],
+  "trace_report": "assets/2d/exam_countermeasures/trace_report.json",
+  "derived_from_photo": true,
+  "edge_fit_key": [
+   "thermal_cam"
+  ]
+ },
+ "pinned_comment": "Thermal, RF, or entry check — which would you trust most? 👇",
+ "firstComment": "Thermal, RF, or entry check — which would you trust most? 👇"
 }

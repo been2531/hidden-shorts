@@ -4,7 +4,7 @@
  "id": "hs_103_exam_ai_cheat",
  "topic": "exam_ai_uplink_detect",
  "track": "A",
- "status": "awaiting_opening_photo",
+ "status": "traced",
  "duration_s": 15.0,
  "fps": 30,
  "size": [
@@ -221,7 +221,19 @@
      "t": 1.05,
      "kind": "tick"
     }
-   ]
+   ],
+   "frame": {
+    "parts": [
+     "desk",
+     "paper",
+     "camera_node",
+     "ai_node",
+     "screen_node",
+     "detector",
+     "uplink_burst"
+    ],
+    "pad": 0
+   }
   },
   {
    "id": "camera",
@@ -253,6 +265,10 @@
      "t": 5.2,
      "kind": "whoosh",
      "dur": 1.0
+    },
+    {
+     "t": 6.4,
+     "kind": "tick"
     }
    ]
   },
@@ -293,7 +309,6 @@
     11.0,
     15.0
    ],
-   "frame": "opening_real",
    "fill": 0.62,
    "lens": false,
    "label": {
@@ -320,7 +335,20 @@
      "kind": "whoosh",
      "dur": 0.7
     }
-   ]
+   ],
+   "shot_pose": "opening_real",
+   "frame": {
+    "parts": [
+     "desk",
+     "paper",
+     "camera_node",
+     "ai_node",
+     "screen_node",
+     "detector",
+     "uplink_burst"
+    ],
+    "pad": 0
+   }
   }
  ],
  "audio": {
@@ -490,6 +518,110 @@
   "scan_ease": "sine",
   "loop_back": true,
   "fit": "similarity",
-  "max_resid_w": 0.015
- }
+  "max_resid_w": 0.015,
+  "media": "assets/real/hs_103_exam_ai_cheat_opening_real_gen.jpg",
+  "license": "owner-commissioned AI-generated photoreal (own asset, Grok Bot image tool)",
+  "url": "own-generated (2026-11-17)",
+  "backup": "store-ca49152d-d638-4eb6-a4e0-feb399d3dc80/backups/hiddensystems/real/hs_103_exam_ai_cheat_opening_real_gen.jpg",
+  "note": "bottom ~22% generation seam filled (raw kept); cuff extended above the bottom 15% floor",
+  "crop": [
+   0,
+   0,
+   720,
+   1280
+  ],
+  "anchors": [
+   [
+    [
+     235.0,
+     453.0
+    ],
+    [
+     326.4,
+     629.2
+    ],
+    "device_tl",
+    "key"
+   ],
+   [
+    [
+     483.0,
+     456.0
+    ],
+    [
+     670.8,
+     633.3
+    ],
+    "device_tr",
+    "key"
+   ],
+   [
+    [
+     479.0,
+     848.0
+    ],
+    [
+     665.3,
+     1177.8
+    ],
+    "device_br",
+    "key"
+   ],
+   [
+    [
+     241.0,
+     851.0
+    ],
+    [
+     334.7,
+     1181.9
+    ],
+    "device_bl",
+    "key"
+   ],
+   [
+    [
+     451.5,
+     436.0
+    ],
+    [
+     627.1,
+     605.6
+    ],
+    "device_top",
+    "key"
+   ],
+   [
+    [
+     358.5,
+     602.0
+    ],
+    [
+     498.0,
+     836.2
+    ],
+    "screen_c",
+    "ref"
+   ],
+   [
+    [
+     361.7,
+     654.9
+    ],
+    [
+     502.3,
+     909.6
+    ],
+    "device_c",
+    "ref"
+   ]
+  ],
+  "trace_report": "assets/2d/exam_ai_uplink/trace_report.json",
+  "derived_from_photo": true,
+  "edge_fit_key": [
+   "detector"
+  ]
+ },
+ "pinned_comment": "Would you have caught it? 📡 What should exams check next?",
+ "firstComment": "Would you have caught it? 📡 What should exams check next?"
 }

@@ -1,0 +1,77 @@
+{
+ "id": "hs_103_exam_ai_cheat",
+ "brand": "hidden_systems",
+ "status": "draft (pipeline) - upload only when publish.enabled; preview/trace in progress",
+ "title": "Exam Detector: How It Catches a Hidden Signal 📡",
+ "description": "A hidden camera has to send each question photo over the air to an AI. That short radio burst is what an exam-hall RF detector is built to catch. News-level only — not a how-to. #shorts #howitworks",
+ "categoryId": "28",
+ "defaultLanguage": "en",
+ "defaultAudioLanguage": "en",
+ "made_for_kids": false,
+ "altered_content": true,
+ "file": "out/hs_103_exam_ai_cheat/hs_103_exam_ai_cheat.mp4",
+ "localizations": {
+  "hi": {
+   "title": "Exam Detector: How It Catches a Hidden Signal 📡",
+   "description": "कैमरा जब प्रश्न की फोटो AI को भेजता है, वही रेडियो संकेत डिटेक्टर पकड़ता है। #shorts"
+  },
+  "es": {
+   "title": "Exam Detector: How It Catches a Hidden Signal 📡",
+   "description": "La foto de la pregunta tiene que salir por radio hacia una IA. Ese pulso es lo que detecta el detector. #shorts"
+  },
+  "pt": {
+   "title": "Exam Detector: How It Catches a Hidden Signal 📡",
+   "description": "A foto da questão precisa ir pelo ar até uma IA. Esse pulso é o que o detector captura. #shorts"
+  }
+ },
+ "publish_at_kst": null,
+ "credits": [
+  "Original vector schematic by Hidden Systems (CC0)",
+  "Facts sourced in research/topics/hs_103_exam_ai_cheat_facts_20261117.md"
+ ],
+ "sources": {
+  "yna_1516": {
+   "cite": "Yonhap, 15 Nov 2026, '세무사 수석합격자, AI 부정행위 시인…경찰에 자수'",
+   "url": "https://www.yna.co.kr/view/AKR20261115016200530"
+  },
+  "yna_1512": {
+   "cite": "Yonhap, 15 Nov 2026, '세무사 수석 합격자 AI 부정행위 자수…초소형 카메라로 촬영(종합)'",
+   "url": "https://www.yna.co.kr/view/AKR20261115020551004"
+  },
+  "yna_1704": {
+   "cite": "Yonhap, 17 Nov 2026, 'AI부정행위 세무사 수석합격자 경찰 조사'",
+   "url": "https://www.yna.co.kr/view/AKR20261117042651004"
+  },
+  "bbc_k": {
+   "cite": "BBC News Korea, 15 Nov 2026, tax-accountant top scorer admits AI cheating and turns himself in",
+   "url": "https://www.bbc.com/korean/articles/cmy49g0jy4g8o"
+  },
+  "hani_7363": {
+   "cite": "Hankyoreh, 15 Nov 2026, '세무사 수석 “초소형 카메라 찍고, AI 전송” 부정행위 인정'",
+   "url": "https://www.hani.co.kr/arti/society/society_general/1287363.html"
+  },
+  "sbs_monitor": {
+   "cite": "SBS, 17 Nov 2026, exclusive: confession letter describes a phone-sized monitor; type not identified",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008848708"
+  },
+  "newsis_calc": {
+   "cite": "Newsis, 17 Nov 2026, police: a modified calculator was taken in, but answers were not received on it",
+   "url": "https://www.newsis.com/view/NISX20261117_0003871094"
+  },
+  "moel_20256": {
+   "cite": "Ministry of Employment and Labor, 15 Nov 2026, emergency meeting on the 63rd tax-accountant exam AI cheating case (RF detectors to be introduced, 2026 exams audited, AI inspectors)",
+   "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20256"
+  },
+  "kca_fn": {
+   "cite": "Financial News / News1, 17 Nov 2026, KCA official: an RF detector only works while a device is transmitting, unlike a metal detector",
+   "url": "https://www.fnnews.com/news/202611171036532989"
+  },
+  "ddaily_kca": {
+   "cite": "Digital Daily, 17 Nov 2026, KCA handheld detector: BLE for 'is a device there?', Wi-Fi traffic pattern for 'what did it do?' (photo upload / AI query)",
+   "url": "https://www.ddaily.co.kr/page/view/2026111714510807128"
+  }
+ },
+ "pinned_comment": "Would you have caught it? 📡 What should exams check next?",
+ "firstComment": "Would you have caught it? 📡 What should exams check next?",
+ "notes": "Pinned comment is in this file as pinned_comment and firstComment (channel convention). hs_pipeline.modules.qc.write_publish_meta does not copy these fields today, so they must be re-applied if a FINAL QC pass rewrites this file. tools/youtube_upload.py logs firstComment but does not post or pin it (studio pin after the video is public). Pinning works on the channel since 2026-11-04. Publish stays disabled until the owner signs off."
+}

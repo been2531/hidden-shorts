@@ -1,0 +1,97 @@
+{
+ "photo": "assets/real/hs_104_exam_countermeasures_opening_real_gen.jpg",
+ "template": "exam_countermeasures",
+ "crop": [
+  218,
+  328,
+  500,
+  836
+ ],
+ "features_px": {
+  "device_left": [
+   2.0,
+   268.5
+  ],
+  "device_right": [
+   279.0,
+   64.07758620689656
+  ],
+  "device_top": [
+   247.0,
+   2.0
+  ],
+  "device_bottom": [
+   41.0,
+   503.0
+  ],
+  "device_tl": [
+   16.0,
+   44.0
+  ],
+  "device_tr": [
+   279.0,
+   2.0
+  ],
+  "device_bl": [
+   7.0,
+   491.0
+  ],
+  "device_br": [
+   239.0,
+   472.0
+  ],
+  "device_c": [
+   129.39343475338868,
+   260.18987894181004
+  ],
+  "screen_c": [
+   117.37691291254379,
+   267.49357753057586
+  ],
+  "screen_tl": [
+   18.0,
+   104.0
+  ],
+  "screen_br": [
+   217.0,
+   432.0
+  ]
+ },
+ "notes": [
+  "screen from hole in the dark mask",
+  "outline from dark-mask outer contour (GrabCut full was not compact)",
+  "housing is a bezel ring (screen hole frac 0.56)",
+  "outer smoothed sigma=13.0 world, min_r=4.6px@z1, {'iou_icon': 0.815, 'solidity': 0.912, 'roughness': 1.175}",
+  "inner smoothed sigma=4.0 world, min_r=7.4px@z1, {'iou_icon': 0.982, 'solidity': 0.995, 'roughness': 1.046}"
+ ],
+ "map": {
+  "s": 1.3888888888888888,
+  "t": [
+   302.77777777777777,
+   455.55555555555554
+  ]
+ },
+ "holdout": [
+  "device_top"
+ ],
+ "mask_px": 50454,
+ "mate_px": 590,
+ "silhouette_iou": 0.9667,
+ "edge_fit": {
+  "thermal_cam": {
+   "n": 372,
+   "occluded": 181,
+   "seam": 767,
+   "p50_w": 0.0028,
+   "p90_w": 0.0028,
+   "within_tol": 1.0
+  }
+ },
+ "shape_class": {
+  "iou_icon": 0.815,
+  "solidity": 0.912,
+  "roughness": 1.175,
+  "iou_icon_min": 0.8,
+  "solidity_min": 0.7
+ }
+}

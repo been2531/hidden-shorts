@@ -1,0 +1,85 @@
+{
+ "id": "hs_104_exam_countermeasures",
+ "brand": "hidden_systems",
+ "status": "draft (pipeline) - upload only when publish.enabled; preview/trace in progress",
+ "title": "Exam Hall: How Hidden Devices Get Caught 📡",
+ "description": "A thermal camera reads a temperature patch on the outer cloth. An RF detector hears a burst only while a device is transmitting. The door check and a trained inspector close the gaps. Not a how-to. #shorts #howitworks",
+ "categoryId": "28",
+ "defaultLanguage": "en",
+ "defaultAudioLanguage": "en",
+ "made_for_kids": false,
+ "altered_content": true,
+ "file": "out/hs_104_exam_countermeasures/hs_104_exam_countermeasures.mp4",
+ "localizations": {
+  "hi": {
+   "title": "Exam Hall: How Hidden Devices Get Caught 📡",
+   "description": "थर्मल कैमरा कपड़े की सतह का तापमान देखता है, आरएफ डिटेक्टर तभी बजता है जब सिग्नल जाता है। #shorts"
+  },
+  "es": {
+   "title": "Exam Hall: How Hidden Devices Get Caught 📡",
+   "description": "La cámara térmica lee la superficie de la ropa. El detector de radio solo suena cuando hay una transmisión. #shorts"
+  },
+  "pt": {
+   "title": "Exam Hall: How Hidden Devices Get Caught 📡",
+   "description": "A câmera térmica lê a superfície da roupa. O detector de rádio só dispara enquanto o aparelho transmite. #shorts"
+  }
+ },
+ "publish_at_kst": null,
+ "credits": [
+  "Original vector schematic by Hidden Systems (CC0)",
+  "Facts sourced in research/topics/hs_103_exam_ai_cheat_facts_20261117.md"
+ ],
+ "sources": {
+  "bluehouse": {
+   "cite": "Blue House, 15 Nov 2026, emergency meeting on AI-assisted exam cheating: mobilize thermal cameras and other methods already available; CSAT AI-device checks",
+   "url": "https://www.president.go.kr/actually/1MCrf4zQ"
+  },
+  "moel_20256": {
+   "cite": "Ministry of Employment and Labor, 15 Nov 2026, RF detectors (KCA in development) to be introduced promptly; AI inspectors and a full 2026 exam audit",
+   "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20256"
+  },
+  "moel_20014": {
+   "cite": "Ministry of Employment and Labor / HRDK, 29 Sep 2026, Ulsan drill: bag checks plus a mid-exam RF-detector walk-through",
+   "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20014"
+  },
+  "ddaily_kca": {
+   "cite": "Digital Daily, 17 Nov 2026, KCA handheld RF detector: BLE 'is a device there?', Wi-Fi traffic pattern 'what did it do?'; ~140×95×45 mm, LED and vibration alerts",
+   "url": "https://www.ddaily.co.kr/page/view/2026111714510807128"
+  },
+  "kca_fn": {
+   "cite": "Financial News / News1, 17 Nov 2026, KCA official: detection only while a device is transmitting, unlike a metal detector; not ready for the 19 Nov CSAT",
+   "url": "https://www.fnnews.com/news/202611171036532989"
+  },
+  "sbs_rf": {
+   "cite": "SBS, 17 Nov 2026, consumer RF detectors false-alarm; 2005 Education ministry trial dropped because outside signals could not be separated; localisation is hard",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008848521"
+  },
+  "herald_ir": {
+   "cite": "Herald Business, 17 Nov 2026, industrial thermal cameras offered for CSAT; industry official: detection possible if a device runs hotter than body temperature, depending on conditions; a micro earpiece would be very hard; heat may not reach the outer surface",
+   "url": "https://biz.heraldcorp.com/article/10939554"
+  },
+  "pmc_ir": {
+   "cite": "Goh, G. et al., 'Automated detection and classification of concealed objects using infrared thermography and convolutional neural networks', Sensors 2024 (PMC11004154): IR sees clothing-surface contrast; thick clothing weakens the signal",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11004154/"
+  },
+  "ytn_entry": {
+   "cite": "YTN, 17 Nov 2026, Prime Minister remarks on CSAT entry checks: phones collected, bags in the corridor, disaster text, full glasses checks, button stickers, metal detector if something looks wrong",
+   "url": "https://www.ytn.co.kr/_ln/0103_202611171530088309"
+  },
+  "fn_inspectors": {
+   "cite": "Financial News / Yonhap, 16 Nov 2026, HRDK has placed 221 dedicated 'AI inspectors' (human invigilators) from 25 Oct 2026",
+   "url": "https://www.fnnews.com/news/202611161038177523"
+  },
+  "yna_budget": {
+   "cite": "Yonhap, 17 Nov 2026, budget request: 7,200 RF detectors and a move from per-site to per-room inspectors (proposal, not a finished deployment)",
+   "url": "https://www.yna.co.kr/view/AKR20261117112400530"
+  },
+  "mk_edu": {
+   "cite": "Maeil Kyungje, 16 Nov 2026, Education ministry cautious about adding thermal cameras and full metal-detector screening nationwide at short notice for the CSAT",
+   "url": "https://www.mk.co.kr/news/society/12210201"
+  }
+ },
+ "pinned_comment": "Thermal, RF, or entry check — which would you trust most? 👇",
+ "firstComment": "Thermal, RF, or entry check — which would you trust most? 👇",
+ "notes": "Pinned comment is in this file as pinned_comment and firstComment (channel convention). hs_pipeline.modules.qc.write_publish_meta does not copy these fields today, so they must be re-applied if a FINAL QC pass rewrites this file. tools/youtube_upload.py logs firstComment but does not post or pin it (studio pin after the video is public). Pinning works on the channel since 2026-11-04. Publish stays disabled until the owner signs off."
+}

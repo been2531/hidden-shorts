@@ -1,0 +1,95 @@
+{
+ "photo": "assets/real/hs_103_exam_ai_cheat_opening_real_gen.jpg",
+ "template": "exam_ai_uplink_detect",
+ "crop": [
+  166,
+  396,
+  553,
+  926
+ ],
+ "features_px": {
+  "device_left": [
+   50.0,
+   237.0
+  ],
+  "device_right": [
+   339.0,
+   397.0
+  ],
+  "device_top": [
+   285.5,
+   40.0
+  ],
+  "device_bottom": [
+   171.85714285714286,
+   483.0
+  ],
+  "device_tl": [
+   69.0,
+   57.0
+  ],
+  "device_tr": [
+   317.0,
+   60.0
+  ],
+  "device_bl": [
+   75.0,
+   455.0
+  ],
+  "device_br": [
+   313.0,
+   452.0
+  ],
+  "device_c": [
+   195.66331730295622,
+   258.9087074500954
+  ],
+  "screen_c": [
+   192.54136429608127,
+   206.03120464441218
+  ],
+  "screen_tl": [
+   104.0,
+   105.0
+  ],
+  "screen_br": [
+   292.0,
+   248.0
+  ]
+ },
+ "notes": [
+  "screen from hole in the dark mask",
+  "outline from GrabCut full mask",
+  "outer smoothed sigma=4.0 world, min_r=10.5px@z1, {'iou_icon': 0.94, 'solidity': 0.978, 'roughness': 1.043}"
+ ],
+ "map": {
+  "s": 1.3888888888888888,
+  "t": [
+   230.55555555555554,
+   550.0
+  ]
+ },
+ "holdout": [
+  "device_top"
+ ],
+ "mask_px": 107117,
+ "mate_px": 8701,
+ "silhouette_iou": 0.9362,
+ "edge_fit": {
+  "detector": {
+   "n": 343,
+   "occluded": 271,
+   "seam": 0,
+   "p50_w": 0.0,
+   "p90_w": 0.0,
+   "within_tol": 1.0
+  }
+ },
+ "shape_class": {
+  "iou_icon": 0.94,
+  "solidity": 0.978,
+  "roughness": 1.043,
+  "iou_icon_min": 0.8,
+  "solidity_min": 0.7
+ }
+}

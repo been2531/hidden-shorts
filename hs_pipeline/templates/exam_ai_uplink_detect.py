@@ -1,14 +1,20 @@
 """Mechanism template: exam-hall hidden-uplink detection (news-level abstract chain).
 
-The 2D is a schematic, not a product and not a how-to. Three abstract nodes
-(camera → cloud AI → answer screen) plus an RF detector that lights when the
-uplink bursts. Housing / registration against the opening photo is filled in
-by trace_2d after the photo exists; this file only supplies the opening prompt
-and pose spec for real_opening.
+The 2D is a schematic, not a product and not a how-to. The handheld RF detector
+is traced from the opening photo; three abstract nodes (camera → cloud AI →
+answer screen) sit in the hall. See _exam_device for measure/build.
 """
 from __future__ import annotations
 
-# what real_opening asks for when the episode has no photo yet
+from pathlib import Path
+
+from hs_pipeline.templates._exam_device import (
+    ICON, SHAPE_MIN, build as _build, measure as _measure, shape_class,
+)
+
+HERE = Path(__file__).resolve().parent
+CANON = HERE.parent.parent / "assets" / "2d" / "exam_ai_uplink" / "parts.json"
+
 OPENING_PROMPT = (
     "Photorealistic 9:16 portrait still of a quiet exam hall seen from an aisle, "
     "slightly elevated, strictly no readable text and no logos. In the foreground, "
@@ -35,3 +41,16 @@ POSE_SPEC = {
 REQUIRED_HINTS = ()
 SILHOUETTE = ("detector",)
 EDGE_FIT_PARTS = ("detector",)
+EDGE_FIT_KEY = ("detector",)
+KEY = ("device_tl", "device_tr", "device_br", "device_bl", "device_top")
+REF = ("screen_c", "device_c")
+HOLDOUT = ("device_top",)
+
+
+def measure(obj, mate, skin, hints=None):
+    return _measure(obj, mate, skin, hints)
+
+
+def build(feats, crop, root, hints, obj=None, skin=None, full=None):
+    return _build(feats, crop, root, hints, obj=obj, skin=skin, full=full,
+                  canon_path=CANON, housing_id="detector")
