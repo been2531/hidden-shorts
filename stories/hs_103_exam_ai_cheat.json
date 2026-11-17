@@ -808,19 +808,19 @@
     "kind": "static",
     "var": "burst",
     "mode": "level",
-    "gain_db": -15.0
+    "gain_db": -20.0
    },
    {
     "kind": "whistle",
     "var": "meter",
     "mode": "level",
-    "gain_db": -20.0
+    "gain_db": -25.0
    },
    {
     "kind": "suction",
     "var": "think",
     "mode": "level",
-    "gain_db": -19.0
+    "gain_db": -20.0
    }
   ]
  },

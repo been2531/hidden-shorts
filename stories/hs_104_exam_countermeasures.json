@@ -499,7 +499,7 @@
     },
     {
      "t": 5.3,
-     "kind": "tick"
+     "kind": "click"
     },
     {
      "t": 5.65,
@@ -511,7 +511,7 @@
     },
     {
      "t": 6.35,
-     "kind": "tick"
+     "kind": "pop"
     },
     {
      "t": 6.7,
@@ -556,7 +556,7 @@
     },
     {
      "t": 8.0,
-     "kind": "tick"
+     "kind": "click"
     },
     {
      "t": 8.3,
@@ -668,7 +668,7 @@
   "lufs": -14.0,
   "drone": {
    "base_hz": 55,
-   "level_db": -24
+   "level_db": -27
   },
   "narration": false,
   "beds": [
@@ -676,19 +676,19 @@
     "kind": "static",
     "var": "burst",
     "mode": "level",
-    "gain_db": -15.0
+    "gain_db": -27.0
    },
    {
     "kind": "whistle",
     "var": "rfm",
     "mode": "level",
-    "gain_db": -21.0
+    "gain_db": -33.0
    },
    {
     "kind": "suction",
     "var": "heat2",
     "mode": "level",
-    "gain_db": -20.0
+    "gain_db": -25.0
    }
   ]
  },

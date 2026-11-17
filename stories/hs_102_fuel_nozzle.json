@@ -51,7 +51,8 @@
     "v_front",
     "sense_tube"
    ]
-  }
+  },
+  "payoff_part": "poppet"
  },
  "camera": {
   "mode": "shots",
@@ -562,9 +563,17 @@
      "kind": "tick"
     },
     {
+     "t": 11.3,
+     "kind": "tick"
+    },
+    {
      "t": 11.8,
      "kind": "whoosh",
      "dur": 1.2
+    },
+    {
+     "t": 12.4,
+     "kind": "tick"
     }
    ]
   }

@@ -607,19 +607,23 @@ def causal_change(story, scene, plan, W, H, g) -> dict:
             why.append(f"qc: episode formula causal: payoff part {pay} is not a readout/effect part "
                        f"(the promised result must be what changes on screen)")
         links.append((pay, float(pr.get("payoff_t", beats[-1]["t"][0])), "payoff"))
-        at = (beats[-1].get("label") or {}).get("at")
+        pbi = next((i for i, b in enumerate(beats) if b["t"][0] - 1e-6 <= float(pr.get("payoff_t", beats[-1]["t"][0])) < b["t"][1] + 1e-6),
+                   len(beats) - 1)
+        at = (beats[pbi].get("label") or {}).get("at")
+        if not (pp or {}).get("readout"):
+            at = None          # mechanical effect payoffs (payoff_ok) carry a summary label instead
         if isinstance(at, dict) and at.get("part") and at["part"] != pay:
-            why.append(f"qc: beat {len(beats) - 1} {beats[-1]['id']} formula causal: payoff label points at {at['part']}, "
+            why.append(f"qc: beat {pbi} {beats[pbi]['id']} formula causal: payoff label points at {at['part']}, "
                        f"not the payoff part {pay}")
         elif isinstance(at, (list, tuple)) and len(at) == 2:
             fpay = min(fr, key=lambda f: abs(f["t"] - float(pr.get("payoff_t", beats[-1]["t"][0]))))
             bbs = [b_ for b_ in (scene.bbox([pay], f["vars"]) for f in fr
-                                 if beats[-1]["t"][0] <= f["t"] < beats[-1]["t"][1]) if b_]
+                                 if beats[pbi]["t"][0] <= f["t"] < beats[pbi]["t"][1]) if b_]
             bb = [min(b_[0] for b_ in bbs), min(b_[1] for b_ in bbs), max(b_[2] for b_ in bbs), max(b_[3] for b_ in bbs)] if bbs else None
             if bb:
                 mx, my = 0.1 * (bb[2] - bb[0]) + 6, 0.1 * (bb[3] - bb[1]) + 6
                 if not (bb[0] - mx <= at[0] <= bb[2] + mx and bb[1] - my <= at[1] <= bb[3] + my):
-                    why.append(f"qc: beat {len(beats) - 1} {beats[-1]['id']} formula causal: payoff label anchor "
+                    why.append(f"qc: beat {pbi} {beats[pbi]['id']} formula causal: payoff label anchor "
                                f"{[round(v) for v in at]} is not on the payoff part {pay}")
     sw, sh = 270, int(round(270 * H / W))
     R = Renderer(scene, load_style(story.get("style")), sw, sh, ss=1)

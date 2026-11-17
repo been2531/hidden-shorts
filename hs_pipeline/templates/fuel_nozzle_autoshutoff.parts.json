@@ -340,7 +340,8 @@
     "var": "flow",
     "lo": 0.12,
     "hi": 0.85
-   }
+   },
+   "note": ""
   },
   {
    "id": "f_vac_pass",
@@ -490,7 +491,8 @@
      "base": 1,
      "dy": -30
     }
-   ]
+   ],
+   "payoff_ok": true
   },
   {
    "id": "stem",

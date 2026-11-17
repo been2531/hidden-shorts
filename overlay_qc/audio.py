@@ -181,7 +181,7 @@ def bed(kind: str, n: int, value: np.ndarray, seed: int = 11) -> np.ndarray:
 
 
 def build_mix(duration: float, events, drone_cfg=None, stereo_spread=0.25, seed=7, beds=None, fps=30,
-              room_db=-24.0, foley=True, duck_db=7.0) -> np.ndarray:
+              room_db=-24.0, foley=True, duck_db=10.0) -> np.ndarray:
     """Beds (state-driven) + room tone + drone + layered SFX + short room
     reverb.  With ``foley`` (default) recorded CC0 layers are mixed under/over
     the synthesis (overlay_qc.foley); without the library it is synth only."""
