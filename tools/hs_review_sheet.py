@@ -43,7 +43,7 @@ def main():
     pad, head = 14, 96
     sheet = Image.new("RGB", (cols * (tw + pad) + pad, head + rows * (th + 34 + pad) + pad), (14, 18, 30))
     d = ImageDraw.Draw(sheet)
-    d.text((pad, 16), "hs_104_exam_countermeasures — fixed render", font=FONT, fill=(240, 236, 222))
+    d.text((pad, 16), f"{mp4.stem} — review frames", font=FONT, fill=(240, 236, 222))
     d.text((pad, 50), f"{W}x{H} · 30 fps · {len(ims)} probes · PyAV decode · bottom band 15% kept empty",
            font=SMALL, fill=(150, 180, 220))
     d.text((pad, 70), f"{mp4.name}", font=SMALL, fill=(150, 180, 220))

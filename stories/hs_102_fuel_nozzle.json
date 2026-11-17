@@ -582,7 +582,7 @@
   "lufs": -14.0,
   "drone": {
    "base_hz": 55,
-   "level_db": -20
+   "level_db": -14.0
   },
   "narration": false
  },

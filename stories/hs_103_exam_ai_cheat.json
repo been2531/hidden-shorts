@@ -80,7 +80,6 @@
   "anchors": {
    "camera_node->ai_node": [
     "ai_node",
-    "ai_ant_tip",
     "camera_node"
    ]
   }
@@ -241,7 +240,11 @@
     "smootherstep"
    ],
    [
-    8.8,
+    8.62,
+    0
+   ],
+   [
+    8.85,
     1,
     "smootherstep"
    ],
@@ -261,40 +264,17 @@
   ],
   "w1": [
    [
-    0,
-    0
-   ],
-   [
-    4.0,
-    0
-   ],
-   [
-    5.2,
-    0.2,
-    "linear"
-   ],
-   [
-    5.85,
-    0.2,
-    "linear"
-   ],
-   [
-    5.85,
-    0,
-    "step"
-   ],
-   [
     8.75,
     0,
     "step"
    ],
    [
-    11.0,
+    11.9,
     1,
     "linear"
    ],
    [
-    11.45,
+    11.9,
     0,
     "step"
    ],
@@ -305,40 +285,17 @@
   ],
   "w2": [
    [
-    0,
-    0
-   ],
-   [
-    4.3,
-    0
-   ],
-   [
-    5.5,
-    0.2,
-    "linear"
-   ],
-   [
-    5.85,
-    0.2,
-    "linear"
-   ],
-   [
-    5.85,
+    9.5,
     0,
     "step"
    ],
    [
-    8.9,
-    0,
-    "step"
-   ],
-   [
-    11.15,
+    11.9,
     1,
     "linear"
    ],
    [
-    11.6,
+    11.9,
     0,
     "step"
    ],
@@ -349,40 +306,17 @@
   ],
   "w3": [
    [
-    0,
-    0
-   ],
-   [
-    4.6,
-    0
-   ],
-   [
-    5.8,
-    0.2,
-    "linear"
-   ],
-   [
-    5.85,
-    0.2,
-    "linear"
-   ],
-   [
-    5.85,
+    10.25,
     0,
     "step"
    ],
    [
-    9.05,
-    0,
-    "step"
-   ],
-   [
-    11.3,
+    11.9,
     1,
     "linear"
    ],
    [
-    11.75,
+    11.9,
     0,
     "step"
    ],
@@ -468,6 +402,134 @@
    ],
    [
     8.2,
+    0,
+    "smootherstep"
+   ],
+   [
+    13.2,
+    0
+   ]
+  ],
+  "d": [
+   [
+    0,
+    1
+   ],
+   [
+    3.0,
+    0,
+    "step"
+   ],
+   [
+    8.7,
+    1,
+    "step"
+   ],
+   [
+    13.2,
+    1
+   ]
+  ],
+  "c": [
+   [
+    0,
+    1
+   ],
+   [
+    6.2,
+    0,
+    "step"
+   ],
+   [
+    8.7,
+    1,
+    "step"
+   ],
+   [
+    13.2,
+    1
+   ]
+  ],
+  "a": [
+   [
+    0,
+    0
+   ],
+   [
+    3.0,
+    1,
+    "step"
+   ],
+   [
+    8.7,
+    0,
+    "step"
+   ],
+   [
+    13.2,
+    0
+   ]
+  ],
+  "s": [
+   [
+    0,
+    0
+   ],
+   [
+    6.2,
+    1,
+    "step"
+   ],
+   [
+    8.7,
+    0,
+    "step"
+   ],
+   [
+    13.2,
+    0
+   ]
+  ],
+  "uplink_v": [
+   [
+    0,
+    0
+   ],
+   [
+    3.0,
+    1,
+    "step"
+   ],
+   [
+    8.7,
+    0,
+    "step"
+   ],
+   [
+    13.2,
+    0
+   ]
+  ],
+  "wv": [
+   [
+    0,
+    0
+   ],
+   [
+    8.62,
+    0
+   ],
+   [
+    8.85,
+    1,
+    "smootherstep"
+   ],
+   [
+    11.6,
+    1
+   ],
+   [
+    11.9,
     0,
     "smootherstep"
    ],
@@ -584,12 +646,11 @@
     "parts": [
      "camera_node",
      "cam_ant_tip",
-     "ai_node",
-     "ai_ant_tip"
+     "ai_node"
     ],
-    "pad": 40
+    "pad": 20
    },
-   "fill": 0.66,
+   "fill": 0.78,
    "label": {
     "text": "Camera",
     "at": {
@@ -634,7 +695,10 @@
      "t": 5.85,
      "kind": "tick"
     }
-   ]
+   ],
+   "params": {
+    "push": 1.05
+   }
   },
   {
    "id": "ai_screen",
@@ -647,9 +711,9 @@
      "ai_node",
      "screen_node"
     ],
-    "pad": 40
+    "pad": 20
    },
-   "fill": 0.66,
+   "fill": 0.78,
    "label": {
     "text": "AI",
     "at": {
@@ -694,7 +758,10 @@
      "t": 8.35,
      "kind": "tick"
     }
-   ]
+   ],
+   "params": {
+    "push": 1.05
+   }
   },
   {
    "id": "payoff",
@@ -784,27 +851,33 @@
   "lufs": -14.0,
   "drone": {
    "base_hz": 55,
-   "level_db": -24
+   "level_db": -14.0
   },
   "narration": false,
   "beds": [
    {
+    "kind": "whistle",
+    "var": "uplink_v",
+    "mode": "level",
+    "gain_db": -24.0
+   },
+   {
     "kind": "static",
     "var": "burst",
     "mode": "level",
-    "gain_db": -20.0
+    "gain_db": -26.0
    },
    {
     "kind": "whistle",
     "var": "meter",
     "mode": "level",
-    "gain_db": -25.0
+    "gain_db": -28.0
    },
    {
     "kind": "suction",
     "var": "think",
     "mode": "level",
-    "gain_db": -20.0
+    "gain_db": -22.0
    }
   ]
  },
@@ -946,7 +1019,9 @@
   "A modified calculator was taken in but is not shown as the answer display (police).",
   "The opening detector spike is a dramatization of the KCA/MOEL detection principle. This case was found after unusual scores and a confession, not mid-exam by a detector. Do not title or label it as if the hall already caught him.",
   "No names, no faces, no Korean text on screen. Wordless, globally readable.",
-  "v1: hook 0-3.5 (photo + peel by ~1 s), camera node 3.5-7, AI then screen 7-11, payoff burst+detector 11-15, loop back to the photo."
+  "v1: hook 0-3.5 (photo + peel by ~1 s), camera node 3.5-7, AI then screen 7-11, payoff burst+detector 11-15, loop back to the photo.",
+  "review_1117e: the chain is one vertical cutaway column (camera module -> AI module -> answer tablet); each middle beat cuts to its own link, the hook and payoff stay on the detector's wide shot.",
+  "review_1117e: the chain is one vertical cutaway column (camera module -> AI module -> answer tablet); each middle beat cuts to its own link, the hook and payoff stay on the detector's wide shot."
  ],
  "youtube_policy": {
   "fit": "educational / news-adjacent mechanism short about detection, not instruction",
@@ -960,7 +1035,7 @@
    "Publish stays off until the owner signs off"
   ]
  },
- "version": 1,
+ "version": 3,
  "opening_real": {
   "t1": 0.25,
   "scan_s": 1.5,

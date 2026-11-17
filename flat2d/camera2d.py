@@ -296,13 +296,16 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
     if real_open.ready(op_r) and "hand" not in (story.get("tracks") or {}) and \
             "hand" in scene.by_id:
         # the photo's hand stays as an ivory line through the peel, fades
-        # once the reveal settled (formula rules.transition), and returns for
-        # the reverse wipe so the loop seam keeps it
+        # once the reveal settled (formula rules.transition), and returns UNDER
+        # the reverse wipe so the loop seam keeps it.  It used to fade in 0.5 s
+        # BEFORE the photo came back, which drew the traced hand over the 2D
+        # nozzle as a loose scribble for half a second (hs_102 review_1117e);
+        # the line now arrives with the covering photo, not before it.
         te = float(op_r.get("t1", 1.0)) + float(op_r.get("scan_s", scan_s))
         hf = float(op_r.get("hand_fade_after_s", 0.45))
         sb = real_open.loop_s(op_r, scan_s)
         story.setdefault("tracks", {})["hand"] = [[0, 1], [te + hf, 1], [te + hf + 0.6, 0],
-                                                  [dur - sb - 0.5, 0], [dur - sb, 1], [dur, 1]]
+                                                  [dur - sb, 0], [dur - sb + 0.3, 1], [dur, 1]]
     if real_open.ready(op_r):
         # "opening_real" camera keys frame the photo's real content (world bbox)
         from pathlib import Path as _P
