@@ -653,8 +653,13 @@ def causal_change(story, scene, plan, W, H, g) -> dict:
             why.append(f"qc: beat {bi} {beats[bi]['id']} formula causal: {kind} {pid} off screen in its beat")
             continue
 
+        own = _state_vars(scene, pid, fr)
+
         def grab(f):
             ff = {k: v for k, v in f.items() if k not in ("real", "label", "cut")}
+            # only the link's own state moves; everything else is frozen at the beat's
+            # first frame, so a wave or flow sweeping across the region is not credited
+            ff["vars"] = {**ref["vars"], **{k: v for k, v in f["vars"].items() if k in own}}
             ff["pose"] = ref["pose"]
             ff["lens"] = ref.get("lens")
             ff["shot_pose"] = ref.get("shot_pose")
@@ -671,6 +676,44 @@ def causal_change(story, scene, plan, W, H, g) -> dict:
             why.append(f"qc: beat {bi} {beats[bi]['id']} formula causal: {kind} {pid} does not visibly change in its beat "
                        f"(delta {best:.1f} < {g['min_delta']:.1f})")
     return {"why": why, "rows": rows}
+
+
+def _part_vars(o, acc):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k in ("var", "hide_below_var") and isinstance(v, str):
+                acc.add(v)
+            else:
+                _part_vars(v, acc)
+    elif isinstance(o, list):
+        for v in o:
+            _part_vars(v, acc)
+    return acc
+
+
+def _state_vars(scene, pid, fr):
+    """Vars that change the link part itself: its own vars plus those of overlay parts
+    (z >= its z) whose centre sits inside its box (a node's glow / flash / core)."""
+    def box(q):
+        for f in fr[::max(1, len(fr) // 40)]:
+            b = scene.bbox([q], f["vars"])
+            if b:
+                return b
+        return None
+    p = scene.by_id[pid]
+    own = _part_vars({k: v for k, v in p.items() if k != "id"}, set())
+    b = box(pid)
+    if not b:
+        return own
+    z = p.get("z", 0)
+    for q in scene.raw["parts"]:
+        if q["id"] in (pid, "body") or q.get("z", 0) < z:
+            continue
+        c = box(q["id"])
+        if c and b[0] <= (c[0] + c[2]) / 2 <= b[2] and b[1] <= (c[1] + c[3]) / 2 <= b[3] \
+                and (c[2] - c[0]) * (c[3] - c[1]) <= 1.5 * (b[2] - b[0]) * (b[3] - b[1]):
+            own |= _part_vars({k: v for k, v in q.items() if k != "id"}, set())
+    return own
 
 
 def _hull_dev(pts):

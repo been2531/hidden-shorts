@@ -91,7 +91,12 @@ def test_richness_gate():
         rng = np.random.default_rng(1)
         w = rng.standard_normal(n)
         pink = np.fft.irfft(np.fft.rfft(w) / np.sqrt(np.maximum(1, np.arange(n // 2 + 1))), n)
-        pink = 0.25 * pink / np.abs(pink).max()
+        pink = pink - pink.mean()
+        pink = 0.12 * pink / np.abs(pink).max()
+        # 1117c salience: a rich mix also has distinct events above the bed in every third
+        for c in np.arange(0.4, 8.8, 0.45):
+            i = int(c * sr); k = np.arange(2400)
+            pink[i:i + 2400] += 0.3 * np.exp(-k / 500) * rng.standard_normal(2400)
         _wav(pink, f"{d}/rich.wav")
         assert not richness.gate(richness.measure(f"{d}/rich.wav"), g)
 
