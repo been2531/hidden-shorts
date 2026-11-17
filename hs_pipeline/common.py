@@ -186,7 +186,8 @@ def run_module(mod: Module, ctx: dict, force: bool = False) -> dict:
     if not force and prev.get("state") in (FAILED, PAUSED) and prev.get("input_hash") == ih:
         return {**prev, "skipped": True}       # same inputs: still waiting on the one wake already sent
     attempts = (prev.get("attempts", 0) if prev.get("input_hash") == ih else 0) + 1
-    write_status(ep, mod.name, {"state": "running", "input_hash": ih, "attempts": attempts})
+    # keep the previous info while running: other modules read it (render stage <- qc verdict)
+    write_status(ep, mod.name, {"state": "running", "input_hash": ih, "attempts": attempts, "info": prev.get("info")})
     try:
         res = mod.run(ctx)
     except Exception as e:                      # a crash is a failure with a reason, not a silent retry

@@ -100,6 +100,24 @@ def build_labels_2d(story, plan, W, H, cfg: OverlayConfig, style):
     return lays, LB.frame_records(lays, n, fps, W, H, cfg, anchors)
 
 
+def bg_tolerance(style) -> float:
+    """Background test threshold for the 2D look: the base 40 (grain, encode)
+    plus the strongest contrast the BACKGROUND itself draws, the major
+    drafting-grid line (alpha x |grid - ground|, summed over RGB).  Without it
+    a 1 px major grid line at 1080 reads as 'background missing' (preview
+    lines are softer, so 540 passed).  Cutaway content contrasts >> this."""
+    g = style.get("grid") or {}
+    if not g:
+        return 40.0
+    def hx(c):
+        c = c.lstrip("#")
+        return [int(c[i:i + 2], 16) for i in (0, 2, 4)]
+    gr = hx(style.get("ground_center", style["ground"]))
+    gc = hx(g.get("color", "#000000"))
+    a = max(float(g.get("major_alpha", 0)), float(g.get("minor_alpha", 0)))
+    return 40.0 + a * sum(abs(x - y) for x, y in zip(gc, gr))
+
+
 def run_story_2d(story, story_path, out_dir, width=540, height=960, plan_only=False, tag=None, keep_png=True,
                  final=False) -> dict:
     from tools.story_episode import sfx_events
@@ -158,7 +176,8 @@ def run_story_2d(story, story_path, out_dir, width=540, height=960, plan_only=Fa
     mp4 = Path(out_dir) / f"{tag}.mp4"
     comp = compose(frames_dir, plan, lays, recs, work / "mix.wav", mp4, style["ground"], oc,
                    crf=17 if final else 20, preset="slow" if final else "veryfast",
-                   keep_frames=keep if keep_png else None, frames_out=Path(out_dir) / f"{tag}_frames")
+                   keep_frames=keep if keep_png else None, frames_out=Path(out_dir) / f"{tag}_frames",
+                   bg_tol=bg_tolerance(style))
     fg = QC.frame_gates(comp["stats"], plan, qcc)
     ag = QC.audio_gates(audio, qcc)
     eg = QC.encode_gates(comp["probe"], qcc)

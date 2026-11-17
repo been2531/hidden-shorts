@@ -24,13 +24,13 @@ def _hex(c):
 
 
 def frame_stats(raw: np.ndarray, bg_rgb, product_box, prev_small, W, H, ring=0.015, pad=0.03,
-                bottom_empty=0.15):
+                bottom_empty=0.15, bg_tol=40):
     """bg_missing: share of the border ring, outside the (padded) product box,
     that is not background. content: share of non-background pixels.
     bottom: share of the bottom ``bottom_empty`` band (raw render, before
     overlays) that is not background - the product must stay out of it."""
     diff = np.abs(raw.astype(np.int16) - bg_rgb.astype(np.int16)).sum(2)
-    nonbg = diff > 40
+    nonbg = diff > bg_tol         # bg_tol: 40 + the style's own background texture (e.g. 2D drafting grid)
     mask = np.zeros((H, W), bool)
     r = max(2, int(ring * min(W, H)))
     mask[:r, :] = mask[-r:, :] = True
@@ -63,7 +63,7 @@ def probe(mp4: Path) -> dict:
 
 def compose(frames_dir: Path, plan: dict, lays: list, recs: list, wav: Path | None, out_mp4: Path,
             bg="#F4EFE4", cfg: OverlayConfig | None = None, crf=20, preset="veryfast",
-            keep_frames: list[int] | None = None, frames_out: Path | None = None) -> dict:
+            keep_frames: list[int] | None = None, frames_out: Path | None = None, bg_tol: float = 40) -> dict:
     cfg = cfg or OverlayConfig()
     frames_dir, out_mp4 = Path(frames_dir), Path(out_mp4)
     files = sorted(frames_dir.glob("*.jpg"))
@@ -95,7 +95,7 @@ def compose(frames_dir: Path, plan: dict, lays: list, recs: list, wav: Path | No
             arr = np.asarray(raw)
             pf = plan["frames"][min(i, len(plan["frames"]) - 1)]
             bgm, content, bottom = frame_stats(arr, bg_rgb, pf.get("product_box"), None, W, H,
-                                               bottom_empty=cfg.bottom_empty)
+                                               bottom_empty=cfg.bottom_empty, bg_tol=bg_tol)
             out = L.composite(raw, i, fps, lays, recs, plates, cfg, W, H)
             sg = small_gray(out)
             delta = float(np.abs(sg - prev).mean()) if prev is not None else 0.0

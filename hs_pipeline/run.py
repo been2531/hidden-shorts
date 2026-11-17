@@ -38,7 +38,10 @@ def run_episode(ep: str, cfg: dict, force: bool = False, preview_only: bool = Fa
         if r["state"] != DONE:
             return finish(ep, trail, r)
     rounds = int(cfg["qc"]["max_fix_iter"]) + 2          # fixes + preview pass + final
+    from .modules.render import stage as render_stage
     for _ in range(rounds):
+        ctx["force_stage"] = None
+        ctx["force_stage"] = render_stage(ctx)      # pinned for this render+qc pair
         r = run_module(BY_NAME["render"], ctx, force=force)
         trail.append(("render", r["state"] + ("/" + str((r.get("info") or {}).get("stage")) if r.get("info") else "")))
         if r["state"] != DONE:

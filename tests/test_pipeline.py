@@ -139,6 +139,33 @@ def test_trace_edge_fit_hs102():
     assert b["p90_w"] <= 0.015 and b["within_tol"] >= 0.9, b
 
 
+def test_running_status_keeps_info():
+    """A module reading another's verdict mid-run (render stage <- qc) must not
+    see it wiped by the 'running' marker (the bug that looped final->preview)."""
+    d = _sandbox()
+    f = d / "in.txt"
+    f.write_text("a")
+    ctx = {"ep": "t9", "cfg": _cfg()}
+    C.run_module(Dummy(f, {"state": C.DONE, "info": {"verdict": "preview_pass"}}), ctx)
+    f.write_text("b")
+    seen = {}
+
+    class Peek(Dummy):
+        def run(self, ctx):
+            seen.update(C.read_status("t9", "dummy").get("info") or {})
+            return {"state": C.DONE, "info": {"verdict": "ready"}}
+    C.run_module(Peek(f, {}), ctx)
+    assert seen.get("verdict") == "preview_pass", seen
+
+
+def test_bg_tolerance_covers_grid():
+    import json as _j
+    from tools.story_2d import bg_tolerance
+    sty = _j.loads((ROOT / "brand/hs2d_signature.json").read_text())
+    t = bg_tolerance(sty)
+    assert 40 < t < 80, t                    # grid line (~26) tolerated, real content (>100) still caught
+
+
 if __name__ == "__main__":
     for n, f in list(globals().items()):
         if n.startswith("test_"):

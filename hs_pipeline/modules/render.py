@@ -12,7 +12,7 @@ from pathlib import Path
 
 from ..common import DEFERRED, DONE, RETRY, ROOT, Module, be_nice, box_free, read_status, run_dir
 
-ENGINE = sorted(glob.glob(str(ROOT / "flat2d" / "*.py"))) + [str(ROOT / "tools" / "story_2d.py"),
+ENGINE = sorted(glob.glob(str(ROOT / "flat2d" / "*.py"))) + sorted(glob.glob(str(ROOT / "overlay_qc" / "*.py"))) + [str(ROOT / "tools" / "story_2d.py"),
                                                                str(ROOT / "tools" / "story_episode.py")]
 
 
