@@ -110,3 +110,19 @@ The plan gate `opening real edge misfit` enforces this check, and `edge fit miss
 - A bicubic affine at that scale smears edges: Laplacian energy is 53 against the native 603 / 2.09² ≈ 138.
 - The renderer therefore resamples the photo once with Lanczos to the on-screen scale (k quantised to 0.25, capped at 3×), then applies UnsharpMask(r = 0.6k, 60 %, threshold 2). Laplacian energy rises to 95, with no visible halos.
 - Below 1.25× magnification the photo is used as is.
+
+**Smooth traced outlines.** The traced body outline is no longer simplified to a polygon.
+
+- The top profile is fitted with a C2 smoothing spline. The smoothing budget is s = n·(0.6 px)², which removes pixel quantisation but keeps the neck concavity.
+- The front and underside run through the measured points as a centripetal Catmull-Rom curve.
+- Each corner-to-corner run is resampled at a resolution-aware world step: 3 px at the episode's max zoom on the final width (0.46 world units for zoom 6 at 1080).
+- The object's real sharp edges (back top/bottom, collar step, spout exit) are declared as `corners` in the part.
+
+The gate `outline faceted` checks traced parts at max zoom on the final width and is exempt only at declared corners:
+
+| check | limit |
+|---|---|
+| segment length wherever the outline bends > 1° | ≤ 6 px |
+| radius of curvature, over a ~3 px window | ≥ 4 px |
+
+hs_102 scores 3.1 px and 9.0 px; the old polygon outline had 1900 px facets. The body edge fit remains p90 0.63 %W.

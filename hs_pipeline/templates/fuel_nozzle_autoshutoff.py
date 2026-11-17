@@ -152,7 +152,7 @@ class Affine:
 
 
 def _poly_path(pts, close=True):
-    d = "M " + " L ".join(f"{x:.1f} {y:.1f}" for x, y in pts)
+    d = "M " + " L ".join(f"{x:.2f} {y:.2f}" for x, y in pts)
     return d + (" Z" if close else "")
 
 
@@ -192,12 +192,22 @@ def _outline(obj, skin, feats):
             prof.append((x, float(top[x])))          # visible: the real silhouette (keeps the neck concavity)
         else:
             prof.append((x, float(np.interp(x, hx, hy))))   # occluded: hull bridge
-    up = douglas_peucker(prof, 2.5)
     hb, hf = feats["head_bottom_front"], feats["head_front_lower"]
     bb = feats["body_back_bottom"][1]
-    pts = [tuple(feats["body_back_top"])] + up + [tuple(feats["spout_exit"]), (ex, feats["spout_exit"][1] + 12),
-                                                   tuple(hf), tuple(hb), (hb[0] - 40, bb + 10), (feats["hose_joint"][0] + 6, bb)]
-    return pts, len(occl)
+    # top: C2 smoothing spline of the column profile (no polygon facets);
+    # front + underside: centripetal Catmull-Rom through the measured points.
+    # Real corners (back top/bottom, spout collar) stay sharp and are listed.
+    from hs_pipeline.trace_2d import smooth_profile, catmull_rom
+    sp = smooth_profile(prof)
+    xs = np.arange(xj + 6, ex + 0.01, 0.25)
+    top_c = [tuple(feats["body_back_top"])] + [(float(x), float(sp(x))) for x in xs]
+    sx, sy = feats["spout_exit"]
+    collar = top_c[-1]                     # head front-top: the collar steps down to the spout exit (real edge)
+    top_c.append((float(sx), float(sy)))
+    front = catmull_rom([(ex, sy + 12), tuple(hf), tuple(hb), (hb[0] - 40, bb + 10), (xj + 6, bb)], n_per=40)
+    pts = top_c + front
+    corners = [tuple(feats["body_back_top"]), collar, (float(sx), float(sy)), (ex, sy + 12), (xj + 6, bb)]
+    return pts, len(occl), corners
 
 
 def build(feats, crop, root: Path, hints: dict, obj=None, skin=None) -> dict:
@@ -281,9 +291,23 @@ def build(feats, crop, root: Path, hints: dict, obj=None, skin=None) -> dict:
                          f"L {gf[0]:.1f} {gf[1] - 4:.1f} Q {hb[0] - 10:.1f} {gf[1] - 10:.1f} {hb[0]:.1f} {hb[1] - 6:.1f}")
         elif pid == "body":
             if obj is not None:
-                pts, n_occ = _outline(obj, skin, feats)
-                q["path"] = _poly_path([W(pp) for pp in pts])
-                notes.append(f"body outline traced from the photo mask ({len(pts)} pts, {n_occ} hand-occluded cols bridged)")
+                from hs_pipeline.trace_2d import resample_arc, screen_step_world
+                pts, n_occ, corners = _outline(obj, skin, feats)
+                step = screen_step_world(hints)
+                wc = [W(c) for c in corners]
+                # resample each corner-to-corner run separately so corners stay exact
+                wp = [W(pp) for pp in pts]
+                idx = sorted({min(range(len(wp)), key=lambda i: (wp[i][0] - c[0]) ** 2 + (wp[i][1] - c[1]) ** 2) for c in wc})
+                runs_ = [wp[a:b + 1] for a, b in zip(idx, idx[1:])] + [wp[idx[-1]:] + wp[:idx[0] + 1]]
+                dense = []
+                for r_ in runs_:
+                    rr = resample_arc(r_, step)
+                    dense += rr[:-1]
+                q["path"] = _poly_path(dense)
+                q["traced"] = True
+                q["corners"] = [[round(x, 1), round(y, 1)] for x, y in wc]
+                notes.append(f"body outline traced from the photo mask: smoothing spline + Catmull-Rom, "
+                             f"{len(dense)} pts at {step:.2f} world step, {n_occ} hand-occluded cols bridged")
         parts.append(q)
     out = dict(canon)
     out["parts"] = parts

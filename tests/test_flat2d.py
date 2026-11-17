@@ -94,3 +94,29 @@ def test_opening_real_gates(tmp_path=None):
     assert not any("edge" in w for w in ge["why"]), ge["why"]
     c = classify(["qc: beat 0 hook opening real misaligned 0.07 > 0.015 W"])[0]
     assert c["fix"] is None and c["kind"] == "struct2d", c
+
+
+def test_outline_smoothness_gate():
+    """Traced outlines must not facet at the closest close-up (final width):
+    the committed smooth trace passes, the same outline as a coarse polygon fails."""
+    from flat2d.gates import outline_smoothness, OUTLINE_MAX_SEG_PX, OUTLINE_MIN_RADIUS_PX
+    st, sc, sty = _load()
+    plan = plan_story_2d(st, sc, 540, 960, 30, style=sty)
+    m = outline_smoothness(st, sc, plan)["body"]
+    assert m["facet_px"] <= OUTLINE_MAX_SEG_PX and m["min_radius_px"] >= OUTLINE_MIN_RADIUS_PX, m
+    body = next(p for p in sc.parts if p["id"] == "body")
+    pts = sc.items(sc.defaults)
+    g = next(i for i in pts if i["id"] == "body")["geo"][0][0]
+    coarse = g[::120]                        # polygon simplification (the old angular look)
+    import json as _j
+    import tempfile
+    from flat2d.scene import Scene
+    raw = _j.loads((ROOT / st["asset"]["path"]).read_text())
+    for p in raw["parts"]:
+        if p["id"] == "body":
+            p["path"] = "M " + " L ".join(f"{x:.1f} {y:.1f}" for x, y in coarse) + " Z"
+    tp = Path(tempfile.mkdtemp()) / "parts.json"
+    tp.write_text(_j.dumps(raw))
+    m2 = outline_smoothness(st, Scene(tp), plan)["body"]
+    assert m2["facet_px"] > OUTLINE_MAX_SEG_PX, m2
+    assert body.get("traced") and body.get("corners")

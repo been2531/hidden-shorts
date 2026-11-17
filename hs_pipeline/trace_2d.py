@@ -279,3 +279,55 @@ def outline_fit(parts_path, wmap, obj, skin, part_ids, tol_w=0.015, world_w=1000
                          "p50_w": round(float(np.median(ds)), 4), "p90_w": round(float(np.percentile(ds, 90)), 4),
                          "within_tol": round(float((ds <= tol_w).mean()), 3)}
     return out
+
+
+# -- smooth outlines (no polygon facets at any zoom) ------------------------
+def smooth_profile(prof, sigma_px=0.6):
+    """y(x) silhouette profile (one sample per pixel column) -> C2 smoothing
+    spline.  The smoothing budget s = n*sigma^2 removes pixel quantisation
+    (~0.3-0.6 px) but keeps real shape (the neck concavity spans >20 px)."""
+    from scipy.interpolate import UnivariateSpline
+    x = np.array([p[0] for p in prof], float)
+    y = np.array([p[1] for p in prof], float)
+    return UnivariateSpline(x, y, k=3, s=len(x) * sigma_px ** 2)
+
+
+def catmull_rom(pts, n_per=24, alpha=0.5):
+    """Centripetal Catmull-Rom through pts (no overshoot/cusps), endpoints kept."""
+    P = [np.asarray(p, float) for p in pts]
+    P = [2 * P[0] - P[1]] + P + [2 * P[-1] - P[-2]]
+    out = []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        t0 = 0.0
+        t1 = t0 + max(1e-6, np.linalg.norm(p1 - p0) ** alpha)
+        t2 = t1 + max(1e-6, np.linalg.norm(p2 - p1) ** alpha)
+        t3 = t2 + max(1e-6, np.linalg.norm(p3 - p2) ** alpha)
+        for t in np.linspace(t1, t2, n_per, endpoint=False):
+            a1 = (t1 - t) / (t1 - t0) * p0 + (t - t0) / (t1 - t0) * p1
+            a2 = (t2 - t) / (t2 - t1) * p1 + (t - t1) / (t2 - t1) * p2
+            a3 = (t3 - t) / (t3 - t2) * p2 + (t - t2) / (t3 - t2) * p3
+            b1 = (t2 - t) / (t2 - t0) * a1 + (t - t0) / (t2 - t0) * a2
+            b2 = (t3 - t) / (t3 - t1) * a2 + (t - t1) / (t3 - t1) * a3
+            out.append(tuple((t2 - t) / (t2 - t1) * b1 + (t - t1) / (t2 - t1) * b2))
+    out.append(tuple(P[-2]))
+    return out
+
+
+def resample_arc(pts, step):
+    """Uniform arc-length resampling (endpoints kept)."""
+    P = np.asarray(pts, float)
+    d = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]
+    if d[-1] <= step:
+        return [tuple(P[0]), tuple(P[-1])]
+    s = np.linspace(0, d[-1], int(np.ceil(d[-1] / step)) + 1)
+    return list(zip(np.interp(s, d, P[:, 0]), np.interp(s, d, P[:, 1])))
+
+
+def screen_step_world(hints: dict) -> float:
+    """World step so a vertex is <= screen_step_px apart at the episode's max
+    zoom on the FINAL width (resolution-aware: close-ups stay smooth)."""
+    z = float(hints.get("max_zoom", 6.0))
+    w = float(hints.get("final_width", 1080))
+    px = float(hints.get("screen_step_px", 3.0))
+    return px / (z * w / 1000.0)

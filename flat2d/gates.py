@@ -205,6 +205,62 @@ def plan_gates_2d(story, scene, plan, style, W, H, line_scale=1.0, cfg=None, fin
     return {"ok": not why, "why": why, "rows": rows, "warn": warn}
 
 
+OUTLINE_MIN_RADIUS_PX = 4.0     # tightest bend away from declared corners, on screen
+OUTLINE_MAX_SEG_PX = 6.0        # a bending segment longer than this reads as a facet
+
+
+def outline_smoothness(story, scene, plan):
+    """Traced outlines (parts with "traced": true) checked at the episode's MAX
+    zoom on the FINAL width, i.e. what the closest close-up shows:
+      facet_px       longest segment that meets its neighbour at > 1 deg (a
+                     polygon edge you can see), must be <= 6 px;
+      min_radius_px  tightest radius of curvature, measured over a ~3 px
+                     window (turning per screen length; a kink = radius ~0),
+                     must be >= 4 px.
+    Declared corners (part["corners"], real sharp edges of the object) are exempt."""
+    ww = scene.world[0]
+    Wf = float((story.get("size") or [1080, 1920])[0])
+    zmax = max(f["pose"][2] for f in plan["frames"])
+    k = zmax * Wf / ww                      # screen px per world unit at max zoom, final size
+    out = {}
+    for p in scene.parts:
+        if not p.get("traced"):
+            continue
+        it = next(i for i in scene.items(scene.defaults) if i["id"] == p["id"])
+        cs = [tuple(c) for c in p.get("corners", [])]
+        worst = {"turn_deg": 0.0, "min_radius_px": float("inf"), "facet_px": 0.0}
+        for g, closed in it["geo"]:
+            P = np.asarray(g, float)
+            if closed:
+                P = np.vstack([P[-1:], P, P[:1]])
+            d = np.diff(P, axis=0)
+            L = np.hypot(d[:, 0], d[:, 1]) * k
+            ang = np.arctan2(d[:, 1], d[:, 0])
+            turn = np.abs((np.diff(ang) + np.pi) % (2 * np.pi) - np.pi)
+            V = P[1:-1]
+            near = 3.0 / k + 1.0                # exemption: within ~1 world unit (+3 px) of a corner
+            free = np.array([all(math.hypot(v[0] - c[0], v[1] - c[1]) > near for c in cs) for v in V])
+            if not free.any():
+                continue
+            worst["turn_deg"] = max(worst["turn_deg"], float(np.degrees(turn[free].max())))
+            seg = np.maximum(L[:-1], L[1:])
+            bend = free & (turn > math.radians(1.0))
+            if bend.any():
+                worst["facet_px"] = max(worst["facet_px"], float(seg[bend].max()))
+            # windowed curvature: total turning over the vertices within ~3 px
+            arc = (L[:-1] + L[1:]) / 2
+            w = max(1, int(round(3.0 / max(1e-6, float(np.median(arc))))))
+            ker = np.ones(2 * w + 1)
+            tsum = np.convolve(turn, ker, "same")
+            asum = np.convolve(arc, ker, "same")
+            ok = np.convolve(free.astype(float), ker, "same") >= len(ker) - 0.5
+            if ok.any():
+                r = asum[ok] / np.maximum(tsum[ok], 1e-9)
+                worst["min_radius_px"] = min(worst["min_radius_px"], float(r.min()))
+        out[p["id"]] = {k_: round(v, 2) for k_, v in worst.items()} | {"zoom": round(zmax, 2), "width": int(Wf)}
+    return out
+
+
 def _real_gates(story, scene, plan, style, W, H, final, root, rows, warn):
     from pathlib import Path
     from . import real_open
@@ -261,6 +317,14 @@ def _real_gates(story, scene, plan, style, W, H, final, root, rows, warn):
                            f"p90 {e and e['p90_w']} W, within {e and e['within_tol']} < 0.90")
     elif op.get("derived_from_photo"):
         why.append(f"qc: beat 0 {b0} opening real edge fit missing (derived 2D needs an independent check)")
+    # traced outlines must stay smooth at the closest close-up (final size)
+    sm = outline_smoothness(story, scene, plan)
+    if sm:
+        rows["outline_smoothness"] = sm
+    for pid, m in sm.items():
+        if m["min_radius_px"] < OUTLINE_MIN_RADIUS_PX or m["facet_px"] > OUTLINE_MAX_SEG_PX:
+            why.append(f"qc: beat 0 {b0} outline faceted {pid}: facet {m['facet_px']} px (max {OUTLINE_MAX_SEG_PX}), "
+                       f"min radius {m['min_radius_px']} px (min {OUTLINE_MIN_RADIUS_PX}) at zoom {m['zoom']} {m['width']}w")
     # coverage: while visible, the photo crop covers the visible lens area
     quad = real_open.photo_quad_world(op, (pw, ph))
     gap = 0
