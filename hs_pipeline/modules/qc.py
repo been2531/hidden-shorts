@@ -31,8 +31,19 @@ def write_publish_meta(ctx, mp4: str) -> Path:
             "localizations": {k: v for k, v in loc.items() if k != "en"},
             "publish_at_kst": ctx["spec"].get("publish_at_kst") or ctx["cfg"]["publish"].get("default_publish_at_kst"),
             "credits": st.get("credits"), "sources": st.get("sources")}
+    for k in ("pinned_comment", "firstComment", "title_keywords", "tags"):
+        if st.get(k):
+            meta[k] = st[k]
     p = ROOT / "publish" / f"{ctx['ep']}.json"
-    p.write_text(json.dumps(meta, indent=1, ensure_ascii=False))
+    # MERGE: keys only the publish JSON carries (pinned_comment / firstComment
+    # added by hand or by another tool, variants, tags ...) survive a re-run.
+    old = {}
+    if p.exists():
+        try:
+            old = json.loads(p.read_text())
+        except ValueError:
+            old = {}
+    p.write_text(json.dumps({**old, **meta}, indent=1, ensure_ascii=False))
     return p
 
 

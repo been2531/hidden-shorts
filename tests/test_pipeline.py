@@ -166,6 +166,50 @@ def test_bg_tolerance_covers_grid():
     assert 40 < t < 80, t                    # grid line (~26) tolerated, real content (>100) still caught
 
 
+
+
+def test_publish_meta_merges_and_keeps_pinned_comment():
+    """write_publish_meta must MERGE: a pinned_comment/firstComment/variants
+    already in publish/<ep>.json survive a QC re-run; story fields refresh."""
+    from hs_pipeline.modules import qc as Q
+    d = _sandbox()
+    (d / "publish").mkdir()
+    old_root = Q.ROOT
+    Q.ROOT = d
+    try:
+        p = d / "publish" / "ep_x.json"
+        p.write_text(json.dumps({"id": "ep_x", "title": "old", "firstComment": "keep me?", "variants": {"a": {}}}))
+        st = {"topic": "t", "localization": {"en": {"title": "Thing: Why It Works 🤔", "description": "d"}},
+              "pinned_comment": "Which one would you trust? 👇"}
+        ctx = {"ep": "ep_x", "story": lambda: st, "spec": {}, "cfg": {"publish": {}}}
+        Q.write_publish_meta(ctx, "out/ep_x/ep_x.mp4")
+        m = json.loads(p.read_text())
+        assert m["title"] == "Thing: Why It Works 🤔"
+        assert m["firstComment"] == "keep me?" and m["variants"] == {"a": {}}
+        assert m["pinned_comment"] == "Which one would you trust? 👇"
+    finally:
+        Q.ROOT = old_root
+
+
+def test_post_comment_inserts_verifies_and_never_claims_pin():
+    import ytupload
+    calls = []
+
+    def fake(method, url, params=None, body=None, headers=None, **kw):
+        calls.append((method, url.rsplit("/", 1)[-1], params, body))
+        if url.endswith("/channels"):
+            return 200, {}, {"items": [{"id": "UCVmFq5azypW651i7pZJdcUg", "snippet": {"title": "HS"}}]}
+        if method == "POST":
+            return 200, {}, {"id": "T1", "snippet": {"topLevelComment": {"id": "C1"}}}
+        return 200, {}, {"items": [{"snippet": {"topLevelComment": {"snippet": {
+            "videoId": "V1", "textOriginal": body or "hi", "authorChannelId": {"value": "UCVmFq5azypW651i7pZJdcUg"}}}}}]}
+    r = ytupload.post_comment("at", "V1", "hi", expected_channel_id="UCVmFq5azypW651i7pZJdcUg", http_fn=fake)
+    post = [c for c in calls if c[0] == "POST"][0]
+    assert post[1] == "commentThreads" and post[3]["snippet"]["videoId"] == "V1"
+    assert post[3]["snippet"]["topLevelComment"]["snippet"]["textOriginal"] == "hi"
+    assert r["verified"] and r["thread_id"] == "T1" and r["pinned"] is False and "Studio" in r["pin"]
+
+
 if __name__ == "__main__":
     for n, f in list(globals().items()):
         if n.startswith("test_"):

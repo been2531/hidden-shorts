@@ -30,6 +30,8 @@ from .core import (
     add_to_playlist,
     update_video_status,
     get_video,
+    post_comment,
+    PIN_NOT_IN_API,
     set_thumbnail,
     Client,
 )
@@ -40,6 +42,6 @@ __all__ = [
     "resolve_credential_paths", "require_expected_channel_id", "notify_channel_mismatch",
     "refresh_access_token", "list_my_channels",
     "check_channel", "parse_publish_at", "build_video_body", "resumable_insert",
-    "upload_captions", "add_to_playlist", "update_video_status", "get_video",
+    "upload_captions", "add_to_playlist", "update_video_status", "get_video", "post_comment", "PIN_NOT_IN_API",
     "set_thumbnail", "Client",
 ]

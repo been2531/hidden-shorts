@@ -33,12 +33,15 @@ from ytupload import (  # shared API layer; this file stays the Hidden CLI wrapp
     build_video_body,
     resumable_insert as _yt_resumable_insert,
     upload_captions as _yt_upload_captions,
+    post_comment as _yt_post_comment,
+    get_video as _yt_get_video,
+    PIN_NOT_IN_API,
 )
 
 # Settings the Data API cannot set (or this token cannot): done by hand in YouTube Studio, same as Shorts Studio does
 STUDIO_ONLY = ["auto-dubbing: Settings > Channel > Advanced settings > 'Allow automatic dubbing' ON (+ optional 'Review before publishing') - channel-wide, not in the API",
                "thumbnail / Shorts frame: set in Studio (never thumbnails.set)",
-               "first comment: post + pin after the video is public",
+               "first comment: posted by --post-comment (commentThreads.insert, needs youtube.force-ssl) once the video is public; PIN it in Studio (not in the API)",
                "Remixing (Shorts remix) default ON: leave as is - no API field",
                "Altered/synthetic content: verify 'Yes' in Studio > Details (sent as status.containsSyntheticMedia; token lacks force-ssl for re-apply)"]
 HOME = "/home/box/.hiddensystems"
@@ -177,7 +180,7 @@ def main():
     log("status:", json.dumps(body["status"]))
     log("localizations:", f"{len(body.get('localizations', {}))} languages {sorted(body.get('localizations', {}))}" if body.get("localizations") else "none")
     log("description:", json.dumps(body["snippet"]["description"], ensure_ascii=False))
-    log("first comment:", (json.dumps(m["firstComment"], ensure_ascii=False) + " -> NOT posted by this tool (pin it in Studio after the video is public)") if m.get("firstComment") else "none")
+    log("first comment:", (json.dumps(comment_text(m), ensure_ascii=False) + " -> post with --post-comment once public, then pin in Studio") if comment_text(m) else "none")
     log("Studio-only (manual):", "; ".join(STUDIO_ONLY))
     at, scopes, tinfo = access_token()
     log("token: refresh OK | scopes:", [s.rsplit("/", 1)[-1] for s in scopes], "| saved", tinfo["saved_at"],
@@ -217,6 +220,62 @@ def main():
     return 0
 
 
+def comment_text(m):
+    """pinned_comment (story/publish field) wins over the legacy firstComment."""
+    return (m.get("pinned_comment") or m.get("firstComment") or "").strip()
+
+
+def post_first_comment(meta_path, variant=None, confirm=False, video_id=None, notify=True):
+    """Post the pinned/first comment as the channel (commentThreads.insert), verify it by reading it back, and
+    record publish/<id>.<variant|main>.comment.json.  Pinning is not in the Data API -> a 'pin in Studio' todo is
+    written to publish/<id>.<variant|main>.todo.json (and sent to the owner Telegram on a real post).  Never posts
+    twice; refuses unless the video is public (comments on private videos are not visible)."""
+    m = json.load(open(meta_path, encoding="utf-8")); mid = m.get("id", os.path.splitext(os.path.basename(meta_path))[0])
+    if variant:
+        m = {**m, **(m.get("variants") or {}).get(variant, {})}
+    text = comment_text(m)
+    base = os.path.join(os.path.dirname(os.path.abspath(meta_path)), f"{mid}.{variant or 'main'}")
+    if not text:
+        log("no pinned_comment/firstComment in metadata - nothing to post"); return 0
+    if len(text) > 10000 or "<" in text or ">" in text:
+        raise Fail(2, "comment text invalid (> 10000 chars or contains < >)")
+    if os.path.exists(base + ".comment.json") and json.load(open(base + ".comment.json")).get("thread_id"):
+        raise Fail(2, f"comment already posted per {base}.comment.json - refusing to post twice")
+    if not video_id:
+        rec = base + ".upload.json"
+        if not os.path.exists(rec): raise Fail(2, f"no upload record {rec} (pass --video-id) - nothing posted")
+        video_id = json.load(open(rec)).get("id")
+    log(f"== {mid} comment {'POST' if confirm else 'DRY RUN'} == video {video_id}")
+    log("text:", json.dumps(text, ensure_ascii=False))
+    at, scopes, _ = access_token()
+    if SCOPE_FORCE_SSL not in scopes and "https://www.googleapis.com/auth/youtube" not in scopes:
+        raise Fail(3, "token lacks youtube.force-ssl (commentThreads.insert needs it) - re-auth with that scope "
+                      "(python3 tools/youtube_auth.py url) - nothing posted")
+    cid, _ = check_channel(at, task=f"{mid} comment")
+    v = _yt_get_video(at, video_id)
+    priv = (v.get("status") or {}).get("privacyStatus")
+    log("video privacy:", priv)
+    if not confirm:
+        log("DRY RUN OK - nothing posted;", PIN_NOT_IN_API); return 0
+    if priv != "public":
+        raise Fail(2, f"video is {priv!r}, not public - post the comment after it goes public (nothing posted)")
+    r = _yt_post_comment(at, video_id, text, expected_channel_id=EXPECT_CHANNEL_ID, bot_name="Hidden Systems", task=f"{mid} comment")
+    r.update({"video_id": video_id, "channel": cid, "posted_kst": dt.datetime.now(KST).isoformat(timespec="seconds")})
+    json.dump(r, open(base + ".comment.json", "w"), ensure_ascii=False, indent=1)
+    if not r["verified"]:
+        raise Fail(5, f"comment posted (thread {r['thread_id']}) but read-back did not verify - check Studio")
+    todo = {"pin_comment": {"video_id": video_id, "studio": f"https://studio.youtube.com/video/{video_id}/comments",
+                            "thread_id": r["thread_id"], "text": text, "why": PIN_NOT_IN_API, "done": False}}
+    json.dump(todo, open(base + ".todo.json", "w"), ensure_ascii=False, indent=1)
+    log("comment posted + verified:", r["thread_id"], "| TODO(owner): pin it in Studio")
+    if notify and os.path.exists("/home/box/routinizer/notify_telegram.py"):
+        subprocess.run([sys.executable, "/home/box/routinizer/notify_telegram.py", "--status", "✅", "--title", "고정 댓글 필요",
+                        "--bot", "Hidden Systems", "--task", f"{mid} 첫 댓글",
+                        "--result", "첫 댓글을 올렸습니다. 고정은 API로 안 되니 Studio 댓글 메뉴에서 '고정'을 눌러 주세요.",
+                        "--immediate"], check=False)
+    return 0
+
+
 RZ_UPLOADER = "/home/box/routinizer/rz_youtube_upload.py"
 
 
@@ -229,7 +288,12 @@ def unified_main():
     ap.add_argument("metadata"); ap.add_argument("--variant"); ap.add_argument("--publish-at-kst"); ap.add_argument("--no-schedule", action="store_true")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--dry-run", action="store_true"); g.add_argument("--confirm-upload", action="store_true")
+    ap.add_argument("--post-comment", action="store_true", help="post the pinned/first comment instead of uploading "
+                    "(with --dry-run: checks only; with --confirm-upload: posts once, verifies, writes a pin-in-Studio todo)")
+    ap.add_argument("--video-id")
     a = ap.parse_args()
+    if a.post_comment:
+        return post_first_comment(a.metadata, a.variant, confirm=a.confirm_upload, video_id=a.video_id)
     m = json.load(open(a.metadata, encoding="utf-8")); mid = m.get("id", os.path.splitext(os.path.basename(a.metadata))[0])
     variants = m.get("variants", {})
     if a.variant:

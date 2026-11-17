@@ -354,6 +354,34 @@ def update_video_status(access_token, video_id, status, *, expected_channel_id, 
     return r
 
 
+PIN_NOT_IN_API = ("pinning a comment is not available in the YouTube Data API v3 (commentThreads/comments have "
+                  "no pin field or method): pin it by hand in YouTube Studio > Comments")
+
+
+def post_comment(access_token, video_id, text, *, expected_channel_id, http_fn=None, bot_name="ytupload", task=""):
+    """commentThreads.insert as the channel owner (needs youtube.force-ssl), then
+    read it back (commentThreads.list id=...) to verify.  Returns
+    {"thread_id", "comment_id", "verified": bool, "text", "pinned": False, "pin": PIN_NOT_IN_API}.
+    Pinning is NOT in the API: callers must record a 'pin in Studio' todo."""
+    cid = check_channel(access_token, expected_channel_id, http_fn=http_fn, bot_name=bot_name, task=task or video_id)[0]
+    do = http_fn or http
+    body = {"snippet": {"channelId": cid, "videoId": video_id,
+                        "topLevelComment": {"snippet": {"textOriginal": text}}}}
+    st, _, r = do("POST", f"{API}/commentThreads", {"part": "snippet"}, body=body, headers=_auth_header(access_token))
+    if is_quota_error(st, r):
+        raise QuotaExceeded(f"commentThreads.insert quota/rate limit: {st} {str(r)[:200]}")
+    if st not in (200, 201):
+        raise Fail(5, f"commentThreads.insert failed: {st} {str(r)[:200]}")
+    tid = r.get("id")
+    top = ((r.get("snippet") or {}).get("topLevelComment") or {})
+    st2, _, r2 = do("GET", f"{API}/commentThreads", {"part": "snippet", "id": tid}, headers=_auth_header(access_token))
+    item = (r2.get("items") or [{}])[0] if st2 == 200 else {}
+    sn = ((item.get("snippet") or {}).get("topLevelComment") or {}).get("snippet") or {}
+    ok = bool(item) and sn.get("videoId", video_id) == video_id and (sn.get("authorChannelId") or {}).get("value", cid) == cid
+    return {"thread_id": tid, "comment_id": top.get("id"), "verified": ok,
+            "text": sn.get("textOriginal", text), "pinned": False, "pin": PIN_NOT_IN_API}
+
+
 def get_video(access_token, video_id, parts="status,snippet", *, http_fn=None):
     """Read-only videos.list. Returns the first item or {}."""
     do = http_fn or http
