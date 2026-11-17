@@ -41,6 +41,12 @@ class Publish(Module):
         if not ready.exists() or not json.loads(ready.read_text()).get("qa_pass"):
             return {"state": FAILED, "why": ["no READY (qa_pass) for this episode"], "wake_reason": "publish without READY"}
         meta = ROOT / "publish" / f"{ctx['ep']}.json"
+        order = list(pc.get("order") or [])
+        if ctx["ep"] in order:
+            before = order[:order.index(ctx["ep"])]
+            waiting = [e for e in before if not list((ROOT / "publish").glob(f"{e}.*.upload.json"))]
+            if waiting:     # owner's upload order: earlier episodes go first
+                return {"state": "deferred", "why": [f"upload order: waiting for {', '.join(waiting)}"]}
         cmd = [sys.executable, str(ROOT / pc.get("uploader", "tools/youtube_upload.py")), str(meta), "--confirm-upload"]
         pa = json.loads(meta.read_text()).get("publish_at_kst")
         if pa:

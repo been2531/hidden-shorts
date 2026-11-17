@@ -81,5 +81,6 @@
  },
  "pinned_comment": "Thermal, RF, or entry check — which would you trust most? 👇",
  "firstComment": "Thermal, RF, or entry check — which would you trust most? 👇",
- "notes": "Pinned comment is in this file as pinned_comment and firstComment (channel convention). hs_pipeline.modules.qc.write_publish_meta does not copy these fields today, so they must be re-applied if a FINAL QC pass rewrites this file. tools/youtube_upload.py logs firstComment but does not post or pin it (studio pin after the video is public). Pinning works on the channel since 2026-11-04. Publish stays disabled until the owner signs off."
+ "notes": "Pinned comment is in this file as pinned_comment and firstComment (channel convention). hs_pipeline.modules.qc.write_publish_meta does not copy these fields today, so they must be re-applied if a FINAL QC pass rewrites this file. tools/youtube_upload.py logs firstComment but does not post or pin it (studio pin after the video is public). Pinning works on the channel since 2026-11-04. Publish stays disabled until the owner signs off.",
+ "upload_order": 2
 }

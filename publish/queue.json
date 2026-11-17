@@ -1,0 +1,11 @@
+{
+ "order": [
+  "hs_103_exam_ai_cheat",
+  "hs_104_exam_countermeasures",
+  "hs_102_fuel_nozzle"
+ ],
+ "set_by": "owner",
+ "set_at_kst": "2026-11-17 17:44",
+ "publish_enabled": false,
+ "note": "Upload queue. hs_pipeline publish refuses an episode while an earlier one in this order is not uploaded yet. Enabling publish needs the owner's explicit approval."
+}
