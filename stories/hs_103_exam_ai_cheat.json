@@ -1,0 +1,495 @@
+{
+ "format": "hs_story_v1",
+ "mode": "2d",
+ "id": "hs_103_exam_ai_cheat",
+ "topic": "exam_ai_uplink_detect",
+ "track": "A",
+ "status": "awaiting_opening_photo",
+ "duration_s": 15.0,
+ "fps": 30,
+ "size": [
+  1080,
+  1920
+ ],
+ "style": "brand/hs2d_signature.json",
+ "formula": "brand/hs_formula.json",
+ "research": "research/topics/hs_103_exam_ai_cheat_facts_20261117.md",
+ "asset": {
+  "kind": "vector2d",
+  "path": "assets/2d/exam_ai_uplink/parts.json",
+  "license": {
+   "license": "CC0",
+   "author": "Hidden Systems (original vector drawing)",
+   "title": "Exam-hall hidden uplink and RF detector, abstract schematic",
+   "source": "assets/2d/exam_ai_uplink/parts.json",
+   "credit_required": false
+  }
+ },
+ "safety": {
+  "framing": "News-level report of a public confession, plus how an RF detector would catch the uplink. Not a how-to.",
+  "exclude": [
+   "device models or brands",
+   "concealment placement (clothing, buttons, body)",
+   "wiring, radio-link design, or transmission-setup steps",
+   "the examinee's name or likeness",
+   "calculator shown as an answer display (police say it was not)",
+   "a specific monitor type or how it was connected"
+  ],
+  "include_ok": [
+   "micro camera photographs the questions",
+   "photos sent to a generative AI",
+   "answers checked on a smartphone / generic screen",
+   "used in both exam rounds (and, in text-only research, the CPA first round)",
+   "not AI glasses; no earpiece in the submitted kit",
+   "a modified calculator was taken in, role otherwise unknown",
+   "A claimed to have acted alone (unconfirmed)"
+  ],
+  "honesty": "This case was found after unusual scores and a confession, not by a hall detector. The 0 s detector spike dramatizes the detection principle now being introduced, not the historical catch.",
+  "no_likeness": true,
+  "no_names": true
+ },
+ "principle": {
+  "parts": [
+   "detector"
+  ],
+  "hook_part": "detector",
+  "chain": [
+   [
+    "camera_node",
+    4.0
+   ],
+   [
+    "ai_node",
+    6.4
+   ],
+   [
+    "screen_node",
+    8.8
+   ]
+  ],
+  "payoff_t": 11.0,
+  "hook_event_t": 0.16,
+  "one_line": "A hidden camera's question photo has to go over the air to a generative AI; that short uplink burst is what a hall RF detector is built to catch.",
+  "note": "Question-first hook: frame 0 is a real exam-hall still at the moment a handheld detector spikes. The scan peels by ~1.0 s onto the detector still lit. Then one news-level chain (camera → AI → answer screen) with dwell, and the same burst lighting the detector as the payoff. Dramatized detection, not a recreation of how this case was found."
+ },
+ "camera": {
+  "mode": "shots",
+  "push": 1.08
+ },
+ "hook": {
+  "text": "What did it catch?",
+  "t": [
+   0.0,
+   3.4
+  ],
+  "pattern": "question_first",
+  "slot_y": 0.135
+ },
+ "tracks": {
+  "burst": [
+   [
+    0,
+    1
+   ],
+   [
+    0.5,
+    1
+   ],
+   [
+    0.8,
+    0,
+    "smootherstep"
+   ],
+   [
+    3.5,
+    0
+   ],
+   [
+    4.0,
+    1,
+    "smootherstep"
+   ],
+   [
+    4.6,
+    0,
+    "smootherstep"
+   ],
+   [
+    10.6,
+    0
+   ],
+   [
+    11.0,
+    1,
+    "smootherstep"
+   ],
+   [
+    11.8,
+    0,
+    "smootherstep"
+   ],
+   [
+    14.95,
+    0
+   ],
+   [
+    14.95,
+    1,
+    "step"
+   ]
+  ]
+ },
+ "pings": [
+  {
+   "t": 0.16,
+   "at": {
+    "part": "detector"
+   },
+   "color": "key"
+  },
+  {
+   "t": 1.05,
+   "at": {
+    "part": "detector"
+   },
+   "color": "air"
+  },
+  {
+   "t": 4.0,
+   "at": {
+    "part": "camera_node"
+   },
+   "color": "air"
+  },
+  {
+   "t": 6.4,
+   "at": {
+    "part": "ai_node"
+   },
+   "color": "key"
+  },
+  {
+   "t": 8.8,
+   "at": {
+    "part": "screen_node"
+   },
+   "color": "fuel"
+  },
+  {
+   "t": 11.0,
+   "at": {
+    "part": "detector"
+   },
+   "color": "key"
+  },
+  {
+   "t": 12.4,
+   "at": {
+    "part": "uplink_burst"
+   },
+   "color": "air"
+  },
+  {
+   "t": 13.6,
+   "at": {
+    "part": "detector"
+   },
+   "color": "key"
+  }
+ ],
+ "beats": [
+  {
+   "id": "hook",
+   "t": [
+    0.0,
+    3.5
+   ],
+   "shot_pose": "opening_real",
+   "fill": 0.62,
+   "lens": false,
+   "sfx": [
+    {
+     "t": 0.16,
+     "kind": "clack"
+    },
+    {
+     "t": 0.3,
+     "kind": "whoosh",
+     "dur": 0.7
+    },
+    {
+     "t": 1.05,
+     "kind": "tick"
+    }
+   ]
+  },
+  {
+   "id": "camera",
+   "t": [
+    3.5,
+    7.0
+   ],
+   "frame": {
+    "parts": [
+     "camera_node",
+     "paper",
+     "ai_node"
+    ],
+    "pad": 40
+   },
+   "fill": 0.66,
+   "label": {
+    "text": "Camera",
+    "at": {
+     "part": "camera_node"
+    }
+   },
+   "sfx": [
+    {
+     "t": 4.0,
+     "kind": "tick"
+    },
+    {
+     "t": 5.2,
+     "kind": "whoosh",
+     "dur": 1.0
+    }
+   ]
+  },
+  {
+   "id": "ai_screen",
+   "t": [
+    7.0,
+    11.0
+   ],
+   "frame": {
+    "parts": [
+     "ai_node",
+     "screen_node"
+    ],
+    "pad": 40
+   },
+   "fill": 0.66,
+   "label": {
+    "text": "AI",
+    "at": {
+     "part": "ai_node"
+    }
+   },
+   "sfx": [
+    {
+     "t": 7.15,
+     "kind": "tick"
+    },
+    {
+     "t": 8.8,
+     "kind": "snap"
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "t": [
+    11.0,
+    15.0
+   ],
+   "frame": "opening_real",
+   "fill": 0.62,
+   "lens": false,
+   "label": {
+    "text": "Signal burst",
+    "at": {
+     "part": "detector"
+    }
+   },
+   "sfx": [
+    {
+     "t": 11.0,
+     "kind": "clack"
+    },
+    {
+     "t": 12.4,
+     "kind": "tick"
+    },
+    {
+     "t": 13.6,
+     "kind": "tick"
+    },
+    {
+     "t": 14.3,
+     "kind": "whoosh",
+     "dur": 0.7
+    }
+   ]
+  }
+ ],
+ "audio": {
+  "lufs": -14.0,
+  "drone": {
+   "base_hz": 55,
+   "level_db": -20
+  },
+  "narration": false
+ },
+ "localization": {
+  "en": {
+   "title": "Exam Detector: How It Catches a Hidden Signal 📡",
+   "description": "A hidden camera has to send each question photo over the air to an AI. That short radio burst is what an exam-hall RF detector is built to catch. News-level only — not a how-to. #shorts #howitworks"
+  },
+  "hi": {
+   "title": "Exam Detector: How It Catches a Hidden Signal 📡",
+   "description": "कैमरा जब प्रश्न की फोटो AI को भेजता है, वही रेडियो संकेत डिटेक्टर पकड़ता है। #shorts"
+  },
+  "es": {
+   "title": "Exam Detector: How It Catches a Hidden Signal 📡",
+   "description": "La foto de la pregunta tiene que salir por radio hacia una IA. Ese pulso es lo que detecta el detector. #shorts"
+  },
+  "pt": {
+   "title": "Exam Detector: How It Catches a Hidden Signal 📡",
+   "description": "A foto da questão precisa ir pelo ar até uma IA. Esse pulso é o que o detector captura. #shorts"
+  }
+ },
+ "credits": [
+  "Original vector schematic by Hidden Systems (CC0)",
+  "Facts sourced in research/topics/hs_103_exam_ai_cheat_facts_20261117.md"
+ ],
+ "sources": {
+  "yna_1516": {
+   "cite": "Yonhap, 15 Nov 2026, '세무사 수석합격자, AI 부정행위 시인…경찰에 자수'",
+   "url": "https://www.yna.co.kr/view/AKR20261115016200530"
+  },
+  "yna_1512": {
+   "cite": "Yonhap, 15 Nov 2026, '세무사 수석 합격자 AI 부정행위 자수…초소형 카메라로 촬영(종합)'",
+   "url": "https://www.yna.co.kr/view/AKR20261115020551004"
+  },
+  "yna_1704": {
+   "cite": "Yonhap, 17 Nov 2026, 'AI부정행위 세무사 수석합격자 경찰 조사'",
+   "url": "https://www.yna.co.kr/view/AKR20261117042651004"
+  },
+  "bbc_k": {
+   "cite": "BBC News Korea, 15 Nov 2026, tax-accountant top scorer admits AI cheating and turns himself in",
+   "url": "https://www.bbc.com/korean/articles/cmy49g0jy4g8o"
+  },
+  "hani_7363": {
+   "cite": "Hankyoreh, 15 Nov 2026, '세무사 수석 “초소형 카메라 찍고, AI 전송” 부정행위 인정'",
+   "url": "https://www.hani.co.kr/arti/society/society_general/1287363.html"
+  },
+  "sbs_monitor": {
+   "cite": "SBS, 17 Nov 2026, exclusive: confession letter describes a phone-sized monitor; type not identified",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008848708"
+  },
+  "newsis_calc": {
+   "cite": "Newsis, 17 Nov 2026, police: a modified calculator was taken in, but answers were not received on it",
+   "url": "https://www.newsis.com/view/NISX20261117_0003871094"
+  },
+  "moel_20256": {
+   "cite": "Ministry of Employment and Labor, 15 Nov 2026, emergency meeting on the 63rd tax-accountant exam AI cheating case (RF detectors to be introduced, 2026 exams audited, AI inspectors)",
+   "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20256"
+  },
+  "kca_fn": {
+   "cite": "Financial News / News1, 17 Nov 2026, KCA official: an RF detector only works while a device is transmitting, unlike a metal detector",
+   "url": "https://www.fnnews.com/news/202611171036532989"
+  },
+  "ddaily_kca": {
+   "cite": "Digital Daily, 17 Nov 2026, KCA handheld detector: BLE for 'is a device there?', Wi-Fi traffic pattern for 'what did it do?' (photo upload / AI query)",
+   "url": "https://www.ddaily.co.kr/page/view/2026111714510807128"
+  }
+ },
+ "claims": [
+  {
+   "text": "The examinee said he photographed questions with a micro camera, sent them to a generative AI, and checked the answers on a smartphone, in both rounds of the tax-accountant exam.",
+   "where": [
+    "visual chain",
+    "localization.en.description"
+   ],
+   "source": "yna_1516",
+   "quote": "초소형 카메라로 시험 문제를 찍고 AI로 전송해서 스마트폰으로 답을 확인하는 방법으로 부정행위를 저질렀다"
+  },
+  {
+   "text": "He said he used electronic devices and generative AI in both the first and second rounds, and that this was not honest work.",
+   "where": [
+    "visual_notes"
+   ],
+   "source": "hani_7363",
+   "quote": "세무사 1, 2차 시험에서 전자기기와 생성형 인공지능을 이용해 부정행위를 했다. 제가 수석 합격한 것은 정당한 노력으로 얻은 결과가 아니다"
+  },
+  {
+   "text": "He specified a micro camera, not AI glasses; the public interview did not spell out an operational how-to, which counsel said would go to investigators only.",
+   "where": [
+    "safety"
+   ],
+   "source": "bbc_k",
+   "quote": "변호사는 모든 내용을 공개할 경우 비슷한 부정행위가 발생할 수 있는 우려가 있어 구체적인 수법은 영상에서 공개하지 않고 수사 기관과 시험 주관 기관 등에서 사용한 방법을 있는 그대로 설명하겠다"
+  },
+  {
+   "text": "A later report of the confession letter says answers were also viewed on a small, phone-sized monitor; the type of monitor is not known. The video treats the display as a generic answer screen.",
+   "where": [
+    "visual_notes"
+   ],
+   "source": "sbs_monitor",
+   "quote": "스마트폰으로 생성형 AI를 통해 답을 받은 뒤, 이를 스마트폰 정도 크기 작은 모니터로 보내 답을 확인했다는 취지로 설명한 것으로 알려졌습니다. 다만 이 모니터가 어떤 종류인지는 아직 정확히 알려지지 않았습니다."
+  },
+  {
+   "text": "Police confirmed a modified calculator was taken into the hall, but said answers were not received on the calculator.",
+   "where": [
+    "safety"
+   ],
+   "source": "newsis_calc",
+   "quote": "개조 계산기를 들고 들어간 것은 맞다… 계산기로 답을 받아본 것은 아니다"
+  },
+  {
+   "text": "The government is introducing RF detectors (being developed by KCA) as a countermeasure after this case.",
+   "where": [
+    "beat payoff"
+   ],
+   "source": "moel_20256",
+   "quote": "현행 부정행위 대응 방안을 확행하는 동시에 전파탐지기(한국방송통신전파진흥원 개발 중) 도입 등 추가 대책을 조속히 시행한다"
+  },
+  {
+   "text": "An RF detector can catch a device only while it is actually transmitting, not merely by being waved past a body like a metal detector.",
+   "where": [
+    "beat payoff",
+    "principle.one_line"
+   ],
+   "source": "kca_fn",
+   "quote": "전파탐지기는 금속탐지기처럼 지나가기만 하면 모든 기기를 찾아내는 장비가 아니다. 전파가 발생해야 탐지할 수 있기 때문에 실제 시험장에서 어떤 방식으로 운용할지 검증하는 것이 중요하다"
+  },
+  {
+   "text": "KCA's detector is designed in two stages: BLE to tell whether a device is present, and Wi-Fi traffic patterns to flag a photo upload or an AI query.",
+   "where": [
+    "visual"
+   ],
+   "source": "ddaily_kca",
+   "quote": "1단계는 저전력 블루투스(BLE) 신호에서 제조사 식별정보와 신호 패턴을 뽑아 기기가 있는지 판별하고 경보를 울린다. 2단계는 와이파이 신호를 분석한다. 트래픽 주기와 업·다운링크 패턴을 보고 사진·영상 업로드나 AI 질의 같은 사용 정황을 가려낸다."
+  }
+ ],
+ "visual_notes": [
+  "News-level abstract chain only: three glowing nodes (camera, cloud AI, generic answer screen). No product, no body-worn placement, no cables.",
+  "The public confession said answers were checked on a smartphone. A later SBS report of the confession letter adds a phone-sized monitor of unknown type. On screen this is one generic 'answer screen', not a wiring diagram.",
+  "A modified calculator was taken in but is not shown as the answer display (police).",
+  "The opening detector spike is a dramatization of the KCA/MOEL detection principle. This case was found after unusual scores and a confession, not mid-exam by a detector. Do not title or label it as if the hall already caught him.",
+  "No names, no faces, no Korean text on screen. Wordless, globally readable.",
+  "v1: hook 0-3.5 (photo + peel by ~1 s), camera node 3.5-7, AI then screen 7-11, payoff burst+detector 11-15, loop back to the photo."
+ ],
+ "youtube_policy": {
+  "fit": "educational / news-adjacent mechanism short about detection, not instruction",
+  "risks": [
+   "Harmful-or-dangerous and crime-assistance rules can still flag 'how the cheat worked'",
+   "Automated filters may flag metadata that leads with cheat + exam + AI"
+  ],
+  "mitigations": [
+   "Title and payoff lead with the detector",
+   "No models, concealment, wiring, or radio-setup steps",
+   "Publish stays off until the owner signs off"
+  ]
+ },
+ "version": 1,
+ "opening_real": {
+  "t1": 0.35,
+  "scan_s": 0.65,
+  "scan_ease": "sine",
+  "loop_back": true,
+  "fit": "similarity",
+  "max_resid_w": 0.015
+ }
+}

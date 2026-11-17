@@ -1,0 +1,164 @@
+{
+ "format": "hs_parts2d_v1",
+ "topic": "exam_ai_uplink_detect",
+ "world": [
+  1000,
+  1778
+ ],
+ "license": {
+  "license": "CC0",
+  "author": "Hidden Systems (original vector drawing)",
+  "credit_required": false,
+  "title": "Exam-hall hidden uplink and RF detector, abstract schematic",
+  "source": "assets/2d/exam_ai_uplink/parts.json"
+ },
+ "note": "Abstract news-level schematic, not a product and not a how-to. Three nodes (camera, cloud AI, answer screen) plus a handheld RF detector. No device models, concealment, or wiring. Will be re-anchored to the opening photo later.",
+ "vars": {},
+ "parts": [
+  {
+   "id": "desk",
+   "kind": "rect",
+   "style": "vessel",
+   "z": -2,
+   "box": [
+    160,
+    980,
+    840,
+    1180
+   ],
+   "r": 8
+  },
+  {
+   "id": "paper",
+   "kind": "rect",
+   "style": "cut",
+   "z": -1,
+   "box": [
+    300,
+    1000,
+    700,
+    1120
+   ],
+   "r": 4
+  },
+  {
+   "id": "camera_node",
+   "kind": "circle",
+   "style": "cut",
+   "z": 5,
+   "c": [
+    220,
+    640
+   ],
+   "r": 78
+  },
+  {
+   "id": "camera_lens",
+   "kind": "circle",
+   "style": "key",
+   "z": 6,
+   "c": [
+    220,
+    640
+   ],
+   "r": 28
+  },
+  {
+   "id": "ai_node",
+   "kind": "circle",
+   "style": "cut",
+   "z": 5,
+   "c": [
+    500,
+    470
+   ],
+   "r": 90
+  },
+  {
+   "id": "ai_core",
+   "kind": "circle",
+   "style": "key",
+   "z": 6,
+   "c": [
+    500,
+    470
+   ],
+   "r": 36
+  },
+  {
+   "id": "screen_node",
+   "kind": "rect",
+   "style": "cut",
+   "z": 5,
+   "box": [
+    700,
+    560,
+    900,
+    760
+   ],
+   "r": 14
+  },
+  {
+   "id": "screen_face",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 6,
+   "box": [
+    718,
+    578,
+    882,
+    742
+   ],
+   "r": 8
+  },
+  {
+   "id": "detector",
+   "kind": "rect",
+   "style": "metal",
+   "z": 8,
+   "box": [
+    400,
+    1220,
+    600,
+    1380
+   ],
+   "r": 16
+  },
+  {
+   "id": "detector_face",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 9,
+   "box": [
+    418,
+    1238,
+    582,
+    1320
+   ],
+   "r": 6
+  },
+  {
+   "id": "uplink_burst",
+   "kind": "circle",
+   "style": "key",
+   "z": 10,
+   "c": [
+    360,
+    560
+   ],
+   "r": 16
+  }
+ ],
+ "flows": [
+  {
+   "id": "uplink",
+   "path": "M 220 640 L 500 470 L 800 660",
+   "color": "air",
+   "rate_var": "_one",
+   "speed": 420,
+   "spacing": 36,
+   "size": 1.0,
+   "streak": 2.4
+  }
+ ]
+}

@@ -1,0 +1,495 @@
+{
+ "format": "hs_story_v1",
+ "mode": "2d",
+ "id": "hs_104_exam_countermeasures",
+ "topic": "exam_countermeasures",
+ "track": "A",
+ "status": "awaiting_opening_photo",
+ "duration_s": 18.0,
+ "fps": 30,
+ "size": [
+  1080,
+  1920
+ ],
+ "style": "brand/hs2d_signature.json",
+ "formula": "brand/hs_formula.json",
+ "research": "research/topics/hs_103_exam_ai_cheat_facts_20261117.md",
+ "asset": {
+  "kind": "vector2d",
+  "path": "assets/2d/exam_countermeasures/parts.json",
+  "license": {
+   "license": "CC0",
+   "author": "Hidden Systems (original vector drawing)",
+   "title": "Exam-hall countermeasures (thermal, RF, entry, inspector), schematic",
+   "source": "assets/2d/exam_countermeasures/parts.json",
+   "credit_required": false
+  }
+ },
+ "safety": {
+  "framing": "How feasible official countermeasures physically work. Not a how-to for cheating or evasion.",
+  "exclude": [
+   "device models or brands",
+   "concealment placement",
+   "wiring or transmission-setup steps",
+   "how to stay off-air or hide heat",
+   "any real person's name or likeness"
+  ],
+  "honesty": [
+   "A thermal camera reads the clothing surface; it does not X-ray through cloth. Thick clothing or a tiny low-power load can hide the contrast.",
+   "An RF detector only fires while a device is transmitting; it is not a metal detector.",
+   "'AI inspectors' are trained human invigilators, not an AI model.",
+   "Blue House asked agencies to use thermal cameras among methods already available; the Education ministry was cautious about a nationwide thermal rollout for the 2026-11-19 CSAT.",
+   "Headcounts such as 7,200 detectors or per-room inspectors were a 2026-11-17 budget request, not a completed deployment."
+  ],
+  "no_likeness": true,
+  "no_names": true
+ },
+ "principle": {
+  "parts": [
+   "thermal_cam",
+   "detector"
+  ],
+  "hook_part": "thermal_cam",
+  "chain": [
+   [
+    "heat_spot",
+    4.6
+   ],
+   [
+    "detector",
+    9.0
+   ],
+   [
+    "inspector",
+    14.2
+   ]
+  ],
+  "payoff_t": 13.5,
+  "hook_event_t": 0.18,
+  "one_line": "A hidden powered device can give itself away as a temperature patch on the outer cloth, as a radio burst when it sends a photo, or at the door — if someone is actually looking.",
+  "note": "Question-first hook: frame 0 is a real aisle still, a handheld thermal camera showing a small anomalous patch on a jacket. Peel by ~1.0 s onto the clothing cross-section. Then four real measures with dwell: surface heat, RF sweep, entry check, human inspector. Limits are visible, not waved away."
+ },
+ "camera": {
+  "mode": "shots",
+  "push": 1.08
+ },
+ "hook": {
+  "text": "How do they see it?",
+  "t": [
+   0.0,
+   3.4
+  ],
+  "pattern": "question_first",
+  "slot_y": 0.135
+ },
+ "tracks": {
+  "burst": [
+   [
+    0,
+    0
+   ],
+   [
+    8.6,
+    0
+   ],
+   [
+    9.0,
+    1,
+    "smootherstep"
+   ],
+   [
+    9.8,
+    0,
+    "smootherstep"
+   ],
+   [
+    17.95,
+    0
+   ]
+  ]
+ },
+ "pings": [
+  {
+   "t": 0.18,
+   "at": {
+    "part": "thermal_cam"
+   },
+   "color": "key"
+  },
+  {
+   "t": 1.05,
+   "at": {
+    "part": "heat_spot"
+   },
+   "color": "fuel"
+  },
+  {
+   "t": 4.6,
+   "at": {
+    "part": "heat_spot"
+   },
+   "color": "fuel"
+  },
+  {
+   "t": 6.4,
+   "at": {
+    "part": "thermal_cam"
+   },
+   "color": "key"
+  },
+  {
+   "t": 9.0,
+   "at": {
+    "part": "uplink_burst"
+   },
+   "color": "air"
+  },
+  {
+   "t": 10.4,
+   "at": {
+    "part": "detector"
+   },
+   "color": "key"
+  },
+  {
+   "t": 14.2,
+   "at": {
+    "part": "inspector"
+   },
+   "color": "key"
+  },
+  {
+   "t": 16.0,
+   "at": {
+    "part": "detector"
+   },
+   "color": "air"
+  }
+ ],
+ "beats": [
+  {
+   "id": "hook",
+   "t": [
+    0.0,
+    4.0
+   ],
+   "shot_pose": "opening_real",
+   "fill": 0.62,
+   "lens": false,
+   "sfx": [
+    {
+     "t": 0.18,
+     "kind": "tick"
+    },
+    {
+     "t": 0.32,
+     "kind": "whoosh",
+     "dur": 0.7
+    },
+    {
+     "t": 1.05,
+     "kind": "tick"
+    }
+   ]
+  },
+  {
+   "id": "thermal",
+   "t": [
+    4.0,
+    8.5
+   ],
+   "frame": {
+    "parts": [
+     "skin",
+     "fabric",
+     "device_generic",
+     "heat_spot",
+     "thermal_cam"
+    ],
+    "pad": 36
+   },
+   "fill": 0.66,
+   "label": {
+    "text": "Surface heat",
+    "at": {
+     "part": "heat_spot"
+    }
+   },
+   "sfx": [
+    {
+     "t": 4.6,
+     "kind": "whoosh",
+     "dur": 1.2
+    },
+    {
+     "t": 6.4,
+     "kind": "tick"
+    }
+   ]
+  },
+  {
+   "id": "rf",
+   "t": [
+    8.5,
+    13.0
+   ],
+   "frame": {
+    "parts": [
+     "detector",
+     "uplink_burst"
+    ],
+    "pad": 50
+   },
+   "fill": 0.66,
+   "label": {
+    "text": "Signal burst",
+    "at": {
+     "part": "detector"
+    }
+   },
+   "sfx": [
+    {
+     "t": 9.0,
+     "kind": "clack"
+    },
+    {
+     "t": 10.4,
+     "kind": "tick"
+    },
+    {
+     "t": 11.8,
+     "kind": "tick"
+    }
+   ]
+  },
+  {
+   "id": "payoff",
+   "t": [
+    13.0,
+    18.0
+   ],
+   "frame": "opening_real",
+   "fill": 0.62,
+   "lens": false,
+   "label": {
+    "text": "Entry check",
+    "at": {
+     "part": "inspector"
+    }
+   },
+   "sfx": [
+    {
+     "t": 13.2,
+     "kind": "tick"
+    },
+    {
+     "t": 14.2,
+     "kind": "snap"
+    },
+    {
+     "t": 16.0,
+     "kind": "tick"
+    },
+    {
+     "t": 17.2,
+     "kind": "whoosh",
+     "dur": 0.7
+    }
+   ]
+  }
+ ],
+ "audio": {
+  "lufs": -14.0,
+  "drone": {
+   "base_hz": 55,
+   "level_db": -20
+  },
+  "narration": false
+ },
+ "localization": {
+  "en": {
+   "title": "Exam Hall: How Hidden Devices Get Caught 📡",
+   "description": "A thermal camera reads a temperature patch on the outer cloth. An RF detector hears a burst only while a device is transmitting. The door check and a trained inspector close the gaps. Not a how-to. #shorts #howitworks"
+  },
+  "hi": {
+   "title": "Exam Hall: How Hidden Devices Get Caught 📡",
+   "description": "थर्मल कैमरा कपड़े की सतह का तापमान देखता है, आरएफ डिटेक्टर तभी बजता है जब सिग्नल जाता है। #shorts"
+  },
+  "es": {
+   "title": "Exam Hall: How Hidden Devices Get Caught 📡",
+   "description": "La cámara térmica lee la superficie de la ropa. El detector de radio solo suena cuando hay una transmisión. #shorts"
+  },
+  "pt": {
+   "title": "Exam Hall: How Hidden Devices Get Caught 📡",
+   "description": "A câmera térmica lê a superfície da roupa. O detector de rádio só dispara enquanto o aparelho transmite. #shorts"
+  }
+ },
+ "credits": [
+  "Original vector schematic by Hidden Systems (CC0)",
+  "Facts sourced in research/topics/hs_103_exam_ai_cheat_facts_20261117.md"
+ ],
+ "sources": {
+  "bluehouse": {
+   "cite": "Blue House, 15 Nov 2026, emergency meeting on AI-assisted exam cheating: mobilize thermal cameras and other methods already available; CSAT AI-device checks",
+   "url": "https://www.president.go.kr/actually/1MCrf4zQ"
+  },
+  "moel_20256": {
+   "cite": "Ministry of Employment and Labor, 15 Nov 2026, RF detectors (KCA in development) to be introduced promptly; AI inspectors and a full 2026 exam audit",
+   "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20256"
+  },
+  "moel_20014": {
+   "cite": "Ministry of Employment and Labor / HRDK, 29 Sep 2026, Ulsan drill: bag checks plus a mid-exam RF-detector walk-through",
+   "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20014"
+  },
+  "ddaily_kca": {
+   "cite": "Digital Daily, 17 Nov 2026, KCA handheld RF detector: BLE 'is a device there?', Wi-Fi traffic pattern 'what did it do?'; ~140×95×45 mm, LED and vibration alerts",
+   "url": "https://www.ddaily.co.kr/page/view/2026111714510807128"
+  },
+  "kca_fn": {
+   "cite": "Financial News / News1, 17 Nov 2026, KCA official: detection only while a device is transmitting, unlike a metal detector; not ready for the 19 Nov CSAT",
+   "url": "https://www.fnnews.com/news/202611171036532989"
+  },
+  "sbs_rf": {
+   "cite": "SBS, 17 Nov 2026, consumer RF detectors false-alarm; 2005 Education ministry trial dropped because outside signals could not be separated; localisation is hard",
+   "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008848521"
+  },
+  "herald_ir": {
+   "cite": "Herald Business, 17 Nov 2026, industrial thermal cameras offered for CSAT; industry official: detection possible if a device runs hotter than body temperature, depending on conditions; a micro earpiece would be very hard; heat may not reach the outer surface",
+   "url": "https://biz.heraldcorp.com/article/10939554"
+  },
+  "pmc_ir": {
+   "cite": "Goh, G. et al., 'Automated detection and classification of concealed objects using infrared thermography and convolutional neural networks', Sensors 2024 (PMC11004154): IR sees clothing-surface contrast; thick clothing weakens the signal",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11004154/"
+  },
+  "ytn_entry": {
+   "cite": "YTN, 17 Nov 2026, Prime Minister remarks on CSAT entry checks: phones collected, bags in the corridor, disaster text, full glasses checks, button stickers, metal detector if something looks wrong",
+   "url": "https://www.ytn.co.kr/_ln/0103_202611171530088309"
+  },
+  "fn_inspectors": {
+   "cite": "Financial News / Yonhap, 16 Nov 2026, HRDK has placed 221 dedicated 'AI inspectors' (human invigilators) from 25 Oct 2026",
+   "url": "https://www.fnnews.com/news/202611161038177523"
+  },
+  "yna_budget": {
+   "cite": "Yonhap, 17 Nov 2026, budget request: 7,200 RF detectors and a move from per-site to per-room inspectors (proposal, not a finished deployment)",
+   "url": "https://www.yna.co.kr/view/AKR20261117112400530"
+  },
+  "mk_edu": {
+   "cite": "Maeil Kyungje, 16 Nov 2026, Education ministry cautious about adding thermal cameras and full metal-detector screening nationwide at short notice for the CSAT",
+   "url": "https://www.mk.co.kr/news/society/12210201"
+  }
+ },
+ "claims": [
+  {
+   "text": "The Blue House asked agencies to use thermal cameras and other already-available methods so that AI-device cheating would not occur at the upcoming CSAT, without intimidating ordinary glasses or medical-device wearers.",
+   "where": [
+    "hook",
+    "visual_notes"
+   ],
+   "source": "bluehouse",
+   "quote": "열감지카메라 등 현재 수준에서 활용 가능한 방법을 총동원하되, 일반 안경이나 의료기기 착용 수험생의 위축 등 피해가 발생하지 않도록 시험 관리·감독에 만전을 기해 달라"
+  },
+  {
+   "text": "A thermal / IR camera records infrared emitted from the clothing surface; a concealed object changes heat flow to that surface, usually as a temperature patch. Contrast falls as clothing gets thicker, because IR does not penetrate cloth well.",
+   "where": [
+    "beat thermal",
+    "principle.one_line"
+   ],
+   "source": "pmc_ir",
+   "quote": "The heat emitted from the body is absorbed by the concealed object and transferred to the clothing before emission off the surface of the top clothing layer. This generally results in a temperature gradient between the concealed object area and the clothing surface. However, emission signals detected from IR systems are less distinctive compared to the MMW and THz counterpart, as the wave penetration through clothing increases with wavelength. As a result, a low signal is expected when scanning through thicker layers of clothing using IR thermography."
+  },
+  {
+   "text": "A powered gadget's own heat can be visible only if enough of it reaches the outer cloth; a tiny low-power device, or one in the ear, may not.",
+   "where": [
+    "beat thermal",
+    "safety"
+   ],
+   "source": "herald_ir",
+   "quote": "If a device runs hotter than body temperature due to battery heat, detection could be possible depending on conditions — but something like a micro earpiece that fits inside the ear would be very hard to pick up"
+  },
+  {
+   "text": "KCA's exam-hall RF detector is designed in two stages: BLE to decide whether a device is present, and Wi-Fi traffic timing / uplink-downlink pattern to flag a photo upload or an AI query.",
+   "where": [
+    "beat rf"
+   ],
+   "source": "ddaily_kca",
+   "quote": "1단계는 저전력 블루투스(BLE) 신호에서 제조사 식별정보와 신호 패턴을 뽑아 기기가 있는지 판별하고 경보를 울린다. 2단계는 와이파이 신호를 분석한다. 트래픽 주기와 업·다운링크 패턴을 보고 사진·영상 업로드나 AI 질의 같은 사용 정황을 가려낸다."
+  },
+  {
+   "text": "An RF detector only works while a device is actually transmitting; it is not a metal detector you can wave past a body.",
+   "where": [
+    "beat rf",
+    "safety"
+   ],
+   "source": "kca_fn",
+   "quote": "전파탐지기는 금속탐지기처럼 지나가기만 하면 모든 기기를 찾아내는 장비가 아니다. 전파가 발생해야 탐지할 수 있기 때문에 실제 시험장에서 어떤 방식으로 운용할지 검증하는 것이 중요하다"
+  },
+  {
+   "text": "MOEL said RF detectors (KCA in development) should be introduced promptly, alongside expanded AI inspectors and a review of 2026 national-qualification exams.",
+   "where": [
+    "visual_notes"
+   ],
+   "source": "moel_20256",
+   "quote": "현행 부정행위 대응 방안을 확행하는 동시에 전파탐지기(한국방송통신전파진흥원 개발 중) 도입 등 추가 대책을 조속히 시행한다"
+  },
+  {
+   "text": "HRDK already drilled a mid-exam RF-detector walk-through and pre-exam bag checks on 29 Sep 2026 in Ulsan.",
+   "where": [
+    "visual"
+   ],
+   "source": "moel_20014",
+   "quote": "훈련에서는 실제 국가자격시험과 유사한 환경에서 스마트안경을 활용한 모의 부정행위 상황을 설정하여 시험위원 교육, 시험 전 수험자 안내 및 소지품 전수조사, 시험 중 전파탐지기를 활용한 현장 점검 등 단계별 대응 절차가 원활하게 작동하는지 종합적으로 점검했다."
+  },
+  {
+   "text": "CSAT entry checks announced on 17 Nov 2026 include collecting phones, storing bags in the corridor, a disaster text to catch a hidden phone, full glasses inspections, a sticker on each button, and a metal detector only if something looks wrong.",
+   "where": [
+    "beat payoff label"
+   ],
+   "source": "ytn_entry",
+   "quote": "1교시 시작 전에 휴대폰을 포함한 모든 전자기기를 전원이 꺼진 상태로 수거해서 시험본부에 별도 보관하고 시험 종료 후 반환합니다. … 수험생의 가방을 교실 밖 복도에 별도 보관하도록 하겠습니다. 재난문자를 시험 시작 전 발송하여 미제출 휴대폰을 적발하는 데 쓰겠습니다. … 모든 수험생은 안경을 책상에 내려놓고 감독관은 스마트안경 여부를 전수 점검 … 옷에 부착된 단추에는 단추마다 스티커를 붙여 가리도록 하겠습니다. … 수험생의 부정행위가 의심되는 정황이 발견되면 금속탐지기를 활용하여 초소형 카메라 등 스마트기기 소지 여부를 탐색하겠습니다."
+  },
+  {
+   "text": "'AI inspectors' are dedicated human invigilators. HRDK has been placing 221 of them since 25 Oct 2026.",
+   "where": [
+    "beat payoff"
+   ],
+   "source": "fn_inspectors",
+   "quote": "한국산업인력공단은 지난달 25일부터 스마트안경 등을 이용한 AI 부정행위를 집중 감시하는 전담 감독관 'AI 인스펙터' 221명을 국가자격시험장에 배치하고 있다."
+  },
+  {
+   "text": "The Education ministry was cautious about rolling out new thermal cameras and full metal-detector screening nationwide at short notice for the CSAT.",
+   "where": [
+    "safety"
+   ],
+   "source": "mk_edu",
+   "quote": "다만 열화상카메라 등 별도의 전자장비를 추가로 도입하는 방안에는 선을 그었다. 신 과장은 수능이 임박한 상황에서 전국적으로 통일된 시험 관리 체계를 유지해야 하는 만큼 새로운 장비 도입은 신중하게 검토할 필요가 있다고 밝혔다."
+  }
+ ],
+ "visual_notes": [
+  "Four layered measures in one 18 s loop: clothing-surface heat, RF burst, entry check, human inspector.",
+  "Thermal beat is a side cut of skin + fabric + a generic powered block (no model, no hide point). Amber heat reaches the outer cloth; the camera reads the surface, not an X-ray view. A faint 'thick cloth hides it' cue is enough — do not demonstrate evasion.",
+  "RF beat: a cyan uplink pulse, then BLE presence and a Wi-Fi burst on a handheld detector. Show that it stays dark until a transmission happens.",
+  "Payoff / entry: phone bin, glasses check, inspector with a wand. 'AI inspector' is a person.",
+  "No names, no faces, no Korean on-screen text. Wordless.",
+  "v1: hook 0-4 (photo + peel ~1 s), thermal 4-8.5, RF 8.5-13, entry+inspector 13-18, loop back to the photo."
+ ],
+ "youtube_policy": {
+  "fit": "educational mechanism short about security screening, not instruction",
+  "risks": [
+   "Could be misread as a map of what officials look for, which a cheater might try to work around"
+  ],
+  "mitigations": [
+   "Show how detection works and its limits, never how to hide or stay off-air",
+   "Title leads with the exam hall / catching devices",
+   "Publish stays off until the owner signs off"
+  ]
+ },
+ "version": 1,
+ "opening_real": {
+  "t1": 0.35,
+  "scan_s": 0.65,
+  "scan_ease": "sine",
+  "loop_back": true,
+  "fit": "similarity",
+  "max_resid_w": 0.015
+ }
+}

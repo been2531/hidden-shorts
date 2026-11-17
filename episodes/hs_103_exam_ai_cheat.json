@@ -1,0 +1,10 @@
+{
+ "id": "hs_103_exam_ai_cheat",
+ "topic": "How an exam-hall RF detector catches a hidden uplink when a question photo is sent to an AI",
+ "mechanism": "exam_ai_uplink_detect",
+ "story": "stories/hs_103_exam_ai_cheat.json",
+ "asset_dir": "assets/2d/exam_ai_uplink",
+ "opening_query": "exam hall classroom desks aisle",
+ "publish_at_kst": null,
+ "research": "research/topics/hs_103_exam_ai_cheat_facts_20261117.md"
+}

@@ -1,0 +1,191 @@
+{
+ "format": "hs_parts2d_v1",
+ "topic": "exam_countermeasures",
+ "world": [
+  1000,
+  1778
+ ],
+ "license": {
+  "license": "CC0",
+  "author": "Hidden Systems (original vector drawing)",
+  "credit_required": false,
+  "title": "Exam-hall countermeasures (thermal, RF, entry, inspector), schematic",
+  "source": "assets/2d/exam_countermeasures/parts.json"
+ },
+ "note": "Schematic of detection layers, not a concealment guide. Clothing-surface thermal contrast, handheld RF detector, entry bin / glasses check, and a human inspector. Generic powered block only — no model, no placement instructions. Will be re-anchored to the opening photo later.",
+ "vars": {},
+ "parts": [
+  {
+   "id": "skin",
+   "kind": "rect",
+   "style": "vessel",
+   "z": 0,
+   "box": [
+    180,
+    520,
+    420,
+    980
+   ],
+   "r": 10
+  },
+  {
+   "id": "fabric",
+   "kind": "rect",
+   "style": "cut",
+   "z": 1,
+   "box": [
+    240,
+    500,
+    500,
+    1000
+   ],
+   "r": 10
+  },
+  {
+   "id": "device_generic",
+   "kind": "rect",
+   "style": "key",
+   "z": 2,
+   "box": [
+    300,
+    680,
+    380,
+    800
+   ],
+   "r": 6
+  },
+  {
+   "id": "heat_spot",
+   "kind": "circle",
+   "style": "key",
+   "z": 3,
+   "c": [
+    500,
+    740
+   ],
+   "r": 22
+  },
+  {
+   "id": "thermal_cam",
+   "kind": "rect",
+   "style": "metal",
+   "z": 8,
+   "box": [
+    620,
+    620,
+    860,
+    860
+   ],
+   "r": 16
+  },
+  {
+   "id": "thermal_screen",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 9,
+   "box": [
+    640,
+    640,
+    840,
+    800
+   ],
+   "r": 8
+  },
+  {
+   "id": "detector",
+   "kind": "rect",
+   "style": "metal",
+   "z": 8,
+   "box": [
+    200,
+    1100,
+    420,
+    1320
+   ],
+   "r": 16
+  },
+  {
+   "id": "detector_face",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 9,
+   "box": [
+    220,
+    1120,
+    400,
+    1240
+   ],
+   "r": 6
+  },
+  {
+   "id": "uplink_burst",
+   "kind": "circle",
+   "style": "key",
+   "z": 10,
+   "c": [
+    500,
+    1180
+   ],
+   "r": 16
+  },
+  {
+   "id": "entry_bin",
+   "kind": "rect",
+   "style": "cut",
+   "z": 5,
+   "box": [
+    620,
+    1080,
+    860,
+    1260
+   ],
+   "r": 10
+  },
+  {
+   "id": "glasses",
+   "kind": "rect",
+   "style": "metal",
+   "z": 6,
+   "box": [
+    660,
+    1110,
+    820,
+    1160
+   ],
+   "r": 8
+  },
+  {
+   "id": "inspector",
+   "kind": "circle",
+   "style": "metal",
+   "z": 7,
+   "c": [
+    740,
+    1340
+   ],
+   "r": 40
+  }
+ ],
+ "flows": [
+  {
+   "id": "heat",
+   "path": "M 340 740 L 500 740 L 640 720",
+   "color": "fuel",
+   "rate_var": "_one",
+   "speed": 280,
+   "spacing": 28,
+   "size": 1.0,
+   "streak": 2.0
+  },
+  {
+   "id": "uplink",
+   "path": "M 500 900 L 500 1180 L 320 1180",
+   "color": "air",
+   "rate_var": "_one",
+   "speed": 400,
+   "spacing": 32,
+   "size": 1.0,
+   "streak": 2.2
+  }
+ ]
+}
