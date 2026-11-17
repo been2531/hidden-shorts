@@ -341,6 +341,25 @@ class Renderer:
             d.line(seg, fill=al, width=w)
         img.paste(Image.new("RGB", img.size, _hex(g["color"])), (0, 0), m)
 
+    def _real_upscaled(self, ph, mag):
+        """Light, principled upscale for a photo shown above native size.
+        A bicubic affine at >1.25x magnification smears the photo's edges over
+        `mag` px, so the photo is first resampled ONCE with Lanczos to the
+        on-screen scale (cap 3x), then given a mild unsharp mask whose radius
+        follows the magnification (restores ~the native edge acutance, no
+        halos: threshold 2, 60%).  Below 1.25x it is used as is."""
+        if mag <= 1.25:
+            return ph, 1.0
+        k = round(min(3.0, mag) * 4) / 4          # quantised: one resample per episode, not per frame
+        cache = getattr(self, "_real_up", None)
+        if cache and cache[0] == k:
+            return cache[1], k
+        up = ph.resize((int(ph.width * k), int(ph.height * k)), Image.LANCZOS)
+        up = up.filter(ImageFilter.UnsharpMask(radius=0.6 * k, percent=60, threshold=2))
+        self._real_up = (k, up)
+        self.real_upscale = {"mag": round(mag, 2), "k": k, "method": "lanczos+unsharp(r=0.6k,60%,t2)"}
+        return up, k
+
     def _real_layer(self, arr, frame, lens):
         """Real opening: registered photo inside the stage lens, peeled away
         top -> bottom by the teal scan line (2D above the line, photo below)."""
@@ -348,7 +367,9 @@ class Renderer:
         op, ph, pm, pw = self.real
         W, H = self.W, self.H
         co = real_open.inverse_affine(op, pw, frame["pose"], W, H, self.sc.world[0])
-        img = np.asarray(ph.transform((W, H), Image.AFFINE, co, resample=Image.BICUBIC), np.float32)
+        phu, k = self._real_upscaled(ph, 1.0 / math.hypot(co[0], co[3]))
+        img = np.asarray(phu.transform((W, H), Image.AFFINE, tuple(c * k for c in co), resample=Image.BICUBIC),
+                         np.float32)
         m = np.asarray(pm.transform((W, H), Image.AFFINE, co, resample=Image.BILINEAR), np.float32) / 255.0
         if lens:
             lm = np.asarray(self._lens_mask((lens[0], lens[1], lens[2], 0)).reduce(self.ss), np.float32) / 255.0
