@@ -33,6 +33,17 @@ OLD = {
 KEY = ("hose_joint", "body_back_top", "body_back_bottom", "head_top", "body_top_front", "spout_exit",
        "head_front_lower", "head_bottom_front", "guard_rear_bottom")
 REF = ("filler_mouth", "hose_end", "guard_rear_top")
+# per-photo hints the automatic measure cannot be trusted for (reported as
+# "needs AI" by the trace module until trace_inputs.json supplies them)
+REQUIRED_HINTS = ("hose_joint",)
+# what real_opening asks for when the episode has no photo yet
+OPENING_PROMPT = ("Photorealistic close-up of a hand holding a black automatic-shutoff fuel pump nozzle, "
+                  "inserted into a car's fuel filler, strictly SIDE-ON view (nozzle axis parallel to the image "
+                  "plane), spout pointing right and down into the filler, hose leaving to the left, neutral daylight, "
+                  "plain grey car body background, no text, no logos, sharp focus, 9:16 portrait")
+POSE_SPEC = {"view": "side-on, spout to the right", "object_frac_w": [0.55, 0.8],
+             "object_centre": [0.5, 0.45], "must_show": ["spout exit", "head top", "handle back", "guard"],
+             "occluders_ok": ["hand on the handle"], "min_px": [720, 1280]}
 # housing parts compared with the photo mask (independent registration check)
 SILHOUETTE = ("body", "guard", "hose", "lever")
 EDGE_FIT_PARTS = ("body", "guard")   # the housing that registers with the photo

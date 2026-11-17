@@ -1,0 +1,146 @@
+"""Pipeline contract tests (no render, no network, no upload).
+Run: python3 tests/test_pipeline.py"""
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+os.environ["HS_PIPELINE_NO_AIQ"] = "1"          # never touch the real AI queue from tests
+
+from hs_pipeline import common as C  # noqa: E402
+
+
+def _sandbox():
+    d = Path(tempfile.mkdtemp())
+    C.RUNS = d / "runs"
+    return d
+
+
+def _cfg(**kw):
+    cfg = json.loads(C.CONFIG.read_text())
+    cfg["opening"]["cc0_search"] = False
+    cfg["opening"]["backup_store"] = ""
+    cfg.update(kw)
+    return cfg
+
+
+class Dummy(C.Module):
+    name = "dummy"
+
+    def __init__(self, f, result):
+        self.f, self.result, self.calls = f, result, 0
+
+    def inputs(self, ctx):
+        return [self.f]
+
+    def run(self, ctx):
+        self.calls += 1
+        return dict(self.result)
+
+
+def test_idempotent_and_rehash():
+    d = _sandbox()
+    f = d / "in.txt"
+    f.write_text("a")
+    m = Dummy(f, {"state": C.DONE})
+    ctx = {"ep": "t1", "cfg": _cfg()}
+    C.run_module(m, ctx)
+    r = C.run_module(m, ctx)
+    assert r.get("skipped") and m.calls == 1
+    f.write_text("b")
+    C.run_module(m, ctx)
+    assert m.calls == 2
+
+
+def test_pause_wakes_once_and_never_spins():
+    d = _sandbox()
+    f = d / "in.txt"
+    f.write_text("a")
+    m = Dummy(f, {"state": C.PAUSED, "why": ["no photo"], "wake_reason": "needs opening photo"})
+    ctx = {"ep": "t2", "cfg": _cfg()}
+    for _ in range(3):
+        C.run_module(m, ctx)
+    C.run_module(m, ctx, force=True)
+    wakes = [json.loads(x) for x in (C.RUNS / "wakes.jsonl").read_text().splitlines()]
+    assert len(wakes) == 1 and wakes[0]["reason"] == "needs opening photo", wakes
+    assert m.calls == 2       # paused + same inputs = skipped until something changes
+
+
+def test_retry_then_failed_one_wake():
+    d = _sandbox()
+    f = d / "in.txt"
+    f.write_text("a")
+    m = Dummy(f, {"state": C.RETRY, "why": ["flaky"]})
+    ctx = {"ep": "t3", "cfg": _cfg(max_attempts=3)}
+    states = [C.run_module(m, ctx)["state"] for _ in range(4)]
+    assert states == ["retry", "retry", "failed", "failed"], states
+    assert len((C.RUNS / "wakes.jsonl").read_text().splitlines()) == 1
+
+
+def test_render_deferred_when_busy_no_wake():
+    from hs_pipeline.modules import render as R
+    _sandbox()
+    R.box_free = lambda: (False, "load 9 >= 6")
+    ctx = {"ep": "hs_102_fuel_nozzle", "cfg": _cfg(), "spec": json.loads((ROOT / "episodes/hs_102_fuel_nozzle.json").read_text()),
+           "story_path": ROOT / "stories/hs_102_fuel_nozzle.json"}
+    ctx["story"] = lambda: json.loads(ctx["story_path"].read_text())
+    r = C.run_module(R.Render(), ctx)
+    assert r["state"] == "deferred" and not (C.RUNS / "wakes.jsonl").exists()
+    assert r["attempts"] == 0
+
+
+def test_real_opening_request_when_no_photo():
+    from hs_pipeline.modules.real_opening import RealOpening
+    d = _sandbox()
+    sp = d / "story.json"
+    sp.write_text(json.dumps({"opening_real": {}}))
+    ctx = {"ep": "t5", "cfg": _cfg(), "spec": {"mechanism": "fuel_nozzle_autoshutoff", "topic": "x"},
+           "spec_path": sp, "story_path": sp, "story": lambda: json.loads(sp.read_text())}
+    r = C.run_module(RealOpening(), ctx)
+    assert r["state"] == "paused"
+    req = json.loads((C.RUNS / "t5" / "opening_request.json").read_text())
+    assert "SIDE-ON" in req["prompt"] and req["pose"]["view"].startswith("side-on")
+
+
+def test_publish_disabled_touches_nothing():
+    import subprocess
+    from hs_pipeline.modules import publish as P
+    _sandbox()
+
+    def boom(*a, **k):
+        raise AssertionError("publish ran a subprocess while disabled")
+    P.subprocess.run = boom
+    ctx = {"ep": "t6", "cfg": _cfg()}
+    assert ctx["cfg"]["publish"]["enabled"] is False          # shipped config: disabled
+    r = C.run_module(P.Publish(), ctx)
+    assert r["state"] == "disabled", r
+    cfg = _cfg()
+    cfg["publish"] = {**cfg["publish"], "enabled": True, "channel_id": "UCwrong"}
+    r = C.run_module(P.Publish(), {"ep": "t6b", "cfg": cfg})
+    assert r["state"] == "failed" and "channel" in r["why"][0]
+    P.subprocess.run = subprocess.run
+
+
+def test_story_validation():
+    from hs_pipeline.modules.topic_story import validate_story
+    st = json.loads((ROOT / "stories/hs_102_fuel_nozzle.json").read_text())
+    assert validate_story(st) == []
+    st["claims"][0]["source"] = "nope"
+    assert any("unknown source" in w for w in validate_story(st))
+
+
+def test_trace_edge_fit_hs102():
+    """The committed v3 drawing follows the photo: body edge p90 <= 1.5 %W."""
+    rep = json.loads((ROOT / "assets/2d/fuel_nozzle_v3/trace_report.json").read_text())
+    b = rep["edge_fit"]["body"]
+    assert b["p90_w"] <= 0.015 and b["within_tol"] >= 0.9, b
+
+
+if __name__ == "__main__":
+    for n, f in list(globals().items()):
+        if n.startswith("test_"):
+            f()
+            print("ok", n)

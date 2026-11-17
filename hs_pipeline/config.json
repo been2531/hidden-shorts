@@ -1,0 +1,16 @@
+{
+ "max_attempts": 3,
+ "qc": {"max_fix_iter": 3},
+ "render": {"preview": [540, 960], "final": [1080, 1920], "nice": 19, "no_wait": true},
+ "opening": {"cc0_search": true, "cc0_max": 5, "backup_store": "/cursor/stores/store-ca49152d-d638-4eb6-a4e0-feb399d3dc80/backups/hiddensystems"},
+ "wake": {"ai_queue": true, "queue": "/home/box/routinizer/ai_queue/hidden_systems.jsonl"},
+ "publish": {
+  "enabled": false,
+  "note": "DISABLED until the owner verifies quality. Flip to true only on the owner's explicit yes.",
+  "channel_id": "UCVmFq5azypW651i7pZJdcUg",
+  "uploader": "tools/youtube_upload.py",
+  "token": "/home/box/.hiddensystems/youtube_token.json",
+  "privacy": "private",
+  "default_publish_at_kst": null
+ }
+}

@@ -202,7 +202,7 @@ def trace(photo: Path, template_name: str, out_dir: Path, hints: dict | None = N
     (out_dir / "parts.json").write_text(json.dumps(res["parts"], indent=1))
     iou = silhouette_iou(out_dir / "parts.json", res["map"], obj, skin, tpl.SILHOUETTE)
     edge_fit = outline_fit(out_dir / "parts.json", res["map"], obj, skin, tpl.EDGE_FIT_PARTS)
-    report = {"photo": str(photo), "template": template_name, "crop": crop, "features_px": feats,
+    report = {"photo": str(Path(photo).resolve().relative_to(ROOT)) if ROOT in Path(photo).resolve().parents else str(photo), "template": template_name, "crop": crop, "features_px": feats,
               "notes": notes + res.get("notes", []), "map": res["map"], "holdout": res.get("holdout"),
               "mask_px": int(obj.sum()), "mate_px": int(mate.sum()), "silhouette_iou": iou, "edge_fit": edge_fit}
     (out_dir / "trace_report.json").write_text(json.dumps(report, indent=1))

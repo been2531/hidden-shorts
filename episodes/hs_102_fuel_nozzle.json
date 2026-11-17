@@ -1,0 +1,9 @@
+{
+ "id": "hs_102_fuel_nozzle",
+ "topic": "How a fuel nozzle knows your tank is full",
+ "mechanism": "fuel_nozzle_autoshutoff",
+ "story": "stories/hs_102_fuel_nozzle.json",
+ "asset_dir": "assets/2d/fuel_nozzle_v3",
+ "opening_query": "fuel pump nozzle car",
+ "publish_at_kst": null
+}

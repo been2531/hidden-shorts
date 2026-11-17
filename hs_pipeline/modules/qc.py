@@ -1,0 +1,91 @@
+"""5. qc + fix rules: render result -> verdict.
+
+Existing gates (plan/overlay/frame/audio, run inside the render) decide pass.
+On fail each reason is classified by tools/episode_fix_rules; a rule with a
+clamped delta is applied to runs/<ep>/overrides.json (verdict 'fix_applied',
+the orchestrator re-renders).  Max cfg.qc.max_fix_iter fixes per episode;
+no rule / needs_human / exhausted -> 'failed' with ONE wake.  Gates are never
+loosened here.  A passing FINAL render writes out/<ep>/READY.json and the
+upload metadata publish/<ep>.json (from the story's localization)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from ..common import DONE, FAILED, ROOT, Module, rel, mirror, now, run_dir
+from .render import overrides_path, result_path, stage, story_hash
+
+
+def fix_state_path(ctx) -> Path:
+    return run_dir(ctx["ep"]) / "fix_state.json"
+
+
+def write_publish_meta(ctx, mp4: str) -> Path:
+    st = ctx["story"]()
+    loc = st.get("localization") or {}
+    en = loc.get("en") or {}
+    meta = {"id": ctx["ep"], "brand": "hidden_systems", "status": "READY (pipeline) - upload only when publish.enabled",
+            "title": en.get("title") or st.get("topic"), "description": en.get("description", ""),
+            "categoryId": "28", "defaultLanguage": "en", "defaultAudioLanguage": "en", "made_for_kids": False,
+            "altered_content": True, "file": rel(Path(mp4)) if Path(mp4).is_absolute() else mp4,
+            "localizations": {k: v for k, v in loc.items() if k != "en"},
+            "publish_at_kst": ctx["spec"].get("publish_at_kst") or ctx["cfg"]["publish"].get("default_publish_at_kst"),
+            "credits": st.get("credits"), "sources": st.get("sources")}
+    p = ROOT / "publish" / f"{ctx['ep']}.json"
+    p.write_text(json.dumps(meta, indent=1, ensure_ascii=False))
+    return p
+
+
+class QC(Module):
+    name = "qc"
+    version = 1
+
+    def inputs(self, ctx):
+        return [result_path(ctx), fix_state_path(ctx)]
+
+    def outputs(self, ctx):
+        return []
+
+    def run(self, ctx):
+        from tools.episode_fix_rules import FixState, classify, needs_human
+        stg = stage(ctx)
+        rp = result_path(ctx, stg)
+        if not rp.exists():
+            return {"state": FAILED, "why": [f"no render result for stage {stg}"], "wake_reason": "qc without render"}
+        r = json.loads(rp.read_text())
+        sh = story_hash(ctx)
+        if r.get("story_hash") != sh:
+            return {"state": "retry", "why": ["render result is stale for current inputs"]}
+        if r["pass"]:
+            if stg == "preview":
+                return {"state": DONE, "info": {"verdict": "preview_pass", "story_hash": sh}}
+            ready = ROOT / "out" / ctx["ep"] / "READY.json"
+            meta = write_publish_meta(ctx, r["mp4"])
+            ready.write_text(json.dumps({"ep": ctx["ep"], "mp4": r["mp4"], "meta": rel(meta),
+                                         "qa_pass": True, "t": now(), "metrics": r.get("metrics")}, indent=1, default=str))
+            mirror([Path(r["mp4"]), ready], ctx["cfg"], "pipeline")
+            return {"state": DONE, "outputs": [ready, meta], "info": {"verdict": "ready", "story_hash": sh, "mp4": r["mp4"]}}
+        story = ctx["story"]()
+        checks = classify(r["why"])
+        fs = FixState([b["id"] for b in story["beats"]], max_iter=int(ctx["cfg"]["qc"]["max_fix_iter"]))
+        fp = fix_state_path(ctx)
+        prev = json.loads(fp.read_text()) if fp.exists() else {}
+        fs.overrides = prev.get("overrides", {})
+        fs.fixes = prev.get("fixes", [])
+        fs.seen = prev.get("seen", [fs._snapshot()])
+        it = int(prev.get("iter", 0))
+        if stg == "final":       # no loop at final size (same as finish_episode): a final-only failure is a root cause
+            cont, did = False, []
+            fs.stop_reason = "final render failed after preview pass"
+        else:
+            cont, did = fs.step(checks, it + 1)
+        if cont and did:
+            overrides_path(ctx).write_text(json.dumps(fs.apply_to_story(story), indent=1))
+            fp.write_text(json.dumps({"iter": it + 1, "overrides": fs.overrides, "fixes": fs.fixes, "seen": fs.seen}, indent=1))
+            return {"state": DONE, "info": {"verdict": "fix_applied", "iter": it + 1,
+                                            "changes": [d["rule"] for d in did]}}
+        who = needs_human(checks)
+        return {"state": FAILED, "why": r["why"],
+                "needs": {"who": "ai", "what": "root-cause fix (engine/story)", "needs_human": who,
+                          "stop": fs.stop_reason or "no rule"},
+                "wake_reason": "qc " + stg + ": " + ",".join(sorted(c["name"] for c in checks))[:200]}

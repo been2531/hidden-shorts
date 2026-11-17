@@ -53,3 +53,6 @@ assets/third_party/**
 !assets/models/bh_neo_jumper_emotion_battery_mount/**
 !assets/models/8s6p_battery_layout/
 !assets/models/8s6p_battery_layout/**
+
+# pipeline run state (mirrored to the backups store)
+runs/
