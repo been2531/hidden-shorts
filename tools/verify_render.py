@@ -70,7 +70,8 @@ def main():
     out["bottom_band_dev_mean"] = round(float(dev.mean()), 2)
     out["lufs"], out["true_peak_dbfs"] = lufs(mp4)
     print(json.dumps(out, indent=1))
-    ok = (meta["width"], meta["height"]) == (1080, 1920) and n == 435
+    want_n = int(round(float(story.get("duration_s") or 0) * 30))
+    ok = (meta["width"], meta["height"]) == (1080, 1920) and (want_n == 0 or n == want_n)
     ok &= out["lufs"] is not None and abs(out["lufs"] + 14.0) <= 1.0
     ok &= out["loop_seam_mean_abs"] < 3.0
     print("VERIFY", "PASS" if ok else "CHECK")
