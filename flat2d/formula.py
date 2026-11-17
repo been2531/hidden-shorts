@@ -374,6 +374,43 @@ def formula_gates(story: dict, scene, plan: dict, lays: list, W: int, H: int, fo
                 if not ok:
                     why.append(f"qc: episode formula continuity {pa}->{pb} cut at {fr[ci]['t']:.2f} s has no shared on-screen anchor")
 
+    # causal change (review_1117c: hs_103 payoff "detector catches the burst"
+    # never appeared - the detector screen was static, the label pointed at a
+    # dead screen). Every chain link and the payoff part must VISIBLY change
+    # state inside its own beat: mean |dGray| in the part's screen box,
+    # rendered 2D-only at the beat's first pose (camera motion and pings
+    # excluded), between the beat start and its most different frame.
+    g = gate(F, "causal_change")
+    if g:
+        cc = causal_change(story, scene, plan, W, H, g)
+        rows["causal_change"] = cc["rows"]
+        why += cc["why"]
+
+    # trace shape (review_1117c: lumpy auto-traced housing, floating hand
+    # scribbles passed the 3 px curvature gate - wobble is mid-scale)
+    g = gate(F, "trace_shape")
+    if g:
+        ts = trace_shape(scene, plan, g)
+        rows["trace_shape"] = ts["rows"]
+        why += ts["why"]
+
+    # loop state: the 2D under the photo (peel and re-cover) shows what the
+    # photo shows (hs_103: photo detector spiking + LED lit, 2D screen dead)
+    pv = op.get("photo_vars") if story.get("opening_real") else None
+    if any(p.get("readout") for p in scene.raw["parts"]) and story.get("opening_real") and not pv:
+        why.append("qc: beat 0 formula loop state: readout parts exist but opening_real.photo_vars is not declared")
+    if pv:
+        bad = []
+        for f in fr:
+            if f.get("real") is not None and float(f["real"]) < 0.999:
+                for k, v in pv.items():
+                    if abs(float(f["vars"].get(k, scene.defaults.get(k, 0.0))) - float(v)) > 0.05:
+                        bad.append((round(f["t"], 2), k))
+        rows["loop_state_mismatch"] = bad[:6]
+        if bad:
+            why.append(f"qc: episode formula loop state: 2D under the photo differs from the photo at "
+                       f"{bad[0][0]:.2f} s ({bad[0][1]}); {len(bad)} frame-vars")
+
     # transition rate (plan side): peel / re-cover long enough, feathered
     g = gate(F, "transition")
     if g and story.get("opening_real"):
@@ -551,3 +588,146 @@ def frame_change_gate(plan, frames_dir, F=None) -> dict:
         out["ok"] = False
         out["why"].append(f"qc: episode formula loop wrap change {wrap:.2f} > {lim:.2f}")
     return out
+
+
+def causal_change(story, scene, plan, W, H, g) -> dict:
+    from .camera2d import box_screen
+    from .render import Renderer, load_style
+    fr = plan["frames"]
+    pr = story.get("principle") or {}
+    beats = story["beats"]
+    links = [(p, float(t), "link") for p, t in (pr.get("chain") or [])]
+    pay = pr.get("payoff_part")
+    why, rows = [], []
+    if not pay:
+        why.append("qc: episode formula causal: principle.payoff_part not declared")
+    else:
+        pp = scene.by_id.get(pay)
+        if not pp or not (pp.get("readout") or pp.get("payoff_ok")):
+            why.append(f"qc: episode formula causal: payoff part {pay} is not a readout/effect part "
+                       f"(the promised result must be what changes on screen)")
+        links.append((pay, float(pr.get("payoff_t", beats[-1]["t"][0])), "payoff"))
+        at = (beats[-1].get("label") or {}).get("at")
+        if isinstance(at, dict) and at.get("part") and at["part"] != pay:
+            why.append(f"qc: beat {len(beats) - 1} {beats[-1]['id']} formula causal: payoff label points at {at['part']}, "
+                       f"not the payoff part {pay}")
+        elif isinstance(at, (list, tuple)) and len(at) == 2:
+            fpay = min(fr, key=lambda f: abs(f["t"] - float(pr.get("payoff_t", beats[-1]["t"][0]))))
+            bbs = [b_ for b_ in (scene.bbox([pay], f["vars"]) for f in fr
+                                 if beats[-1]["t"][0] <= f["t"] < beats[-1]["t"][1]) if b_]
+            bb = [min(b_[0] for b_ in bbs), min(b_[1] for b_ in bbs), max(b_[2] for b_ in bbs), max(b_[3] for b_ in bbs)] if bbs else None
+            if bb:
+                mx, my = 0.1 * (bb[2] - bb[0]) + 6, 0.1 * (bb[3] - bb[1]) + 6
+                if not (bb[0] - mx <= at[0] <= bb[2] + mx and bb[1] - my <= at[1] <= bb[3] + my):
+                    why.append(f"qc: beat {len(beats) - 1} {beats[-1]['id']} formula causal: payoff label anchor "
+                               f"{[round(v) for v in at]} is not on the payoff part {pay}")
+    sw, sh = 270, int(round(270 * H / W))
+    R = Renderer(scene, load_style(story.get("style")), sw, sh, ss=1)
+    for pid, t, kind in links:
+        bi = next((i for i, b in enumerate(beats) if b["t"][0] - 1e-6 <= t < b["t"][1] + 1e-6), None)
+        if bi is None or pid not in scene.by_id:
+            why.append(f"qc: episode formula causal: {kind} {pid} at {t:.2f} s has no beat / part")
+            continue
+        a, b = beats[bi]["t"]
+        idx = [i for i, f in enumerate(fr) if a <= f["t"] < b]
+        if bi == len(beats) - 1 and story.get("opening_real"):
+            idx = [i for i in idx if fr[i].get("real") is None]     # before the re-cover
+        if not idx:
+            continue
+        ref = fr[idx[0]]
+        boxes = []
+        for i in idx[::2]:
+            bb = scene.bbox([pid], fr[i]["vars"])
+            if bb:
+                boxes.append(box_screen(ref["pose"], bb, sw, sh, scene.world[0]))
+        if not boxes:
+            why.append(f"qc: beat {bi} {beats[bi]['id']} formula causal: {kind} {pid} never drawn in its beat")
+            continue
+        x0 = max(0, int(min(q[0] for q in boxes) * sw)); y0 = max(0, int(min(q[1] for q in boxes) * sh))
+        x1 = min(sw, int(math.ceil(max(q[2] for q in boxes) * sw)) + 1); y1 = min(sh, int(math.ceil(max(q[3] for q in boxes) * sh)) + 1)
+        if x1 - x0 < 2 or y1 - y0 < 2:
+            why.append(f"qc: beat {bi} {beats[bi]['id']} formula causal: {kind} {pid} off screen in its beat")
+            continue
+
+        def grab(f):
+            ff = {k: v for k, v in f.items() if k not in ("real", "label", "cut")}
+            ff["pose"] = ref["pose"]
+            ff["lens"] = ref.get("lens")
+            ff["shot_pose"] = ref.get("shot_pose")
+            im = R.render(ff).convert("L")
+            return np.asarray(im, np.float32)[y0:y1, x0:x1]
+        r0 = grab(ref)
+        best, bt = 0.0, ref["t"]
+        for i in idx[2::2]:
+            d = float(np.abs(grab(fr[i]) - r0).mean())
+            if d > best:
+                best, bt = d, fr[i]["t"]
+        rows.append({"part": pid, "kind": kind, "beat": beats[bi]["id"], "delta": round(best, 1), "at_s": round(bt, 2)})
+        if best < g["min_delta"] - 1e-6:
+            why.append(f"qc: beat {bi} {beats[bi]['id']} formula causal: {kind} {pid} does not visibly change in its beat "
+                       f"(delta {best:.1f} < {g['min_delta']:.1f})")
+    return {"why": why, "rows": rows}
+
+
+def _hull_dev(pts):
+    from scipy.spatial import ConvexHull
+    P = np.asarray(pts, float)
+    if len(P) < 4:
+        return 0.0
+    h = P[ConvexHull(P).vertices]
+    A, B = h, np.roll(h, -1, 0)
+    best = 0.0
+    for q in P:
+        AB = B - A
+        L2 = np.maximum(1e-9, (AB ** 2).sum(1))
+        u = np.clip(((q - A) * AB).sum(1) / L2, 0, 1)
+        d = np.sqrt((((A + AB * u[:, None]) - q) ** 2).sum(1)).min()
+        best = max(best, float(d))
+    return best
+
+
+def _inflections(pts, step):
+    P = np.asarray(pts, float)
+    seg = np.sqrt((np.diff(P, axis=0) ** 2).sum(1))
+    L = np.r_[0, np.cumsum(seg)]
+    if L[-1] < 3 * step:
+        return 0, float(L[-1])
+    s = np.arange(0, L[-1], step)
+    Q = np.c_[np.interp(s, L, P[:, 0]), np.interp(s, L, P[:, 1])]
+    d = np.diff(Q, axis=0)
+    ang = np.arctan2(d[:, 1], d[:, 0])
+    turn = (np.diff(ang) + np.pi) % (2 * np.pi) - np.pi
+    sig = turn[np.abs(turn) > math.radians(6)]
+    n = int((np.diff(np.sign(sig)) != 0).sum()) if len(sig) > 1 else 0
+    return n, float(L[-1])
+
+
+def trace_shape(scene, plan, g) -> dict:
+    """Traced / convex housings: max distance from the convex hull (px at the
+    closest final zoom, 1080 wide); traced open lines (the hand): inflections
+    per 100 px.  A canonical device is convex; a clean outline line bends
+    one way at a time."""
+    zmax = max(f["pose"][2] for f in plan["frames"])
+    k = zmax * 1080.0 / scene.world[0]
+    why, rows = [], {}
+    for p in scene.raw["parts"]:
+        if p["id"] == "body" or not (p.get("traced") or p.get("convex") or p["id"] == "hand"):
+            continue
+        for gpts, closed in scene._geo.get(p["id"], []):
+            P = np.asarray(gpts, float)
+            if P.min() < -1000:          # parked off-world
+                continue
+            if closed and (p.get("traced") or p.get("convex")):
+                dev = _hull_dev(P) * k
+                rows[p["id"]] = {"hull_dev_px": round(dev, 1)}
+                if dev > g["max_hull_dev_px"] + 1e-6:
+                    why.append(f"qc: episode formula trace shape {p['id']} outline {dev:.1f} px off its convex hull "
+                               f"> {g['max_hull_dev_px']:.1f} (lumpy)")
+            elif not closed:
+                n, L = _inflections(P, 6.0 / k)
+                per = n / max(1e-6, L * k / 100.0)
+                rows[p["id"]] = {"inflections_per_100px": round(per, 2)}
+                if per > g["max_line_inflections_per_100px"] + 1e-6:
+                    why.append(f"qc: episode formula trace shape {p['id']} line wobbles ({per:.2f} inflections / 100 px "
+                               f"> {g['max_line_inflections_per_100px']:.2f}; stray scribble)")
+    return {"why": why, "rows": rows}

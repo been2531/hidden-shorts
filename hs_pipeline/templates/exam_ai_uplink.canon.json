@@ -1,0 +1,486 @@
+{
+ "format": "hs_parts2d_v1",
+ "topic": "exam_ai_uplink_detect",
+ "world": [
+  1000.0,
+  1778.0
+ ],
+ "housing_shape": "rounded_rect",
+ "corner_r_frac": 0.1,
+ "source": "tools/exam_canon.py",
+ "license": {
+  "license": "CC0",
+  "author": "Hidden Systems (original vector drawing)",
+  "credit_required": false,
+  "title": "Exam-hall hidden uplink and RF detector, abstract schematic",
+  "source": "assets/2d/exam_ai_uplink/parts.json"
+ },
+ "note": "Abstract news-level schematic, not a product and not a how-to: camera -> radio uplink -> AI -> answer screen, and a handheld RF detector whose antenna catches the uplink burst (meter spikes, LED lights). Housing = canonical rounded rect registered to the opening photo; no device models, concealment or wiring.",
+ "vars": {
+  "meter": 1.0,
+  "alert": 1.0,
+  "rx": 0.0,
+  "snap": 0.0,
+  "burst": 0.0,
+  "w1": 0.0,
+  "w2": 0.0,
+  "w3": 0.0,
+  "think": 0.0,
+  "answer": 0.0,
+  "answer_flow": 0.0,
+  "_one": 1.0
+ },
+ "parts": [
+  {
+   "id": "detector",
+   "kind": "rect",
+   "style": "metal",
+   "z": 8,
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "id": "antenna",
+   "kind": "rect",
+   "style": "metal",
+   "z": 7,
+   "dock": true,
+   "box": [
+    0.775,
+    -0.2,
+    0.865,
+    0.03
+   ],
+   "r": 6
+  },
+  {
+   "id": "ant_tip",
+   "kind": "circle",
+   "style": "metal",
+   "z": 7,
+   "dock": true,
+   "c": [
+    0.82,
+    -0.215
+   ],
+   "r": 0.04
+  },
+  {
+   "id": "rx",
+   "kind": "circle",
+   "style": "key",
+   "z": 11,
+   "dock": true,
+   "c": [
+    0.82,
+    -0.215
+   ],
+   "r": 0.075,
+   "opacity": {
+    "var": "rx",
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "glow_gain": 2.2,
+   "note": "the antenna catches the burst"
+  },
+  {
+   "id": "detector_face",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 9,
+   "dock": true,
+   "box": [
+    0.13,
+    0.08,
+    0.87,
+    0.54
+   ],
+   "r": 8
+  },
+  {
+   "id": "meter",
+   "kind": "path",
+   "style": "line",
+   "z": 10,
+   "dock": true,
+   "path": "M 0.180 0.435 L 0.490 0.435 L 0.554 0.435 L 0.580 0.435 L 0.606 0.435 L 0.670 0.435 L 0.820 0.435",
+   "morph": {
+    "var": "meter",
+    "path": "M 0.180 0.435 L 0.490 0.431 L 0.554 0.405 L 0.580 0.180 L 0.606 0.405 L 0.670 0.431 L 0.820 0.435"
+   },
+   "stroke": {
+    "w": 12.0,
+    "color": "air"
+   },
+   "glow": true,
+   "glow_gain": 1.8,
+   "readout": true,
+   "note": "signal meter trace: flat baseline -> sharp spike (var meter)"
+  },
+  {
+   "id": "alert",
+   "kind": "circle",
+   "style": "key",
+   "z": 10,
+   "dock": true,
+   "c": [
+    0.82,
+    0.7
+   ],
+   "r": 0.035,
+   "opacity": {
+    "var": "alert",
+    "lo": 0.12,
+    "hi": 1.0
+   },
+   "glow_gain": 2.6,
+   "readout": true,
+   "note": "warning LED"
+  },
+  {
+   "id": "btn1",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 9,
+   "dock": true,
+   "box": [
+    0.21,
+    0.66,
+    0.35,
+    0.74
+   ],
+   "r": 6
+  },
+  {
+   "id": "btn2",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 9,
+   "dock": true,
+   "box": [
+    0.41,
+    0.66,
+    0.55,
+    0.74
+   ],
+   "r": 6
+  },
+  {
+   "id": "btn3",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 9,
+   "dock": true,
+   "box": [
+    0.62,
+    0.66,
+    0.76,
+    0.74
+   ],
+   "r": 6
+  },
+  {
+   "id": "btn4",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 9,
+   "dock": true,
+   "box": [
+    0.27,
+    0.77,
+    0.44,
+    0.85
+   ],
+   "r": 6
+  },
+  {
+   "id": "btn5",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 9,
+   "dock": true,
+   "box": [
+    0.52,
+    0.77,
+    0.7,
+    0.85
+   ],
+   "r": 6
+  },
+  {
+   "id": "camera_node",
+   "kind": "circle",
+   "style": "cut",
+   "z": 5,
+   "c": [
+    170.0,
+    1130.0
+   ],
+   "r": 62
+  },
+  {
+   "id": "cam_flash",
+   "kind": "circle",
+   "style": "fluid",
+   "fluid": "air",
+   "z": 6,
+   "c": [
+    170.0,
+    1130.0
+   ],
+   "r": 56,
+   "opacity": {
+    "var": "snap",
+    "lo": 0.0,
+    "hi": 0.85
+   },
+   "glow": true,
+   "note": "shutter flash"
+  },
+  {
+   "id": "camera_lens",
+   "kind": "circle",
+   "style": "key",
+   "z": 7,
+   "c": [
+    170.0,
+    1130.0
+   ],
+   "r": 24,
+   "opacity": {
+    "var": "snap",
+    "lo": 0.35,
+    "hi": 1.0
+   },
+   "glow_gain": 2.2,
+   "note": "flashes when it photographs the question"
+  },
+  {
+   "id": "cam_antenna",
+   "kind": "rect",
+   "style": "metal",
+   "z": 4,
+   "box": [
+    164,
+    992,
+    176,
+    1070
+   ],
+   "r": 4
+  },
+  {
+   "id": "cam_ant_tip",
+   "kind": "circle",
+   "style": "metal",
+   "z": 4,
+   "c": [
+    170.0,
+    985.0
+   ],
+   "r": 11
+  },
+  {
+   "id": "ai_node",
+   "kind": "circle",
+   "style": "cut",
+   "z": 5,
+   "c": [
+    500,
+    1390
+   ],
+   "r": 72
+  },
+  {
+   "id": "ai_glow",
+   "kind": "circle",
+   "style": "fluid",
+   "fluid": "vacuum",
+   "z": 6,
+   "c": [
+    500,
+    1390
+   ],
+   "r": 66,
+   "opacity": {
+    "var": "think",
+    "lo": 0.0,
+    "hi": 0.6
+   },
+   "glow": true,
+   "note": "the AI working"
+  },
+  {
+   "id": "ai_core",
+   "kind": "circle",
+   "style": "key",
+   "z": 7,
+   "c": [
+    500,
+    1390
+   ],
+   "r": 36,
+   "opacity": {
+    "var": "think",
+    "lo": 0.35,
+    "hi": 1.0
+   },
+   "note": "lights while the AI computes the answer"
+  },
+  {
+   "id": "ai_antenna",
+   "kind": "rect",
+   "style": "metal",
+   "z": 4,
+   "box": [
+    494,
+    1262,
+    506,
+    1322
+   ],
+   "r": 4
+  },
+  {
+   "id": "ai_ant_tip",
+   "kind": "circle",
+   "style": "metal",
+   "z": 4,
+   "c": [
+    500,
+    1255
+   ],
+   "r": 10
+  },
+  {
+   "id": "screen_node",
+   "kind": "rect",
+   "style": "cut",
+   "z": 5,
+   "box": [
+    790,
+    900,
+    950,
+    1040
+   ],
+   "r": 12
+  },
+  {
+   "id": "screen_glow",
+   "kind": "rect",
+   "style": "fluid",
+   "fluid": "air",
+   "z": 6,
+   "box": [
+    806,
+    916,
+    934,
+    1024
+   ],
+   "r": 6,
+   "opacity": {
+    "var": "answer",
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "glow": true,
+   "note": "the answer arrives on the screen"
+  },
+  {
+   "id": "wave1",
+   "kind": "path",
+   "style": "line",
+   "z": 6,
+   "path": "M 179.271 956.468 L 181.802 957.419 L 184.238 958.594 L 186.558 959.983 L 188.744 961.576 L 190.777 963.359 L 192.641 965.318 L 194.322 967.437 L 195.804 969.699 L 197.078 972.085 L 198.131 974.576 L 198.955 977.151 L 199.544 979.791 L 199.893 982.472 L 199.999 985.175 L 199.862 987.875 L 199.482 990.553 L 198.862 993.185 L 198.007 995.751 L 196.925 998.230 L 195.625 1000.600 L 194.116 1002.845 L 192.411 1004.944 L 190.524 1006.881 L 188.470 1008.640",
+   "morph": {
+    "var": "w1",
+    "path": "M 383.222 328.771 L 441.451 350.639 L 497.474 377.661 L 550.837 409.619 L 601.104 446.252 L 647.868 487.263 L 690.750 532.319 L 729.399 581.054 L 763.503 633.071 L 792.784 687.947 L 817.004 745.238 L 835.967 804.477 L 849.517 865.183 L 857.546 926.862 L 859.988 989.014 L 856.823 1051.134 L 848.077 1112.715 L 833.821 1173.260 L 814.170 1232.274 L 789.285 1289.279 L 759.368 1343.811 L 724.661 1395.428 L 685.447 1443.709 L 642.045 1488.263 L 594.806 1528.727"
+   },
+   "stroke": {
+    "w": 15,
+    "color": "air"
+   },
+   "glow": true,
+   "glow_gain": 1.4,
+   "opacity": {
+    "var": "burst",
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "note": "radio wave front leaving the uplink antenna"
+  },
+  {
+   "id": "wave2",
+   "kind": "path",
+   "style": "line",
+   "z": 6,
+   "path": "M 179.271 956.468 L 181.802 957.419 L 184.238 958.594 L 186.558 959.983 L 188.744 961.576 L 190.777 963.359 L 192.641 965.318 L 194.322 967.437 L 195.804 969.699 L 197.078 972.085 L 198.131 974.576 L 198.955 977.151 L 199.544 979.791 L 199.893 982.472 L 199.999 985.175 L 199.862 987.875 L 199.482 990.553 L 198.862 993.185 L 198.007 995.751 L 196.925 998.230 L 195.625 1000.600 L 194.116 1002.845 L 192.411 1004.944 L 190.524 1006.881 L 188.470 1008.640",
+   "morph": {
+    "var": "w2",
+    "path": "M 383.222 328.771 L 441.451 350.639 L 497.474 377.661 L 550.837 409.619 L 601.104 446.252 L 647.868 487.263 L 690.750 532.319 L 729.399 581.054 L 763.503 633.071 L 792.784 687.947 L 817.004 745.238 L 835.967 804.477 L 849.517 865.183 L 857.546 926.862 L 859.988 989.014 L 856.823 1051.134 L 848.077 1112.715 L 833.821 1173.260 L 814.170 1232.274 L 789.285 1289.279 L 759.368 1343.811 L 724.661 1395.428 L 685.447 1443.709 L 642.045 1488.263 L 594.806 1528.727"
+   },
+   "stroke": {
+    "w": 15,
+    "color": "air"
+   },
+   "glow": true,
+   "glow_gain": 1.4,
+   "opacity": {
+    "var": "burst",
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "note": "radio wave front leaving the uplink antenna"
+  },
+  {
+   "id": "wave3",
+   "kind": "path",
+   "style": "line",
+   "z": 6,
+   "path": "M 179.271 956.468 L 181.802 957.419 L 184.238 958.594 L 186.558 959.983 L 188.744 961.576 L 190.777 963.359 L 192.641 965.318 L 194.322 967.437 L 195.804 969.699 L 197.078 972.085 L 198.131 974.576 L 198.955 977.151 L 199.544 979.791 L 199.893 982.472 L 199.999 985.175 L 199.862 987.875 L 199.482 990.553 L 198.862 993.185 L 198.007 995.751 L 196.925 998.230 L 195.625 1000.600 L 194.116 1002.845 L 192.411 1004.944 L 190.524 1006.881 L 188.470 1008.640",
+   "morph": {
+    "var": "w3",
+    "path": "M 383.222 328.771 L 441.451 350.639 L 497.474 377.661 L 550.837 409.619 L 601.104 446.252 L 647.868 487.263 L 690.750 532.319 L 729.399 581.054 L 763.503 633.071 L 792.784 687.947 L 817.004 745.238 L 835.967 804.477 L 849.517 865.183 L 857.546 926.862 L 859.988 989.014 L 856.823 1051.134 L 848.077 1112.715 L 833.821 1173.260 L 814.170 1232.274 L 789.285 1289.279 L 759.368 1343.811 L 724.661 1395.428 L 685.447 1443.709 L 642.045 1488.263 L 594.806 1528.727"
+   },
+   "stroke": {
+    "w": 15,
+    "color": "air"
+   },
+   "glow": true,
+   "glow_gain": 1.4,
+   "opacity": {
+    "var": "burst",
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "note": "radio wave front leaving the uplink antenna"
+  }
+ ],
+ "flows": [
+  {
+   "id": "uplink",
+   "path": "M 180 994 L 492 1248",
+   "color": "air",
+   "rate_var": "_one",
+   "speed": 420,
+   "spacing": 34,
+   "size": 1.0,
+   "streak": 2.4,
+   "hide_below_var": "burst"
+  },
+  {
+   "id": "downlink",
+   "path": "M 574 1390 L 870 1390 L 870 1044",
+   "color": "fuel",
+   "rate_var": "_one",
+   "speed": 420,
+   "spacing": 34,
+   "size": 1.0,
+   "streak": 2.4,
+   "hide_below_var": "answer_flow"
+  }
+ ]
+}

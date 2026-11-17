@@ -60,7 +60,7 @@
  "notes": [
   "screen from hole in the dark mask",
   "outline from GrabCut full mask",
-  "outer smoothed sigma=4.0 world, min_r=10.5px@z1, {'iou_icon': 0.94, 'solidity': 0.978, 'roughness': 1.043}"
+  "housing = canonical rounded rect registered to the photo (min-area rect c=[503.5, 896.9] w=376.4 h=577.1 a=0.00 deg); photo outline used only for registration"
  ],
  "map": {
   "s": 1.3888888888888888,
@@ -74,21 +74,21 @@
  ],
  "mask_px": 107117,
  "mate_px": 8701,
- "silhouette_iou": 0.9362,
+ "silhouette_iou": 0.9099,
  "edge_fit": {
   "detector": {
-   "n": 343,
-   "occluded": 271,
-   "seam": 0,
-   "p50_w": 0.0,
-   "p90_w": 0.0,
+   "n": 340,
+   "occluded": 206,
+   "seam": 67,
+   "p50_w": 0.0014,
+   "p90_w": 0.005,
    "within_tol": 1.0
   }
  },
  "shape_class": {
-  "iou_icon": 0.94,
-  "solidity": 0.978,
-  "roughness": 1.043,
+  "iou_icon": 0.993,
+  "solidity": 1.0,
+  "roughness": 1.034,
   "iou_icon_min": 0.8,
   "solidity_min": 0.7
  }

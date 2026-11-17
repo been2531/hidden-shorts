@@ -181,14 +181,14 @@ def bed(kind: str, n: int, value: np.ndarray, seed: int = 11) -> np.ndarray:
 
 
 def build_mix(duration: float, events, drone_cfg=None, stereo_spread=0.25, seed=7, beds=None, fps=30,
-              room_db=-24.0, foley=True) -> np.ndarray:
+              room_db=-24.0, foley=True, duck_db=7.0) -> np.ndarray:
     """Beds (state-driven) + room tone + drone + layered SFX + short room
     reverb.  With ``foley`` (default) recorded CC0 layers are mixed under/over
     the synthesis (overlay_qc.foley); without the library it is synth only."""
     from . import foley as FL
     use = foley and FL.available()
     n = int(round(duration * SR))
-    L, R = np.zeros(n), np.zeros(n)
+    L, R = np.zeros(n), np.zeros(n)          # bed bus (ducked under the events)
     for bi, b in enumerate(beds or []):
         tf = np.arange(len(b["env"])) / float(fps)
         ts = np.arange(n) / SR
@@ -209,6 +209,14 @@ def build_mix(duration: float, events, drone_cfg=None, stereo_spread=0.25, seed=
         g = _db(float(dc.get("level_db", -20.0)))
         L[:len(d)] += d * g
         R[:len(d)] += d * g
+    # review_1117c: a 55 Hz drone that phone speakers cannot play held 80% of
+    # the energy (peak-normalised, it pushed everything audible down) - the
+    # drone is high-passed so only its 110/165 Hz harmonics carry it
+    from scipy.signal import butter, sosfiltfilt
+    if dc is not False:
+        L = sosfiltfilt(butter(4, 95, "highpass", fs=SR, output="sos"), L)
+        R = sosfiltfilt(butter(4, 95, "highpass", fs=SR, output="sos"), R)
+    EL, ER = np.zeros(n), np.zeros(n)        # event bus
     rng = np.random.default_rng(seed)
     for k, ev in enumerate(events or []):
         s = FL.sfx(ev["kind"], ev.get("dur"), seed=seed + k, synth=sfx) if use else sfx(ev["kind"], ev.get("dur"), seed=seed + k)
@@ -218,9 +226,22 @@ def build_mix(duration: float, events, drone_cfg=None, stereo_spread=0.25, seed=
             continue
         s = s[: n - i0]
         pan = float(ev.get("pan", rng.uniform(-stereo_spread, stereo_spread)))
-        L[i0:i0 + len(s)] += s * g * (1 - pan) / 1.0
-        R[i0:i0 + len(s)] += s * g * (1 + pan) / 1.0
+        EL[i0:i0 + len(s)] += s * g * (1 - pan) / 1.0
+        ER[i0:i0 + len(s)] += s * g * (1 + pan) / 1.0
+    # beds duck under events (up to duck_db, 10 ms attack / 180 ms release) so
+    # every event stands out of the bed instead of drowning in it
+    env = np.abs(EL) + np.abs(ER)
+    k_ = max(1, int(0.010 * SR))
+    env = np.convolve(env, np.ones(k_) / k_, mode="same")
+    rel = np.exp(-1.0 / (0.18 * SR))
+    from scipy.signal import lfilter
+    env_s = np.maximum(env, lfilter([1 - rel], [1, -rel], env))
+    ref = np.percentile(env_s[env_s > 1e-6], 90) if (env_s > 1e-6).any() else 1.0
+    duck = 1.0 - (1.0 - _db(-duck_db)) * np.clip(env_s / (ref + 1e-9), 0, 1)
+    L, R = L * duck + EL, R * duck + ER
     st = np.stack([L, R], 1)
+    hp = butter(2, 40, "highpass", fs=SR, output="sos")         # DC / sub-rumble block
+    st = sosfiltfilt(hp, st, axis=0)
     if use:
         st = FL.room_reverb(st)
     peak = np.abs(st).max() or 1.0

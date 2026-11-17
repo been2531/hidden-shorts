@@ -282,6 +282,91 @@ def _ring_polygon(outer, inner):
     return [tuple(p) for p in ring]
 
 
+# -- canonical housing registered to the photo (review_1117c) --------------
+# The photo mask outline (GrabCut + smoothing) gave a lumpy, jagged housing
+# with hand-occluded bites. The device class is a rounded rectangle, so the
+# housing is that template shape; the photo only registers it (min-area
+# rectangle of the device mask: centre, size, angle).
+
+def min_area_rect(pts):
+    P = np.asarray(pts, float)
+    H = P[ConvexHull(P).vertices]
+    best = None
+    for i in range(len(H)):
+        e = H[(i + 1) % len(H)] - H[i]
+        a = math.atan2(e[1], e[0])
+        c, s_ = math.cos(-a), math.sin(-a)
+        R = np.array([[c, -s_], [s_, c]])
+        Q = H @ R.T
+        x0, y0 = Q.min(0)
+        x1, y1 = Q.max(0)
+        area = (x1 - x0) * (y1 - y0)
+        if best is None or area < best[0]:
+            ctr = np.array([(x0 + x1) / 2, (y0 + y1) / 2]) @ np.linalg.inv(R).T
+            best = (area, ctr, x1 - x0, y1 - y0, a)
+    _, ctr, w, h, a = best
+    # express as an upright-ish frame: angle in (-45, 45], w = horizontal extent
+    while a > math.pi / 4:
+        a -= math.pi / 2; w, h = h, w
+    while a <= -math.pi / 4:
+        a += math.pi / 2; w, h = h, w
+    return {"c": [float(ctr[0]), float(ctr[1])], "w": float(w), "h": float(h), "a": float(a)}
+
+
+def frame_map(fr):
+    c, s_ = math.cos(fr["a"]), math.sin(fr["a"])
+
+    def M(u, v):
+        x, y = (u - 0.5) * fr["w"], (v - 0.5) * fr["h"]
+        return (fr["c"][0] + c * x - s_ * y, fr["c"][1] + s_ * x + c * y)
+    return M
+
+
+def rounded_rect_unit(r_u, r_v, n=8):
+    """Closed rounded rectangle in unit frame coords (corner radii in u / v units)."""
+    pts = []
+    for cu, cv, a0 in ((1 - r_u, r_v, -90), (1 - r_u, 1 - r_v, 0), (r_u, 1 - r_v, 90), (r_u, r_v, 180)):
+        for j in range(n + 1):
+            a = math.radians(a0 + 90.0 * j / n)
+            pts.append((cu + r_u * math.cos(a), cv + r_v * math.sin(a)))
+    return pts
+
+
+def _dock_path(d, M):
+    from flat2d.scene import parse_path
+    out = []
+    for pts, closed in parse_path(d, seg=10):
+        w = [M(u, v) for u, v in pts]
+        out.append("M " + " L ".join(f"{x:.2f} {y:.2f}" for x, y in w) + (" Z" if closed else ""))
+    return " ".join(out)
+
+
+def dock_part(q, fr):
+    """Canon part with geometry in the housing's unit frame (u right, v down,
+    0..1 over the registered housing) -> world geometry."""
+    M = frame_map(fr)
+    q = json.loads(json.dumps(q))
+    q.pop("dock", None)
+    k = q.get("kind", "path")
+    if k == "rect":
+        u0, v0, u1, v1 = q.pop("box")
+        r = float(q.pop("r", 0.0))
+        ru, rv = (r / fr["w"], r / fr["h"]) if r > 0 else (1e-3, 1e-3)
+        unit = [(u0 + (u1 - u0) * a, v0 + (v1 - v0) * b) for a, b in
+                rounded_rect_unit(min(0.5, ru / max(1e-6, u1 - u0)), min(0.5, rv / max(1e-6, v1 - v0)), 4)]
+        q["kind"] = "path"
+        q["path"] = "M " + " L ".join(f"{x:.2f} {y:.2f}" for x, y in (M(u, v) for u, v in unit)) + " Z"
+    elif k == "circle":
+        x, y = M(*q["c"])
+        q["c"] = [round(x, 2), round(y, 2)]
+        q["r"] = round(float(q["r"]) * fr["w"], 2)
+    else:
+        q["path"] = _dock_path(q["path"], M)
+        if q.get("morph"):
+            q["morph"] = {**q["morph"], "path": _dock_path(q["morph"]["path"], M)}
+    return q
+
+
 def build(feats, crop, root: Path, hints: dict, obj=None, skin=None, full=None,
           canon_path: Path | None = None, housing_id: str = "detector") -> dict:
     notes = []
@@ -315,6 +400,11 @@ def build(feats, crop, root: Path, hints: dict, obj=None, skin=None, full=None,
         raise RuntimeError("build: no usable device outline")
 
     outer_w = [W(p) for p in outer_px]
+    canon0 = json.loads(Path(canon_path).read_text()) if canon_path and Path(canon_path).exists() else {}
+    if canon0.get("housing_shape") == "rounded_rect":
+        return _build_canonical(canon0, outer_w, feats, W, s, t, xoff, yoff, hints, notes, housing_id,
+                                mask=_filled(obj) if obj is not None else full,
+                                edge_mask=full if full is not None else obj, skin=skin)
     seeds = [W(feats[k]) for k in ("device_tl", "device_tr", "device_br", "device_bl") if feats.get(k)]
     outer_d, corners = _finalize_outline(outer_w, seeds, hints, notes, tag="outer")
 
@@ -408,3 +498,123 @@ def build(feats, crop, root: Path, hints: dict, obj=None, skin=None, full=None,
         "opening_real": {"crop": full_crop, "anchors": anchors, "fit": "similarity"},
         "notes": notes,
     }
+
+
+def robust_rect(mask, W, screen=None, pct=80):
+    """Axis-aligned device rectangle registered from the photo. Scans outward
+    from the screen (a bright hole in the dark housing) along every screen
+    row (left/right) and column (up/down) until the dark housing ends; each
+    side is a high percentile of those extents. Rows and columns through the
+    screen avoid the palm and the sleeve, and a percentile ignores bites
+    (thumb over the bezel) and slivers (dark background touching it)."""
+    m = np.asarray(mask, bool)
+    Hh, Ww = m.shape
+    if screen is None:
+        ys, xs = np.where(m)
+        screen = (np.percentile(xs, 30), np.percentile(ys, 20), np.percentile(xs, 70), np.percentile(ys, 50))
+    sx0, sy0, sx1, sy1 = [int(round(v)) for v in screen]
+
+    def run(line, start, step):
+        i = start
+        while 0 <= i + step < len(line) and line[i + step]:
+            i += step
+        return i
+    L, R, T, B = [], [], [], []
+    for y in range(max(0, sy0), min(Hh, sy1 + 1)):
+        row = m[y]
+        if 0 <= sx0 - 2 < Ww and row[max(0, sx0 - 2)]:
+            L.append(run(row, sx0 - 2, -1))
+        if 0 <= sx1 + 2 < Ww and row[min(Ww - 1, sx1 + 2)]:
+            R.append(run(row, sx1 + 2, +1))
+    for x in range(max(0, sx0), min(Ww, sx1 + 1)):
+        col = m[:, x]
+        if 0 <= sy0 - 2 < Hh and col[max(0, sy0 - 2)]:
+            T.append(run(col, sy0 - 2, -1))
+        if 0 <= sy1 + 2 < Hh and col[min(Hh - 1, sy1 + 2)]:
+            B.append(run(col, sy1 + 2, +1))
+    l = float(np.percentile(L, 100 - pct)) if L else float(sx0)
+    r = float(np.percentile(R, pct)) if R else float(sx1)
+    tp = float(np.percentile(T, 100 - pct)) if T else float(sy0)
+    b = float(np.percentile(B, pct)) if B else float(sy1)
+    (wx0, wy0), (wx1, wy1) = W((l, tp)), W((r + 1, b + 1))
+    return {"c": [(wx0 + wx1) / 2, (wy0 + wy1) / 2], "w": wx1 - wx0, "h": wy1 - wy0, "a": 0.0}
+
+
+def refine_rect_to_edges(rect_px, mask, skin=None, iters=3):
+    """Fit each side of the rectangle to the visible silhouette edge (median
+    of edge pixels in that side's band; pixels next to the hand excluded)."""
+    m = nd.binary_fill_holes(nd.binary_closing(np.asarray(mask, bool), iterations=2))
+    edge = m ^ nd.binary_erosion(m)
+    if skin is not None:
+        edge &= ~nd.binary_dilation(np.asarray(skin, bool), iterations=8)
+    ys, xs = np.where(edge)
+    l, tp, r, b = rect_px
+    for _ in range(iters):
+        w, h = r - l, b - tp
+        midy = (ys > tp + 0.2 * h) & (ys < b - 0.2 * h)
+        midx = (xs > l + 0.2 * w) & (xs < r - 0.2 * w)
+        sel = lambda c: c.sum() >= 8  # noqa: E731
+        cL = midy & (np.abs(xs - l) < 0.08 * w); cR = midy & (np.abs(xs - r) < 0.08 * w)
+        cT = midx & (np.abs(ys - tp) < 0.08 * h); cB = midx & (np.abs(ys - b) < 0.08 * h)
+        l = float(np.median(xs[cL])) if sel(cL) else l
+        r = float(np.median(xs[cR])) if sel(cR) else r
+        tp = float(np.median(ys[cT])) if sel(cT) else tp
+        b = float(np.median(ys[cB])) if sel(cB) else b
+    return l, tp, r, b
+
+
+def _build_canonical(canon, outer_w, feats, W, s, t, xoff, yoff, hints, notes, housing_id, mask=None, edge_mask=None, skin=None):
+    scr = None
+    if feats.get("screen_tl") and feats.get("screen_br"):
+        scr = (feats["screen_tl"][0], feats["screen_tl"][1], feats["screen_br"][0], feats["screen_br"][1])
+    fr = robust_rect(mask, W, scr) if mask is not None else min_area_rect(outer_w)
+    if edge_mask is not None:
+        # back to px, fit the sides to the visible silhouette edge, back to world
+        (x0, y0), (x1, y1) = [((u - t[0]) / s - xoff * 0, (v - t[1]) / s) for u, v in
+                              ((fr["c"][0] - fr["w"] / 2, fr["c"][1] - fr["h"] / 2), (fr["c"][0] + fr["w"] / 2, fr["c"][1] + fr["h"] / 2))]
+        l, tp, r, b = refine_rect_to_edges((x0, y0, x1, y1), edge_mask, skin)
+        (wx0, wy0), (wx1, wy1) = W((l, tp)), W((r, b))
+        fr = {"c": [(wx0 + wx1) / 2, (wy0 + wy1) / 2], "w": wx1 - wx0, "h": wy1 - wy0, "a": 0.0}
+    rr = float(canon.get("corner_r_frac", 0.1)) * min(fr["w"], fr["h"])
+    M = frame_map(fr)
+    unit = rounded_rect_unit(rr / fr["w"], rr / fr["h"], 8)
+    hp = [M(u, v) for u, v in unit]
+    path = "M " + " L ".join(f"{x:.2f} {y:.2f}" for x, y in hp) + " Z"
+    corners = [[round(c, 2) for c in M(u, v)] for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))]
+    notes.append(f"housing = canonical rounded rect registered to the photo (min-area rect c={[round(v, 1) for v in fr['c']]} "
+                 f"w={fr['w']:.1f} h={fr['h']:.1f} a={math.degrees(fr['a']):.2f} deg); photo outline used only for registration")
+    parts = []
+    for p in canon.get("parts") or []:
+        if p.get("id") in ("body", "hand"):
+            continue
+        if p.get("id") == housing_id:
+            q = {k: v for k, v in p.items() if k not in ("box", "r", "c")}
+            q.update({"kind": "path", "path": path, "traced": False, "registered": True, "convex": True, "corners": corners})
+            parts.append(q)
+        elif p.get("dock"):
+            parts.append(dock_part(p, fr))
+        else:
+            parts.append(json.loads(json.dumps(p)))
+    body = [(x - 3000.0, y) for x, y in hp]
+    parts.append({"id": "body", "kind": "path", "style": "metal", "z": 0, "path": _poly(body), "traced": False,
+                  "note": "off-world solid outer; shape_class hook only"})
+    out = {k: v for k, v in canon.items() if k not in ("parts", "housing_shape", "corner_r_frac")}
+    out["parts"] = parts
+    out["world"] = [WORLD_W, WORLD_H]
+    out["derived_from"] = {"template": "exam_device", "map": {"s": s, "t": list(t)}, "housing": housing_id,
+                           "frame": {k: (round(v, 3) if isinstance(v, float) else [round(c, 2) for c in v]) for k, v in fr.items()},
+                           "canon": canon.get("source")}
+    KEY = ("device_tl", "device_tr", "device_br", "device_bl", "device_top")
+    REF = ("screen_c", "device_c")
+    anchors = []
+    for name in KEY + REF:
+        if not feats.get(name):
+            continue
+        loc = feats[name]
+        anchors.append([[round(loc[0] + xoff, 1), round(loc[1] + yoff, 1)], [round(float(v), 1) for v in W(loc)],
+                        name, "key" if name in KEY else "ref"])
+    photo_w = float((hints or {}).get("photo_w") or 720)
+    photo_h = float((hints or {}).get("photo_h") or 1280)
+    return {"parts": out, "map": {"s": s, "t": list(t)}, "holdout": ["device_top"],
+            "opening_real": {"crop": [0, 0, int(photo_w), int(photo_h)], "anchors": anchors, "fit": "similarity"},
+            "notes": notes}

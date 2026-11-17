@@ -1,0 +1,400 @@
+{
+ "format": "hs_parts2d_v1",
+ "topic": "exam_countermeasures",
+ "world": [
+  1000.0,
+  1778.0
+ ],
+ "housing_shape": "rounded_rect",
+ "corner_r_frac": 0.09,
+ "source": "tools/exam_canon.py",
+ "license": {
+  "license": "CC0",
+  "author": "Hidden Systems (original vector drawing)",
+  "credit_required": false,
+  "title": "Exam-hall countermeasures (thermal, RF), schematic",
+  "source": "assets/2d/exam_countermeasures/parts.json"
+ },
+ "note": "Schematic of two detection layers, not a concealment guide: a generic warm block shows as a heat patch on the outer cloth (thermal camera), and its radio burst makes a handheld RF detector's meter spike. Housing = canonical rounded rect registered to the opening photo.",
+ "vars": {
+  "heat": 1.0,
+  "alert": 0.0,
+  "heat2": 0.0,
+  "burst": 0.0,
+  "w1": 0.0,
+  "w2": 0.0,
+  "w3": 0.0,
+  "rfm": 0.0,
+  "rfalert": 0.0,
+  "rx": 0.0,
+  "_one": 1.0
+ },
+ "parts": [
+  {
+   "id": "thermal_cam",
+   "kind": "rect",
+   "style": "metal",
+   "z": 8,
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "id": "thermal_screen",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 9,
+   "dock": true,
+   "box": [
+    0.1,
+    0.1,
+    0.9,
+    0.9
+   ],
+   "r": 8
+  },
+  {
+   "id": "th_body",
+   "kind": "path",
+   "style": "fluid",
+   "fluid": "vacuum",
+   "z": 10,
+   "dock": true,
+   "path": "M 0.140 0.875 L 0.170 0.600 L 0.280 0.480 L 0.420 0.450 L 0.580 0.450 L 0.720 0.480 L 0.830 0.600 L 0.860 0.875 Z",
+   "note": "thermal view of a back (cool = violet)"
+  },
+  {
+   "id": "th_head",
+   "kind": "circle",
+   "style": "fluid",
+   "fluid": "vacuum",
+   "z": 10,
+   "dock": true,
+   "c": [
+    0.51,
+    0.31
+   ],
+   "r": 0.13
+  },
+  {
+   "id": "th_spot",
+   "kind": "circle",
+   "style": "fluid",
+   "fluid": "fuel",
+   "z": 11,
+   "dock": true,
+   "c": [
+    0.7,
+    0.575
+   ],
+   "r": 0.1,
+   "opacity": {
+    "var": "heat",
+    "lo": 0.12,
+    "hi": 1.0
+   },
+   "glow": true,
+   "glow_gain": 2.6,
+   "readout": true,
+   "note": "warm patch on the outer cloth (var heat)"
+  },
+  {
+   "id": "th_alert",
+   "kind": "rect",
+   "style": "key",
+   "z": 11,
+   "dock": true,
+   "box": [
+    0.15,
+    0.15,
+    0.36,
+    0.2
+   ],
+   "r": 4,
+   "opacity": {
+    "var": "alert",
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "glow_gain": 2.4,
+   "readout": true,
+   "note": "on-screen alert tag"
+  },
+  {
+   "id": "skin",
+   "kind": "rect",
+   "style": "vessel",
+   "z": 1,
+   "box": [
+    150,
+    1140,
+    190,
+    1350
+   ],
+   "r": 8
+  },
+  {
+   "id": "device_generic",
+   "kind": "rect",
+   "style": "key",
+   "z": 3,
+   "box": [
+    194,
+    1205,
+    234,
+    1285
+   ],
+   "r": 6,
+   "note": "generic powered block (warm, transmits)"
+  },
+  {
+   "id": "fabric",
+   "kind": "rect",
+   "style": "cut",
+   "z": 2,
+   "box": [
+    238,
+    1130,
+    302,
+    1360
+   ],
+   "r": 8
+  },
+  {
+   "id": "heat_spot",
+   "kind": "circle",
+   "style": "fluid",
+   "fluid": "fuel",
+   "z": 4,
+   "c": [
+    302,
+    1245
+   ],
+   "r": 24,
+   "opacity": {
+    "var": "heat2",
+    "lo": 0.1,
+    "hi": 1.0
+   },
+   "glow": true,
+   "glow_gain": 2.4,
+   "note": "the block's heat reaches the outer cloth"
+  },
+  {
+   "id": "rf_antenna",
+   "kind": "rect",
+   "style": "metal",
+   "z": 7,
+   "box": [
+    813.45,
+    1035.0,
+    830.55,
+    1122.5
+   ],
+   "r": 7.6000000000000005
+  },
+  {
+   "id": "rf_ant_tip",
+   "kind": "circle",
+   "style": "metal",
+   "z": 7,
+   "c": [
+    822.0,
+    1030.0
+   ],
+   "r": 14.25
+  },
+  {
+   "id": "rf_rx",
+   "kind": "circle",
+   "style": "key",
+   "z": 10,
+   "c": [
+    822.0,
+    1030.0
+   ],
+   "r": 24.7,
+   "opacity": {
+    "var": "rx",
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "glow_gain": 2.2,
+   "note": "antenna catches the burst"
+  },
+  {
+   "id": "rf_detector",
+   "kind": "rect",
+   "style": "metal",
+   "z": 8,
+   "box": [
+    670,
+    1110,
+    860,
+    1360
+   ],
+   "r": 22.8,
+   "convex": true
+  },
+  {
+   "id": "rf_screen",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 9,
+   "box": [
+    692.8,
+    1135.0,
+    837.2,
+    1225.0
+   ],
+   "r": 7.6000000000000005
+  },
+  {
+   "id": "rf_meter",
+   "kind": "path",
+   "style": "line",
+   "z": 10,
+   "path": "M 704.200 1210.000 L 740.680 1210.000 L 757.704 1210.000 L 765.000 1210.000 L 772.296 1210.000 L 789.320 1210.000 L 825.800 1210.000",
+   "morph": {
+    "var": "rfm",
+    "path": "M 704.200 1210.000 L 740.680 1209.250 L 757.780 1202.500 L 765.000 1147.500 L 772.220 1202.500 L 789.320 1209.250 L 825.800 1210.000"
+   },
+   "stroke": {
+    "w": 15,
+    "color": "air"
+   },
+   "glow": true,
+   "glow_gain": 1.8,
+   "readout": true
+  },
+  {
+   "id": "rf_alert",
+   "kind": "circle",
+   "style": "key",
+   "z": 10,
+   "c": [
+    818.2,
+    1265.0
+   ],
+   "r": 13.3,
+   "opacity": {
+    "var": "rfalert",
+    "lo": 0.12,
+    "hi": 1.0
+   },
+   "glow_gain": 2.6,
+   "readout": true
+  },
+  {
+   "id": "rf_btn1",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 9,
+   "box": [
+    704.2,
+    1255.0,
+    746.0,
+    1277.5
+   ],
+   "r": 5.7
+  },
+  {
+   "id": "rf_btn2",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 9,
+   "box": [
+    755.5,
+    1255.0,
+    797.3,
+    1277.5
+   ],
+   "r": 5.7
+  },
+  {
+   "id": "wave1",
+   "kind": "path",
+   "style": "line",
+   "z": 5,
+   "path": "M 260.871 1228.224 L 261.625 1229.400 L 262.323 1230.609 L 262.964 1231.849 L 263.546 1233.118 L 264.069 1234.412 L 264.532 1235.729 L 264.932 1237.067 L 265.270 1238.422 L 265.544 1239.791 L 265.755 1241.171 L 265.901 1242.559 L 265.982 1243.953 L 265.998 1245.349 L 265.949 1246.744 L 265.836 1248.136 L 265.657 1249.521 L 265.415 1250.895 L 265.109 1252.258 L 264.740 1253.604 L 264.308 1254.932 L 263.816 1256.238 L 263.263 1257.520 L 262.651 1258.775 L 261.981 1260.000",
+   "morph": {
+    "var": "w1",
+    "path": "M 766.584 887.117 L 782.660 912.190 L 797.552 937.984 L 811.228 964.442 L 823.658 991.509 L 834.816 1019.124 L 844.676 1047.229 L 853.218 1075.762 L 860.424 1104.662 L 866.277 1133.865 L 870.765 1163.309 L 873.878 1192.930 L 875.610 1222.664 L 875.957 1252.447 L 874.917 1282.213 L 872.494 1311.898 L 868.692 1341.439 L 863.520 1370.771 L 856.989 1399.830 L 849.113 1428.554 L 839.909 1456.881 L 829.398 1484.748 L 817.601 1512.097 L 804.544 1538.867 L 790.256 1565.000"
+   },
+   "stroke": {
+    "w": 15,
+    "color": "air"
+   },
+   "glow": true,
+   "glow_gain": 1.4,
+   "opacity": {
+    "var": "burst",
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "note": "radio wave front leaving the uplink antenna"
+  },
+  {
+   "id": "wave2",
+   "kind": "path",
+   "style": "line",
+   "z": 5,
+   "path": "M 260.871 1228.224 L 261.625 1229.400 L 262.323 1230.609 L 262.964 1231.849 L 263.546 1233.118 L 264.069 1234.412 L 264.532 1235.729 L 264.932 1237.067 L 265.270 1238.422 L 265.544 1239.791 L 265.755 1241.171 L 265.901 1242.559 L 265.982 1243.953 L 265.998 1245.349 L 265.949 1246.744 L 265.836 1248.136 L 265.657 1249.521 L 265.415 1250.895 L 265.109 1252.258 L 264.740 1253.604 L 264.308 1254.932 L 263.816 1256.238 L 263.263 1257.520 L 262.651 1258.775 L 261.981 1260.000",
+   "morph": {
+    "var": "w2",
+    "path": "M 766.584 887.117 L 782.660 912.190 L 797.552 937.984 L 811.228 964.442 L 823.658 991.509 L 834.816 1019.124 L 844.676 1047.229 L 853.218 1075.762 L 860.424 1104.662 L 866.277 1133.865 L 870.765 1163.309 L 873.878 1192.930 L 875.610 1222.664 L 875.957 1252.447 L 874.917 1282.213 L 872.494 1311.898 L 868.692 1341.439 L 863.520 1370.771 L 856.989 1399.830 L 849.113 1428.554 L 839.909 1456.881 L 829.398 1484.748 L 817.601 1512.097 L 804.544 1538.867 L 790.256 1565.000"
+   },
+   "stroke": {
+    "w": 15,
+    "color": "air"
+   },
+   "glow": true,
+   "glow_gain": 1.4,
+   "opacity": {
+    "var": "burst",
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "note": "radio wave front leaving the uplink antenna"
+  },
+  {
+   "id": "wave3",
+   "kind": "path",
+   "style": "line",
+   "z": 5,
+   "path": "M 260.871 1228.224 L 261.625 1229.400 L 262.323 1230.609 L 262.964 1231.849 L 263.546 1233.118 L 264.069 1234.412 L 264.532 1235.729 L 264.932 1237.067 L 265.270 1238.422 L 265.544 1239.791 L 265.755 1241.171 L 265.901 1242.559 L 265.982 1243.953 L 265.998 1245.349 L 265.949 1246.744 L 265.836 1248.136 L 265.657 1249.521 L 265.415 1250.895 L 265.109 1252.258 L 264.740 1253.604 L 264.308 1254.932 L 263.816 1256.238 L 263.263 1257.520 L 262.651 1258.775 L 261.981 1260.000",
+   "morph": {
+    "var": "w3",
+    "path": "M 766.584 887.117 L 782.660 912.190 L 797.552 937.984 L 811.228 964.442 L 823.658 991.509 L 834.816 1019.124 L 844.676 1047.229 L 853.218 1075.762 L 860.424 1104.662 L 866.277 1133.865 L 870.765 1163.309 L 873.878 1192.930 L 875.610 1222.664 L 875.957 1252.447 L 874.917 1282.213 L 872.494 1311.898 L 868.692 1341.439 L 863.520 1370.771 L 856.989 1399.830 L 849.113 1428.554 L 839.909 1456.881 L 829.398 1484.748 L 817.601 1512.097 L 804.544 1538.867 L 790.256 1565.000"
+   },
+   "stroke": {
+    "w": 15,
+    "color": "air"
+   },
+   "glow": true,
+   "glow_gain": 1.4,
+   "opacity": {
+    "var": "burst",
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "note": "radio wave front leaving the uplink antenna"
+  }
+ ],
+ "flows": [
+  {
+   "id": "heat",
+   "path": "M 234 1245 L 300 1245",
+   "color": "fuel",
+   "rate_var": "_one",
+   "speed": 160,
+   "spacing": 22,
+   "size": 1.0,
+   "streak": 2.0,
+   "hide_below_var": "heat2"
+  }
+ ]
+}

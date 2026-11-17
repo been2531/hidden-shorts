@@ -12,7 +12,8 @@ from hs_pipeline.templates._exam_device import (
 )
 
 HERE = Path(__file__).resolve().parent
-CANON = HERE.parent.parent / "assets" / "2d" / "exam_countermeasures" / "parts.json"
+CANON = HERE / "exam_countermeasures.canon.json"   # canonical source (tools/exam_canon.py); never the traced output
+HAND_OUTLINE = False
 
 OPENING_PROMPT = (
     "Photorealistic 9:16 portrait still of a quiet exam-hall aisle. In the foreground, "

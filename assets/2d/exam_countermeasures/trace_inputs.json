@@ -1,10 +1,10 @@
 {
  "hints": {
   "crop": [
-   218,
-   328,
-   500,
-   836
+   180,
+   320,
+   505,
+   840
   ],
   "mask": {
    "lum_max": 70,
@@ -13,5 +13,5 @@
   "photo_w": 720,
   "photo_h": 1280
  },
- "note": "Tight crop around the handheld thermal camera (clips most of the palm). opening_real.crop is restored to the full hall still in build()."
+ "note": "Tight crop around the handheld thermal camera (clips most of the palm). opening_real.crop is restored to the full hall still in build(). | 1117c: crop widened left (it clipped the device's left edge, which the canonical housing registration needs)."
 }

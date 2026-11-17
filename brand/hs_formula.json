@@ -210,10 +210,34 @@
     "min_bands": 6,
     "min_bands_window_frac": 0.9,
     "max_third_dev_lu": 1.5,
-    "max_floor_drop_lu": 14.0
+    "max_floor_drop_lu": 14.0,
+    "max_low_share": 0.5,
+    "max_dc": 0.01,
+    "min_onset_rate": 1.0,
+    "min_event_contrast_db": 9.0
    },
    "src": [
     "review_1117b (audio thin/synthetic, final third, ambient quiet)"
+   ],
+   "calibration_salience": "review_1117c hs_103 = 3/10 'near-silent, isolated beeps' at -14.1 LUFS, bands 6-8: low_share 0.82 (55 Hz drone), event contrast 6.2 dB, middle third 0.68 onsets/s. hs_104 (contrast 11.7, >=1.03/s) is the passing reference."
+  },
+  "causal_change": {
+   "rule": "Every principle.chain link and the payoff part visibly change state inside their own beat (mean |dGray| >= min_delta in the part's screen box, 2D-only render at the beat's first pose, pings and camera motion excluded). The payoff part is a readout/effect part (detector meter, alert, screen) and the payoff label points at it. Readout assets declare opening_real.photo_vars so the 2D under the photo shows the photo's state (peel and re-cover).",
+   "gate": {
+    "min_delta": 10.0
+   },
+   "src": [
+    "review_1117c (hs_103 3/10: payoff never on screen, detector static, label at a dead screen)"
+   ]
+  },
+  "trace_shape": {
+   "rule": "Traced or convex housings stay within max_hull_dev_px of their convex hull at the closest final zoom (1080 w); traced open lines bend one way at a time (<= max_line_inflections_per_100px). Devices with a canonical shape use the template shape registered to the photo, not the photo mask outline.",
+   "gate": {
+    "max_hull_dev_px": 2.0,
+    "max_line_inflections_per_100px": 1.0
+   },
+   "src": [
+    "review_1117c (stray scribbles + jagged lumpy detector from auto-trace)"
    ]
   }
  }

@@ -241,7 +241,9 @@ def trace(photo: Path, template_name: str, out_dir: Path, hints: dict | None = N
     full = object_mask_full(img, crop, obj, skin)
     res = tpl.build(feats, crop, ROOT, hints or {}, obj=obj, skin=skin, full=full)
     out_dir.mkdir(parents=True, exist_ok=True)
-    hand = hand_part(skin, res["map"], rgb=img.convert("RGB").crop(tuple(crop)))
+    # templates whose subject is a handheld device opt out: the skin mask of a
+    # hall photo gave a jagged, floating scribble (review_1117c)
+    hand = hand_part(skin, res["map"], rgb=img.convert("RGB").crop(tuple(crop))) if getattr(tpl, "HAND_OUTLINE", True) else None
     if hand:      # the photo's hand carried into the 2D as an ivory line (no pop at the peel)
         res["parts"]["parts"] = [p for p in res["parts"]["parts"] if p["id"] != "hand"] + [hand]
         res["parts"].setdefault("vars", {})["hand"] = 0
