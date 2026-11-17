@@ -1,0 +1,53 @@
+{
+ "id": "hs_102_fuel_nozzle",
+ "brand": "hidden_systems",
+ "status": "READY (pipeline) - upload only when publish.enabled",
+ "title": "How the fuel nozzle knows your tank is full",
+ "description": "No sensor, no chip. Fuel covers a tiny hole at the spout tip, suction pulls a diaphragm, and a spring slams the valve shut. #shorts #howitworks",
+ "categoryId": "28",
+ "defaultLanguage": "en",
+ "defaultAudioLanguage": "en",
+ "made_for_kids": false,
+ "altered_content": true,
+ "file": "out/hs_102_fuel_nozzle/hs_102_fuel_nozzle.mp4",
+ "localizations": {
+  "hi": {
+   "title": "पेट्रोल नोज़ल को कैसे पता चलता है कि टंकी भर गई",
+   "description": "कोई सेंसर नहीं, कोई चिप नहीं। टोंटी के सिरे का छोटा छेद ईंधन से ढकते ही सक्शन डायाफ्राम को खींचता है और स्प्रिंग वाल्व बंद कर देती है। #shorts"
+  },
+  "es": {
+   "title": "Cómo sabe la pistola de gasolina que el tanque está lleno",
+   "description": "Sin sensores ni chips. El combustible tapa un agujerito en la punta, la succión tira de un diafragma y un resorte cierra la válvula. #shorts"
+  },
+  "pt": {
+   "title": "Como o bico da bomba sabe que o tanque encheu",
+   "description": "Sem sensor, sem chip. O combustível cobre um furinho na ponta, a sucção puxa um diafragma e uma mola fecha a válvula. #shorts"
+  }
+ },
+ "publish_at_kst": null,
+ "credits": [
+  "Original vector schematic by Hidden Systems (CC0)"
+ ],
+ "sources": {
+  "husky_bulletin": {
+   "cite": "Husky Corporation, Technical Bulletin 'Pressure Activated/Interlock Nozzles'",
+   "url": "https://www.husky.com/technical-bulletins/pressure-activated-interlock-nozzles/"
+  },
+  "us3757834": {
+   "cite": "US Patent 3,757,834 (M. Carder), 'Fluid dispensing nozzle and latchpin therefor' - background describes US 2,582,195 (Duerr) and US 3,540,496 (Myers)",
+   "url": "https://www.freepatentsonline.com/3757834.html"
+  },
+  "us3646974": {
+   "cite": "US Patent 3,646,974 (Dover Corp.), 'Automatic shutoff dispensing nozzle venturi'",
+   "url": "https://www.freepatentsonline.com/3646974.html"
+  },
+  "opw_11a": {
+   "cite": "OPW, 11A/11B Troubleshooting Guide for Conventional Nozzles (H15891PAE)",
+   "url": "https://www.opwglobal.com/docs/libraries/retail-fueling/manuals/above-ground/11a_and_11b_troubleshooting_guide_-_english_h15891pae.pdf"
+  },
+  "pei_wiki": {
+   "cite": "Petroleum Equipment Institute, 'Automatic Nozzle' (PEI wiki)",
+   "url": "https://pei.org/wiki_pei/automatic-nozzle/"
+  }
+ }
+}
