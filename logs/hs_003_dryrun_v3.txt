@@ -1,0 +1,14 @@
+== hs_003 [v3] DRY RUN ==
+video: out/hs_003_ballpoint_pen/hs_003_ballpoint_pen.mp4 {"duration_s": 39.47, "size_mb": 15.4, "codec": "h264", "size": "1080x1920", "fps": 30.0, "audio": "aac"}
+title: What's Inside A Clicky Pen? 🤔 (29 chars)
+publishAt: 2026-11-05T13:00:00Z (= 2026-11-05 22:00 KST)
+snippet: {"tags": ["clicky pen", "retractable pen", "ballpoint pen", "how a pen works", "pen mechanism", "cam mechanism", "how it works", "engineering", "3d animation", "hidden systems"], "categoryId": "27", "defaultLanguage": "en", "defaultAudioLanguage": "en"}
+status: {"privacyStatus": "private", "selfDeclaredMadeForKids": false, "containsSyntheticMedia": true, "embeddable": true, "publicStatsViewable": true, "license": "youtube", "publishAt": "2026-11-05T13:00:00Z"}
+localizations: 20 languages ['ar', 'bn', 'de', 'es', 'fr', 'he', 'hi', 'id', 'it', 'ja', 'ko', 'ml', 'nl', 'pa', 'pl', 'pt', 'ru', 'ta', 'te', 'uk']
+description: "Every press of a clicky pen makes two clicks: slanted teeth turn a tiny cam, and a ledge locks the tip out.\nPress again and the cam slips into a deeper groove, so the spring pushes the tip back in.\nSources: Parker Pen patent US2971283A · BIC Cristal press kit · Museum of Writing · Pens.com · engineerguy\nNarration: AI voice · 3D animation\n#shorts #howitworks #engineering #pen"
+first comment: "Next time you click a pen, listen closely: can you hear both clicks? 👇" -> NOT posted by this tool (pin it in Studio after the video is public)
+Studio-only (manual): auto-dubbing: Settings > Channel > Advanced settings > 'Allow automatic dubbing' ON (+ optional 'Review before publishing') - channel-wide, not in the API; thumbnail / Shorts frame: set in Studio (never thumbnails.set); first comment: post + pin after the video is public; Remixing (Shorts remix) default ON: leave as is - no API field; Altered/synthetic content: verify 'Yes' in Studio > Details (sent as status.containsSyntheticMedia; token lacks force-ssl for re-apply)
+token: refresh OK | scopes: ['youtube.readonly', 'youtube.upload'] | saved 2026-11-03T18:10:06+0900 | refresh-token lifetime at save 6 d
+CHANNEL CHECK: OK UCVmFq5azypW651i7pZJdcUg (Hidden Systems)
+captions: none in metadata
+DRY RUN OK - nothing uploaded

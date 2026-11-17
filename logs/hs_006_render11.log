@@ -1,0 +1,1 @@
+{"exit": 11, "error": "shot render failed rc=3: [{'out': '/workspace/autonomous-media-pipeline/cache/shots/assembly_c63736e5b24e', 'ok': False, 'error': 'Error: assembly: unknown geo type poly\\ngeometry (http://127.0.0.1:38159/templates/assembly.js?v=6a64637dee:55:9)', 'errs': []}]"}

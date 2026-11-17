@@ -1,0 +1,11 @@
+# hs_006_roadster_thrusters — QA FAIL (exit 2)
+- video: `/workspace/autonomous-media-pipeline/out/hs_006_roadster_thrusters/hs_006_roadster_thrusters.mp4` (43.0 s)
+- contact sheet: `/workspace/autonomous-media-pipeline/out/hs_006_roadster_thrusters/hs_006_roadster_thrusters_contact_sheet.jpg`
+- wall time: **8.1 min** (487 s) — shots 425s, tts 9s, audio_track 1s, align 5s, captions 0s, voice_fx+loudness 1s, sfx+master 2s, visuals+encode 34s, qa 3s, contact_sheet 7s
+- shots: 20 (0 cache hits, 20 rendered, 1332 frames @ 0.279 s/frame)
+- QA failed checks: beats_1.5-4.0s
+- finished 2026-11-03 23:55 KST
+
+real	8m6.838s
+user	3m12.532s
+sys	0m17.779s

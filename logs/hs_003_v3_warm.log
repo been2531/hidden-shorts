@@ -1,0 +1,11 @@
+# hs_003_ballpoint_pen — PASS (exit 0)
+- video: `/workspace/autonomous-media-pipeline/out/hs_003_ballpoint_pen/hs_003_ballpoint_pen.mp4` (39.5 s)
+- contact sheet: `/workspace/autonomous-media-pipeline/out/hs_003_ballpoint_pen/hs_003_ballpoint_pen_contact_sheet.jpg`
+- wall time: **0.7 min** (43 s) — shots 0s, tts 0s, audio_track 1s, align 5s, captions 0s, voice_fx+loudness 1s, sfx+master 2s, visuals+encode 28s, qa 2s, contact_sheet 4s
+- shots: 14 (14 cache hits, 0 rendered, 0 frames @ 0.0 s/frame)
+- QA failed checks: none
+- finished 2026-11-03 21:45 KST
+
+real	0m43.346s
+user	1m43.106s
+sys	0m11.713s

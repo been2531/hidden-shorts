@@ -1,0 +1,12 @@
+# hs_005_foldable_hinge — QA FAIL (exit 2)
+- video: `/workspace/autonomous-media-pipeline/out/hs_005_foldable_hinge/hs_005_foldable_hinge.mp4` (24.6 s)
+- contact sheet: `/workspace/autonomous-media-pipeline/out/hs_005_foldable_hinge/hs_005_foldable_hinge_contact_sheet.jpg`
+- wall time: **4.9 min** (293 s) — shots 245s, tts 6s, audio_track 1s, align 5s, captions 0s, voice_fx+loudness 1s, sfx+master 1s, visuals+encode 27s, qa 3s, contact_sheet 4s
+- shots: 12 (0 cache hits, 12 rendered, 795 frames @ 0.269 s/frame)
+- QA failed checks: no_long_silence, beats_1.5-4.0s
+- finished 2026-11-03 22:25 KST
+
+real	4m53.077s
+user	2m12.169s
+sys	0m10.385s
+exit 2

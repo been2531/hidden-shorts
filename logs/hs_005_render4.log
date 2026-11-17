@@ -1,0 +1,11 @@
+# hs_005_foldable_hinge — PASS (exit 0)
+- video: `/workspace/autonomous-media-pipeline/out/hs_005_foldable_hinge/hs_005_foldable_hinge.mp4` (41.8 s)
+- contact sheet: `/workspace/autonomous-media-pipeline/out/hs_005_foldable_hinge/hs_005_foldable_hinge_contact_sheet.jpg`
+- wall time: **2.6 min** (156 s) — shots 90s, tts 0s, audio_track 1s, align 5s, captions 0s, voice_fx+loudness 1s, sfx+master 2s, visuals+encode 48s, qa 4s, contact_sheet 6s
+- shots: 16 (12 cache hits, 4 rendered, 237 frames @ 0.337 s/frame)
+- QA failed checks: none
+- finished 2026-11-03 22:43 KST
+
+real	2m36.536s
+user	2m38.024s
+sys	0m9.494s
