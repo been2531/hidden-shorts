@@ -2,7 +2,7 @@
  "id": "hs_102_fuel_nozzle",
  "brand": "hidden_systems",
  "status": "READY (pipeline) - upload only when publish.enabled",
- "title": "How the fuel nozzle knows your tank is full",
+ "title": "Fuel Nozzle: How It Knows Your Tank Is Full 🤔",
  "description": "No sensor, no chip. Fuel covers a tiny hole at the spout tip, suction pulls a diaphragm, and a spring slams the valve shut. #shorts #howitworks",
  "categoryId": "28",
  "defaultLanguage": "en",
