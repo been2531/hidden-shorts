@@ -114,3 +114,40 @@ the teal scan line peels it top → bottom into the same-framing cutaway.
 * Dissolve-assisted wipe: not enabled. A principled bound would be ~1/3 of
   the object's body thickness (crossfaded contours inside the object read as
   a morph, about 0.045 W here); hs_102's generated photo exceeds even that (0.069 W).
+
+### review_1117e — hs_103 cutaway chain, hs_104 thermal art, hs_102 labels/hand
+
+* **hs_103 `part snap 0.674`** root cause: the radio-wave fronts (`w1..w3`)
+  reset from full size to 0 with a `step` key while `burst` was still 1, i.e.
+  a 0.674 W jump in one frame. The reset now lands at 11.9 s where the burst
+  has already faded to 0 (invisible), and the fronts grow continuously until
+  then. `wv` gates the fronts to the payoff, so the 2.4x camera-beat zoom no
+  longer turns the 12 world-unit stroke into a 31 px blob.
+* **hs_103 structure**: the three chain nodes were a grey disc, a grey disc
+  and a hatched square, and the detector stayed visible in every beat, so each
+  shot framed the whole chain (no node above ~150 px). The chain is now one
+  vertical cutaway column under the detector's left side — camera module
+  (lens barrel, glass, iris, sensor window, chips, ribbon, LED) → AI module
+  (opened case, SoC package with pin rows, die, RAM, fins, power header) →
+  answer tablet (panel + card + check, opened side with board/battery) — and
+  parts belong to per-beat groups `d`/`c`/`a`/`s`, so each middle beat cuts to
+  a real close-up (0.78 fill, 4x detail) exactly like hs_104's cam/cut/rfd.
+  `tools/upgrade_hs103_structure.py` rebuilds it; `tools/hs103_story_pass.py`
+  owns the group tracks.
+* **hs_104 thermal view**: heat is drawn as clipped isotherms (Sutherland-
+  Hodgman against the body silhouette, so no halo floats on the screen's
+  black background) stepping from violet to key red, with a hot core, a
+  tracking box, a sensor raster, a temperature scale bar, a cool rim, a REC
+  dot and a proper alert tag. `tools/upgrade_hs104_thermal.py`.
+* **hs_102 hand**: the traced hand outline returned 0.5 s *before* the reverse
+  wipe, drawing the photo's hand over the 2D nozzle as a loose scribble. It
+  now arrives with the covering photo (`flat2d/camera2d.py`).
+* **audio**: with no CC0 foley library on a bare box the mixes were thin
+  (hs_102 third 3 -2.1 LU, hs_103 middle third -1.67 LU). Both are rebalanced
+  at story level (drone -14 dB, beds trimmed) and now sit inside
+  `audio_richness` on synth only; `overlay_qc/compose.py::probe` falls back to
+  PyAV when the box has no `ffprobe`.
+* **review**: `tools/hs_rubric.py` scores the 7-item owner rubric from the
+  render's own gates plus an independent PyAV decode; `tools/hs_all3_sheet.py`
+  writes the 3-episode sheet. All three episodes: `qa.pass True`, 1080x1920,
+  30 fps, -14.3 LUFS, loop seam 1.1/255, bottom band clean, rubric 10/10.

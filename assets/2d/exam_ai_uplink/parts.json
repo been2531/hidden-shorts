@@ -13,7 +13,7 @@
   "title": "Exam-hall hidden uplink and RF detector, abstract schematic",
   "source": "assets/2d/exam_ai_uplink/parts.json"
  },
- "note": "Abstract news-level schematic, not a product and not a how-to: camera -> radio uplink -> AI -> answer screen, and a handheld RF detector whose antenna catches the uplink burst (meter spikes, LED lights). Housing = canonical rounded rect registered to the opening photo; no device models, concealment or wiring.",
+ "note": "Abstract news-level schematic, not a product and not a how-to: camera -> radio uplink -> AI -> answer screen, and a handheld RF detector whose antenna catches the uplink burst (meter spikes, LED lights). Housing = canonical rounded rect registered to the opening photo; no device models, concealment or wiring | review_1117e: camera / AI / screen nodes are cutaway modules (lens barrel, SoC package, opened tablet) with per-beat groups d/c/a/s | review_1117e: camera / AI / screen nodes are cutaway modules (lens barrel, SoC package, opened tablet) with per-beat groups d/c/a/s | review_1117e: camera / AI / screen nodes are cutaway modules (lens barrel, SoC package, opened tablet) with per-beat groups d/c/a/s | review_1117e: the chain is one vertical cutaway column under the detector's left side (camera module -> AI module -> answer tablet), per-beat groups d/c/a/s, wave fronts fan down toward the AI away from the detector body | review_1117e: the chain is one vertical cutaway column under the detector's left side (camera module -> AI module -> answer tablet), per-beat groups d/c/a/s, wave fronts fan down toward the AI away from the detector body | review_1117e: the chain is one vertical cutaway column under the detector's left side (camera module -> AI module -> answer tablet), per-beat groups d/c/a/s, wave fronts fan down toward the AI away from the detector body | review_1117e: the chain is one vertical cutaway column under the detector's left side (camera module -> AI module -> answer tablet), per-beat groups d/c/a/s, wave fronts fan down toward the AI away from the detector body | review_1117e: the chain is one vertical cutaway column under the detector's left side (camera module -> AI module -> answer tablet), per-beat groups d/c/a/s, wave fronts fan down toward the AI away from the detector body | review_1117e: the chain is one vertical cutaway column under the detector's left side (camera module -> AI module -> answer tablet), per-beat groups d/c/a/s, wave fronts fan down toward the AI away from the detector body | review_1117e: the chain is one vertical cutaway column under the detector's left side (camera module -> AI module -> answer tablet), per-beat groups d/c/a/s, wave fronts fan down toward the AI away from the detector body | review_1117e: the chain is one vertical cutaway column under the detector's left side (camera module -> AI module -> answer tablet), per-beat groups d/c/a/s, wave fronts fan down toward the AI away from the detector body | review_1117e: the chain is one vertical cutaway column under the detector's left side (camera module -> AI module -> answer tablet), per-beat groups d/c/a/s, wave fronts fan down toward the AI away from the detector body.",
  "vars": {
   "meter": 1.0,
   "alert": 1.0,
@@ -26,30 +26,48 @@
   "think": 0.0,
   "answer": 0.0,
   "answer_flow": 0.0,
-  "_one": 1.0
+  "_one": 1.0,
+  "d": 1.0,
+  "c": 1.0,
+  "a": 0.0,
+  "s": 0.0,
+  "bpath": 0.0,
+  "wv": 0.0
  },
  "flows": [
   {
    "id": "uplink",
-   "path": "M 180 994 L 492 1248",
+   "path": "M 232 1136 L 300 1250",
    "color": "air",
    "rate_var": "_one",
    "speed": 420,
-   "spacing": 34,
+   "spacing": 26,
    "size": 1.0,
    "streak": 2.4,
-   "hide_below_var": "burst"
+   "vis_var": "uplink_v"
   },
   {
    "id": "downlink",
-   "path": "M 574 1390 L 870 1390 L 870 1044",
+   "path": "M 398 1354 L 428 1442",
    "color": "fuel",
    "rate_var": "_one",
    "speed": 420,
-   "spacing": 34,
+   "spacing": 26,
    "size": 1.0,
    "streak": 2.4,
+   "vis_var": "uplink_v",
    "hide_below_var": "answer_flow"
+  },
+  {
+   "id": "rx_flow",
+   "path": "M 624 626 L 624 500",
+   "color": "air",
+   "rate_var": "_one",
+   "speed": 260,
+   "spacing": 22,
+   "size": 1.1,
+   "streak": 2.0,
+   "vis_var": "rx"
   }
  ],
  "parts": [
@@ -79,14 +97,24 @@
      315.28,
      1185.42
     ]
-   ]
+   ],
+   "vis": {
+    "var": "d",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "antenna",
    "kind": "path",
    "style": "metal",
    "z": 7,
-   "path": "M 634.85 492.92 L 637.15 493.37 L 639.10 494.67 L 640.40 496.62 L 640.85 498.92 L 640.85 619.65 L 640.40 621.94 L 639.10 623.89 L 637.15 625.19 L 634.85 625.65 L 612.98 625.65 L 610.68 625.19 L 608.74 623.89 L 607.44 621.94 L 606.98 619.65 L 606.98 498.92 L 607.44 496.62 L 608.74 494.67 L 610.68 493.37 L 612.98 492.92 Z"
+   "path": "M 634.85 492.92 L 637.15 493.37 L 639.10 494.67 L 640.40 496.62 L 640.85 498.92 L 640.85 619.65 L 640.40 621.94 L 639.10 623.89 L 637.15 625.19 L 634.85 625.65 L 612.98 625.65 L 610.68 625.19 L 608.74 623.89 L 607.44 621.94 L 606.98 619.65 L 606.98 498.92 L 607.44 496.62 L 608.74 494.67 L 610.68 493.37 L 612.98 492.92 Z",
+   "vis": {
+    "var": "d",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "ant_tip",
@@ -97,7 +125,12 @@
     623.92,
     484.26
    ],
-   "r": 15.06
+   "r": 15.06,
+   "vis": {
+    "var": "d",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "rx",
@@ -115,14 +148,24 @@
     "hi": 1.0
    },
    "glow_gain": 2.2,
-   "note": "the antenna catches the burst"
+   "note": "the antenna catches the burst",
+   "vis": {
+    "var": "d",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "detector_face",
    "kind": "path",
    "style": "cavity",
    "z": 9,
-   "path": "M 634.74 654.50 L 637.80 655.11 L 640.39 656.84 L 642.13 659.44 L 642.74 662.50 L 642.74 911.96 L 642.13 915.02 L 640.39 917.62 L 637.80 919.35 L 634.74 919.96 L 372.21 919.96 L 369.15 919.35 L 366.55 917.62 L 364.82 915.02 L 364.21 911.96 L 364.21 662.50 L 364.82 659.44 L 366.55 656.84 L 369.15 655.11 L 372.21 654.50 Z"
+   "path": "M 634.74 654.50 L 637.80 655.11 L 640.39 656.84 L 642.13 659.44 L 642.74 662.50 L 642.74 911.96 L 642.13 915.02 L 640.39 917.62 L 637.80 919.35 L 634.74 919.96 L 372.21 919.96 L 369.15 919.35 L 366.55 917.62 L 364.82 915.02 L 364.21 911.96 L 364.21 662.50 L 364.82 659.44 L 366.55 656.84 L 369.15 655.11 L 372.21 654.50 Z",
+   "vis": {
+    "var": "d",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "meter",
@@ -141,7 +184,12 @@
    "glow": true,
    "glow_gain": 1.8,
    "readout": true,
-   "note": "signal meter trace: flat baseline -> sharp spike (var meter)"
+   "note": "signal meter trace: flat baseline -> sharp spike (var meter)",
+   "vis": {
+    "var": "d",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "alert",
@@ -160,53 +208,72 @@
    },
    "glow_gain": 2.6,
    "readout": true,
-   "note": "warning LED"
+   "note": "warning LED",
+   "vis": {
+    "var": "d",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "btn1",
    "kind": "path",
    "style": "rubber",
    "z": 9,
-   "path": "M 441.01 989.21 L 443.31 989.67 L 445.26 990.97 L 446.56 992.91 L 447.01 995.21 L 447.01 1029.38 L 446.56 1031.67 L 445.26 1033.62 L 443.31 1034.92 L 441.01 1035.38 L 400.32 1035.38 L 398.02 1034.92 L 396.08 1033.62 L 394.78 1031.67 L 394.32 1029.38 L 394.32 995.21 L 394.78 992.91 L 396.08 990.97 L 398.02 989.67 L 400.32 989.21 Z"
+   "path": "M 441.01 989.21 L 443.31 989.67 L 445.26 990.97 L 446.56 992.91 L 447.01 995.21 L 447.01 1029.38 L 446.56 1031.67 L 445.26 1033.62 L 443.31 1034.92 L 441.01 1035.38 L 400.32 1035.38 L 398.02 1034.92 L 396.08 1033.62 L 394.78 1031.67 L 394.32 1029.38 L 394.32 995.21 L 394.78 992.91 L 396.08 990.97 L 398.02 989.67 L 400.32 989.21 Z",
+   "vis": {
+    "var": "d",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "btn2",
    "kind": "path",
    "style": "rubber",
    "z": 9,
-   "path": "M 516.29 989.21 L 518.59 989.67 L 520.53 990.97 L 521.83 992.91 L 522.29 995.21 L 522.29 1029.38 L 521.83 1031.67 L 520.53 1033.62 L 518.59 1034.92 L 516.29 1035.38 L 475.60 1035.38 L 473.30 1034.92 L 471.35 1033.62 L 470.05 1031.67 L 469.60 1029.38 L 469.60 995.21 L 470.05 992.91 L 471.35 990.97 L 473.30 989.67 L 475.60 989.21 Z"
+   "path": "M 516.29 989.21 L 518.59 989.67 L 520.53 990.97 L 521.83 992.91 L 522.29 995.21 L 522.29 1029.38 L 521.83 1031.67 L 520.53 1033.62 L 518.59 1034.92 L 516.29 1035.38 L 475.60 1035.38 L 473.30 1034.92 L 471.35 1033.62 L 470.05 1031.67 L 469.60 1029.38 L 469.60 995.21 L 470.05 992.91 L 471.35 990.97 L 473.30 989.67 L 475.60 989.21 Z",
+   "vis": {
+    "var": "d",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "btn3",
    "kind": "path",
    "style": "rubber",
    "z": 9,
-   "path": "M 595.33 989.21 L 597.63 989.67 L 599.58 990.97 L 600.88 992.91 L 601.33 995.21 L 601.33 1029.38 L 600.88 1031.67 L 599.58 1033.62 L 597.63 1034.92 L 595.33 1035.38 L 554.64 1035.38 L 552.34 1034.92 L 550.40 1033.62 L 549.10 1031.67 L 548.64 1029.38 L 548.64 995.21 L 549.10 992.91 L 550.40 990.97 L 552.34 989.67 L 554.64 989.21 Z"
+   "path": "M 595.33 989.21 L 597.63 989.67 L 599.58 990.97 L 600.88 992.91 L 601.33 995.21 L 601.33 1029.38 L 600.88 1031.67 L 599.58 1033.62 L 597.63 1034.92 L 595.33 1035.38 L 554.64 1035.38 L 552.34 1034.92 L 550.40 1033.62 L 549.10 1031.67 L 548.64 1029.38 L 548.64 995.21 L 549.10 992.91 L 550.40 990.97 L 552.34 989.67 L 554.64 989.21 Z",
+   "vis": {
+    "var": "d",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "btn4",
    "kind": "path",
    "style": "rubber",
    "z": 9,
-   "path": "M 474.89 1052.69 L 477.18 1053.14 L 479.13 1054.44 L 480.43 1056.39 L 480.89 1058.69 L 480.89 1092.85 L 480.43 1095.15 L 479.13 1097.10 L 477.18 1098.40 L 474.89 1098.85 L 422.90 1098.85 L 420.61 1098.40 L 418.66 1097.10 L 417.36 1095.15 L 416.90 1092.85 L 416.90 1058.69 L 417.36 1056.39 L 418.66 1054.44 L 420.61 1053.14 L 422.90 1052.69 Z"
+   "path": "M 474.89 1052.69 L 477.18 1053.14 L 479.13 1054.44 L 480.43 1056.39 L 480.89 1058.69 L 480.89 1092.85 L 480.43 1095.15 L 479.13 1097.10 L 477.18 1098.40 L 474.89 1098.85 L 422.90 1098.85 L 420.61 1098.40 L 418.66 1097.10 L 417.36 1095.15 L 416.90 1092.85 L 416.90 1058.69 L 417.36 1056.39 L 418.66 1054.44 L 420.61 1053.14 L 422.90 1052.69 Z",
+   "vis": {
+    "var": "d",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "btn5",
    "kind": "path",
    "style": "rubber",
    "z": 9,
-   "path": "M 572.75 1052.69 L 575.05 1053.14 L 576.99 1054.44 L 578.29 1056.39 L 578.75 1058.69 L 578.75 1092.85 L 578.29 1095.15 L 576.99 1097.10 L 575.05 1098.40 L 572.75 1098.85 L 517.00 1098.85 L 514.70 1098.40 L 512.76 1097.10 L 511.46 1095.15 L 511.00 1092.85 L 511.00 1058.69 L 511.46 1056.39 L 512.76 1054.44 L 514.70 1053.14 L 517.00 1052.69 Z"
-  },
-  {
-   "id": "camera_node",
-   "kind": "circle",
-   "style": "cut",
-   "z": 5,
-   "c": [
-    170.0,
-    1130.0
-   ],
-   "r": 62
+   "path": "M 572.75 1052.69 L 575.05 1053.14 L 576.99 1054.44 L 578.29 1056.39 L 578.75 1058.69 L 578.75 1092.85 L 578.29 1095.15 L 576.99 1097.10 L 575.05 1098.40 L 572.75 1098.85 L 517.00 1098.85 L 514.70 1098.40 L 512.76 1097.10 L 511.46 1095.15 L 511.00 1092.85 L 511.00 1058.69 L 511.46 1056.39 L 512.76 1054.44 L 514.70 1053.14 L 517.00 1052.69 Z",
+   "vis": {
+    "var": "d",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "cam_flash",
@@ -216,16 +283,21 @@
    "z": 6,
    "c": [
     170.0,
-    1130.0
+    1126.0
    ],
-   "r": 56,
+   "r": 50,
    "opacity": {
     "var": "snap",
     "lo": 0.0,
     "hi": 0.85
    },
    "glow": true,
-   "note": "shutter flash"
+   "note": "shutter flash",
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "camera_lens",
@@ -234,16 +306,21 @@
    "z": 7,
    "c": [
     170.0,
-    1130.0
+    1126.0
    ],
-   "r": 24,
+   "r": 22,
    "opacity": {
     "var": "snap",
     "lo": 0.35,
     "hi": 1.0
    },
    "glow_gain": 2.2,
-   "note": "flashes when it photographs the question"
+   "note": "flashes when it photographs the question",
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "cam_antenna",
@@ -251,12 +328,17 @@
    "style": "metal",
    "z": 4,
    "box": [
-    164,
-    992,
-    176,
-    1070
+    220,
+    1040,
+    232,
+    1100
    ],
-   "r": 4
+   "r": 4,
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "cam_ant_tip",
@@ -264,21 +346,15 @@
    "style": "metal",
    "z": 4,
    "c": [
-    170.0,
-    985.0
+    226.0,
+    1032.0
    ],
-   "r": 11
-  },
-  {
-   "id": "ai_node",
-   "kind": "circle",
-   "style": "cut",
-   "z": 5,
-   "c": [
-    500,
-    1390
-   ],
-   "r": 72
+   "r": 10,
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "ai_glow",
@@ -287,71 +363,46 @@
    "fluid": "vacuum",
    "z": 6,
    "c": [
-    500,
-    1390
+    330.0,
+    1290.0
    ],
-   "r": 66,
+   "r": 62,
    "opacity": {
     "var": "think",
     "lo": 0.0,
-    "hi": 0.6
+    "hi": 0.3
    },
    "glow": true,
-   "note": "the AI working"
+   "note": "the AI working",
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   },
   {
    "id": "ai_core",
-   "kind": "circle",
+   "kind": "rect",
    "style": "key",
    "z": 7,
-   "c": [
-    500,
-    1390
-   ],
-   "r": 36,
+   "r": 3,
    "opacity": {
     "var": "think",
-    "lo": 0.35,
+    "lo": 0.0,
     "hi": 1.0
    },
-   "note": "lights while the AI computes the answer"
-  },
-  {
-   "id": "ai_antenna",
-   "kind": "rect",
-   "style": "metal",
-   "z": 4,
+   "note": "lights while the AI computes the answer",
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   },
    "box": [
-    494,
-    1262,
-    506,
-    1322
-   ],
-   "r": 4
-  },
-  {
-   "id": "ai_ant_tip",
-   "kind": "circle",
-   "style": "metal",
-   "z": 4,
-   "c": [
-    500,
-    1255
-   ],
-   "r": 10
-  },
-  {
-   "id": "screen_node",
-   "kind": "rect",
-   "style": "cut",
-   "z": 5,
-   "box": [
-    790,
-    900,
-    950,
-    1040
-   ],
-   "r": 12
+    308.0,
+    1268.0,
+    352.0,
+    1312.0
+   ]
   },
   {
    "id": "screen_glow",
@@ -360,88 +411,24 @@
    "fluid": "air",
    "z": 6,
    "box": [
-    806,
-    916,
-    934,
-    1024
+    432.0,
+    1392.0,
+    528.0,
+    1508.0
    ],
-   "r": 6,
+   "r": 3,
    "opacity": {
     "var": "answer",
     "lo": 0.0,
     "hi": 1.0
    },
    "glow": true,
-   "note": "the answer arrives on the screen"
-  },
-  {
-   "id": "wave1",
-   "kind": "path",
-   "style": "line",
-   "z": 6,
-   "path": "M 179.271 956.468 L 181.802 957.419 L 184.238 958.594 L 186.558 959.983 L 188.744 961.576 L 190.777 963.359 L 192.641 965.318 L 194.322 967.437 L 195.804 969.699 L 197.078 972.085 L 198.131 974.576 L 198.955 977.151 L 199.544 979.791 L 199.893 982.472 L 199.999 985.175 L 199.862 987.875 L 199.482 990.553 L 198.862 993.185 L 198.007 995.751 L 196.925 998.230 L 195.625 1000.600 L 194.116 1002.845 L 192.411 1004.944 L 190.524 1006.881 L 188.470 1008.640",
-   "morph": {
-    "var": "w1",
-    "path": "M 383.222 328.771 L 441.451 350.639 L 497.474 377.661 L 550.837 409.619 L 601.104 446.252 L 647.868 487.263 L 690.750 532.319 L 729.399 581.054 L 763.503 633.071 L 792.784 687.947 L 817.004 745.238 L 835.967 804.477 L 849.517 865.183 L 857.546 926.862 L 859.988 989.014 L 856.823 1051.134 L 848.077 1112.715 L 833.821 1173.260 L 814.170 1232.274 L 789.285 1289.279 L 759.368 1343.811 L 724.661 1395.428 L 685.447 1443.709 L 642.045 1488.263 L 594.806 1528.727"
-   },
-   "stroke": {
-    "w": 15,
-    "color": "air"
-   },
-   "glow": true,
-   "glow_gain": 1.4,
-   "opacity": {
-    "var": "burst",
+   "note": "the answer arrives on the screen",
+   "vis": {
+    "var": "s",
     "lo": 0.0,
     "hi": 1.0
-   },
-   "note": "radio wave front leaving the uplink antenna"
-  },
-  {
-   "id": "wave2",
-   "kind": "path",
-   "style": "line",
-   "z": 6,
-   "path": "M 179.271 956.468 L 181.802 957.419 L 184.238 958.594 L 186.558 959.983 L 188.744 961.576 L 190.777 963.359 L 192.641 965.318 L 194.322 967.437 L 195.804 969.699 L 197.078 972.085 L 198.131 974.576 L 198.955 977.151 L 199.544 979.791 L 199.893 982.472 L 199.999 985.175 L 199.862 987.875 L 199.482 990.553 L 198.862 993.185 L 198.007 995.751 L 196.925 998.230 L 195.625 1000.600 L 194.116 1002.845 L 192.411 1004.944 L 190.524 1006.881 L 188.470 1008.640",
-   "morph": {
-    "var": "w2",
-    "path": "M 383.222 328.771 L 441.451 350.639 L 497.474 377.661 L 550.837 409.619 L 601.104 446.252 L 647.868 487.263 L 690.750 532.319 L 729.399 581.054 L 763.503 633.071 L 792.784 687.947 L 817.004 745.238 L 835.967 804.477 L 849.517 865.183 L 857.546 926.862 L 859.988 989.014 L 856.823 1051.134 L 848.077 1112.715 L 833.821 1173.260 L 814.170 1232.274 L 789.285 1289.279 L 759.368 1343.811 L 724.661 1395.428 L 685.447 1443.709 L 642.045 1488.263 L 594.806 1528.727"
-   },
-   "stroke": {
-    "w": 15,
-    "color": "air"
-   },
-   "glow": true,
-   "glow_gain": 1.4,
-   "opacity": {
-    "var": "burst",
-    "lo": 0.0,
-    "hi": 1.0
-   },
-   "note": "radio wave front leaving the uplink antenna"
-  },
-  {
-   "id": "wave3",
-   "kind": "path",
-   "style": "line",
-   "z": 6,
-   "path": "M 179.271 956.468 L 181.802 957.419 L 184.238 958.594 L 186.558 959.983 L 188.744 961.576 L 190.777 963.359 L 192.641 965.318 L 194.322 967.437 L 195.804 969.699 L 197.078 972.085 L 198.131 974.576 L 198.955 977.151 L 199.544 979.791 L 199.893 982.472 L 199.999 985.175 L 199.862 987.875 L 199.482 990.553 L 198.862 993.185 L 198.007 995.751 L 196.925 998.230 L 195.625 1000.600 L 194.116 1002.845 L 192.411 1004.944 L 190.524 1006.881 L 188.470 1008.640",
-   "morph": {
-    "var": "w3",
-    "path": "M 383.222 328.771 L 441.451 350.639 L 497.474 377.661 L 550.837 409.619 L 601.104 446.252 L 647.868 487.263 L 690.750 532.319 L 729.399 581.054 L 763.503 633.071 L 792.784 687.947 L 817.004 745.238 L 835.967 804.477 L 849.517 865.183 L 857.546 926.862 L 859.988 989.014 L 856.823 1051.134 L 848.077 1112.715 L 833.821 1173.260 L 814.170 1232.274 L 789.285 1289.279 L 759.368 1343.811 L 724.661 1395.428 L 685.447 1443.709 L 642.045 1488.263 L 594.806 1528.727"
-   },
-   "stroke": {
-    "w": 15,
-    "color": "air"
-   },
-   "glow": true,
-   "glow_gain": 1.4,
-   "opacity": {
-    "var": "burst",
-    "lo": 0.0,
-    "hi": 1.0
-   },
-   "note": "radio wave front leaving the uplink antenna"
+   }
   },
   {
    "id": "body",
@@ -451,6 +438,1046 @@
    "path": "M -2345.97 608.33 -2338.63 609.06 -2331.57 611.20 -2325.06 614.68 -2319.36 619.36 -2314.68 625.06 -2311.20 631.57 -2309.06 638.63 -2308.33 645.97 -2308.33 1147.78 -2309.06 1155.12 -2311.20 1162.18 -2314.68 1168.69 -2319.36 1174.39 -2325.06 1179.07 -2331.57 1182.55 -2338.63 1184.69 -2345.97 1185.42 -2647.08 1185.42 -2654.43 1184.69 -2661.49 1182.55 -2667.99 1179.07 -2673.70 1174.39 -2678.38 1168.69 -2681.86 1162.18 -2684.00 1155.12 -2684.72 1147.78 -2684.72 645.97 -2684.00 638.63 -2681.86 631.57 -2678.38 625.06 -2673.70 619.36 -2667.99 614.68 -2661.49 611.20 -2654.43 609.06 -2647.08 608.33 Z",
    "traced": false,
    "note": "off-world solid outer; shape_class hook only"
+  },
+  {
+   "id": "camera_node",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 5.0,
+   "box": [
+    108,
+    1068,
+    232,
+    1192
+   ],
+   "r": 12,
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_barrel",
+   "kind": "circle",
+   "style": "metal",
+   "z": 5.6,
+   "c": [
+    170.0,
+    1126.0
+   ],
+   "r": 46,
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_groove",
+   "kind": "circle",
+   "style": "line",
+   "z": 5.65,
+   "c": [
+    170.0,
+    1126.0
+   ],
+   "r": 40,
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_glass",
+   "kind": "circle",
+   "style": "metal",
+   "z": 5.7,
+   "c": [
+    170.0,
+    1126.0
+   ],
+   "r": 32,
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_glass2",
+   "kind": "circle",
+   "style": "cavity",
+   "z": 5.75,
+   "c": [
+    170.0,
+    1126.0
+   ],
+   "r": 27,
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_iris",
+   "kind": "circle",
+   "style": "cavity",
+   "z": 7.25,
+   "c": [
+    170.0,
+    1126.0
+   ],
+   "r": 8,
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_screw1",
+   "kind": "circle",
+   "style": "metal",
+   "z": 5.5,
+   "c": [
+    116.5,
+    1076.5
+   ],
+   "r": 3.2,
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_screw2",
+   "kind": "circle",
+   "style": "metal",
+   "z": 5.5,
+   "c": [
+    223.5,
+    1076.5
+   ],
+   "r": 3.2,
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_screw3",
+   "kind": "circle",
+   "style": "metal",
+   "z": 5.5,
+   "c": [
+    116.5,
+    1183.5
+   ],
+   "r": 3.2,
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_screw4",
+   "kind": "circle",
+   "style": "metal",
+   "z": 5.5,
+   "c": [
+    223.5,
+    1183.5
+   ],
+   "r": 3.2,
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_ic1",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 5.3,
+   "box": [
+    126,
+    1075,
+    152,
+    1091
+   ],
+   "r": 3.0,
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_ic2",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 5.3,
+   "box": [
+    196,
+    1075,
+    222,
+    1089
+   ],
+   "r": 3.0,
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_trace1",
+   "kind": "path",
+   "style": "line",
+   "z": 5.35,
+   "path": "M 152 1083 L 170 1083 L 176 1090",
+   "stroke": {
+    "w": 1.3,
+    "color": "line"
+   },
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_trace2",
+   "kind": "path",
+   "style": "line",
+   "z": 5.35,
+   "path": "M 126 1091 L 126 1098 L 134 1106",
+   "stroke": {
+    "w": 1.3,
+    "color": "line"
+   },
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_trace3",
+   "kind": "path",
+   "style": "line",
+   "z": 5.35,
+   "path": "M 222 1089 L 222 1096 L 212 1104",
+   "stroke": {
+    "w": 1.3,
+    "color": "line"
+   },
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_led",
+   "kind": "circle",
+   "style": "fluid",
+   "z": 5.45,
+   "c": [
+    196,
+    1180
+   ],
+   "r": 3.6,
+   "fluid": "air",
+   "glow": true,
+   "glow_gain": 1.2,
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_window",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 5.15,
+   "box": [
+    110,
+    1136,
+    140,
+    1170
+   ],
+   "r": 3,
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_die",
+   "kind": "rect",
+   "style": "metal",
+   "z": 5.2,
+   "box": [
+    116,
+    1143,
+    134,
+    1163
+   ],
+   "r": 2,
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_pads",
+   "kind": "path",
+   "style": "line",
+   "z": 5.25,
+   "path": "M 119 1147 L 131 1147 M 119 1153 L 131 1153 M 119 1159 L 131 1159",
+   "stroke": {
+    "w": 1.1,
+    "color": "air"
+   },
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_cam_ribbon",
+   "kind": "path",
+   "style": "line",
+   "z": 5.28,
+   "path": "M 140 1164 L 152 1174 L 152 1188",
+   "stroke": {
+    "w": 2.4,
+    "color": "line"
+   },
+   "vis": {
+    "var": "c",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "ai_node",
+   "kind": "rect",
+   "style": "cut",
+   "z": 5.0,
+   "box": [
+    258.0,
+    1218.0,
+    402.0,
+    1362.0
+   ],
+   "r": 14,
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_pcb",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 5.1,
+   "box": [
+    266.0,
+    1227.0,
+    394.0,
+    1353.0
+   ],
+   "r": 4,
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_ram1",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 5.2,
+   "box": [
+    270.0,
+    1258.0,
+    300.0,
+    1284.0
+   ],
+   "r": 3.0,
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_ram2",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 5.2,
+   "box": [
+    360.0,
+    1258.0,
+    390.0,
+    1284.0
+   ],
+   "r": 3.0,
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_ram3",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 5.2,
+   "box": [
+    270.0,
+    1296.0,
+    300.0,
+    1320.0
+   ],
+   "r": 3.0,
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_pkg",
+   "kind": "path",
+   "style": "metal",
+   "z": 5.4,
+   "path": "M 301.0 1256.0 L 359.0 1256.0 Q 364.0 1256.0 364.0 1261.0 L 364.0 1319.0 Q 364.0 1324.0 359.0 1324.0 L 301.0 1324.0 Q 296.0 1324.0 296.0 1319.0 L 296.0 1261.0 Q 296.0 1256.0 301.0 1256.0 Z",
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_pins_l",
+   "kind": "path",
+   "style": "line",
+   "z": 5.3,
+   "path": "M 290.0 1264.0 L 296.0 1264.0 M 290.0 1276.0 L 296.0 1276.0 M 290.0 1288.0 L 296.0 1288.0 M 290.0 1300.0 L 296.0 1300.0 M 290.0 1312.0 L 296.0 1312.0",
+   "stroke": {
+    "w": 1.6,
+    "color": "line"
+   },
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_pins_r",
+   "kind": "path",
+   "style": "line",
+   "z": 5.3,
+   "path": "M 364.0 1264.0 L 370.0 1264.0 M 364.0 1276.0 L 370.0 1276.0 M 364.0 1288.0 L 370.0 1288.0 M 364.0 1300.0 L 370.0 1300.0 M 364.0 1312.0 L 370.0 1312.0",
+   "stroke": {
+    "w": 1.6,
+    "color": "line"
+   },
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_pins_t",
+   "kind": "path",
+   "style": "line",
+   "z": 5.3,
+   "path": "M 306.0 1250.0 L 306.0 1256.0 M 318.0 1250.0 L 318.0 1256.0 M 330.0 1250.0 L 330.0 1256.0 M 342.0 1250.0 L 342.0 1256.0 M 354.0 1250.0 L 354.0 1256.0",
+   "stroke": {
+    "w": 1.6,
+    "color": "line"
+   },
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_pins_b",
+   "kind": "path",
+   "style": "line",
+   "z": 5.3,
+   "path": "M 306.0 1324.0 L 306.0 1330.0 M 318.0 1324.0 L 318.0 1330.0 M 330.0 1324.0 L 330.0 1330.0 M 342.0 1324.0 L 342.0 1330.0 M 354.0 1324.0 L 354.0 1330.0",
+   "stroke": {
+    "w": 1.6,
+    "color": "line"
+   },
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_fin1",
+   "kind": "rect",
+   "style": "metal",
+   "z": 5.5,
+   "box": [
+    306.0,
+    1232.0,
+    314.0,
+    1252.0
+   ],
+   "r": 1,
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_fin2",
+   "kind": "rect",
+   "style": "metal",
+   "z": 5.5,
+   "box": [
+    319.0,
+    1232.0,
+    327.0,
+    1252.0
+   ],
+   "r": 1,
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_fin3",
+   "kind": "rect",
+   "style": "metal",
+   "z": 5.5,
+   "box": [
+    332.0,
+    1232.0,
+    340.0,
+    1252.0
+   ],
+   "r": 1,
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_fin4",
+   "kind": "rect",
+   "style": "metal",
+   "z": 5.5,
+   "box": [
+    345.0,
+    1232.0,
+    353.0,
+    1252.0
+   ],
+   "r": 1,
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_power",
+   "kind": "rect",
+   "style": "metal",
+   "z": 5.55,
+   "box": [
+    358.0,
+    1296.0,
+    382.0,
+    1314.0
+   ],
+   "r": 2,
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_screw1",
+   "kind": "circle",
+   "style": "metal",
+   "z": 5.6,
+   "c": [
+    264.5,
+    1224.5
+   ],
+   "r": 3.0,
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_screw2",
+   "kind": "circle",
+   "style": "metal",
+   "z": 5.6,
+   "c": [
+    395.5,
+    1224.5
+   ],
+   "r": 3.0,
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_screw3",
+   "kind": "circle",
+   "style": "metal",
+   "z": 5.6,
+   "c": [
+    264.5,
+    1355.5
+   ],
+   "r": 3.0,
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_screw4",
+   "kind": "circle",
+   "style": "metal",
+   "z": 5.6,
+   "c": [
+    395.5,
+    1355.5
+   ],
+   "r": 3.0,
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_bus",
+   "kind": "path",
+   "style": "line",
+   "z": 5.25,
+   "path": "M 272.0 1264.0 L 288.0 1264.0 M 272.0 1272.0 L 288.0 1272.0 M 272.0 1280.0 L 288.0 1280.0 M 374.0 1264.0 L 390.0 1264.0",
+   "stroke": {
+    "w": 1.2,
+    "color": "line"
+   },
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_die",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 7.0,
+   "box": [
+    308.0,
+    1268.0,
+    352.0,
+    1312.0
+   ],
+   "r": 3,
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_ai_status",
+   "kind": "circle",
+   "style": "fluid",
+   "z": 5.45,
+   "c": [
+    378.0,
+    1230.0
+   ],
+   "r": 3.0,
+   "fluid": "air",
+   "glow": true,
+   "glow_gain": 1.1,
+   "vis": {
+    "var": "a",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "screen_node",
+   "kind": "rect",
+   "style": "cut",
+   "z": 5.0,
+   "box": [
+    420.0,
+    1380.0,
+    580.0,
+    1520.0
+   ],
+   "r": 12,
+   "vis": {
+    "var": "s",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_scr_panel",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 5.5,
+   "box": [
+    428.0,
+    1388.0,
+    532.0,
+    1512.0
+   ],
+   "r": 5,
+   "vis": {
+    "var": "s",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_scr_pcb",
+   "kind": "rect",
+   "style": "cavity",
+   "z": 5.2,
+   "box": [
+    536.0,
+    1390.0,
+    572.0,
+    1512.0
+   ],
+   "r": 3,
+   "vis": {
+    "var": "s",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_scr_chip1",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 5.3,
+   "box": [
+    541.0,
+    1396.0,
+    567.0,
+    1416.0
+   ],
+   "r": 3.0,
+   "vis": {
+    "var": "s",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_scr_chip2",
+   "kind": "rect",
+   "style": "rubber",
+   "z": 5.3,
+   "box": [
+    541.0,
+    1422.0,
+    559.0,
+    1438.0
+   ],
+   "r": 3.0,
+   "vis": {
+    "var": "s",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_scr_batt",
+   "kind": "rect",
+   "style": "metal",
+   "z": 5.3,
+   "box": [
+    540.0,
+    1452.0,
+    568.0,
+    1506.0
+   ],
+   "r": 3,
+   "vis": {
+    "var": "s",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_scr_batt_tab",
+   "kind": "path",
+   "style": "line",
+   "z": 5.35,
+   "path": "M 544.0 1452.0 L 544.0 1458.0 M 564.0 1452.0 L 564.0 1458.0",
+   "stroke": {
+    "w": 1.4,
+    "color": "line"
+   },
+   "vis": {
+    "var": "s",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_scr_card",
+   "kind": "path",
+   "style": "vessel",
+   "z": 6.2,
+   "path": "M 448.0 1410.0 L 514.0 1410.0 Q 522.0 1410.0 522.0 1418.0 L 522.0 1482.0 Q 522.0 1490.0 514.0 1490.0 L 448.0 1490.0 Q 440.0 1490.0 440.0 1482.0 L 440.0 1418.0 Q 440.0 1410.0 448.0 1410.0 Z",
+   "vis": {
+    "var": "s",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_scr_l1",
+   "kind": "path",
+   "style": "line",
+   "z": 6.3,
+   "path": "M 448.0 1428.0 L 514.0 1428.0 M 448.0 1442.0 L 514.0 1442.0 M 448.0 1456.0 L 496.0 1456.0",
+   "stroke": {
+    "w": 2.4,
+    "color": "line"
+   },
+   "vis": {
+    "var": "s",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_scr_check",
+   "kind": "path",
+   "style": "line",
+   "z": 6.35,
+   "path": "M 476.0 1472.0 L 486.0 1482.0 L 506.0 1460.0",
+   "stroke": {
+    "w": 2.8,
+    "color": "fuel"
+   },
+   "glow": true,
+   "glow_gain": 1.2,
+   "vis": {
+    "var": "s",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_scr_cam",
+   "kind": "circle",
+   "style": "cavity",
+   "z": 5.6,
+   "c": [
+    502.0,
+    1383.5
+   ],
+   "r": 3.2,
+   "vis": {
+    "var": "s",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_scr_spk",
+   "kind": "path",
+   "style": "line",
+   "z": 5.6,
+   "path": "M 442.0 1383.5 L 458.0 1383.5 M 466.0 1383.5 L 482.0 1383.5",
+   "stroke": {
+    "w": 1.6,
+    "color": "line"
+   },
+   "vis": {
+    "var": "s",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_scr_status",
+   "kind": "path",
+   "style": "line",
+   "z": 5.6,
+   "path": "M 538.0 1398.0 L 550.0 1398.0 M 554.0 1398.0 L 560.0 1398.0",
+   "stroke": {
+    "w": 2.0,
+    "color": "line"
+   },
+   "vis": {
+    "var": "s",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_scr_screw1",
+   "kind": "circle",
+   "style": "metal",
+   "z": 5.65,
+   "c": [
+    425.5,
+    1385.5
+   ],
+   "r": 2.4,
+   "vis": {
+    "var": "s",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "x3_scr_screw2",
+   "kind": "circle",
+   "style": "metal",
+   "z": 5.65,
+   "c": [
+    574.5,
+    1385.5
+   ],
+   "r": 2.4,
+   "vis": {
+    "var": "s",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "wave1",
+   "kind": "path",
+   "style": "line",
+   "z": 6,
+   "path": "M 601.6 466.0 L 603.1 464.3 L 604.8 462.7 L 606.7 461.3 L 608.6 460.0 L 610.6 458.9 L 612.8 457.9 L 615.0 457.2 L 617.2 456.6 L 619.5 456.2 L 621.8 456.0 L 624.2 456.0 L 626.5 456.2 L 628.8 456.6 L 631.0 457.2 L 633.2 457.9 L 635.4 458.9 L 637.4 460.0 L 639.3 461.3 L 641.2 462.7 L 642.9 464.3 L 644.4 466.0",
+   "morph": {
+    "var": "w1",
+    "path": "M 446.8 336.2 L 459.7 322.0 L 473.7 309.0 L 488.7 297.3 L 504.7 286.8 L 521.5 277.6 L 539.0 269.9 L 557.0 263.7 L 575.6 258.9 L 594.4 255.8 L 613.4 254.2 L 632.6 254.2 L 651.6 255.8 L 670.4 258.9 L 689.0 263.7 L 707.0 269.9 L 724.5 277.6 L 741.3 286.8 L 757.3 297.3 L 772.3 309.0 L 786.3 322.0 L 799.2 336.2"
+   },
+   "stroke": {
+    "w": 12.0,
+    "color": "air"
+   },
+   "glow": true,
+   "glow_gain": 1.0,
+   "opacity": {
+    "var": "wv",
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "note": "radio wave front leaving the uplink antenna",
+   "vis": {
+    "var": "d",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "wave2",
+   "kind": "path",
+   "style": "line",
+   "z": 6,
+   "path": "M 604.3 463.2 L 605.8 461.9 L 607.3 460.8 L 609.0 459.8 L 610.7 458.8 L 612.5 458.0 L 614.3 457.4 L 616.2 456.8 L 618.1 456.4 L 620.1 456.2 L 622.0 456.0 L 624.0 456.0 L 625.9 456.2 L 627.9 456.4 L 629.8 456.8 L 631.7 457.4 L 633.5 458.0 L 635.3 458.8 L 637.0 459.8 L 638.7 460.8 L 640.2 461.9 L 641.7 463.2",
+   "morph": {
+    "var": "w2",
+    "path": "M 469.1 313.1 L 481.4 302.8 L 494.4 293.3 L 508.0 284.8 L 522.2 277.3 L 536.8 270.7 L 551.9 265.3 L 567.4 260.8 L 583.1 257.5 L 599.0 255.3 L 615.0 254.1 L 631.0 254.1 L 647.0 255.3 L 662.9 257.5 L 678.6 260.8 L 694.1 265.3 L 709.2 270.7 L 723.8 277.3 L 738.0 284.8 L 751.6 293.3 L 764.6 302.8 L 776.9 313.1"
+   },
+   "stroke": {
+    "w": 12.0,
+    "color": "air"
+   },
+   "glow": true,
+   "glow_gain": 1.0,
+   "opacity": {
+    "var": "wv",
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "note": "radio wave front leaving the uplink antenna",
+   "vis": {
+    "var": "d",
+    "lo": 0.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "wave3",
+   "kind": "path",
+   "style": "line",
+   "z": 6,
+   "path": "M 607.3 460.8 L 608.7 459.9 L 610.1 459.2 L 611.5 458.5 L 612.9 457.9 L 614.4 457.3 L 616.0 456.9 L 617.5 456.5 L 619.1 456.3 L 620.6 456.1 L 622.2 456.0 L 623.8 456.0 L 625.4 456.1 L 626.9 456.3 L 628.5 456.5 L 630.0 456.9 L 631.6 457.3 L 633.1 457.9 L 634.5 458.5 L 635.9 459.2 L 637.3 459.9 L 638.7 460.8",
+   "morph": {
+    "var": "w3",
+    "path": "M 494.4 293.3 L 505.4 286.4 L 516.7 280.0 L 528.4 274.4 L 540.4 269.3 L 552.7 265.0 L 565.1 261.4 L 577.8 258.5 L 590.6 256.3 L 603.5 254.8 L 616.5 254.1 L 629.5 254.1 L 642.5 254.8 L 655.4 256.3 L 668.2 258.5 L 680.9 261.4 L 693.3 265.0 L 705.6 269.3 L 717.6 274.4 L 729.3 280.0 L 740.6 286.4 L 751.6 293.3"
+   },
+   "stroke": {
+    "w": 12.0,
+    "color": "air"
+   },
+   "glow": true,
+   "glow_gain": 1.0,
+   "opacity": {
+    "var": "wv",
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "note": "radio wave front leaving the uplink antenna",
+   "vis": {
+    "var": "d",
+    "lo": 0.0,
+    "hi": 1.0
+   }
   }
  ],
  "derived_from": {

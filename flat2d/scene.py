@@ -227,7 +227,7 @@ class Scene:
         v = {**self.defaults, **(vars_ or {})}
         return v
 
-    def items(self, vars_: dict, hide=()) -> list[dict]:
+    def items(self, vars_: dict, hide=(), visible_only: bool = True) -> list[dict]:
         """World-space draw items for one state."""
         v = self.state(vars_)
         out = []
@@ -239,7 +239,13 @@ class Scene:
             if o:
                 w = float(v.get(o["var"], 0.0))
                 op = o.get("lo", 0.0) + (o.get("hi", 1.0) - o.get("lo", 0.0)) * w
-            if op <= 0.003:
+            vis = p.get("vis")
+            if vis:
+                # per-beat visibility multiplier, independent of the part's own
+                # opacity animation (a readout can fade AND belong to a group)
+                w = float(v.get(vis["var"], 1.0))
+                op *= vis.get("lo", 0.0) + (vis.get("hi", 1.0) - vis.get("lo", 0.0)) * w
+            if visible_only and op <= 0.003:
                 continue
             head = None
             if p.get("kind") == "spring":
@@ -281,9 +287,9 @@ class Scene:
                         "impact": p.get("impact"), "impact_on": float(v.get((p.get("impact") or {}).get("var", "_"), 0.0))})
         return out
 
-    def bbox(self, names, vars_) -> list | None:
+    def bbox(self, names, vars_, visible_only: bool = True) -> list | None:
         pts = []
-        for it in self.items(vars_):
+        for it in self.items(vars_, visible_only=visible_only):
             if names is None or it["id"] in names:
                 for g, _ in it["geo"]:
                     pts.append(g)

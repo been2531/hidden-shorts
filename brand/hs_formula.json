@@ -99,7 +99,7 @@
    ]
   },
   "text": {
-   "rule": "One label per beat max, 1-3 words (hook question <= 5), >= 28 px at 1080 (hook text >= 64 px), inside the safe area (top 192 px .. bottom 1500 px at 1920).",
+   "rule": "One label per beat max, 1-3 words (hook question <= 5), part labels read at 54-64 px measured text height at 1080 (review_1117d: 44-46 px read as a caption), hook text >= 64 px, inside the safe area (top 192 px .. bottom 1500 px at 1920), and the plate does not sit on the drawing (<= 50 % of its own area covered by ink; see flat2d.ink).",
    "gate": {
     "labels_per_beat": 1,
     "max_words": 3,
@@ -107,13 +107,19 @@
     "hook_min_px_1080": 64,
     "safe_top_px_1920": 192,
     "safe_bottom_px_1920": 1500,
-    "hook_max_words": 5
+    "hook_max_words": 5,
+    "label_px_band_1080": [
+     54,
+     64
+    ],
+    "max_ink_cover": 0.5
    },
    "src": [
     "naro (>= 28 px font floor; 2-4 words per label; BigNum 64-92 px)",
     "hs_2d_study (labels stay light, 1-2 words)",
     "globeflip_qc / ggt README (anchors inside top 192 / bottom 1500)",
-    "owner_1117 (one label per beat)"
+    "owner_1117 (one label per beat)",
+    "review_1117d (owner: labels too small / label over a grey box)"
    ]
   },
   "sfx": {
@@ -238,6 +244,19 @@
    },
    "src": [
     "review_1117c (stray scribbles + jagged lumpy detector from auto-trace)"
+   ]
+  },
+  "structure": {
+   "rule": "A framed cutaway must be a mechanism, not an abstraction: each close-up beat shows >= min_parts distinct parts in the framed region, with >= min_shape_classes shape classes, at most max_plain_share of them plain unadorned rectangles, and every subject housing (a framed part that encloses others) actually contains >= min_internal_parts drawn parts (battery, board, lens, membrane, latch...). Calibrated: hs_103/hs_104 passed every earlier gate while a beat framed three grey rectangles and a dot.",
+   "gate": {
+    "min_parts": 6,
+    "min_shape_classes": 3,
+    "max_plain_share": 0.35,
+    "min_internal_parts": 2
+   },
+   "src": [
+    "review_1117c (hs_103 3/10 with every gate green)",
+    "review_1117d (hs_104 entry-check render: grey boxes + 3 dots; owner: 'gate green, 3/10')"
    ]
   }
  }

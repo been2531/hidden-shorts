@@ -2,8 +2,16 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 
+_REPO = Path(__file__).resolve().parents[1]
+
+# Repo fonts first (the look must be identical on any box: the old absolute
+# /usr/share + /home/box paths silently fell back to PIL's bitmap default on a
+# machine without them), then the owner box's system fonts.
 FONT_CANDIDATES = (
+    (str(_REPO / "brand/fonts/GeistMono-Variable.ttf"), "Bold"),
+    (str(_REPO / "brand/fonts/Montserrat-Variable.ttf"), "ExtraBold"),
     ("/usr/share/fonts/truetype/sand-box/google/Montserrat/Montserrat-VariableFont_wght.ttf", "ExtraBold"),
     ("/home/box/.fonts/Pretendard-ExtraBold.otf", None),
     ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", None),
@@ -12,7 +20,7 @@ FONT_CANDIDATES = (
 
 @dataclass
 class OverlayConfig:
-    font_px_at_1080: float = 64.0         # label text size at 1080 wide
+    font_px_at_1080: float = 76.0         # label text size at 1080 wide (measured cap height 54-64 px)
     title_px_at_1080: float = 78.0        # hook sentence size
     pad_x_em: float = 0.62                # PLATE_PAD (x) in font ems
     pad_y_em: float = 0.34                # PLATE_PAD (y)
@@ -31,7 +39,7 @@ class OverlayConfig:
     supersample: int = 3                  # subpixel: draw at 3x, downsample
     slots: tuple = (                      # plate centres (x, y) - tried in order of fit
         (0.50, 0.14), (0.28, 0.20), (0.72, 0.20), (0.50, 0.72), (0.28, 0.70), (0.72, 0.70),
-        (0.22, 0.46), (0.78, 0.46),
+        (0.22, 0.46), (0.78, 0.46), (0.50, 0.27),
     )
     font_candidates: tuple = FONT_CANDIDATES
 
@@ -47,6 +55,8 @@ class QCConfig:
     bottom_px_max: float = 0.002        # product pixels allowed in the bottom 15% band (AA noise)
     offscreen_max: int = 0
     label_overlap_max: float = 0.0
+    label_ink_overlap_max: float = 0.50   # plate may cover <= 35% of its area with drawing
+    label_text_px: tuple = (54.0, 64.0)   # measured text height at 1080 W (phone instant-read floor)
     labels_per_screen: int = 1
     words_per_label: tuple = (1, 2)
     text_dwell_s: float = 1.2             # TEXT_DWELL minimum

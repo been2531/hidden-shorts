@@ -207,12 +207,13 @@ def plan_gates_2d(story, scene, plan, style, W, H, line_scale=1.0, cfg=None, fin
     # 5c. orphan fragments: a drawn part clipped by the lens/frame down to a
     # loose line (< 25 % of its outline visible) that touches no well-visible
     # part reads as a stray line (hs_102 v3, tank top at 3.4 s).
-    from .visibility import orphans, part_visibility
+    from .visibility import morph_collapsed, orphans, part_visibility
     orph = {}
     for f in frames[::3]:
         if f.get("real") is not None and f["real"] <= 1e-4:
             continue
-        for pid in orphans(part_visibility(scene, f, W, H, hide=tuple(f.get("hide") or ())), W, H):
+        for pid in orphans(part_visibility(scene, f, W, H, hide=tuple(f.get("hide") or ())), W, H,
+                           exempt=morph_collapsed(scene, f)):
             orph.setdefault((f["beat"], f["beat_id"], pid), f["t"])
     for (bi, bid, pid), t in orph.items():
         why.append(f"qc: beat {bi} {bid} orphan line fragment {pid} at {t:.2f} s > 0")

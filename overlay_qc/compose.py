@@ -51,14 +51,27 @@ def small_gray(img: Image.Image):
 
 
 def probe(mp4: Path) -> dict:
-    p = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
-                        "stream=codec_type,width,height:format=duration", "-of", "json", str(mp4)],
-                       capture_output=True, text=True)
-    j = json.loads(p.stdout or "{}")
-    v = next((s for s in j.get("streams", []) if s.get("codec_type") == "video"), {})
-    a = any(s.get("codec_type") == "audio" for s in j.get("streams", []))
-    return {"width": v.get("width"), "height": v.get("height"),
-            "duration": float((j.get("format") or {}).get("duration") or 0), "audio": a}
+    """Container facts via ffprobe, falling back to PyAV when the box has no
+    ffprobe binary (the encode itself only needs ffmpeg; PyAV is already a
+    render-side dependency, so a missing ffprobe must not stop a pass)."""
+    try:
+        p = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
+                            "stream=codec_type,width,height:format=duration", "-of", "json", str(mp4)],
+                           capture_output=True, text=True)
+        j = json.loads(p.stdout or "{}")
+        v = next((s for s in j.get("streams", []) if s.get("codec_type") == "video"), {})
+        a = any(s.get("codec_type") == "audio" for s in j.get("streams", []))
+        return {"width": v.get("width"), "height": v.get("height"),
+                "duration": float((j.get("format") or {}).get("duration") or 0), "audio": a,
+                "prober": "ffprobe"}
+    except (OSError, ValueError):
+        pass
+    import av
+    with av.open(str(mp4)) as c:
+        v = c.streams.video[0] if c.streams.video else None
+        return {"width": v.width if v else None, "height": v.height if v else None,
+                "duration": float(c.duration / 1000000) if c.duration else 0.0,
+                "audio": bool(c.streams.audio), "prober": "pyav"}
 
 
 def compose(frames_dir: Path, plan: dict, lays: list, recs: list, wav: Path | None, out_mp4: Path,

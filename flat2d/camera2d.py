@@ -228,13 +228,15 @@ def _ref_box(scene: Scene, ref, vars_=None):
         i = int(_np.searchsorted(L, float(ref["u"]) * L[-1]).clip(0, len(c) - 1))
         h = float(ref.get("size", 150)) / 2
         return [round(c[i][0] - h, 1), round(c[i][1] - h, 1), round(c[i][0] + h, 1), round(c[i][1] + h, 1)]
-    bb = scene.bbox(ref["parts"], vars_ or scene.defaults)
+    # geometry must not depend on the default visibility state (per-beat
+    # opacity groups are 0 in the default state)
+    bb = scene.bbox(ref["parts"], vars_ or scene.defaults, visible_only=False)
     px, py = float(ref.get("pad", 0)), float(ref.get("pad_y", ref.get("pad", 0)))
     return [round(bb[0] - px, 1), round(bb[1] - py, 1), round(bb[2] + px, 1), round(bb[3] + py, 1)]
 
 
 def _ref_pt(scene: Scene, ref):
-    bb = scene.bbox([ref["part"]], scene.defaults)
+    bb = scene.bbox([ref["part"]], scene.defaults, visible_only=False)
     fx, fy = ref.get("frac", [0.5, 0.5])
     return [round(bb[0] + (bb[2] - bb[0]) * fx, 1), round(bb[1] + (bb[3] - bb[1]) * fy, 1)]
 
@@ -245,6 +247,9 @@ def resolve_refs(story: dict, scene: Scene) -> dict:
     never needs hand-edited numbers. Resolved in place; idempotent."""
     for b in story["beats"]:
         if isinstance(b.get("frame"), dict):
+            # keep the named subject parts: gates ask "is this framing a
+            # mechanism?" about WHAT the beat frames, not about its box
+            b["_frame_parts"] = [p for p in (b["frame"].get("parts") or []) if isinstance(p, str)]
             b["frame"] = _ref_box(scene, b["frame"])
         for k in b.get("cam_keys") or []:
             if isinstance(k[1], dict):
@@ -291,13 +296,16 @@ def plan_story_2d(story: dict, scene: Scene, W: int, H: int, fps: int | None = N
     if real_open.ready(op_r) and "hand" not in (story.get("tracks") or {}) and \
             "hand" in scene.by_id:
         # the photo's hand stays as an ivory line through the peel, fades
-        # once the reveal settled (formula rules.transition), and returns for
-        # the reverse wipe so the loop seam keeps it
+        # once the reveal settled (formula rules.transition), and returns UNDER
+        # the reverse wipe so the loop seam keeps it.  It used to fade in 0.5 s
+        # BEFORE the photo came back, which drew the traced hand over the 2D
+        # nozzle as a loose scribble for half a second (hs_102 review_1117e);
+        # the line now arrives with the covering photo, not before it.
         te = float(op_r.get("t1", 1.0)) + float(op_r.get("scan_s", scan_s))
         hf = float(op_r.get("hand_fade_after_s", 0.45))
         sb = real_open.loop_s(op_r, scan_s)
         story.setdefault("tracks", {})["hand"] = [[0, 1], [te + hf, 1], [te + hf + 0.6, 0],
-                                                  [dur - sb - 0.5, 0], [dur - sb, 1], [dur, 1]]
+                                                  [dur - sb, 0], [dur - sb + 0.3, 1], [dur, 1]]
     if real_open.ready(op_r):
         # "opening_real" camera keys frame the photo's real content (world bbox)
         from pathlib import Path as _P

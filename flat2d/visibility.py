@@ -88,7 +88,23 @@ def _overlap(a, b, padx, pady):
     return a[0] - padx <= b[2] and b[0] - padx <= a[2] and a[1] - pady <= b[3] and b[1] - pady <= a[3]
 
 
-def orphans(vis: dict, W: int, H: int) -> list:
+def morph_collapsed(scene, frame) -> set:
+    """Parts whose morph is still (nearly) collapsed on this frame.
+
+    A morphing part (a wave arc, a membrane) is a bare line at its base state:
+    judging that line as a stray fragment would hide the part for the whole
+    beat, so it is exempt until the shape has actually formed."""
+    out = set()
+    for p in scene.parts:
+        m = p.get("morph")
+        if not m:
+            continue
+        if float(frame["vars"].get(m["var"], 0.0)) < 0.5:
+            out.add(p["id"])
+    return out
+
+
+def orphans(vis: dict, W: int, H: int, exempt=()) -> list:
     """Part ids drawn only as a clipped, unattached fragment, plus small
     clipped "islands": a group of touching parts, cut by the lens/frame,
     whose union is < ISLAND_MAX of the frame and that is not the main group
@@ -98,7 +114,7 @@ def orphans(vis: dict, W: int, H: int) -> list:
     out = []
     for pid, v in vis.items():
         fr, box = v[0], v[1]
-        if box is None or fr >= FRAG_MAX:
+        if pid in exempt or box is None or fr >= FRAG_MAX:
             continue
         if any(_overlap(box, w[1], padx, pady) and _touch(v, w, ATTACH_PAD * H / W)
                for k, w in solid.items() if k != pid):
@@ -143,7 +159,8 @@ def beat_hide(scene, frames: list, W: int, H: int, every: int = 3) -> dict:
         grew = False
         for f in sample:
             hid = res.setdefault(f["beat"], set())
-            new = set(orphans(part_visibility(scene, f, W, H, hide=tuple(hid)), W, H)) - hid
+            new = set(orphans(part_visibility(scene, f, W, H, hide=tuple(hid)), W, H,
+                              exempt=morph_collapsed(scene, f))) - hid
             if new:
                 hid |= new
                 grew = True
