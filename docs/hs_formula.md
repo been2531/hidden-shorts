@@ -13,7 +13,7 @@ from existing studies; no new channel research.
 | Camera | <= 4 shots, each >= 2.5 s, hard cuts only at shot starts, one single-direction push per shot, zoom rate <= 0.12/s, push <= 1.25x | pro_style (hard cuts, slow 3–5 % Ken Burns, no punches), GlobeFlip QC (CAM_LOCKED_OR_SINGLE, monotone hold push) |
 | Payoff | chain links in order, >= 0.4 s apart; payoff by 75 % of runtime and held >= 1.5 s | naro (step-by-step cross-section), pro_style (hold verdict 1.5 s), 2d study (one moving idea) |
 | Length | 12–18 s | 2d study (11–21 s band), global study (loop hits 5–18 s) |
-| Loop | last frame pose = frame 0, photo fully back (reverse wipe); pixel seam gate after render | next6 loopEnd, hookbench (루프), pro_style (no CTA), GlobeFlip loop-rhyme |
+| Loop | last frame pose = frame 0, photo fully back (reverse wipe) and the hook question back on screen (`hook_reprise` label); pixel seam (first vs last frame) <= 0.5 after render | next6 loopEnd, hookbench (루프), pro_style (no CTA), GlobeFlip loop-rhyme |
 | Text | <= 1 label per beat, labels <= 3 words (hook <= 5), >= 28 px @1080 (hook >= 64), inside top 192 / bottom 1500 px @1920 | naro (28 px floor, 2–4 words), 2d study (light labels), GGT README safe area |
 | SFX | SFX on the hook event and within 0.15 s of every chain link; -14 LUFS | owner (click-off CLACK), pro_style (faint bed) |
 | Title | `<Object>: Why/How <literal question>` + emoji, <= 60 chars | backlog (keyword first, 🤔), global study ("How Gas Pumps Know When To Stop") |

@@ -78,7 +78,7 @@
    ]
   },
   "loop": {
-   "rule": "Last frame = first frame (reverse wipe back to the opening photo); no CTA card.",
+   "rule": "Last frame = first frame: reverse wipe back to the opening photo AND the hook question returns with it (the video ends on its own opening question); no CTA card.",
    "gate": {
     "loop_seam_max": 0.5
    },

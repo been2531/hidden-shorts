@@ -60,6 +60,16 @@ def build_labels_2d(story, plan, W, H, cfg: OverlayConfig, style):
         out.append({"id": "hook", "text": hook["text"].upper() if up else hook["text"], "t0": float(hook["t"][0]),
                     "t1": float(hook["t"][1]), "title": True, "slot": 0,
                     "slots": [(0.5, float(hook.get("slot_y", 0.135)))]})   # inside the formula safe top
+    # Loop (HS formula): when the episode ends by re-covering the 2D with the
+    # opening photo, the hook question returns as the photo comes back, so the
+    # last frame IS frame 0 (photo + question) and the loop seam vanishes.
+    reprise_t0 = None
+    op = story.get("opening_real") or {}
+    if hook and hook.get("text") and op and op.get("loop_back", True) and hook.get("reprise", True):
+        dur = float(plan["duration_s"])
+        reprise_t0 = dur - float(op.get("scan_s", (style.get("scan") or {}).get("dur_s", 0.55)))
+        out.append({"id": "hook_reprise", "text": out[0]["text"], "t0": reprise_t0, "t1": dur + 1.0, "title": True,
+                    "slot": 0, "slots": out[0]["slots"]})
     for bi, b in enumerate(story["beats"]):
         lab = b.get("label")
         if not lab:
@@ -69,6 +79,8 @@ def build_labels_2d(story, plan, W, H, cfg: OverlayConfig, style):
         lead = float(pr.get("label_lead_s", 0.0))
         t0 = b["t"][0] + max(0.15, burst * 0.6 - lead)
         t1 = b["t"][1] - 0.12
+        if reprise_t0 is not None:
+            t1 = min(t1, reprise_t0 - 0.05)   # clear before the hook question returns
         trk, avoid = [None] * n, [None] * n
         for f in frames:
             if not (t0 <= f["t"] < t1):
@@ -182,6 +194,11 @@ def run_story_2d(story, story_path, out_dir, width=540, height=960, plan_only=Fa
                    keep_frames=keep if keep_png else None, frames_out=Path(out_dir) / f"{tag}_frames",
                    bg_tol=bg_tolerance(style))
     fg = QC.frame_gates(comp["stats"], plan, qcc)
+    from flat2d.formula import gate as _fgate, load_formula
+    seam_max = float(_fgate(load_formula(), "loop").get("loop_seam_max", 99))
+    if fg.get("loop_seam") is not None and fg["loop_seam"] > seam_max:
+        fg["ok"] = False
+        fg["why"].append(f"qc: episode formula loop seam diff {fg['loop_seam']:.2f} > {seam_max:.2f}")
     ag = QC.audio_gates(audio, qcc)
     eg = QC.encode_gates(comp["probe"], qcc)
     aa_vals = list((r.get("aa") or {}).values())
