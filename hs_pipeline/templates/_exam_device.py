@@ -381,7 +381,11 @@ def build(feats, crop, root: Path, hints: dict, obj=None, skin=None, full=None,
     out["parts"] = parts
     out["world"] = [WORLD_W, WORLD_H]
     out["derived_from"] = {"template": "exam_device", "map": {"s": s, "t": list(t)}, "housing": housing_id}
-    out["note"] = (canon.get("note") or "") + " | housing traced from the opening photo (tight crop); hall crop restored for the first shot."
+    # the canon is the asset's own parts.json, so re-tracing must not append the
+    # suffix again (it grew one copy per --force trace and changed the render hash)
+    sfx = " | housing traced from the opening photo (tight crop); hall crop restored for the first shot."
+    note = canon.get("note") or ""
+    out["note"] = note if note.endswith(sfx) else note + sfx
 
     KEY = ("device_tl", "device_tr", "device_br", "device_bl", "device_top")
     REF = ("screen_c", "device_c")

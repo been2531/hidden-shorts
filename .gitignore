@@ -57,3 +57,4 @@ assets/third_party/**
 # pipeline run state (mirrored to the backups store)
 runs/
 !assets/audio/cc0/kenney/*.ogg
+.local_bak/
