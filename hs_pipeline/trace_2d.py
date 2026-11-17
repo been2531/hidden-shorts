@@ -1,0 +1,206 @@
+"""trace_2d: derive the 2D cutaway (parts.json) FROM the registered real photo.
+
+Real photo first, 2D derived: the photo defines world coordinates
+(world = s * photo_content_px + t), so the housing cannot drift from it.
+
+  1. content crop      letterbox / flat bands removed automatically
+  2. object mask       dark low-saturation pixels, largest component = object,
+                       next component touching the object's front = mating part
+  3. features          mechanism template's measuring rules (column / row scans
+                       on the mask) -> named photo points (handle line, head top,
+                       spout exit, guard, filler mouth, ...)
+  4. outline           housing silhouette traced from the mask (upper envelope;
+                       occluded columns, e.g. under a hand, linearly bridged),
+                       simplified (Douglas-Peucker) -> body path
+  5. internals         the mechanism template's canonical parts.json warped by a
+                       thin-plate spline from its named control points to the
+                       measured ones (internals keep their topology; no
+                       hand-typed coordinates per episode)
+  6. anchors           measured features become opening_real anchors (key =
+                       object, ref = context); HELD-OUT features (not used as
+                       spline control points) give the honest registration check
+
+Output contract: assets/2d/<topic>/parts.json (+ trace_report.json with every
+measurement, the mask stats and what was bridged/assumed).
+"""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+# ---------------------------------------------------------------- photo
+def content_crop(img: Image.Image, flat_std=8.0, min_band=8):
+    """Rows whose std across the image is tiny are letterbox bands."""
+    a = np.asarray(img.convert("RGB"), np.float32)
+    rs = a.std(axis=(1, 2))
+    rows = np.where(rs > flat_std)[0]
+    cs = a.std(axis=(0, 2))
+    cols = np.where(cs > flat_std)[0]
+    y0, y1 = int(rows[0]), int(rows[-1]) + 1
+    x0, x1 = int(cols[0]), int(cols[-1]) + 1
+    if y0 < min_band:
+        y0 = 0
+    if img.height - y1 < min_band:
+        y1 = img.height
+    return [x0, y0, x1, y1]
+
+
+def object_mask(img: Image.Image, crop, lum_max=70, sat_max=40):
+    from scipy import ndimage as nd
+    a = np.asarray(img.convert("RGB").crop(crop), np.float32)
+    lum, sat = a.mean(2), a.max(2) - a.min(2)
+    m = nd.binary_opening((lum < lum_max) & (sat < sat_max), iterations=1)
+    lab, n = nd.label(m)
+    sizes = nd.sum(m, lab, range(1, n + 1))
+    order = np.argsort(sizes)[::-1]
+    obj = lab == (order[0] + 1)
+    mate = lab == (order[1] + 1) if n > 1 else np.zeros_like(obj)
+    skin = (a[..., 0] > a[..., 2] + 25) & (a[..., 0] > 90)          # occluders (hands)
+    return obj, mate, skin
+
+
+def runs(col, gap=3, min_len=3):
+    ys = np.where(col)[0]
+    if not len(ys):
+        return []
+    parts = np.split(ys, np.where(np.diff(ys) > gap)[0] + 1)
+    return [(int(p[0]), int(p[-1])) for p in parts if len(p) >= min_len]
+
+
+def douglas_peucker(pts, eps):
+    if len(pts) < 3:
+        return pts
+    a, b = np.array(pts[0], float), np.array(pts[-1], float)
+    ab = b - a
+    n = np.hypot(*ab) or 1e-9
+    d = [abs(ab[0] * (p[1] - a[1]) - ab[1] * (p[0] - a[0])) / n for p in pts[1:-1]]
+    i = int(np.argmax(d)) + 1
+    if d[i - 1] > eps:
+        return douglas_peucker(pts[:i + 1], eps)[:-1] + douglas_peucker(pts[i:], eps)
+    return [pts[0], pts[-1]]
+
+
+# ---------------------------------------------------------------- warp
+class TPS:
+    """2D thin-plate spline: src -> dst (exact at control points)."""
+
+    def __init__(self, src, dst, reg=0.0):
+        src, dst = np.asarray(src, float), np.asarray(dst, float)
+        n = len(src)
+        K = self._U(np.linalg.norm(src[:, None] - src[None], axis=2)) + reg * np.eye(n)
+        P = np.c_[np.ones(n), src]
+        L = np.zeros((n + 3, n + 3))
+        L[:n, :n], L[:n, n:], L[n:, :n] = K, P, P.T
+        Y = np.r_[dst, np.zeros((3, 2))]
+        self.W = np.linalg.solve(L, Y)
+        self.src = src
+
+    @staticmethod
+    def _U(r):
+        with np.errstate(divide="ignore", invalid="ignore"):
+            u = r * r * np.log(r * r)
+        return np.nan_to_num(u)
+
+    def __call__(self, pts):
+        p = np.atleast_2d(np.asarray(pts, float))
+        U = self._U(np.linalg.norm(p[:, None] - self.src[None], axis=2))
+        n = len(self.src)
+        return U @ self.W[:n] + np.c_[np.ones(len(p)), p] @ self.W[n:]
+
+    def jac(self, pt, h=1.0):
+        x, y = pt
+        a = self([[x - h, y], [x + h, y], [x, y - h], [x, y + h]])
+        return (a[1] - a[0]) / (2 * h), (a[3] - a[2]) / (2 * h)
+
+
+def _fmt(v):
+    return f"{v:.1f}".rstrip("0").rstrip(".")
+
+
+def warp_path(d, f):
+    toks = d.replace(",", " ").split()
+    out, nums = [], []
+    for tk in toks:
+        if tk.isalpha():
+            if nums:
+                out += _pairs(nums, f)
+                nums = []
+            out.append(tk)
+        else:
+            nums.append(float(tk))
+    if nums:
+        out += _pairs(nums, f)
+    return " ".join(out)
+
+
+def _pairs(nums, f):
+    pts = f(np.array(nums, float).reshape(-1, 2))
+    return [_fmt(v) for p in pts for v in p]
+
+
+def warp_part(p, f):
+    q = json.loads(json.dumps(p))
+    ref = None
+    if "path" in q:
+        q["path"] = warp_path(q["path"], f)
+    if "morph" in q and "path" in q["morph"]:
+        q["morph"]["path"] = warp_path(q["morph"]["path"], f)
+    if "box" in q:
+        x0, y0, x1, y1 = q["box"]
+        c = f([[x0, y0], [x1, y0], [x1, y1], [x0, y1]])
+        q["box"] = [round(float(c[:, 0].min()), 1), round(float(c[:, 1].min()), 1),
+                    round(float(c[:, 0].max()), 1), round(float(c[:, 1].max()), 1)]
+        ref = ((x0 + x1) / 2, (y0 + y1) / 2)
+    for k in ("c", "p0", "p1"):
+        if k in q:
+            ref = ref or tuple(q[k])
+            q[k] = [round(float(v), 1) for v in f([q[k]])[0]]
+    if isinstance(q.get("impact"), dict) and "x" in q["impact"]:
+        q["impact"]["x"] = round(float(f([[q["impact"]["x"], 1100]])[0][0]), 1)
+    # local scale for displacements / pivots
+    ref = ref or _path_centre(p.get("path"))
+    if ref is not None:
+        jx, jy = f.jac(ref)
+        for mv_key in ("move", "move_end"):
+            for mv in q.get(mv_key) or []:
+                if "dx" in mv:
+                    mv["dx"] = round(mv["dx"] * float(np.hypot(*jx)), 2)
+                if "dy" in mv:
+                    mv["dy"] = round(mv["dy"] * float(np.hypot(*jy)), 2)
+                if "pivot" in mv:
+                    mv["pivot"] = [round(float(v), 1) for v in f([mv["pivot"]])[0]]
+    return q
+
+
+def _path_centre(d):
+    if not d:
+        return None
+    nums = [float(t) for t in d.replace(",", " ").split() if not t.isalpha()]
+    a = np.array(nums).reshape(-1, 2)
+    return tuple(a.mean(0))
+
+
+# ---------------------------------------------------------------- driver
+def trace(photo: Path, template_name: str, out_dir: Path, hints: dict | None = None) -> dict:
+    """photo -> parts.json + trace_report.json + opening_real block."""
+    import importlib
+    tpl = importlib.import_module(f"hs_pipeline.templates.{template_name}")
+    img = Image.open(photo)
+    crop = (hints or {}).get("crop") or content_crop(img)
+    obj, mate, skin = object_mask(img, crop, **(hints or {}).get("mask", {}))
+    feats, notes = tpl.measure(obj, mate, skin, (hints or {}).get("features"))
+    res = tpl.build(feats, crop, ROOT, hints or {}, obj=obj, skin=skin)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "parts.json").write_text(json.dumps(res["parts"], indent=1))
+    report = {"photo": str(photo), "template": template_name, "crop": crop, "features_px": feats,
+              "notes": notes + res.get("notes", []), "map": res["map"], "holdout": res.get("holdout"),
+              "mask_px": int(obj.sum()), "mate_px": int(mate.sum())}
+    (out_dir / "trace_report.json").write_text(json.dumps(report, indent=1))
+    return {"parts": out_dir / "parts.json", "report": report, "opening_real": res["opening_real"]}
