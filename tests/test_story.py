@@ -45,7 +45,8 @@ def _story(**kw):
                     "cutaway": {"body": 0.5}},
                    {"id": "plate", "t": [3, 6.5], "focus": ["plate"], "fill": 0.7, "az": 20, "el": 25, "explode": 1,
                     "label": {"text": "Base plate", "target": "plate"}},
-                   {"id": "body", "t": [6.5, 9], "focus": ["body"], "fill": 0.65, "explode": 1},
+                   {"id": "body", "t": [6.5, 9], "focus": ["body"], "fill": 0.65, "explode": 1,
+                    "opacity": {"plate": 0.0}},
                    {"id": "loop", "t": [9, 12], "focus": ["body", "plate"], "fill": 0.7, "az": -20, "el": 12}]}
     s.update(kw)
     return s
@@ -130,6 +131,30 @@ def test_plan_gates_pass_and_catch_low_occupancy():
             f["focus_box"] = [b[0], b[1], b[0] + 0.2, b[1] + 0.2]
     w = QC.plan_gates(pl)["why"]
     assert any("occupancy" in x and "body" in x for x in w), w
+
+
+def test_product_stays_out_of_bottom_band_or_gate_fires():
+    with tempfile.TemporaryDirectory() as d:
+        idx = _index(d)
+    pl = CAM.plan_story(_story(), idx, 540, 960)
+    for f in pl["frames"]:
+        if f["phase"] == "creep" and f["product_box"]:
+            assert f["product_box"][3] <= 0.85 + 1e-3, (f["i"], f["product_box"])
+    # Plate left visible under a close body shot: taller than the clear band
+    # even at the fill floor -> the product-bottom gate fires, mapped to a rule.
+    s = _story()
+    s["beats"][2].pop("opacity")
+    w = QC.plan_gates(CAM.plan_story(s, idx, 540, 960))["why"]
+    hit = [x for x in w if "product bottom band" in x and "body" in x]
+    assert hit, w
+    from tools.episode_fix_rules import classify
+    c = classify([hit[0]])[0]
+    assert c["fix"] == "story_clear_bottom" and c["kind"] == "product_bottom", c
+    # Pixel truth: product pixels inside the bottom band fail the frame gate.
+    stats = [{"bg_missing": 0, "content": 0.2, "delta": 1.0, "bottom": 0.0} for _ in range(60)]
+    stats[30]["bottom"] = 0.05
+    fw = QC.frame_gates(stats, {"fps": 30, "frames": [{"beat": 0, "beat_id": "a"}] * 60})["why"]
+    assert any("product bottom band pixels" in x for x in fw), fw
 
 
 def test_label_layout_locks_clamps_and_keeps_bottom_empty():

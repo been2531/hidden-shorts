@@ -16,6 +16,8 @@ const HOUSE = {
   magnet_s: { color: 0x3f6fb5, metalness: 0.2, roughness: 0.45 },
   plastic: { color: 0xe9e4d8, metalness: 0.0, roughness: 0.55 },
   matte_black: { color: 0x26272a, metalness: 0.1, roughness: 0.6 },
+  aluminium: { color: 0xd3d6da, metalness: 1.0, roughness: 0.28 },
+  wire_red: { color: 0xc23b30, metalness: 0.0, roughness: 0.5 },
 };
 const house = (k) => new THREE.MeshStandardMaterial({ ...(HOUSE[k] || HOUSE.steel), side: THREE.DoubleSide });
 
@@ -58,6 +60,43 @@ function magnetRing(ins) {
   return g;
 }
 
+function cageRotor(ins) {
+  // Squirrel-cage outer rotor of a PSC induction fan motor: laminated steel
+  // ring with skewed die-cast aluminium bars shorted by two end rings.
+  const g = new THREE.Group(), r = ins.r, h = ins.h, n = ins.bars || 23, skew = ins.skew ?? 0.35;
+  const steel = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 72, 1, true), house('dark_steel'));
+  steel.rotation.x = Math.PI / 2; g.add(steel);
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.9, r * 0.9, h, 72, 1, true), house('steel'));
+  inner.rotation.x = Math.PI / 2; g.add(inner);
+  for (const z of [-h / 2, h / 2]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r * 0.95, h * 0.09, 10, 72), house('aluminium'));
+    ring.position.z = z; g.add(ring);
+  }
+  const len = Math.hypot(h, 2 * Math.PI * r / n * skew * 2);
+  for (let k = 0; k < n; k++) {
+    const a = k / n * Math.PI * 2, piv = new THREE.Group(); piv.rotation.z = a; g.add(piv);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(r * 0.07, r * 0.07, len), house('aluminium'));
+    bar.position.x = r * 0.93; bar.rotation.x = Math.atan2(2 * Math.PI * r / n * skew * 2, h); piv.add(bar);
+  }
+  return g;
+}
+
+function capacitor(ins) {
+  // Fan run capacitor (metallised-film, rectangular can) with two leads.
+  const g = new THREE.Group(), [sx, sy, sz] = ins.size || [0.05, 0.022, 0.03];
+  const body = new THREE.Mesh(new RoundedBoxGeometry(sx, sy, sz, 3, Math.min(sx, sy, sz) * 0.18), house('matte_black'));
+  g.add(body);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(sx * 0.7, sy * 0.04, sz * 0.55), house('plastic'));
+  plate.position.y = -sy / 2 - sy * 0.01; g.add(plate);
+  for (const [dx, mat] of [[-sx * 0.2, 'wire_red'], [sx * 0.2, 'matte_black']]) {
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(sz * 0.05, sz * 0.05, sz * 0.5, 10), house(mat));
+    w.rotation.x = Math.PI / 2; w.position.set(dx, 0, sz / 2 + sz * 0.2); g.add(w);
+  }
+  return g;
+}
+
+const BUILDERS = { ring: magnetRing, coil_ring: coilRing, cage: cageRotor, capacitor };
+
 export async function build(S, p) {
   const plan = await (await fetch(p.plan_url)).json();
   const idx = p.index;
@@ -87,7 +126,7 @@ export async function build(S, p) {
       inner.add(obj);
     } else {
       const ins = (p.inserts || []).find(i => i.name === name) || {};
-      obj = ins.kind === 'ring' ? magnetRing(ins) : coilRing(ins);
+      obj = (BUILDERS[ins.kind] || coilRing)(ins);
       obj.position.set(...(ins.at || [0, 0, 0]));
       inner.add(obj);
     }
@@ -122,9 +161,11 @@ export async function build(S, p) {
         // keep y >= plane level: level sweeps from below the part (no cut) to its centre (half cut)
         P.plane.constant = -(lo - 1e-3 + cut * (mid - lo + 1e-3));
         for (const m of P.mats) {
-          m.transparent = op < 0.999; m.opacity = op; m.depthWrite = op >= 0.999;
-          m.clippingPlanes = cut > 1e-4 ? [P.plane] : [];
-          m.needsUpdate = m.needsUpdate || false;
+          const tr = op < 0.999, clip = cut > 1e-4;
+          // transparent / clipping toggles change the shader program.
+          if (m.transparent !== tr || (m.clippingPlanes.length > 0) !== clip) m.needsUpdate = true;
+          m.transparent = tr; m.opacity = op; m.depthWrite = !tr;
+          m.clippingPlanes = clip ? [P.plane] : [];
         }
       }
     },

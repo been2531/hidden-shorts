@@ -23,9 +23,12 @@ def _hex(c):
     return np.array([int(c[i:i + 2], 16) for i in (0, 2, 4)], float)
 
 
-def frame_stats(raw: np.ndarray, bg_rgb, product_box, prev_small, W, H, ring=0.015, pad=0.03):
+def frame_stats(raw: np.ndarray, bg_rgb, product_box, prev_small, W, H, ring=0.015, pad=0.03,
+                bottom_empty=0.15):
     """bg_missing: share of the border ring, outside the (padded) product box,
-    that is not background. content: share of non-background pixels."""
+    that is not background. content: share of non-background pixels.
+    bottom: share of the bottom ``bottom_empty`` band (raw render, before
+    overlays) that is not background - the product must stay out of it."""
     diff = np.abs(raw.astype(np.int16) - bg_rgb.astype(np.int16)).sum(2)
     nonbg = diff > 40
     mask = np.zeros((H, W), bool)
@@ -39,7 +42,8 @@ def frame_stats(raw: np.ndarray, bg_rgb, product_box, prev_small, W, H, ring=0.0
     ring_n = int(mask.sum())
     bg_missing = float((nonbg & mask).sum() / ring_n) if ring_n else 0.0
     content = float(nonbg.mean())
-    return bg_missing, content
+    bottom = float(nonbg[int(round(H * (1 - bottom_empty))):, :].mean())
+    return bg_missing, content, bottom
 
 
 def small_gray(img: Image.Image):
@@ -90,7 +94,8 @@ def compose(frames_dir: Path, plan: dict, lays: list, recs: list, wav: Path | No
                 raw = raw.resize((W, H), Image.LANCZOS)
             arr = np.asarray(raw)
             pf = plan["frames"][min(i, len(plan["frames"]) - 1)]
-            bgm, content = frame_stats(arr, bg_rgb, pf.get("product_box"), None, W, H)
+            bgm, content, bottom = frame_stats(arr, bg_rgb, pf.get("product_box"), None, W, H,
+                                               bottom_empty=cfg.bottom_empty)
             out = L.composite(raw, i, fps, lays, recs, plates, cfg, W, H)
             sg = small_gray(out)
             delta = float(np.abs(sg - prev).mean()) if prev is not None else 0.0
@@ -98,6 +103,7 @@ def compose(frames_dir: Path, plan: dict, lays: list, recs: list, wav: Path | No
                 first = sg
             prev = sg
             stats.append({"i": i, "bg_missing": round(bgm, 5), "content": round(content, 4),
+                          "bottom": round(bottom, 5),
                           "delta": round(delta, 3)})
             if i in keep and frames_out:
                 out.save(Path(frames_out) / f"frame_{i:04d}.png")

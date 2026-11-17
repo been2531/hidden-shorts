@@ -45,7 +45,7 @@ BEAT_PARAM = {
     "story_fill_aim": "fill_aim", "story_target_lift": "target_lift", "story_burst_s": "burst_s",
     "story_creep_zoom": "creep_zoom", "story_creep_orbit": "creep_orbit",
     "story_ease_smooth": "ease_smooth", "label_slot": "label_slot", "label_lead_s": "label_lead_s",
-    "plate_pad_scale": "plate_pad_scale",
+    "plate_pad_scale": "plate_pad_scale", "story_bottom_margin": "bottom_margin",
 }
 
 

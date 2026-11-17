@@ -48,9 +48,14 @@ def plan_gates(plan: dict, qc: QCConfig | None = None, oc: OverlayConfig | None 
         off = sum(1 for f in settled if (not f["focus_box"]) or f["focus_box"][0] < 0 or f["focus_box"][1] < 0
                   or f["focus_box"][2] > 1 or f["focus_box"][3] > 1)
         low = sum(1 for f in settled if f["focus_box"] and f["focus_box"][3] > 1 - oc.bottom_empty)
+        # Owner rule 2026-11-17: the whole visible product (not just the
+        # focus or the labels) stays out of the bottom band.
+        plow = sum(1 for f in settled if f.get("product_box") and f["product_box"][3] > 1 - oc.bottom_empty + 1e-3)
         lo_fill, hi_fill = min(fills), max(fills)
         rows[bid] = {"fill_min": round(lo_fill, 3), "fill_max": round(hi_fill, 3), "offscreen_frames": off,
-                     "bottom_band_frames": low}
+                     "bottom_band_frames": low, "product_bottom_frames": plow,
+                     "product_bottom_max": round(max((f["product_box"][3] for f in settled if f.get("product_box")),
+                                                     default=0.0), 4)}
         if lo_fill < qc.occupancy_fail:
             why.append(f"qc: beat {bi} {bid} occupancy {lo_fill:.3f} < {qc.occupancy_fail:.2f}")
         if hi_fill > qc.occupancy_hi_fail:
@@ -59,6 +64,9 @@ def plan_gates(plan: dict, qc: QCConfig | None = None, oc: OverlayConfig | None 
             why.append(f"qc: beat {bi} {bid} offscreen clipping {off} frames > {qc.offscreen_max}")
         if low:
             why.append(f"qc: beat {bi} {bid} bottom band intrusion {low} frames > 0")
+        elif plow:
+            pm = rows[bid]["product_bottom_max"]
+            why.append(f"qc: beat {bi} {bid} product bottom band {pm:.3f} > {1 - oc.bottom_empty:.2f} ({plow} frames)")
     # Camera grammar: no 1-frame snap in the plan (per-frame log-zoom spike vs
     # its neighbours) and no static run >= 2 s.
     for i, (bi, bid, z, med) in enumerate(zoom_spikes(frames, qc)):
@@ -189,6 +197,16 @@ def frame_gates(stats: list[dict], plan: dict, qc: QCConfig | None = None) -> di
         why.append(f"qc: background missing ratio {worst:.4f} > {qc.bg_missing_max:.4f} ({len(bg_bad)} frames)")
     if empty:
         why.append(f"qc: empty frames {len(empty)} > 0")
+    # Pixel truth for the product bottom band (raw render, no overlays).
+    pb_bad = [i for i, s in enumerate(stats) if s.get("bottom", 0.0) > qc.bottom_px_max]
+    by = {}
+    for i in pb_bad:
+        f = frames[min(i, len(frames) - 1)]
+        by.setdefault((f["beat"], f["beat_id"]), []).append(i)
+    for (bi, bid), ii in by.items():
+        worst = max(stats[i]["bottom"] for i in ii)
+        why.append(f"qc: beat {bi} {bid} product bottom band pixels {worst:.4f} > {qc.bottom_px_max:.4f} "
+                   f"({len(ii)} frames, first {ii[0]})")
     d = [s["delta"] for s in stats[1:]]
     jolts = []
     for i in range(len(d)):
@@ -216,6 +234,7 @@ def frame_gates(stats: list[dict], plan: dict, qc: QCConfig | None = None) -> di
         why.append(f"qc: loop seam diff {seam:.2f} > {qc.loop_seam_max:.2f}")
     return {"ok": not why, "why": why, "jolts": jolts, "frozen_max_s": round(best / fps, 3),
             "bg_missing_frames": len(bg_bad), "empty_frames": len(empty), "loop_seam": seam,
+            "product_bottom_frames": len(pb_bad),
             "delta_median": round(statistics.median(d), 3) if d else None}
 
 

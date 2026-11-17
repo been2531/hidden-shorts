@@ -1,73 +1,419 @@
 {
-  "format": "hs_story_v1",
-  "id": "hs_101_ceiling_fan",
-  "topic": "ceiling_fan",
-  "track": "A",
-  "status": "proof_preview",
-  "fact_notes": "Outer-rotor layout is standard for ceiling fans (shell + blades spin around a fixed stator on the downrod). The magnet ring visual is the BLDC variant; induction fans use a steel/aluminium cage instead - verify before publishing.",
-  "duration_s": 15.0,
-  "fps": 30,
-  "size": [1080, 1920],
-  "background": "#F4EFE4",
-  "spin_symmetry": {"ceiling_fan_blades": 90, "rotor_magnets": 60},
-  "asset": {
-    "path": "assets/3d/polyhaven/ceiling_fan/ceiling_fan_1k.gltf",
-    "fetch": "python3 tools/fetch_asset.py polyhaven ceiling_fan --res 1k",
-    "up": "+Y",
-    "front": "+Z",
-    "real_mm": 1463,
-    "license": {
-      "license": "CC0",
-      "author": "Ulan Cabanilla",
-      "title": "Ceiling Fan",
-      "source": "https://polyhaven.com/a/ceiling_fan",
-      "credit_required": false
+ "format": "hs_story_v1",
+ "id": "hs_101_ceiling_fan",
+ "topic": "ceiling_fan",
+ "track": "A",
+ "status": "proof_preview",
+ "duration_s": 15.0,
+ "fps": 30,
+ "size": [
+  1080,
+  1920
+ ],
+ "background": "#F4EFE4",
+ "spin_symmetry": {
+  "ceiling_fan_blades": 90,
+  "rotor_cage": 15.6522
+ },
+ "asset": {
+  "path": "assets/3d/polyhaven/ceiling_fan/ceiling_fan_1k.gltf",
+  "fetch": "python3 tools/fetch_asset.py polyhaven ceiling_fan --res 1k",
+  "up": "+Y",
+  "front": "+Z",
+  "real_mm": 1463,
+  "license": {
+   "license": "CC0",
+   "author": "Ulan Cabanilla",
+   "title": "Ceiling Fan",
+   "source": "https://polyhaven.com/a/ceiling_fan",
+   "credit_required": false
+  },
+  "materials": {
+   "ceiling_fan": "keep",
+   "ceiling_fan_blades": "keep"
+  }
+ },
+ "inserts": [
+  {
+   "name": "stator",
+   "kind": "coil_ring",
+   "at": [
+    0.0,
+    0.0,
+    -0.09
+   ],
+   "r": 0.072,
+   "h": 0.034,
+   "material": "copper",
+   "teeth": 16,
+   "note": "procedural stand-in for the fixed stator windings (not in the licensed mesh)"
+  },
+  {
+   "name": "rotor_cage",
+   "kind": "cage",
+   "at": [
+    0.0,
+    0.0,
+    -0.09
+   ],
+   "r": 0.088,
+   "h": 0.03,
+   "bars": 23,
+   "skew": 0.35,
+   "material": "aluminium",
+   "note": "procedural squirrel-cage outer rotor (laminated steel + aluminium bars + end rings)"
+  },
+  {
+   "name": "capacitor",
+   "kind": "capacitor",
+   "at": [
+    0.0,
+    0.0,
+    -0.045
+   ],
+   "size": [
+    0.05,
+    0.02,
+    0.03
+   ],
+   "material": "matte_black",
+   "note": "procedural run capacitor (rectangular film can, 2 leads)"
+  }
+ ],
+ "explode": {
+  "ceiling_fan_blades": [
+   0,
+   0,
+   -0.32
+  ],
+  "rotor_cage": [
+   0,
+   0,
+   -0.16
+  ],
+  "capacitor": [
+   0.12,
+   0,
+   0.06
+  ]
+ },
+ "explode_s": 0.7,
+ "camera": {
+  "fov": 30,
+  "burst_s": 0.7,
+  "ease": "snap",
+  "creep_zoom": 0.018,
+  "creep_orbit": 1.2
+ },
+ "hook": {
+  "text": "The motor is inside out",
+  "t": [
+   0.0,
+   2.6
+  ]
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "t": [
+    0.0,
+    2.6
+   ],
+   "focus": [
+    "ceiling_fan",
+    "ceiling_fan_blades"
+   ],
+   "fill": 0.8,
+   "az": -22,
+   "el": 14,
+   "explode": 0,
+   "spin": {
+    "ceiling_fan_blades": 45,
+    "rotor_cage": 45
+   },
+   "cutaway": {
+    "ceiling_fan": 0.55
+   },
+   "opacity": {
+    "capacitor": 0.0
+   },
+   "sfx": [
+    {
+     "t": 0.0,
+     "kind": "whoosh"
     },
-    "materials": {"ceiling_fan": "keep", "ceiling_fan_blades": "keep"}
+    {
+     "t": 0.15,
+     "kind": "servo",
+     "dur": 2.3
+    }
+   ]
   },
-  "inserts": [
-    {"name": "stator", "kind": "coil_ring", "at": [0.0, 0.0, -0.09], "r": 0.072, "h": 0.034, "material": "copper",
-     "note": "procedural stand-in for the hidden stator (not in the licensed mesh)"},
-    {"name": "rotor_magnets", "kind": "ring", "at": [0.0, 0.0, -0.09], "r": 0.088, "h": 0.03, "material": "magnet",
-     "note": "procedural permanent-magnet ring on the spinning shell"}
-  ],
-  "explode": {
-    "ceiling_fan_blades": [0.0, 0.0, -0.32],
-    "rotor_magnets": [0.0, 0.0, -0.16]
+  {
+   "id": "rotor",
+   "t": [
+    2.6,
+    5.8
+   ],
+   "focus": [
+    "rotor_cage"
+   ],
+   "fill": 0.7,
+   "az": -30,
+   "el": 18,
+   "explode": 1,
+   "spin": {
+    "rotor_cage": 30
+   },
+   "opacity": {
+    "ceiling_fan_blades": 0.0,
+    "capacitor": 0.0
+   },
+   "cutaway": {
+    "ceiling_fan": 1.0
+   },
+   "label": {
+    "text": "Rotor cage",
+    "target": "rotor_cage",
+    "anchor": [
+     0.08,
+     -0.04,
+     0.0
+    ]
+   },
+   "sfx": [
+    {
+     "t": 2.6,
+     "kind": "whoosh"
+    },
+    {
+     "t": 3.25,
+     "kind": "clunk"
+    },
+    {
+     "t": 3.4,
+     "kind": "servo",
+     "dur": 2.2
+    }
+   ]
   },
-  "explode_s": 0.7,
-  "camera": {"fov": 30, "burst_s": 0.7, "ease": "snap", "creep_zoom": 0.018, "creep_orbit": 1.2},
-  "hook": {"text": "The motor is inside out", "t": [0.0, 2.6]},
-  "beats": [
-    {"id": "hook", "t": [0.0, 2.6], "focus": ["ceiling_fan", "ceiling_fan_blades"], "fill": 0.8,
-     "az": -22, "el": 14, "explode": 0, "spin": {"ceiling_fan_blades": 45, "rotor_magnets": 45},
-     "cutaway": {"ceiling_fan": 0.55}, "sfx": [{"t": 0.0, "kind": "whoosh"}, {"t": 0.15, "kind": "servo", "dur": 2.3}]},
-    {"id": "blades", "t": [2.6, 5.4], "focus": ["ceiling_fan_blades"], "fill": 0.72, "az": 18, "el": 22,
-     "explode": 1, "spin": {"ceiling_fan_blades": 20, "rotor_magnets": 20},
-     "cutaway": {"ceiling_fan": 0.55},
-     "label": {"text": "Blades", "target": "ceiling_fan_blades", "anchor": [0.42, 0.0, 0.0]},
-     "sfx": [{"t": 2.6, "kind": "whoosh"}, {"t": 3.25, "kind": "clunk"}]},
-    {"id": "rotor", "t": [5.4, 8.4], "focus": ["rotor_magnets"], "fill": 0.70, "az": -30, "el": 18,
-     "explode": 1, "spin": {"rotor_magnets": 30}, "opacity": {"ceiling_fan_blades": 0.0},
-     "cutaway": {"ceiling_fan": 1.0},
-     "label": {"text": "Outer rotor", "target": "rotor_magnets", "anchor": [0.08, -0.04, 0.0]},
-     "sfx": [{"t": 5.4, "kind": "whoosh"}, {"t": 6.0, "kind": "click"}, {"t": 6.1, "kind": "servo", "dur": 2.2}]},
-    {"id": "stator", "t": [8.4, 11.6], "focus": ["stator"], "fill": 0.68, "az": 25, "el": 30,
-     "explode": 1, "spin": {"rotor_magnets": 30}, "opacity": {"ceiling_fan_blades": 0.0, "rotor_magnets": 0.25},
-     "cutaway": {"ceiling_fan": 1.0},
-     "label": {"text": "Fixed coils", "target": "stator", "anchor": [0.06, -0.03, 0.0]},
-     "sfx": [{"t": 8.4, "kind": "whoosh"}, {"t": 9.0, "kind": "click"}]},
-    {"id": "loop", "t": [11.6, 15.0], "focus": ["ceiling_fan", "ceiling_fan_blades"], "fill": 0.8,
-     "az": -22, "el": 14, "explode": 0, "spin": {"ceiling_fan_blades": 45, "rotor_magnets": 45},
-     "cutaway": {"ceiling_fan": 0.0},
-     "sfx": [{"t": 11.6, "kind": "whoosh"}, {"t": 12.3, "kind": "clunk"}, {"t": 12.4, "kind": "servo", "dur": 2.5}]}
-  ],
-  "audio": {"lufs": -14.0, "drone": {"base_hz": 55, "level_db": -20}, "narration": false},
-  "localization": {
-    "en": {"title": "The ceiling fan motor is inside out", "description": "The outside spins around coils that never move. #shorts #howitworks"},
-    "hi": {"title": "सीलिंग फैन की मोटर उल्टी है", "description": "बाहर का हिस्सा घूमता है, अंदर की कॉइल स्थिर रहती है। #shorts"},
-    "es": {"title": "El motor del ventilador de techo está al revés", "description": "La carcasa gira alrededor de bobinas que nunca se mueven. #shorts"},
-    "pt": {"title": "O motor do ventilador de teto é ao contrário", "description": "A carcaça gira em volta de bobinas que nunca se movem. #shorts"}
+  {
+   "id": "stator",
+   "t": [
+    5.8,
+    9.0
+   ],
+   "focus": [
+    "stator"
+   ],
+   "fill": 0.68,
+   "az": 25,
+   "el": 30,
+   "explode": 1,
+   "spin": {
+    "rotor_cage": 30
+   },
+   "opacity": {
+    "ceiling_fan_blades": 0.0,
+    "rotor_cage": 0.25,
+    "capacitor": 0.0
+   },
+   "cutaway": {
+    "ceiling_fan": 1.0
+   },
+   "label": {
+    "text": "Stator coils",
+    "target": "stator",
+    "anchor": [
+     0.06,
+     -0.03,
+     0.0
+    ]
+   },
+   "sfx": [
+    {
+     "t": 5.8,
+     "kind": "whoosh"
+    },
+    {
+     "t": 6.4,
+     "kind": "click"
+    }
+   ]
   },
-  "credits": ["Ceiling Fan by Ulan Cabanilla (Poly Haven, CC0)"]
+  {
+   "id": "capacitor",
+   "t": [
+    9.0,
+    11.8
+   ],
+   "focus": [
+    "capacitor",
+    "stator"
+   ],
+   "fill": 0.66,
+   "az": 10,
+   "el": 20,
+   "explode": 1,
+   "opacity": {
+    "ceiling_fan_blades": 0.0,
+    "rotor_cage": 0.0
+   },
+   "cutaway": {
+    "ceiling_fan": 1.0
+   },
+   "label": {
+    "text": "Run capacitor",
+    "target": "capacitor",
+    "anchor": [
+     0.0,
+     -0.01,
+     0.0
+    ]
+   },
+   "sfx": [
+    {
+     "t": 9.0,
+     "kind": "whoosh"
+    },
+    {
+     "t": 9.6,
+     "kind": "latch"
+    }
+   ]
+  },
+  {
+   "id": "loop",
+   "t": [
+    11.8,
+    15.0
+   ],
+   "focus": [
+    "ceiling_fan",
+    "ceiling_fan_blades"
+   ],
+   "fill": 0.8,
+   "az": -22,
+   "el": 14,
+   "explode": 0,
+   "spin": {
+    "ceiling_fan_blades": 45,
+    "rotor_cage": 45
+   },
+   "cutaway": {
+    "ceiling_fan": 0.0
+   },
+   "opacity": {
+    "capacitor": 0.0
+   },
+   "sfx": [
+    {
+     "t": 11.8,
+     "kind": "whoosh"
+    },
+    {
+     "t": 12.5,
+     "kind": "clunk"
+    },
+    {
+     "t": 12.6,
+     "kind": "servo",
+     "dur": 2.3
+    }
+   ]
+  }
+ ],
+ "audio": {
+  "lufs": -14.0,
+  "drone": {
+   "base_hz": 55,
+   "level_db": -20
+  },
+  "narration": false
+ },
+ "localization": {
+  "en": {
+   "title": "The ceiling fan motor is inside out",
+   "description": "The outside spins around coils that never move. Without its small capacitor, the fan only hums. #shorts #howitworks"
+  },
+  "hi": {
+   "title": "सीलिंग फैन की मोटर उल्टी होती है",
+   "description": "बाहर का हिस्सा घूमता है, अंदर की कॉइल कभी नहीं हिलती। छोटे कैपेसिटर के बिना फैन सिर्फ़ गुनगुनाता है। #shorts"
+  },
+  "es": {
+   "title": "El motor del ventilador de techo está al revés",
+   "description": "La carcasa gira alrededor de bobinas que nunca se mueven. Sin su pequeño condensador, solo zumba. #shorts"
+  },
+  "pt": {
+   "title": "O motor do ventilador de teto é ao contrário",
+   "description": "A carcaça gira em volta de bobinas que nunca se movem. Sem o pequeno capacitor, ele só zumbe. #shorts"
+  }
+ },
+ "credits": [
+  "Ceiling Fan by Ulan Cabanilla (Poly Haven, CC0)"
+ ],
+ "motor_type": "PSC single-phase induction (capacitor-run), outer squirrel-cage rotor - the common AC ceiling fan; not BLDC",
+ "sources": {
+  "iet_spim_2020": {
+   "cite": "U. Sharma, B. Singh (IIT Delhi), 'Robust design methodology for single phase induction motor ceiling fan', IET Electric Power Applications, 2020",
+   "url": "https://digital-library.theiet.org/doi/10.1049/iet-epa.2020.0017"
+  },
+  "tcf_fe1100": {
+   "cite": "Twin City Fan, FE-1100 'Single-Phase AC Induction Squirrel Cage Motors'",
+   "url": "https://www.tcf.com/wp-content/uploads/2021/12/Single-Phase-AC-Induction-Squirrel-Cage-Motors-FE-1100.pdf"
+  },
+  "schneider_cap_2026": {
+   "cite": "Schneider Electric India, 'Ceiling Fan Capacitor Replacement' (updated 2026-08-26)",
+   "url": "https://eshop.se.com/in/blog/post/ceiling-fan-capacitor-replacement-guide.html"
+  }
+ },
+ "claims": [
+  {
+   "text": "The motor is inside out: the outer part spins, the inner coils stay fixed",
+   "where": [
+    "hook",
+    "localization.*.title",
+    "localization.*.description"
+   ],
+   "source": "iet_spim_2020",
+   "quote": "The rotor is an outer squirrel cage construction with an odd number of bars."
+  },
+  {
+   "text": "Rotor cage: shorted aluminium bars in a laminated steel ring",
+   "where": [
+    "beat rotor label"
+   ],
+   "source": "tcf_fe1100",
+   "quote": "The rotor ... consists of a shorted aluminum winding, which is cast into slots ... joined at both ends of the stack with end rings."
+  },
+  {
+   "text": "Stator coils: two windings on the fixed stator",
+   "where": [
+    "beat stator label"
+   ],
+   "source": "iet_spim_2020",
+   "quote": "it is a two winding motor with a permanent capacitor connected in series with one of the windings."
+  },
+  {
+   "text": "Run capacitor: stays in circuit while running; without it the fan only hums",
+   "where": [
+    "beat capacitor label",
+    "localization.*.description"
+   ],
+   "source": "schneider_cap_2026",
+   "quote": "Without it, the motor lacks the phase shift it needs to start rotating. It will only hum instead of spin."
+  },
+  {
+   "text": "PSC: the capacitor is connected during start and run",
+   "where": [
+    "beat capacitor label"
+   ],
+   "source": "tcf_fe1100",
+   "quote": "the start winding and capacitor remain in the circuit at all times"
+  }
+ ],
+ "visual_notes": [
+  "Internals are procedural stand-ins (the CC0 mesh has none): cage bar count 23 (odd, per iet_spim_2020), coil count is illustrative.",
+  "Capacitor placement is illustrative: depending on the model it sits in the canopy / switch housing (schneider_cap_2026)."
+ ]
 }

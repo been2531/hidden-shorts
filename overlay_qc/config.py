@@ -44,6 +44,7 @@ class QCConfig:
     occupancy_hi_fail: float = 0.86      # above this the part cannot stay framed
     fill_band: tuple = (0.50, 0.80)
     bg_missing_max: float = 0.0           # empty / background-missing ratio
+    bottom_px_max: float = 0.002        # product pixels allowed in the bottom 15% band (AA noise)
     offscreen_max: int = 0
     label_overlap_max: float = 0.0
     labels_per_screen: int = 1

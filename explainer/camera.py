@@ -135,6 +135,56 @@ def frame_part(bbox, az, el, fill_aim, fov, aspect, centre=(0.5, 0.45), iters=4,
             "az": az, "el": el, "dist": dist}
 
 
+def visible_names(index, beat, thr=0.01):
+    """Parts visible once the beat has settled (opacity > thr)."""
+    op = beat.get("opacity") or {}
+    return [n for n in index["parts"] if float(op.get(n, 1.0)) > thr]
+
+
+def clear_bottom(index, beat, offs, pose_fn, focus_pts, fill_aim, centre, aspect, hold_s, bp,
+                 bottom_empty=0.15, top_min=0.03, fill_floor=0.5, iters=8):
+    """Owner rule (2026-11-17): the whole visible product, not only labels,
+    stays out of the bottom ``bottom_empty`` band. Checked at the key pose AND
+    at the end of the beat's creep (dolly-in grows the silhouette). First lift
+    the framing centre (product moves up) while the focus keeps ``top_min``
+    headroom; if the product is taller than the clear band, frame wider (fill
+    toward ``fill_floor``). Returns (pose, info)."""
+    ppts = names_points(index, visible_names(index, beat) or focus_names(index, beat), offs,
+                        beat.get("spin") or {}, sweep=True)
+    limit = 1.0 - bottom_empty - bp["bottom_margin"]
+    cen = list(centre)
+    fill = fill_aim
+    pose = pose_fn(fill, cen)
+    info = {"shift": 0.0, "fill": fill, "bottom": None, "ok": True}
+    for _ in range(iters):
+        worst, top = 0.0, 1.0
+        for ps in (pose, creep(pose, hold_s, bp["creep_zoom"], bp["creep_orbit"])):
+            pb = screen_box_pts(ppts, ps["eye"], ps["target"], ps["fov"], aspect)
+            fb = screen_box_pts(focus_pts, ps["eye"], ps["target"], ps["fov"], aspect)
+            if not pb or not fb:
+                return pose, {**info, "ok": False}
+            worst, top = max(worst, pb[3]), min(top, fb[1])
+        info["bottom"] = round(worst, 4)
+        over = worst - limit
+        if over <= 1e-3:
+            break
+        room = top - top_min
+        if room > 1e-3:
+            cen[1] -= min(over, room)
+        else:
+            # Product taller than the clear band: frame wider.
+            span = worst - top
+            fill = max(fill_floor, fill * max(0.8, (limit - top_min) / max(1e-6, span)))
+            if fill <= fill_floor + 1e-6 and over > 1e-3 and info.get("at_floor"):
+                info["ok"] = False
+                break
+            info["at_floor"] = fill <= fill_floor + 1e-6
+        pose = pose_fn(fill, cen)
+    info.update(shift=round(centre[1] - cen[1], 4), fill=round(fill, 4), ok=info["ok"] and info["bottom"] is not None
+                and info["bottom"] <= limit + 1e-3)
+    return pose, info
+
+
 def _sph(pose):
     eye, tgt = np.asarray(pose["eye"], float), np.asarray(pose["target"], float)
     d = eye - tgt
@@ -188,6 +238,7 @@ def beat_params(story, beat):
         "creep_zoom": clamp(float(pr.get("creep_zoom", cam.get("creep_zoom", 0.018))), 0.004, 0.06),
         "creep_orbit": clamp(float(pr.get("creep_orbit", cam.get("creep_orbit", 1.2))), -4.0, 4.0),
         "target_lift": clamp(float(pr.get("target_lift", 0.0)), -0.1, 0.15),
+        "bottom_margin": clamp(float(pr.get("bottom_margin", cam.get("bottom_margin", 0.02))), 0.0, 0.10),
         "az": float(cam.get("az", beat.get("az", 0.0))),
         "el": float(cam.get("el", beat.get("el", 10.0))),
         "fov": float(cam.get("fov", 30.0)),
@@ -252,6 +303,7 @@ def plan_story(story: dict, index: dict, width: int, height: int, fps: int | Non
     explode_s = float(story.get("explode_s", 0.7))
     fade_s = float(story.get("fade_s", 0.45))
     safe = story.get("frame_centre", [0.5, 0.44])
+    bottom_empty = float(story.get("bottom_empty", 0.15))
 
     # Key poses: framed on each beat's focus at that beat's explode state.
     keys = []
@@ -262,8 +314,13 @@ def plan_story(story: dict, index: dict, width: int, height: int, fps: int | Non
         fb = focus_bbox(index, b, offs)
         cen = (safe[0], safe[1] - bp["target_lift"])
         pts = names_points(index, focus_names(index, b), offs, b.get("spin") or {}, sweep=True)
-        keys.append({**frame_part(fb, bp["az"], bp["el"], bp["fill_aim"], bp["fov"], aspect, cen, pts=pts),
-                     "params": bp})
+        hold_s = max(0.0, b["t"][1] - b["t"][0] - (0 if not keys else bp["burst_s"]))
+
+        def pose_fn(fill, c, fb=fb, bp=bp, pts=pts):
+            return frame_part(fb, bp["az"], bp["el"], fill, bp["fov"], aspect, tuple(c), pts=pts)
+        pose, clr = clear_bottom(index, b, offs, pose_fn, pts, bp["fill_aim"], cen, aspect, hold_s, bp,
+                                 bottom_empty=bottom_empty)
+        keys.append({**pose, "params": bp, "clear_bottom": clr})
     loop = bool(story.get("loop", True)) and len(beats) > 1
     if loop:
         # Seamless loop: the last beat creeps (with the hook's creep) INTO the
@@ -294,14 +351,24 @@ def plan_story(story: dict, index: dict, width: int, height: int, fps: int | Non
                 return float((b.get("opacity") or {}).get(part, 1.0))
             return default
         cur = bval(i)
+        if key == "opacity":
+            # Fade-ins start with the beat; fade-OUTS lead into the next beat
+            # (last fade_s of this beat) so a part on its way out is gone
+            # before the burst reframes - it never ghosts into the new frame
+            # (e.g. the bottom 15 % band) while the camera moves.
+            v = cur
+            if i > 0 and bval(i - 1) < cur:
+                v = bval(i - 1) + (cur - bval(i - 1)) * _ramp(t, beats[i]["t"][0], fade_s)
+            if i + 1 < len(beats) and bval(i + 1) < cur:
+                v = v + (bval(i + 1) - v) * _ramp(t, beats[i]["t"][1] - fade_s, fade_s)
+            return v
         if i == 0:
             if key != "cut":
                 return cur
             prev = 0.0  # hook: the cutaway opens from 0.0 s (no empty intro)
         else:
             prev = bval(i - 1)
-        dur = explode_s if key != "opacity" else fade_s
-        w = _ramp(t, beats[i]["t"][0], dur)
+        w = _ramp(t, beats[i]["t"][0], explode_s)
         return prev + (cur - prev) * w
 
     frames, pose_end_prev, spin = [], None, {k: 0.0 for k in names}
@@ -332,7 +399,10 @@ def plan_story(story: dict, index: dict, width: int, height: int, fps: int | Non
             w = EASES.get(ease, snap_out)((t - t0) / burst)
             # Large pull-outs lead harder with distance (cubic) so the wider
             # subject is never clipped from mid-burst on; snaps lead gently.
-            cam = blend(beat_start_pose[i], key, w, lead=2 if ease == "smootherstep" else 0.5)
+            # A snap already front-loads the move; adding a distance lead on
+            # top of it doubles the first-frames zoom rate (plan jolt), so
+            # snaps get no lead and large smootherstep pull-outs a cubic one.
+            cam = blend(beat_start_pose[i], key, w, lead=2 if ease == "smootherstep" else 0.0)
             phase = "burst"
         else:
             cam = creep(key, t - t0 - burst, bp["creep_zoom"], bp["creep_orbit"])

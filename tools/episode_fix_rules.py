@@ -43,6 +43,7 @@ PARAMS = {
     "label_slot": (-1, -1, 7),
     "label_lead_s": (0.0, 0.0, 0.45),
     "plate_pad_scale": (1.0, 1.0, 1.6),
+    "story_bottom_margin": (0.02, 0.0, 0.10),
 }
 
 # fix id -> ordered alternatives; each alternative is [(param, delta|("set", v))].
@@ -63,6 +64,9 @@ RULES = {
     "story_closer": [[("story_fill_aim", +0.05)]],
     "story_farther": [[("story_fill_aim", -0.05)]],
     "story_lift": [[("story_target_lift", +0.04)]],
+    # Product in the bottom 15 %: widen the clear margin (framing lifts the
+    # product), then frame wider if it is taller than the clear band.
+    "story_clear_bottom": [[("story_bottom_margin", +0.03)], [("story_fill_aim", -0.05)]],
     "label_reslot": [[("label_slot", +1)]],
     "label_lead": [[("label_lead_s", +0.15)]],
     "plate_pad_up": [[("plate_pad_scale", +0.15)]],
@@ -75,7 +79,7 @@ FIX_EXPECT = {
     "framer_closer": +1, "framer_farther": -1, "caption_clear": -1,
     "exposure_down": -1, "exposure_up": +1, "heat_emit_up": +1,
     "ghost_opacity_down": -1, "loop_hook_camera": -1, "push_slower": -1,
-    "story_closer": +1, "story_farther": -1, "story_lift": -1, "label_reslot": -1,
+    "story_closer": +1, "story_farther": -1, "story_lift": -1, "story_clear_bottom": -1, "label_reslot": -1,
     "label_lead": +1, "plate_pad_up": +1, "burst_soften": -1, "creep_up": -1,
 }
 
@@ -91,6 +95,7 @@ MATCHERS = (
     (("occupancy high",), "story_farther", "occupancy_high"),
     (("occupancy",), "story_closer", "occupancy"),
     (("offscreen clipping",), "story_farther", "offscreen"),
+    (("product bottom band",), "story_clear_bottom", "product_bottom"),
     (("bottom band intrusion",), "story_lift", "bottom_band"),
     (("label overlap", "label safe margin", "label bottom band", "marker bottom band"), "label_reslot", "label_place"),
     (("text dwell",), "label_lead", "text_dwell"),
@@ -150,7 +155,7 @@ def metric_of(why: str) -> float | None:
 # not something a bounded param nudge can close: escalate instead.
 PROBABLE_BUG_RATIO = 3.0
 # Positional or signed checks where a ratio means nothing.
-NO_RATIO_KINDS = {"caption", "loop", "likeness_luma", "offscreen", "bottom_band", "label_place",
+NO_RATIO_KINDS = {"caption", "loop", "likeness_luma", "offscreen", "bottom_band", "product_bottom", "label_place",
                   "jolt", "frozen", "text_dwell", "plate_pad"}
 
 _THR = (  # (regex, higher_better)

@@ -223,13 +223,13 @@ def normalize(path: Path, up="+Y", front="+Z", real_mm: float | None = None,
         }
     for ins in inserts or []:
         c = np.array(ins.get("at", [0, 0, 0]), float)
-        if ins.get("kind") in ("coil_ring", "cylinder", "ring"):
+        if ins.get("kind") in ("coil_ring", "cylinder", "ring", "cage"):
             r, h = float(ins.get("r", 0.1)), float(ins.get("h", 0.05))
             half = np.array([r, r, h / 2])
         else:
             half = np.array(ins.get("size", [0.1, 0.1, 0.1]), float) / 2
         ang = np.linspace(0, 2 * np.pi, 24, endpoint=False)
-        if ins.get("kind") in ("coil_ring", "cylinder", "ring"):
+        if ins.get("kind") in ("coil_ring", "cylinder", "ring", "cage"):
             ring = np.c_[np.cos(ang) * half[0], np.sin(ang) * half[1], np.zeros(24)]
             hull = np.vstack([ring + c + [0, 0, half[2]], ring + c - [0, 0, half[2]]])
         else:
