@@ -305,6 +305,59 @@ def _energy_align(wav, text) -> list[dict]:
             for i, t in enumerate(toks)]
 
 
+def _snap_boundaries(ws, wav, dur, win=0.05) -> list[dict]:
+    """Pull each word boundary onto a local energy minimum (±`win` s) when there is
+    a clear dip there — asr timestamps are approximate (and stretched on short
+    clips), so this is what puts the cue on the actual syllable."""
+    import numpy as np
+    from amp.audio import read_pcm, trim_silence
+    if not ws:
+        return ws
+    x = trim_silence(read_pcm(wav)).astype(np.float32) / 32768.0
+    hop = 240
+    n = len(x) // hop
+    if n < 4:
+        return ws
+    env = np.sqrt((x[: n * hop].reshape(n, hop) ** 2).mean(axis=1))
+    out = []
+    prev_end = 0.0
+    for i, w in enumerate(ws):
+        s = max(prev_end + 0.02, float(w["s"]))
+        i0 = max(1, int((s - win) / 0.005))
+        i1 = min(n - 2, int((s + win) / 0.005))
+        if i1 > i0:
+            seg = env[i0:i1 + 1]
+            j = int(seg.argmin())
+            if seg[j] < 0.85 * float(seg.max()):
+                s = (i0 + j) * 0.005
+        s = min(max(s, prev_end + 0.02), max(0.0, dur - 0.05))
+        e = max(min(float(w["e"]), dur), s + 0.04)
+        if i + 1 < len(ws):
+            e = min(max(e, s + 0.04), max(s + 0.04, float(ws[i + 1]["s"])))
+        else:
+            e = min(dur, e)
+        out.append({"w": w["w"], "s": round(s, 3), "e": round(max(e, s + 0.04), 3)})
+        prev_end = e
+    return out
+
+
+def _fit_to_speech(ws, dur) -> list[dict]:
+    """Linear-map ASR times onto the line's real speech span.
+
+    Whisper's word timestamps are approximate and stretch on short clips (a 1.9 s
+    line can come back as 2.2 s), so the first word is pinned to 0 and the last to
+    the trimmed speech length before anything else is measured.
+    """
+    if not ws:
+        return ws
+    a0 = min(w["s"] for w in ws)
+    a1 = max(w["e"] for w in ws)
+    if a1 - a0 < 0.08 or dur <= 0:
+        return ws
+    k = dur / (a1 - a0)
+    return [{"w": w["w"], "s": round((w["s"] - a0) * k, 3), "e": round((w["e"] - a0) * k, 3)} for w in ws]
+
+
 def align(spec, planned, workdir) -> dict:
     """Word-level timings for every beat line (absolute seconds).
 
@@ -317,7 +370,7 @@ def align(spec, planned, workdir) -> dict:
     items = []
     for b in planned["beats"]:
         data = Path(b["wav"]).read_bytes()
-        key = hashlib.sha1(f"{b['line']}|{spec['lang']}|".encode() + data).hexdigest()[:16]
+        key = hashlib.sha1(f"{b['line']}|{spec['lang']}|v2|".encode() + data).hexdigest()[:16]
         items.append({"beat": b["id"], "wav": Path(b["wav"]), "line": b["line"], "say_at": b["say_at"],
                       "dur": b["speech_s"], "cache": cache / f"{key}.json"})
     todo = [it for it in items if not it["cache"].exists()]
@@ -332,6 +385,8 @@ def align(spec, planned, workdir) -> dict:
                 ws = merge_fragments(ws)
                 snapped, fixed = snap_to_script(ws, [(it["line"], 0.0, it["dur"] + 0.4)])
                 ntok = max(1, len(it["line"].split()))
+                snapped = _fit_to_speech(snapped, it["dur"])
+                snapped = _snap_boundaries(snapped, it["wav"], it["dur"])
                 rec = {"words": snapped, "matched": round(1 - fixed / ntok, 3), "source": "asr"}
             else:
                 rec = {"words": _energy_align(it["wav"], it["line"]), "matched": 0.0, "source": "energy"}
@@ -617,8 +672,14 @@ def caption_sync_report(chunks, aligned, planned, tol=0.12) -> dict:
                 err.append(abs(max(ch["start"], w["s"]) - w["s"]))
     covered = sum(1 for b in planned["beats"] for w in aligned.get("by_beat", {}).get(b["id"], []))
     on_screen = sum(len(ch["words"]) for ch in chunks)
+    span_err = 0.0
+    for b in planned["beats"]:
+        ws = aligned.get("by_beat", {}).get(b["id"], [])
+        if ws:
+            span_err = max(span_err, abs((ws[-1]["e"] - b["say_at"]) - b["speech_s"]))
     return {"chunks": len(chunks), "words_aligned": len(words), "words_on_screen": on_screen,
             "coverage": round(on_screen / covered, 3) if covered else 0.0,
+            "span_err_s": round(span_err, 3),
             "max_offset_s": round(max(err), 3) if err else None}
 
 
@@ -1041,7 +1102,8 @@ def qc(spec, planned, mp4, size, report=None) -> dict:
     checks["chunks_1_3_words"] = bool(chunks) and all(1 <= len(c["words"]) <= CAPTION["chunk_words"] for c in chunks)
     sync = report.get("sync") or {}
     checks["word_sync"] = (sync.get("coverage", 0) >= 0.95
-                           and (sync.get("max_offset_s") or 0) <= 0.15)
+                           and (sync.get("max_offset_s") or 0) <= 0.15
+                           and (sync.get("span_err_s") or 0) <= 0.20)
     checks["overlays_within_2"] = sum(len(b.get("overlays", [])) for b in planned["beats"]) <= 2
     aud = report.get("audio") or {}
     checks["sfx_layer"] = aud.get("sfx_count", 0) >= 4

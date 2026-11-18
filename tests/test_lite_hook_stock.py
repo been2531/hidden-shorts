@@ -178,6 +178,15 @@ def test_cut_punch_is_a_short_zoom_spike():
     assert zh > zp                              # and it is gone within the burst
 
 
+def test_asr_times_are_fitted_to_the_real_speech_span():
+    """Whisper stretches short clips (a 1.9 s line can report 2.2 s). The words
+    must be re-fitted to the line's trimmed speech length before they are used."""
+    ws = [{"w": "A", "s": 0.0, "e": 0.5}, {"w": "B", "s": 0.6, "e": 1.2}, {"w": "C", "s": 1.3, "e": 2.2}]
+    fit = L._fit_to_speech(ws, 1.9)
+    assert abs(fit[0]["s"]) < 1e-6 and abs(fit[-1]["e"] - 1.9) < 1e-3
+    assert fit[1]["s"] < fit[2]["s"] and fit[0]["e"] <= fit[1]["s"]
+
+
 def test_sfx_events_cover_cuts_overlays_and_the_ends(tmp_path):
     s = L.load(_spec(tmp_path))
     pl = _planned(s)
