@@ -50,7 +50,10 @@ def episode_param(story, key, default):
     return max(vals) if vals else default
 
 
-def build_labels_2d(story, plan, W, H, cfg: OverlayConfig, style, scene=None):
+def build_labels_2d(story, plan, W, H, cfg: OverlayConfig, style, scene=None, extra_reserved=()):
+    """extra_reserved: boxes (frame px) every plate must avoid -- hybrid
+    episodes reserve the narration caption band so a label can never sit under
+    the burnt-in captions."""
     frames = plan["frames"]
     fps, n = plan["fps"], len(frames)
     ww = plan["world"][0]
@@ -111,6 +114,7 @@ def build_labels_2d(story, plan, W, H, cfg: OverlayConfig, style, scene=None):
         # Reserve the title box only for labels that are on screen with it
         # (a label after the hook may use the top slot).
         res = [bx for (bx, a, b) in reserved if a < lab["t1"] and lab["t0"] < b]
+        res = res + list(extra_reserved or ())
         lay = LB.layout(lab, W, H, c2, fps, reserved=res if not lab.get("title") else ())
         lays.append(lay)
         if lab.get("title"):

@@ -1,0 +1,11 @@
+{
+ "id": "hs_103_hybrid_pilot",
+ "topic": "Exam-hall uplink caught by an RF scanner: real stock + the 2D cutaway + narrated captions",
+ "mechanism": "exam_ai_uplink_detect",
+ "story": "stories/hs_103_hybrid_pilot.json",
+ "asset_dir": "assets/2d/exam_ai_uplink",
+ "opening_query": "exam hall classroom desks",
+ "publish_at_kst": null,
+ "research": "research/topics/hs_103_exam_ai_cheat_facts_20261117.md",
+ "format": "hybrid"
+}
