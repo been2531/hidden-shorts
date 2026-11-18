@@ -123,8 +123,8 @@ Visual JSON: `{"type":"shot","template":"machine_action","params":{"machine":"ca
 ## Lite mode (2026-11-18) — hook image + real stock, one JSON per episode
 | Module | Interface | Input → Output | Deps | Test |
 |---|---|---|---|---|
-| **`hs_pipeline/templates/lite_hook_stock.py`** | `load(path)`, `synthesize(spec, dir)`, `plan(spec, wavs)`, `build_ass(spec, plan, out)`, `build_audio(...)`, `render(...)`, `qc(...)` | `stories/lite/<id>.json` (`hs_lite_stock_v1`) → beat plan, ASS (captions + ≤2 overlays), -14 LUFS mix, mp4, gate report | `amp/tts`, `amp/audio`, `amp/visuals` (still/Ken Burns), `amp/render`, `amp/captions` rules | `tests/test_lite_hook_stock.py` |
+| **`hs_pipeline/templates/lite_hook_stock.py`** | `load(path)`, `synthesize(spec, dir)`, `align(spec, plan, dir)`, `plan(spec, wavs)`, `karaoke_chunks(plan, aligned)`, `build_ass(spec, plan, out, aligned=…)`, `sfx_events(spec, plan)`, `build_audio(...)`, `camera_at(t, dur, mo)`, `frames(...)`, `render(...)`, `qc(...)` | `stories/lite/<id>.json` (`hs_lite_stock_v1`) → word-aligned beat plan, ASS (1–3 word karaoke captions + ≤2 overlays), voice+SFX −14 LUFS mix, snap-burst camera frames, mp4, gate report | `amp/tts`, `amp/align` (ASR + script snap), `amp/audio`, `amp/captions` (chunking), `amp/render`; SFX synthesized in-module (ported from FlipCut `modules/narrate._sfx_bank`) | `tests/test_lite_hook_stock.py` (18 tests) |
 | **`tools/lite_episode.py`** | CLI `python3 tools/lite_episode.py stories/lite/<id>.json [--width 540] [--sheet x.png]` | one JSON → `out/<id>/<id>.mp4` + plan/captions/report + optional 3×5 sheet; exit 0 pass · 2 gate fail · 3 bad spec | above | E2E hs_104 |
 | `assets/fonts/Montserrat-ExtraBold.ttf` | static instance of `brand/fonts/Montserrat-Variable.ttf` (wght 800) | caption font for lite mode, loaded via `ass=…:fontsdir=assets/fonts` (no fontconfig needed) | fontTools (build-time) | — |
 
-Docs: `docs/lite_mode.md`. Pilot: `stories/lite/hs_104_lite_stock.json` (7 beats, 20.8 s).
+Docs: `docs/lite_mode.md`. Pilot: `stories/lite/hs_104_lite_stock.json` (7 beats, 20.1 s, word-synced captions + SFX + snap-burst camera).

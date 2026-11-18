@@ -5,15 +5,15 @@
     python3 tools/lite_episode.py stories/lite/hs_104_lite_stock.json --width 540   # preview
     python3 tools/lite_episode.py stories/lite/hs_104_lite_stock.json --sheet /workspace/downloads/x.png
 
-Steps: TTS per line -> beat plan -> ASS (captions + overlays) -> audio (-14 LUFS)
--> frames (amp.visuals still/Ken Burns) -> encode (amp.render) -> gates.
+Steps: TTS per line -> word alignment (ASR, script-snapped) -> beat plan
+-> ASS (1-3 word karaoke captions + overlays) -> audio (voice + SFX + room tone,
+-14 LUFS) -> frames (snap-burst camera) -> encode -> gates.
 Exit 0 = every gate passed, 2 = a gate failed (file still written), 3 = spec error.
 """
 from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import sys
 from pathlib import Path
 
@@ -42,7 +42,7 @@ def sheet(mp4: Path, dest: Path, planned: dict, spec: dict, cols=3, rows=5) -> P
     beats = planned["beats"]
     d.text((pad, 12), f"{spec['id']} — lite_hook_stock sheet", font=font, fill=(240, 236, 222))
     d.text((pad, 42), f"{W}x{H} · {spec['fps']} fps · {total:.2f}s · {len(beats)} beats · "
-                      f"hook image + real stock · captions/overlays as authored", font=small, fill=(150, 180, 220))
+                      f"snap-burst camera · word-synced 1-3 word captions · SFX layer", font=small, fill=(150, 180, 220))
     for k, (t, im) in enumerate(zip(times, ims)):
         beat = next((b for b in beats if b["start"] <= t < b["end"]), beats[-1])
         cx, cy = pad + (k % cols) * (tw + pad), head + (k // cols) * (th + 30 + pad)
@@ -62,6 +62,7 @@ def main(argv=None) -> int:
     ap.add_argument("--sheet", default=None)
     ap.add_argument("--crf", type=int, default=19)
     ap.add_argument("--skip-tts", action="store_true")
+    ap.add_argument("--no-sfx", action="store_true")
     a = ap.parse_args(argv)
 
     try:
@@ -69,6 +70,8 @@ def main(argv=None) -> int:
     except ValueError as e:
         print(json.dumps({"error": str(e)}))
         return 3
+    if a.no_sfx:
+        spec["sfx"] = False
     ep = spec["id"]
     out_dir = Path(a.out or (ROOT / "out" / ep))
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -78,23 +81,34 @@ def main(argv=None) -> int:
     planned = L.plan(spec, wavs)
     (out_dir / "plan.json").write_text(json.dumps(planned, indent=1))
 
+    aligned = L.align(spec, planned, out_dir / "asr")
+    (out_dir / "words.json").write_text(json.dumps(aligned, indent=1))
+
     ass = out_dir / f"{ep}.ass"
-    cap_report = L.build_ass(spec, planned, ass, size=size)
+    cap_report = L.build_ass(spec, planned, ass, size=size, aligned=aligned)
     cap_report["caption_errors"] = L.captions_quality(spec, planned)
+    chunks = L.karaoke_chunks(planned, aligned)
+    cap_report["chunks"] = chunks
+    cap_report["sync"] = L.caption_sync_report(chunks, aligned, planned)
     (out_dir / "captions.json").write_text(json.dumps(cap_report, indent=1, ensure_ascii=False))
     if cap_report["caption_errors"]:
         print(json.dumps({"ep": ep, "state": "caption_rules_failed", "why": cap_report["caption_errors"]}, ensure_ascii=False))
         return 2
 
+    sfx = L.sfx_events(spec, planned)
     wav = out_dir / "mix.wav"
-    aud = L.build_audio(spec, planned, wav, target=float(spec.get("target_lufs", -14.0)))
+    aud = L.build_audio(spec, planned, wav, sfx=sfx, target=float(spec.get("target_lufs", -14.0)))
     mp4 = out_dir / f"{ep}.mp4"
     v = L.render(spec, planned, mp4, ass, wav, size=size, crf=a.crf)
     loud = L.fix_loudness(mp4, target=float(spec.get("target_lufs", -14.0)))
+    cap_report["audio"] = aud
     rep = L.qc(spec, planned, mp4, size, report=cap_report)
     rep["loudness_fix"] = loud
     rep.update({"ep": ep, "spec": str(a.story), "out": str(mp4), "audio": aud, "render": v,
-                "caption_cards": cap_report["cards_preview"], "overlays": cap_report["overlays"]})
+                "align": {"source": aligned["source"], "matched": aligned["matched"],
+                          "words": len(aligned["words"])},
+                "caption_cards": cap_report["cards_preview"], "overlays": cap_report["overlays"],
+                "sfx": sfx})
     (out_dir / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
     if a.sheet:
         sheet(mp4, Path(a.sheet), planned, spec)
