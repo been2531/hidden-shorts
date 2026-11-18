@@ -17,7 +17,10 @@ from pathlib import Path
 
 import numpy as np
 
+from .ff import ffmpeg as _ffmpeg
+
 SR = 48000
+FFMPEG = _ffmpeg()
 
 
 def _env(n, a=0.002, r=0.08):
@@ -263,7 +266,7 @@ def _loudnorm_json(stderr: str) -> dict:
 
 
 def measure(path: Path) -> dict:
-    p = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af",
+    p = subprocess.run([FFMPEG, "-hide_banner", "-nostats", "-i", str(path), "-af",
                         "loudnorm=print_format=json", "-f", "null", "-"], capture_output=True, text=True)
     j = _loudnorm_json(p.stderr)
     return {"lufs": float(j.get("input_i", "nan")), "true_peak": float(j.get("input_tp", "nan")),
@@ -271,14 +274,14 @@ def measure(path: Path) -> dict:
 
 
 def normalize(src: Path, dst: Path, target=-14.0, tp=-1.5) -> dict:
-    m1 = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(src), "-af",
+    m1 = subprocess.run([FFMPEG, "-hide_banner", "-nostats", "-i", str(src), "-af",
                          f"loudnorm=I={target}:TP={tp}:LRA=11:print_format=json", "-f", "null", "-"],
                         capture_output=True, text=True)
     j = _loudnorm_json(m1.stderr)
     af = (f"loudnorm=I={target}:TP={tp}:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:"
           f"measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:"
           f"linear=true") if j else f"loudnorm=I={target}:TP={tp}"
-    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src), "-af", af,
+    subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-i", str(src), "-af", af,
                     "-ar", str(SR), "-ac", "2", str(dst)], check=True)
     return measure(dst)
 

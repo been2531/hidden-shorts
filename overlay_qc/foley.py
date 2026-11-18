@@ -15,6 +15,10 @@ from pathlib import Path
 
 import numpy as np
 
+from .ff import ffmpeg as _ffmpeg
+
+FFMPEG = _ffmpeg()
+
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "assets" / "audio" / "cc0"
 SR = 48000
@@ -40,7 +44,7 @@ def available() -> bool:
 
 @lru_cache(maxsize=256)
 def _load(path: str) -> np.ndarray:
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
+    raw = subprocess.run([FFMPEG, "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
                          capture_output=True, check=True).stdout
     x = np.frombuffer(raw, np.float32).astype(np.float64)
     pk = np.abs(x).max() or 1.0

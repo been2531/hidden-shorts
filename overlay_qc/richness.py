@@ -23,11 +23,15 @@ from pathlib import Path
 
 import numpy as np
 
+from .ff import ffmpeg as _ffmpeg
+
+FFMPEG = _ffmpeg()
+
 BANDS = [63, 125, 250, 500, 1000, 2000, 4000, 8000]
 
 
 def _pcm(path, sr=32000):
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"],
+    raw = subprocess.run([FFMPEG, "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"],
                          capture_output=True).stdout
     return np.frombuffer(raw, np.float32), sr
 
@@ -49,7 +53,7 @@ def band_counts(path, win_s=1.0, hop_s=0.5, rel_db=30.0) -> list:
 
 
 def momentary(path) -> tuple[list, float]:
-    p = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-v", "verbose", "-i", str(path), "-af", "ebur128=framelog=verbose",
+    p = subprocess.run([FFMPEG, "-hide_banner", "-nostats", "-v", "verbose", "-i", str(path), "-af", "ebur128=framelog=verbose",
                         "-f", "null", "-"], capture_output=True, text=True)
     M = [float(m) for m in re.findall(r"M:\s*(-?[\d.]+|-inf)", p.stderr) if m != "-inf"]
     I = re.findall(r"I:\s*(-?[\d.]+) LUFS", p.stderr)

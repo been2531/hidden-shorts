@@ -16,6 +16,9 @@ from PIL import Image
 
 from . import labels as L
 from .config import OverlayConfig
+from .ff import ffmpeg as _ffmpeg
+
+FFMPEG = _ffmpeg()
 
 
 def _hex(c):
@@ -85,7 +88,7 @@ def compose(frames_dir: Path, plan: dict, lays: list, recs: list, wav: Path | No
         raise RuntimeError(f"no frames in {frames_dir}")
     W, H, fps = plan["width"], plan["height"], plan["fps"]
     plates = {lay["id"]: L.render_plate(lay, W, cfg) for lay in lays}
-    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+    cmd = [FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
            "-s", f"{W}x{H}", "-r", str(fps), "-i", "-"]
     if wav:
         cmd += ["-i", str(wav)]
