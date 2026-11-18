@@ -182,6 +182,11 @@ def build(name, voice=None, rate=None, tag=None, out_dir=None, lufs_target=-14.5
     log["render_s"] = round(dt, 2)
     log["s_per_frame"] = round(dt / max(1, n), 4)
 
+    # 7b. canvas text budget (data-driven formats measure it while drawing)
+    tq = getattr(r, "text_qc", None)
+    if tq is not None:
+        log["text_qc"] = tq
+
     # 8. QA 14 checks
     t = time.time()
     q = qa.run(run / f"{key}.mp4", dur_range=getattr(fmt, "dur_range", (15.0, 22.5)),
@@ -215,6 +220,8 @@ def build(name, voice=None, rate=None, tag=None, out_dir=None, lufs_target=-14.5
     print("QA", "PASS" if log["qa"]["pass"] else f"FAIL {log['qa']['failed']}",
           f"({log['qa']['passed']}/{log['qa']['n']})",
           "| style gate", {True: "PASS", False: "FAIL", None: "n/a"}[log.get("style_gate_pass")],
+          "| text gate", {True: "PASS", False: "FAIL", None: "n/a"}.get(
+              (log.get("text_qc") or {}).get("pass")),
           f"| {log['lufs_mix']} LUFS")
     return log, dest
 

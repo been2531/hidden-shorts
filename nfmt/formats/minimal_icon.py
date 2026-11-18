@@ -5,7 +5,7 @@ changes between presets: `#FBFBF8` paper, `#141414` ink, `#9A9A93` grey, one red
 `#E63946`, Poppins ExtraBold / Bold, no neon, no glow, no photo, no dark box.
 
 What changed in v2 is where the composition comes from: a story JSON now decides both the
-narration and, beat by beat, which of five presets draws the frame.
+narration and, beat by beat, which preset draws the frame.
 
     python3 -m nfmt.build minimal_icon                     # The Bystander Effect (built in)
     python3 -m nfmt.build minimal_icon --story episodes/hs_v3_csat.json
@@ -15,12 +15,23 @@ Presets (`beats[].scene`):
     figure_row    one row of identical witnesses — count / emphasis / step-forward / join,
                   with up to two big numbers and a citation. Spans the whole episode
                   (it is one continuous choreography, not one beat).
-    grid_100      10×10 mini figures; N of them snap red; a big number lands on its word.
-    quiz_minimal  question in the caption slot + three borderless choices + 3 s countdown
-                  ring top-right + a red answer snap (underline + tick).
+    grid_100      a field of figures — 10×10 for a rate, 4×7 for one exam room; N of them
+                  snap red (`marked`), or one red figure hops seat to seat (`flicker`) until a
+                  `lock` cue stops it and the ending takes over: the room empties (`cull`),
+                  he is left alone in the middle of the paper and the camera pushes in on him
+                  (`isolate_zoom`), or a ring squeezes onto him (`lock_ring`).
+                  A big number lands on its word.
     bar_compare   thin proportional bars with the value and its label; one emphasis figure
                   top-right (a total, a multiple, a year count).
     split_vs      top/bottom contrast, dashed divider and "VS"; a big number per half.
+
+Spacing rules the presets enforce so a frame reads in a fifth of a second: whatever stands
+for a number is counted exactly (`figures: 2` draws two people), and one canvas element
+means one thing.
+
+Text on the canvas is a number and a 1-3 word label — never a sentence. The explanation is
+the `edge-tts` voice plus the 1-3 word caption at the bottom; `TextBudget` measures every
+string the canvas draws and the build log carries its verdict (`text_qc`).
 
 Every timing is derived from the edge-tts WordBoundary clock that the repo already uses, so
 a beat lands on the word that names it. `nfmt/SCHEMA_MINIMAL_ICON.md` is the authoring
@@ -28,6 +39,7 @@ contract (the Grok bot writes JSON only).
 """
 import json
 import math
+import random
 import sys
 
 from PIL import Image, ImageDraw
@@ -49,7 +61,10 @@ HAIR = (224, 224, 218)    # hairlines / empty ring track
 F_TITLE = config.F_PILL
 F_LABEL = config.F_LABEL
 
-PRESETS = ("figure_row", "grid_100", "quiz_minimal", "bar_compare", "split_vs")
+PRESETS = ("figure_row", "grid_100", "bar_compare", "split_vs")
+
+# canvas text budget: a number or a short label, a handful of them per frame
+TEXT_LIMITS = {"max_items": 12, "max_words": 4, "max_chars": 30}
 
 CAP_BOTTOM = 1560
 CAP_SIZE = 58
@@ -151,19 +166,14 @@ def validate_story(s):
                 _err(f"{where}: grid count {b['count']} is too large")
             if int(b.get("marked", 0)) > int(b["count"]):
                 _err(f"{where}: marked {b.get('marked')} > count {b['count']}")
-        if sc == "quiz_minimal":
-            ch = b.get("choices")
-            if not isinstance(ch, list) or not 2 <= len(ch) <= 3:
-                _err(f"{where}.choices must list 2 or 3 options")
-            for j, c in enumerate(ch):
-                if isinstance(c, str):
-                    ch[j] = {"text": c}
-                if len(str(ch[j].get("text", "")).strip()) == 0:
-                    _err(f"{where}.choices[{j}].text is empty")
-            if int(b.get("answer", 0)) >= len(ch):
-                _err(f"{where}.answer {b.get('answer')} is out of range")
-            if float(b.get("countdown", 3.0)) > 6.0:
-                _err(f"{where}.countdown above 6 s stalls the video")
+        if sc == "grid_100" and b.get("flicker") and b.get("marked"):
+            _err(f"{where}: flicker and marked are exclusive — a hopping figure is not a count")
+        z = b.get("isolate_zoom")
+        if z is not None:
+            if not isinstance(z, dict):
+                _err(f"{where}.isolate_zoom must be an object like {{\"to\": 1.9, \"dur\": 1.1}}")
+            if float(z.get("to", 1.9)) < 1.0:
+                _err(f"{where}.isolate_zoom.to must be >= 1.0 (a push-in, not a pull-back)")
         if sc == "bar_compare":
             rows = b.get("rows")
             if not isinstance(rows, list) or not 1 <= len(rows) <= 6:
@@ -180,11 +190,105 @@ def validate_story(s):
                 h = b.get(half)
                 if not isinstance(h, dict) or not str(h.get("number", "")).strip():
                     _err(f"{where}.{half}.number is required for split_vs")
+    for field, txt in canvas_strings(s):
+        short = " ".join(str(txt).split())
+        if len(short.split()) > TEXT_LIMITS["max_words"] or len(short) > TEXT_LIMITS["max_chars"]:
+            _err(f"{field} {txt!r} is longer than a canvas label "
+                 f"({TEXT_LIMITS['max_words']} words / {TEXT_LIMITS['max_chars']} chars) — "
+                 "the sentence belongs in `text` (the voice), not on the canvas")
     if not any(b["scene"] == "figure_row" for b in beats):
         s.setdefault("cues", {})
         for k in ("title", "numbers", "row", "victim", "cite"):
             s.pop(k, None)
     return s
+
+
+def canvas_strings(story):
+    """Every label the canvas will draw. A beat's `text` is spoken, not drawn, so it is not
+    here; the captions are the subtitle layer and are not here either."""
+    out = []
+    for line in story.get("title") or []:
+        out.append(("title", line))
+    if story.get("cite"):
+        out.append(("cite", story["cite"]))
+    for i, b in enumerate(story.get("beats") or []):
+        for k in ("kicker", "sub", "emphasis", "emphasis_sub", "divider_label"):
+            if b.get(k):
+                out.append((f"beats[{i}].{k}", b[k]))
+        for j, nb in enumerate(b.get("numbers") or []):
+            out.append((f"beats[{i}].numbers[{j}].text", nb.get("text")))
+            if nb.get("label"):
+                out.append((f"beats[{i}].numbers[{j}].label", nb["label"]))
+        for j, r in enumerate(b.get("rows") or []):
+            out.append((f"beats[{i}].rows[{j}].label", r.get("label")))
+            if r.get("note"):
+                out.append((f"beats[{i}].rows[{j}].note", r["note"]))
+        for half in ("top", "bottom"):
+            h = b.get(half) or {}
+            for k in ("kicker", "label", "number"):
+                if h.get(k):
+                    out.append((f"beats[{i}].{half}.{k}", h[k]))
+    return out
+
+
+# --------------------------------------------------------------------------- text budget
+class TextBudget:
+    """How much text is allowed on the canvas, measured on the frames that are actually drawn.
+
+    A minimal-icon frame carries a big number and a 1-3 word label; the sentence lives in the
+    voice and the bottom caption. This ledger is fed by the drawing helpers (`text_on`,
+    `text_tile`), so it counts what reached the pixels rather than what the JSON promised.
+    `InkCaptions.draw` is not wired to it: the caption is the subtitle layer, not canvas art.
+    """
+
+    def __init__(self, limits=None):
+        self.limits = dict(limits or TEXT_LIMITS)
+        self.reset()
+
+    def reset(self):
+        self.frames = 0
+        self.items = []
+        self.t = 0.0
+        self.worst_items = 0
+        self.worst_frame = None
+        self.longest = ""
+        self.overlong = []
+        self.heavy = []
+
+    def add(self, s):
+        s = " ".join(str(s).split())
+        if not s:
+            return
+        self.items.append(s)
+        if len(s) > len(self.longest):
+            self.longest = s
+        if (len(s.split()) > self.limits["max_words"]
+                or len(s) > self.limits["max_chars"]):
+            self.overlong.append(s)
+
+    def begin_frame(self, t):
+        self.items = []
+        self.t = float(t)
+
+    def end_frame(self):
+        self.frames += 1
+        if len(self.items) > self.worst_items:
+            self.worst_items, self.worst_frame = len(self.items), round(self.t, 2)
+        if len(self.items) > self.limits["max_items"]:
+            self.heavy.append(round(self.t, 2))
+
+    def report(self):
+        return {"pass": not self.overlong and not self.heavy,
+                "frames": self.frames,
+                "worst_items": self.worst_items,
+                "worst_frame_s": self.worst_frame,
+                "longest": self.longest,
+                "overlong": sorted(set(self.overlong))[:8],
+                "heavy_frames_s": self.heavy[:8],
+                "limits": dict(self.limits)}
+
+
+TEXT = TextBudget()
 
 
 # --------------------------------------------------------------------------- text helpers
@@ -199,6 +303,7 @@ def text_on(im, xy, s, fnt, color, tracking=0, anchor="ls", alpha=255):
     if alpha <= 0 or s is None or s == "":
         return
     s = str(s)
+    TEXT.add(s)
     tw = tracked_w(fnt, s, tracking)
     padx, pady = 8, 8
     w = int(tw) + 2 * padx + 2
@@ -244,31 +349,6 @@ def kicker(im, xy, text, size=30, color=GRAY, tracking=8, anchor="ls", alpha=255
     return text_on(im, (x, xy[1]), s, f, color, tracking=tracking, anchor=anchor, alpha=int(alpha))
 
 
-def wrap(text, fnt, max_w):
-    lines, cur = [], ""
-    for word in str(text).split():
-        trial = (cur + " " + word).strip()
-        if fnt.getlength(trial) <= max_w or not cur:
-            cur = trial
-        else:
-            lines.append(cur)
-            cur = word
-    if cur:
-        lines.append(cur)
-    return lines
-
-
-def fit_wrap(text, path, size, max_w, max_lines, lo=40):
-    """Largest face <= size whose wrapped block is at most max_lines lines (min `lo`)."""
-    s = int(size)
-    while s > lo:
-        lines = wrap(text, D.font(path, s), max_w)
-        if len(lines) <= max_lines:
-            return s, lines
-        s -= 2
-    return lo, wrap(text, D.font(path, lo), max_w)
-
-
 def tracked_w(fnt, s, tracking=0):
     """Width exactly as D.tracked draws it (per-character, not getlength)."""
     return sum(fnt.getlength(c) for c in s) + tracking * max(0, len(s) - 1)
@@ -278,6 +358,7 @@ def text_tile(text, fnt, color, tracking=0, pad=48, anchor="ls"):
     """Pre-rendered RGBA tile plus the point its `anchor` occupies inside the tile.
     Anchors: ls (left baseline), rs (right baseline), mm (centre)."""
     s = str(text)
+    TEXT.add(s)
     tw = tracked_w(fnt, s, tracking)
     w = int(tw) + 2 * pad
     if anchor[0] == "m":
@@ -429,12 +510,13 @@ class InkCaptions:
     SIZE = CAP_SIZE
     STROKE = 0
 
-    def __init__(self, words, total, max_w=900):
+    def __init__(self, words, total, max_w=900, cuts=None):
         self.words = [dict(w) for w in words]
         self.total = total
         self.max_w = max_w
         fits = lambda txt: D.font(F_TITLE, self.SIZE).getlength(txt) <= max_w
         self.chunks = self._balance(amp_chunk(self.words, max_words=3, max_chars=20, fits=fits), fits)
+        self.chunks = self._split_at_cuts(self.chunks, cuts or [])
         widest = max((self._w(c) for c in self.chunks), default=0.0)
         self.top = CAP_BOTTOM - int(self.SIZE * 0.74)
         self.safe = {"ok": self.top >= 300 and CAP_BOTTOM <= 1632 and widest <= max_w,
@@ -464,6 +546,23 @@ class InkCaptions:
             else:
                 final.append(c)
         return [c for c in final if c]
+
+    def _split_at_cuts(self, chunks, cuts):
+        """A caption never straddles a hard scene cut: the last word before the cut ends the
+        chunk, the first word after it starts the next one."""
+        if not cuts:
+            return chunks
+        out = []
+        for c in chunks:
+            cur = []
+            for w in c:
+                if cur and any(cur[-1]["s"] < cut <= w["s"] for cut in cuts):
+                    out.append(cur)
+                    cur = []
+                cur.append(w)
+            if cur:
+                out.append(cur)
+        return [c for c in out if c]
 
     def report(self):
         return {"events": len(self.chunks), "chunks": len(self.chunks), "overflow": [],
@@ -720,6 +819,8 @@ class FigureRow(_Preset):
         ts = D.fit_size(self.title[0], F_TITLE, 112, 900)
         f = D.font(F_TITLE, ts)
         x = 88
+        for line in self.title:
+            TEXT.add(line)
         D.tracked(d, (x, 312), self.title[0], f, INK, tracking=-3, anchor="ls")
         if len(self.title) > 1:
             w2 = D.tracked(d, (x, 424), self.title[1], f, INK, tracking=-3, anchor="ls")
@@ -785,7 +886,18 @@ class FigureRow(_Preset):
 
 # --------------------------------------------------------------------------- grid_100
 class Grid100(_Preset):
-    """10×10 mini figures, N of them red: '28 in every 100' as a field of people."""
+    """A field of figures on a grid — 10×10 for a rate, 4×7 for one exam room.
+
+    `marked` fills N of them red. `flicker` instead moves one red figure from seat to seat,
+    leaving a short afterimage behind: "one of them may be hiding AI" without ever saying
+    which one.
+
+    Add a `lock` cue and the hop stops there; the ending is a JSON choice. `cull` throws the
+    other figures out one by one and (with `center`) leaves the one alone in the middle of the
+    paper, `isolate_zoom` then pushes the camera in on him without touching the kicker or the
+    caption, `lock_ring` squeezes a ring onto him while the room recedes. Each finishes on
+    paper and one solid red figure, so the cut back to the opening classroom reads as a loop.
+    """
     key = "grid_100"
 
     def __init__(self, r):
@@ -824,20 +936,119 @@ class Grid100(_Preset):
         order = [j * cols + i for j in range(rows) for i in cells if j * cols + i < n]
         return order[:k]
 
+    def _flicker(self, beat):
+        """(seats to hop, seconds per hop, start, lock) — deterministic, so a re-render is the
+        same film. `lock` is None when the beat never stops the figure."""
+        f = beat.p("flicker") or {}
+        n = int(beat.p("count", 100))
+        steps = max(2, int(f.get("steps", 7)))
+        every = float(f.get("every", 0.28))
+        shuffled = list(range(n))
+        random.Random(int(f.get("seed", 7))).shuffle(shuffled)
+        order = shuffled[:steps]
+        t0 = beat.cue("flicker", beat.a + 0.55)
+        lock = beat.cue("lock") if "lock" in (beat.data.get("cues") or {}) else None
+        return order, every, t0, lock
+
+    def _lock_ring(self, beat, u):
+        """Ring geometry at progress u (0 = wide, 1 = closed): a slow, even squeeze."""
+        spec = beat.p("lock_ring") or {}
+        r0 = float(spec.get("from", 268))
+        r1 = float(spec.get("to", 54))
+        k = D.smooth(min(1.0, max(0.0, u)))
+        return r0 + (r1 - r0) * k
+
+    def _cull(self, beat, n, keep, lock, t):
+        """The 27 others go out one by one: {seat: (alpha, scale)} plus the time the room empties.
+
+        `cull` is what the *caught* ending uses: the classroom does not fade, it is emptied,
+        so the last frame is paper and one red figure. Order is seeded, so a re-render is the
+        same film.
+        """
+        spec = beat.p("cull") or {}
+        others = [i for i in range(n) if i != keep]
+        order = list(others)
+        random.Random(int(spec.get("seed", 5))).shuffle(order)
+        dur = max(0.05, float(spec.get("dur", 0.17)))
+        st = float(spec.get("stagger", 0.013))
+        shrink = float(spec.get("shrink", 0.30))
+        state, t_end = {}, lock
+        for j, k in enumerate(order):
+            a = D.ease_out(D.seg(t, lock + j * st, lock + j * st + dur))
+            state[k] = (1.0 - a, 1.0 - shrink * a)
+            t_end = max(t_end, lock + j * st + dur)
+        return state, t_end
+
+    def _isolate_zoom(self, beat, t, t_start, h_ref, feet):
+        """A smooth push-in on the one left alone — `isolate_zoom` in the JSON.
+
+        The multiplier is applied to the figure's *drawn height*, so the sprite is rasterised
+        at its final size (3× oversampled, then LANCZOS) and the pen line stays crisp instead
+        of being stretched from a bitmap. `top` is the highest the head may reach: `to` is
+        clamped against it, so a story can never zoom the character into the kicker or the
+        caption. The push starts on the `zoom` cue when one is written, otherwise once the
+        room has emptied and he has arrived in the middle of the paper.
+        """
+        spec = beat.p("isolate_zoom")
+        if not spec:
+            return 1.0
+        spec = spec if isinstance(spec, dict) else {}
+        f0 = float(spec.get("from", 1.0))
+        to = max(f0, float(spec.get("to", 1.9)))
+        top = float(spec.get("top", 360))
+        if h_ref > 0:
+            to = min(to, max(f0, (feet - top) / h_ref))
+        dur = max(0.15, float(spec.get("dur", 1.1)))
+        t0 = beat.cue("zoom", t_start) + float(spec.get("delay", 0.0))
+        u = D.smooth(D.seg(t, t0, t0 + dur))
+        return f0 + (to - f0) * u
+
+
     def draw(self, im, d, t, beat):
         pos = self._layout(beat)
-        marked = set(self._marked(beat))
+        marked = set() if beat.p("flicker") else set(self._marked(beat))
         cell = pos[0][2] if pos else 64
 
         a_in = D.ease_out(D.seg(t, beat.a - 0.30, beat.a + 0.20))
         tr = beat.cue("reveal", beat.a + 0.55)
         sub_t = beat.cue("sub", tr + 0.35)
 
+        ring = beat.p("lock_ring") or {}
+        cull = beat.p("cull") or {}
+        plan = self._flicker(beat) if beat.p("flicker") else None
+        lock = plan[3] if plan else None
+        caught = lock is not None and t >= lock
+
+        # `lock_ring` ending: the room recedes as the ring squeezes
+        rdur = max(0.2, float(ring.get("dur", 1.15)))
+        ku = D.smooth(min(1.0, max(0.0, (t - lock) / rdur))) if caught and ring else 0.0
+        field_a = a_in * (1.0 - float(ring.get("dim", 0.0)) * ku)
+
         kicker(im, (96, 246), beat.p("kicker", ""), alpha=int(255 * a_in))
 
-        # the field of people — all 100 present, so frame 0 is already a poster
+        # where the one ends up: his seat, or the middle of the empty frame after `cull`
+        hidx, seat = None, None
+        if plan is not None:
+            order, every, t0, _lock = plan
+            t_eff = t if lock is None else min(t, lock)
+            hidx = min(max(0, int((t_eff - t0) // every)), len(order) - 1)
+            if order[hidx] < len(pos):
+                seat = pos[order[hidx]]
+        alive, t_cull_end = ({}, lock or 0.0)
+        if cull and caught and seat is not None:
+            # with a `center` slide the red one leaves his seat, so the seat's own ink figure
+            # has to go too — otherwise an empty student stands next to him
+            keep = -1 if cull.get("center") else order[hidx]
+            alive, t_cull_end = self._cull(beat, len(pos), keep, lock, t)
+
+        # the field of people — all of them present, so frame 0 is already a poster. `cull`
+        # empties the room around the one; `lock_ring.dim` only makes it recede.
         for k, (x, feet, h) in enumerate(pos):
-            put_fig(im, h, INK, False, x, feet, alpha=a_in)
+            a, sc = alive.get(k, (1.0, 1.0))
+            a *= field_a
+            if a <= 0.012:
+                continue
+            put_fig(im, h * sc, INK, False, x, feet, alpha=a)
 
         # the marked ones fill red, one after another (0.035 s stagger). The red silhouette
         # is drawn a touch larger than the ink line so it covers the pen stroke underneath.
@@ -852,6 +1063,49 @@ class Grid100(_Preset):
             x, feet, h = pos[k]
             put_fig(im, h * (1.26 - 0.18 * u), RED, True, x, feet, alpha=u)
             mark_a.append(k)
+
+        # one red figure that will not stay put: it hops seat to seat, afterimages trailing —
+        # until the `lock` cue, when it stops, the room empties and the camera comes in on him
+        if plan is not None and seat is not None:
+            order, every, t0, _lock = plan
+            idx = hidx
+            fade = 1.0 if not caught else max(0.0, 1.0 - (t - lock) / 0.40)
+            for back, ghost in ((2, 0.10 * fade), (1, 0.18 * fade)):
+                j = idx - back
+                if j < 0 or order[j] >= len(pos) or ghost <= 0.01:
+                    continue
+                x, feet, h = pos[order[j]]
+                put_fig(im, h, RED, True, x, feet, alpha=ghost)
+
+            x, feet, h = seat
+            u = D.ease_out(D.seg(t, t0 + idx * every, t0 + idx * every + 0.16))
+            h *= 1.12 - 0.12 * u
+            t_settled = t_cull_end
+            if cull and caught:
+                c = cull.get("center") or {}
+                cx = float(c.get("x", 540))
+                cy = float(c.get("y", 1240))
+                sc = float(c.get("scale", 3.8))
+                slide = float(cull.get("slide", 0.5))
+                s = D.smooth(D.seg(t, t_cull_end, t_cull_end + slide))
+                x, feet = D.lerp(x, cx, s), D.lerp(feet, cy, s)
+                h *= 1.0 + (sc - 1.0) * s
+                t_settled = t_cull_end + slide
+            # the ending push-in: the figure is redrawn larger, so the line stays crisp
+            h *= self._isolate_zoom(beat, t, t_settled, h, feet)
+            put_fig(im, h, RED, True, x, feet, alpha=max(0.5, u))
+            if caught and ring:
+                r = self._lock_ring(beat, (t - lock) / rdur)
+                lw = int(ring.get("width", 3))
+                a = int(255 * float(ring.get("alpha", 1.0)))
+                cyy = feet - h * 0.46
+                d.ellipse([x - r, cyy - r * 1.42, x + r, cyy + r * 1.42],
+                          outline=RED + (a,), width=lw)
+            elif not caught:
+                rx, ry = h * 0.40, h * 0.58 * (0.86 + 0.14 * u)
+                lw = max(2, int(3 * h / 100))
+                cyy = feet - h * 0.46
+                d.ellipse([x - rx, cyy - ry, x + rx, cyy + ry], outline=RED + (255,), width=lw)
 
         # a ring marks the single red cell (only when it is genuinely one)
         if len(marked) == 1 and mark_a:
@@ -878,147 +1132,35 @@ class Grid100(_Preset):
 
     def sfx(self, trk, beat):
         tr = beat.cue("reveal", beat.a + 0.55)
+        if beat.p("flicker"):
+            order, every, t0, lock = self._flicker(beat)
+            for i in range(len(order)):
+                tt = t0 + i * every
+                if lock is not None and tt >= lock:
+                    break
+                trk.put(snd.tick(1300 + 90 * (i % 4), 0.04, seed=200 + i), tt, -30, f"hop{i}")
+            if lock is not None:
+                trk.put(snd.thump(48, 0.75, click=0.35, seed=211), lock, -18, "lock")
+                dur = max(0.2, float((beat.p("lock_ring") or {}).get("dur", 1.15)))
+                trk.put(snd.whoosh_down(max(0.4, dur)), lock + 0.05, -27, "ring")
+                cull = beat.p("cull") or {}
+                if cull:                 # the room empties, then the camera comes in
+                    _, t_cull_end = self._cull(beat, int(beat.p("count", 100)), -1, lock, lock)
+                    slide = float(cull.get("slide", 0.5)) if cull.get("center") else 0.0
+                    trk.put(snd.puff(0.5, seed=217), lock + 0.08, -26, "cull")
+                    z = beat.p("isolate_zoom") or {}
+                    z = z if isinstance(z, dict) else {}
+                    zdur = max(0.2, float(z.get("dur", 1.1)))
+                    tz = beat.cue("zoom", t_cull_end + slide) + float(z.get("delay", 0.0))
+                    trk.put(snd.whoosh_up(min(0.9, zdur)), tz, -30, "zoom")
+                    trk.put(snd.ping(660, 0.5, seed=219), tz + zdur * 0.9, -32, "settle")
+            return
         m = self._marked(beat)
         for i, k in enumerate(sorted(m)[:8]):
             trk.put(snd.tick(1500 + 130 * i, 0.05, seed=120 + i), tr + 0.035 * i, -26, f"mark{i}")
         trk.put(snd.thump(50, 0.5, click=0.30, seed=131), tr, -18, "number")
         if beat.p("sub"):
             trk.put(snd.ping(1180, 0.45, seed=132), beat.cue("sub", tr + 0.35), -28, "label")
-
-
-# --------------------------------------------------------------------------- quiz_minimal
-class QuizMinimal(_Preset):
-    """Question in the caption slot + three borderless choices + 3 s ring + red snap."""
-    key = "quiz_minimal"
-    suppress_caption = True
-
-    Q_X = 92
-    Q_MAX_W = 900
-    Q_SIZE = 86
-    Q_BASE = 470
-    Q_LEAD = 100
-    RING = (944, 262, 54)
-    ROW_Y0 = 880
-    ROW_STEP = 190
-
-    def __init__(self, r):
-        super().__init__(r)
-        self._cache = {}
-
-    def _q(self, beat):
-        key = id(beat)
-        if key not in self._cache:
-            size, lines = fit_wrap(beat.data["text"], F_TITLE, int(beat.p("question_size", self.Q_SIZE)),
-                                   self.Q_MAX_W, 3, lo=54)
-            self._cache[key] = (size, lines)
-        return self._cache[key]
-
-    def _timing(self, beat):
-        """Countdown window: starts when the question finishes, always ends inside the beat."""
-        cd = float(beat.p("countdown", 3.0))
-        end = beat.b - 0.18
-        t0 = beat.cue("count", beat.audio_end + 0.15)
-        if t0 > end - 0.7:
-            t0 = max(beat.a, end - 0.7)
-        return t0, max(t0 + 0.6, min(t0 + cd, end))
-
-    def _words_xy(self, beat, size, lines):
-        """Word -> (x, baseline) for the karaoke highlight."""
-        f = D.font(F_TITLE, size)
-        out = []
-        k = 0
-        for li, line in enumerate(lines):
-            x = self.Q_X
-            base = self.Q_BASE + li * self.Q_LEAD
-            for w in line.split():
-                out.append((k, w, x, base, f.getlength(w)))
-                x += f.getlength(w) + f.getlength(" ")
-                k += 1
-        return out
-
-    def draw(self, im, d, t, beat):
-        size, lines = self._q(beat)
-        fq = D.font(F_TITLE, size)
-        kicker(im, (96, 250), beat.p("kicker", "QUIZ"))
-
-        # ---- question: the narration is the question, so it replaces the caption
-        act = None
-        for w in beat.words:
-            if w["s"] - 0.02 <= t <= w["e"] + 0.02:
-                act = w["w"].lower().strip(".,?!")
-                break
-        for k, w, x, base, wd in self._words_xy(beat, size, lines):
-            on = act is not None and w.lower().strip(".,?!") == act
-            d.text((x, base), w, font=fq, fill=(RED if on else INK), anchor="ls")
-
-        # ---- three borderless choices: thin circle + letter + text
-        ch = beat.p("choices") or []
-        ans_i = int(beat.p("answer", 0))
-        t_opt = beat.cue("options", beat.a + 0.25)
-        t0, t_ans = self._timing(beat)
-        fo = D.font(F_LABEL, 64)
-        fl = D.font(F_TITLE, 44)
-        for i, c in enumerate(ch):
-            u = D.ease_out(D.seg(t, t_opt + 0.12 * i, t_opt + 0.12 * i + 0.22))
-            if u <= 0:
-                continue
-            cy = self.ROW_Y0 + i * self.ROW_STEP
-            cx, rr = 158, 54
-            dy = (1 - u) * 12
-            correct = i == ans_i and t >= t_ans
-            if correct:
-                pop = 1.0 + 0.10 * (1 - D.back_out(D.seg(t, t_ans, t_ans + 0.22)))
-                d.ellipse([cx - rr * pop, cy - rr * pop + dy, cx + rr * pop, cy + rr * pop + dy],
-                          fill=RED + (255,))
-                text_on(im, (cx, cy + 3 + dy), c.get("letter", "ABC"[i]), fl, BG,
-                        anchor="mm")
-                col = RED
-            else:
-                d.ellipse([cx - rr, cy - rr + dy, cx + rr, cy + rr + dy],
-                          outline=INK + (int(255 * u),), width=4)
-                text_on(im, (cx, cy + 3 + dy), c.get("letter", "ABC"[i]), fl, INK,
-                        anchor="mm", alpha=int(255 * u))
-                col = INK
-            size_o, _ = fit_wrap(c["text"], F_TITLE, 58, 620, 1, lo=38)
-            fo = D.font(F_TITLE, size_o)
-            txt = c["text"]
-            text_on(im, (272, cy + 4 + dy), txt, fo, col, anchor="lm", alpha=int(255 * u))
-            if correct:
-                tw = fo.getlength(txt)
-                d.line([(272, cy + 52), (272 + tw, cy + 52)], fill=RED + (255,), width=5)
-                tx = 272 + tw + 34
-                d.line([(tx, cy - 6), (tx + 16, cy + 14)], fill=RED + (255,), width=7)
-                d.line([(tx + 16, cy + 14), (tx + 46, cy - 30)], fill=RED + (255,), width=7)
-
-        # ---- countdown ring, top right
-        if t0 - 0.25 <= t < t_ans:
-            cxx, cyy, r = self.RING
-            d.arc([cxx - r, cyy - r, cxx + r, cyy + r], 0, 360, fill=HAIR + (255,), width=4)
-            span = max(0.8, t_ans - t0)
-            u = D.clamp((t - t0) / span)
-            if u > 0:
-                d.arc([cxx - r, cyy - r, cxx + r, cyy + r], -90, -90 + 360 * (1 - u),
-                      fill=RED + (255,), width=4)
-            left = max(0, int(round((1 - u) * span if t >= t0 else span)))
-            if t >= t0 - 0.25 and left > 0:
-                d.text((cxx, cyy + 2), str(left), font=D.font(F_TITLE, 54), fill=INK + (255,),
-                       anchor="mm")
-        elif t < t0 - 0.25:
-            cxx, cyy, r = self.RING
-            kicker(im, (cxx, cyy - 12), beat.p("ring_label", ""), size=22, tracking=6,
-                   anchor="mm")
-
-    def sfx(self, trk, beat):
-        t_opt = beat.cue("options", beat.a + 0.25)
-        for i in range(len(beat.p("choices") or [])):
-            trk.put(snd.tick(1250 + 180 * i, 0.05, seed=140 + i), t_opt + 0.12 * i, -28, f"opt{i}")
-        t0, t_ans = self._timing(beat)
-        span = max(0.8, t_ans - t0)
-        for k in range(3):
-            trk.put(snd.tick(1150 + 260 * k, 0.05, seed=60 + k), t0 + span * k / 3.0, -26,
-                    f"count{k}")
-        trk.put(snd.slam(0.7), t_ans + 0.02, -25, "answer")
-        trk.put(snd.bell(784, 1.1), t_ans + 0.10, -30, "chime")
 
 
 # --------------------------------------------------------------------------- bar_compare
@@ -1079,17 +1221,31 @@ class BarCompare(_Preset):
 
 # --------------------------------------------------------------------------- split_vs
 class SplitVs(_Preset):
-    """Top half vs bottom half, dashed divider, a big number and a small field of people each."""
+    """Top half against bottom half, and how the two halves relate is a JSON choice.
+
+    `relation: "compare"` (default) is the quiet version: two numbers, a small VS on the
+    divider, nothing else moves. `relation: "oppose"` is the confrontation: a big VS in the
+    divider gap and thin dashed lines climbing from the lower group onto the one above, so
+    who is hunting whom is legible before the beat's first word. Both work for any topic —
+    the preset only knows "a group here, a group there".
+    """
     key = "split_vs"
 
-    # y budget: 240..820 top half · 850 divider · 910..1450 bottom half · caption 1517
-    TOP_Y, BOT_Y, DIV_Y = 240, 910, 852
+    # y budget: 240..820 top half · 832 divider · 910..1450 bottom half · caption 1517
+    TOP_Y, BOT_Y, DIV_Y = 240, 910, 832
     NUM_DY, LAB_DY, FIG_DY = 200, 256, 530
+    VS_SIZE = {"compare": 26, "oppose": 72}
+
+    def _rel(self, beat):
+        rel = str(beat.p("relation", "compare")).lower()
+        return rel if rel in self.VS_SIZE else "compare"
 
     def _half(self, im, d, t, spec, y, cue, num_cue=None):
+        """Draw one half; return the little figures it placed as (x, feet, height, red)."""
+        placed = []
         u = D.ease_out(D.seg(t, cue, cue + 0.24))
         if u <= 0:
-            return
+            return placed
         kicker(im, (96, y), spec.get("kicker", ""), size=30, tracking=8, alpha=int(255 * u))
         nu = D.ease_out(D.seg(t, cue if num_cue is None else num_cue,
                               (cue if num_cue is None else num_cue) + 0.24))
@@ -1108,34 +1264,82 @@ class SplitVs(_Preset):
             h = float(spec.get("fig_height", 190))
             feet = y + self.FIG_DY
             pitch = float(spec.get("pitch", 96))
+            x0 = float(spec.get("x0", 540))
             for k in range(figs):
-                x = 540 + (k - (figs - 1) / 2.0) * pitch
+                x = x0 + (k - (figs - 1) / 2.0) * pitch
                 red = k < nred
                 put_fig(im, h, RED if red else INK, red, x, feet, alpha=u)
+                placed.append((x, feet, h, red))
+        return placed
+
+    def _chase_spec(self, beat):
+        """The arrow layer is on for `relation: oppose` unless `chase: false`; its geometry is
+        overridable field by field when the beat passes an object."""
+        c = beat.p("chase")
+        if c is False or (c is None and self._rel(beat) != "oppose"):
+            return None
+        return c if isinstance(c, dict) else {}
+
+    def _chase(self, d, t, beat, top, bottom):
+        """Thin dashed lines from each lower figure up onto the red one above: the hunt."""
+        spec = self._chase_spec(beat)
+        targets = [f for f in top if f[3]] or top
+        hunters = [f for f in bottom if not f[3]] or bottom
+        if spec is None or not targets or not hunters:
+            return
+        col = RED if str(spec.get("color", "ink")).lower() == "red" else INK
+        t0 = beat.cue("chase", beat.a + 0.30)
+        u = D.ease_out(D.seg(t, t0, t0 + float(spec.get("draw", 0.42))))
+        if u <= 0:
+            return
+        width = int(spec.get("width", 2))
+        tx0, tfeet, th, _ = targets[0]
+        ty = tfeet - float(spec.get("gap", 26))
+        step = float(spec.get("spread", 140))
+        for i, (x, feet, h, _red) in enumerate(hunters):
+            sx, sy = x, feet - h + 12
+            tx = tx0 + (i - (len(hunters) - 1) / 2.0) * step
+            ex, ey = sx + (tx - sx) * u, sy + (ty - sy) * u
+            dashed_line(d, (sx, sy), (ex, ey), col, width=width, dash=10, gap=9,
+                        alpha=int(225 * u))
+            if u > 0.86:                      # head at the top pointing at the red one
+                arrow_head(d, (ex, ey), (tx - sx, ty - sy), col,
+                           size=int(spec.get("head", 13)), width=width,
+                           alpha=int(225 * min(1.0, (u - 0.86) / 0.10)))
 
     def draw(self, im, d, t, beat):
         top, bot = beat.p("top") or {}, beat.p("bottom") or {}
         t_top = beat.cue("top", beat.a - 0.20)
         t_bot = beat.cue("bottom", beat.a + 0.35)
-        self._half(im, d, t, top, self.TOP_Y, t_top, beat.cue("top_number", t_top))
-        self._half(im, d, t, bot, self.BOT_Y, t_bot, beat.cue("bottom_number", t_bot))
+        top_figs = self._half(im, d, t, top, self.TOP_Y, t_top, beat.cue("top_number", t_top))
+        bot_figs = self._half(im, d, t, bot, self.BOT_Y, t_bot, beat.cue("bottom_number", t_bot))
+        self._chase(d, t, beat, top_figs, bot_figs)
 
         t_div = beat.cue("divider", t_bot - 0.04)
         u = D.ease_out(D.seg(t, t_div, t_div + 0.35))
         if u > 0:
             y = self.DIV_Y
-            dashed_line(d, (96, y), (470, y), GRAY, width=2, dash=14, gap=12, alpha=int(200 * u))
-            dashed_line(d, (610, y), (984, y), GRAY, width=2, dash=14, gap=12, alpha=int(200 * u))
-            kicker(im, (540, y + 8), beat.p("divider_label", "VS"), size=20, tracking=4,
-                   anchor="ms", alpha=int(220 * u))
+            label = str(beat.p("divider_label", "VS")).upper()
+            size = int(beat.p("vs_size", self.VS_SIZE[self._rel(beat)]))
+            f = D.font(F_TITLE, size)
+            tw = tracked_w(f, label, -2 if size > 40 else 4)
+            gap = tw / 2.0 + 44
+            dashed_line(d, (96, y), (540 - gap, y), GRAY, width=2, dash=14, gap=12,
+                        alpha=int(200 * u))
+            dashed_line(d, (540 + gap, y), (984, y), GRAY, width=2, dash=14, gap=12,
+                        alpha=int(200 * u))
+            text_on(im, (540, y), label, f, INK, tracking=-2 if size > 40 else 4,
+                    anchor="mm", alpha=int(255 * u))
 
     def sfx(self, trk, beat):
         trk.put(snd.whoosh_down(0.5), beat.cue("top", beat.a - 0.20), -28, "top-in")
         trk.put(snd.thump(56, 0.45, click=0.3, seed=170), beat.cue("bottom", beat.a + 0.60),
                 -20, "bottom")
+        if beat.p("chase") is not False and self._rel(beat) == "oppose":
+            trk.put(snd.whoosh_up(0.45), beat.cue("chase", beat.a + 0.30), -29, "chase")
 
 
-PRESET_CLASSES = {c.key: c for c in (FigureRow, Grid100, QuizMinimal, BarCompare, SplitVs)}
+PRESET_CLASSES = {c.key: c for c in (FigureRow, Grid100, BarCompare, SplitVs)}
 
 
 # --------------------------------------------------------------------------- renderer
@@ -1166,18 +1370,22 @@ class Renderer:
     def frame(self, t):
         im = self.bg.copy().convert("RGBA")
         d = ImageDraw.Draw(im)
+        TEXT.begin_frame(t)
         beat = self.beat_at(t)
         preset = self.presets[beat.scene]
         preset.draw(im, d, t, beat)
         if not preset.suppress_caption:
             self.caps.draw(im, t)
+        TEXT.end_frame()
         # Text and labels that fade are composited through tiles (text_on) before this, so
         # flattened colour is already correct; sprites/tiles blend into the paper exactly.
         return im.convert("RGB")
 
     def frames(self):
+        TEXT.reset()
         for i in range(self.nf):
             yield self.frame(i / 30.0).tobytes()
+        self.text_qc = TEXT.report()
 
 
 # --------------------------------------------------------------------------- format
@@ -1211,9 +1419,6 @@ class MinimalIcon:
         for b in self.story["beats"]:
             d = {"text": b["text"]}
             hold = float(b.get("hold") or 0.0)
-            if b["scene"] == "quiz_minimal":
-                cd = float(b.get("countdown", 3.0))
-                hold = max(hold, cd + 0.95 - self.pads["gap"] / 2.0)
             if hold > 0:
                 d["hold"] = round(hold, 3)
             out.append(d)

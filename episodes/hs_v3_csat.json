@@ -1,60 +1,160 @@
 {
   "version": 2,
-  "id": "csat_electronics",
+  "id": "csat_ai_glasses",
   "out_name": "hs_v3_csat_pilot.mp4",
   "voice": "en-US-AndrewMultilingualNeural",
   "rate": "+8%",
-  "dur_range": [18.0, 25.0],
-  "pads": {"lead": 0.25, "gap": 0.36, "tail": 0.62},
-  "encode": {"crf": 18, "preset": "medium", "noise": 0.9},
-  "source_note": "Education Ministry data submitted to the National Assembly education committee, 2022-2026 CSAT (Newsis 2026-09-16); CSAT device rule (korea.kr 2025-11-04, sen.go.kr notice); smart glasses at TOEIC, May 2026 (Hankyoreh 2026-07-15). 113+107+60+40+26+2 = 348 banned devices.",
+  "dur_range": [
+    16.0,
+    21.0
+  ],
+  "pads": {
+    "lead": 0.25,
+    "gap": 0.36,
+    "tail": 0.7
+  },
+  "encode": {
+    "crf": 18,
+    "preset": "medium",
+    "noise": 0.9
+  },
+  "source_note": "2027 CSAT, held 2026-11-19: 1,312 test centres, 551,864 candidates, max 28 candidates per room (4x7 seats) with 2 proctors (3 in the inquiry period), corridor proctors carry handheld metal detectors - KICE plan as reported by Asia Economy 2026-11-18 (ajunews.com/view/20261118154406721). 11/17 measures: all devices banned, glasses placed on the desk and inspected before period 1 and every period, buttons stickered, 8,400 extra staff on top of ~75,000 proctors (1,800 smart-device staff + 6,600 corridor), emergency alert to find hidden phones - PM Han Seong-suk address 2026-11-17 (korea.kr briefing 156789631; yna.co.kr AKR20261117126651001). Wearing/using a smart device = exam void + next-year eligibility barred; simple possession = exam void - Ministry of Education fact-check 2026-11-06 (moe.go.kr 107580) and sen.go.kr CSAT notice. AI glasses look like ordinary spectacles and are hard to tell by eye; 2 cases caught at TOEIC on 2026-05-10 and 05-31, 4-year ban - Yonhap 2026-06-10 (AKR20260610051100530). No AI-glasses case at the CSAT yet - Ministry data to the National Assembly, Newsis 2026-09-16 (NISX20260915_0003790527).",
   "beats": [
     {
       "scene": "grid_100",
-      "text": "In South Korea's entrance exam, 28 of every 100 cheating cases were electronic devices.",
-      "kicker": "KOREA'S COLLEGE ENTRANCE EXAM · 5 YEARS",
+      "text": "Up to twenty-eight students sit down in one Korean exam room.",
+      "kicker": "KOREA'S CSAT · TODAY",
       "number": "28",
-      "sub": "OF EVERY 100 CHEATING CASES",
-      "count": 100,
-      "marked": 28,
-      "cues": {"reveal": {"at": "28", "offset": -0.04}, "sub": {"at": "100", "offset": 0.12}}
+      "sub": "ONE CLASSROOM",
+      "count": 28,
+      "cols": 4,
+      "pitch": 212,
+      "row_pitch": 112,
+      "cell": 100,
+      "y0": 770,
+      "number_size": 210,
+      "marked": 0,
+      "cues": {
+        "reveal": {
+          "at": "Twenty-eight",
+          "offset": 0.05
+        },
+        "sub": {
+          "at": "room",
+          "offset": 0.05
+        }
+      }
     },
     {
-      "scene": "quiz_minimal",
-      "text": "Your phone is in your bag at the exam. What happens?",
-      "kicker": "QUIZ · KOREA'S EXAM",
-      "countdown": 3.0,
-      "choices": [
-        {"letter": "A", "text": "A warning"},
-        {"letter": "B", "text": "That paper is void"},
-        {"letter": "C", "text": "The whole exam is void"}
-      ],
-      "answer": 2,
-      "cues": {"options": {"offset": 0.18}}
-    },
-    {
-      "scene": "bar_compare",
-      "text": "Five years, 1,229 cheating cases. Every one was voided.",
-      "kicker": "KOREA'S CSAT · 5 EXAMS",
-      "emphasis": "1,229",
-      "emphasis_sub": "5 YEARS · ALL VOID",
-      "rows": [
-        {"label": "479", "value": 479, "note": "AFTER THE BELL"},
-        {"label": "348", "value": 348, "note": "NOT HANDED IN", "color": "red"},
-        {"label": "286", "value": 286, "note": "SECTION 4 RULE"}
-      ],
-      "cues": {"emphasis": {"at": "1,229", "offset": -0.05}, "bar0": {"offset": 0.30}}
+      "scene": "grid_100",
+      "text": "One of them may be cheating with AI hidden in ordinary glasses.",
+      "kicker": "ONE OF 28",
+      "count": 28,
+      "cols": 4,
+      "pitch": 212,
+      "row_pitch": 112,
+      "cell": 100,
+      "y0": 770,
+      "flicker": {
+        "steps": 8,
+        "every": 0.26,
+        "seed": 11
+      },
+      "cues": {
+        "flicker": {
+          "at": "One",
+          "offset": 0.2
+        }
+      }
     },
     {
       "scene": "split_vs",
-      "text": "Smart glasses: two caught at a TOEIC. Zero at the CSAT.",
-      "top": {"kicker": "MAY 2026 · TOEIC TEST", "number": "2", "label": "SMART GLASSES CAUGHT",
-              "figures": 2, "red": 2, "pitch": 110},
-      "bottom": {"kicker": "2022-2026 · KOREA'S CSAT", "number": "0",
-                 "label": "SMART GLASSES CAUGHT", "color": "red", "figures": 10, "red": 0,
-                 "pitch": 78},
+      "text": "One hidden pair, two proctors. Eight thousand four hundred more nationwide.",
+      "relation": "oppose",
+      "top": {
+        "number": "1",
+        "label": "HIDDEN AI PAIR",
+        "color": "red",
+        "figures": 1,
+        "red": 1,
+        "fig_height": 230
+      },
+      "bottom": {
+        "number": "2",
+        "label": "PROCTORS",
+        "color": "ink",
+        "figures": 2,
+        "red": 0,
+        "pitch": 300,
+        "x0": 540,
+        "fig_height": 230
+      },
+      "chase": {
+        "color": "ink",
+        "spread": 118,
+        "gap": 26,
+        "draw": 0.42
+      },
       "divider_label": "VS",
-      "cues": {"bottom": {"offset": 0.40}, "bottom_number": {"at": "Zero", "offset": -0.08}}
+      "cues": {
+        "bottom": {
+          "at": "two",
+          "offset": -0.12
+        },
+        "bottom_number": {
+          "at": "two",
+          "offset": -0.04
+        },
+        "chase": {
+          "at": "two",
+          "offset": 0.16
+        }
+      }
+    },
+    {
+      "scene": "grid_100",
+      "text": "One caught pair voids everything. Eventually, caught.",
+      "kicker": "ONE OF 28",
+      "count": 28,
+      "cols": 4,
+      "pitch": 212,
+      "row_pitch": 112,
+      "cell": 100,
+      "y0": 770,
+      "hold": 0.8,
+      "flicker": {
+        "steps": 7,
+        "every": 0.24,
+        "seed": 23
+      },
+      "cues": {
+        "flicker": {
+          "at": "One",
+          "offset": 0.18
+        },
+        "lock": {
+          "at": "Eventually",
+          "offset": -0.55
+        }
+      },
+      "cull": {
+        "dur": 0.17,
+        "stagger": 0.011,
+        "seed": 5,
+        "shrink": 0.3,
+        "center": {
+          "x": 540,
+          "y": 1240,
+          "scale": 3.8
+        },
+        "slide": 0.32
+      },
+      "isolate_zoom": {
+        "to": 1.8,
+        "dur": 0.9,
+        "delay": -0.1,
+        "top": 380
+      }
     }
   ]
 }

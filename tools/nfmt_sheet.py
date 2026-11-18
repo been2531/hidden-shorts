@@ -65,8 +65,8 @@ def sheet(path, dest, times, thumbs=280, cols=4):
     return dest
 
 
-def strip(path, dest, until=3.5, step=0.5, thumbs=300):
-    times = [round(step * i, 3) for i in range(int(until / step) + 1)]
+def strip(path, dest, until=3.5, step=0.5, thumbs=300, start=0.0, title=None):
+    times = [round(start + step * i, 3) for i in range(int(max(0.0, until - start) / step) + 1)]
     ims, ts = grab(path, times)
     W, H = ims[0].size
     tw = thumbs
@@ -74,8 +74,8 @@ def strip(path, dest, until=3.5, step=0.5, thumbs=300):
     pad, head = 12, 66
     img = Image.new("RGB", (len(ims) * (tw + pad) + pad, head + th + 34 + pad), (18, 18, 20))
     d = ImageDraw.Draw(img)
-    d.text((pad, 14), f"{Path(path).stem} — opening strip, every {step:g}s", font=TITLE,
-           fill=(248, 246, 240))
+    d.text((pad, 14), title or f"{Path(path).stem} — strip from {start:g}s, every {step:g}s",
+           font=TITLE, fill=(248, 246, 240))
     for k, (t, im) in enumerate(zip(ts, ims)):
         x = pad + k * (tw + pad)
         img.paste(im.resize((tw, th), Image.LANCZOS), (x, head))
@@ -93,6 +93,10 @@ def main():
     ap.add_argument("--cuts", type=int, default=12)
     ap.add_argument("--strip", type=float, default=3.5)
     ap.add_argument("--step", type=float, default=0.5)
+    ap.add_argument("--strip-from", type=float, default=0.0,
+                    help="start of the strip (default 0.0 = the opening)")
+    ap.add_argument("--end-strip", type=float, default=None,
+                    help="also write <out>_end_strip.png from this second to the end of the file")
     a = ap.parse_args()
 
     if a.times:
@@ -104,8 +108,16 @@ def main():
         times = [round(0.3 + (dur - 0.7) * i / (n - 1), 2) for i in range(n)]
     out = Path(a.out)
     sheet(a.mp4, out, times)
-    strip(a.mp4, out.with_name(out.stem + "_strip" + out.suffix), until=a.strip, step=a.step)
+    strip(a.mp4, out.with_name(out.stem + "_strip" + out.suffix), until=a.strip, step=a.step,
+          start=a.strip_from)
     print("wrote", out, "and", out.with_name(out.stem + "_strip" + out.suffix))
+    if a.end_strip is not None:
+        with av.open(a.mp4) as c:
+            dur = float(c.duration or 0) / 1e6
+        end = out.with_name(out.stem + "_end_strip" + out.suffix)
+        strip(a.mp4, end, start=a.end_strip, until=max(a.end_strip, dur - 0.04), step=a.step,
+              title=f"{Path(a.mp4).stem} — ending strip from {a.end_strip:g}s, every {a.step:g}s")
+        print("wrote", end)
 
 
 if __name__ == "__main__":

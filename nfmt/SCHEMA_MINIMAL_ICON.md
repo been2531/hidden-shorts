@@ -12,6 +12,20 @@ Without `--story` the built-in episode (`The Bystander Effect`) renders exactly 
 
 ---
 
+## 0. How a 3호 episode is planned (the order matters)
+
+1. **Facts.** Every number comes from a source and goes into `source_note`. No fact, no beat.
+2. **Visual motion.** Decide what *moves* on screen before writing a line: who counts, what
+   snaps red, what closes in. Motion is the preset's job, and it must be readable in ~0.2 s —
+   whatever stands for a number is drawn as that many things (`figures: 2` = two people), and
+   one canvas element means one thing.
+3. **Minimal text.** Only then write the words: a number, a 1–3 word label, and the spoken
+   sentence in `text` (which becomes the bottom caption). The canvas is never a paragraph.
+
+A beat that violates the order reads as a slide; a beat that follows it reads as a film.
+
+---
+
 ## 1. Art direction (not negotiable)
 
 | | |
@@ -20,12 +34,18 @@ Without `--story` the built-in episode (`The Bystander Effect`) renders exactly 
 | Ink | `#141414` |
 | Grey (labels) | `#9A9A93` |
 | Red (the only accent) | `#E63946` |
-| Type | Poppins ExtraBold (numbers / questions), Poppins Bold (tracked labels) |
+| Type | Poppins ExtraBold (numbers), Poppins Bold (tracked labels) |
 | Frame | 1080×1920, 30 fps, caption block bottom at y=1560 |
 
 No photos, no neon, no glow, no dark boxes, no gradients, no more than one red element
-per moment. If a beat needs a new shape, use the figure sprite (`_fig`), thin rules
-(2–4 px), circles (54 px) or dashed lines — nothing else.
+per moment — and the white space is part of the design: a frame that is crowded is wrong even
+when every check passes. If a beat needs a new shape, use the figure sprite (`_fig`), thin
+rules (2–4 px), circles, dashed lines or a flat red oval — nothing else.
+
+**Text on the canvas is a number and a 1–3 word label.** No sentences, no explanation blocks:
+the explanation is the `edge-tts` voice plus the 1–3 word caption at the bottom. Labels are
+capped at 4 words / 30 characters and validated before a single TTS call; the drawn text is
+counted on every frame and reported as `text_qc` in `build_log.json`.
 
 ---
 
@@ -34,12 +54,12 @@ per moment. If a beat needs a new shape, use the figure sprite (`_fig`), thin ru
 ```jsonc
 {
   "version": 2,
-  "id": "csat_electronics",            // short slug; used for the run folder
+  "id": "csat_ai_glasses",             // short slug; used for the run folder
   "out_name": "hs_v3_csat_pilot.mp4",  // deliverable file name
   "voice": "en-US-AndrewMultilingualNeural",   // optional (default: that voice)
   "rate": "+8%",                       // optional (default +8%)
-  "dur_range": [18.0, 25.0],           // QA duration window, seconds
-  "pads": {"lead": 0.25, "gap": 0.36, "tail": 0.62},   // silence around each line
+  "dur_range": [16.0, 21.0],           // QA duration window, seconds
+  "pads": {"lead": 0.25, "gap": 0.36, "tail": 0.70},   // silence around each line
   "encode": {"crf": 18, "preset": "medium", "noise": 0.9},
   "source_note": "where every number comes from (not rendered)",
   "beats": [ ... ]                     // 1-14 beats, in narration order
@@ -54,11 +74,11 @@ the way it should be read aloud: short, plain, one idea per line.
 ## 3. Beats
 
 ```jsonc
-{"scene": "grid_100", "text": "In South Korea's entrance exam, 28 of every 100 cheating cases were electronic devices.", ...}
+{"scene": "grid_100", "text": "Up to twenty-eight students sit down in one Korean exam room.", ...}
 ```
 
-`scene` is one of the five presets. All five can appear in one episode; a hard cut between
-them is the intended transition.
+`scene` is one of the four presets. Several can appear in one episode; a hard cut between
+them is the intended transition, and a caption never straddles a cut.
 
 Timing: every beat's words come from edge-tts `WordBoundary`, so a cue written as
 `{"at": "28"}` lands **on that word**. `{"offset": 0.4}` (inside a beat) is relative to the
@@ -67,8 +87,8 @@ beat start; at the top level `{"beat": 2, "offset": 0.2}` is relative to beat 2'
 ### 3.1 `figure_row` — one row of people (whole episode)
 
 A continuous choreography across the whole video: the row ticks in, the crowd leaves, one
-steps forward, four join, the crowd returns. It is **one preset for the entire episode** —
-do not mix it with other presets.
+steps forward, four join, the crowd returns. It is **one preset for the entire episode** — do
+not mix it with other presets.
 
 ```jsonc
 "title": ["The Bystander", "Effect"],     // 1-2 lines top-left, optional
@@ -82,111 +102,159 @@ do not mix it with other presets.
   "in":     {"beat": 0, "offset": -0.85},
   "victim": {"beat": 0, "offset": -0.50},
   "impact": {"at": "collapses", "offset": -0.02},
-  "push":   {"beat": 1, "offset": -0.05},
-  "pulse":  {"at": "moves", "offset": -0.10},
-  "out":    {"beat": 2, "offset": -0.30},
-  "one":    {"beat": 2, "offset": -0.10},
-  "n1":     {"at": "eighty", "offset": 0.02},
-  "n2":     {"at": "four", "offset": 0.02},
-  "swap":   {"at": "thirty", "offset": 0.02},
-  "back":   {"beat": 4, "offset": 0.22},
-  "cite":   {"beat": 4, "offset": 0.95},
-  "last":   {"at": "quieter", "offset": -0.05}
+  …
 }
 ```
 `numbers` is 1–2 entries: the first shows at `n1`, the second replaces it at `swap`.
 
-### 3.2 `grid_100` — N of 100
+### 3.2 `grid_100` — a field of figures (10×10 for a rate, 4×7 for one room)
 
-A 10×10 field of the same figure, all present at frame 0. At `reveal` the marked cells fill
-red one after another (35 ms apart) while the big number lands on the same word.
+Any `count` × `cols` grid. Three motions, all data:
+
+| field | what it does |
+|---|---|
+| `marked` | fills N of them red, one after another (35 ms apart); the big number lands on its word |
+| `flicker` | **one** red figure hops seat to seat, afterimages trailing — the viewer can never say which one |
+| `flicker` + `lock` cue + `cull` + `isolate_zoom` | the hop stops, the other 27 are thrown out one by one, the one slides to the middle of the empty frame, and the camera pushes in on him |
+| `flicker` + `lock` cue + `lock_ring` | the hop stops and a red ring starts wide and closes onto that one while the room recedes |
 
 ```jsonc
+// the hook: one exam room
 {"scene": "grid_100",
- "text": "... 28 of every 100 ...",
- "kicker": "KOREA'S COLLEGE ENTRANCE EXAM · 5 YEARS",
- "number": "28",
- "sub": "OF EVERY 100 CHEATING CASES",
- "count": 100, "cols": 10, "marked": 28,
- "cues": {"reveal": {"at": "28", "offset": -0.04},
-          "sub": {"at": "100", "offset": 0.12}}}
+ "text": "Up to twenty-eight students sit down in one Korean exam room.",
+ "kicker": "KOREA'S CSAT · TODAY",
+ "number": "28", "sub": "ONE CLASSROOM",
+ "count": 28, "cols": 4, "pitch": 212, "row_pitch": 112, "cell": 100, "y0": 770,
+ "number_size": 210, "marked": 0,
+ "cues": {"reveal": {"at": "twenty-eight", "offset": 0.05},
+          "sub": {"at": "room", "offset": 0.05}}}
+
+// the doubt: one of them is hiding something
+{"scene": "grid_100", "kicker": "ONE OF 28",
+ "text": "One of them may be cheating with AI hidden in ordinary glasses.",
+ "count": 28, "cols": 4, "pitch": 212, "row_pitch": 112, "cell": 100, "y0": 770,
+ "flicker": {"steps": 8, "every": 0.26, "seed": 11},
+ "cues": {"flicker": {"at": "One", "offset": 0.20}}}
+
+// the catch — the room empties, and the camera comes in on the one
+{"scene": "grid_100", "kicker": "ONE OF 28",
+ "text": "One caught pair voids everything. Eventually, caught.",
+ "count": 28, "cols": 4, "pitch": 212, "row_pitch": 112, "cell": 100, "y0": 770,
+ "hold": 1.2,
+ "flicker": {"steps": 7, "every": 0.24, "seed": 23},
+ "cull": {"dur": 0.17, "stagger": 0.011, "seed": 5, "shrink": 0.30, "slide": 0.32,
+          "center": {"x": 540, "y": 1240, "scale": 3.8}},
+ "isolate_zoom": {"to": 1.9, "dur": 1.1, "top": 380},
+ "cues": {"flicker": {"at": "One", "offset": 0.18},
+          "lock": {"at": "Eventually", "offset": -0.55}}}
 ```
-- `marked` may be an integer or a list of cell indices (0 = top-left).
-- `cells` (optional) replaces the default scatter pattern (absolute indices, repeating).
-- Use this preset when the number is a *share of a population*: 1 in 100, 28 in 100, 3 in 50.
 
-### 3.3 `quiz_minimal` — question, three choices, 3 s ring, red answer
+- `pitch` = column spacing, `row_pitch` = row spacing, `cell` = figure height, `y0` = feet of the
+  first row, `x0` = centre (default 540).
+- `marked` may be an integer or a list of cell indices (0 = top-left); `cells` replaces the
+  default scatter pattern. `flicker` and `marked` are exclusive (a hopping figure is not a count).
+- `flicker`: `steps` hops, `every` seconds each, `seed` makes the order reproducible.
+- `lock` is a cue: the figure stops on the word you name (`Eventually` above) and the trailing
+  afterimages fade out over 0.4 s. Everything below hangs off that moment.
+- **`cull` — the room empties.** The other figures are thrown out one by one (`stagger` seconds
+  apart, each shrinking by `shrink` and fading over `dur`), in a seeded order, so the classroom
+  pops away instead of fading. With `center`, the one then slides to `{x, y}` (a feet point) and
+  grows to `scale` × his seat size over `slide` seconds: paper, and one red figure in the middle
+  of it. Leave `center` out and he stays in his seat.
+- **`isolate_zoom` — the push-in.** After `cull` has emptied the room and `center` has settled
+  him in the middle, the camera comes in on him: `to` × his size at the start of the move
+  (1.8–2.0 is the usable range), over `dur` seconds on a smooth ease, `delay` seconds after the
+  slide ends. The figure is *redrawn* at the final height (3× oversampled), so the pen line stays
+  crisp rather than stretched. `top` (y px, default 360) is the highest his head may reach:
+  `to` is clamped against it, so the push-in can never run into the kicker or the caption. A
+  `zoom` cue (e.g. `{"at": "caught", "offset": -0.2}`) moves the start onto a word — without it
+  the push begins as soon as he is alone. This is the ending to prefer: it needs no new shape,
+  so it reads the same on any topic (a stock, a crowd, a market).
+- **`lock_ring` — the other ending.** No culling: the ring appears at `from` (px radius) and
+  squeezes to `to` over `dur`, and `dim` (0–1) fades the others (`0.72` leaves them at 28 %). Use
+  it when the point is *the net closing*, not *the room emptying*.
+- Either ending leaves a last frame of paper and one solid red figure, so the cut back to beat 1
+  reads as a loop: *a caught man* → *a full classroom*.
+- Use 10×10 when the number is a *share of a population* (1 in 100, 28 in 100); use 4×7 for one
+  Korean exam room (28 seats).
 
-The question **replaces the caption** for this beat (the words highlight in red as they are
-spoken). Choices appear 0.12 s apart; the ring counts down 3 s; the correct choice fills red
-with an underline and a tick.
-
-```jsonc
-{"scene": "quiz_minimal",
- "text": "Your phone is in your bag at the exam. What happens?",
- "kicker": "QUIZ · KOREA'S EXAM",
- "countdown": 3.0,
- "choices": [{"letter": "A", "text": "A warning"},
-             {"letter": "B", "text": "That paper is void"},
-             {"letter": "C", "text": "The whole exam is void"}],
- "answer": 2}
-```
-- 2–3 choices, `answer` is a 0-based index.
-- The engine adds the silence the countdown needs (`hold`) automatically — do not add it.
-- Keep choice text under ~24 characters; it shrinks to fit but 40+ characters looks weak.
-- Keep the question under ~55 characters so it stays at 3 lines or fewer.
-
-### 3.4 `bar_compare` — thin proportional bars
+### 3.3 `bar_compare` — thin proportional bars
 
 ```jsonc
 {"scene": "bar_compare",
- "text": "Five years, 1,229 cheating cases. Every one was voided.",
- "kicker": "KOREA'S CSAT · 5 EXAMS",
- "emphasis": "1,229", "emphasis_sub": "5 YEARS · ALL VOID",
- "rows": [{"label": "479", "value": 479, "note": "AFTER THE BELL"},
-          {"label": "348", "value": 348, "note": "DEVICE NOT HANDED IN", "color": "red"},
-          {"label": "286", "value": 286, "note": "SECTION 4 PAPER RULE"}],
- "cues": {"emphasis": {"at": "1,229", "offset": -0.05}}}
+ "text": "Devices get caught: 348 in five years. AI glasses: two at a TOEIC.",
+ "kicker": "CAUGHT · 5 YEARS",
+ "emphasis": "348", "emphasis_sub": "IN 5 YEARS",
+ "rows": [{"label": "348", "value": 348, "note": "DEVICES · 5 YEARS"},
+          {"label": "2", "value": 2, "note": "AI GLASSES · TOEIC"},
+          {"label": "0", "value": 0, "note": "AI GLASSES · CSAT", "color": "red"}],
+ "cues": {"emphasis": {"at": "348", "offset": -0.05}}}
 ```
 - 1–6 rows; bar width is `value / max(value)`, so put the biggest number first.
 - `note` ≤ 22 characters (it is a 23 px tracked label, right-aligned at x=320).
 - `emphasis` is the one number the eye should take away (a total, a multiple, a year count).
 
-### 3.5 `split_vs` — top half vs bottom half
+### 3.4 `split_vs` — top half against bottom half
+
+Two halves, a dashed divider, a `VS` on it. **`relation` decides how the halves meet**, so the
+same preset covers a neutral comparison and a confrontation — no per-episode code:
+
+| `relation` | what it draws |
+|---|---|
+| `"compare"` (default) | small VS (26 px) on the divider, nothing moves between the halves |
+| `"oppose"` | big VS (72 px) in the divider gap, and thin dashed arrows climbing from the lower figures onto the one above |
 
 ```jsonc
 {"scene": "split_vs",
- "text": "Smart glasses were caught twice at a TOEIC. Never at the CSAT.",
- "top":    {"kicker": "MAY 2026 · TOEIC TEST", "number": "2",
-            "label": "SMART GLASSES CAUGHT", "figures": 2, "red": 2},
- "bottom": {"kicker": "2022-2026 · KOREA'S CSAT", "number": "0",
-            "label": "SMART GLASSES CAUGHT", "color": "red", "figures": 10, "red": 0},
+ "text": "One hidden pair, two proctors. Eight thousand four hundred more nationwide.",
+ "relation": "oppose",
+ "top":    {"number": "1", "label": "HIDDEN AI PAIR", "color": "red",
+            "figures": 1, "red": 1, "fig_height": 230},
+ "bottom": {"number": "2", "label": "PROCTORS", "color": "ink",
+            "figures": 2, "red": 0, "pitch": 300, "x0": 540, "fig_height": 230},
+ "chase": {"color": "ink", "spread": 118, "gap": 26, "draw": 0.42},
  "divider_label": "VS",
- "cues": {"bottom": {"at": "never", "offset": -0.08}}}
+ "cues": {"bottom": {"at": "two", "offset": -0.12},
+          "bottom_number": {"at": "two", "offset": -0.04},
+          "chase": {"at": "two", "offset": 0.16}}}
 ```
-- `figures` draws that many little people (`pitch` default 96, `fig_height` 190).
-- `red` is how many of them are filled red (the first `red` from the left).
-- The bottom half lands on its cue; before that the frame is the top half alone.
+
+- **`figures` must equal the number the half is about** — one hidden pair is one figure, two
+  proctors are two figures. A number and an icon count that disagree is the fastest way to lose
+  the viewer; put a second-order number (a national total, a year count) in the spoken line, not
+  as more icons.
+- `kicker` (optional) is the tracked label above the number; `label` is the tracked label under it.
+- `red` = how many of that half's figures are filled red (the first `red` from the left).
+- `chase` is the arrow layer. On by default for `relation: "oppose"` when both halves have
+  figures; `"chase": false` turns it off; an object overrides any field — `color`
+  (`"ink"` keeps the single-red rule, `"red"` for urgency), `spread` (distance between the two
+  arrowheads on the target), `gap` (px below the target's feet), `draw` (seconds to draw on),
+  `width`, `head`.
+- `vs_size` overrides the VS type size, `divider_label` its word (default `VS`), `divider` is the
+  cue for the divider + VS.
 - `top_number` / `bottom_number` (optional cues) delay just the big number while its frame
-  (kicker, label, little people, the VS rule) is already on screen — use it when the frame
-  should be full but the zero has to land on the word ("Zero at the CSAT").
+  (kicker, label, little people, the VS rule) is already on screen.
 
 ---
 
 ## 4. Writing rules that keep the render clean
 
-1. **One idea per beat.** 8–15 words. The whole episode is 18–26 s (≈ 45–60 words).
-2. **Say the number the grid or bar shows.** `{"at": "28"}` only works if the beat's text
-   contains the token `28` (write digits; edge-tts reads them aloud).
-3. **No punctuation tricks.** `—`, `·`, emoji and brackets are not read and break the
-   caption clock. Use commas and full stops.
+1. **One idea per beat.** 8–15 words. The whole episode is 16–21 s (≈ 40–50 words).
+2. **Say the number the canvas shows.** `{"at": "28"}` only works if the beat's text contains
+   the token `28` (write digits; edge-tts reads them aloud).
+3. **No punctuation tricks.** `—`, `·`, emoji and brackets are not read and break the caption
+   clock. Use commas and full stops. (`·` is fine inside a label, which is never spoken.)
 4. **Facts first.** Every number in the JSON must come from a source you can cite in
    `source_note`. Do not round a source into a different claim.
-5. **Preset order that reads well:** `grid_100` (hook) → `quiz_minimal` (participation) →
-   `bar_compare` (proof) → `split_vs` (turn). Two to four presets per episode; never two
-   of the same preset in a row.
+5. **Preset order that reads well:** `grid_100` (hook) → `grid_100` with `flicker` (the doubt) →
+   `split_vs` with `relation: "oppose"` (the confrontation) → `grid_100` with `lock` + `cull` +
+   `isolate_zoom` (the catch, looping back to beat 1). Two to five presets per episode; never two
+   of the same preset in a row unless the second one adds a motion like `flicker` or `lock`.
 6. **The first frame is the poster.** Every preset draws a complete composition at t=0, so
-   the hook is visible before the first word. Do not start the episode with a countdown.
+   the hook is visible before the first word.
+7. **Ending that loops.** If the last beat returns to the opening composition (same grid, same
+   geometry) the short replays as a cycle; a `lock_ring` that ends on one solid red figure gives
+   the cut back to the full classroom its meaning.
 
 ---
 
@@ -196,18 +264,32 @@ with an underline and a tick.
 the field:
 
 ```
-minimal_icon story: beats[1].choices must list 2 or 3 options
+minimal_icon story: beats[1].emphasis_sub 'AT THE CSAT · YET' is longer than a canvas label (4 words / 30 chars) — the sentence belongs in `text` (the voice), not on the canvas
 minimal_icon story: beats[2].rows[0].value must be a number
-minimal_icon story: beats[0].scene 'grid' is not one of ['figure_row', 'grid_100', ...]
+minimal_icon story: beats[0].scene 'quiz_minimal' is not one of ['figure_row', 'grid_100', 'bar_compare', 'split_vs']
 ```
 
 Checks performed: JSON shape, 1–14 beats, non-empty `text`, known `scene`, grid `marked ≤
-count`, 2–3 quiz choices with an in-range `answer`, 1–6 bars with numeric `value`,
-`top`/`bottom` numbers on `split_vs`.
+count`, `flicker`/`marked` exclusivity and `isolate_zoom.to ≥ 1.0`, 1–6 bars with numeric
+`value`, `top`/`bottom` numbers on `split_vs`, and every canvas label within 4 words / 30
+characters.
 
 ---
 
-## 6. Worked example
+## 6. Gates
 
-`episodes/hs_v3_csat.json` is the reference episode (23.3 s, four presets, five sourced
-facts). Copy it, replace the beats, and keep the structure.
+| gate | what it looks at |
+|---|---|
+| `amp.qa` 14 checks | duration window, loudness, loudness range, silence, caption safe zone, fps/size |
+| paper style gate | n90 ≤ 4 · sat_hi ≤ 0.03 · soft ≤ 0.05 · bg ≥ 0.35, on 15 frames — **every frame**, no per-beat exception |
+| **text budget** | every drawn string per frame: ≤ 12 items, ≤ 4 words, ≤ 30 chars — `build_log.json → text_qc` |
+
+---
+
+## 7. Worked example
+
+`episodes/hs_v3_csat.json` is the reference episode (≈ 17 s, four beats): one 4×7 exam room,
+the red student hopping seat to seat, one hidden AI pair against two proctors (oppose, arrows
+converging), then the same classroom again where the hop stops, the other twenty-seven are
+thrown out, he is left alone on white paper and the camera pushes in on him —
+`Eventually, caught.` Copy it, replace the beats, and keep the structure.
