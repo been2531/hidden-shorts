@@ -40,8 +40,8 @@
       "emphasis_sub": "5 YEARS · ALL VOID",
       "rows": [
         {"label": "479", "value": 479, "note": "AFTER THE BELL"},
-        {"label": "348", "value": 348, "note": "DEVICE NOT HANDED IN", "color": "red"},
-        {"label": "286", "value": 286, "note": "SECTION 4 PAPER RULE"}
+        {"label": "348", "value": 348, "note": "NOT HANDED IN", "color": "red"},
+        {"label": "286", "value": 286, "note": "SECTION 4 RULE"}
       ],
       "cues": {"emphasis": {"at": "1,229", "offset": -0.05}, "bar0": {"offset": 0.30}}
     },

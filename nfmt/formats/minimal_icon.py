@@ -1064,7 +1064,7 @@ class BarCompare(_Preset):
             note = r.get("note")
             if note:
                 kicker(im, (320, cy + 62), note, size=23, tracking=4, anchor="rs",
-                       alpha=int(230 * u), max_w=306)
+                       alpha=int(230 * u), max_w=224)   # never crosses the x=96 margin
             d.rectangle([ax + 10, cy - 8, ax + 10 + max(2, wbar), cy + 8],
                         fill=col + (int(255 * min(1.0, 0.35 + 0.65 * u)),))
 
