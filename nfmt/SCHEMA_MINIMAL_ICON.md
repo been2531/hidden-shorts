@@ -109,7 +109,7 @@ not mix it with other presets.
 
 ### 3.2 `grid_100` — a field of figures (10×10 for a rate, 4×7 for one room)
 
-Any `count` × `cols` grid. Three motions, all data:
+Any `count` × `cols` grid. Motions and endings, all data:
 
 | field | what it does |
 |---|---|
@@ -140,11 +140,11 @@ Any `count` × `cols` grid. Three motions, all data:
 {"scene": "grid_100", "kicker": "ONE OF 28",
  "text": "One caught pair voids everything. Eventually, caught.",
  "count": 28, "cols": 4, "pitch": 212, "row_pitch": 112, "cell": 100, "y0": 770,
- "hold": 1.2,
+ "hold": 0.8,
  "flicker": {"steps": 7, "every": 0.24, "seed": 23},
  "cull": {"dur": 0.17, "stagger": 0.011, "seed": 5, "shrink": 0.30, "slide": 0.32,
           "center": {"x": 540, "y": 1240, "scale": 3.8}},
- "isolate_zoom": {"to": 1.9, "dur": 1.1, "top": 380},
+ "isolate_zoom": {"to": 1.8, "dur": 0.9, "delay": -0.1, "top": 380},
  "cues": {"flicker": {"at": "One", "offset": 0.18},
           "lock": {"at": "Eventually", "offset": -0.55}}}
 ```
@@ -162,14 +162,16 @@ Any `count` × `cols` grid. Three motions, all data:
   grows to `scale` × his seat size over `slide` seconds: paper, and one red figure in the middle
   of it. Leave `center` out and he stays in his seat.
 - **`isolate_zoom` — the push-in.** After `cull` has emptied the room and `center` has settled
-  him in the middle, the camera comes in on him: `to` × his size at the start of the move
-  (1.8–2.0 is the usable range), over `dur` seconds on a smooth ease, `delay` seconds after the
-  slide ends. The figure is *redrawn* at the final height (3× oversampled), so the pen line stays
+  him in the middle, the camera comes in on him: `to` × his size at the start of the move, over
+  `dur` seconds on a smooth ease, `delay` seconds after the slide ends (negative overlaps the
+  slide). The figure is *redrawn* at the final height (3× oversampled), so the pen line stays
   crisp rather than stretched. `top` (y px, default 360) is the highest his head may reach:
-  `to` is clamped against it, so the push-in can never run into the kicker or the caption. A
-  `zoom` cue (e.g. `{"at": "caught", "offset": -0.2}`) moves the start onto a word — without it
-  the push begins as soon as he is alone. This is the ending to prefer: it needs no new shape,
-  so it reads the same on any topic (a stock, a crowd, a market).
+  `to` is clamped against it, so the push-in can never run into the kicker or the caption.
+  **1.8 is the practical ceiling** for a full-body figure — the paper gate caps strongly
+  saturated pixels at 3 % of the frame, and 1.9 measures 0.031. A `zoom` cue
+  (e.g. `{"at": "caught", "offset": -0.2}`) moves the start onto a word — without it the push
+  begins as soon as he is alone. This is the ending to prefer: it adds no new shape, so it reads
+  the same on any topic (a stock, a crowd, a market).
 - **`lock_ring` — the other ending.** No culling: the ring appears at `from` (px radius) and
   squeezes to `to` over `dur`, and `dim` (0–1) fades the others (`0.72` leaves them at 28 %). Use
   it when the point is *the net closing*, not *the room emptying*.
@@ -248,13 +250,14 @@ same preset covers a neutral comparison and a confrontation — no per-episode c
    `source_note`. Do not round a source into a different claim.
 5. **Preset order that reads well:** `grid_100` (hook) → `grid_100` with `flicker` (the doubt) →
    `split_vs` with `relation: "oppose"` (the confrontation) → `grid_100` with `lock` + `cull` +
-   `isolate_zoom` (the catch, looping back to beat 1). Two to five presets per episode; never two
+   `isolate_zoom` (the catch, looping back to beat 1). Two to four presets per episode; never two
    of the same preset in a row unless the second one adds a motion like `flicker` or `lock`.
 6. **The first frame is the poster.** Every preset draws a complete composition at t=0, so
    the hook is visible before the first word.
 7. **Ending that loops.** If the last beat returns to the opening composition (same grid, same
-   geometry) the short replays as a cycle; a `lock_ring` that ends on one solid red figure gives
-   the cut back to the full classroom its meaning.
+   geometry) the short replays as a cycle. `cull` + `isolate_zoom` — the room empties, one red
+   figure is left on paper and the camera comes in — is the ending to reach for; `lock_ring`
+   gives the same cut its meaning when the point is the net closing rather than the room emptying.
 
 ---
 
