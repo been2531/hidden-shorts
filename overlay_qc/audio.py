@@ -183,11 +183,26 @@ def bed(kind: str, n: int, value: np.ndarray, seed: int = 11) -> np.ndarray:
     raise ValueError(f"unknown bed kind {kind!r}")
 
 
+def _read_mono(path, sr: int = SR) -> np.ndarray:
+    """Read any wav/audio file as mono float at the mixer rate (ffmpeg handles
+    the sample-rate conversion; a missing narration file is a hard error)."""
+    import io
+    p = subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-i", str(path), "-f", "f32le",
+                        "-ac", "1", "-ar", str(sr), "-"], capture_output=True)
+    if p.returncode != 0 or not p.stdout:
+        raise RuntimeError(f"cannot read narration {path}: {p.stderr.decode()[-200:]}")
+    return np.frombuffer(p.stdout, dtype="<f4").astype(np.float64)
+
+
 def build_mix(duration: float, events, drone_cfg=None, stereo_spread=0.25, seed=7, beds=None, fps=30,
-              room_db=-24.0, foley=True, duck_db=10.0) -> np.ndarray:
+              room_db=-24.0, foley=True, duck_db=10.0, narration=None, narration_db=0.0,
+              duck_voice_db=0.0) -> np.ndarray:
     """Beds (state-driven) + room tone + drone + layered SFX + short room
-    reverb.  With ``foley`` (default) recorded CC0 layers are mixed under/over
-    the synthesis (overlay_qc.foley); without the library it is synth only."""
+    reverb, plus an optional NARRATION bus (a wav path or a mono array): the
+    voice is centred, the beds/drone/SFX duck under it, and then the whole mix
+    is normalized as one track (-14 LUFS at the caller).  With ``foley``
+    (default) recorded CC0 layers are mixed under/over the synthesis
+    (overlay_qc.foley); without the library it is synth only."""
     from . import foley as FL
     use = foley and FL.available()
     n = int(round(duration * SR))
@@ -242,6 +257,22 @@ def build_mix(duration: float, events, drone_cfg=None, stereo_spread=0.25, seed=
     ref = np.percentile(env_s[env_s > 1e-6], 90) if (env_s > 1e-6).any() else 1.0
     duck = 1.0 - (1.0 - _db(-duck_db)) * np.clip(env_s / (ref + 1e-9), 0, 1)
     L, R = L * duck + EL, R * duck + ER
+    if narration is not None:
+        v = _read_mono(narration) if not isinstance(narration, np.ndarray) else np.asarray(narration, float)
+        V = np.zeros(n)
+        m = min(n, len(v))
+        V[:m] = v[:m] * _db(float(narration_db))
+        # voice-activated ducking of everything else (10 ms attack / 180 ms
+        # release): the words always stand clear of the bed without pumping
+        a = np.abs(V)
+        k2 = max(1, int(0.010 * SR))
+        a = np.convolve(a, np.ones(k2) / k2, mode="same")
+        rel = np.exp(-1.0 / (0.18 * SR))
+        a = np.maximum(a, lfilter([1 - rel], [1, -rel], a))
+        refv = np.percentile(a[a > 1e-6], 85) if (a > 1e-6).any() else 1.0
+        vduck = 1.0 - (1.0 - _db(-float(duck_voice_db) if duck_voice_db else -6.0)) * np.clip(a / (refv + 1e-9), 0, 1)
+        L = L * vduck + V
+        R = R * vduck + V
     st = np.stack([L, R], 1)
     hp = butter(2, 40, "highpass", fs=SR, output="sos")         # DC / sub-rumble block
     st = sosfiltfilt(hp, st, axis=0)
@@ -300,7 +331,7 @@ def soft_limit(st: np.ndarray, reduce_db: float) -> np.ndarray:
 
 
 def mix(duration: float, events, out: Path, drone_cfg=None, target=-14.0, tp_max=-1.0, tries=4, beds=None,
-        fps=30) -> dict:
+        fps=30, narration=None, duck_voice_db=0.0) -> dict:
     """Mix -> two-pass LINEAR loudnorm. Linear gain only reaches ``target``
     under ``tp_max`` if the peak-to-loudness ratio (true peak - LUFS) is at
     most ``tp_max - target`` (13 dB); otherwise loudnorm drops into its
@@ -308,7 +339,8 @@ def mix(duration: float, events, out: Path, drone_cfg=None, target=-14.0, tp_max
     until the ratio fits (with 0.7 dB margin), then normalized."""
     out = Path(out)
     raw = out.with_name(out.stem + "_raw.wav")
-    st = build_mix(duration, events, drone_cfg, beds=beds, fps=fps)
+    st = build_mix(duration, events, drone_cfg, beds=beds, fps=fps, narration=narration,
+                   duck_voice_db=duck_voice_db)
     allowed = (tp_max - 0.7) - target
     limited = 0.0
     for _ in range(tries):
@@ -324,5 +356,5 @@ def mix(duration: float, events, out: Path, drone_cfg=None, target=-14.0, tp_max
     m = normalize(raw, out, target)
     raw.unlink(missing_ok=True)
     return {"wav": str(out), **m, "target": target, "events": len(events or []), "beds": len(beds or []),
-            "narration": False,
+            "narration": bool(narration is not None),
             "peak_limited_db": round(limited, 2)}

@@ -59,13 +59,20 @@ def probe(mp4: Path) -> dict:
     render-side dependency, so a missing ffprobe must not stop a pass)."""
     try:
         p = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
-                            "stream=codec_type,width,height:format=duration", "-of", "json", str(mp4)],
+                            "stream=codec_type,width,height,codec_name,r_frame_rate,avg_frame_rate:format=duration", "-of", "json", str(mp4)],
                            capture_output=True, text=True)
         j = json.loads(p.stdout or "{}")
         v = next((s for s in j.get("streams", []) if s.get("codec_type") == "video"), {})
-        a = any(s.get("codec_type") == "audio" for s in j.get("streams", []))
+        a = next((s for s in j.get("streams", []) if s.get("codec_type") == "audio"), {})
+        fr = v.get("avg_frame_rate") or v.get("r_frame_rate") or "0/1"
+        try:
+            num, den = (int(x) for x in str(fr).split("/"))
+            fps = num / den if den else 0.0
+        except (ValueError, ZeroDivisionError):
+            fps = 0.0
         return {"width": v.get("width"), "height": v.get("height"),
-                "duration": float((j.get("format") or {}).get("duration") or 0), "audio": a,
+                "duration": float((j.get("format") or {}).get("duration") or 0), "audio": bool(a),
+                "fps": round(fps, 3), "video_codec": v.get("codec_name"), "audio_codec": a.get("codec_name"),
                 "prober": "ffprobe"}
     except (OSError, ValueError):
         pass
@@ -74,7 +81,11 @@ def probe(mp4: Path) -> dict:
         v = c.streams.video[0] if c.streams.video else None
         return {"width": v.width if v else None, "height": v.height if v else None,
                 "duration": float(c.duration / 1000000) if c.duration else 0.0,
-                "audio": bool(c.streams.audio), "prober": "pyav"}
+                "audio": bool(c.streams.audio),
+                "fps": round(float(v.average_rate) if v and v.average_rate else 0.0, 3),
+                "video_codec": v.codec_context.name if v else None,
+                "audio_codec": c.streams.audio[0].codec_context.name if c.streams.audio else None,
+                "prober": "pyav"}
 
 
 def compose(frames_dir: Path, plan: dict, lays: list, recs: list, wav: Path | None, out_mp4: Path,

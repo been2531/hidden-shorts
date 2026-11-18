@@ -1,0 +1,302 @@
+{
+ "format": "hs_story_v1",
+ "mode": "hybrid",
+ "id": "hs_103_hybrid_pilot",
+ "topic": "Exam-hall uplink: real stock + the 2D cutaway + narrated synced captions",
+ "track": "A",
+ "status": "pilot",
+ "fps": 30,
+ "size": [
+  1080,
+  1920
+ ],
+ "style": "brand/hs2d_signature.json",
+ "formula": "brand/hs_formula.json",
+ "research": "research/topics/hs_103_exam_ai_cheat_facts_20261117.md",
+ "hybrid": {
+  "duration_s": [
+   20.0,
+   25.0
+  ],
+  "final_size": [
+   1080,
+   1920
+  ],
+  "allow_licenses": null,
+  "note": "Pilot for the hybrid format: free stock (CC0/PD/CC BY) -> existing hs_103 2D cutaway -> stock RF analyzer with the 2D signal burst on top. Narration is AUDIO FIRST: the measured TTS chunk timings set every segment window."
+ },
+ "cutaway": {
+  "story": "stories/hs_103_exam_ai_cheat.json",
+  "parts": "assets/2d/exam_ai_uplink/parts.json",
+  "drop": [
+   "hook"
+  ],
+  "labels": {},
+  "note": "Window = hs_103's camera module -> AI package -> answer tablet beats (3.0-8.7 s of the finished 2D episode), retimed to the narration's measured 2D segment. The detector payoff beat is left out: in the hybrid it happens on the real RF scanner.",
+  "window": [
+   3.0,
+   8.7
+  ],
+  "fill": 0.8
+ },
+ "narration": {
+  "voice": "M1",
+  "lang": "en",
+  "speed": 1.0,
+  "lines": [
+   {
+    "id": "hook_a",
+    "text": "Smart glasses, inside an exam hall."
+   },
+   {
+    "id": "hook_b",
+    "text": "Nothing on the desk looks wrong."
+   },
+   {
+    "id": "cam",
+    "text": "The frame photographs the page."
+   },
+   {
+    "id": "uplink",
+    "text": "A tiny radio sends each photo out to an AI."
+   },
+   {
+    "id": "answer",
+    "text": "Seconds later, the answer comes back on a small screen."
+   },
+   {
+    "id": "air",
+    "text": "But every photo has to cross the air."
+   },
+   {
+    "id": "burst",
+    "text": "That burst of radio is what a scanner listens for."
+   },
+   {
+    "id": "limit",
+    "text": "It only works while the device is transmitting."
+   },
+   {
+    "id": "hide",
+    "text": "That is the one moment it cannot hide."
+   }
+  ]
+ },
+ "captions": {
+  "band": [
+   0.65,
+   0.822
+  ],
+  "font_px_at_1080": 84,
+  "max_words": 12,
+  "max_chars": 52,
+  "max_width": 0.88,
+  "uppercase": false,
+  "note": "Text block lives inside the band; the 15% Shorts UI strip (y >= 0.85 H) is never touched.",
+  "max_lines": 3
+ },
+ "transition_s": 0.22,
+ "encode": {
+  "crf": 17,
+  "preset": "slow"
+ },
+ "audio": {
+  "lufs": -14.0,
+  "drone": {
+   "base_hz": 55.0,
+   "level_db": -30.0
+  },
+  "duck_voice_db": -7.0
+ },
+ "segments": [
+  {
+   "id": "s1",
+   "kind": "stock",
+   "narr": [
+    "hook_a",
+    "hook_b"
+   ],
+   "cut_at": [
+    0.42
+   ],
+   "stills": [
+    {
+     "file": "assets/stock/hs103_exam_hall.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Exam_Hall.jpeg/1920px-Exam_Hall.jpeg",
+     "page": "https://commons.wikimedia.org/wiki/File:Exam_Hall.jpeg",
+     "author": "Wing045",
+     "license": "CC BY 3.0",
+     "title": "Exam Hall",
+     "move": {
+      "zoom": [
+       1.04,
+       1.12
+      ],
+      "pan": [
+       [
+        0.3,
+        0.6
+       ],
+       [
+        0.55,
+        0.56
+       ]
+      ],
+      "ease": "trapezoid"
+     }
+    },
+    {
+     "file": "assets/stock/hs103_glasses_desk.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Stylish_black_eyeglasses_resting_on_a_wooden_desk_in_a_cozy_interior_during_daylight_hours.jpg/1920px-Stylish_black_eyeglasses_resting_on_a_wooden_desk_in_a_cozy_interior_during_daylight_hours.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Stylish_black_eyeglasses_resting_on_a_wooden_desk_in_a_cozy_interior_during_daylight_hours.jpg",
+     "author": "Shixart1985",
+     "license": "CC BY 2.0",
+     "title": "Stylish black eyeglasses resting on a wooden desk",
+     "move": {
+      "zoom": [
+       1.0,
+       1.08
+      ],
+      "pan": [
+       [
+        0.34,
+        0.55
+       ],
+       [
+        0.58,
+        0.53
+       ]
+      ],
+      "ease": "trapezoid"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.02,
+     "kind": "whoosh",
+     "gain_db": -26
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "kind": "cutaway",
+   "narr": [
+    "cam",
+    "uplink",
+    "answer"
+   ],
+   "window": [
+    3.0,
+    8.7
+   ],
+   "sfx": [
+    {
+     "at": 0.05,
+     "kind": "whoosh",
+     "gain_db": -24
+    },
+    {
+     "at": 1.1,
+     "kind": "snap",
+     "gain_db": -22
+    },
+    {
+     "at": 2.2,
+     "kind": "tick",
+     "gain_db": -26
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "kind": "stock",
+   "narr": [
+    "air",
+    "burst",
+    "limit",
+    "hide"
+   ],
+   "stills": [
+    {
+     "file": "assets/stock/hs103_spectrum_analyzer.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/III_MEF_Marines_Conduct_Satellite_Communication_Electromagnetic_Interference_Training_%289507491%29.jpg/1920px-III_MEF_Marines_Conduct_Satellite_Communication_Electromagnetic_Interference_Training_%289507491%29.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:III_MEF_Marines_Conduct_Satellite_Communication_Electromagnetic_Interference_Training_(9507491).jpg",
+     "author": "U.S. Marine Corps photo by Lance Cpl. Justin Cledera",
+     "license": "Public domain",
+     "title": "FSH20 handheld spectrum analyzer, EMI training (Camp Courtney, 2026-02-03)",
+     "move": {
+      "zoom": [
+       1.05,
+       1.17
+      ],
+      "pan": [
+       [
+        0.45,
+        0.6
+       ],
+       [
+        0.48,
+        0.56
+       ]
+      ],
+      "ease": "trapezoid"
+     }
+    }
+   ],
+   "overlay": [
+    {
+     "kind": "signal_burst",
+     "label": "SIGNAL BURST",
+     "cy": 0.33,
+     "from": "burst",
+     "lead": 0.45
+    }
+   ],
+   "note": [
+    {
+     "text": "Detection principle - this case was found by a score audit and a confession.",
+     "from": "burst",
+     "lead": 0.6,
+     "y": 0.085
+    },
+    {
+     "text": "Stock: Wing045 (CC BY 3.0) / Shixart1985 (CC BY 2.0) / U.S. Marine Corps (PD)",
+     "from": "burst",
+     "lead": 0.6,
+     "y": 0.122
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.02,
+     "kind": "whoosh",
+     "gain_db": -24
+    },
+    {
+     "at": 1.2,
+     "kind": "click",
+     "gain_db": -22
+    }
+   ]
+  }
+ ],
+ "safety": {
+  "framing": "News-level explanation of the detection principle for a public confession case. Not a how-to: no device models, no concealment, no wiring, no transmission setup.",
+  "honesty": "The real case was found by an unusual score audit and a confession, not by a hall detector; the detector principle is drawn as the countermeasure now being built (KCA AI smart-glasses RF detector RFP).",
+  "no_likeness": true,
+  "no_names": true
+ },
+ "sources": [
+  "Yonhap 2026-11-15 AKR20261115016200530",
+  "BBC Korean 2026-11-15",
+  "Hani 1287363",
+  "Chosun Biz 2026-11-16 (no glasses/earphones in the submitted kit)",
+  "KCA AI smart-glasses RF detector RFP (Oct 2026), as reported by Digital Daily 2026-11-17"
+ ],
+ "credits": [
+  "2D cutaway: hs_103_exam_ai_cheat (original vector schematic, CC0)",
+  "Narration: Supertonic 3 (local TTS)"
+ ]
+}

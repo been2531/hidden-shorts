@@ -31,6 +31,8 @@ def make_ctx(ep: str, cfg: dict, **kw) -> dict:
 def run_episode(ep: str, cfg: dict, force: bool = False, preview_only: bool = False, keep_frames: bool = False,
                 log=print) -> dict:
     ctx = make_ctx(ep, cfg, keep_frames=keep_frames)
+    if (ctx["story"]() or {}).get("mode") == "hybrid":
+        return run_hybrid_episode(ctx, force=force, preview_only=preview_only, log=log)
     trail = []
     for mod in ORDER[:3]:
         r = run_module(mod, ctx, force=force)
@@ -58,6 +60,40 @@ def run_episode(ep: str, cfg: dict, force: bool = False, preview_only: bool = Fa
         force = False
     else:
         return finish(ep, trail, {"state": "failed", "why": ["render/qc rounds exhausted"]})
+    p = run_module(BY_NAME["publish"], ctx)
+    trail.append(("publish", p["state"]))
+    return finish(ep, trail, {"state": "READY" if p["state"] in ("disabled", DONE) else p["state"],
+                              "why": p.get("why", []), "needs": p.get("needs")})
+
+
+def run_hybrid_episode(ctx: dict, force: bool = False, preview_only: bool = False, log=print) -> dict:
+    """mode "hybrid": topic -> real opening -> hybrid (stock+2D+TTS+captions) -> publish.
+    The hybrid module runs its own preview/final stages and QC, so the render/qc
+    round loop of the 2D path does not apply here."""
+    ep, cfg = ctx["ep"], ctx["cfg"]
+    from .modules import BY_NAME
+    trail = []
+    for mod in (BY_NAME["topic_story"], BY_NAME["real_opening"]):
+        r = run_module(mod, ctx, force=force)
+        trail.append((mod.name, r["state"]))
+        if r["state"] != DONE:
+            return finish(ep, trail, r)
+    h = BY_NAME["hybrid"]
+    for stage_name in ("preview", "final"):
+        ctx["force_stage"] = stage_name
+        r = run_module(h, ctx, force=force)
+        info = r.get("info") or {}
+        trail.append(("hybrid", f"{r['state']}/{info.get('stage')}:{info.get('verdict')}"))
+        if r["state"] != DONE:
+            return finish(ep, trail, r)
+        if not info.get("pass"):
+            return finish(ep, trail, {"state": "failed", "why": r.get("why") or ["hybrid QC failed"],
+                                      "needs": r.get("needs"), "info": info})
+        if info.get("stage") == "preview" and preview_only:
+            return finish(ep, trail, {"state": "preview_pass", "why": [], "info": info})
+        if info.get("stage") == "final" and info.get("verdict") != "ready":
+            return finish(ep, trail, {"state": "failed", "why": ["final pass not recorded"], "info": info})
+    ctx.pop("force_stage", None)
     p = run_module(BY_NAME["publish"], ctx)
     trail.append(("publish", p["state"]))
     return finish(ep, trail, {"state": "READY" if p["state"] in ("disabled", DONE) else p["state"],

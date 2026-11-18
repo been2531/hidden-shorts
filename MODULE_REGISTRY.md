@@ -119,3 +119,20 @@ Visual JSON: `{"type":"shot","template":"machine_action","params":{"machine":"ca
 | `tools/story_episode.py` | `run_story(story_path, out_dir, W, H, overrides, plan_only)`; CLI | story.json → plan gates → render → overlay+audio → mp4 + QC log | `tests/test_story.py` |
 | `tools/finish_episode.py` | story specs: `story_finish()`; flags `--plan-only`, `--no-wait`, `--keep-frames`, `--legacy-camera-gates` | self-fix loop over story QC (rules in `episode_fix_rules.py`) | `tests/test_story.py` |
 | `research/topics/queue_20261117.json` | data | 10 topics (Track A/B) + licensed model candidates | — |
+
+## 2026-11-18 hybrid format (stock + 2D cutaway + TTS narration, mode "hybrid")
+| Module | Interface | Input → Output | Test |
+|---|---|---|---|
+| `hs_pipeline/hybrid/timeline.py` | `build(story, chunk_durs) -> {chunks, segments, duration_s, wpm}`; `chunk_line(text, max_words, max_chars)` | narration lines + measured chunk durations → segment windows (AUDIO FIRST) + syllable-weighted word times, `from`/`lead` edit windows resolved to absolute times | `tests/test_hybrid.py` |
+| `hs_pipeline/hybrid/voice.py` | `synth(chunks, voice, lang, speed, workdir)`, `assemble(timeline, wavs, out)`, `level_report(narration, timeline)` | one chunk = one Supertonic 3 take (via `amp.tts` cache) → 48 kHz narration track + peak/RMS/voiced-share/dead-air report | E2E |
+| `hs_pipeline/hybrid/stock.py` | `resolve(still, root, used_in, allow)`, `search(query, min_w, allow)`, `Still(path, W, H, crop).frame(u, move)` | pinned URL or Openverse/Commons search → file + `assets/stock/LICENSES.csv` row (CC BY-SA refused by default) → Ken Burns frame | `tests/test_hybrid.py` |
+| `hs_pipeline/hybrid/cutaway.py` | `build(src_story, window, duration, drop, labels)`, `render(story, parts_json, out, W, H, caption_band)` | a window of an existing 2D story, uniformly retimed to the narration's segment, rendered in the HS Signal look with plates burnt in and the caption band reserved | E2E |
+| `hs_pipeline/hybrid/captions.py` | `Captions(W,H,...).draw(img, chunk, t)`, `.records(timeline)` | chunk captions: 84 px @1080, ivory + cyan active word, raised-cosine scrim, ≤3 lines, band 0.650-0.822 H | `tests/test_hybrid.py` |
+| `hs_pipeline/hybrid/overlays.py` | `scan_wipe(a,b,u)`, `signal_burst(img,u,...)`, `note(img,text)`, `vignette(img)` | cyan scan-line transition, scope-trace panel over real analyzer footage, source/honesty line, photo vignette | frame inspection |
+| `hs_pipeline/hybrid/compose.py` | `render(story, timeline, layers, W, H, fps, out_mp4, wav, caps)` | frame loop → H.264 + AAC + frame stats | E2E |
+| `hs_pipeline/hybrid/qc.py` | `encode_gates`, `audio_gates`, `caption_gates`, `picture_gates`, `license_gates`, `sheet()` | hybrid gates + the review contact sheet (caption band + 0.85 H line drawn) | `tests/test_hybrid.py` |
+| `hs_pipeline/hybrid/pipeline.py` | `run_hybrid(story_path, out_dir, W, H, tag, final)` | story → mp4 + `hybrid_log.json` / `timeline.json` / `qc.json` | E2E hs_103_hybrid_pilot |
+| `hs_pipeline/modules/hybrid.py` | pipeline `Module` (`HYBRID_ORDER`) | stage preview (540) → final (1080) per story hash; `render_hybrid_<stage>.json`, `out/<ep>/<tag>.mp4`, `<tag>_sheet.png` | E2E |
+| `overlay_qc/audio.py` `narration=` | `mix(..., narration=<wav>, duck_voice_db=-7)` | voice bus + bed ducking inside the existing -14 LUFS two-pass normalization | E2E |
+
+Format doc: [docs/hybrid-format.md](docs/hybrid-format.md). Pilot: `stories/hs_103_hybrid_pilot.json` (71 words, 206.6 WPM, 21.62 s, all gates pass at 540 and 1080).
