@@ -1,0 +1,233 @@
+{
+ "format": "hs_lite_stock_v1",
+ "id": "hs_104_lite_stock",
+ "title": "Can a Faraday pouch hide an AI cheat? (lite pilot)",
+ "fps": 30,
+ "size": [
+  1080,
+  1920
+ ],
+ "voice": "M1",
+ "lang": "en",
+ "speed": 1.0,
+ "target_lufs": -14.0,
+ "duration_range": [
+  19.0,
+  26.0
+ ],
+ "scrim": 150,
+ "crossfade": 0.0,
+ "safety": {
+  "framing": "How an official thermal check physically works. Not a how-to for cheating or for evading a check.",
+  "exclude": [
+   "device models or brands",
+   "concealment placement steps",
+   "wiring or transmission-setup steps",
+   "how to stay off-air or hide heat"
+  ],
+  "honesty": [
+   "A thermal camera reads the outer surface: the device warms the cloth from inside and the camera sees the patch on the cloth. It does not see through the cloth.",
+   "Thick or loose clothing, and a very low-power load, can flatten that contrast.",
+   "An RF detector only reacts while a device transmits; it is not a metal detector."
+  ]
+ },
+ "hook": {
+  "image": "assets/lite/hs_104/hook_a.jpg",
+  "note": "own-generated 3D-style cutaway (see LICENSES.csv); doubles as the thumbnail"
+ },
+ "beats": [
+  {
+   "id": "hook",
+   "kind": "image",
+   "src": "assets/lite/hs_104/hook_a.jpg",
+   "line": "Can a Faraday pouch hide an AI cheat?",
+   "caption": "Can you hide the signal?",
+   "kb": {
+    "zoom": [
+     1.0,
+     1.1
+    ],
+    "pan": [
+     [
+      0.5,
+      0.52
+     ],
+     [
+      0.5,
+      0.46
+     ]
+    ]
+   }
+  },
+  {
+   "id": "room",
+   "kind": "image",
+   "src": "assets/lite/hs_104/stock_exam_hall2.jpg",
+   "line": "It blocks the signal. That part works.",
+   "caption": "Signal: blocked",
+   "kb": {
+    "zoom": [
+     1.06,
+     1.16
+    ],
+    "pan": [
+     [
+      0.48,
+      0.5
+     ],
+     [
+      0.56,
+      0.52
+     ]
+    ]
+   }
+  },
+  {
+   "id": "chip",
+   "kind": "image",
+   "src": "assets/lite/hs_104/hook_a.jpg",
+   "line": "But inside, the chip keeps working. It cooks.",
+   "caption": "The chip still cooks",
+   "kb": {
+    "zoom": [
+     1.5,
+     1.64
+    ],
+    "pan": [
+     [
+      0.43,
+      0.5
+     ],
+     [
+      0.44,
+      0.49
+     ]
+    ]
+   },
+   "overlays": [
+    {
+     "type": "box",
+     "rect": [
+      0.385,
+      0.425,
+      0.235,
+      0.142
+     ],
+     "at": 0.6,
+     "dur": 2.6,
+     "color": "amber"
+    }
+   ]
+  },
+  {
+   "id": "thermal",
+   "kind": "image",
+   "src": "assets/real/hs_104_exam_countermeasures_opening_real_gen.jpg",
+   "line": "A thermal camera reads the warm patch on the cloth.",
+   "caption": "Thermal camera sees the heat",
+   "kb": {
+    "zoom": [
+     1.06,
+     1.14
+    ],
+    "pan": [
+     [
+      0.5,
+      0.5
+     ],
+     [
+      0.52,
+      0.48
+     ]
+    ]
+   },
+   "overlays": [
+    {
+     "type": "arrow",
+     "from": [
+      0.355,
+      0.355
+     ],
+     "to": [
+      0.535,
+      0.495
+     ],
+     "at": 0.9,
+     "dur": 2.4,
+     "color": "amber"
+    }
+   ]
+  },
+  {
+   "id": "limit",
+   "kind": "image",
+   "src": "assets/lite/hs_104/stock_thermal_checkpoint.jpg",
+   "line": "Though thick cloth can flatten that patch.",
+   "caption": "Thick cloth hides the patch",
+   "kb": {
+    "zoom": [
+     1.1,
+     1.18
+    ],
+    "pan": [
+     [
+      0.45,
+      0.55
+     ],
+     [
+      0.49,
+      0.54
+     ]
+    ]
+   }
+  },
+  {
+   "id": "watch",
+   "kind": "image",
+   "src": "assets/lite/hs_104/stock_invigilator.jpg",
+   "line": "Signal blocked. Heat still showing.",
+   "caption": "Signal blocked. Heat showing.",
+   "kb": {
+    "zoom": [
+     1.06,
+     1.16
+    ],
+    "pan": [
+     [
+      0.5,
+      0.5
+     ],
+     [
+      0.45,
+      0.53
+     ]
+    ]
+   }
+  },
+  {
+   "id": "loop",
+   "kind": "image",
+   "src": "assets/lite/hs_104/hook_a.jpg",
+   "line": "That is what exam rooms now watch for.",
+   "caption": "They watch for heat",
+   "kb": {
+    "zoom": [
+     1.1,
+     1.0
+    ],
+    "pan": [
+     [
+      0.5,
+      0.46
+     ],
+     [
+      0.5,
+      0.52
+     ]
+    ]
+   }
+  }
+ ],
+ "lead_in": 0.2,
+ "pad": 0.62
+}
