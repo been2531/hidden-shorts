@@ -11,6 +11,88 @@
   "Airplane Window Hole"
  ],
  "description": "Three glass panes, and one tiny hole drilled through the middle one. At cruise the cabin pushes out at about 8 psi, and that hole is what lets the middle gap breathe: the outer pane takes the load, the middle stays dry enough not to fog. One hole, three panes.\n\n#shorts #howitworks #airplane #engineering\n\nSources: Cabin differential pressure ~8 psi at 35,000 ft (standard atmosphere). Bleed-hole function in aircraft window maintenance training material (Boeing/Airbus).\nNarration: AI voice. Everything visual is drawn in code (no stock footage).",
+ "localizations": {
+  "ar": {
+   "title": "ثقب نافذة الطائرة: لماذا الثقب الصغير في الزجاج؟ 🤔",
+   "description": "ثلاث طبقات زجاج، وثقب صغير واحد محفور في الطبقة الوسطى. عند ارتفاع الإبحار تضغط المقصورة نحو الخارج بنحو 8 أرطال على البوصة المربعة، وذلك الثقب هو ما يدع الفجوة الوسطى تتنفس: الطبقة الخارجية تتحمل الحمل، والوسطى تبقى جافة بما يكفي حتى لا تتشوش. ثقب واحد، ثلاث طبقات.\n\n#shorts #howitworks #airplane #engineering\n\nالمصادر: فرق ضغط المقصورة نحو 8 psi على ارتفاع 35,000 قدم (الغلاف الجوي القياسي). وظيفة ثقب التصريف في مواد تدريب صيانة نوافذ الطائرات (Boeing/Airbus).\nالسرد: صوت ذكاء اصطناعي. كل ما يظهر على الشاشة مرسوم بالبرمجة (بدون لقطات أرشيفية)."
+  },
+  "bn": {
+   "title": "বিমানের জানালার ছিদ্র: কাঁচে সেই ছোট্ট গর্ত কেন? 🤔",
+   "description": "তিনটি কাচের স্তর, আর মাঝের স্তরে একটি ছোট্ট ছিদ্র করা। ক্রুজ উচ্চতায় কেবিন প্রায় 8 psi চাপে বাইরের দিকে ধাক্কা দেয়, আর সেই ছিদ্রই মাঝের ফাঁককে শ্বাস নিতে দেয়: বাইরের স্তর ভার নেয়, মাঝের স্তর কুয়াশা না জমার মতো শুকনো থাকে। এক ছিদ্র, তিন স্তর।\n\n#shorts #howitworks #airplane #engineering\n\nসূত্র: 35,000 ফুটে কেবিনের চাপপার্থক্য প্রায় 8 psi (আদর্শ বায়ুমণ্ডল)। বিমানের জানালা রক্ষণাবেক্ষণ প্রশিক্ষণ সামগ্রীতে ব্লিড-হোলের কাজ (Boeing/Airbus)।\nবর্ণনা: এআই কণ্ঠ। সব ছবি কোড দিয়ে আঁকা (স্টক ফুটেজ নেই)।"
+  },
+  "de": {
+   "title": "Flugzeugfenster-Loch: Warum das winzige Loch im Glas? 🤔",
+   "description": "Drei Glasscheiben und ein winziges Loch, das durch die mittlere gebohrt ist. Im Reiseflug drückt die Kabine mit etwa 8 psi nach außen, und dieses Loch lässt den mittleren Spalt atmen: die äußere Scheibe trägt die Last, die mittlere bleibt trocken genug, um nicht zu beschlagen. Ein Loch, drei Scheiben.\n\n#shorts #howitworks #airplane #engineering\n\nQuellen: Kabinendifferenzdruck etwa 8 psi in 35.000 Fuß (Standardatmosphäre). Funktion des Entlüftungslochs in Schulungsunterlagen zur Flugzeugfensterwartung (Boeing/Airbus).\nSprecher: KI-Stimme. Alles Sichtbare ist per Code gezeichnet (kein Archivmaterial)."
+  },
+  "es": {
+   "title": "El agujero de la ventanilla: ¿por qué ese orificio en el cristal? 🤔",
+   "description": "Tres cristales y un orificio minúsculo perforado en el del medio. En crucero la cabina empuja hacia fuera a unos 8 psi, y ese orificio deja respirar el hueco central: el cristal exterior soporta la carga y el del medio se queda lo bastante seco para no empañarse. Un orificio, tres cristales.\n\n#shorts #howitworks #airplane #engineering\n\nFuentes: Presión diferencial de cabina de unos 8 psi a 35.000 pies (atmósfera estándar). Función del orificio de purga en material de formación de mantenimiento de ventanillas (Boeing/Airbus).\nNarración: voz de IA. Todo lo visual está dibujado con código (sin metraje de archivo)."
+  },
+  "fr": {
+   "title": "Le trou du hublot: pourquoi ce minuscule trou dans le verre? 🤔",
+   "description": "Trois vitres, et un minuscule trou percé dans celle du milieu. En croisière, la cabine pousse vers l'extérieur à environ 8 psi, et ce trou laisse respirer l'espace du milieu: la vitre extérieure porte la charge, celle du milieu reste assez sèche pour ne pas s'embuer. Un trou, trois vitres.\n\n#shorts #howitworks #airplane #engineering\n\nSources: Pression différentielle de cabine d'environ 8 psi à 35 000 pieds (atmosphère standard). Fonction du trou de respiration dans le matériel de formation à la maintenance des hublots (Boeing/Airbus).\nNarration: voix IA. Tout le visuel est dessiné en code (pas d'images d'archives)."
+  },
+  "he": {
+   "title": "החור בחלון המטוס: למה יש חור קטן בזכוכית? 🤔",
+   "description": "שלוש שכבות זכוכית, וחור קטן אחד שנקדח בשכבה האמצעית. בגובה שיוט התא לוחץ החוצה בלחץ של כ-8 psi, והחור הזה הוא שמאפשר לרווח האמצעי לנשום: השכבה החיצונית נושאת את העומס, והאמצעית נשארת יבשה מספיק כדי לא להתערפל. חור אחד, שלוש שכבות.\n\n#shorts #howitworks #airplane #engineering\n\nמקורות: הפרש לחץ בתא של כ-8 psi בגובה 35,000 רגל (אטמוספרה תקנית). תפקיד חור הניקוז בחומרי הדרכה לתחזוקת חלונות מטוס (Boeing/Airbus).\nדיבוב: קול בינה מלאכותית. כל מה שמוצג מצויר בקוד (בלי צילומי ארכיון)."
+  },
+  "hi": {
+   "title": "हवाई जहाज़ की खिड़की का छेद: कांच में वह छोटा सा छेद क्यों? 🤔",
+   "description": "तीन कांच की परतें, और बीच वाली में एक छोटा सा छेद किया गया है। क्रूज़ ऊंचाई पर केबिन लगभग 8 psi से बाहर की ओर धकेलता है, और वही छेद बीच के अंतराल को सांस लेने देता है: बाहरी परत भार सहती है, बीच वाली इतनी सूखी रहती है कि धुंध न लगे। एक छेद, तीन परतें।\n\n#shorts #howitworks #airplane #engineering\n\nस्रोत: 35,000 फ़ीट पर केबिन दाबांतर लगभग 8 psi (मानक वायुमंडल)। विमान खिड़की रखरखाव प्रशिक्षण सामग्री में ब्लीड-होल का काम (Boeing/Airbus)।\nवर्णन: एआई आवाज़। जो कुछ भी दिखता है वह कोड से बनाया गया है (कोई स्टॉक फुटेज नहीं)।"
+  },
+  "id": {
+   "title": "Lubang Jendela Pesawat: Kenapa Ada Lubang Kecil di Kaca? 🤔",
+   "description": "Tiga lapisan kaca, dan satu lubang kecil yang dilubangi di lapisan tengah. Saat jelajah, kabin menekan ke luar sekitar 8 psi, dan lubang itulah yang membiarkan celah tengah bernapas: kaca luar menahan beban, kaca tengah tetap cukup kering agar tidak berkabut. Satu lubang, tiga lapisan.\n\n#shorts #howitworks #airplane #engineering\n\nSumber: Tekanan diferensial kabin sekitar 8 psi pada 35.000 kaki (atmosfer standar). Fungsi lubang bleed dalam materi pelatihan perawatan jendela pesawat (Boeing/Airbus).\nNarasi: suara AI. Semua visual digambar dengan kode (tanpa rekaman stok)."
+  },
+  "it": {
+   "title": "Il foro oblò: perché quel buchino nel vetro? 🤔",
+   "description": "Tre lastre di vetro e un forellino praticato in quella di mezzo. In crociera la cabina spinge verso l'esterno a circa 8 psi, e quel foro fa respirare lo spazio intermedio: il vetro esterno sopporta il carico, quello di mezzo resta abbastanza asciutto da non appannarsi. Un foro, tre lastre.\n\n#shorts #howitworks #airplane #engineering\n\nFonti: Pressione differenziale di cabina di circa 8 psi a 35.000 piedi (atmosfera standard). Funzione del foro di sfiato nel materiale di formazione per la manutenzione degli oblò (Boeing/Airbus).\nNarrazione: voce IA. Tutto il visivo è disegnato con il codice (nessun filmato d'archivio)."
+  },
+  "ja": {
+   "title": "飛行機の窓の穴：ガラスの小さな穴は何のため？ 🤔",
+   "description": "ガラスは三層。真ん中の一枚にだけ、小さな穴が開けられています。巡航高度では客室がおよそ8 psiで外へ押し出しており、その穴が中間のすき間を呼吸させます。外側のガラスが荷重を受け、真ん中は曇らない程度に乾いたまま。穴は一つ、ガラスは三枚。\n\n#shorts #howitworks #airplane #engineering\n\n出典: 高度35,000フィートでの客室差圧は約8 psi（標準大気）。航空機窓の整備訓練資料におけるブリードホールの役割（Boeing/Airbus）。\nナレーション: AI音声。映像はすべてコードで描いています（ストック映像なし）。"
+  },
+  "ko": {
+   "title": "비행기 창의 구멍: 유리에 난 그 작은 구멍은 왜 있을까? 🤔",
+   "description": "유리창은 세 겹이고, 작은 구멍은 가운데 유리에만 뚫려 있습니다. 순항 고도에서 객실은 약 8 psi로 바깥을 밀고, 그 구멍이 가운데 틈을 숨 쉬게 합니다. 바깥 유리가 하중을 받고, 가운데 유리는 김이 서리지 않을 만큼 건조하게 남습니다. 구멍은 하나, 유리는 세 장.\n\n#shorts #howitworks #airplane #engineering\n\n출처: 고도 35,000피트에서 객실 차압은 약 8 psi(표준 대기). 항공기 창문 정비 교육 자료의 블리드 홀 기능(Boeing/Airbus).\n나레이션: AI 음성. 화면의 모든 그림은 코드로 그렸습니다(스톡 영상 없음)."
+  },
+  "ml": {
+   "title": "വിമാന ജനാലയിലെ ദ്വാരം: ഗ്ലാസിലെ ആ ചെറിയ ദ്വാരം എന്തിന്? 🤔",
+   "description": "മൂന്ന് ഗ്ലാസ് പാളികൾ, നടുവിലത്തെ പാളിയിൽ ഒരു ചെറിയ ദ്വാരം തുരന്നിരിക്കുന്നു. ക്രൂസ് ഉയരത്തിൽ ക്യാബിൻ ഏകദേശം 8 psi-യിൽ പുറത്തേക്ക് അമർത്തുന്നു, ആ ദ്വാരമാണ് നടുവിലെ വിടവിനെ ശ്വസിക്കാൻ അനുവദിക്കുന്നത്: പുറത്തെ പാളി ഭാരം താങ്ങുന്നു, നടുവിലത്തേത് മഞ്ഞു പിടിക്കാത്തത്ര വരണ്ടതായി നിൽക്കുന്നു. ഒരു ദ്വാരം, മൂന്ന് പാളികൾ.\n\n#shorts #howitworks #airplane #engineering\n\nഉറവിടങ്ങൾ: 35,000 അടി ഉയരത്തിൽ ക്യാബിൻ ഡിഫറൻഷ്യൽ പ്രഷർ ഏകദേശം 8 psi (സ്റ്റാൻഡേഡ് അറ്റ്മോസ്ഫിയർ). വിമാന ജനാലാ അറ്റകുറ്റപ്പണി പരിശീലന സാമഗ്രികളിലെ ബ്ലീഡ്-ഹോൾ ധർമം (Boeing/Airbus).\nആഖ്യാനം: AI ശബ്ദം. കാണുന്നതെല്ലാം കോഡ് കൊണ്ട് വരച്ചതാണ് (സ്റ്റോക്ക് ദൃശ്യങ്ങളില്ല)."
+  },
+  "nl": {
+   "title": "Vliegtuigraam-gaatje: waarom zit er een klein gat in het glas? 🤔",
+   "description": "Drie glasplaten, en één klein gaatje dat door de middelste is geboord. Op kruishoogte duwt de cabine met ongeveer 8 psi naar buiten, en dat gaatje laat de middelste spleet ademen: de buitenste ruit draagt de last, de middelste blijft droog genoeg om niet te beslaan. Eén gat, drie ruiten.\n\n#shorts #howitworks #airplane #engineering\n\nBronnen: Cabinedrukverschil van ongeveer 8 psi op 35.000 voet (standaardatmosfeer). Functie van het ontluchtingsgat in trainingsmateriaal voor onderhoud van vliegtuigramen (Boeing/Airbus).\nVertelling: AI-stem. Alles wat je ziet is in code getekend (geen archiefbeelden)."
+  },
+  "pa": {
+   "title": "ਜਹਾਜ਼ ਦੀ ਖਿੜਕੀ ਦਾ ਛੇਕ: ਕੱਚ ਵਿੱਚ ਉਹ ਛੋਟਾ ਛੇਕ ਕਿਉਂ? 🤔",
+   "description": "ਤਿੰਨ ਕੱਚ ਦੀਆਂ ਪਰਤਾਂ, ਅਤੇ ਵਿਚਕਾਰਲੀ ਵਿੱਚ ਇੱਕ ਛੋਟਾ ਛੇਕ ਡ੍ਰਿਲ ਕੀਤਾ ਗਿਆ ਹੈ। ਕਰੂਜ਼ ਉਚਾਈ 'ਤੇ ਕੈਬਿਨ ਲਗਭਗ 8 psi ਨਾਲ ਬਾਹਰ ਵੱਲ ਧੱਕਦੀ ਹੈ, ਅਤੇ ਉਹੀ ਛੇਕ ਵਿਚਕਾਰਲੀ ਖਾਲੀ ਥਾਂ ਨੂੰ ਸਾਹ ਲੈਣ ਦਿੰਦਾ ਹੈ: ਬਾਹਰਲੀ ਪਰਤ ਭਾਰ ਸਹਾਰਦੀ ਹੈ, ਵਿਚਕਾਰਲੀ ਇੰਨੀ ਸੁੱਕੀ ਰਹਿੰਦੀ ਹੈ ਕਿ ਧੁੰਦ ਨਾ ਲੱਗੇ। ਇੱਕ ਛੇਕ, ਤਿੰਨ ਪਰਤਾਂ।\n\n#shorts #howitworks #airplane #engineering\n\nਸਰੋਤ: 35,000 ਫੁੱਟ 'ਤੇ ਕੈਬਿਨ ਦਾ ਫਰਕ ਦਬਾਅ ਲਗਭਗ 8 psi (ਮਿਆਰੀ ਵਾਯੂਮੰਡਲ)। ਜਹਾਜ਼ ਦੀ ਖਿੜਕੀ ਦੀ ਰੱਖ-ਰਖਾਅ ਸਿਖਲਾਈ ਸਮੱਗਰੀ ਵਿੱਚ ਬਲੀਡ-ਹੋਲ ਦਾ ਕੰਮ (Boeing/Airbus)।\nਬਿਆਨ: ਏਆਈ ਆਵਾਜ਼। ਜੋ ਕੁਝ ਵੀ ਦਿਖਦਾ ਹੈ ਉਹ ਕੋਡ ਨਾਲ ਬਣਾਇਆ ਗਿਆ ਹੈ (ਕੋਈ ਸਟਾਕ ਫੁਟੇਜ ਨਹੀਂ)।"
+  },
+  "pl": {
+   "title": "Otwór w oknie samolotu: po co ta dziurka w szybie? 🤔",
+   "description": "Trzy szyby i jeden maleńki otwór przewiercony w środkowej. Na wysokości przelotowej kabina wypycha na zewnątrz z ciśnieniem około 8 psi, a ten otwór pozwala oddychać środkowej szczelinie: zewnętrzna szyba przenosi obciążenie, środkowa pozostaje wystarczająco sucha, by nie parować. Jeden otwór, trzy szyby.\n\n#shorts #howitworks #airplane #engineering\n\nŹródła: Różnica ciśnień w kabinie około 8 psi na 35 000 stóp (atmosfera wzorcowa). Funkcja otworu odpowietrzającego w materiałach szkoleniowych obsługi okien samolotów (Boeing/Airbus).\nNarracja: głos AI. Wszystko, co widać, jest narysowane w kodzie (bez materiałów archiwalnych)."
+  },
+  "pt": {
+   "title": "O furo da janela do avião: por que esse buraco no vidro? 🤔",
+   "description": "Três vidros e um furinho perfurado no do meio. Em cruzeiro, a cabine empurra para fora a cerca de 8 psi, e esse furo deixa o vão do meio respirar: o vidro de fora aguenta a carga, o do meio fica seco o bastante para não embaciar. Um furo, três vidros.\n\n#shorts #howitworks #airplane #engineering\n\nFontes: Pressão diferencial da cabine de cerca de 8 psi a 35.000 pés (atmosfera padrão). Função do furo de alívio no material de treino de manutenção de janelas de aeronaves (Boeing/Airbus).\nNarração: voz de IA. Tudo o que aparece foi desenhado em código (sem imagens de arquivo)."
+  },
+  "ru": {
+   "title": "Отверстие в иллюминаторе: зачем крошечная дырка в стекле? 🤔",
+   "description": "Три стекла и одно крошечное отверстие, просверленное в среднем. На крейсерской высоте салон давит наружу примерно на 8 psi, и это отверстие даёт средней щели дышать: внешнее стекло принимает нагрузку, среднее остаётся достаточно сухим, чтобы не запотевать. Одно отверстие, три стекла.\n\n#shorts #howitworks #airplane #engineering\n\nИсточники: Перепад давления в салоне около 8 psi на высоте 35 000 футов (стандартная атмосфера). Функция дренажного отверстия в учебных материалах по обслуживанию окон самолётов (Boeing/Airbus).\nОзвучка: голос ИИ. Всё изображение нарисовано кодом (без стоковых кадров)."
+  },
+  "ta": {
+   "title": "விமானச் சாளரத் துளை: கண்ணாடியில் உள்ள சிறிய துளை ஏன்? 🤔",
+   "description": "மூன்று கண்ணாடி அடுக்குகள், நடு அடுக்கில் ஒரு சிறிய துளை துளையிடப்பட்டுள்ளது. பயண உயரத்தில் அறை சுமார் 8 psi அழுத்தத்தில் வெளியே தள்ளுகிறது, அந்தத் துளையே நடு இடைவெளியை சுவாசிக்க விடுகிறது: வெளி அடுக்கு சுமையைத் தாங்குகிறது, நடு அடுக்கு மங்காத அளவுக்கு உலர்ந்திருக்கிறது. ஒரு துளை, மூன்று அடுக்குகள்.\n\n#shorts #howitworks #airplane #engineering\n\nஆதாரங்கள்: 35,000 அடியில் அறை அழுத்த வேறுபாடு சுமார் 8 psi (தரமான வளிமண்டலம்). விமானச் சாளரப் பராமரிப்பு பயிற்சிப் பொருளில் ப்ளீட்-ஹோலின் பணி (Boeing/Airbus).\nவிவரிப்பு: AI குரல். காணும் அனைத்தும் குறியீட்டால் வரையப்பட்டவை (ஸ்டாக் காட்சிகள் இல்லை)."
+  },
+  "te": {
+   "title": "విమానం కిటికీ రంధ్రం: గాజులో ఆ చిన్న రంధ్రం ఎందుకు? 🤔",
+   "description": "మూడు గాజు పలకలు, మధ్య పలకలో ఒక చిన్న రంధ్రం తొలిచి ఉంది. క్రూజ్ ఎత్తులో క్యాబిన్ సుమారు 8 psi వత్తిడితో బయటికి నెడుతుంది, ఆ రంధ్రమే మధ్య ఖాళీని ఊపిరి పీల్చుకోనిస్తుంది: బయటి పలక భారం మోస్తుంది, మధ్య పలక పొగమంచు పట్టనంత పొడిగా ఉంటుంది. ఒక రంధ్రం, మూడు పలకలు.\n\n#shorts #howitworks #airplane #engineering\n\nమూలాలు: 35,000 అడుగుల వద్ద క్యాబిన్ తేడా వత్తిడి సుమారు 8 psi (ప్రామాణిక వాతావరణం). విమానం కిటికీ నిర్వహణ శిక్షణ సామగ్రిలో బ్లీడ్-హోల్ పని (Boeing/Airbus).\nవివరణ: AI వాయిస్. కనిపించే ప్రతీదీ కోడ్‌తో గీసింది (స్టాక్ ఫుటేజ్ లేదు)."
+  },
+  "uk": {
+   "title": "Отвір у вікні літака: навіщо крихітна дірка в склі? 🤔",
+   "description": "Три шиби й один крихітний отвір, просвердлений у середній. На крейсерській висоті салон тисне назовні приблизно на 8 psi, і саме цей отвір дає середній щілині дихати: зовнішня шиба тримає навантаження, середня лишається достатньо сухою, щоб не пітніти. Один отвір, три шиби.\n\n#shorts #howitworks #airplane #engineering\n\nДжерела: Перепад тиску в салоні близько 8 psi на висоті 35 000 футів (стандартна атмосфера). Функція дренажного отвору в навчальних матеріалах з обслуговування вікон літаків (Boeing/Airbus).\nОзвучення: голос ШІ. Усе зображення намальоване кодом (без стокових кадрів)."
+  }
+ },
  "tags": [
   "airplane window",
   "why do airplanes have a hole in the window",
@@ -39,5 +121,6 @@
  "pinned_comment": "Look twice next time you fly — did you ever notice the hole? 👇",
  "firstComment": "Look twice next time you fly — did you ever notice the hole? 👇",
  "notes": "Six-format pilot: metadata template generated together with the nfmt package. Studio-only steps are unchanged (thumbnail, first-comment pin, auto-dubbing switch).",
- "upload_order": 1
+ "upload_order": 1,
+ "thumbnail_file": "/workspace/autonomous-media-pipeline/out/nfmt/hs_style1_paper_diagram_v2.thumb.jpg"
 }
