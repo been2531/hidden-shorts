@@ -5,6 +5,7 @@
     python3 -m nfmt.build doodle_story --tag v2         # -> out/nfmt/hs_style4_doodle_story_v2.mp4
     python3 -m nfmt.build quiz_pe --rate +3%
     python3 -m nfmt.build kurzgesagt --voice en-US-AndrewMultilingualNeural
+    python3 -m nfmt.build minimal_icon --story episodes/hs_v3_csat.json   # JSON-driven format
 
 Chain (identical for all six):
     edge-tts narration (service WordBoundary = the caption clock)
@@ -97,16 +98,21 @@ def style_report(name, fmt, mp4, total, log):
 
 
 # ------------------------------------------------------------------ the chain
-def build(name, voice=None, rate=None, tag=None, out_dir=None, lufs_target=-14.5, caption_cuts=True):
+def build(name, voice=None, rate=None, tag=None, out_dir=None, lufs_target=-14.5, caption_cuts=True,
+          story=None):
     fmt = make(name)
+    if story:                                    # data-driven formats accept a story JSON
+        if not hasattr(fmt, "load_story"):
+            raise SystemExit(f"format {name!r} does not take --story")
+        fmt.load_story(story)
     key = getattr(fmt, "key", None) or getattr(fmt, "name", None) or getattr(fmt, "id", name)
     voice = voice or getattr(fmt, "voice", None) or engine.DEFAULT_VOICE
     rate = rate or getattr(fmt, "rate", None) or engine.DEFAULT_RATE
-    run = config.RUNS / key
+    run = config.RUNS / (getattr(fmt, "run_id", None) or key)
     work = run / "work"
     work.mkdir(parents=True, exist_ok=True)
-    log = {"id": key, "steps": {}, "warnings": [], "tts_engine": "edge-tts",
-           "tts_voice": voice, "tts_rate": rate}
+    log = {"id": key, "story": getattr(fmt, "id", None), "steps": {}, "warnings": [],
+           "tts_engine": "edge-tts", "tts_voice": voice, "tts_rate": rate}
     t_all = time.time()
 
     scenes = fmt.scenes
@@ -203,8 +209,9 @@ def build(name, voice=None, rate=None, tag=None, out_dir=None, lufs_target=-14.5
     log["wall_s"] = round(time.time() - t_all, 2)
 
     (run / "build_log.json").write_text(json.dumps(log, indent=1))
-    print(json.dumps({k: log.get(k) for k in ("id", "duration_s", "frames", "render_s", "wall_s",
-                                              "lufs_mix", "word_timing_source", "mp4")}, indent=1))
+    print(json.dumps({k: log.get(k) for k in ("id", "story", "duration_s", "frames", "render_s",
+                                              "wall_s", "lufs_mix", "word_timing_source", "mp4")},
+                     indent=1))
     print("QA", "PASS" if log["qa"]["pass"] else f"FAIL {log['qa']['failed']}",
           f"({log['qa']['passed']}/{log['qa']['n']})",
           "| style gate", {True: "PASS", False: "FAIL", None: "n/a"}[log.get("style_gate_pass")],
@@ -263,6 +270,8 @@ def main():
     ap.add_argument("--tag", default=None, help="suffix for the deliverable, e.g. v2")
     ap.add_argument("--out", default=None, help="output directory (default <repo>/out/nfmt)")
     ap.add_argument("--lufs", type=float, default=-14.5, help="master target (default -14.5)")
+    ap.add_argument("--story", default=None,
+                    help="story JSON for data-driven formats (minimal_icon); omit for the built-in episode")
     ap.add_argument("--no-caption-cuts", action="store_true",
                     help="do not pass scene cut times to the caption chunker")
     a = ap.parse_args()
@@ -279,7 +288,7 @@ def main():
             print(f"{k:14} {getattr(f, 'out_name', '-'):34} "
                   f"{str(getattr(f, 'dur_range', (15.0, 22.5))):12} {v} {r}")
         return
-    build(a.format, a.voice, a.rate, a.tag, a.out, a.lufs, not a.no_caption_cuts)
+    build(a.format, a.voice, a.rate, a.tag, a.out, a.lufs, not a.no_caption_cuts, a.story)
 
 
 if __name__ == "__main__":
