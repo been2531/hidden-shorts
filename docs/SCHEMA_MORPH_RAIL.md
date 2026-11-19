@@ -4,6 +4,10 @@ One JSON file becomes one 35-45 s Short. The Grok bot writes the JSON and nothin
 edit, no cue times, no frame numbers. `nfmt/morph_rail.py` lays out every frame, times it to the
 voice, mixes the audio and runs the gates.
 
+Seven devices now: the five of the pilot plus `arc_gauge` (a half-circle scale) and `trend_line` (a
+time axis), and any `country_silhouette` can carry a red dashed flow to a second country
+(`link_to`). The first beat is a poster from 0.00 s (`opening: {"hook": true}`).
+
 ```bash
 python3 -m nfmt.morph_rail episodes/hs_mr_default.json --out /workspace/downloads
 python3 -m nfmt.morph_rail --check episodes/hs_mr_default.json     # validate only, no TTS
@@ -11,7 +15,7 @@ python3 -m nfmt.morph_rail --check episodes/hs_mr_default.json     # validate on
 
 ---
 
-## 0. The world and the five devices
+## 0. The world and the seven devices
 
 Every episode is **one continuous left-to-right world** on cream drafting paper. A micro grid
 (25 px minor, 100 px major cell) is drawn in world coordinates, so it flows with the camera; one
@@ -23,10 +27,12 @@ A beat says what it means and names the device that shows it:
 | device | what the frame is | belongs to |
 |---|---|---|
 | `grid_100` | a hundred bodies; `highlight` of them fill in as the number counts | shares, rates, "how many of a hundred" |
-| `country_silhouette` | the country's own one-line outline (Natural Earth, 1:10m) drawn by the pen, a red pin at the capital | one country's number |
+| `country_silhouette` | the country's own one-line outline (Natural Earth, 1:10m) drawn by the pen, a red pin at the capital; with `link_to` a second silhouette and a thin red dashed flow | one country's number, and where it goes |
 | `hbar_compare` | 2-3 full-width horizontal bars on a 100 % rule; this beat's bar is ink, the comparisons are matte | two or three counts of the same thing |
 | `scale_balance` | a thin ink beam that tips toward the heavier side, a pan under each end | A against B when the weight is the argument |
 | `bubble_pack` | area-proportional circles (radius = R·√share) | a small number against a large one |
+| `arc_gauge` | a half circle of ticks on a range, the previous reading kept as a matte arc, a needle that rides the count and stops on one red point | a value with a range: temperature, litres per kilo, efficiency |
+| `trend_line` | a time axis with year ticks and a polyline drawn along it to one red end point | how a number moved over the years |
 
 `device` is the only new field a beat needs; `mode: "morph"` / `"rail"` from older stories still
 builds (`grid_100` / `hbar_compare`) so nothing already written breaks.
@@ -79,6 +85,65 @@ outline is drawn by the pen in 0.55 s, filled
 matte, and the capital carries a red pin (`pin: [lon, lat]` in the asset's own hundredths — `[-11207, 3345]` is Phoenix — overrides it). Rebuild the asset with
 `tools/build_country_shapes.py <ne_10m_countries.geojson> nfmt/assets/country_shapes.json`.
 
+### The dashed flow (`link_to`)
+
+A `country_silhouette` beat may say where its number goes. `link_to` (or its alias `geo_flow`) adds
+a second, smaller silhouette on the right and one thin red dashed flow from the first country's
+right edge to the whitespace just in front of the second:
+
+```jsonc
+{"say": "Mexico ships forty eight in a hundred of all the avocados that cross a border...",
+ "device": "country_silhouette", "flag": "MX", "n": 48, "num_label": "48%",
+ "sub_label": "OF WORLD EXPORTS",
+ "link_to": {"flag": "US", "label": "UNITED STATES", "curve": 0.32, "gap": 44}}
+```
+
+| field | meaning |
+|---|---|
+| `flag` | REQUIRED. The destination country; it needs a silhouette in the asset and must differ from the beat's own |
+| `label` | optional name under the destination, drawn as a small name row with its badge (≤ 3 words / 30 chars) |
+| `pin` | optional `[lon, lat]` × 100 inside the destination; no pin is drawn by default |
+| `curve` | 0.0-0.8: how far the quadratric bulges away from the straight chord (default 0.34) |
+| `gap` | 18-90 px: where the head stops, before the destination's own box (default 42) |
+
+Nothing about the curve is authored: the engine fits the source into the left of the art band and
+the destination into the right, leaves a real gap between them, starts the stroke outside the
+source outline, lands the head `gap` px before the destination, and clamps the bulge so the whole
+stroke stays inside the band. One flow per beat (give a second destination its own beat).
+
+### The arc gauge
+
+```jsonc
+{"say": "Every kilogram of them costs about two thousand litres of water...",
+ "device": "arc_gauge", "num_label": "2,000 L", "sub_label": "WATER PER KILO",
+ "gauge": {"min": 0, "max": 2500, "prev": 0, "major": 500, "minor": 100, "value": 2000}}
+```
+
+A half circle over the art band: the scale arc, a major tick every `major` (2-13 of them) and a
+minor tick every `minor`, the `min` and `max` printed at the two ends, and the previous reading
+kept as a matte arc between `prev` and `value`. The needle rides the count from `prev` and stops on
+one red point on the scale. `value` defaults to the number the label shows, so the needle can never
+point at a number the canvas does not name; `prev` is the value the beat before left behind, and it
+is drawn rather than assumed.
+
+### The trend line
+
+```jsonc
+{"say": "America now eats almost four kilograms of them a person, up from one in 2001.",
+ "device": "trend_line", "num_label": "3.6 KG", "sub_label": "PER PERSON",
+ "trend": {"start_year": 2001, "end_year": 2018, "start": 1.2, "end": 3.6,
+           "min": 0, "max": 4.2, "knots": 5, "ease": 1.7}}
+```
+
+A time axis with a tick and a year label under it, and a polyline drawn from the first year to the
+last along the value scale. The chart arrives as a matte guide with the station, the ink line draws
+over it in one move, and the end carries one red point; the big number is the same end value, and
+it counts from `start`. `points: [[year, value], ...]` (2-6, years strictly rising) draws the real
+series; without it the line runs from `start` to `end` on `ease` (1 = straight, >1 = the later
+years carry the rise) with `knots` knots (2-6). `min` / `max` set the vertical scale (default 0 to
+1.08 × the top value). The label's number must be the end value — the point and the number are one
+value, and the build refuses a story where they disagree.
+
 ---
 
 ## 2. Top-level fields
@@ -93,6 +158,7 @@ matte, and the capital carries a red pin (`pin: [lon, lat]` in the asset's own h
   "dur_range": [35.0, 45.0],                  // QA window; refuses anything opening under 35
   "pads": {"lead": 0.34, "gap": 0.44, "tail": 1.00},   // silence around each line
   "encode": {"crf": 18, "preset": "medium", "noise": 0.85},
+  "opening": {"hook": true, "by": 0.20},     // optional: the first frame is the poster
   "title": ["The Default", "Effect"],          // 1-2 lines, top left, optional
   "cite": "JOHNSON & GOLDSTEIN, 2003",         // small grey line, top right, optional
   "research_checked": "2026-11-19",
@@ -102,6 +168,14 @@ matte, and the capital carries a red pin (`pin: [lon, lat]` in the asset's own h
   "beats": [ ... ]                             // 5-7
 }
 ```
+
+### The opening hook
+
+`opening: {"hook": true, "by": 0.20}` (the default) makes the first beat a **poster**: at 0.00 s its
+art is already drawn and its number is already the value the line names, so no frame opens on an
+outline waiting for a number or a number waiting for an outline. The `by` window is 0.05-0.35 s and
+`hook_gate` measures the delivered file inside it (number and art both present at 0.02, 0.10 and
+0.20 s). `{"hook": false}` restores the old arrival, where the count lands on the first line's word.
 
 `research_sources[]`: `{id, publisher, date, url, fact}` with an `http` url and a `fact` that is the
 sentence the beat is built from. A story without two of them is refused before the first TTS call.
@@ -120,11 +194,11 @@ sentence the beat is built from. A story without two of them is refused before t
 | field | meaning |
 |---|---|
 | `say` | the spoken line. It becomes the voice **and** the caption; write it the way it should be read |
-| `device` | `grid_100` · `country_silhouette` · `hbar_compare` · `scale_balance` · `bubble_pack` |
+| `device` | `grid_100` · `country_silhouette` · `hbar_compare` · `scale_balance` · `bubble_pack` · `arc_gauge` · `trend_line` |
 | `shape` | `"person"` (default) or `"dot"` (grid_100 only) |
 | `n` | how many the beat is about, 1-100. On the grid it is the field size; everywhere else it is this beat's own share |
 | `highlight` | grid_100 only: how many of the field the beat counts (0..`n`) |
-| `num_label` | the big number on the canvas: `"12%"`, `"86%"`, `"4%"` (max 9 characters) |
+| `num_label` | the big number on the canvas: `"12%"`, `"86%"`, `"4%"` (max 9 characters). Decimals and a sign are kept: `"+1.5°C"`, `"3.6 KG"`, `"2,000 L"` |
 | `sub_label` | the tracked label: ≤ 3 words / 30 characters (`"SIGNED A CARD"`) |
 | `flag` | optional ISO 3166 alpha-2. Draws the round badge in front of `sub_label`; **required** for `country_silhouette` |
 | `pin` | optional `[lon, lat]` × 100 — the units of `nfmt/assets/country_shapes.json` (`[-11207, 3345]` = Phoenix, `[13969, 3569]` = Tokyo); default: the capital |
@@ -132,6 +206,9 @@ sentence the beat is built from. A story without two of them is refused before t
 | `rows` | `hbar_compare`: 1-2 comparisons `[{label, val, flag}]` — this beat's own row is added last, in ink |
 | `versus` | `scale_balance`: the other side of the beam `{label, val, flag}` (own side = this beat) |
 | `rows` | `bubble_pack`: the other bubbles `[{label, val, flag}]` (own bubble = this beat, the key) |
+| `gauge` | `arc_gauge`: `{min, max, prev, value?, major?, minor?}` — the scale, the previous reading, and where the needle lands (`value` defaults to the label's number) |
+| `trend` | `trend_line`: `{start_year, end_year, start, end, points?, knots?, ease?, min?, max?, years?}` — the series, its vertical scale and the years that get a tick |
+| `link_to` | `country_silhouette` only: `{flag, label?, pin?, curve?, gap?}` — a second silhouette and the dashed flow to it (alias: `geo_flow`) |
 
 If a comparison device carries no `rows` / `versus`, the engine uses the **station before it** —
 so "Denmark 4" after "Austria 99" needs nothing but the two beats.
@@ -165,6 +242,12 @@ the word that says it.
    `DENMARK`, not `DENMARK ASKS`.
 9. **Facts first.** Every number on the canvas comes from `research_sources`; do not round a
    source into a different claim (the pilot says 99 % for 99.98 % and notes it in `source_note`).
+10. **A gauge or a trend names one value.** The label's number is the needle's `value` / the
+    trend's `end`; the build refuses a story where the two disagree. Say it as the words come out
+    — `"3.6 KG"` is spoken as "almost four kilograms" and the landing is the nearest spoken
+    number, never the year in "since 2001".
+11. **The `link_to` label is not the caption.** It is the destination's name (`UNITED STATES`),
+    never a repeat of the line — same rule as `sub_label`.
 
 ---
 
@@ -186,6 +269,9 @@ the word that says it.
 | hbar_compare | the chart (labels, axis, 100 % rule) arrives during the pan, like the crowd, so no transition is an empty sheet; the value labels wait for arrival; the comparisons grow in 0.5 s and this beat's bar grows with the count; the value at each bar's end follows its bar |
 | scale_balance | the beam arrives level and tips over 0.5 s to `±8° × (own − other) / max`, the heavier pan riding lower; the pans stay level |
 | bubble_pack | the rings arrive with the station; the key circle grows with the count, radius = `182·√(share/max)` so the AREA is the share |
+| country_silhouette + link | source outline drawn by the pen, destination outline in the mid grey one stagger later, the dashed stroke laid down by the pen to the landing point, the head at completion; the source pin blooms as the pen closes |
+| arc_gauge | the scale and its ticks arrive with the station, the matte arc holds the previous reading, the needle rides the count (spring) onto the value, the red point blooms as it lands |
+| trend_line | the axis and year ticks arrive with the station, the chart arrives as a matte guide, the ink polyline draws along it in one move ending on the word, then the red end point |
 | SFX | pan whoosh, node tick, icon taps, count ping, closing bell (`nfmt.snd`) |
 
 **Motion rules** (owner, 2026-11-19): nothing on screen is ever stretched, squashed or morphed into
@@ -205,9 +291,10 @@ breath between moves.
 | `text_qc` | every drawn string: ≤ 12 items per frame, ≤ 4 words, ≤ 30 chars, **no two labels overlap**, nothing outside the safe box, and **no string on a drawn object** (badge disc, bar, bubble, silhouette, crowd, pan — 2500+ obstacles per film; a number inside its own bubble or bar is declared and allowed) |
 | `layout_qc` | pure geometry on the beat plan, before a frame is drawn: number and name row inside the safe box, the device's art inside its band, bars inside the sheet, bubbles inside the frame, the balance clear of the rail |
 | `opening_gate` | the first frame is a poster: ≥ 1.2 % of it is drawn at 0.00 s |
+| `hook_gate` | the 0.2 s hook on the delivered file: the opening beat's number and its art both carry ink at 0.02, 0.10 and 0.20 s (skipped when `opening.hook` is off) |
 | `motion_qc` | frame-diff every 0.2 s: no still stretch longer than 2.2 s, the whole diff series logged |
 | strips | `tools/morph_rail_sheet.py` → 12 cuts + 2 s full strip + opening strip, opened by eye |
-| `geometry` + `tools/morph_rail_verify.py` | the build log declares the screen box of every element at two times per station; the tool decodes the delivered mp4 and measures those exact places: badge is a round disc of the right size whose coloured pixels are all on the one red hue, the name's glyph height is 0.72 × its font size and spans its box, the number is where it says, the art carries ink, a bar's drawn length is its declared share, a bubble's ring is at its declared radius, the pin is red, the beam runs between its declared ends, and `n90 / sat_hi / bg` hold on a 0.5 s grid |
+| `geometry` + `tools/morph_rail_verify.py` | the build log declares the screen box of every element at two times per station; the tool decodes the delivered mp4 and measures those exact places: badge is a round disc of the right size whose coloured pixels are all on the one red hue, the name's glyph height is 0.72 × its font size and spans its box, the number is where it says, the art carries ink, a bar's drawn length is its declared share, a bubble's ring is at its declared radius, the pin is red, the beam runs between its declared ends, the gauge's needle runs from its hub to its tip and its red point is red, the trend line is drawn along its declared polyline with a red end point, the dashed flow is red along its declared curve, and `n90 / sat_hi / bg` hold on a 0.5 s grid |
 
 `log["pass"]` is true only when all of them pass.
 
@@ -237,3 +324,23 @@ discs of 29-57 px with 0.98-1.00 of coloured pixels on the red hue, the labels a
 height for 27-36 px fonts, the numbers 129-152 px for 176-203 px, the art boxes 0.02-0.49 ink, the
 bars drawn within 2 px of their declared share (99 % → 900/898 px, 4 % → 36/36 px, 85 % → 816/814
 px, 28 % → 269/268 px), both bubble rings 0.99-1.00, the pin red at 312-318 px, the beam 5/5.
+
+### The v3 demo — the opening hook, the dashed flow, the gauge and the trend
+
+`episodes/hs_mr_v3_demo.json` — **The Hidden Side of Avocados**, 37.57 s, 5 beats, and the one story
+where all four v3 features are on screen:
+
+| # | device | say (start) | canvas | what moves |
+|---|---|---|---|---|
+| 0 | country_silhouette + `link_to: US` | Mexico ships forty eight in a hundred of all the avocados that cross a border... | `48%` [MX] OF WORLD EXPORTS, [US] UNITED STATES | the **hook**: at 0.00 s the outline, the destination, the red dashed flow and `48%` are all already there (the poster, complete by 0.20 s) |
+| 1 | hbar_compare | In America, ninety in a hundred of the avocados on the shelf come from Mexico... | `90%` [US] FROM MEXICO, ELSEWHERE 10% | the chart arrives, Mexico's bar grows with the count |
+| 2 | arc_gauge | Every kilogram of them costs about two thousand litres of water... | `2,000 L` WATER PER KILO, 0 L … 2,500 L | the needle rides the count from 0 and stops on the red point at 2,000 |
+| 3 | trend_line | America now eats almost four kilograms of them a person, up from one in 2001. | `3.6 KG` PER PERSON, 2001 … 2018 | the axis and the matte guide arrive, the ink line draws to the end, the red point and the count land |
+| 4 | grid_100 | Seventy three in a hundred of Mexico's avocados come from one state... | `73%` [MX] ONE STATE | 73 of the hundred fill |
+
+Measured on the delivered file: 1080×1920 · 30 fps · 37.57 s · −14.5 LUFS · QA 14/14 · style
+n90 2 / sat_hi 0.017 / bg 0.857 · text_qc 0 overlaps / 0 strings on graphics / 11 items in the
+busiest frame · layout_qc pass · motion_qc longest still 0.0 s · `hook_gate` number ink 0.51 and art
+ink 0.11 at 0.02, 0.10 and 0.20 s · render 50-58 s on the box. `tools/morph_rail_verify.py`: every
+station's number, art, pin/needle/red point and declared stroke measured where the log says, bar
+lengths within 2 px, and the dashed flow red at 26/26 samples along its curve.

@@ -34,14 +34,26 @@ Everything that is not the point of the sentence is a matte grey silhouette; the
 line, and the one red mark is the pin, the number or a hairline ring. That is what holds the paper
 gate (`sat_hi <= 0.03`, `n90 <= 3`).
 
-## The five devices (100 % JSON, all drawn from numbers)
+## The seven devices (100 % JSON, all drawn from numbers)
 
     grid_100            a hundred bodies; `highlight` of them are the ones the beat counts
     country_silhouette  the country's own one-line outline (`nfmt/assets/country_shapes.json`,
-                        built from Natural Earth 1:10m), a red pin at the capital
+                        built from Natural Earth 1:10m), a red pin at the capital; `link_to`
+                        adds a second country and a thin red dashed flow to it
     hbar_compare        two or three full-width horizontal bars on a 100 % rule
     scale_balance       a thin ink beam that tips toward the heavier side
     bubble_pack         area-proportional circles (radius ∝ sqrt of the share)
+    arc_gauge           a half-circle scale: ticks, the previous reading as a matte arc, a needle
+                        that rides the count and stops on one red point (`gauge` block)
+    trend_line          a time axis with year ticks and a polyline drawn along it to one red end
+                        point, the number above it the same end value (`trend` block)
+
+## The opening hook (owner 2026-11-19)
+
+With `opening: {"hook": true, "by": 0.20}` (the default) the first beat is a poster: at 0.00 s its
+art is already drawn and its number is already the value the line names, so the first frame is the
+scroll-stopper instead of an outline waiting for a number. `hook_gate` measures the delivered file
+inside that window.
 
 Motion rules (owner 2026-11-19: "이상함이 안 느껴지게"): no pictogram is ever stretched, squashed
 or morphed into another shape. Figures slide, fade and fill, a bar grows, a bubble grows, a beam
@@ -127,8 +139,34 @@ TILT_MAX = 8.0
 BUBBLE_R = 182
 BUBBLE_KEY_C = (660, 1010)
 
+# --- arc_gauge ------------------------------------------------------------------------------
+# a half circle over the art band: centre y such that the arc top clears ART_TOP and its two
+# ends (left/right) sit above the rail with room for the end labels
+GAUGE_R = 300
+GAUGE_CY = 1164
+GAUGE_TICK_MAJOR = 24
+GAUGE_TICK_MINOR = 11
+GAUGE_END_LABEL_R = 70
+
+# --- trend_line -----------------------------------------------------------------------------
+TREND_DX0, TREND_DX1 = -400, 400        # the axis, relative to the station's centre
+TREND_TOP = 874                         # the tallest knot may not rise above this
+TREND_AXIS_Y = 1252                     # the time axis
+TREND_TICK = 9                          # a year tick under the axis
+TREND_LABEL_DY = 44                     # a year label's baseline below the axis
+
+# --- country_silhouette link (geo_flow) -----------------------------------------------------
+LINK_GAP = 42          # the arrow lands in the whitespace this far in front of the country
+LINK_WIDTH = 3.2
+LINK_DASH, LINK_OFF = 13.0, 11.0
+LINK_HEAD = 22.0
+
+# --- opening hook ---------------------------------------------------------------------------
+HOOK_BY = 0.20         # silhouette + number on screen from 0.00 s, complete by 0.20 s
+
 MODES = ("morph", "rail")                     # legacy names, kept so old stories still build
-DEVICES = ("grid_100", "country_silhouette", "hbar_compare", "scale_balance", "bubble_pack")
+DEVICES = ("grid_100", "country_silhouette", "hbar_compare", "scale_balance", "bubble_pack",
+           "arc_gauge", "trend_line")
 MODE_DEVICE = {"morph": "grid_100", "rail": "hbar_compare"}
 SHAPES = ("person", "dot")
 
@@ -252,6 +290,41 @@ def label_number(label):
     return int(digits) if digits else None
 
 
+_NUM_RE = re.compile(r"([+-]?)(\d[\d,]*(?:\.\d+)?)")
+
+
+def label_value(label):
+    """The value a canvas label names, decimals kept ('+1.5°C' -> 1.5, '4 KG' -> 4.0)."""
+    m = _NUM_RE.search(str(label).replace("\u2212", "-"))
+    return float(m.group(2).replace(",", "")) if m else None
+
+
+def label_parts(label):
+    """(prefix, suffix, sign, decimals, grouped) around the number a label draws."""
+    s = str(label)
+    m = _NUM_RE.search(s)
+    if not m:
+        return s, "", "", 0, False
+    body = m.group(2)
+    return (s[:m.start()], s[m.end():], m.group(1),
+            len(body.split(".")[1]) if "." in body else 0, "," in body)
+
+
+def label_fmt(value, label):
+    """A running value written the way the label is written — decimals, sign, grouping and
+    prefix/suffix all come from the label, so '+1.5°C' counts as '+0.8°C' and never '1°C'."""
+    pre, suf, sign, dec, grp = label_parts(label)
+    if dec:
+        num = f"{value:,.{dec}f}" if grp else f"{value:.{dec}f}"
+    else:
+        num = f"{int(round(value)):,}" if grp else f"{int(round(value))}"
+    if sign == "+" and value >= 0:
+        num = "+" + num
+    elif sign == "-" and value < 0:
+        num = "-" + num.lstrip("-")
+    return pre + num + suf
+
+
 def label_format(value, label):
     """Format the running count the way the label is written ('12%' -> '7%')."""
     s = str(label)
@@ -303,6 +376,87 @@ def _rows_of(b):
         out.append({"label": str(r.get("label") or ""), "val": int(r.get("val", 0)),
                     "flag": (str(r.get("flag") or "").upper() or None)})
     return out
+
+
+def _gauge_of(b):
+    """The gauge's own numbers: its range, where the needle starts, and where it lands.
+
+    `value` defaults to the number the label shows, so the canvas never names a value the
+    needle does not point at; `prev` is the value the beat before left behind — it is drawn as
+    a matte arc, so the move is visible rather than implied.
+    """
+    g = dict(b.get("gauge") or {})
+    vmin = float(g.get("min", 0.0))
+    vmax = float(g.get("max", 100.0))
+    val = g.get("value", label_value(b.get("num_label")))
+    val = float(val if val is not None else vmin)
+    prev = float(g.get("prev", vmin))
+    major = float(g.get("major") or 0.0)
+    minor = float(g.get("minor") or 0.0)
+    if major <= 0:
+        major = (vmax - vmin) / 6.0
+    if minor <= 0:
+        minor = major / 4.0
+    return {"min": vmin, "max": vmax, "value": val, "prev": prev,
+            "major": major, "minor": minor}
+
+
+def _trend_of(b):
+    """A time series: (year, value) knots, the vertical scale, and the years that get a tick.
+
+    `points` is the whole series when the story has it; otherwise it runs from `start` to `end`
+    on `ease` (1 = straight, >1 = the later years carry the rise), which is what most
+    "it keeps going up" beats need without authoring five numbers.
+    """
+    t = dict(b.get("trend") or {})
+    pts = t.get("points") or []
+    if pts:
+        points = sorted(((float(p[0]), float(p[1])) for p in pts), key=lambda p: p[0])
+    else:
+        y0 = float(t.get("start_year", 2000))
+        y1 = float(t.get("end_year", 2025))
+        start = float(t.get("start", 0.0))
+        end = t.get("end", label_value(b.get("num_label")))
+        end = float(end if end is not None else start)
+        knots = max(2, min(6, int(t.get("knots", 5))))
+        ease = float(t.get("ease", 1.8))
+        points = []
+        for k in range(knots):
+            u = k / float(knots - 1)
+            points.append((y0 + (y1 - y0) * u, start + (end - start) * (u ** ease)))
+    vals = [p[1] for p in points]
+    vmin = float(t.get("min", 0.0))
+    vmax = float(t.get("max", max(vals) * 1.08))
+    if vmax <= vmin:
+        vmax = vmin + 1.0
+    return {"points": points, "min": vmin, "max": vmax,
+            "start": points[0][1], "end": points[-1][1],
+            "years": [float(y) for y in (t.get("years") or [p[0] for p in points])]}
+
+
+def _links_of(b):
+    """The dashed flow a silhouette beat may carry: one or two countries it feeds.
+
+    JSON is `link_to` (or its alias `geo_flow`) — a country code, an optional name, an optional
+    landing shape. Nothing about the curve is authored: the engine fits both silhouettes into
+    the band and lands the arrow in the whitespace in front of the destination.
+    """
+    src = b.get("link_to")
+    if src is None:
+        src = b.get("geo_flow")
+    if not src:
+        return []
+    items = src if isinstance(src, list) else [src]
+    out = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        out.append({"flag": str(it.get("flag") or "").upper() or None,
+                    "label": str(it.get("label") or ""),
+                    "pin": it.get("pin"),
+                    "curve": float(it.get("curve", 0.34)),
+                    "gap": float(it.get("gap", LINK_GAP))})
+    return out[:1]
 
 
 def validate_story(s):
@@ -360,6 +514,81 @@ def validate_story(s):
             pin = b.get("pin")
             if pin is not None and (not isinstance(pin, (list, tuple)) or len(pin) != 2):
                 _err(f"beats[{i}].pin must be [lon, lat] in degrees")
+        if dev == "arc_gauge":
+            g = b.get("gauge")
+            if not isinstance(g, dict):
+                _err(f"beats[{i}] is an arc_gauge without a gauge block — it needs "
+                     f"{{\"min\", \"max\", \"prev\"}} (see SCHEMA_MORPH_RAIL.md)")
+            lo, hi = float(g.get("min", 0.0)), float(g.get("max", 100.0))
+            if not hi > lo:
+                _err(f"beats[{i}].gauge needs max > min (got {lo}..{hi})")
+            val = g.get("value", label_value(b["num_label"]))
+            if val is None:
+                _err(f"beats[{i}] gauge has no value and num_label {b['num_label']!r} names none")
+            if not (lo <= float(val) <= hi):
+                _err(f"beats[{i}].gauge value {val} is outside its own {lo}..{hi} scale")
+            prev = float(g.get("prev", lo))
+            if not (lo <= prev <= hi):
+                _err(f"beats[{i}].gauge prev {prev} is outside its own {lo}..{hi} scale")
+            major = float(g.get("major") or (hi - lo) / 6.0)
+            minor = float(g.get("minor") or major / 4.0)
+            if minor <= 0 or major <= 0 or minor > major:
+                _err(f"beats[{i}].gauge ticks must be positive, minor <= major")
+            if not (2 <= (hi - lo) / major <= 13):
+                _err(f"beats[{i}].gauge draws {(hi - lo) / major:.0f} major ticks — a half circle "
+                     f"holds 2-13 (widen major)")
+        if dev == "trend_line":
+            t = b.get("trend")
+            if not isinstance(t, dict):
+                _err(f"beats[{i}] is a trend_line without a trend block — it needs "
+                     f"{{\"start_year\", \"end_year\", \"start\", \"end\"}}")
+            pts = t.get("points") or []
+            if pts:
+                if not (2 <= len(pts) <= 6):
+                    _err(f"beats[{i}].trend.points holds {len(pts)} knots — 2-6")
+                yrs = [float(p[0]) for p in pts]
+                if yrs != sorted(yrs) or len(set(yrs)) != len(yrs):
+                    _err(f"beats[{i}].trend.points years must strictly increase")
+            else:
+                if not (float(t.get("end_year", 0)) > float(t.get("start_year", 0))):
+                    _err(f"beats[{i}].trend needs end_year > start_year")
+            tr = _trend_of(b)
+            lab = label_value(b["num_label"])
+            if lab is None:
+                _err(f"beats[{i}].num_label {b['num_label']!r} names no number")
+            if abs(float(lab) - tr["end"]) > 0.6:
+                _err(f"beats[{i}] says {b['num_label']!r} but the trend ends at {tr['end']:g} — "
+                     f"the end point and the number are one value")
+            if any(not (tr["min"] <= v <= tr["max"]) for v in [p[1] for p in tr["points"]]):
+                _err(f"beats[{i}].trend values are outside its own {tr['min']:g}..{tr['max']:g} scale")
+            if not (2 <= len(tr["years"]) <= 7):
+                _err(f"beats[{i}].trend draws {len(tr['years'])} year labels — 2-7")
+        links = _links_of(b)
+        if (b.get("link_to") or b.get("geo_flow")) and dev != "country_silhouette":
+            _err(f"beats[{i}] carries link_to but is a {dev} — a dashed flow needs a country "
+                 f"silhouette to leave from")
+        if links and not isinstance(b.get("link_to") or b.get("geo_flow"), (dict, list)):
+            _err(f"beats[{i}].link_to must be an object or a list of objects")
+        if (isinstance(b.get("link_to") or b.get("geo_flow"), list)
+                and len(b.get("link_to") or b.get("geo_flow")) > 1):
+            _err(f"beats[{i}].link_to holds more than one flow — one silhouette leaves for one "
+                 f"destination per beat (give the second flow its own beat)")
+        for l in links:
+            if not l["flag"] or len(l["flag"]) != 2 or not l["flag"].isalpha():
+                _err(f"beats[{i}].link_to needs an ISO 3166 alpha-2 flag to draw ('JP')")
+            if l["flag"] not in country_shapes():
+                _err(f"beats[{i}].link_to flag {l['flag']!r} has no silhouette")
+            if l["flag"] == fl:
+                _err(f"beats[{i}].link_to points at its own country — the flow needs two")
+            if _words(l["label"]) > 3 or len(l["label"]) > 30:
+                _err(f"beats[{i}].link_to label {l['label']!r} is longer than 3 words / 30 chars")
+            if not (0.0 <= l["curve"] <= 0.8):
+                _err(f"beats[{i}].link_to curve {l['curve']} is outside 0.0-0.8")
+            if not (18.0 <= l["gap"] <= 90.0):
+                _err(f"beats[{i}].link_to gap {l['gap']} px is outside 18-90")
+            pn = l["pin"]
+            if pn is not None and (not isinstance(pn, (list, tuple)) or len(pn) != 2):
+                _err(f"beats[{i}].link_to pin must be [lon, lat]")
         rows = _rows_of(b)
         if len(rows) > 2:
             _err(f"beats[{i}] carries {len(rows)} comparison rows — a 100 % bar panel holds 3 "
@@ -387,6 +616,14 @@ def validate_story(s):
     if float(dr[0]) < STANDARD["min"]:
         _err(f"dur_range opens at {dr[0]} s — the 3호 standard is {STANDARD['min']:.0f}-"
              f"{STANDARD['max']:.0f} s")
+    op = s.get("opening")
+    if op is not None:
+        if not isinstance(op, dict):
+            _err("opening must be an object: {\"hook\": true, \"by\": 0.20}")
+        by = float(op.get("by", HOOK_BY))
+        if not (0.05 <= by <= 0.35):
+            _err(f"opening.by {by} s is outside 0.05-0.35 (the hook lands inside the first "
+                 f"fifth of a second)")
     return s
 
 
@@ -403,6 +640,14 @@ def story_notes(s):
             out.append(f"beat {i}: no vector recipe for flag {fl!r} — the badge is a neutral globe")
         used.append(beat_device(b))
     out.append("devices=" + ",".join(used))
+    op = s.get("opening") or {}
+    if op.get("hook", True):
+        out.append(f"opening: beat 0 is a poster from 0.00 s (art + number), complete by "
+                   f"{float(op.get('by', HOOK_BY)):.2f} s")
+    for i, b in enumerate(s["beats"]):
+        for l in _links_of(b):
+            out.append(f"beat {i}: dashed flow -> {l['flag']}" +
+                       (f" ({l['label']})" if l["label"] else ""))
     w = sum(_words(b["say"]) for b in s["beats"])
     out.append(f"script_words={w} (≈{w / 3.5:.1f} s of speech at +8 %, measured)")
     return out
@@ -428,15 +673,25 @@ class Beat:
         self.rows_data = _rows_of(data)
         self.pair = None                     # the station this one is compared against
         self.comp = []                       # resolved comparison rows (other than this beat)
+        self.gauge = _gauge_of(data) if self.device == "arc_gauge" else None
+        self.trend = _trend_of(data) if self.device == "trend_line" else None
+        self.links = _links_of(data) if self.device == "country_silhouette" else []
+        self.hook = False                    # beat 0 of a story with opening.hook
         self.zoom = float(data.get("zoom", 1.0))
         self.a, self.b = a, b
         self.words = words
         self.x = X0 + i * STEP
-        self.target = label_number(self.num_label)
+        self.target = (self.gauge["value"] if self.gauge else
+                       (self.trend["end"] if self.trend else label_number(self.num_label)))
         toks = number_tokens(words)
         self.num_tokens = toks
         # the word that names the number: exact match on the label's value, else the last number
-        hit = [k for k in toks if self.target is not None and k[0] == self.target]
+        hit = [k for k in toks if self.target is not None and abs(k[0] - self.target) < 1e-6]
+        if not hit and self.target is not None and self.device in ("arc_gauge", "trend_line"):
+            # a gauge and a time series own their precision: '3.6 KG' is spoken as 'almost four',
+            # and the landing is the nearest spoken number, never the year in 'since 2001'
+            near = [k for k in toks if abs(k[0] - self.target) <= max(0.6, 0.08 * abs(self.target))]
+            hit = near[:1]
         if hit:
             self.num_end = hit[-1][2]
         elif toks:
@@ -444,7 +699,8 @@ class Beat:
         else:
             self.num_end = a + 0.55 * (b - a)
         first = None
-        idx_t = [k for k, tok in enumerate(toks) if self.target is not None and tok[0] == self.target]
+        idx_t = [k for k, tok in enumerate(toks) if self.target is not None
+                 and abs(tok[0] - self.target) < 1e-6]
         if idx_t:
             # a 'from' number only counts inside the same clause: "In one lab, forty two..."
             # starts at zero, not at the 'one' in 'one lab'
@@ -462,18 +718,29 @@ class Beat:
         if first is None and prev is not None and prev.n == self.n and self.target is not None \
                 and 0 < prev.v_end < self.target:
             self.v_start = prev.v_end
+        # a gauge and a time series already know where they start: the previous reading is in
+        # the JSON (gauge.prev / trend.start), so the needle and the number move from there and
+        # a spoken 'from' never overrides the device's own baseline
+        if self.gauge:
+            self.v_start = self.gauge["prev"]
+        elif self.trend:
+            self.v_start = self.trend["start"]
         self.v_end = self.target if self.target is not None else 0
         self.count_dur = MOTION["count"]
         self.count_start = max(a + 0.06, self.num_end - self.count_dur)
         # the count is a short list of landings, one per number the line actually says about
         # this beat ('forty two became eighty two' -> land on 42, hold, land on 82). Nothing is
-        # authored: the landing times are the words.
+        # authored: the landing times are the words. A gauge or a trend lands on one value, the
+        # one the canvas names; the word that says it is the landing.
         self.steps = []
-        if self.v_start and toks:
+        if self.gauge or self.trend:
+            if self.target is not None:
+                self.steps.append((self.num_end, self.target))
+        elif self.v_start and toks:
             hit = [tok for tok in toks if tok[0] == self.v_start]
             if hit:
                 self.steps.append((hit[-1][2], self.v_start))
-        if self.target is not None:
+        if not (self.gauge or self.trend) and self.target is not None:
             self.steps.append((self.num_end, self.target))
         self.arrive = a - 0.05
         # A number is not a value until it counts. A station arrives before its line says the
@@ -485,7 +752,12 @@ class Beat:
         self.pan_start, self.pan_dur = self.arrive - MOTION["camera"], MOTION["camera"]
         # a figure that stands for a number must be fillable without breaking the red budget:
         # 100 figures fill a little under 4 % of the frame, so a group over 14 is drawn solid ink
-        self.accent = "figures" if (self.device == "grid_100" and 0 < self.hi <= 14) else "headline"
+        if self.device in ("arc_gauge", "trend_line"):
+            self.accent = "device"           # the device's own red point carries the emphasis
+        elif self.device == "grid_100" and 0 < self.hi <= 14:
+            self.accent = "figures"
+        else:
+            self.accent = "headline"
 
     def fill_order(self):
         order = list(range(self.n))
@@ -512,6 +784,10 @@ class Beat:
         land = self.num_end if land is None else land
         return spring((t - (land - MOTION["art"])) / MOTION["art"])
 
+    def prog(self, t, land=None):
+        """The device's own move: a hook beat opens finished, everything else lands on the word."""
+        return 1.0 if self.hook else self.art_u(t, land)
+
     @property
     def own_val(self):
         return self.target if self.target is not None else self.n
@@ -523,13 +799,14 @@ class Beat:
                 "num_end": round(self.num_end, 3), "count_start": round(self.count_start, 3),
                 "arrive": round(self.arrive, 3), "a": round(self.a, 3), "b": round(self.b, 3),
                 "zoom": self.zoom, "sub": self.sub_label, "flag": self.flag,
+                "hook": self.hook, "links": [l["flag"] for l in self.links],
                 "pair": (self.pair or {}).get("val"),
                 "comp": [c["val"] for c in self.comp],
                 "pan": [round(self.pan_start, 3), round(self.pan_start + self.pan_dur, 3)],
                 "accent": self.accent, "x": self.x}
 
 
-def plan(beats_data, windows, words):
+def plan(beats_data, windows, words, opening=None):
     beats = []
     for i, (d, (a, b)) in enumerate(zip(beats_data, windows)):
         w = [w for w in words if a - 0.02 <= w["s"] < b]
@@ -564,6 +841,19 @@ def plan(beats_data, windows, words):
         start = min(start, bt.arrive - 0.32)
         bt.pan_start = start
         bt.pan_dur = max(0.32, bt.arrive - start)
+    # the opening hook (owner 2026-11-19): the first frame is the poster — the beat's art is
+    # already drawn and its number is already the value the line names, inside 0.2 s. Nothing on
+    # it has to arrive, so no frame reads as an empty sheet with a number still missing.
+    hook = True if opening is None else bool(opening.get("hook", True))
+    if hook and beats:
+        b0 = beats[0]
+        b0.hook = True
+        b0.arrive = min(b0.arrive, -max(MOTION["enter"], MOTION["draw"]))
+        b0.num_in = b0.arrive
+        b0.count_start = b0.arrive
+        b0.steps = [(b0.arrive, b0.v_end)] if b0.target is not None else []
+        b0.v_start = b0.v_end
+        b0.pan_start, b0.pan_dur = -1.0, MOTION["camera"]
     return beats
 
 
@@ -577,6 +867,8 @@ def plan_notes(beats):
                        f"{bt.num_end:.2f} s")
     if not any(bt.accent == "figures" for bt in beats):
         out.append("no beat keeps the red on the figures: every headline carries the accent")
+    if beats and beats[0].hook:
+        out.append("opening hook: beat 0 is a poster at 0.00 s (art drawn, number at value)")
     return out
 
 
@@ -703,6 +995,9 @@ FLAG_BANDS = {
     "BE": ("v", [("ink", 1), ("gray", 1), ("red", 1)]),
     "NG": ("v", [("gray", 1), ("paper", 1), ("gray", 1)]),
     "PE": ("v", [("red", 1), ("paper", 1), ("red", 1)]),
+    "MX": ("v", [("gray", 1), ("paper", 1), ("red", 1)]),      # green / white / red
+    "CO": ("h", [("gray", 2), ("ink", 1), ("red", 1)]),        # yellow / blue / red
+    "CL": ("h", [("paper", 1), ("red", 1)]),                   # white over red (canton implied)
 }
 
 # field, cross, x of the vertical bar, bar width — the Nordic cross
@@ -1097,6 +1392,14 @@ class Painter:
                        fill=(bc(fill, alpha) if fill else None),
                        outline=bc(color, alpha), width=max(1, int(round(self.cam.L(width)))))
 
+    def arc(self, x, y, r, a0, a1, color=INK, width=3, alpha=1.0):
+        """A circular arc in world units; PIL angles (0 = east, clockwise, y down)."""
+        if alpha <= 0.004:
+            return
+        cx, cy, rr = self.cam.X(x), self.cam.Y(y), max(1.0, self.cam.L(r))
+        self.d.arc([cx - rr, cy - rr, cx + rr, cy + rr], a0, a1, fill=bc(color, alpha),
+                   width=max(1, int(round(self.cam.L(width)))))
+
     def text(self, xy, s, size, color=INK, anchor="ms", alpha=1.0, t=0.0, kind="text",
              gate=True):
         if alpha <= 0.004:
@@ -1294,6 +1597,144 @@ def bubble_layout(bt, x=None):
     return out
 
 
+# ---------------------------------------------------------------- arc_gauge
+def gauge_layout(bt, x=None):
+    """The half circle: its scale, every tick, and where the needle starts and lands.
+
+    Angles are PIL's (0 = east, clockwise, y down): a half circle over the art band runs from
+    180 (left) over the top to 360 (right), so `min` sits at the left end and `max` at the right.
+    """
+    g = bt.gauge
+    x = bt.x if x is None else x
+    cx, cy, R = x, float(GAUGE_CY), float(GAUGE_R)
+    lo, hi = g["min"], g["max"]
+    span = max(1e-9, hi - lo)
+
+    def ang(v):
+        return 180.0 + 180.0 * (float(v) - lo) / span
+
+    def pt(v, r):
+        a = math.radians(ang(v))
+        return (cx + r * math.cos(a), cy + r * math.sin(a))
+
+    ticks = []
+    steps = int(round(span / g["minor"]))
+    for k in range(steps + 1):
+        v = lo + k * g["minor"]
+        q = (v - lo) / g["major"]
+        major = abs(q - round(q)) < 1e-6
+        ticks.append({"v": v, "a": ang(v), "major": major,
+                      "r1": R + (GAUGE_TICK_MAJOR if major else GAUGE_TICK_MINOR)})
+    labels = [{"role": "lo", "v": lo, "text": label_fmt(lo, bt.num_label),
+               "pt": pt(lo, R + GAUGE_END_LABEL_R), "size": 30},
+              {"role": "hi", "v": hi, "text": label_fmt(hi, bt.num_label),
+               "pt": pt(hi, R + GAUGE_END_LABEL_R), "size": 30}]
+    prev, val = g["prev"], g["value"]
+    if min(abs(prev - lo), abs(prev - hi)) > 0.10 * span:
+        labels.append({"role": "prev", "v": prev, "text": label_fmt(prev, bt.num_label),
+                       "pt": pt(prev, R + 40), "size": 26})
+    box = [cx - R - 30, cy - R - GAUGE_TICK_MAJOR - 8, cx + R + 30, cy + 40]
+    for lab in labels:                     # end labels sit outside the circle: widen the box
+        w = 0.62 * lab["size"] * max(1, len(lab["text"]))
+        box[0] = min(box[0], lab["pt"][0] - w / 2)
+        box[2] = max(box[2], lab["pt"][0] + w / 2)
+        box[3] = max(box[3], lab["pt"][1] + lab["size"] * 0.5)
+    return {"c": (cx, cy), "r": R, "lo": lo, "hi": hi, "value": val, "prev": prev,
+            "angle": ang(val), "prev_angle": ang(prev), "ticks": ticks, "labels": labels,
+            "pt": pt, "box": box}
+
+
+# ---------------------------------------------------------------- trend_line
+def trend_layout(bt, x=None):
+    """The time axis, its year ticks, and the polyline drawn along it (world px)."""
+    t = bt.trend
+    x = bt.x if x is None else x
+    x0, x1 = x + TREND_DX0, x + TREND_DX1
+    years = [p[0] for p in t["points"]]
+    y0, y1 = years[0], years[-1]
+    spanx = max(1e-9, y1 - y0)
+    lo, hi = t["min"], t["max"]
+    spanv = max(1e-9, hi - lo)
+
+    def X(yr):
+        return x0 + (float(yr) - y0) / spanx * (x1 - x0)
+
+    def Y(v):
+        return TREND_AXIS_Y - (float(v) - lo) / spanv * (TREND_AXIS_Y - TREND_TOP)
+
+    pts = [(X(yr), Y(v)) for yr, v in t["points"]]
+    ticks = [{"year": yr, "x": X(yr)} for yr in t["years"]]
+    start_text = label_fmt(t["start"], bt.num_label)
+    # the start value sits just above the line's first stretch — the line rises under it, so the
+    # anchor is measured against the highest the line gets inside the label's own width
+    lw = D.font(F_LABEL, 30).getlength(start_text)
+    lx = pts[0][0] + 10
+    seg = [y for x, y in (pts[0],) + tuple(_poly_point(pts, i / 240.0) for i in range(241))
+           if lx - 2 <= x <= lx + lw + 2]
+    lab_y = min(seg or [pts[0][1]]) - 26
+    if lab_y - 24 < ART_TOP + 2:
+        lab_y = (min(seg or [pts[0][1]])) + 56
+    return {"axis": [(x0, TREND_AXIS_Y), (x1, TREND_AXIS_Y)], "points": pts,
+            "ticks": ticks, "start": pts[0], "end": pts[-1],
+            "start_text": start_text, "start_pt": (lx, lab_y),
+            "box": [x0 - 8, TREND_TOP - 34, x1 + 8, TREND_AXIS_Y + TREND_LABEL_DY + 12]}
+
+
+# ---------------------------------------------------------------- country_silhouette + link
+def link_layout(bt, x=None):
+    """Two silhouettes and the dashed flow between them.
+
+    The source keeps the left half of the band, the destination the right, and the arrow leaves
+    the source's right edge and lands `gap` px in front of the destination — in whitespace, not
+    on the drawing. The curve is a quadratic; its bulge is pushed to the emptier side of the
+    chord and clamped so the whole stroke stays inside the art band.
+    """
+    if not bt.links:
+        return None
+    l = bt.links[0]
+    x = bt.x if x is None else x
+    cy = (ART_TOP + ART_BOTTOM) / 2.0
+    src = country_art(bt.flag, x - 232, cy + 10, 400, 420, bt.pin)
+    dst = country_art(l["flag"], x + 292, cy - 6, 300, 300, l["pin"])
+    if not src or not dst:
+        return None
+    srings, (spx, spy), sbox = src
+    drings, (dpx, dpy), dbox = dst
+    sh = max(1e-6, sbox[3] - sbox[1])
+    dh = max(1e-6, dbox[3] - dbox[1])
+    sx = sbox[2] + 6.0
+    sy = min(max(spy, sbox[1] + 0.22 * sh), sbox[3] - 0.22 * sh)
+    ex = dbox[0] - l["gap"]
+    eyc = dpy if l["pin"] else (dbox[1] + dbox[3]) / 2.0
+    ey = min(max(eyc, dbox[1] + 0.28 * dh), dbox[3] - 0.28 * dh)
+    dx, dy = ex - sx, ey - sy
+    dist = math.hypot(dx, dy)
+    if dist < 12:
+        return None
+    nx, ny = -dy / dist, dx / dist
+    if ny > 0:
+        nx, ny = -nx, -ny                    # bulge upward: the emptier side of a rising flow
+    bulge = l["curve"] * dist
+    mx, my = (sx + ex) / 2.0, (sy + ey) / 2.0
+    ctrl = (mx + nx * bulge, my + ny * bulge)
+    # the control point cannot put the stroke above the band (the curve's top is 0.5*ctrl + 0.25
+    # of each end) or outside the frame
+    need = (ART_TOP + 12 - 0.25 * (sy + ey)) / 0.5
+    ctrl = (min(max(ctrl[0], 40.0), W - 40.0), max(ctrl[1], need))
+    pts = []
+    for i in range(25):
+        u = i / 24.0
+        a, b, c = (1 - u) ** 2, 2 * (1 - u) * u, u * u
+        pts.append((a * sx + b * ctrl[0] + c * ex, a * sy + b * ctrl[1] + c * ey))
+    lab_h = 52 if l["label"] else 0
+    box = [min(sbox[0], dbox[0], min(p[0] for p in pts)), ART_TOP,
+           max(sbox[2], dbox[2], max(p[0] for p in pts)), max(sbox[3], dbox[3]) + lab_h]
+    return {"src": {"rings": srings, "pin": (spx, spy), "box": sbox},
+            "dst": {"rings": drings, "pin": (dpx, dpy) if l["pin"] else None, "box": dbox},
+            "start": (sx, sy), "end": (ex, ey), "ctrl": ctrl, "pts": pts,
+            "label": l["label"], "flag": l["flag"], "gap": l["gap"], "box": box}
+
+
 # ---------------------------------------------------------------- per-device art & number
 def art_top(bt):
     if bt.device == "scale_balance":
@@ -1311,9 +1752,23 @@ def number_slot(bt):
     if bt.device == "bubble_pack":
         B = bubble_layout(bt)[0]
         return (B["c"][0], B["c"][1] + 26, max(34, min(84, int(B["r"] * 0.50))))
+    if bt.device in ("arc_gauge", "trend_line"):
+        return (bt.x, NUM_Y, 172)
     if bt.device == "country_silhouette":
         return (bt.x, NUM_Y, 170)
     return (bt.x, NUM_Y, 180 if bt.device == "hbar_compare" else 186)
+
+
+def _solo_label_geo(x, y_base, text, size, cam, anchor="ms", kind="label"):
+    """A single centred/tracked string's box, in the same shape the name rows use."""
+    f = D.font(F_LABEL if size < 40 else F_TITLE, max(4, int(round(size))))
+    w = f.getlength(text)
+    x0 = x - (w if anchor[0] == "r" else (w / 2.0 if anchor[0] == "m" else 0.0))
+    row = [x0, y_base - size * 0.80, x0 + w, y_base + size * 0.20]
+    box = _text_scr(x, y_base, text, size, cam, anchor, kind)
+    return {"text": text, "size": size, "x": x, "y": y_base, "text_w": round(w, 1),
+            "row_w": round(w, 1), "text_x": x0, "row": row, "box": box,
+            "text_box": box, "size_px": round(cam.L(size), 2), "badge": None}
 
 
 def station_geometry(bt, cam, t):
@@ -1337,12 +1792,78 @@ def station_geometry(bt, cam, t):
             labels.append(("main", g))
         out["art"] = _scr(crowd_box(field_layout(bt.n, bt.x)), cam)
     elif bt.device == "country_silhouette":
-        a = country_art(bt.flag, bt.x, (ART_TOP + ART_BOTTOM) / 2.0, 820, ART_BOTTOM - ART_TOP,
-                        bt.pin)
-        if a:
-            rings, pxy, box = a
-            out["art"] = _scr(box, cam)
-            out["pin"] = [round(cam.X(pxy[0]), 1), round(cam.Y(pxy[1]), 1)]
+        if bt.links:
+            L = link_layout(bt)
+            if L:
+                out["art"] = _scr(L["box"], cam)
+                out["silhouette"] = _scr(L["src"]["box"], cam)
+                out["destination"] = _scr(L["dst"]["box"], cam)
+                out["flow"] = {"start": [round(cam.X(L["start"][0]), 1),
+                                          round(cam.Y(L["start"][1]), 1)],
+                               "end": [round(cam.X(L["end"][0]), 1),
+                                       round(cam.Y(L["end"][1]), 1)],
+                               "pts": [[round(cam.X(q[0]), 1), round(cam.Y(q[1]), 1)]
+                                       for q in L["pts"]],
+                               "gap_px": round(cam.L(L["gap"]), 1),
+                               "progress": round(bt.prog(t), 3)}
+                out["pin"] = [round(cam.X(L["src"]["pin"][0]), 1),
+                              round(cam.Y(L["src"]["pin"][1]), 1)]
+                if L["label"]:
+                    dcx = (L["dst"]["box"][0] + L["dst"]["box"][2]) / 2.0
+                    g = label_row_geom(dcx, L["dst"]["box"][3] + 40, L["label"], 26,
+                                       L["flag"], 40, 12, 5)
+                    labels.append(("destination", g))
+            if bt.sub_label:
+                g = label_row_geom(bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, bt.flag)
+                labels.append(("main", g))
+        else:
+            a = country_art(bt.flag, bt.x, (ART_TOP + ART_BOTTOM) / 2.0, 820,
+                            ART_BOTTOM - ART_TOP, bt.pin)
+            if a:
+                rings, pxy, box = a
+                out["art"] = _scr(box, cam)
+                out["pin"] = [round(cam.X(pxy[0]), 1), round(cam.Y(pxy[1]), 1)]
+            if bt.sub_label:
+                g = label_row_geom(bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, bt.flag)
+                labels.append(("main", g))
+    elif bt.device == "arc_gauge":
+        L = gauge_layout(bt)
+        out["art"] = _scr(L["box"], cam)
+        v = bt.count_at(t)
+
+        def gp(val, r):
+            p0 = L["pt"](val, r)
+            return [round(cam.X(p0[0]), 1), round(cam.Y(p0[1]), 1)]
+
+        out["gauge"] = {"c": [round(cam.X(L["c"][0]), 1), round(cam.Y(L["c"][1]), 1)],
+                        "r": round(cam.L(L["r"]), 1),
+                        "lo": L["lo"], "hi": L["hi"], "value": L["value"],
+                        "prev": L["prev"], "now": round(float(v), 3),
+                        "angle": round(L["angle"], 2), "prev_angle": round(L["prev_angle"], 2),
+                        "needle": [round(cam.X(L["c"][0]), 1), round(cam.Y(L["c"][1]), 1)]
+                                  + gp(v, L["r"] - 34),
+                        "dot": gp(L["value"], L["r"]), "ticks": len(L["ticks"])}
+        for lab in L["labels"]:
+            labels.append(("gauge_" + lab["role"],
+                           _solo_label_geo(lab["pt"][0], lab["pt"][1], lab["text"], lab["size"], cam)))
+        if bt.sub_label:
+            g = label_row_geom(bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, bt.flag)
+            labels.append(("main", g))
+    elif bt.device == "trend_line":
+        L = trend_layout(bt)
+        out["art"] = _scr(L["box"], cam)
+        out["trend"] = {"axis": [[round(cam.X(a), 1), round(cam.Y(b), 1)] for a, b in L["axis"]],
+                        "points": [[round(cam.X(x), 1), round(cam.Y(y), 1)] for x, y in L["points"]],
+                        "start": [round(cam.X(L["start"][0]), 1),
+                                  round(cam.Y(L["start"][1]), 1)],
+                        "end": [round(cam.X(L["end"][0]), 1), round(cam.Y(L["end"][1]), 1)],
+                        "years": [int(round(tk["year"])) for tk in L["ticks"]],
+                        "progress": round(bt.prog(t), 3)}
+        for k, tk in enumerate(L["ticks"]):
+            labels.append((f"year{k}", _solo_label_geo(tk["x"], TREND_AXIS_Y + TREND_LABEL_DY,
+                                                       f"{int(round(tk['year']))}", 26, cam)))
+        labels.append(("start", _solo_label_geo(L["start_pt"][0], L["start_pt"][1],
+                                                L["start_text"], 30, cam, "ls", "value")))
         if bt.sub_label:
             g = label_row_geom(bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, bt.flag)
             labels.append(("main", g))
@@ -1393,21 +1914,53 @@ def station_geometry(bt, cam, t):
                 labels.append(("key" if b["key"] else "other",
                                label_row_geom(b["c"][0], b["c"][1] + b["r"] + 46, b["label"], 28,
                                               b["flag"], 40, 12, 5)))
-    if labels:
-        out["labels"] = [{"role": role, "text": g["text"], "box": _scr(g["row"], cam),
-                          "text_box": _scr([g["text_x"], g["row"][1], g["text_x"] + g["text_w"],
-                                            g["row"][3]], cam),
-                          "size_px": round(cam.L(g["size"]), 2),
-                          "badge": ({"code": g["badge"]["code"],
-                                     "c": [round(cam.X(g["badge"]["c"][0]), 1),
-                                           round(cam.Y(g["badge"]["c"][1]), 1)],
-                                     "r": round(cam.L(g["badge"]["d"]) / 2.0, 1)}
-                                    if g.get("badge") else None)}
-                         for role, g in labels]
-        out["label"] = out["labels"][0]               # back-compat single label
-        if out["label"].get("badge"):
-            out["badge"] = out["label"]["badge"]
+        if labels:
+            out["labels"] = [{"role": role, "text": g["text"], "box": _scr(g["row"], cam),
+                              "text_box": _scr([g["text_x"], g["row"][1], g["text_x"] + g["text_w"],
+                                                g["row"][3]], cam),
+                              "size_px": round(cam.L(g["size"]), 2),
+                              "badge": ({"code": g["badge"]["code"],
+                                         "c": [round(cam.X(g["badge"]["c"][0]), 1),
+                                               round(cam.Y(g["badge"]["c"][1]), 1)],
+                                         "r": round(cam.L(g["badge"]["d"]) / 2.0, 1)}
+                                        if g.get("badge") else None)}
+                             for role, g in labels]
+            out["label"] = out["labels"][0]               # back-compat single label
+            if out["label"].get("badge"):
+                out["badge"] = out["label"]["badge"]
     return out
+
+
+def _pt_in_box(p, box, pad=0.0):
+    return (box[0] - pad <= p[0] <= box[2] + pad) and (box[1] - pad <= p[1] <= box[3] + pad)
+
+
+def _pt_box_dist(p, box):
+    nx = min(max(p[0], box[0]), box[2])
+    ny = min(max(p[1], box[1]), box[3])
+    return math.hypot(p[0] - nx, p[1] - ny)
+
+
+def _poly_point(pts, u):
+    """A point at fraction `u` of a polyline's own length."""
+    if not pts:
+        return (0.0, 0.0)
+    if len(pts) == 1:
+        return pts[0]
+    segs = [(a, b, math.hypot(b[0] - a[0], b[1] - a[1])) for a, b in zip(pts, pts[1:])]
+    total = sum(s[2] for s in segs)
+    left = c01(u) * total
+    for a, b, d in segs:
+        if left <= d:
+            k = left / max(1e-9, d)
+            return (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)
+        left -= d
+    return pts[-1]
+
+
+def _box_poly_gap(box, pts, n=240):
+    """Smallest distance between a text box and a polyline (0 when it crosses or touches)."""
+    return min(_pt_box_dist(_poly_point(pts, i / n), box) for i in range(n + 1))
 
 
 def layout_check(beats):
@@ -1435,18 +1988,96 @@ def layout_check(beats):
             if nb[3] > ctop - 4:
                 bad.append([bt.i, "number sits on the crowd"])
         elif bt.device == "country_silhouette":
-            a = country_art(bt.flag, x, (ART_TOP + ART_BOTTOM) / 2.0, 820,
-                            ART_BOTTOM - ART_TOP, bt.pin)
-            if not a:
-                bad.append([bt.i, "no silhouette"])
+            if bt.links:
+                L = link_layout(bt, x)
+                if not L:
+                    bad.append([bt.i, "no silhouette or no destination to draw"])
+                else:
+                    sb, db = L["src"]["box"], L["dst"]["box"]
+                    r["art"] = [round(v) for v in L["box"]]
+                    for nm, box in (("source", sb), ("destination", db)):
+                        if box[0] < 22 or box[2] > W - 22 or box[1] < LABEL_BOTTOM + 4 \
+                                or box[3] > ART_BOTTOM + 0.5:
+                            bad.append([bt.i, f"the {nm} silhouette is outside the art band"])
+                    if _overlap(sb, db, 4):
+                        bad.append([bt.i, "the two silhouettes overlap"])
+                    end = L["end"]
+                    if not (db[0] - end[0] >= L["gap"] - 1.0):
+                        bad.append([bt.i, "the arrow does not land in the gap before the destination"])
+                    if _pt_in_box(end, db, -6) or _pt_in_box(end, sb, -6):
+                        bad.append([bt.i, "the arrow lands on a silhouette"])
+                    ys = [q[1] for q in L["pts"]]
+                    xs = [q[0] for q in L["pts"]]
+                    if min(ys) < ART_TOP + 4 or max(ys) > ART_BOTTOM - 4 \
+                            or min(xs) < 24 or max(xs) > W - 24:
+                        bad.append([bt.i, "the flow leaves the art band"])
+                    if nb[3] > min(sb[1], db[1]) - 4:
+                        bad.append([bt.i, "number sits on the silhouettes"])
+                    if L["label"]:
+                        gb = label_row_geom((db[0] + db[2]) / 2.0, db[3] + 40, L["label"], 26,
+                                            L["flag"], 40, 12, 5)["row"]
+                        if gb[0] < 20 or gb[2] > W - 20 or gb[3] > ART_BOTTOM + 1:
+                            bad.append([bt.i, "the destination label runs out of the art band"])
+                        if _box_poly_gap(gb, L["pts"]) < 3:
+                            bad.append([bt.i, "the flow runs into the destination label"])
             else:
-                box = a[2]
-                r["art"] = [round(box[0]), round(box[1]), round(box[2]), round(box[3])]
-                if (box[0] < 26 or box[2] > W - 26 or box[1] < LABEL_BOTTOM + 4
-                        or box[3] > ART_BOTTOM + 0.5):
-                    bad.append([bt.i, "silhouette outside the art band"])
-                if nb[3] > box[1] - 4:
-                    bad.append([bt.i, "number sits on the silhouette"])
+                a = country_art(bt.flag, x, (ART_TOP + ART_BOTTOM) / 2.0, 820,
+                                ART_BOTTOM - ART_TOP, bt.pin)
+                if not a:
+                    bad.append([bt.i, "no silhouette"])
+                else:
+                    box = a[2]
+                    r["art"] = [round(box[0]), round(box[1]), round(box[2]), round(box[3])]
+                    if (box[0] < 26 or box[2] > W - 26 or box[1] < LABEL_BOTTOM + 4
+                            or box[3] > ART_BOTTOM + 0.5):
+                        bad.append([bt.i, "silhouette outside the art band"])
+                    if nb[3] > box[1] - 4:
+                        bad.append([bt.i, "number sits on the silhouette"])
+        elif bt.device == "arc_gauge":
+            L = gauge_layout(bt, x)
+            r["art"] = [round(v) for v in L["box"]]
+            if r["art"][0] < 20 or r["art"][2] > W - 20:
+                bad.append([bt.i, "the gauge runs outside the frame"])
+            if r["art"][1] < LABEL_BOTTOM + 4 or r["art"][3] > ART_BOTTOM + 1:
+                bad.append([bt.i, "the gauge is outside the art band"])
+            if nb[3] > L["box"][1] - 4:
+                bad.append([bt.i, "number sits on the gauge"])
+            boxes = []
+            for lab in L["labels"]:
+                b = TEXT.box(lab["pt"], lab["text"], lab["size"], "ms", 0.0, "label")
+                boxes.append((lab["role"], b))
+                if b[0] < 20 or b[2] > W - 20 or b[1] < LABEL_BOTTOM + 2:
+                    bad.append([bt.i, f"gauge label {lab['role']} leaves the safe box"])
+            for i2 in range(len(boxes)):
+                for j2 in range(i2 + 1, len(boxes)):
+                    if _overlap(boxes[i2][1], boxes[j2][1], 3):
+                        bad.append([bt.i, f"gauge labels {boxes[i2][0]}/{boxes[j2][0]} overlap"])
+            r["labels"] = [lab["role"] for lab in L["labels"]]
+        elif bt.device == "trend_line":
+            L = trend_layout(bt, x)
+            r["art"] = [round(v) for v in L["box"]]
+            if r["art"][0] < 20 or r["art"][2] > W - 20:
+                bad.append([bt.i, "the trend runs outside the frame"])
+            if r["art"][1] < LABEL_BOTTOM + 4 or r["art"][3] > ART_BOTTOM + 1:
+                bad.append([bt.i, "the trend is outside the art band"])
+            if nb[3] > L["box"][1] - 4:
+                bad.append([bt.i, "number sits on the trend"])
+            boxes = []
+            for tk in L["ticks"]:
+                b = TEXT.box((tk["x"], TREND_AXIS_Y + TREND_LABEL_DY),
+                             f"{int(round(tk['year']))}", 26, "ms", 3.0, "label")
+                boxes.append((int(round(tk["year"])), b))
+                if b[0] < 20 or b[2] > W - 20 or b[3] > ART_BOTTOM:
+                    bad.append([bt.i, f"year {int(round(tk['year']))} leaves the art band"])
+            for i2 in range(len(boxes)):
+                for j2 in range(i2 + 1, len(boxes)):
+                    if _overlap(boxes[i2][1], boxes[j2][1], 4):
+                        bad.append([bt.i, f"year labels {boxes[i2][0]}/{boxes[j2][0]} overlap"])
+            sb = TEXT.box(L["start_pt"], L["start_text"], 30, "ls", 0.0, "value")
+            if sb[0] < 20 or sb[3] > ART_BOTTOM:
+                bad.append([bt.i, "the start value leaves the art band"])
+            if _box_poly_gap(sb, L["points"]) < 6:
+                bad.append([bt.i, "the start value sits on the line"])
         elif bt.device == "hbar_compare":
             rows_h = hbar_layout(bt, x)
             r["art"] = [round(rows_h[0]["bar"][1]), round(rows_h[-1]["bar"][3])]
@@ -1512,19 +2143,27 @@ def draw_beat(p, bt, t, total, alpha=1.0, cur=True, gate=True):
         _draw_balance(p, bt, t, alpha, cur, gate)
     elif bt.device == "bubble_pack":
         _draw_bubble(p, bt, t, alpha, cur, gate)
+    elif bt.device == "arc_gauge":
+        _draw_gauge(p, bt, t, alpha, cur, gate)
+    elif bt.device == "trend_line":
+        _draw_trend(p, bt, t, alpha, cur, gate)
 
 
 def _draw_number(p, bt, t, alpha, gate, text=None, color=None, x=None, y=None, size=None):
     sx, sy, ss = number_slot(bt)
-    txt = text if text is not None else (
-        label_format(int(round(bt.count_at(t))), bt.num_label) if bt.target is not None
-        else bt.num_label)
+    if text is not None:
+        txt = text
+    elif bt.hook:
+        txt = bt.num_label                   # the poster's number is already the value
+    else:
+        txt = (label_fmt(bt.count_at(t), bt.num_label) if bt.target is not None
+               else bt.num_label)
     col = color or (RED if bt.accent == "headline" else INK)
     # a count that starts from nothing never shows its zero: the number appears with the first
     # unit of the count, so no frame carries a "0%" nobody asked for
-    if bt.v_start == 0 and bt.target is not None and int(round(bt.count_at(t))) < 1:
+    if not bt.hook and bt.v_start == 0 and bt.target is not None and bt.count_at(t) < 1:
         return
-    na = alpha * ramp(t, bt.num_in, bt.num_in + NUMBER_IN)
+    na = alpha if bt.hook else alpha * ramp(t, bt.num_in, bt.num_in + NUMBER_IN)
     p.text((sx if x is None else x, sy if y is None else y), txt, ss if size is None else size,
            col, "ms", na, t, "number", gate)
 
@@ -1609,7 +2248,83 @@ def _pen(p, rings, prog, color, width, alpha):
     flush()
 
 
+def _poly_partial(pts, u):
+    """The first `u` (0-1) of a polyline's own length, as a polyline."""
+    if u <= 0 or len(pts) < 2:
+        return []
+    if u >= 1:
+        return list(pts)
+    segs = [(a, b, math.hypot(b[0] - a[0], b[1] - a[1])) for a, b in zip(pts, pts[1:])]
+    total = sum(s[2] for s in segs)
+    left = u * total
+    out = [pts[0]]
+    for a, b, d in segs:
+        if left >= d:
+            out.append(b)
+            left -= d
+        else:
+            k = left / max(1e-9, d)
+            out.append((a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k))
+            break
+    return out
+
+
+def _dash_poly(p, pts, prog, color=RED, width=LINK_WIDTH, alpha=1.0):
+    """A dashed stroke along a polyline, laid down up to `prog` of its length."""
+    if prog <= 0 or len(pts) < 2:
+        return
+    segs = [(a, b, math.hypot(b[0] - a[0], b[1] - a[1])) for a, b in zip(pts, pts[1:])]
+    total = sum(s[2] for s in segs)
+    if total <= 1e-6:
+        return
+    cum = [0.0]
+    for _, _, d in segs:
+        cum.append(cum[-1] + d)
+    limit = min(1.0, prog) * total
+
+    def at(s):
+        s = min(max(s, 0.0), total)
+        for i, (a, b, d) in enumerate(segs):
+            if s <= cum[i + 1]:
+                k = (s - cum[i]) / max(1e-9, d)
+                return (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)
+        return pts[-1]
+
+    k, period = 0, (LINK_DASH + LINK_OFF)
+    while k * period < limit:
+        s0 = k * period
+        s1 = min(limit, s0 + LINK_DASH)
+        if s1 > s0:
+            run = [at(s0)] + [at(c) for c in cum if s0 < c < s1] + [at(s1)]
+            if len(run) >= 2:
+                p.path(run, color, width, alpha)
+        k += 1
+
+
+def _arrow_head(p, pts, color=RED, alpha=1.0, size=LINK_HEAD):
+    """The head of the flow: two short strokes off the landing point, the way the pen ends a line."""
+    if len(pts) < 2:
+        return
+    ex, ey = pts[-1]
+    k = len(pts) - 1
+    while k > 0 and math.hypot(pts[k][0] - ex, pts[k][1] - ey) < size * 0.8:
+        k -= 1
+    ax, ay = pts[max(0, k)]
+    dx, dy = ex - ax, ey - ay
+    d = math.hypot(dx, dy)
+    if d < 1e-6:
+        return
+    ux, uy = dx / d, dy / d
+    for sgn in (-1, 1):
+        a = math.radians(26.0 * sgn)
+        rx = ux * math.cos(a) - uy * math.sin(a)
+        ry = ux * math.sin(a) + uy * math.cos(a)
+        p.line((ex, ey), (ex - rx * size, ey - ry * size), color, LINK_WIDTH, alpha)
+
+
 def _draw_silhouette(p, bt, t, alpha, cur, gate):
+    if bt.links:
+        return _draw_link(p, bt, t, alpha, cur, gate)
     art = country_art(bt.flag, bt.x, (ART_TOP + ART_BOTTOM) / 2.0, 820,
                       ART_BOTTOM - ART_TOP, bt.pin)
     if not art:
@@ -1629,6 +2344,115 @@ def _draw_silhouette(p, bt, t, alpha, cur, gate):
         p.disc(pinx, piny, 4.6, RED, alpha)
         if gate:
             TEXT.obstacle("pin", c=(p.cam.X(pinx), p.cam.Y(piny)), r=p.cam.L(pr) + 4)
+    _draw_number(p, bt, t, alpha, gate, color=INK)
+    if bt.sub_label:
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID, alpha, t, flag=bt.flag, gate=gate)
+
+
+def _draw_link(p, bt, t, alpha, cur, gate):
+    """A country silhouette feeding another: two outlines and one thin red dashed flow between
+    them, landing in the whitespace in front of the destination (never on a drawing or a word)."""
+    L = link_layout(bt)
+    if not L:
+        return
+    s, d = L["src"], L["dst"]
+    u = spring((t - bt.arrive) / MOTION["enter"])
+    prog = bt.prog(t)
+    for r in s["rings"]:
+        p.polygon(r, MATTE, alpha * (0.35 + 0.55 * u))
+    _pen(p, s["rings"], prog, INK, 3.2, alpha)
+    if gate:
+        TEXT.obstacle("silhouette", box=p.screen_box(*s["box"]))
+    du = 1.0 if bt.hook else smoother((t - bt.arrive - 0.10) / max(0.2, MOTION["draw"]))
+    for r in d["rings"]:
+        p.polygon(r, MATTE, alpha * (0.20 + 0.45 * u))
+    _pen(p, d["rings"], du, MID, 2.6, alpha * 0.95)
+    if gate:
+        TEXT.obstacle("silhouette", box=p.screen_box(*d["box"]))
+    if prog > 0.55:
+        px, py = s["pin"]
+        pr = 15 * spring((prog - 0.55) / 0.45)
+        p.ring(px, py, pr, RED, 2.6, alpha)
+        p.disc(px, py, 4.6, RED, alpha)
+        if gate:
+            TEXT.obstacle("pin", c=(p.cam.X(px), p.cam.Y(py)), r=p.cam.L(pr) + 4)
+    if d.get("pin") and du > 0.9:
+        px, py = d["pin"]
+        p.ring(px, py, 11, RED, 2.2, alpha)
+        p.disc(px, py, 4.0, RED, alpha)
+    # the flow: dashes that lay down along the curve as the number lands, then the head
+    _dash_poly(p, L["pts"], prog, RED, LINK_WIDTH, alpha)
+    if prog > 0.98:
+        _arrow_head(p, L["pts"], RED, alpha)
+    _draw_number(p, bt, t, alpha, gate, color=INK)
+    if bt.sub_label:
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID, alpha, t, flag=bt.flag, gate=gate)
+    if L["label"]:
+        dcx = (d["box"][0] + d["box"][2]) / 2.0
+        label_row(p, dcx, d["box"][3] + 40, L["label"], 26, MID, alpha * du, t, flag=L["flag"],
+                  d=40, gap=12, track=5, gate=gate)
+
+
+def _draw_gauge(p, bt, t, alpha, cur, gate):
+    """A half-circle scale: the previous reading stays as a matte arc, the needle rides the count
+    and comes to rest on the one red point of the frame."""
+    L = gauge_layout(bt)
+    cx, cy, R = L["c"][0], L["c"][1], L["r"]
+    u = spring((t - bt.arrive) / MOTION["enter"])
+    a_prev, a_val = L["prev_angle"], L["angle"]
+    if abs(a_val - a_prev) > 0.6:
+        p.arc(cx, cy, R - 17, min(a_prev, a_val), max(a_prev, a_val), MATTE, 12, alpha * u)
+    p.arc(cx, cy, R, 180, 360, INK, 4.0, alpha * u)
+    for tk in L["ticks"]:
+        a = math.radians(tk["a"])
+        p.line((cx + R * math.cos(a), cy + R * math.sin(a)),
+               (cx + tk["r1"] * math.cos(a), cy + tk["r1"] * math.sin(a)),
+               INK, 3.2 if tk["major"] else 2.0, alpha * u)
+    v = bt.count_at(t)
+    a = math.radians(180.0 + 180.0 * (float(v) - L["lo"]) / max(1e-9, L["hi"] - L["lo"]))
+    p.line((cx, cy), (cx + (R - 34) * math.cos(a), cy + (R - 34) * math.sin(a)),
+           INK, 5.0, alpha * u)
+    p.disc(cx, cy, 10, INK, alpha * u)
+    dot_r = 9.0 * spring((bt.prog(t) - 0.55) / 0.45)
+    if dot_r > 0.6:
+        dx, dy = L["pt"](L["value"], R)
+        p.disc(dx, dy, dot_r, RED, alpha)
+        if gate:
+            TEXT.obstacle("gauge dot", c=(p.cam.X(dx), p.cam.Y(dy)), r=p.cam.L(dot_r) + 3)
+    for lab in L["labels"]:
+        p.text(lab["pt"], lab["text"], lab["size"], MID, "ms", alpha * u, t, "label", gate)
+    _draw_number(p, bt, t, alpha, gate, color=INK)
+    if bt.sub_label:
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID, alpha, t, flag=bt.flag, gate=gate)
+
+
+def _draw_trend(p, bt, t, alpha, cur, gate):
+    """The time axis with its year ticks, and the polyline drawn along it up to the one red point
+    at the end — the number above it is the same value."""
+    L = trend_layout(bt)
+    u = spring((t - bt.arrive) / MOTION["enter"])
+    prog = bt.prog(t)
+    (x0, ay), (x1, _) = L["axis"]
+    p.line((x0, ay), (x1, ay), INK, 2.6, alpha * u)
+    for tk in L["ticks"]:
+        p.line((tk["x"], ay), (tk["x"], ay + TREND_TICK), INK, 2.2, alpha * u)
+        p.tracked((tk["x"], ay + TREND_LABEL_DY), f"{int(round(tk['year']))}", 26, MID,
+                  alpha * u, 3, "ms", t, gate)
+    if gate:
+        TEXT.obstacle("trend axis", box=p.screen_box(x0, ay - 2, x1, ay + TREND_TICK + 2))
+    # the chart arrives with the station as a matte guide, the way a bar panel does; the ink line
+    # then draws along it and lands on the number, so the station is never a bare axis
+    p.path(L["points"], MATTE, 3.6, alpha * u * 0.9)
+    pts = _poly_partial(L["points"], prog)
+    if len(pts) >= 2:
+        p.path(pts, INK, 3.6, alpha)
+    sx, sy = L["start"]
+    p.text(L["start_pt"], L["start_text"], 30, MID, "ls", alpha * u, t, "value", gate)
+    if prog > 0.97:
+        ex, ey = L["end"]
+        p.disc(ex, ey, 9, RED, alpha)
+        if gate:
+            TEXT.obstacle("trend end", c=(p.cam.X(ex), p.cam.Y(ey)), r=p.cam.L(9) + 3)
     _draw_number(p, bt, t, alpha, gate, color=INK)
     if bt.sub_label:
         label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID, alpha, t, flag=bt.flag, gate=gate)
@@ -1971,6 +2795,43 @@ def opening_gate(mp4):
             "rule": ">= 1.2 % of the opening frame is drawn"}
 
 
+def _ink_in(a, box, thr=18):
+    x0, y0, x1, y1 = [int(v) for v in box]
+    x0, x1 = max(0, x0), min(a.shape[1], x1)
+    y0, y1 = max(0, y0), min(a.shape[0], y1)
+    if x1 <= x0 or y1 <= y0:
+        return 0.0
+    sub = a[y0:y1, x0:x1]
+    return float((np.abs(sub - np.array(PAPER)).max(2) > thr).mean())
+
+
+def hook_gate(mp4, beats, total, by=HOOK_BY):
+    """The 0.2 s hook, measured on the delivered file: at every sample inside the window the
+    opening beat's number AND its drawn art are both on screen — not an outline waiting for a
+    number, and not a number waiting for an outline."""
+    from . import style_qc
+    b0 = beats[0] if beats else None
+    if b0 is None or not b0.hook:
+        return {"pass": True, "skipped": "opening.hook is off"}
+    rows, ok = [], True
+    for tt in (0.02, min(0.10, by * 0.5), float(by)):
+        im = style_qc.frame_at(mp4, tt)
+        if im is None:
+            return {"pass": False, "why": f"no frame at {tt:.2f} s"}
+        a = np.asarray(im.convert("RGB")).astype(np.int16)
+        cam = Cam(*camera(beats, tt, total))
+        g = station_geometry(b0, cam, tt)
+        cov_num = _ink_in(a, g["number"]) if g.get("number") else 0.0
+        cov_art = _ink_in(a, g["art"]) if g.get("art") else 0.0
+        row = {"t": round(tt, 2), "device": b0.device, "number_ink": round(cov_num, 4),
+               "art_ink": round(cov_art, 4)}
+        row["ok"] = bool(cov_num >= 0.04 and cov_art >= 0.008)
+        ok = ok and row["ok"]
+        rows.append(row)
+    return {"pass": bool(ok), "by": float(by), "samples": rows,
+            "rule": "number ink >= 4 % and art ink >= 0.8 % in every sample up to `by`"}
+
+
 # --------------------------------------------------------------------------- build
 def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5, check=False):
     story = validate_story(load_story(story_path))
@@ -2006,7 +2867,7 @@ def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5,
         log["warnings"].append("boundary tokens != script tokens on some lines")
 
     # 2. the beat plan on that clock (no authored times)
-    beats = plan(beats0, windows, words)
+    beats = plan(beats0, windows, words, story.get("opening"))
     log["warnings"].extend(plan_notes(beats))
     log["beats"] = [bt.as_dict() for bt in beats]
     log["layout_qc"] = layout_check(beats)
@@ -2070,7 +2931,10 @@ def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5,
                  "checks": q["checks"]}
     log["style_gate"] = style_gate(mp4, total)
     log["opening_gate"] = opening_gate(mp4)
+    log["hook_gate"] = hook_gate(mp4, beats, total,
+                                 by=float((story.get("opening") or {}).get("by", HOOK_BY)))
     log["pass"] = bool(log["qa"]["pass"] and log["style_gate"]["pass"] and log["opening_gate"]["pass"]
+                       and log["hook_gate"]["pass"]
                        and log["layout_qc"]["pass"]
                        and (log["text_qc"] or {}).get("pass") and (r.motion_qc or {}).get("pass"))
     log["steps"]["gates"] = round(time.time() - t, 2)
@@ -2088,7 +2952,7 @@ def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5,
     (run / "build_log.json").write_text(json.dumps(log, indent=1, ensure_ascii=False))
     print(json.dumps({k: log.get(k) for k in ("id", "duration_s", "frames", "render_s", "wall_s",
                                               "lufs_mix", "text_qc", "style_gate", "opening_gate",
-                                              "mp4")}, indent=1, ensure_ascii=False))
+                                              "hook_gate", "mp4")}, indent=1, ensure_ascii=False))
     print("QA", "PASS" if log["qa"]["pass"] else f"FAIL {log['qa']['failed']}",
           f"({log['qa']['passed']}/{log['qa']['n']})",
           "| style", "PASS" if log["style_gate"]["pass"] else f"FAIL {log['style_gate']['worst']}",

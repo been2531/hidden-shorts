@@ -36,6 +36,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from nfmt import style_qc                                    # noqa: E402
+from nfmt import morph_rail as MR                            # noqa: E402
 
 PAPER = np.array([246, 243, 235], dtype=np.int16)
 RED = (230, 57, 70)
@@ -227,6 +228,70 @@ def check_beam(fr, g):
     return {"ok": bool(ok >= 4), "samples_hit": ok}
 
 
+def red_share(win):
+    a = win.reshape(-1, 3).astype(np.float32)
+    if not a.size:
+        return 0.0
+    h, s = hue_sat(a)
+    r = (s > 0.35) & (a.max(1) > 110)
+    if not r.any():
+        return 0.0
+    d = np.abs(((h[r] - 355.5 + 180) % 360) - 180)
+    return float((d <= 16).mean())
+
+
+def check_needle(fr, seg, n=6):
+    """A declared straight stroke (the gauge's needle) has ink along it."""
+    ax, ay, bx, by = seg
+    hits = 0
+    for k in range(n):
+        u = 0.25 + 0.5 * k / max(1, n - 1)
+        x, y = int(ax + (bx - ax) * u), int(ay + (by - ay) * u)
+        win = fr[max(0, y - 4):y + 5, max(0, x - 4):x + 5]
+        hits += 1 if win.size and nonpaper(win).mean() > 0.08 else 0
+    return {"ok": bool(hits >= n - 1), "samples_hit": hits, "of": n}
+
+
+def check_red_dot(fr, pt, r=16):
+    x, y = int(pt[0]), int(pt[1])
+    win = fr[max(0, y - r):y + r + 1, max(0, x - r):x + r + 1]
+    if not win.size:
+        return {"ok": False, "why": "dot outside the frame"}
+    a = win.reshape(-1, 3).astype(np.float32)
+    h, s = hue_sat(a)
+    red = (s > 0.45) & (a.max(1) > 120)
+    if red.sum() < 12:
+        return {"ok": False, "red_px": int(red.sum())}
+    d = np.abs(((h[red] - 355.5 + 180) % 360) - 180)
+    return {"ok": bool((d <= 16).mean() >= 0.9), "red_px": int(red.sum()),
+            "hue_share": round(float((d <= 16).mean()), 3)}
+
+
+def check_poly(fr, pts, n=12):
+    """A declared polyline (the trend) has something drawn along it — the matte guide or the ink."""
+    hits = 0
+    paper = np.array([246, 243, 235], dtype=np.int16)
+    for k in range(n):
+        u = (k + 0.5) / n
+        x, y = MR._poly_point([tuple(p) for p in pts], u)
+        win = fr[max(0, int(y) - 4):int(y) + 5, max(0, int(x) - 4):int(x) + 5]
+        hit = win.size and float((np.abs(win - paper).max(2) > 12).mean()) > 0.12
+        hits += 1 if hit else 0
+    return {"ok": bool(hits >= int(0.6 * n)), "samples_hit": hits, "of": n}
+
+
+def check_flow(fr, flow, n=26):
+    """The dashed flow between two silhouettes is red along its declared curve, with paper gaps."""
+    pts = [tuple(p) for p in flow["pts"]]
+    red = 0
+    for k in range(n):
+        u = (k + 0.5) / n
+        x, y = MR._poly_point(pts, u)
+        win = fr[max(0, int(y) - 5):int(y) + 6, max(0, int(x) - 5):int(x) + 6]
+        red += 1 if red_share(win) > 0.5 else 0
+    return {"ok": bool(red >= int(0.6 * n)), "red_samples": red, "of": n}
+
+
 def frame_style(fr):
     return style_qc.metrics(Image.fromarray(fr.astype(np.uint8)))
 
@@ -277,6 +342,15 @@ def main():
             row["pin"] = check_pin(fr, g)
         if g.get("beam"):
             row["beam"] = check_beam(fr, g)
+        if g.get("gauge"):
+            row["needle"] = check_needle(fr, g["gauge"]["needle"])
+            row["gauge_dot"] = check_red_dot(fr, g["gauge"]["dot"])
+        if g.get("trend"):
+            row["trend"] = check_poly(fr, g["trend"]["points"])
+            if g["trend"].get("progress", 1.0) > 0.97:
+                row["trend_end"] = check_red_dot(fr, g["trend"]["end"])
+        if g.get("flow"):
+            row["flow"] = check_flow(fr, {"pts": g["flow"]["pts"]})
         oks = []
         for k, v in row.items():
             if isinstance(v, dict) and "ok" in v:
@@ -349,6 +423,21 @@ def main():
             bits.append(f"pin red={r['pin'].get('red_px')} {'OK' if r['pin']['ok'] else 'FAIL'}")
         if "beam" in r:
             bits.append(f"beam {r['beam'].get('samples_hit')}/5 {'OK' if r['beam']['ok'] else 'FAIL'}")
+        if "needle" in r:
+            bits.append(f"needle {r['needle'].get('samples_hit')}/{r['needle'].get('of')}"
+                        f" {'OK' if r['needle']['ok'] else 'FAIL'}")
+        if "gauge_dot" in r:
+            bits.append(f"gauge dot {r['gauge_dot'].get('red_px')}px"
+                        f" {'OK' if r['gauge_dot']['ok'] else 'FAIL'}")
+        if "trend" in r:
+            bits.append(f"trend {r['trend'].get('samples_hit')}/{r['trend'].get('of')}"
+                        f" {'OK' if r['trend']['ok'] else 'FAIL'}")
+        if "trend_end" in r:
+            bits.append(f"end dot {r['trend_end'].get('red_px')}px"
+                        f" {'OK' if r['trend_end']['ok'] else 'FAIL'}")
+        if "flow" in r:
+            bits.append(f"flow {r['flow'].get('red_samples')}/{r['flow'].get('of')} red"
+                        f" {'OK' if r['flow']['ok'] else 'FAIL'}")
         print(f"{r['i']:>3}{r['device']:>20}{r['t']:>7.2f}{r['ink']:>7.3f}  " + " | ".join(bits))
     print(f"\nstyle worst over {len(res['style'])} frames: {worst} -> {'OK' if res['style_ok'] else 'FAIL'}")
     print(f"longest still {res['longest_still_s']} s · smallest frame diff {res['min_diff']}")

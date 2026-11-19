@@ -1,0 +1,111 @@
+{
+ "version": 1,
+ "id": "morph_rail_v3_demo",
+ "out_name": "hs_morph_rail_v3_demo.mp4",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "rate": "+8%",
+ "dur_range": [35.0, 45.0],
+ "pads": {"lead": 0.34, "gap": 0.44, "tail": 1.0},
+ "encode": {"crf": 18, "preset": "medium", "noise": 0.85},
+ "title": ["The Hidden Side", "of Avocados"],
+ "cite": "FAO, USDA, MEKONNEN 2011",
+ "research_checked": "2026-11-19",
+ "opening": {"hook": true, "by": 0.20},
+ "research_sources": [
+  {
+   "id": "itc-2023",
+   "publisher": "International Trade Centre data, reported by TFNet (17 Jul 2023)",
+   "date": "2023-07-17",
+   "url": "https://www.itfnet.org/v1/2023/07/mexico-the-us-is-buying-up-nearly-all-avocado-exports/",
+   "fact": "Mexico accounts for almost half of the world's avocado exports at 47.5%, valued at $3.49 billion in 2022; in 2022 86% of Mexico's avocado exports went to the United States, up from 30% in 2003."
+  },
+  {
+   "id": "fao-2024",
+   "publisher": "FAO market data, reported by Opportimes (9 Jul 2024)",
+   "date": "2024-07-09",
+   "url": "https://www.opportimes.com/en/world-avocado-market-and-main-suppliers/",
+   "fact": "Mexico remained the world's leading avocado exporter with 1.2 million tons in 2023; the United States imports 90% of its avocados from Mexico, and the US took about 44% of global imports."
+  },
+  {
+   "id": "mekonnen-2011",
+   "publisher": "Mekonnen & Hoekstra, Hydrology and Earth System Sciences 15, 1577-1600 (2011), Table 3",
+   "date": "2011-05-25",
+   "url": "https://ayhoekstra.nl/pubs/Mekonnen-Hoekstra-2011-WaterFootprintCrops.pdf",
+   "fact": "The global average water footprint of avocados is 1,981 m3 per ton: 849 green (rain), 283 blue (irrigation), 849 grey (dilution of the fertiliser and pesticide that runs off)."
+  },
+  {
+   "id": "ers-2020",
+   "publisher": "USDA Economic Research Service, 'U.S. avocado demand is climbing steadily'",
+   "date": "2020-03-20",
+   "url": "https://ers.usda.gov/data-products/chart-gallery/gallery/chart-detail/?chartId=98071",
+   "fact": "US per capita consumption of avocados tripled between 2001 and 2018 to 8 pounds per person a year, about 1.2 kg to 3.6 kg."
+  },
+  {
+   "id": "usda-mx-2024",
+   "publisher": "USDA FAS, Avocado Annual, Mexico (MX2024-0018)",
+   "date": "2024-04-05",
+   "url": "https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=Avocado+Annual_Mexico+City_Mexico_MX2024-0018.pdf",
+   "fact": "Mexico produced 2.65 million tonnes of avocados in 2023; three states grow 90% of it, and Michoacan alone accounts for 73% of national production (1.93 million tonnes)."
+  }
+ ],
+ "angles": [
+  "where the avocados come from and where they go",
+  "what a kilogram of them costs in water",
+  "how fast the American appetite grew",
+  "one state carries the crop"
+ ],
+ "source_note": "The gauge shows 2,000 L for the 1,981 L/kg global average (rounded up, note in the source). The trend runs 2001 1.2 kg -> 2018 3.6 kg per person (USDA ERS, 'tripled since 2001 to 8 pounds'). Mexico's export share is 47.5% (ITC 2022), its share of all avocados eaten in the US about 90% (FAO/USDA), Michoacan 73% of Mexican production (USDA FAS 2023).",
+ "beats": [
+  {
+   "say": "Mexico ships forty eight in a hundred of all the avocados that cross a border, and most of them end up in one country.",
+   "device": "country_silhouette",
+   "flag": "MX",
+   "n": 48,
+   "num_label": "48%",
+   "sub_label": "OF WORLD EXPORTS",
+   "zoom": 1.0,
+   "link_to": {"flag": "US", "label": "UNITED STATES", "curve": 0.32, "gap": 44}
+  },
+  {
+   "say": "In America, ninety in a hundred of the avocados on the shelf come from Mexico, and the rest arrive from Peru, Chile and California.",
+   "device": "hbar_compare",
+   "flag": "US",
+   "n": 90,
+   "num_label": "90%",
+   "sub_label": "FROM MEXICO",
+   "zoom": 1.0,
+   "rows": [{"label": "ELSEWHERE", "val": 10}]
+  },
+  {
+   "say": "Every kilogram of them costs about two thousand litres of water: the rain it drinks, the water pumped to it, and the water needed to clean up after it.",
+   "device": "arc_gauge",
+   "flag": "MX",
+   "n": 80,
+   "num_label": "2,000 L",
+   "sub_label": "WATER PER KILO",
+   "zoom": 1.0,
+   "gauge": {"min": 0, "max": 2500, "prev": 0, "major": 500, "minor": 100, "value": 2000}
+  },
+  {
+   "say": "America now eats almost four kilograms of them a person, up from one in two thousand and one.",
+   "device": "trend_line",
+   "n": 38,
+   "num_label": "3.6 KG",
+   "sub_label": "PER PERSON",
+   "zoom": 1.0,
+   "trend": {"start_year": 2001, "end_year": 2018, "start": 1.2, "end": 3.6,
+             "min": 0, "max": 4.2, "knots": 5, "ease": 1.7}
+  },
+  {
+   "say": "Seventy three in a hundred of Mexico's avocados come from one state, Michoacán, where the harvest runs all year.",
+   "device": "grid_100",
+   "shape": "person",
+   "flag": "MX",
+   "n": 100,
+   "highlight": 73,
+   "num_label": "73%",
+   "sub_label": "ONE STATE",
+   "zoom": 1.02
+  }
+ ]
+}

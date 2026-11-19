@@ -11,11 +11,15 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from nfmt import morph_rail as M          # noqa: E402
 
 STORY = Path(__file__).resolve().parent.parent / "episodes" / "hs_mr_default.json"
+DEMO = Path(__file__).resolve().parent.parent / "episodes" / "hs_mr_v3_demo.json"
+PILOT_DEVICES = {"grid_100", "country_silhouette", "hbar_compare", "scale_balance", "bubble_pack"}
 
 
 def _words(line, t0=0.0, wps=3.3):
@@ -30,14 +34,14 @@ def _beat(d, a, b, words, prev=None, i=0):
     return M.Beat(i, d, a, b, [w for w in words if a <= w["s"] < b], prev)
 
 
-def _plan(story):
+def _plan(story, opening=None):
     ws, wins, t = [], [], 0.0
     for b in story["beats"]:
         w = _words(b["say"], t)
         ws += w
         wins.append([t, t + (len(w) / 3.3)])
         t += len(w) / 3.3 + 0.44
-    return M.plan(story["beats"], wins, ws), t + 1.0
+    return M.plan(story["beats"], wins, ws, story.get("opening") if opening is None else opening), t + 1.0
 
 
 # ------------------------------------------------------------------ the clock
@@ -195,7 +199,8 @@ def test_story_validation_refuses_what_it_should():
 def test_the_pilot_uses_all_five_devices():
     story = M.validate_story(M.load_story(STORY))
     used = {M.beat_device(b) for b in story["beats"]}
-    assert used == set(M.DEVICES), used
+    assert used == PILOT_DEVICES, used
+    assert PILOT_DEVICES < set(M.DEVICES)
 
 
 def test_a_device_name_is_validated_and_a_legacy_mode_still_maps():
@@ -367,7 +372,7 @@ def test_layout_check_passes_the_pilot_and_catches_an_overlong_row():
     beats, _ = _plan(story)
     rep = M.layout_check(beats)
     assert rep["pass"], rep["fails"]
-    assert {r["device"] for r in rep["stations"]} == set(M.DEVICES)
+    assert {r["device"] for r in rep["stations"]} == PILOT_DEVICES
     long = M.Beat(0, {**story["beats"][0], "sub_label": "SIGNED A DONOR CARD IN GERMANY TODAY"},
                   0.0, 3.0, _words(story["beats"][0]["say"]), None)
     rep2 = M.layout_check([long])
@@ -386,6 +391,221 @@ def test_every_device_declares_the_geometry_the_verifier_measures():
             for lab in g["labels"]:
                 assert lab["box"][0] >= 0 and lab["box"][2] <= M.W, (bt.device, lab)
                 assert lab["box"][1] >= 0 and lab["box"][3] <= M.H, (bt.device, lab)
+
+
+# ------------------------------------------------------------------ v3: the four features
+def _demo():
+    return M.validate_story(M.load_story(DEMO))
+
+
+def _ink(a, box):
+    return M._ink_in(a, box)
+
+
+def test_opening_hook_makes_the_first_frame_a_poster():
+    story = _demo()
+    assert story["opening"]["hook"] is True
+    beats, total = _plan(story)
+    b0 = beats[0]
+    assert b0.hook and b0.device == "country_silhouette"
+    assert b0.num_in <= 0 and b0.arrive <= -M.MOTION["draw"]
+    assert abs(b0.count_at(0.0) - b0.target) < 1e-6, "the hook's number is already its value"
+    r = M.Renderer(story, beats, total)
+    r.caps = None
+    for t in (0.0, 0.10, 0.20):
+        im = r.frame(t)
+        a = np.asarray(im.convert("RGB")).astype(np.int16)
+        g = M.station_geometry(b0, M.Cam(*M.camera(beats, t, total)), t)
+        assert g["number"] is not None, t
+        assert _ink(a, g["number"]) >= 0.04, (t, "the number is missing from the poster")
+        assert _ink(a, g["art"]) >= 0.008, (t, "the art is missing from the poster")
+
+
+def test_opening_hook_can_be_switched_off_in_json():
+    story = _demo()
+    beats, _ = _plan(story, {"hook": False})
+    b0 = beats[0]
+    assert not b0.hook and b0.num_in > 0
+    assert b0.count_at(0.0) != b0.target
+    off = json.loads(DEMO.read_text())
+    off["opening"] = {"hook": True, "by": 0.9}
+    try:
+        M.validate_story(off)
+        assert False
+    except SystemExit as e:
+        assert "opening.by" in str(e)
+
+
+def test_link_geometry_lands_in_the_whitespace_before_the_destination():
+    beats, _ = _plan(_demo())
+    b0 = beats[0]
+    L = M.link_layout(b0)
+    assert L and b0.links[0]["flag"] == "US"
+    gap = b0.links[0]["gap"]
+    sb, db = L["src"]["box"], L["dst"]["box"]
+    assert sb[2] < db[0], "the two silhouettes must leave a gap for the stroke"
+    assert db[0] - L["end"][0] >= gap - 0.5, "the head lands in the gap, not on the country"
+    assert not M._pt_in_box(L["end"], db, -6) and not M._pt_in_box(L["end"], sb, -6)
+    assert L["start"][0] >= sb[2], "the stroke leaves from outside the source outline"
+    length = 0.0
+    for a, b in zip(L["pts"], L["pts"][1:]):
+        length += math.hypot(b[0] - a[0], b[1] - a[1])
+        assert not M._pt_in_box(a, sb, -1) and not M._pt_in_box(a, db, -1)
+        assert M.ART_TOP <= a[1] <= M.ART_BOTTOM and 24 <= a[0] <= M.W - 24
+    assert length >= 90, length
+
+
+def test_link_draws_red_dashes_and_one_head():
+    story = _demo()
+    beats, total = _plan(story)
+    b0 = beats[0]
+    L = M.link_layout(b0)
+    r = M.Renderer(story, beats, total)
+    r.caps = None
+    cam = M.Cam(*M.camera(beats, b0.num_end + 0.1, total))
+    im = r.frame(b0.num_end + 0.1)
+    a = np.asarray(im.convert("RGB")).astype(np.int16)
+    x0, x1 = int(cam.X(L["start"][0])) + 4, int(cam.X(L["end"][0])) + 30
+    y0, y1 = int(cam.Y(min(p[1] for p in L["pts"]))) - 20, int(cam.Y(max(p[1] for p in L["pts"]))) + 20
+    win = a[max(0, y0):y1, max(0, x0):x1]
+    red = (win[:, :, 0] > 170) & (win[:, :, 1] < 120) & (win[:, :, 2] < 130)
+    assert red.sum() >= 150, red.sum()
+    # the dashes leave paper between them: the stroke is not one solid line
+    rows = red.any(0)
+    gaps = sum(1 for k in range(1, len(rows)) if rows[k - 1] and not rows[k])
+    assert gaps >= 3, gaps
+
+
+def test_link_validation_refuses_what_it_should():
+    base = json.loads(DEMO.read_text())
+    cases = [
+        (lambda s: s["beats"][1].update({"link_to": {"flag": "MX"}}), "link_to"),
+        (lambda s: s["beats"][0].update({"link_to": {"flag": "MX"}}), "own country"),
+        (lambda s: s["beats"][0].update({"link_to": {"flag": "ZZ"}}), "no silhouette"),
+        (lambda s: s["beats"][0].update({"link_to": {"flag": "US",
+                                                      "label": "THE UNITED STATES OF AMERICA"}}),
+         "label"),
+        (lambda s: s["beats"][0].update({"link_to": [{"flag": "US"}, {"flag": "CA"}]}),
+         "more than one flow"),
+        (lambda s: s["beats"][0].update({"link_to": {"flag": "US", "curve": 1.4}}), "curve"),
+    ]
+    for patch, needle in cases:
+        bad = json.loads(json.dumps(base))
+        patch(bad)
+        try:
+            M.validate_story(bad)
+            assert False, needle
+        except SystemExit as e:
+            assert needle in str(e), (needle, str(e))
+
+
+def test_gauge_maps_its_scale_and_the_needle_lands_on_the_point():
+    beats, _ = _plan(_demo())
+    bt = [b for b in beats if b.device == "arc_gauge"][0]
+    L = M.gauge_layout(bt, 540)
+    assert (L["lo"], L["hi"], L["value"]) == (0.0, 2500.0, 2000.0)
+    assert abs(L["pt"](0, 100)[0] - 440) < 1e-6 and abs(L["pt"](0, 100)[1] - M.GAUGE_CY) < 1e-6
+    assert abs(L["pt"](2500, 100)[0] - 640) < 1e-6
+    assert abs(L["pt"](1250, 100)[1] - (M.GAUGE_CY - 100)) < 1e-6, "the middle of the scale is its top"
+    majors = [t for t in L["ticks"] if t["major"]]
+    assert len(majors) == 6 and len(L["ticks"]) == 26
+    assert L["ticks"][-1]["v"] == 2500 and L["ticks"][-1]["major"]
+    assert abs(bt.count_at(bt.num_end + 0.01) - 2000) < 1e-6
+    v = bt.count_at(bt.num_end + 0.01)
+    tip = L["pt"](v, L["r"] - 34)
+    assert abs(math.hypot(tip[0] - 540, tip[1] - M.GAUGE_CY) - (M.GAUGE_R - 34)) < 1e-6
+    dot = L["pt"](L["value"], L["r"])
+    assert abs(math.hypot(dot[0] - 540, dot[1] - M.GAUGE_CY) - M.GAUGE_R) < 1e-6
+    assert abs(math.degrees(math.atan2(dot[1] - M.GAUGE_CY, dot[0] - 540)) % 360 - L["angle"]) < 0.01
+    assert L["box"][1] >= M.ART_TOP and L["box"][3] <= M.ART_BOTTOM
+    for lab in L["labels"]:
+        b = M.TEXT.box(lab["pt"], lab["text"], lab["size"], "ms", 0.0, "label")
+        assert b[1] >= M.LABEL_BOTTOM, (lab["role"], b)
+        assert b[0] >= 20 and b[2] <= M.W - 20, (lab["role"], b)
+
+
+def test_gauge_validation_refuses_what_it_should():
+    base = json.loads(DEMO.read_text())
+    cases = [
+        (lambda s: s["beats"][2].pop("gauge"), "gauge block"),
+        (lambda s: s["beats"][2]["gauge"].update({"max": 1500}), "outside"),
+        (lambda s: s["beats"][2]["gauge"].update({"min": 3000}), "max > min"),
+        (lambda s: s["beats"][2]["gauge"].update({"major": 40, "minor": 10}), "major ticks"),
+        (lambda s: s["beats"][2]["gauge"].update({"prev": 4000}), "prev"),
+    ]
+    for patch, needle in cases:
+        bad = json.loads(json.dumps(base))
+        patch(bad)
+        try:
+            M.validate_story(bad)
+            assert False, needle
+        except SystemExit as e:
+            assert needle in str(e), (needle, str(e))
+
+
+def test_trend_runs_left_to_right_and_ends_on_its_red_point():
+    beats, _ = _plan(_demo())
+    bt = [b for b in beats if b.device == "trend_line"][0]
+    L = M.trend_layout(bt, 540)
+    xs = [p[0] for p in L["points"]]
+    ys = [p[1] for p in L["points"]]
+    assert xs == sorted(xs) and xs[0] == 540 + M.TREND_DX0 and xs[-1] == 540 + M.TREND_DX1
+    assert ys == sorted(ys, reverse=True), "a rising value is a falling y"
+    assert abs(bt.count_at(bt.num_end + 0.01) - 3.6) < 1e-6
+    assert L["end"] == (xs[-1], min(ys))
+    half = M._poly_partial(L["points"], 0.5)
+    assert 2 <= len(half) <= len(L["points"])
+    assert math.hypot(half[-1][0] - xs[0], half[-1][1] - ys[0]) > 100
+    sb = M.TEXT.box(L["start_pt"], L["start_text"], 30, "ls", 0.0, "value")
+    assert M._box_poly_gap(sb, L["points"]) >= 6, "the start value sits on the line"
+    assert sb[0] >= 20 and sb[3] <= M.ART_BOTTOM
+    for tk in L["ticks"]:
+        b = M.TEXT.box((tk["x"], M.TREND_AXIS_Y + M.TREND_LABEL_DY),
+                       f"{int(round(tk['year']))}", 26, "ms", 3.0, "label")
+        assert b[0] >= 20 and b[2] <= M.W - 20 and b[3] <= M.ART_BOTTOM, b
+
+
+def test_trend_validation_refuses_what_it_should():
+    base = json.loads(DEMO.read_text())
+    cases = [
+        (lambda s: s["beats"][3].pop("trend"), "trend block"),
+        (lambda s: s["beats"][3]["trend"].update({"end": 2.0}), "trend ends at"),
+        (lambda s: s["beats"][3]["trend"].update({"points": [[2001, 1], [2005, 2], [2003, 3]]}),
+         "strictly increase"),
+        (lambda s: s["beats"][3]["trend"].update(
+            {"points": [[2000, 1], [2001, 1], [2002, 1], [2003, 1], [2004, 1], [2005, 1], [2006, 2]]}),
+         "2-6"),
+        (lambda s: s["beats"][3]["trend"].update({"max": 2.0}), "outside"),
+    ]
+    for patch, needle in cases:
+        bad = json.loads(json.dumps(base))
+        patch(bad)
+        try:
+            M.validate_story(bad)
+            assert False, needle
+        except SystemExit as e:
+            assert needle in str(e), (needle, str(e))
+
+
+def test_the_v3_story_carries_all_four_features_and_lays_out():
+    story = _demo()
+    devs = [M.beat_device(b) for b in story["beats"]]
+    assert "arc_gauge" in devs and "trend_line" in devs
+    assert any(b.get("link_to") for b in story["beats"])
+    assert story["opening"]["hook"] is True
+    beats, total = _plan(story)
+    rep = M.layout_check(beats)
+    assert rep["pass"], rep["fails"]
+    for bt in beats:
+        g = M.station_geometry(bt, M.Cam(*M.camera(beats, bt.num_end + 0.3, total)),
+                               bt.num_end + 0.3)
+        assert g.get("art") and g.get("number"), bt.device
+        if bt.device == "arc_gauge":
+            assert g["gauge"]["needle"] and g["gauge"]["dot"]
+        if bt.device == "trend_line":
+            assert g["trend"]["end"] and len(g["trend"]["years"]) == 5
+        if bt.links:
+            assert g["flow"]["end"] and g["destination"]
 
 
 if __name__ == "__main__":
