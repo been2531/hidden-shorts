@@ -3071,7 +3071,7 @@ def _draw_xray(p, bt, t, alpha, cur, gate):
     if u > 0.88:
         sep += 4.0 * smoother((u - 0.88) / 0.12)
     capp = [(x + sep, y) for x, y in cap]
-    pb = _seg(u, 0.02, 0.44)
+    pb = _seg(u, 0.00, 0.44)          # the pen is on the paper at the station's first frame
     pc = _seg(u, 0.40, 0.52)
     wash = c01((u - 0.38) / 0.16)          # the fill goes in once the pen has closed the ring
     if wash > 0.01:
@@ -3107,7 +3107,7 @@ def _draw_loupe(p, bt, t, alpha, cur, gate):
     hx, hy, lr, hi = L["hx"], L["hy"], L["lens_r"], L["idx"]
     for k in range(n):                     # a diagonal wave, never a hundred dots at once
         r_, c_ = divmod(k, cols)
-        a = alpha * _seg(u, 0.02 + 0.005 * (c_ + r_), 0.11 + 0.005 * (c_ + r_))
+        a = alpha * _seg(u, 0.005 * (c_ + r_), 0.09 + 0.005 * (c_ + r_))
         if a <= 0.02:
             continue
         px, py = x0 + c_ * pitch, y0 + r_ * pitch
@@ -3165,10 +3165,10 @@ def _draw_stack(p, bt, t, alpha, cur, gate):
     n, ref = L["floors"], L["ref"]
     bw, bh, gap = L["bw"], L["bh"], L["gap"]
     ground, sx, rx = L["ground"], L["sx"], L["rx"]
-    gp = _poly_partial([(rx - bw / 2 - 44, ground), (sx + bw / 2 + 34, ground)], _seg(u, 0.02, 0.12))
+    gp = _poly_partial([(rx - bw / 2 - 44, ground), (sx + bw / 2 + 34, ground)], _seg(u, 0.00, 0.12))
     if len(gp) >= 2:
         p.path(gp, INK, 3.0, alpha)
-    ra = _seg(u, 0.02, 0.14)
+    ra = _seg(u, 0.00, 0.14)
     for k in range(ref):                   # the base is `ref` blocks of the same size
         if ra <= 0.01:
             break
@@ -3209,7 +3209,7 @@ def _draw_branch(p, bt, t, alpha, cur, gate):
     u, L = bt.dev_u(t), branch_layout(bt)
     lvl, B = L["levels"], L["branch"]
     root = L["root"]
-    rb = _seg(u, 0.02, 0.12)
+    rb = _seg(u, 0.00, 0.12)
     if rb > 0.01:
         p.disc(root[0], root[1], 12 * rb, RED, alpha)
         p.ring(root[0], root[1], 20 + 26 * _seg(u, 0.04, 0.22), RED, 1.4,
@@ -3256,7 +3256,7 @@ def _draw_tilt(p, bt, t, alpha, cur, gate):
     a = ang * (-0.26 * t1 + t2)
     ex_l, ey_l = px - half * math.cos(a), py - half * math.sin(a)
     ex_r, ey_r = px + half * math.cos(a), py + half * math.sin(a)
-    sa = _seg(u, 0.02, 0.13)
+    sa = _seg(u, 0.00, 0.13)
     sp = _poly_partial([(px, py), (px - 116, 1288)], sa)
     if len(sp) >= 2:
         p.path(sp, INK, 3.2, alpha)
