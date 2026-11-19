@@ -608,6 +608,237 @@ def test_the_v3_story_carries_all_four_features_and_lays_out():
             assert g["flow"]["end"] and g["destination"]
 
 
+# ------------------------------------------------------------------ the five drawing devices
+FIVE = Path(__file__).resolve().parent.parent / "episodes" / "hs_mr_5devices.json"
+DRAW5 = ("xray_slice", "loupe_zoom", "block_stack", "branch_ripple", "tilt_balance")
+
+
+def _five():
+    return M.validate_story(M.load_story(FIVE))
+
+
+def _beat_of(device, **kw):
+    """A one-beat story body for a drawing device, so a geometry test does not need the episode."""
+    base = {"say": "One two three four five six seven eight.", "device": device, "n": kw.pop("n", 10),
+            "num_label": kw.pop("num_label", "10"), "sub_label": kw.pop("sub_label", "A LABEL")}
+    base.update(kw)
+    return base
+
+
+def test_the_five_drawing_devices_are_registered_and_validated():
+    assert set(DRAW5) <= set(M.DEVICES)
+    story = _five()
+    used = [M.beat_device(b) for b in story["beats"]]
+    for d in DRAW5:
+        assert d in used, d
+    assert story["beats"][0]["device"] == "xray_slice" and story["opening"]["hook"] is True
+
+
+def test_xray_cap_area_is_the_share_it_claims():
+    """The cap is solved from its chord: (theta - sin theta) / 2pi = part / of."""
+    for part, of in ((22, 100), (8, 100), (3, 40), (1, 9), (1, 2)):
+        b = _beat_of("xray_slice", n=of, num_label="", dev={"part": part, "of": of})
+        bt = _beat(b, 0.0, 3.0, _words(b["say"]))
+        L = M.xray_layout(bt)
+        theta = 2 * L["half"]
+        area = (theta - math.sin(theta)) / (2 * math.pi)
+        assert abs(area - part / of) < 0.01, (part, of, area)
+        assert L["c"][1] - L["R"] >= M.ART_TOP, "the disc leaves the art band"
+        assert L["c"][1] + L["R"] <= M.ART_BOTTOM
+        assert L["box"][2] <= M.W - 16, "the lifted cap runs out of the frame"
+
+
+def test_xray_validation_refuses_what_it_should():
+    ok = {"say": "Eight in a hundred, cut out.", "device": "xray_slice", "n": 100,
+          "num_label": "8%", "dev": {"part": 8, "of": 100}}
+    M._validate_dev(0, ok, "xray_slice")
+    for bad, needle in (
+        ({**ok, "dev": {"part": 60, "of": 100}}, "half of of"),
+        ({**ok, "dev": {"part": 8, "of": 1000}}, "one share"),
+        ({**ok, "dev": {"part": 8, "of": 100, "shape": "bar"}}, "disc"),
+    ):
+        try:
+            M._validate_dev(0, bad, "xray_slice")
+            assert False, needle
+        except SystemExit as e:
+            assert needle in str(e), (needle, str(e))
+
+
+def test_loupe_lens_finds_the_highlighted_seat_inside_the_band():
+    for n, cols, idx, lr in ((100, 10, 63, 150), (100, 10, 3, 150), (64, 8, 13, 160),
+                             (400, 20, 399, 96), (4, 2, 0, 170)):
+        b = _beat_of("loupe_zoom", n=1, num_label="1%", dev={"field_n": n, "cols": cols,
+                                                              "highlight_idx": idx,
+                                                              "lens_r": lr})
+        bt = _beat(b, 0.0, 4.0, _words(b["say"]))
+        L = M.loupe_layout(bt)
+        row, col = divmod(idx, cols)
+        assert abs(L["hx"] - (L["x0"] + col * L["pitch"])) < 1e-6
+        assert L["hy"] - L["lens_r"] >= M.LABEL_BOTTOM + 4, (idx, L["hy"] - L["lens_r"])
+        assert L["hy"] + L["lens_r"] <= M.ART_BOTTOM - 4
+        assert L["box"][0] >= 0 and L["box"][2] <= M.W
+
+
+def test_loupe_validation_refuses_what_it_should():
+    ok = {"say": "One in a hundred, found.", "device": "loupe_zoom", "n": 1,
+          "num_label": "1%", "dev": {"field_n": 100, "highlight_idx": 4}}
+    M._validate_dev(0, ok, "loupe_zoom")
+    for bad, needle in (
+        ({**ok, "dev": {"field_n": 3}}, "field_n"),
+        ({**ok, "dev": {"field_n": 100, "cols": 40}}, "cols"),
+        ({**ok, "dev": {"field_n": 100, "pitch": 90}}, "pitch"),
+        ({**ok, "dev": {"field_n": 100, "highlight_idx": 100}}, "highlight_idx"),
+        ({**ok, "dev": {"field_n": 100, "lens_r": 300}}, "lens_r"),
+        ({**ok, "dev": {"field_n": 100, "field_shape": "square"}}, "field_shape"),
+    ):
+        try:
+            M._validate_dev(0, bad, "loupe_zoom")
+            assert False, needle
+        except SystemExit as e:
+            assert needle in str(e), (needle, str(e))
+
+
+def test_the_stack_counts_its_own_floors():
+    b = _beat_of("block_stack", n=10, num_label="10", dev={"floors": 10})
+    bt = _beat(b, 0.0, 5.0, _words(b["say"]))
+    span = bt.u1 - bt.u0
+    seen = [bt.count_at(bt.u0 + (k / 50.0) * span) for k in range(51)]
+    assert seen == sorted(seen), "the count never goes back down"
+    assert seen[0] == 0 and seen[-1] == 10
+    assert all(float(v).is_integer() for v in seen), "it counts floors, not a running average"
+    assert bt.stack_landed(bt.u1) == 10
+    L = M.stack_layout(bt)
+    assert L["top"] >= M.ART_TOP
+    tall = _beat(_beat_of("block_stack", n=12, num_label="12", dev={"floors": 12}), 0.0, 5.0, [])
+    assert M.stack_layout(tall)["top"] >= M.ART_TOP
+    for bad, needle in (
+        (_beat_of("block_stack", n=10, num_label="10", dev={"floors": 9}), "one count"),
+        (_beat_of("block_stack", n=20, num_label="20", dev={"floors": 20}), "2-12"),
+    ):
+        try:
+            M._validate_dev(0, bad, "block_stack")
+            assert False, needle
+        except SystemExit as e:
+            assert needle in str(e), (needle, str(e))
+
+
+def test_the_branch_ends_on_branch_to_the_levels_nodes():
+    for B, LV in ((2, 3), (3, 2), (3, 1), (2, 1), (4, 1)):
+        nodes = B ** LV
+        b = _beat_of("branch_ripple", n=nodes, num_label=str(nodes), dev={"branch": B, "levels": LV})
+        bt = _beat(b, 0.0, 4.0, _words(b["say"]))
+        L = M.branch_layout(bt)
+        assert L["nodes"] == nodes
+        assert len(L["levels"][LV]) == nodes
+        assert L["box"][0] >= 0 and L["box"][2] <= M.W
+        assert L["box"][3] <= M.ART_BOTTOM
+    for bad, needle in (
+        (_beat_of("branch_ripple", n=9, num_label="9", dev={"branch": 2, "levels": 3}), "node count"),
+        (_beat_of("branch_ripple", n=6, num_label="6", dev={"branch": 5, "levels": 1}), "2-4"),
+        (_beat_of("branch_ripple", n=81, num_label="81", dev={"branch": 3, "levels": 4}), "1-3"),
+    ):
+        try:
+            M._validate_dev(0, bad, "branch_ripple")
+            assert False, needle
+        except SystemExit as e:
+            assert needle in str(e), (needle, str(e))
+
+
+def test_the_beam_answers_the_heavier_side():
+    prev = 0.0
+    for lv, rv in ((1, 2), (1, 12), (1, 100)):
+        b = _beat_of("tilt_balance", n=int(rv), num_label=str(int(rv)),
+                     dev={"left_val": lv, "right_val": rv})
+        bt = _beat(b, 0.0, 4.0, _words(b["say"]))
+        L = M.tilt_layout(bt)
+        assert L["right"][1] > L["left"][1], "the heavier pan rides lower"
+        assert abs(L["deg"]) <= M.TILT_MAX_D + 1e-6
+        assert L["deg"] > prev, "a heavier weight tilts further"
+        prev = L["deg"]
+        assert L["box"][0] >= 0 and L["box"][2] <= M.W and L["box"][3] <= M.ART_BOTTOM
+    for bad, needle in (
+        (_beat_of("tilt_balance", n=12, num_label="12", dev={"left_val": 5, "right_val": 5}), "1.2x"),
+        (_beat_of("tilt_balance", n=12, num_label="12", dev={"left_val": 0, "right_val": 12}), "0.1"),
+    ):
+        try:
+            M._validate_dev(0, bad, "tilt_balance")
+            assert False, needle
+        except SystemExit as e:
+            assert needle in str(e), (needle, str(e))
+
+
+def test_the_dev_clock_is_the_sentence_not_the_pads():
+    story = _five()
+    beats, _ = _plan(story)
+    for bt in beats:
+        if not bt.dev:
+            continue
+        assert bt.u0 <= bt.a and bt.u1 <= bt.b + 1e-6, bt.device
+        if bt.hook:
+            assert bt.dev_u(0.0) == 1.0, "the hook's drawing is already complete at 0.00 s"
+        else:
+            assert bt.dev_u(bt.u0) == 0.0
+            assert bt.dev_u(bt.u1 + 0.5) == 1.0
+
+
+def test_the_five_device_story_lays_out_and_declares_its_geometry():
+    story = _five()
+    beats, total = _plan(story)
+    rep = M.layout_check(beats)
+    assert rep["pass"], rep["fails"]
+    got = {r["device"] for r in rep["stations"]}
+    assert set(DRAW5) <= got, got
+    for bt in beats:
+        t = bt.num_end + 0.30
+        g = M.station_geometry(bt, M.Cam(*M.camera(beats, t, total)), t)
+        assert g.get("art") and len(g["art"]) == 4, bt.device
+        if bt.device in DRAW5:
+            assert g.get("number"), bt.device
+            assert g["art"][0] >= 0 and g["art"][2] <= M.W, bt.device
+            L = M._dev_layout(bt)
+            assert L["box"][1] >= M.LABEL_BOTTOM and L["box"][3] <= M.ART_BOTTOM + 2, bt.device
+            if bt.sub_label:
+                assert g.get("label") and g["label"]["box"][1] >= 0
+    devices = {bt.device: g for bt in beats for g in [M.station_geometry(
+        bt, M.Cam(bt.x, 960, 1.0), bt.num_end + 0.3)]}
+    assert devices["loupe_zoom"]["lens"]["r"] >= M.LOUPE_LENS[0]
+    assert devices["block_stack"]["stack"]["of"] == 5
+    assert devices["branch_ripple"]["branch"]["nodes"] == 8
+    assert abs(devices["tilt_balance"]["tilt"]["deg"]) <= M.TILT_MAX_D
+
+
+def test_each_drawing_device_puts_ink_where_it_says():
+    """The declared art box carries a drawing and the number is where the log says it is."""
+    story = _five()
+    beats, total = _plan(story)
+    r = M.Renderer(story, beats, total)
+    r.caps = None
+    for bt in beats:
+        if not bt.dev:
+            continue
+        t = bt.u0 + 0.94 * (bt.u1 - bt.u0)
+        cam = M.Cam(*M.camera(beats, t, total))
+        g = M.station_geometry(bt, cam, t)
+        im = r.frame(t)
+        a = np.asarray(im.convert("RGB")).astype(np.int16)
+        assert g.get("art"), bt.device
+        art = M._ink_in(a, g["art"])
+        assert art >= 0.012, (bt.device, art)
+        if bt.device != "block_stack" or bt.stack_landed(t) > 0:
+            assert M._ink_in(a, g["number"]) >= 0.03, (bt.device, "the number is missing")
+
+
+def test_a_dev_block_on_a_non_drawing_device_is_refused():
+    story = json.loads(FIVE.read_text())
+    bad = json.loads(json.dumps(story))
+    bad["beats"][5]["dev"] = {"part": 1}
+    try:
+        M.validate_story(bad)
+        assert False
+    except SystemExit as e:
+        assert ".dev belongs" in str(e), str(e)
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in sorted(globals().items()):

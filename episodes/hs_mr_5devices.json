@@ -1,0 +1,139 @@
+{
+ "version": 1,
+ "id": "morph_rail_5devices",
+ "out_name": "hs_morph_rail_5ideas_integrated.mp4",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "rate": "+8%",
+ "dur_range": [
+  35.0,
+  45.0
+ ],
+ "pads": {
+  "lead": 0.34,
+  "gap": 0.44,
+  "tail": 1.0
+ },
+ "encode": {
+  "crf": 18,
+  "preset": "medium",
+  "noise": 0.85
+ },
+ "title": [
+  "What We Throw",
+  "Away"
+ ],
+ "cite": "UNITAR / ITU 2024",
+ "research_checked": "2026-11-19",
+ "opening": {
+  "hook": true,
+  "by": 0.2
+ },
+ "research_sources": [
+  {
+   "id": "gem-2024",
+   "publisher": "UNITAR / ITU, Global E-waste Monitor 2024 (press release, Geneva/Bonn)",
+   "date": "2024-03-20",
+   "url": "https://unitar.org/about/news-stories/press/global-e-waste-monitor-2024-electronic-waste-rising-five-times-faster-documented-e-waste-recycling",
+   "fact": "A record 62 million tonnes of e-waste was produced in 2022, up 82% from 2010, on track for 82 million tonnes in 2030; less than one quarter (22.3%, about 14 million tonnes) was documented as properly collected and recycled; e-waste generation is rising five times faster than documented recycling; just 1% of rare earth element demand is met by e-waste recycling; 5.1 million tonnes (8.2%) was shipped across borders in 2022 and about 65% of that moved from high-income to middle- and low-income countries; the documented collection rate is 42.8% in Europe and under 1% in African countries."
+  },
+  {
+   "id": "unep-gold",
+   "publisher": "UN Environment Programme / Global Environment Facility, Nigeria e-waste release",
+   "date": "2019-06-19",
+   "url": "https://www.thegef.org/newsroom/news/nigeria-turns-tide-electronic-waste",
+   "fact": "Safe e-waste recycling has enormous economic potential, with 100 times more gold in a tonne of e-waste than in a tonne of gold ore."
+  }
+ ],
+ "angles": [
+  "how much of the waste is actually recycled",
+  "what the waste still contains",
+  "how fast it grows against the recycling built for it",
+  "where it crosses borders",
+  "one region against another"
+ ],
+ "source_note": "Every canvas number is read from the two sources. 22% is the 2022 documented collection and recycling rate of 22.3% rounded down so the canvas never overstates; the cap is 22 of 100. 1% is the rare earth demand met by e-waste recycling. 5x is the report's own headline ratio between e-waste growth and documented recycling growth. 8% is the 8.2% (5.1 Mt) shipped across borders in 2022. 100x is the UNEP/GEF gold comparison against a tonne of gold ore (other sources say 300x for phones alone; the conservative 100x is used). 42% is Europe's 42.8% rounded down, against under 1% in African countries.",
+ "beats": [
+  {
+   "say": "Twenty two in a hundred. The pen draws all of it, then a red cut lifts out the part the world actually recycles.",
+   "device": "xray_slice",
+   "n": 100,
+   "highlight": 22,
+   "num_label": "22%",
+   "sub_label": "FORMALLY RECYCLED",
+   "zoom": 1.0,
+   "dev": {
+    "part": 22,
+    "of": 100,
+    "shape": "disc"
+   }
+  },
+  {
+   "say": "Every motor and magnet needs rare earths, and old electronics meet just one in a hundred of that demand.",
+   "device": "loupe_zoom",
+   "n": 100,
+   "highlight": 1,
+   "num_label": "1%",
+   "sub_label": "OF RARE EARTHS",
+   "zoom": 1.0,
+   "dev": {
+    "field_n": 100,
+    "cols": 10,
+    "pitch": 50,
+    "field_shape": "person",
+    "highlight_idx": 37,
+    "lens_r": 150,
+    "zoom_shape": "person"
+   }
+  },
+  {
+   "say": "The waste grows faster than the recycling built to take it, and the gap keeps opening, five times faster now.",
+   "device": "block_stack",
+   "n": 5,
+   "num_label": "5×",
+   "sub_label": "FASTER THAN RECYCLING",
+   "zoom": 1.0,
+   "dev": {
+    "floors": 5,
+    "ref_floors": 1,
+    "block_w": 150,
+    "gap": 5
+   }
+  },
+  {
+   "say": "Eight in a hundred of that waste is shipped across a border, and most of it moves from rich countries to poor ones.",
+   "device": "branch_ripple",
+   "n": 8,
+   "num_label": "8%",
+   "sub_label": "CROSSED A BORDER",
+   "zoom": 1.0,
+   "dev": {
+    "branch": 2,
+    "levels": 3
+   }
+  },
+  {
+   "say": "One tonne of old electronics holds about a hundred times the gold of a tonne of gold ore.",
+   "device": "tilt_balance",
+   "n": 100,
+   "num_label": "100×",
+   "sub_label": "GOLD IN WASTE",
+   "zoom": 1.0,
+   "dev": {
+    "left_val": 1,
+    "right_val": 100,
+    "left_label": "ORE",
+    "right_label": "OLD PHONES"
+   }
+  },
+  {
+   "say": "Europe collects and recycles forty two in a hundred of its e-waste, while most of Africa has no formal system at all.",
+   "device": "grid_100",
+   "shape": "person",
+   "n": 100,
+   "highlight": 42,
+   "num_label": "42%",
+   "sub_label": "EUROPE",
+   "zoom": 1.0
+  }
+ ]
+}

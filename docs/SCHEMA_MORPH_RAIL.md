@@ -4,9 +4,11 @@ One JSON file becomes one 35-45 s Short. The Grok bot writes the JSON and nothin
 edit, no cue times, no frame numbers. `nfmt/morph_rail.py` lays out every frame, times it to the
 voice, mixes the audio and runs the gates.
 
-Seven devices now: the five of the pilot plus `arc_gauge` (a half-circle scale) and `trend_line` (a
-time axis), and any `country_silhouette` can carry a red dashed flow to a second country
-(`link_to`). The first beat is a poster from 0.00 s (`opening: {"hook": true}`).
+Twelve devices now: the five of the pilot, `arc_gauge` (a half-circle scale) and `trend_line` (a
+time axis), and five drawing devices (`xray_slice`, `loupe_zoom`, `block_stack`, `branch_ripple`,
+`tilt_balance`) whose parameter contract is the beat's `dev` block. Any `country_silhouette` can
+carry a red dashed flow to a second country (`link_to`). The first beat is a poster from 0.00 s
+(`opening: {"hook": true}`).
 
 ```bash
 python3 -m nfmt.morph_rail episodes/hs_mr_default.json --out /workspace/downloads
@@ -15,7 +17,7 @@ python3 -m nfmt.morph_rail --check episodes/hs_mr_default.json     # validate on
 
 ---
 
-## 0. The world and the seven devices
+## 0. The world and the twelve devices
 
 Every episode is **one continuous left-to-right world** on cream drafting paper. A micro grid
 (25 px minor, 100 px major cell) is drawn in world coordinates, so it flows with the camera; one
@@ -33,6 +35,11 @@ A beat says what it means and names the device that shows it:
 | `bubble_pack` | area-proportional circles (radius = R·√share) | a small number against a large one |
 | `arc_gauge` | a half circle of ticks on a range, the previous reading kept as a matte arc, a needle that rides the count and stops on one red point | a value with a range: temperature, litres per kilo, efficiency |
 | `trend_line` | a time axis with year ticks and a polyline drawn along it to one red end point | how a number moved over the years |
+| `xray_slice` | a disc drawn by the pen, a red dashed kerf on the chord, the `part` cap lifted out | a share of a whole that is visibly cut out of it |
+| `loupe_zoom` | a field of `field_n` items, a compass ring that finds one, a lens that clears the paper and draws the magnified detail | one in a hundred, the single case, the defect in a batch |
+| `block_stack` | a reference block beside a tower that lands floor by floor | a multiple: this many times that |
+| `branch_ripple` | one red point, dotted branches to `branch^levels` nodes, ripple rings at the leaves | something that spreads: a referral chain, a network, a flow that fans out |
+| `tilt_balance` | a beam on a stand, a pan under each end, tilting to the heavier side | this weighs more than that |
 
 `device` is the only new field a beat needs; `mode: "morph"` / `"rail"` from older stories still
 builds (`grid_100` / `hbar_compare`) so nothing already written breaks.
@@ -143,6 +150,58 @@ series; without it the line runs from `start` to `end` on `ease` (1 = straight, 
 years carry the rise) with `knots` knots (2-6). `min` / `max` set the vertical scale (default 0 to
 1.08 × the top value). The label's number must be the end value — the point and the number are one
 value, and the build refuses a story where they disagree.
+
+### The five drawing devices (`dev`)
+
+These five come from the demo the owner approved on 2026-11-19 (`work/hs_mr_5ideas/`). Each one is
+a pure function of `u` = 0 -> 1 across **its own spoken sentence** (first word to last word plus a
+breath), so every stage is a fraction of that sentence and any wording length works. The camera
+does not have to move for them: the drawing is the motion. All five keep one red mark (the kerf,
+the compass ring, the measure, the root, the settled end), so the number is drawn in ink.
+
+| device | `dev` block | rule |
+|---|---|---|
+| `xray_slice` | `{part, of, shape:"disc"}` | `0.5 <= part <= of/2`; the cap's area is solved from the chord (`(theta-sin theta)/2pi = part/of`) and its slide is its own depth. If `num_label` is a percent it must equal `100*part/of` |
+| `loupe_zoom` | `{field_n, cols, pitch, field_shape, highlight_idx, lens_r, zoom_shape}` | `field_n` 4-400, `cols` 2-20, `pitch` 34-62 px (auto-squeezed to the band), `lens_r` 96-170; the lens is re-seated inside the band so its ring never touches the name row or the rail |
+| `block_stack` | `{floors, ref_floors, block_w, gap}` | `floors` 2-12 and **equal to `n`**: the stack counts its own landed floors, so the tower, `n` and the number are one count |
+| `branch_ripple` | `{branch, levels}` | `branch` 2-4, `levels` 1-3, `branch^levels <= 100` and equal to the label's number: the number is the node count |
+| `tilt_balance` | `{left_val, right_val, left_label?, right_label?}` | `left_val >= 0.1`, `right_val >= 1.2 x left_val`; the beam tilts up to 11.5 degrees, further for a bigger ratio |
+
+```jsonc
+{"say": "Twenty two in a hundred. The pen draws all of it, then a red cut lifts out the part the world actually recycles.",
+ "device": "xray_slice", "n": 100, "num_label": "22%", "sub_label": "FORMALLY RECYCLED",
+ "dev": {"part": 22, "of": 100}}
+
+{"say": "Every motor and magnet needs rare earths, and old electronics meet just one in a hundred of that demand.",
+ "device": "loupe_zoom", "n": 100, "num_label": "1%", "sub_label": "OF RARE EARTHS",
+ "dev": {"field_n": 100, "cols": 10, "pitch": 50, "highlight_idx": 37, "lens_r": 150}}
+
+{"say": "The waste grows faster than the recycling built to take it, and the gap keeps opening, five times faster now.",
+ "device": "block_stack", "n": 5, "num_label": "5x", "sub_label": "FASTER THAN RECYCLING",
+ "dev": {"floors": 5, "ref_floors": 1}}
+
+{"say": "Eight in a hundred of that waste is shipped across a border, and most of it moves from rich countries to poor ones.",
+ "device": "branch_ripple", "n": 8, "num_label": "8%", "sub_label": "CROSSED A BORDER",
+ "dev": {"branch": 2, "levels": 3}}
+
+{"say": "One tonne of old electronics holds about a hundred times the gold of a tonne of gold ore.",
+ "device": "tilt_balance", "n": 100, "num_label": "100x", "sub_label": "GOLD IN WASTE",
+ "dev": {"left_val": 1, "right_val": 100, "left_label": "ORE", "right_label": "OLD PHONES"}}
+```
+
+Stage times, as fractions of the sentence (nothing is authored in the JSON):
+
+| device | 0.0 - 0.5 | 0.5 - 1.0 |
+|---|---|---|
+| `xray_slice` | contour drawn 0.02-0.44, matte wash in at 0.38, cap drawn 0.40-0.52 | red kerf 0.60-0.70, the cap clears and slides out 0.72-0.86 |
+| `loupe_zoom` | field in a diagonal wave 0.02-0.24, the found item turns ink at 0.24, compass arc 0.26-0.46 | lens clears 0.50-0.62, the magnified detail draws 0.56-0.80, a hairline ripple closes 0.86-1.0 |
+| `block_stack` | ground line 0.02-0.12, the reference block 0.02-0.14 | floors land 0.18-0.62 one at a time, the red measure 0.84-0.94 |
+| `branch_ripple` | the red root blooms 0.02-0.12, level 1 strokes 0.16+, level 2 0.36+ | every leaf pushes ripple rings 0.68-1.0 |
+| `tilt_balance` | stand 0.02-0.13, beam 0.08-0.20, pans 0.14-0.22, the light weight drops 0.16 | the heavy weight drops 0.36-0.46 and the beam settles 0.44-0.66, the level line 0.72-0.86, the red dot 0.64-0.76 |
+
+`block_stack` is the one device whose number is not word-clocked: it counts the floors it has
+landed, so the tower and the number can never disagree. Say its number late in the line (60 % or
+later) so the count and the voice arrive together.
 
 ---
 
@@ -344,3 +403,29 @@ busiest frame · layout_qc pass · motion_qc longest still 0.0 s · `hook_gate` 
 ink 0.11 at 0.02, 0.10 and 0.20 s · render 50-58 s on the box. `tools/morph_rail_verify.py`: every
 station's number, art, pin/needle/red point and declared stroke measured where the log says, bar
 lengths within 2 px, and the dashed flow red at 26/26 samples along its curve.
+
+### The 5-device episode — the ported drawing devices in one film
+
+`episodes/hs_mr_5devices.json` — **What We Throw Away** (UNITAR/ITU *Global E-waste Monitor 2024*
+and the UNEP e-waste gold comparison), 40.09 s, 6 beats: the five drawing devices ported from the
+approved demo plus one `grid_100` to prove the older devices still build beside them.
+
+| # | device | `dev` | canvas | what moves |
+|---|---|---|---|---|
+| 0 | `xray_slice` | `{part: 22, of: 100}` | `22%` FORMALLY RECYCLED | the 2022 e-waste mass is one disc, and the 22 % that is formally recycled is the cap lifted out; the hook makes that the 0.00 s poster |
+| 1 | `loupe_zoom` | `{field_n: 100, cols: 10, highlight_idx: 37, lens_r: 150}` | `1%` OF RARE EARTHS | a hundred items draw in a diagonal wave, the compass ring finds one, the lens clears the paper and the magnified item is drawn inside it |
+| 2 | `block_stack` | `{floors: 5, ref_floors: 1}` | `5x` FASTER THAN RECYCLING | the reference block stands, then five floors land one at a time; the red measure marks one block; the number counts the landed floors |
+| 3 | `branch_ripple` | `{branch: 2, levels: 3}` | `8%` CROSSED A BORDER | one red root, dotted strokes to 2 then 4 then 8 nodes, every leaf pushing a ripple ring |
+| 4 | `tilt_balance` | `{left_val: 1, right_val: 100}` | `100x` GOLD IN WASTE | both weights drop, the beam answers to 11 degrees, a dashed level line shows where it started, one red dot pins the heavy end |
+| 5 | `grid_100` | — | `42%` EUROPE | 42 of the hundred fill, the older device unchanged |
+
+Measured on the delivered file: 1080×1920 · 30 fps · 40.09 s · −14.5 LUFS · QA 14/14 · style n90 3
+/ sat_hi 0.017 / bg 0.831 · text_qc 0 overlaps / 0 strings outside / 0 strings on graphics / 7
+items in the busiest frame · layout_qc pass · motion_qc longest still 0.0 s · `hook_gate` number ink
+0.52, art ink 0.58 at 0.02-0.20 s · render 34 s. `tools/morph_rail_verify.py` on all 12 declared
+station samples: every number and art box where the log says, the lens ring inside the band, the
+beam along its declared (tilting) line 5/5, and `n90 / sat_hi / bg` held on an 80-frame grid.
+
+Note for whoever writes the next story: `block_stack`'s number is the floors it has landed, so say
+its number late (60 % of the line or later) and the voice and the count arrive together. A
+`branch_ripple` number is its node count, and a `xray_slice` percent is the cap's share.

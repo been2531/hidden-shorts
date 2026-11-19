@@ -34,7 +34,7 @@ Everything that is not the point of the sentence is a matte grey silhouette; the
 line, and the one red mark is the pin, the number or a hairline ring. That is what holds the paper
 gate (`sat_hi <= 0.03`, `n90 <= 3`).
 
-## The seven devices (100 % JSON, all drawn from numbers)
+## The twelve devices (100 % JSON, all drawn from numbers)
 
     grid_100            a hundred bodies; `highlight` of them are the ones the beat counts
     country_silhouette  the country's own one-line outline (`nfmt/assets/country_shapes.json`,
@@ -47,6 +47,20 @@ gate (`sat_hi <= 0.03`, `n90 <= 3`).
                         that rides the count and stops on one red point (`gauge` block)
     trend_line          a time axis with year ticks and a polyline drawn along it to one red end
                         point, the number above it the same end value (`trend` block)
+
+The five drawing devices (owner-approved 2026-11-19, parameter contract in `dev`):
+
+    xray_slice          a whole drawn by the pen, a red dashed kerf, the `part` cap lifted out
+    loupe_zoom          a field of `field_n` items, a compass ring that finds one, a lens that
+                        clears the paper and draws the magnified detail inside it
+    block_stack         a reference block beside a tower that lands floor by floor
+    branch_ripple       one red point, dotted branches to `branch**levels` nodes, edge ripples
+    tilt_balance        a beam that answers two weights with its tilt
+
+Each of them is a pure function of `u` = 0 -> 1 across ONE spoken sentence (first word to last
+word + a breath), so every stage is a fraction of the sentence and any wording length works; the
+camera does not have to move, because the drawing is the motion. The number is still the engine's
+word-clocked count, except `block_stack`, which counts its own landed floors (`dev.floors` = `n`).
 
 ## The opening hook (owner 2026-11-19)
 
@@ -161,12 +175,34 @@ LINK_WIDTH = 3.2
 LINK_DASH, LINK_OFF = 13.0, 11.0
 LINK_HEAD = 22.0
 
+# --- xray_slice -----------------------------------------------------------------------------
+XRAY_R = 224.0         # the disc's radius; the cap's arc is solved from its area, never eyeballed
+
+# --- loupe_zoom -----------------------------------------------------------------------------
+LOUPE_LENS = (96.0, 170.0)      # lens radius range
+LOUPE_PITCH = (34.0, 62.0)      # seat pitch range (auto-squeezed to the band)
+
+# --- block_stack ----------------------------------------------------------------------------
+STACK_GROUND = 1346.0
+STACK_BLOCK = (34.0, 96.0)      # block height range (auto-fits `floors` into the band)
+STACK_LAND = (0.10, 0.58)       # u window in which the floors land, one at a time
+
+# --- branch_ripple --------------------------------------------------------------------------
+BRANCH_YS = (900.0, 1030.0, 1160.0, 1290.0)     # root, level 1, 2, 3
+
+# --- tilt_balance ---------------------------------------------------------------------------
+TILT_HALF = 330.0      # half the beam
+TILT_MAX_D = 11.5      # the beam never tilts further than this (degrees)
+
 # --- opening hook ---------------------------------------------------------------------------
 HOOK_BY = 0.20         # silhouette + number on screen from 0.00 s, complete by 0.20 s
 
 MODES = ("morph", "rail")                     # legacy names, kept so old stories still build
 DEVICES = ("grid_100", "country_silhouette", "hbar_compare", "scale_balance", "bubble_pack",
-           "arc_gauge", "trend_line")
+           "arc_gauge", "trend_line", "xray_slice", "loupe_zoom", "block_stack",
+           "branch_ripple", "tilt_balance")
+# the five drawing devices: geometry comes from a `dev` block, the drawing from `dev_u(t)`
+DRAW_DEVICES = ("xray_slice", "loupe_zoom", "block_stack", "branch_ripple", "tilt_balance")
 MODE_DEVICE = {"morph": "grid_100", "rail": "hbar_compare"}
 SHAPES = ("person", "dot")
 
@@ -459,6 +495,128 @@ def _links_of(b):
     return out[:1]
 
 
+def _dev_of(b):
+    """The parameters of one of the five drawing devices, defaults filled.
+
+    The demo this set was approved on (`work/hs_mr_5ideas/DEVICES_SPEC.md`) draws each device from
+    a parameter dict; here the dict is the beat's optional `dev` block, so the same geometry serves
+    8 of 100, 3 of 40 or 1 of 9 without a new function. Ranges are checked in `validate_story`
+    before a frame is drawn; this reader only fills what the story left out.
+    """
+    dev = b.get("device")
+    p = dict(b.get("dev") or {})
+    n = int(b.get("n") or 0)
+    if dev == "xray_slice":
+        return {"part": float(p.get("part", n or 8)), "of": float(p.get("of", 100)),
+                "shape": str(p.get("shape") or "disc")}
+    if dev == "loupe_zoom":
+        return {"field_n": int(p.get("field_n", 100)), "cols": int(p.get("cols", 10)),
+                "pitch": float(p.get("pitch", 50.0)),
+                "field_shape": str(p.get("field_shape") or "person"),
+                "highlight_idx": int(p.get("highlight_idx", 0)),
+                "lens_r": float(p.get("lens_r", 150.0)),
+                "zoom_shape": str(p.get("zoom_shape") or p.get("field_shape") or "person")}
+    if dev == "block_stack":
+        return {"floors": int(p.get("floors", n)), "ref_floors": int(p.get("ref_floors", 1)),
+                "block_w": float(p.get("block_w", 150.0)), "gap": float(p.get("gap", 5.0))}
+    if dev == "branch_ripple":
+        return {"branch": int(p.get("branch", 3)), "levels": int(p.get("levels", 2))}
+    if dev == "tilt_balance":
+        return {"left_val": float(p.get("left_val", 1.0)),
+                "right_val": float(p.get("right_val", max(2.0, float(n or 12)))),
+                "left_label": str(p.get("left_label") or ""),
+                "right_label": str(p.get("right_label") or "")}
+    return None
+
+
+def _num_in_label(label):
+    v = label_value(label)
+    return None if v is None else float(v)
+
+
+def _validate_dev(i, b, dev):
+    """Refuse a `dev` block the geometry cannot draw, with the range in the message.
+
+    Nothing here is clamped silently: a writer that asks for 60 of 100 wants a cap of 50 and must
+    be told, because a silently halved cap is a canvas that says something the story did not.
+    """
+    p = b.get("dev")
+    if p is None:
+        p = {}
+    if not isinstance(p, dict):
+        _err(f"beats[{i}].dev must be an object of {dev} parameters")
+    P = _dev_of(b)
+    lab = _num_in_label(b.get("num_label"))
+    if dev == "xray_slice":
+        if P["shape"] != "disc":
+            _err(f"beats[{i}].dev.shape {P['shape']!r} is not supported — xray_slice draws a disc")
+        if not (2 <= P["of"] <= 1000):
+            _err(f"beats[{i}].dev.of {P['of']:g} is outside 2-1000 (the whole the cut is taken from)")
+        if not (0.5 <= P["part"] <= P["of"] / 2.0):
+            _err(f"beats[{i}].dev.part {P['part']:g} must be 0.5 to half of of ({P['of'] / 2.0:g}) "
+                 f"— the lifted piece is the smaller cap")
+        if lab is not None and b.get("num_label", "").strip().endswith("%"):
+            share = 100.0 * P["part"] / P["of"]
+            if abs(share - lab) > 1.0:
+                _err(f"beats[{i}] says {b['num_label']!r} but the cap is {share:.1f} % of the disc "
+                     f"— the cut and the number are one share")
+    elif dev == "loupe_zoom":
+        if not (4 <= P["field_n"] <= 400):
+            _err(f"beats[{i}].dev.field_n {P['field_n']} is outside 4-400")
+        if not (2 <= P["cols"] <= 20):
+            _err(f"beats[{i}].dev.cols {P['cols']} is outside 2-20")
+        if not (LOUPE_PITCH[0] <= P["pitch"] <= LOUPE_PITCH[1]):
+            _err(f"beats[{i}].dev.pitch {P['pitch']:g} px is outside {LOUPE_PITCH[0]:g}-"
+                 f"{LOUPE_PITCH[1]:g} (the seat pitch of a readable field)")
+        if not (0 <= P["highlight_idx"] < P["field_n"]):
+            _err(f"beats[{i}].dev.highlight_idx {P['highlight_idx']} is outside 0.."
+                 f"{P['field_n'] - 1}")
+        if not (LOUPE_LENS[0] <= P["lens_r"] <= LOUPE_LENS[1]):
+            _err(f"beats[{i}].dev.lens_r {P['lens_r']:g} is outside {LOUPE_LENS[0]:g}-"
+                 f"{LOUPE_LENS[1]:g} (it has to fit between the name row and the rail)")
+        for k in ("field_shape", "zoom_shape"):
+            if P[k] not in SHAPES:
+                _err(f"beats[{i}].dev.{k} {P[k]!r} is not one of {list(SHAPES)}")
+    elif dev == "block_stack":
+        if not (2 <= P["floors"] <= 12):
+            _err(f"beats[{i}].dev.floors {P['floors']} is outside 2-12 (a tower taller than 12 "
+                 f"floors stops reading as floors)")
+        if P["floors"] != int(b["n"]):
+            _err(f"beats[{i}] is a stack of {P['floors']} floors but n is {b['n']} — the stack "
+                 f"counts its own floors, so n, dev.floors and the number are one count")
+        if not (1 <= P["ref_floors"] <= 3):
+            _err(f"beats[{i}].dev.ref_floors {P['ref_floors']} is outside 1-3")
+        if not (90 <= P["block_w"] <= 220):
+            _err(f"beats[{i}].dev.block_w {P['block_w']:g} is outside 90-220 px")
+        if not (0 <= P["gap"] <= 14):
+            _err(f"beats[{i}].dev.gap {P['gap']:g} px is outside 0-14")
+        if lab is not None and abs(lab - P["floors"]) > 0.001:
+            _err(f"beats[{i}] says {b['num_label']!r} but the stack has {P['floors']} floors — the "
+                 f"number is the floors")
+    elif dev == "branch_ripple":
+        if not (2 <= P["branch"] <= 4):
+            _err(f"beats[{i}].dev.branch {P['branch']} is outside 2-4")
+        if not (1 <= P["levels"] <= 3):
+            _err(f"beats[{i}].dev.levels {P['levels']} is outside 1-3")
+        nodes = P["branch"] ** P["levels"]
+        if nodes > 100:
+            _err(f"beats[{i}] draws {nodes} nodes — a branch of {P['branch']} over {P['levels']} "
+                 f"levels has to stay at or under 100")
+        if lab is not None and abs(lab - nodes) > 0.001:
+            _err(f"beats[{i}] says {b['num_label']!r} but the ripple ends on {nodes} nodes "
+                 f"({P['branch']}^{P['levels']}) — the number is the node count")
+    elif dev == "tilt_balance":
+        if not (P["left_val"] >= 0.1):
+            _err(f"beats[{i}].dev.left_val {P['left_val']:g} must be at least 0.1")
+        if not (P["right_val"] >= P["left_val"] * 1.2):
+            _err(f"beats[{i}].dev.right_val {P['right_val']:g} must exceed left_val by at least "
+                 f"1.2x ({P['left_val'] * 1.2:g}) — a beam that barely moves reads as level")
+        for k in ("left_label", "right_label"):
+            if _words(P[k]) > 3 or len(P[k]) > 30:
+                _err(f"beats[{i}].dev.{k} {P[k]!r} is longer than a canvas label (3 words / 30)")
+    return P
+
+
 def validate_story(s):
     if int(s.get("version") or 1) != 1:
         _err(f"version {s.get('version')!r} is not the morph_rail schema (1)")
@@ -501,6 +659,11 @@ def validate_story(s):
         sub = str(b.get("sub_label") or "")
         if _words(sub) > 3 or len(sub) > 30:
             _err(f"beats[{i}].sub_label {sub!r} is longer than a canvas label (3 words / 30 chars)")
+        if dev in DRAW_DEVICES:
+            _validate_dev(i, b, dev)
+        elif b.get("dev"):
+            _err(f"beats[{i}].dev belongs to the five drawing devices ({', '.join(DRAW_DEVICES)}), "
+                 f"not to {dev}")
         fl = str(b.get("flag") or "").upper()
         if fl and (len(fl) != 2 or not fl.isalpha()):
             _err(f"beats[{i}].flag {b.get('flag')!r} is not an ISO 3166 alpha-2 code ('DE', 'US')")
@@ -648,6 +811,10 @@ def story_notes(s):
         for l in _links_of(b):
             out.append(f"beat {i}: dashed flow -> {l['flag']}" +
                        (f" ({l['label']})" if l["label"] else ""))
+        if beat_device(b) in DRAW_DEVICES:
+            P = _dev_of(b)
+            out.append(f"beat {i}: {beat_device(b)} " +
+                       " ".join(f"{k}={v}" for k, v in P.items() if v not in ("", None)))
     w = sum(_words(b["say"]) for b in s["beats"])
     out.append(f"script_words={w} (≈{w / 3.5:.1f} s of speech at +8 %, measured)")
     return out
@@ -676,10 +843,17 @@ class Beat:
         self.gauge = _gauge_of(data) if self.device == "arc_gauge" else None
         self.trend = _trend_of(data) if self.device == "trend_line" else None
         self.links = _links_of(data) if self.device == "country_silhouette" else []
+        self.dev = _dev_of(data) if self.device in DRAW_DEVICES else None
         self.hook = False                    # beat 0 of a story with opening.hook
         self.zoom = float(data.get("zoom", 1.0))
         self.a, self.b = a, b
         self.words = words
+        if self.dev is not None:
+            # the drawing's own clock: the sentence's first word (or the station's arrival, so the
+            # incoming station is already being drawn during the pan) to its last word plus a breath
+            arrive = a - 0.05
+            self.u0 = min((words[0]["s"] - 0.06) if words else a, arrive)
+            self.u1 = max(self.u0 + 0.8, min(b, (words[-1]["e"] + 0.38) if words else b))
         self.x = X0 + i * STEP
         self.target = (self.gauge["value"] if self.gauge else
                        (self.trend["end"] if self.trend else label_number(self.num_label)))
@@ -749,11 +923,22 @@ class Beat:
         # the count's own start; a value carried over from the beat before is the argument of the
         # comparison, so that one is on screen as soon as the station is.
         self.num_in = self.arrive if self.v_start else (self.count_start + 0.05)
+        if self.device == "block_stack" and self.dev is not None:
+            # the tower's first landing is the number's first unit, not the word that says the last
+            span = max(0.4, self.u1 - self.u0)
+            first = STACK_LAND[0] + (STACK_LAND[1] - STACK_LAND[0]) / float(self.dev["floors"])
+            self.num_in = self.u0 + span * first
+        elif self.device in DRAW_DEVICES and self.v_start:
+            # a carried value (no count from zero) would stand alone on an empty sheet before the
+            # device is drawn: hold it until the drawing has its skeleton
+            self.num_in = max(self.num_in, self.u0 + 0.18 * max(0.4, self.u1 - self.u0))
         self.pan_start, self.pan_dur = self.arrive - MOTION["camera"], MOTION["camera"]
         # a figure that stands for a number must be fillable without breaking the red budget:
         # 100 figures fill a little under 4 % of the frame, so a group over 14 is drawn solid ink
         if self.device in ("arc_gauge", "trend_line"):
             self.accent = "device"           # the device's own red point carries the emphasis
+        elif self.device in DRAW_DEVICES:
+            self.accent = "device"           # the kerf / compass / measure / root / dot is the red
         elif self.device == "grid_100" and 0 < self.hi <= 14:
             self.accent = "figures"
         else:
@@ -764,8 +949,35 @@ class Beat:
         random.Random(1000 + self.i * 7 + self.n).shuffle(order)
         return order
 
+    # --- the five drawing devices -------------------------------------------------------------
+    def dev_u(self, t):
+        """0 -> 1 across the beat's own sentence (the demo's clock, no authored cue times)."""
+        if self.dev is None:
+            return 1.0
+        if self.hook:
+            return 1.0
+        return c01((t - self.u0) / max(0.4, self.u1 - self.u0))
+
+    def stack_landed(self, t):
+        """How many floors of a block_stack have landed: the number and the tower are one count."""
+        if self.dev is None:
+            return 0
+        n = int(self.dev["floors"])
+        u = self.dev_u(t)
+        k = 0
+        for f in range(n):
+            if u >= STACK_LAND[0] + (STACK_LAND[1] - STACK_LAND[0]) * (f + 1) / n:
+                k = f + 1
+        return k
+
     def count_at(self, t):
-        """The number on screen: it holds, then lands on the word that says the next value."""
+        """The number on screen: it holds, then lands on the word that says the next value.
+
+        A block_stack is the one device whose number is its own structure: the floors land one by
+        one and the number counts them, so the tower and the number can never disagree.
+        """
+        if self.device == "block_stack":
+            return float(self.stack_landed(t))
         if self.target is None or not self.steps:
             return 0
         v = self.v_start
@@ -1736,6 +1948,154 @@ def link_layout(bt, x=None):
 
 
 # ---------------------------------------------------------------- per-device art & number
+# The five drawing devices (owner-approved set): every number below is derived from the beat's
+# `dev` block, never authored in the story, so the same code draws 8 of 100, 3 of 40 and 1 of 9.
+def _arc_pts(cx, cy, r, a0, a1, n=140):
+    return [(cx + r * math.cos(a0 + (a1 - a0) * k / n),
+             cy + r * math.sin(a0 + (a1 - a0) * k / n)) for k in range(n + 1)]
+
+
+def _seg(u, a, b):
+    """Eased 0-1 progress of `u` through the stage window [a, b] of one sentence."""
+    return smoother((u - a) / max(1e-6, b - a))
+
+
+def _cap_angle(f):
+    """Central angle of a circular cap whose area is `f` of the disc: f = (theta - sin theta)/2pi."""
+    f = min(max(float(f), 0.006), 0.5)
+    lo, hi = 1e-4, 2 * math.pi - 1e-4
+    for _ in range(80):
+        mid = (lo + hi) / 2.0
+        if (mid - math.sin(mid)) / (2 * math.pi) < f:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2.0
+
+
+def xray_layout(bt, x=None):
+    """A disc with its cap: the cap's area is `part / of` of the disc, solved from the chord."""
+    x = bt.x if x is None else x
+    P = bt.dev
+    R = XRAY_R
+    cx, cy = x - 88.0, 1100.0
+    share = max(0.006, min(0.5, float(P["part"]) / max(1e-9, float(P["of"]))))
+    half = _cap_angle(share) / 2.0
+    depth = R * (1.0 - math.cos(half))
+    chx = cx + R * math.cos(half)
+    return {"c": (cx, cy), "R": R, "half": half, "depth": depth,
+            "body": _arc_pts(cx, cy, R, half, 2 * math.pi - half, 150),
+            "cap": _arc_pts(cx, cy, R, -half, half, 40),
+            "c_top": (chx, cy - R * math.sin(half)),
+            "c_bot": (chx, cy + R * math.sin(half)),
+            "slide": depth + 15.0,
+            "box": [cx - R - 8, cy - R - 8, cx + R + depth + 24, cy + R + 8]}
+
+
+def loupe_layout(bt, x=None):
+    """A field on its seats, the found item, and the lens that clears the paper around it."""
+    x = bt.x if x is None else x
+    P = bt.dev
+    n, cols = int(P["field_n"]), int(P["cols"])
+    rows = int(math.ceil(n / float(cols)))
+    pitch = float(P["pitch"])
+    fit = min((ART_BOTTOM - ART_TOP - 40) / max(1.0, (rows - 1) * pitch),
+              (980.0 - 100.0) / max(1.0, (cols - 1) * pitch), 1.0)
+    pitch *= fit
+    lr = float(P["lens_r"])
+    w, hh = (cols - 1) * pitch, (rows - 1) * pitch
+    x0 = x - w / 2.0
+    y0 = (ART_TOP + ART_BOTTOM) / 2.0 - hh / 2.0
+    hi = int(P["highlight_idx"])
+    row, col = divmod(hi, cols)
+    hx, hy = x0 + col * pitch, y0 + row * pitch
+    # the lens is the device's own frame: it has to sit between the name row and the rail
+    shift = 0.0
+    if hy - lr < LABEL_BOTTOM + 8:
+        shift = (LABEL_BOTTOM + 8) - (hy - lr)
+    elif hy + lr > ART_BOTTOM - 8:
+        shift = (ART_BOTTOM - 8) - (hy + lr)
+    y0 += shift
+    hy += shift
+    box = [min(x0 - 22, hx - lr - 6), min(y0 - 20, hy - lr - 6),
+           max(x0 + w + 22, hx + lr + 6), max(y0 + hh + 22, hy + lr + 6)]
+    return {"pitch": pitch, "cols": cols, "rows": rows, "n": n, "x0": x0, "y0": y0,
+            "hx": hx, "hy": hy, "lens_r": lr, "idx": hi,
+            "field_shape": P["field_shape"], "zoom_shape": P["zoom_shape"], "box": box}
+
+
+def stack_layout(bt, x=None):
+    """A reference block on the left and a tower on the right, both standing on one ground line."""
+    x = bt.x if x is None else x
+    P = bt.dev
+    n, ref = int(P["floors"]), int(P["ref_floors"])
+    bw, gap = float(P["block_w"]), float(P["gap"])
+    bh = (STACK_GROUND - 6 - ART_TOP - 4 - (n - 1) * gap) / float(n)
+    bh = max(STACK_BLOCK[0], min(STACK_BLOCK[1], bh))
+    sx, rx = x + 222.0, x - 240.0
+    top = STACK_GROUND - n * bh - (n - 1) * gap
+    rtop = STACK_GROUND - ref * bh - (ref - 1) * gap
+    return {"ground": STACK_GROUND, "sx": sx, "rx": rx, "bw": bw, "bh": bh, "gap": gap,
+            "floors": n, "ref": ref, "top": top, "ref_top": rtop,
+            "box": [rx - bw / 2 - 4, min(top, rtop) - 4, sx + bw / 2 + 4, STACK_GROUND + 6]}
+
+
+def branch_layout(bt, x=None):
+    """One root, then `branch` children per node down to `levels`, each level a row."""
+    x = bt.x if x is None else x
+    P = bt.dev
+    B, L = int(P["branch"]), int(P["levels"])
+    root = (float(x), BRANCH_YS[0])
+    lvl = [[root]]
+    for d in range(1, L + 1):
+        cnt = B ** d
+        spread = 470.0 if d == 1 else 820.0
+        lvl.append([(x + (j - (cnt - 1) / 2.0) * (spread / max(1, cnt - 1)), BRANCH_YS[d])
+                    for j in range(cnt)])
+    xs = [p[0] for row in lvl for p in row]
+    box = [min(xs) - 50, 878.0, max(xs) + 50, BRANCH_YS[L] + 50]
+    return {"root": root, "levels": lvl, "branch": B, "depth": L,
+            "nodes": B ** L, "box": box}
+
+
+def _tilt_weight(v, vmax):
+    """A weight's height: proportional to the cube root of its value, so 1 against 100 reads."""
+    return 34.0 + 62.0 * (max(0.0, float(v)) / max(1e-9, float(vmax))) ** 0.35
+
+
+def tilt_layout(bt, x=None):
+    """A beam on a stand, one pan under each end, tilting to the heavier side."""
+    x = bt.x if x is None else x
+    P = bt.dev
+    lv, rv = float(P["left_val"]), float(P["right_val"])
+    deg = TILT_MAX_D * (rv - lv) / max(1e-6, rv + lv)
+    ang = math.radians(deg)
+    px, py, half = float(x), 1000.0, TILT_HALF
+    lx, ly = px - half * math.cos(ang), py - half * math.sin(ang)
+    rx, ry = px + half * math.cos(ang), py + half * math.sin(ang)
+    hl = _tilt_weight(lv, max(lv, rv))
+    hr = _tilt_weight(rv, max(lv, rv))
+    box = [px - half - 86, min(ly, ry) - 66, px + half + 86, 1292.0]
+    return {"pivot": (px, py), "half": half, "left": (lx, ly), "right": (rx, ry),
+            "deg": deg, "hl": hl, "hr": hr, "box": box,
+            "left_val": lv, "right_val": rv,
+            "left_label": P["left_label"], "right_label": P["right_label"]}
+
+
+def _dev_layout(bt, x=None):
+    if bt.device == "xray_slice":
+        return xray_layout(bt, x)
+    if bt.device == "loupe_zoom":
+        return loupe_layout(bt, x)
+    if bt.device == "block_stack":
+        return stack_layout(bt, x)
+    if bt.device == "branch_ripple":
+        return branch_layout(bt, x)
+    if bt.device == "tilt_balance":
+        return tilt_layout(bt, x)
+    return None
+
+
 def art_top(bt):
     if bt.device == "scale_balance":
         return 660
@@ -1746,6 +2106,8 @@ def art_top(bt):
 
 def number_slot(bt):
     """(x, y_base, size) of the number this beat is about — where the eye must land first."""
+    if bt.device in DRAW_DEVICES:
+        return (bt.x, NUM_Y, 186)
     if bt.device == "scale_balance":
         L = balance_layout(bt)
         return (L["right"][0], L["right"][1] - 96, 112)
@@ -1867,6 +2229,59 @@ def station_geometry(bt, cam, t):
         if bt.sub_label:
             g = label_row_geom(bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, bt.flag)
             labels.append(("main", g))
+    elif bt.device in DRAW_DEVICES:
+        L = _dev_layout(bt)
+        out["art"] = _scr(L["box"], cam)
+        out["draw"] = {"device": bt.device, "u": round(bt.dev_u(t), 3), "hook": bool(bt.hook)}
+        if bt.device == "xray_slice":
+            out["xray"] = {"c": [round(cam.X(L["c"][0]), 1), round(cam.Y(L["c"][1]), 1)],
+                           "r": round(cam.L(L["R"]), 1),
+                           "kerf": [[round(cam.X(L["c_top"][0]), 1), round(cam.Y(L["c_top"][1]), 1)],
+                                    [round(cam.X(L["c_bot"][0]), 1), round(cam.Y(L["c_bot"][1]), 1)]],
+                           "share": round(float(bt.dev["part"]) / float(bt.dev["of"]), 4)}
+        elif bt.device == "loupe_zoom":
+            out["lens"] = {"c": [round(cam.X(L["hx"]), 1), round(cam.Y(L["hy"]), 1)],
+                           "r": round(cam.L(L["lens_r"]), 1), "field": L["n"],
+                           "idx": L["idx"], "pitch": round(cam.L(L["pitch"]), 1),
+                           "rows": L["rows"], "cols": L["cols"]}
+        elif bt.device == "block_stack":
+            out["stack"] = {"floors": int(bt.stack_landed(t)), "of": L["floors"],
+                            "ref": L["ref"], "ground": round(cam.Y(L["ground"]), 1),
+                            "top": round(cam.Y(L["top"]), 1),
+                            "block": round(cam.L(L["bh"]), 1)}
+        elif bt.device == "branch_ripple":
+            out["branch"] = {"nodes": L["nodes"], "branch": L["branch"],
+                             "levels": L["depth"],
+                             "root": [round(cam.X(L["root"][0]), 1), round(cam.Y(L["root"][1]), 1)]}
+        elif bt.device == "tilt_balance":
+            # the beam the frame carries at THIS time: it tilts as the weights drop, so the
+            # declared line is the drawn line, not the settled one
+            u = bt.dev_u(t)
+            a = math.radians(L["deg"]) * (-0.26 * _seg(u, 0.20, 0.34) + _seg(u, 0.44, 0.66))
+            ex_l = L["pivot"][0] - L["half"] * math.cos(a)
+            ey_l = L["pivot"][1] - L["half"] * math.sin(a)
+            ex_r = L["pivot"][0] + L["half"] * math.cos(a)
+            ey_r = L["pivot"][1] + L["half"] * math.sin(a)
+            out["beam"] = [[round(cam.X(ex_l), 1), round(cam.Y(ey_l), 1)],
+                           [round(cam.X(ex_r), 1), round(cam.Y(ey_r), 1)]]
+            out["tilt"] = {"deg": round(L["deg"], 2), "left": L["left_val"],
+                           "right": L["right_val"]}
+        if bt.sub_label:
+            g = label_row_geom(bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, bt.flag)
+            labels.append(("main", g))
+            out["labels"] = [{"role": role, "text": g["text"], "box": _scr(g["row"], cam),
+                              "text_box": _scr([g["text_x"], g["row"][1],
+                                                g["text_x"] + g["text_w"], g["row"][3]], cam),
+                              "size_px": round(cam.L(g["size"]), 2),
+                              "badge": ({"code": g["badge"]["code"],
+                                         "c": [round(cam.X(g["badge"]["c"][0]), 1),
+                                               round(cam.Y(g["badge"]["c"][1]), 1)],
+                                         "r": round(cam.L(g["badge"]["d"]) / 2.0, 1)}
+                                        if g.get("badge") else None)}
+                             for role, g in labels]
+            out["label"] = out["labels"][0]
+            if out["label"].get("badge"):
+                out["badge"] = out["label"]["badge"]
     elif bt.device == "hbar_compare":
         rows = hbar_layout(bt)
         out["art"] = _scr([rows[0]["bar"][0], rows[0]["bar"][1] - BAR_LABEL_H - 6,
@@ -2114,6 +2529,46 @@ def layout_check(beats):
                           max(34, min(96, int(keyb["r"] * 0.50))), "mm", 0.0, "number")
             if kb[0] < keyb["c"][0] - keyb["r"] or kb[2] > keyb["c"][0] + keyb["r"]:
                 bad.append([bt.i, "the number is wider than its bubble"])
+        elif bt.device in DRAW_DEVICES:
+            L = _dev_layout(bt, x)
+            r["art"] = [round(v) for v in L["box"]]
+            if L["box"][0] < 16 or L["box"][2] > W - 16:
+                bad.append([bt.i, "the drawing runs outside the frame"])
+            if L["box"][1] < LABEL_BOTTOM + 4:
+                bad.append([bt.i, f"the drawing top {L['box'][1]:.0f} is inside the name row"])
+            if L["box"][3] > ART_BOTTOM + 1:
+                bad.append([bt.i, f"the drawing bottom {L['box'][3]:.0f} runs into the rail"])
+            if nb[3] > L["box"][1] - 4:
+                bad.append([bt.i, "number sits on the drawing"])
+            if bt.device == "xray_slice":
+                if L["c"][1] + L["R"] > ART_BOTTOM or L["c"][1] - L["R"] < ART_TOP:
+                    bad.append([bt.i, "the disc leaves the art band"])
+                if L["c"][0] + L["R"] + L["slide"] > W - 16:
+                    bad.append([bt.i, "the lifted cap runs out of the frame"])
+            elif bt.device == "loupe_zoom":
+                if L["hy"] - L["lens_r"] < LABEL_BOTTOM + 4:
+                    bad.append([bt.i, "the lens ring touches the name row"])
+                if L["hy"] + L["lens_r"] > ART_BOTTOM - 4:
+                    bad.append([bt.i, "the lens ring reaches the rail"])
+                if L["y0"] - 20 < ART_TOP - 2 or L["y0"] + (L["rows"] - 1) * L["pitch"] + 24 > ART_BOTTOM:
+                    bad.append([bt.i, "the field leaves the art band"])
+            elif bt.device == "block_stack":
+                if L["top"] < ART_TOP:
+                    bad.append([bt.i, "the tower is taller than the art band"])
+                if L["rx"] - L["bw"] / 2 < 24 or L["sx"] + L["bw"] / 2 > W - 24:
+                    bad.append([bt.i, "the stack runs out of the frame"])
+                if int(bt.stack_landed(bt.b)) != int(bt.n):
+                    bad.append([bt.i, "the tower does not finish at n floors"])
+            elif bt.device == "branch_ripple":
+                if L["box"][0] < 24 or L["box"][2] > W - 24:
+                    bad.append([bt.i, "the ripple runs out of the frame"])
+                if L["box"][3] > ART_BOTTOM:
+                    bad.append([bt.i, "the leaves run into the rail"])
+            elif bt.device == "tilt_balance":
+                if L["box"][0] < 24 or L["box"][2] > W - 24:
+                    bad.append([bt.i, "the beam runs out of the frame"])
+                if abs(L["deg"]) > TILT_MAX_D + 1e-6:
+                    bad.append([bt.i, "the beam tilts past 11.5 degrees"])
         if bt.sub_label and bt.device not in ("scale_balance", "bubble_pack"):
             g = label_row_geom(x, LABEL_Y, bt.sub_label, SUB_SIZE, bt.flag)
             r["label"] = g["text"]
@@ -2147,6 +2602,16 @@ def draw_beat(p, bt, t, total, alpha=1.0, cur=True, gate=True):
         _draw_gauge(p, bt, t, alpha, cur, gate)
     elif bt.device == "trend_line":
         _draw_trend(p, bt, t, alpha, cur, gate)
+    elif bt.device == "xray_slice":
+        _draw_xray(p, bt, t, alpha, cur, gate)
+    elif bt.device == "loupe_zoom":
+        _draw_loupe(p, bt, t, alpha, cur, gate)
+    elif bt.device == "block_stack":
+        _draw_stack(p, bt, t, alpha, cur, gate)
+    elif bt.device == "branch_ripple":
+        _draw_branch(p, bt, t, alpha, cur, gate)
+    elif bt.device == "tilt_balance":
+        _draw_tilt(p, bt, t, alpha, cur, gate)
 
 
 def _draw_number(p, bt, t, alpha, gate, text=None, color=None, x=None, y=None, size=None):
@@ -2269,8 +2734,10 @@ def _poly_partial(pts, u):
     return out
 
 
-def _dash_poly(p, pts, prog, color=RED, width=LINK_WIDTH, alpha=1.0):
+def _dash_poly(p, pts, prog, color=RED, width=LINK_WIDTH, alpha=1.0, dash=None, off=None):
     """A dashed stroke along a polyline, laid down up to `prog` of its length."""
+    dash = LINK_DASH if dash is None else dash
+    off = LINK_OFF if off is None else off
     if prog <= 0 or len(pts) < 2:
         return
     segs = [(a, b, math.hypot(b[0] - a[0], b[1] - a[1])) for a, b in zip(pts, pts[1:])]
@@ -2290,10 +2757,10 @@ def _dash_poly(p, pts, prog, color=RED, width=LINK_WIDTH, alpha=1.0):
                 return (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)
         return pts[-1]
 
-    k, period = 0, (LINK_DASH + LINK_OFF)
+    k, period = 0, (dash + off)
     while k * period < limit:
         s0 = k * period
-        s1 = min(limit, s0 + LINK_DASH)
+        s1 = min(limit, s0 + dash)
         if s1 > s0:
             run = [at(s0)] + [at(c) for c in cum if s0 < c < s1] + [at(s1)]
             if len(run) >= 2:
@@ -2591,6 +3058,267 @@ def _draw_bubble(p, bt, t, alpha, cur, gate):
                       t, flag=b["flag"], d=40, gap=12, track=5, gate=gate)
 
 
+# ---------------------------------------------------------------- the five drawing devices
+def _draw_xray(p, bt, t, alpha, cur, gate):
+    """The whole, drawn by the pen; a red dashed kerf on the chord; the cap lifted out.
+
+    The cap's arc is solved from its area, so the share is the drawing: 22 of 100, 3 of 40 and
+    1 of 9 cut correctly, and the slide is the cap's own depth, never a constant.
+    """
+    u, L = bt.dev_u(t), xray_layout(bt)
+    body, cap = L["body"], L["cap"]
+    sep = (L["depth"] + 11.0) * spring((u - 0.72) / 0.14) if u > 0.72 else 0.0
+    if u > 0.88:
+        sep += 4.0 * smoother((u - 0.88) / 0.12)
+    capp = [(x + sep, y) for x, y in cap]
+    pb = _seg(u, 0.02, 0.44)
+    pc = _seg(u, 0.40, 0.52)
+    wash = c01((u - 0.38) / 0.16)          # the fill goes in once the pen has closed the ring
+    if wash > 0.01:
+        p.polygon(body, MATTE, alpha * wash)
+    _pen(p, [body], pb, INK, 3.4, alpha)
+    if sep <= 0.6:
+        if wash > 0.01:
+            p.polygon(cap, MATTE, alpha * wash)
+        _pen(p, [cap], pc, INK, 3.4, alpha)
+    else:
+        p.polygon(capp, INK, alpha)
+        p.path(capp, INK, 2.6, alpha, close=True)
+    if sep > 0.6:                          # the body's cut edge, inked once the piece is out
+        p.line(L["c_top"], L["c_bot"], INK, 3.2, alpha)
+    cut = _seg(u, 0.60, 0.70)              # the kerf itself, red, on the cut edge
+    if cut > 0:
+        _dash_poly(p, [L["c_top"], L["c_bot"]], cut, RED, 3.4, alpha)
+    if gate:
+        TEXT.obstacle("xray", box=p.screen_box(*L["box"]))
+    _draw_number(p, bt, t, alpha, gate)
+    if bt.sub_label:
+        # the name row fades in with the drawing, so an arriving station is never a bare label
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID,
+                  alpha * _seg(u, 0.02, 0.14), t, flag=bt.flag, gate=gate)
+
+
+def _draw_loupe(p, bt, t, alpha, cur, gate):
+    """The field draws itself, the compass ring finds one, the lens clears the paper, and the
+    magnified detail is drawn inside it."""
+    u, L = bt.dev_u(t), loupe_layout(bt)
+    n, cols, pitch = L["n"], L["cols"], L["pitch"]
+    x0, y0 = L["x0"], L["y0"]
+    hx, hy, lr, hi = L["hx"], L["hy"], L["lens_r"], L["idx"]
+    for k in range(n):                     # a diagonal wave, never a hundred dots at once
+        r_, c_ = divmod(k, cols)
+        a = alpha * _seg(u, 0.02 + 0.005 * (c_ + r_), 0.11 + 0.005 * (c_ + r_))
+        if a <= 0.02:
+            continue
+        px, py = x0 + c_ * pitch, y0 + r_ * pitch
+        key = (k == hi) and u >= 0.24
+        if L["field_shape"] == "dot":
+            p.disc(px, py, 8.0, INK if key else MATTE, a)
+        else:
+            p.fig(30, px, py + 15, INK if key else MATTE, a, "person")
+    if u >= 0.24:                          # the one the sentence is about
+        bl = _seg(u, 0.24, 0.32)
+        if L["field_shape"] == "dot":
+            p.disc(hx, hy, 8.0 + 2.0 * bl, INK, alpha)
+        p.ring(hx, hy, 20 + 30 * _seg(u, 0.26, 0.40), INK, 1.6,
+               alpha * (1.0 - _seg(u, 0.28, 0.42)))
+    clr = _seg(u, 0.50, 0.62)              # the lens clears the paper inside the ring
+    if clr > 0.01:
+        m = Image.new("L", (W, H), 0)
+        rr = max(1.0, p.cam.L((lr - 2.0) * clr))
+        cxs, cys = p.cam.X(hx), p.cam.Y(hy)
+        ImageDraw.Draw(m).ellipse([cxs - rr, cys - rr, cxs + rr, cys + rr],
+                                  fill=int(round(255 * max(0.0, min(1.0, alpha)))))
+        p.im.paste(Image.new("RGB", (W, H), PAPER), (0, 0), m)
+    if u >= 0.56:                          # and the magnified one is drawn in it
+        fg = _seg(u, 0.56, 0.80)
+        if L["zoom_shape"] == "dot":
+            p.disc(hx, hy, 60 * (0.6 + 0.4 * fg), INK, alpha * fg)
+        else:
+            p.fig(200, hx, hy + lr - 16, INK, alpha * fg, "person")
+            p.line((hx - 54, hy + lr - 13), (hx + 54, hy + lr - 13), INK, 2.2, alpha * fg * 0.75)
+    sw = _seg(u, 0.26, 0.46)               # the compass, one sweep and its leg
+    if sw > 0:
+        a0 = math.radians(-104)
+        pts = _arc_pts(hx, hy, lr, a0, a0 + 2 * math.pi * sw * 1.06, 150)
+        p.path(pts, RED, 3.2, alpha)
+        if 0.0 < sw < 1.0:
+            ex, ey = pts[-1]
+            p.line((hx, hy), (ex, ey), RED, 1.4, alpha * 0.45)
+    if u > 0.86:
+        q = _seg(u, 0.86, 1.0)
+        p.ring(hx, hy, lr + 10 + 16 * q, INK, 1.4, alpha * 0.45 * (1 - q))
+    if gate:
+        TEXT.obstacle("lens", c=(p.cam.X(hx), p.cam.Y(hy)), r=p.cam.L(lr) + 4)
+        TEXT.obstacle("field", box=p.screen_box(*L["box"]))
+    _draw_number(p, bt, t, alpha, gate)
+    if bt.sub_label:
+        # the name row fades in with the drawing, so an arriving station is never a bare label
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID,
+                  alpha * _seg(u, 0.02, 0.14), t, flag=bt.flag, gate=gate)
+
+
+def _draw_stack(p, bt, t, alpha, cur, gate):
+    """A reference block beside a tower that lands floor by floor, then a red measure: this
+    height is the reference. The number counts the landed floors (block_stack's own count)."""
+    u, L = bt.dev_u(t), stack_layout(bt)
+    n, ref = L["floors"], L["ref"]
+    bw, bh, gap = L["bw"], L["bh"], L["gap"]
+    ground, sx, rx = L["ground"], L["sx"], L["rx"]
+    gp = _poly_partial([(rx - bw / 2 - 44, ground), (sx + bw / 2 + 34, ground)], _seg(u, 0.02, 0.12))
+    if len(gp) >= 2:
+        p.path(gp, INK, 3.0, alpha)
+    ra = _seg(u, 0.02, 0.14)
+    for k in range(ref):                   # the base is `ref` blocks of the same size
+        if ra <= 0.01:
+            break
+        y1 = ground - k * (bh + gap) - 2
+        y0 = y1 - bh
+        p.polygon([(rx - bw / 2, y0), (rx + bw / 2, y0), (rx + bw / 2, y1), (rx - bw / 2, y1)],
+                  MATTE, alpha * 0.85 * ra)
+        p.outline(rx - bw / 2, y0, rx + bw / 2, y1, MID, 2.4, alpha * ra)
+    for k in range(n):
+        land = STACK_LAND[0] + (STACK_LAND[1] - STACK_LAND[0]) * (k + 1) / float(n)
+        st = land - 0.055
+        if u < st:
+            break
+        dy = -30.0 * (1.0 - spring((u - st) / 0.055))
+        y1 = ground - k * (bh + gap) + dy
+        y0 = y1 - bh
+        p.polygon([(sx - bw / 2, y0), (sx + bw / 2, y0), (sx + bw / 2, y1), (sx - bw / 2, y1)],
+                  MATTE, alpha * 0.55)
+        p.outline(sx - bw / 2, y0, sx + bw / 2, y1, INK, 2.8, alpha)
+    gd = _seg(u, 0.84, 0.94)               # one red measure: this height is the reference
+    if gd > 0:
+        gy = ground - ref * bh - (ref - 1) * gap
+        _dash_poly(p, [(rx + bw / 2 + 12, gy), (sx - bw / 2 - 10, gy)], gd, RED, 2.2, alpha, 9.0, 8.0)
+        p.line((rx + bw / 2 + 4, gy - 9), (rx + bw / 2 + 4, gy + 9), RED, 2.2, alpha * gd)
+        p.line((sx - bw / 2 - 2, gy - 9), (sx - bw / 2 - 2, gy + 9), RED, 2.2, alpha * gd)
+    if gate:
+        TEXT.obstacle("stack", box=p.screen_box(*L["box"]))
+    _draw_number(p, bt, t, alpha, gate)
+    if bt.sub_label:
+        # the name row fades in with the drawing, so an arriving station is never a bare label
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID,
+                  alpha * _seg(u, 0.02, 0.14), t, flag=bt.flag, gate=gate)
+
+
+def _draw_branch(p, bt, t, alpha, cur, gate):
+    """One red point, then dotted strokes branch out to `branch**levels` nodes, and every leaf
+    keeps pushing a hairline ripple out to the edge."""
+    u, L = bt.dev_u(t), branch_layout(bt)
+    lvl, B = L["levels"], L["branch"]
+    root = L["root"]
+    rb = _seg(u, 0.02, 0.12)
+    if rb > 0.01:
+        p.disc(root[0], root[1], 12 * rb, RED, alpha)
+        p.ring(root[0], root[1], 20 + 26 * _seg(u, 0.04, 0.22), RED, 1.4,
+               alpha * (1 - _seg(u, 0.06, 0.24)))
+    for d in range(1, L["depth"] + 1):
+        for j, child in enumerate(lvl[d]):
+            parent = lvl[d - 1][j // B]
+            st = (0.16 + 0.020 * j) if d == 1 else (0.36 + 0.016 * j)
+            dur = 0.14 if d == 1 else 0.13
+            pr = _seg(u, st, st + dur)
+            if pr <= 0:
+                continue
+            _dash_poly(p, [parent, child], pr, INK, 2.6, alpha * 0.9, 8.0, 7.0)
+            if pr > 0.55:
+                bl = _seg(u, st + dur * 0.55, st + dur * 1.1)
+                p.disc(child[0], child[1], 9 * (0.8 + 0.2 * bl), INK, alpha * bl)
+                p.ring(child[0], child[1], 14, INK, 1.6, alpha * bl * 0.7)
+    if u > 0.68:
+        for j, leaf in enumerate(lvl[L["depth"]]):
+            ph = u - 0.68 - 0.02 * (j % 3)
+            if ph <= 0:
+                continue
+            for w in range(int(ph / 0.11) + 1):
+                q = (ph - 0.11 * w) / 0.11
+                if 0 <= q < 1:
+                    p.ring(leaf[0], leaf[1], 14 + 30 * q, INK, 1.2, alpha * 0.32 * (1 - q))
+    if gate:
+        TEXT.obstacle("ripple", box=p.screen_box(*L["box"]))
+    _draw_number(p, bt, t, alpha, gate)
+    if bt.sub_label:
+        # the name row fades in with the drawing, so an arriving station is never a bare label
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID,
+                  alpha * _seg(u, 0.02, 0.14), t, flag=bt.flag, gate=gate)
+
+
+def _draw_tilt(p, bt, t, alpha, cur, gate):
+    """A beam on its stand, both weights drop into their pans, and the beam answers with its tilt;
+    a dashed level line shows where it started and one red dot pins the settled heavy end."""
+    u, L = bt.dev_u(t), tilt_layout(bt)
+    px, py = L["pivot"]
+    half, ang = L["half"], math.radians(L["deg"])
+    t1 = _seg(u, 0.20, 0.34)
+    t2 = _seg(u, 0.44, 0.66)
+    a = ang * (-0.26 * t1 + t2)
+    ex_l, ey_l = px - half * math.cos(a), py - half * math.sin(a)
+    ex_r, ey_r = px + half * math.cos(a), py + half * math.sin(a)
+    sa = _seg(u, 0.02, 0.13)
+    sp = _poly_partial([(px, py), (px - 116, 1288)], sa)
+    if len(sp) >= 2:
+        p.path(sp, INK, 3.2, alpha)
+    sp = _poly_partial([(px, py), (px + 116, 1288)], sa)
+    if len(sp) >= 2:
+        p.path(sp, INK, 3.2, alpha)
+    bp = _poly_partial([(px - 150, 1288), (px + 150, 1288)], _seg(u, 0.06, 0.17))
+    if len(bp) >= 2:
+        p.path(bp, INK, 3.6, alpha)
+    lv = _seg(u, 0.72, 0.86)               # the level it started from, for the eye to measure
+    if lv > 0:
+        _dash_poly(p, [(px - 356, py), (px + 356, py)], lv, MID, 1.4, alpha * 0.42, 7.0, 9.0)
+    bpp = _seg(u, 0.08, 0.20)
+    if bpp > 0:
+        p.path([(px - half + (ex_l - (px - half)) * bpp, py + (ey_l - py) * bpp),
+                (px + half + (ex_r - (px + half)) * bpp, py + (ey_r - py) * bpp)], INK, 5.0, alpha)
+    pa = _seg(u, 0.14, 0.22)
+    if pa > 0.01:
+        p.disc(px, py, 9 * pa, INK, alpha)
+        for (ex, ey) in ((ex_l, ey_l), (ex_r, ey_r)):
+            p.line((ex, ey), (ex - 62, ey + 58), INK, 2.0, alpha * pa)
+            p.line((ex, ey), (ex + 62, ey + 58), INK, 2.0, alpha * pa)
+            p.line((ex - 76, ey + 58), (ex + 76, ey + 58), INK, 2.6, alpha * pa)
+            p.arc(ex, ey + 58 - 25, 76, 0, 180, INK, 2.8, alpha * pa)
+    for (ex, ey, h, a0) in ((ex_l, ey_l, L["hl"], 0.16), (ex_r, ey_r, L["hr"], 0.36)):
+        wa = _seg(u, a0, a0 + 0.10)
+        if wa <= 0.01:
+            continue
+        dy = -44.0 * (1.0 - spring((u - a0) / 0.10))
+        rim = ey + 58 + dy
+        w = h * 1.45
+        big = h > L["hl"] + 4
+        p.polygon([(ex - w / 2, rim - h), (ex + w / 2, rim - h), (ex + w / 2, rim - 2),
+                   (ex - w / 2, rim - 2)], INK if big else MATTE, alpha * wa)
+        p.outline(ex - w / 2, rim - h, ex + w / 2, rim - 2, INK, 2.6, alpha * wa)
+        if not big:
+            p.line((ex - w / 2 + 8, rim - h + 12), (ex + w / 2 - 8, rim - h + 12), MID, 1.6,
+                   alpha * wa * 0.9)
+    rp = _seg(u, 0.64, 0.76)               # the one red point: where the beam settled
+    if rp > 0:
+        p.disc(ex_r, ey_r + 1, 6.5 * rp, RED, alpha)
+        p.ring(ex_r, ey_r + 1, 12 + 10 * rp, RED, 1.2, alpha * 0.6 * (1 - rp))
+    for ex, ey, lab, a0 in ((ex_l, ey_l, L["left_label"], 0.22), (ex_r, ey_r, L["right_label"], 0.42)):
+        if lab:
+            label_row(p, ex, ey + 150, lab, 26, MID, alpha * _seg(u, a0, a0 + 0.10), t,
+                      d=34, gap=10, track=5, gate=gate)
+    if gate:
+        # the beam is a 5 px line and each pan its own small object, so a value may sit above a
+        # pan but no label may land on the beam or hang inside a pan
+        TEXT.obstacle("beam", box=p.screen_box(min(ex_l, ex_r), min(ey_l, ey_r) - 8,
+                                                max(ex_l, ex_r), max(ey_l, ey_r) + 8),
+                      allow=("number", "value"))
+        for ex, ey in ((ex_l, ey_l), (ex_r, ey_r)):
+            TEXT.obstacle("pan", box=p.screen_box(ex - 80, ey - 104, ex + 80, ey + 113),
+                          allow=("number", "value"))
+    _draw_number(p, bt, t, alpha, gate)
+    if bt.sub_label:
+        # the name row fades in with the drawing, so an arriving station is never a bare label
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID,
+                  alpha * _seg(u, 0.02, 0.14), t, flag=bt.flag, gate=gate)
+
+
 # --------------------------------------------------------------------------- world paint
 def draw_grid(im, cam, t, total):
     """The drafting sheet itself: a 25 px cell with a 100 px major cell, drawn in WORLD
@@ -2735,6 +3463,32 @@ def sfx_track(beats, total, work):
             trk.put(snd.tick(2300 + 60 * bt.i), bt.arrive + 0.04, -30, "node")
             for k in range(min(4, max(1, int(round(bt.n / 25.0))))):
                 trk.put(snd.paper_tap(0.07, 3 + k), bt.count_start + 0.22 + 0.16 * k, -38, "icon")
+        if bt.dev is not None:
+            span = max(0.6, bt.u1 - bt.u0)
+            if bt.device == "xray_slice":
+                trk.put(snd.pen_scratch(min(1.5, span * 0.42), 11), bt.u0 + 0.10 * span, -30, "pen")
+                trk.put(snd.crack(0.3, 21), bt.u0 + 0.50 * span, -34, "cut")
+                trk.put(snd.paper_tap(0.10, 4), bt.u0 + 0.66 * span, -32, "lift")
+            elif bt.device == "loupe_zoom":
+                trk.put(snd.pen_scratch(min(1.2, span * 0.34), 12), bt.u0 + 0.08 * span, -33, "field")
+                trk.put(snd.tick(2400), bt.u0 + 0.32 * span, -34, "found")
+                trk.put(snd.riser(0.42, 900, 2600), bt.u0 + 0.40 * span, -40, "compass")
+                trk.put(snd.ping(720, 0.5), bt.u0 + 0.64 * span, -33, "lens")
+            elif bt.device == "block_stack":
+                n = int(bt.dev["floors"])
+                for k in range(n):
+                    land = STACK_LAND[0] + (STACK_LAND[1] - STACK_LAND[0]) * (k + 1) / float(n)
+                    trk.put(snd.thump(52 + 3 * k, 0.22, 0.25, 3 + k), bt.u0 + land * span,
+                            -30 + 0.5 * k, "floor")
+            elif bt.device == "branch_ripple":
+                trk.put(snd.ping(520, 0.4), bt.u0 + 0.04 * span, -34, "root")
+                for k in range(2):
+                    trk.put(snd.tick(1900 + 120 * k), bt.u0 + (0.16 + 0.06 * k) * span, -36, "branch")
+                trk.put(snd.tinkle(0.8, 9, 31), bt.u0 + 0.72 * span, -34, "ripple")
+            elif bt.device == "tilt_balance":
+                trk.put(snd.pen_scratch(min(1.0, span * 0.30), 13), bt.u0 + 0.06 * span, -32, "stand")
+                trk.put(snd.thump(64, 0.30, 0.35, 9), bt.u0 + 0.48 * span, -30, "weight")
+                trk.put(snd.thump(46, 0.45, 0.45, 10), bt.u0 + 0.64 * span, -26, "heavy")
         trk.put(snd.ping(660 if bt.device != "grid_100" else 520, 0.5), bt.num_end, -32, "count")
     trk.put(snd.bell(587 if beats[-1].device != "grid_100" else 523, 1.1), max(0.0, total - 1.15),
             -31, "end")
@@ -2912,11 +3666,24 @@ def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5,
     geo = []
     for k, bt in enumerate(beats):
         nxt = beats[k + 1] if k + 1 < len(beats) else None
-        t2 = bt.num_end + 0.45
-        if nxt is not None:
-            t2 = min(t2, nxt.pan_start - 0.05)
-        t2 = max(t2, bt.arrive + 0.30)
-        t1 = bt.arrive + 0.35 * (bt.b - max(bt.arrive, 0.0))
+        if bt.dev is not None:
+            # a drawing device is measured while it is drawing and when it is finished: its
+            # number may land at the first word, so a fixed offset from `num_end` would sample
+            # a station whose drawing has not started
+            span = max(0.4, bt.u1 - bt.u0)
+            t1 = bt.u0 + 0.50 * span
+            t2 = min(bt.u1 - 0.02, bt.b - 0.03)
+            if nxt is not None:
+                t1 = min(t1, nxt.pan_start - 0.05)
+                t2 = min(t2, nxt.pan_start - 0.05)
+            t1 = max(t1, bt.arrive + 0.30)
+            t2 = max(t2, t1 + 0.20)
+        else:
+            t2 = bt.num_end + 0.45
+            if nxt is not None:
+                t2 = min(t2, nxt.pan_start - 0.05)
+            t2 = max(t2, bt.arrive + 0.30)
+            t1 = bt.arrive + 0.35 * (bt.b - max(bt.arrive, 0.0))
         for tt in (round(t1, 2), round(t2, 2)):
             cam = Cam(*camera(beats, tt, total))
             geo.append(station_geometry(bt, cam, tt))
