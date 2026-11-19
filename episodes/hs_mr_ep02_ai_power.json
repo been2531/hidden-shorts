@@ -1,0 +1,124 @@
+{
+ "version": 1,
+ "id": "hs_mr_ep02",
+ "out_name": "hs_mr_ep02.mp4",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "rate": "+8%",
+ "dur_range": [35.0, 45.0],
+ "pads": {"lead": 0.34, "gap": 0.44, "tail": 1.00},
+ "encode": {"crf": 18, "preset": "medium", "noise": 0.85},
+ "title": ["The Grid Behind", "the Answer"],
+ "cite": "IEA, CSO, LBNL, PJM",
+ "research_checked": "2026-11-19",
+ "opening": {"hook": "sketch", "by": 0.20},
+ "research_sources": [
+  {
+   "id": "cso-2026",
+   "publisher": "Central Statistics Office Ireland, 'Data Centres Metered Electricity Consumption 2025' (statistical release)",
+   "date": "2026-07-07",
+   "url": "https://www.cso.ie/en/releasesandpublications/ep/p-dcmec/datacentresmeteredelectricityconsumption2025/keyfindings/",
+   "fact": "The share of total metered electricity consumed by data centres rose to 23% in 2025 from 5% in 2015; their consumption rose from 6,973 GWh in 2024 to 7,663 GWh in 2025, up 10% in a year."
+  },
+  {
+   "id": "iea-key-questions-2026",
+   "publisher": "IEA, 'Key Questions on Energy and AI' (flagship report, executive summary)",
+   "date": "2026-04-16",
+   "url": "https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary",
+   "fact": "Electricity consumption from data centres roughly doubles from 485 TWh in 2025 to 950 TWh in 2030, about 3% of global electricity demand; an individual server rack the size of a large refrigerator could by 2027 have peak power demand equivalent to 65 households, and between 2020 and 2025 the power density of AI servers increased by 11 times."
+  },
+  {
+   "id": "lbnl-2024",
+   "publisher": "Lawrence Berkeley National Laboratory, '2024 United States Data Center Energy Usage Report' (LBNL-2001637, for the US Department of Energy)",
+   "date": "2024-12-20",
+   "url": "https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report.pdf",
+   "fact": "US data centres consumed 176 TWh in 2023, 4.4% of total US electricity; the range for 2028 is 325 to 580 TWh, or 6.7% to 12.0% of total US electricity consumption."
+  },
+  {
+   "id": "pjm-2026-27-bra",
+   "publisher": "PJM Interconnection, '2026/2027 Base Residual Auction Report' and news release",
+   "date": "2025-07-22",
+   "url": "https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2026-2027/2026-2027-bra-report.pdf",
+   "fact": "The RTO capacity clearing price was $28.92 per MW-day for 2024/2025 and $269.92 for 2025/2026, and cleared at the cap of $329.17 per MW-day for 2026/2027; PJM serves more than 67 million people in 13 states and the District of Columbia."
+  },
+  {
+   "id": "nyserda-chpe-2026",
+   "publisher": "NYSERDA, 'Completion of Champlain Hudson Power Express Project Celebrated' (Governor Hochul announcement)",
+   "date": "2026-06-16",
+   "url": "https://www.nyserda.ny.gov/About/Newsroom/2026-Announcements/2026-06-16-Governor-Hochul-Celebrates-Completion-Of-Champlain-Hudson-Power-Express-Project",
+   "fact": "The 339-mile, 1,250-megawatt Champlain Hudson Power Express delivers 10.4 TWh a year of Hydro-Quebec hydropower from Canada directly into New York City, expected to meet up to 20% of the city's electricity needs; commercial operation began in May 2026."
+  },
+  {
+   "id": "iea-electricity-2026",
+   "publisher": "IEA, 'Electricity 2026' (annual report, executive summary)",
+   "date": "2026-02-06",
+   "url": "https://www.iea.org/reports/electricity-2026/executive-summary",
+   "fact": "More than 2,500 GW of projects, including data centres, remain stalled in grid connection queues worldwide, and meeting forecast demand through 2030 would require annual grid investment to rise by roughly 50% from today's USD 400 billion."
+  }
+ ],
+ "angles": [
+  "one country where the data centre share already leads the world",
+  "how far the American share can climb",
+  "the single rack and what it weighs against homes",
+  "how fast the rack itself grew",
+  "power now crossing a border into a city",
+  "what the tightness costs at auction"
+ ],
+ "source_note": "Ireland: 23% is the CSO's 2025 share of metered electricity, spoken as 'twenty three in a hundred' (no rounding); the 2015 comparison is the CSO's own 5%. America: 'more than four in a hundred' is LBNL's 4.4% for 2023, and 'twelve by 2028' is the top of LBNL's 6.7-12.0% range for 2028, spoken with 'could' in the line; the canvas says 12% and the label BY 2028 because the low end of the range would be 6.7%. Rack: 'sixty five homes' is the IEA's own comparison ('peak power demand equivalent to that of 65 households' by 2027), drawn as the beam's 1 against 65. 'Eleven times' is the IEA's 'between 2020 and 2025, the power density of AI servers increased by 11 times', drawn as eleven floors against one. New York City: 'twenty in a hundred' is NYSERDA's 'up to 20%' of the city's electricity, spoken with 'up to'; the line is 1,250 MW and carries 10.4 TWh a year from Quebec. Grid price: 'more than nine times' is the PJM auction's $28.92 (2024/25) to $269.92 (2025/26), a factor of 9.33; the 2026/27 auction then cleared at the cap of $329.17, which is 11.4 times. No number on the canvas is rounded up.",
+ "beats": [
+  {
+   "say": "In Ireland, twenty three in a hundred of all the electricity now goes to data centres, up from five in twenty fifteen.",
+   "device": "country_silhouette",
+   "flag": "IE",
+   "n": 23,
+   "num_label": "23%",
+   "sub_label": "DATA CENTRES",
+   "zoom": 1.0
+  },
+  {
+   "say": "In America, data centres take more than four in a hundred of the power today and twelve by twenty twenty eight.",
+   "device": "country_silhouette",
+   "flag": "US",
+   "n": 12,
+   "num_label": "12%",
+   "sub_label": "BY 2028",
+   "zoom": 1.0
+  },
+  {
+   "say": "One rack pulls as much power as sixty five homes, and it is only the size of a fridge.",
+   "device": "tilt_balance",
+   "n": 65,
+   "num_label": "65x",
+   "sub_label": "BY 2027",
+   "zoom": 1.0,
+   "dev": {"left_val": 1, "right_val": 65, "left_label": "ONE HOME", "right_label": "ONE RACK"}
+  },
+  {
+   "say": "Since twenty twenty, the power packed into a single rack has grown eleven times over.",
+   "device": "block_stack",
+   "n": 11,
+   "num_label": "11x",
+   "sub_label": "RACK POWER",
+   "zoom": 1.0,
+   "dev": {"floors": 11, "ref_floors": 1}
+  },
+  {
+   "say": "New York City can now pull up to twenty in a hundred of its power from Canada, down one buried line.",
+   "device": "country_silhouette",
+   "flag": "CA",
+   "n": 20,
+   "num_label": "20%",
+   "sub_label": "NEW YORK POWER",
+   "zoom": 1.0,
+   "link_to": {"flag": "US", "label": "NEW YORK CITY", "curve": 0.32, "gap": 44}
+  },
+  {
+   "say": "In America's largest grid, the price of guaranteed power rose more than nine times in a single year.",
+   "device": "block_stack",
+   "n": 9,
+   "num_label": "9x",
+   "sub_label": "GRID PRICE",
+   "zoom": 1.0,
+   "dev": {"floors": 9, "ref_floors": 1}
+  }
+ ]
+}
