@@ -34,7 +34,7 @@ Everything that is not the point of the sentence is a matte grey silhouette; the
 line, and the one red mark is the pin, the number or a hairline ring. That is what holds the paper
 gate (`sat_hi <= 0.03`, `n90 <= 3`).
 
-## The twelve devices (100 % JSON, all drawn from numbers)
+## The thirteen devices (100 % JSON, all drawn from numbers)
 
     grid_100            a hundred bodies; `highlight` of them are the ones the beat counts
     country_silhouette  the country's own one-line outline (`nfmt/assets/country_shapes.json`,
@@ -56,6 +56,14 @@ The five drawing devices (owner-approved 2026-11-19, parameter contract in `dev`
     block_stack         a reference block beside a tower that lands floor by floor
     branch_ripple       one red point, dotted branches to `branch**levels` nodes, edge ripples
     tilt_balance        a beam that answers two weights with its tilt
+
+And the sixth, `sketch_prop` (`nfmt/sketch_prop.py`): the sentence's own subject, drawn by the
+pen from a list of stroke primitives. `dev.prims` is any subject at all; the three staged presets
+are `map_to_subject` (country silhouette + red pin, a dashed wire to the subject),
+`blueprint_assemble` (envelope -> parts -> the red bottleneck -> dimensions) and `scale_metaphor`
+(one ground, one scale, the comparisons in order). Stroke windows are on the same sentence clock,
+and the pen's hand (0.9 px wander, 1.4-3.6 px overshoot) is a brush parameter, so the JSON stays
+exact.
 
 Each of them is a pure function of `u` = 0 -> 1 across ONE spoken sentence (first word to last
 word + a breath), so every stage is a fraction of the sentence and any wording length works; the
@@ -100,6 +108,7 @@ from PIL import Image, ImageDraw
 from . import config
 from . import engine
 from . import snd
+from . import sketch_prop as SK
 from . import draw as D
 from .formats.minimal_icon import _fig, InkCaptions
 
@@ -202,15 +211,26 @@ BRANCH_YS = (900.0, 1030.0, 1160.0, 1290.0)     # root, level 1, 2, 3
 TILT_HALF = 330.0      # half the beam
 TILT_MAX_D = 11.5      # the beam never tilts further than this (degrees)
 
+# --- sketch_prop ----------------------------------------------------------------------------
+# the map of `map_to_subject`: the country fitted into this box, left of the subject
+MAP_CX, MAP_CY = -292.0, 1035.0
+MAP_W, MAP_H = 380.0, 226.0
+SKETCH_LABEL_GAP = 3.0     # a label may not come closer than this to a stroke (px)
+SKETCH_MAX_PRIMS = 400
+
 # --- opening hook ---------------------------------------------------------------------------
 HOOK_BY = 0.20         # silhouette + number on screen from 0.00 s, complete by 0.20 s
 
 MODES = ("morph", "rail")                     # legacy names, kept so old stories still build
+# a device demo is not a 3호 episode: 2-4 stations and 10-30 s, so a new device can be shown on
+# its own before a 35-45 s episode carries it
+DEMO = {"beats": (2, 4), "dur": (10.0, 30.0)}
 DEVICES = ("grid_100", "country_silhouette", "hbar_compare", "scale_balance", "bubble_pack",
            "arc_gauge", "trend_line", "xray_slice", "loupe_zoom", "block_stack",
-           "branch_ripple", "tilt_balance")
-# the five drawing devices: geometry comes from a `dev` block, the drawing from `dev_u(t)`
-DRAW_DEVICES = ("xray_slice", "loupe_zoom", "block_stack", "branch_ripple", "tilt_balance")
+           "branch_ripple", "tilt_balance", "sketch_prop")
+# the six drawing devices: geometry comes from a `dev` block, the drawing from `dev_u(t)`
+DRAW_DEVICES = ("xray_slice", "loupe_zoom", "block_stack", "branch_ripple", "tilt_balance",
+                "sketch_prop")
 MODE_DEVICE = {"morph": "grid_100", "rail": "hbar_compare"}
 SHAPES = ("person", "dot")
 
@@ -320,6 +340,25 @@ def number_tokens(words):
             while k < n and _clean(words[k]["w"]) in ("hundred", "thousand"):
                 val *= _SCALES[_clean(words[k]["w"])]
                 k += 1
+            # "three hundred and forty five" is one number: after a hundred the tens and the
+            # ones still belong to it (and "a hundred and one" is 101, not 100)
+            if val >= 100:
+                if k < n and _clean(words[k]["w"]) == "and":
+                    k += 1
+                if k < n and _clean(words[k]["w"]) in _TENS:
+                    val += _TENS[_clean(words[k]["w"])]
+                    j = k
+                    k += 1
+                    if val % 100 >= 20 and k < n and _clean(words[k]["w"]) in _ONES \
+                            and 0 < _ONES[_clean(words[k]["w"])] < 10:
+                        val += _ONES[_clean(words[k]["w"])]
+                        j = k
+                        k += 1
+                elif k < n and _clean(words[k]["w"]) in _ONES \
+                        and 0 < _ONES[_clean(words[k]["w"])] < 10:
+                    val += _ONES[_clean(words[k]["w"])]
+                    j = k
+                    k += 1
             out.append((val, words[i]["s"], words[j]["e"], j))
             i = k
         else:
@@ -534,6 +573,26 @@ def _dev_of(b):
                 "right_val": float(p.get("right_val", max(2.0, float(n or 12)))),
                 "left_label": str(p.get("left_label") or ""),
                 "right_label": str(p.get("right_label") or "")}
+    if dev == "sketch_prop":
+        # the preset reads its own parameters; a `prims` list is a subject no preset knows,
+        # and it goes to the same renderer
+        if p.get("prims") is not None:
+            return {"preset": "custom", "prims": list(p["prims"])}
+        out = dict(p)
+        out["preset"] = str(p.get("preset") or "blueprint_assemble")
+        if out["preset"] == "blueprint_assemble":
+            out["w_m"] = float(p.get("w_m", 27.0))
+            out["h_m"] = float(p.get("h_m", 12.0))
+        elif out["preset"] == "scale_metaphor":
+            out["gap_m"] = float(p.get("gap_m", 2.4))
+            out["items"] = [{"kind": str(it.get("kind") or "box"),
+                             "m": float(it.get("m") or 10.0),
+                             "w_m": float(it.get("w_m") or SK.ITEM_W.get(
+                                 str(it.get("kind") or "box"), 12.0)),
+                             "label": str(it.get("label") or "")} for it in (p.get("items") or [])]
+        elif out["preset"] == "map_to_subject":
+            out["flag"] = str(p.get("flag") or b.get("flag") or "").upper()
+        return out
     return None
 
 
@@ -622,15 +681,118 @@ def _validate_dev(i, b, dev):
         for k in ("left_label", "right_label"):
             if _words(P[k]) > 3 or len(P[k]) > 30:
                 _err(f"beats[{i}].dev.{k} {P[k]!r} is longer than a canvas label (3 words / 30)")
+    elif dev == "sketch_prop":
+        _validate_sketch(i, b, P)
+    return P
+
+
+def _validate_sketch(i, b, P):
+    """A sketch_prop is refused before a frame is drawn if the page cannot hold it.
+
+    The preset's own numbers, the primitives' schema, the art band, the safe box, the label
+    budget, label-on-label and label-on-stroke — all measured from the build, not from an eye.
+    """
+    pre = P["preset"]
+    if pre not in SK.PRESETS and pre != "custom":
+        _err(f"beats[{i}].dev.preset {pre!r} is not one of {list(SK.PRESETS)} "
+             f"(or give dev.prims for a subject no preset knows)")
+    if pre == "custom":
+        prims = P.get("prims") or []
+        if not isinstance(prims, list) or not (3 <= len(prims) <= SKETCH_MAX_PRIMS):
+            _err(f"beats[{i}].dev.prims needs 3-{SKETCH_MAX_PRIMS} stroke objects "
+                 f"(got {len(prims) if isinstance(prims, list) else type(prims).__name__})")
+        for k, pr in enumerate(prims):
+            if not isinstance(pr, dict) or pr.get("k") not in SK.KINDS + SK.HELPERS:
+                _err(f"beats[{i}].dev.prims[{k}].k {pr.get('k') if isinstance(pr, dict) else pr!r} "
+                     f"is not one of {list(SK.KINDS + SK.HELPERS)}")
+            try:
+                t0, t1 = float(pr.get("t0", 0.0)), float(pr.get("t1", 1.0))
+            except (TypeError, ValueError):
+                _err(f"beats[{i}].dev.prims[{k}] has a non-numeric t0/t1")
+            if not (0.0 <= t0 < t1 <= 1.0):
+                _err(f"beats[{i}].dev.prims[{k}] window {t0:g}..{t1:g} is not inside 0 <= t0 < "
+                     f"t1 <= 1 (the sentence's own clock)")
+            if pr["k"] == "text":
+                s = str(pr.get("s") or "")
+                lo, hi = SK.TEXT_LIMITS["size"]
+                if _words(s) > SK.TEXT_LIMITS["max_words"] or len(s) > SK.TEXT_LIMITS["max_chars"]:
+                    _err(f"beats[{i}].dev.prims[{k}] label {s!r} is longer than a canvas label "
+                         f"(3 words / 30 chars)")
+                if not (lo <= float(pr.get("size", 26)) <= hi):
+                    _err(f"beats[{i}].dev.prims[{k}] label size {pr.get('size')} is outside "
+                         f"{lo}-{hi} px")
+        prims = SK.expand(prims)
+    elif pre == "blueprint_assemble":
+        if not (18.0 <= P["w_m"] <= 36.0):
+            _err(f"beats[{i}].dev.w_m {P['w_m']:g} is outside 18-36 m (a hall narrower than that "
+                 f"is a room, wider is no longer one building)")
+        if not (5.0 <= P["h_m"] <= 18.0):
+            _err(f"beats[{i}].dev.h_m {P['h_m']:g} is outside 5-18 m")
+        prims = SK.preset_prims(pre, P)
+    elif pre == "scale_metaphor":
+        items = P.get("items") or []
+        if not (2 <= len(items) <= 5):
+            _err(f"beats[{i}].dev.items holds {len(items)} subjects — a scale line compares 2-5")
+        for k, it in enumerate(items):
+            if it["kind"] not in SK.ITEM_KINDS:
+                _err(f"beats[{i}].dev.items[{k}].kind {it['kind']!r} is not one of "
+                     f"{list(SK.ITEM_KINDS)}")
+            if not (1.0 <= it["m"] <= 60.0):
+                _err(f"beats[{i}].dev.items[{k}].m {it['m']:g} is outside 1-60 m")
+            if not (0.3 <= it["w_m"] <= 60.0):
+                _err(f"beats[{i}].dev.items[{k}].w_m {it['w_m']:g} is outside 0.3-60 m")
+            if _words(it["label"]) > 2 or len(it["label"]) > 22:
+                _err(f"beats[{i}].dev.items[{k}].label {it['label']!r} is longer than 2 words / 22")
+        lab = _num_in_label(b.get("num_label"))
+        if lab is not None and not any(abs(lab - it["m"]) <= 0.6 for it in items):
+            _err(f"beats[{i}] says {b['num_label']!r} but no subject on its scale is {lab:g} m "
+                 f"— the number is one of the heights")
+        prims = SK.preset_prims(pre, P)
+    else:                                        # map_to_subject
+        fl = str(P.get("flag") or b.get("flag") or "").upper()
+        if not fl or len(fl) != 2 or not fl.isalpha():
+            _err(f"beats[{i}] is a map_to_subject without an ISO 3166 alpha-2 flag — the map "
+                 f"needs the country it draws")
+        if fl not in country_shapes():
+            _err(f"beats[{i}] map_to_subject flag {fl!r} has no silhouette in "
+                 f"nfmt/assets/country_shapes.json")
+        a = country_art(fl, MAP_CX, MAP_CY, MAP_W, MAP_H, b.get("pin"))
+        if not a:
+            _err(f"beats[{i}] map_to_subject could not fit {fl!r} into the map box")
+        rings, pin_xy, mbox = a
+        prims = SK.preset_prims(pre, P, rings=rings, pin=pin_xy)
+    L = SK.layout(prims)
+    bx = L["box"]
+    if bx[0] < -520 or bx[2] > 520:
+        _err(f"beats[{i}] sketch_prop is {bx[2] - bx[0]:.0f} px wide — it has to stay inside the "
+             f"frame (|x| <= 520)")
+    if bx[1] < ART_TOP - 20 or bx[3] > ART_BOTTOM + 8:
+        _err(f"beats[{i}] sketch_prop runs y {bx[1]:.0f}..{bx[3]:.0f}, outside the art band "
+             f"{ART_TOP:.0f}-{ART_BOTTOM:.0f}")
+    for tx in L["texts"]:
+        box = tx["box"]
+        if box[0] < -514 or box[2] > 514 or box[1] < LABEL_BOTTOM + 2 or box[3] > ART_BOTTOM + 1:
+            _err(f"beats[{i}] sketch label {tx['s']!r} leaves the safe box "
+                 f"({box[0]:.0f},{box[1]:.0f},{box[2]:.0f},{box[3]:.0f})")
+    ov = SK.text_overlaps(L["texts"])
+    if ov:
+        _err(f"beats[{i}] sketch labels overlap: {ov[:2]}")
+    on = [r for r in SK.clearance(prims) if r["gap"] < SKETCH_LABEL_GAP]
+    if on:
+        _err(f"beats[{i}] sketch labels sit on a stroke (gap < {SKETCH_LABEL_GAP:g} px): {on[:2]}")
     return P
 
 
 def validate_story(s):
     if int(s.get("version") or 1) != 1:
         _err(f"version {s.get('version')!r} is not the morph_rail schema (1)")
+    demo = str(s.get("kind") or "") == "device_demo"
     beats = s.get("beats") or []
-    if not (5 <= len(beats) <= 7):
-        _err(f"{len(beats)} beats — a 3호 episode is 5-7 beats (35-45 s)")
+    lo, hi = DEMO["beats"] if demo else STANDARD["beats"]
+    if not (lo <= len(beats) <= hi):
+        if demo:
+            _err(f"{len(beats)} beats — a device demo is {lo}-{hi} stations (10-30 s)")
+        _err(f"{len(beats)} beats — a 3호 episode is {lo}-{hi} beats (35-45 s)")
     if len(s.get("research_sources") or []) < 2:
         _err("research_sources needs 2+ entries (Stage 1, before a beat is written)")
     for r in s["research_sources"]:
@@ -784,7 +946,11 @@ def validate_story(s):
                  f"poster reads as a still; change n, highlight or the device")
         seen.add(key)
     dr = s.get("dur_range") or [STANDARD["min"], STANDARD["max"]]
-    if float(dr[0]) < STANDARD["min"]:
+    if demo:
+        if not (DEMO["dur"][0] <= float(dr[0]) <= float(dr[1]) <= DEMO["dur"][1]):
+            _err(f"dur_range {dr[0]}-{dr[1]} s — a device demo runs "
+                 f"{DEMO['dur'][0]:.0f}-{DEMO['dur'][1]:.0f} s")
+    elif float(dr[0]) < STANDARD["min"]:
         _err(f"dur_range opens at {dr[0]} s — the 3호 standard is {STANDARD['min']:.0f}-"
              f"{STANDARD['max']:.0f} s")
     op = s.get("opening")
@@ -825,8 +991,11 @@ def story_notes(s):
                        (f" ({l['label']})" if l["label"] else ""))
         if beat_device(b) in DRAW_DEVICES:
             P = _dev_of(b)
+            shown = {k: v for k, v in P.items() if k != "prims"}
+            if "prims" in P:
+                shown["prims"] = len(P["prims"])
             out.append(f"beat {i}: {beat_device(b)} " +
-                       " ".join(f"{k}={v}" for k, v in P.items() if v not in ("", None)))
+                       " ".join(f"{k}={v}" for k, v in shown.items() if v not in ("", None)))
     w = sum(_words(b["say"]) for b in s["beats"])
     out.append(f"script_words={w} (≈{w / 3.5:.1f} s of speech at +8 %, measured)")
     return out
@@ -856,6 +1025,7 @@ class Beat:
         self.trend = _trend_of(data) if self.device == "trend_line" else None
         self.links = _links_of(data) if self.device == "country_silhouette" else []
         self.dev = _dev_of(data) if self.device in DRAW_DEVICES else None
+        self._sk = None                      # sketch_prop's primitives, built once per beat
         self.hook = False                    # beat 0 of a story with opening.hook
         self.sketch = False                  # ... with hook == "sketch": number now, art drawn
         self.zoom = float(data.get("zoom", 1.0))
@@ -1667,7 +1837,7 @@ class Painter:
             TEXT.add(s, TEXT.box((px, py), s, self.cam.L(size), anchor, 0.0, kind), t, kind)
 
     def tracked(self, xy, s, size=26, color=GRAY, alpha=1.0, tracking=9, anchor="ms", t=0.0,
-                gate=True):
+                gate=True, kind="label"):
         if alpha <= 0.004:
             return
         f = D.font(F_LABEL, max(4, int(round(self.cam.L(size)))))
@@ -1679,7 +1849,7 @@ class Painter:
             px, a = px - total, "l" + a[1]
         D.tracked(self.d, (px, py), s, f, bc(color, alpha), tracking=tr, anchor=a)
         if gate:
-            TEXT.add(s, TEXT.box((px, py), s, self.cam.L(size), a, tr), t, "label")
+            TEXT.add(s, TEXT.box((px, py), s, self.cam.L(size), a, tr), t, kind)
 
     def outline(self, x0, y0, x1, y1, color=INK, width=2.5, alpha=1.0):
         if alpha <= 0.004:
@@ -2139,7 +2309,41 @@ def _dev_layout(bt, x=None):
         return branch_layout(bt, x)
     if bt.device == "tilt_balance":
         return tilt_layout(bt, x)
+    if bt.device == "sketch_prop":
+        return sketch_layout(bt, x)
     return None
+
+
+def sketch_layout(bt, x=None):
+    """The subject's primitives, built once per beat and only shifted for another station x.
+
+    The map preset asks the engine's own `country_art` for the silhouette, so `sketch_prop` and
+    `country_silhouette` draw the same asset — the map is never a redrawn approximation.
+    """
+    x = bt.x if x is None else x
+    P = bt.dev
+    if getattr(bt, "_sk", None) is None:
+        if P["preset"] == "custom":
+            prims = SK.expand(list(P["prims"]))
+        elif P["preset"] == "map_to_subject":
+            a = country_art(P["flag"], MAP_CX, MAP_CY, MAP_W, MAP_H, bt.pin)
+            if not a:
+                prims = []
+            else:
+                rings, pin_xy, _ = a
+                prims = SK.expand(SK.preset_prims("map_to_subject", P, rings, pin_xy))
+        else:
+            prims = SK.expand(SK.preset_prims(P["preset"], P))
+        bt._sk = SK.layout(prims)
+    L = bt._sk
+    # the primitives are in the station frame (0 = the station's own centre), so a station at x
+    # is the drawing at 0 shifted by x — the same shift `SK.draw(ox=x)` applies to the strokes
+    bx = L["box"]
+    return {"preset": P["preset"], "prims": L["prims"],
+            "box": [bx[0] + x, bx[1], bx[2] + x, bx[3]],
+            "texts": [{"s": tx["s"],
+                       "box": [tx["box"][0] + x, tx["box"][1],
+                               tx["box"][2] + x, tx["box"][3]]} for tx in L["texts"]]}
 
 
 def art_top(bt):
@@ -2279,7 +2483,15 @@ def station_geometry(bt, cam, t):
         L = _dev_layout(bt)
         out["art"] = _scr(L["box"], cam)
         out["draw"] = {"device": bt.device, "u": round(bt.dev_u(t), 3), "hook": bool(bt.hook)}
-        if bt.device == "xray_slice":
+        if bt.device == "sketch_prop":
+            # the drawing declares its own parts: how many strokes are on paper at THIS time,
+            # and the box of every label, so a verifier can measure the ink it claims
+            u = bt.dev_u(t)
+            out["sketch"] = {"preset": L["preset"], "u": round(u, 3),
+                             "prims": len(L["prims"]), "drawn": SK.drawn(L["prims"], u),
+                             "texts": [{"s": tx["s"], "box": _scr(tx["box"], cam)}
+                                       for tx in L["texts"]]}
+        elif bt.device == "xray_slice":
             out["xray"] = {"c": [round(cam.X(L["c"][0]), 1), round(cam.Y(L["c"][1]), 1)],
                            "r": round(cam.L(L["R"]), 1),
                            "kerf": [[round(cam.X(L["c_top"][0]), 1), round(cam.Y(L["c_top"][1]), 1)],
@@ -2615,6 +2827,19 @@ def layout_check(beats):
                     bad.append([bt.i, "the beam runs out of the frame"])
                 if abs(L["deg"]) > TILT_MAX_D + 1e-6:
                     bad.append([bt.i, "the beam tilts past 11.5 degrees"])
+            elif bt.device == "sketch_prop":
+                if L["box"][0] < 16 or L["box"][2] > W - 16:
+                    bad.append([bt.i, "the drawing leaves the frame"])
+                for tx in L["texts"]:
+                    b = tx["box"]
+                    if b[0] < 26 or b[2] > W - 26 or b[1] < LABEL_BOTTOM + 2:
+                        bad.append([bt.i, f"sketch label {tx['s']!r} leaves the safe box"])
+                if SK.text_overlaps([{"s": tx["s"], "box": tx["box"]} for tx in L["texts"]]):
+                    bad.append([bt.i, "two sketch labels overlap"])
+                if not L["prims"]:
+                    bad.append([bt.i, "the sketch has no strokes"])
+                elif min(pr["t0"] for pr in L["prims"]) > 0.06:
+                    bad.append([bt.i, "the pen does not start on the station's first frame"])
         if bt.sub_label and bt.device not in ("scale_balance", "bubble_pack"):
             g = label_row_geom(x, LABEL_Y, bt.sub_label, SUB_SIZE, bt.flag)
             r["label"] = g["text"]
@@ -2658,6 +2883,8 @@ def draw_beat(p, bt, t, total, alpha=1.0, cur=True, gate=True):
         _draw_branch(p, bt, t, alpha, cur, gate)
     elif bt.device == "tilt_balance":
         _draw_tilt(p, bt, t, alpha, cur, gate)
+    elif bt.device == "sketch_prop":
+        _draw_sketch(p, bt, t, alpha, cur, gate)
 
 
 def _draw_number(p, bt, t, alpha, gate, text=None, color=None, x=None, y=None, size=None):
@@ -3312,6 +3539,24 @@ def _draw_branch(p, bt, t, alpha, cur, gate):
                   alpha * _seg(u, 0.02, 0.14), t, flag=bt.flag, gate=gate)
 
 
+def _draw_sketch(p, bt, t, alpha, cur, gate):
+    """The subject drawn by the pen: every stroke is one primitive, laid down along its own
+    length on the sentence's clock. The name row fades in with the first strokes, so an arriving
+    station is never a bare label, and the number is the engine's word-clocked one."""
+    u, L = bt.dev_u(t), _dev_layout(bt)
+    SK.draw(p, L["prims"], u, alpha, gate, t, ox=bt.x)
+    if gate:
+        # the pen's own ink is not an obstacle to its own labels (they are drawn inside the
+        # drawing on purpose); every string is still checked against every OTHER string and
+        # against the name row by the frame budget
+        TEXT.obstacle("sketch", box=p.screen_box(*L["box"]),
+                      allow=("number", "value", "sketch"))
+    _draw_number(p, bt, t, alpha, gate)
+    if bt.sub_label:
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID,
+                  alpha * _seg(u, 0.02, 0.12), t, flag=bt.flag, gate=gate)
+
+
 def _draw_tilt(p, bt, t, alpha, cur, gate):
     """A beam on its stand, both weights drop into their pans, and the beam answers with its tilt;
     a dashed level line shows where it started and one red dot pins the settled heavy end."""
@@ -3561,6 +3806,13 @@ def sfx_track(beats, total, work):
                 trk.put(snd.pen_scratch(min(1.0, span * 0.30), 13), bt.u0 + 0.06 * span, -32, "stand")
                 trk.put(snd.thump(64, 0.30, 0.35, 9), bt.u0 + 0.48 * span, -30, "weight")
                 trk.put(snd.thump(46, 0.45, 0.45, 10), bt.u0 + 0.64 * span, -26, "heavy")
+            elif bt.device == "sketch_prop":
+                # one pen across the line, a tap where a part lands, a tick on the measure
+                trk.put(snd.pen_scratch(min(2.2, span * 0.62), 41 + bt.i), bt.u0 + 0.03 * span,
+                        -31, "sketch")
+                trk.put(snd.paper_tap(0.08, 5 + bt.i), bt.u0 + 0.42 * span, -36, "part")
+                trk.put(snd.paper_tap(0.07, 8 + bt.i), bt.u0 + 0.62 * span, -37, "part")
+                trk.put(snd.tick(2100 + 60 * bt.i), bt.u0 + 0.88 * span, -35, "measure")
         trk.put(snd.ping(660 if bt.device != "grid_100" else 520, 0.5), bt.num_end, -32, "count")
     trk.put(snd.bell(587 if beats[-1].device != "grid_100" else 523, 1.1), max(0.0, total - 1.15),
             -31, "end")
@@ -3708,6 +3960,7 @@ def sketch_gate(mp4, beats, total, by=HOOK_BY):
 
 def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5, check=False):
     story = validate_story(load_story(story_path))
+    demo = str(story.get("kind") or "") == "device_demo"
     sid = story.get("id") or "morph_rail"
     voice = voice or story.get("voice") or engine.DEFAULT_VOICE
     rate = rate or story.get("rate") or engine.DEFAULT_RATE
@@ -3749,7 +4002,7 @@ def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5,
     log["script_words"] = sum(_words(bt.say) for bt in beats)
     dr = tuple(story.get("dur_range") or (STANDARD["min"], STANDARD["max"]))
     log["dur_range"] = list(dr)
-    if not (STANDARD["min"] <= total <= STANDARD["max"]):
+    if not demo and not (STANDARD["min"] <= total <= STANDARD["max"]):
         log["warnings"].append(f"duration_warn: {total:.1f} s is outside {dr[0]:.0f}-{dr[1]:.0f} s")
         log["duration_warn"] = f"{total:.1f}s"
 
