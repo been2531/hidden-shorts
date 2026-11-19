@@ -55,7 +55,8 @@
    "highlight": 12,
    "num_label": "12%",
    "sub_label": "GERMANY",
-   "zoom": 1.02
+   "zoom": 1.02,
+   "flag": "DE"
   },
   {
    "say": "In Austria, ninety nine in a hundred are donors, and most of them never signed a single thing.",
@@ -65,7 +66,8 @@
    "highlight": 99,
    "num_label": "99%",
    "sub_label": "AUSTRIA",
-   "zoom": 1.03
+   "zoom": 1.03,
+   "flag": "AT"
   },
   {
    "say": "In Denmark, four in a hundred say yes, because the form asks them first and they leave it blank.",
@@ -74,7 +76,8 @@
    "n": 4,
    "num_label": "4%",
    "sub_label": "DENMARK",
-   "zoom": 1.0
+   "zoom": 1.0,
+   "flag": "DK"
   },
   {
    "say": "In Sweden, eighty six in a hundred stay in, because the form answers for them instead.",
@@ -83,7 +86,8 @@
    "n": 86,
    "num_label": "86%",
    "sub_label": "SWEDEN",
-   "zoom": 1.02
+   "zoom": 1.02,
+   "flag": "SE"
   },
   {
    "say": "In one lab, forty two in a hundred said yes when the form asked them to sign.",
@@ -113,7 +117,8 @@
    "highlight": 28,
    "num_label": "28%",
    "sub_label": "SIGNED A CARD",
-   "zoom": 1.04
+   "zoom": 1.04,
+   "flag": "US"
   }
  ]
 }

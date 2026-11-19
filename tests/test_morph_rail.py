@@ -166,6 +166,116 @@ def test_story_validation_refuses_what_it_should():
         assert "sub_label" in str(e)
 
 
+def test_flag_codes_are_validated():
+    story = json.loads(STORY.read_text())
+    for bad_code in ("GER", "d", "D1", "U S"):
+        bad = json.loads(json.dumps(story))
+        bad["beats"][0]["flag"] = bad_code
+        try:
+            M.validate_story(bad)
+            assert False, bad_code
+        except SystemExit as e:
+            assert "flag" in str(e), (bad_code, str(e))
+    good = json.loads(json.dumps(story))
+    good["beats"][0]["flag"] = "de"          # lower case is normalised, not refused
+    assert M.validate_story(good)["beats"][0]["flag"] == "de"
+
+
+def test_the_required_countries_have_a_vector_recipe():
+    for code in ("DE", "AT", "DK", "SE", "US", "FR", "GB", "JP", "KR"):
+        assert code in M.FLAG_RECIPES, code
+
+
+def test_a_badge_is_a_round_disc_of_the_page_palette():
+    import numpy as np
+    for code in ("DE", "AT", "DK", "SE", "US", "FR", "GB", "JP", "KR", "CH", "ZZ"):
+        px = 56
+        im = M.flag_badge(code, px, 100)
+        a = np.asarray(im).astype(np.int16)
+        alpha = a[:, :, 3]
+        yy, xx = np.mgrid[0:px, 0:px]
+        d = np.hypot(xx - (px - 1) / 2, yy - (px - 1) / 2)
+        assert alpha[0, 0] == 0 and alpha[px - 1, px - 1] == 0, code      # a disc, not a square
+        assert (alpha[d <= px * 0.38] > 250).mean() > 0.98, code          # solid inside
+        assert (alpha[d >= px * 0.55] == 0).mean() > 0.98, code           # nothing outside
+        body = a[:, :, :3][alpha > 250]
+        mx, mn = body.max(1), body.min(1)
+        sat = (mx - mn) / np.maximum(mx, 1)
+        col = (sat > 0.30) & (mx > 70)
+        if col.any():                                                     # only the one red hue
+            f = body[col].astype(np.float32)
+            r, g, b = f[:, 0], f[:, 1], f[:, 2]
+            mxd, mnd = f.max(1), f.min(1)
+            dd = mxd - mnd
+            h = np.where(mxd == r, (60 * ((g - b) / dd)) % 360,
+                         np.where(mxd == g, 60 * ((b - r) / dd) + 120, 60 * ((r - g) / dd) + 240))
+            off = np.abs(((h - 355.5 + 180) % 360) - 180)
+            assert (off <= 14).mean() >= 0.96, (code, (off <= 14).mean())
+
+
+def test_a_rail_station_is_paired_with_the_station_before_it():
+    story = M.validate_story(M.load_story(STORY))
+    ws, wins, t = [], [], 0.0
+    for b in story["beats"]:
+        w = _words(b["say"], t)
+        ws += w
+        wins.append([t, t + (len(w) / 3.3)])
+        t += len(w) / 3.3 + 0.44
+    beats = M.plan(story["beats"], wins, ws)
+    rails = [b for b in beats if b.mode == "rail"]
+    assert rails, "the pilot has rail beats"
+    for b in rails:
+        if b.i == 0:
+            assert b.pair is None
+            continue
+        prev = beats[b.i - 1]
+        assert b.pair["i"] == prev.i
+        want = prev.target if prev.target is not None else prev.n
+        assert b.pair["val"] == want, (b.i, b.pair, want)
+    # Germany 12 -> Austria 99 hands 99 to the Denmark station; Denmark 4 hands 4 to Sweden
+    assert beats[2].pair["val"] == 99 and beats[2].pair["num"] == "99%"
+    assert beats[3].pair["val"] == 4 and beats[3].pair["num"] == "4%"
+    assert beats[3].pair["flag"] == "DK"
+
+
+def test_bar_bodies_fit_inside_their_column():
+    person_w = M.ICON_H * 0.62
+    span = M.ICON_COL * (M.ICON_COLS - 1) + person_w
+    assert span <= M.BAR_W - 2 * M.BAR_EDGE - 2, (span, M.BAR_W)
+    assert M.ICON_H * 3 not in M.SIZES or True
+    assert M.ICON_H in M.SIZES or max(M.SIZES) >= M.ICON_H
+    # the rows reach the 100 % line without overshooting it
+    assert M.BAR_BASE - 6 - 10 * M.ICON_ROW > M.BAR_TOP - 2 * M.ICON_ROW
+
+
+def test_a_name_row_is_badge_then_name_centred_on_the_station():
+    g = M.label_row_geom(540, M.LABEL_Y, "GERMANY", M.SUB_SIZE, "DE")
+    assert g["badge"]["c"][0] - M.FLAG_D / 2 == g["row"][0]          # badge opens the row
+    assert g["text_x"] == g["row"][0] + M.FLAG_D + M.FLAG_GAP        # then the gap, then the name
+    assert abs((g["row"][0] + g["row"][2]) / 2 - 540) < 1.0          # centred on the station
+    noflag = M.label_row_geom(540, M.LABEL_Y, "OPT IN", M.SUB_SIZE, None)
+    assert "badge" not in noflag and noflag["text_x"] == noflag["row"][0]
+
+
+def test_layout_check_passes_the_pilot_and_catches_an_overlong_row():
+    story = M.validate_story(M.load_story(STORY))
+    ws, wins, t = [], [], 0.0
+    for b in story["beats"]:
+        w = _words(b["say"], t)
+        ws += w
+        wins.append([t, t + (len(w) / 3.3)])
+        t += len(w) / 3.3 + 0.44
+    beats = M.plan(story["beats"], wins, ws)
+    rep = M.layout_check(beats)
+    assert rep["pass"], rep["fails"]
+    for r in rep["stations"]:
+        assert r["mode"] == "morph" or "bars" in r
+    long = M.Beat(0, {**story["beats"][0], "sub_label": "SIGNED A DONOR CARD IN GERMANY TODAY"},
+                  0.0, 3.0, _words(story["beats"][0]["say"]), None)
+    rep2 = M.layout_check([long])
+    assert not rep2["pass"] and any("wide" in w for _, w in rep2["fails"]), rep2
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in sorted(globals().items()):

@@ -19,13 +19,19 @@ The two modes are two readings of the same act — counting a crowd:
     morph  the crowd itself: `n` pictograms hold the frame, `highlight` of them are the ones the
            beat is about, and the big number counts them up while they fill. Comparison,
            division and emphasis live here.
-    rail   the same crowd as a station on one continuous rail: a node, a bar rising to the
-           value, mini icons sprouting beside it, past nodes dimmed and left behind. Steps,
-           levels and cause come one after another here.
+    rail   the same crowd as a station on one continuous rail: a node on the spine and two
+           columns on one 0-100 scale — the station before it in quiet grey, this station's
+           column filled with a grid of bodies. Steps, levels and cause come one after another
+           here, and the height difference against the station before is the argument.
 
 Both modes share ONE world and ONE transition: a rail line crosses the whole episode and every
 beat — morph or rail — is anchored to it, so the film is a single left-to-right journey with no
 cut. 3호 palette only: paper `#FBFBF8`, ink `#141414`, grey `#9A9A93`, one red `#E63946`.
+
+A beat may also name its country (`"flag": "DE"`). The name row then becomes [badge] COUNTRY: a
+round flag badge drawn from vectors in the page's own tones (ink, the one red, a darker grey
+`#8A8A86`, paper) and the name at 34 px — a country said out loud has to be recognised at a
+glance, not read.
 
 Motion rules (owner 2026-11-19: "이상함이 안 느껴지게"): no pictogram is ever stretched,
 squashed or morphed into another shape. Figures slide, fade and fill; a bar grows; a ring closes.
@@ -73,6 +79,26 @@ RAIL_Y = 1200             # the spine, in world px (rail beats only)
 RAIL_MAX_H = 370          # the tallest bar (n == 100, a full frame share)
 STEP = 880                # world px between two beats
 X0 = 540
+
+# --- the label row: the country's flag badge and its name, one line ------------------
+SUB_SIZE = 34             # the country name (was 25 — the name has to be read at a glance)
+SUB_TRACK = 7
+LABEL_Y = 756             # baseline of a morph beat's name row
+LABEL_Y_RAIL = 1310       # baseline of a rail beat's name row (under the spine)
+PAIR_Y = 1240             # baseline of the reference value beside a paired bar
+LABEL_BOTTOM = 776        # nothing in the picture may start above this line
+
+# --- one rail station is a PAIRED column, not one lone post --------------------------
+BAR_W = 74                # one column's width
+BAR_GAP = 30              # between the reference column and the live one
+BAR_EDGE = 2.5            # the thin border ("깔끔한 얇은 테두리")
+BAR_BASE = RAIL_Y - 14    # 1186 — where both columns stand
+BAR_TOP = BAR_BASE - RAIL_MAX_H     # 816 — the 100 % line
+BAR_PITCH = BAR_W + BAR_GAP         # 104 — the reference sits this far left of x
+ICON_H = 30               # one body inside a bar (on the SIZES ladder)
+ICON_ROW = 36             # row pitch inside a bar
+ICON_COL = 22.5           # column pitch inside a bar
+ICON_COLS = 3
 
 MODES = ("morph", "rail")
 SHAPES = ("person", "dot")
@@ -264,6 +290,11 @@ def validate_story(s):
         sub = str(b.get("sub_label") or "")
         if _words(sub) > 3 or len(sub) > 30:
             _err(f"beats[{i}].sub_label {sub!r} is longer than a canvas label (3 words / 30 chars)")
+        fl = str(b.get("flag") or "").upper()
+        if fl and (len(fl) != 2 or not fl.isalpha()):
+            _err(f"beats[{i}].flag {b.get('flag')!r} is not an ISO 3166 alpha-2 code ('DE', 'US')")
+        # a well-formed code with no recipe is legal: the badge falls back to a neutral globe and
+        # story_notes() says so — a canvas must never show a country's wrong flag
         z = float(b.get("zoom", 1.0))
         if not (0.9 <= z <= 1.35):
             _err(f"beats[{i}].zoom {z} is outside 0.90-1.35 (the paper gate caps red area; the "
@@ -288,6 +319,10 @@ def story_notes(s):
         out.append("no angles[]: Stage 1 wants the methods/sides the episode covers")
     if not s.get("source_note"):
         out.append("no source_note: where each number comes from is not written down")
+    for i, b in enumerate(s["beats"]):
+        fl = str(b.get("flag") or "").upper()
+        if fl and fl not in FLAG_RECIPES:
+            out.append(f"beat {i}: no vector recipe for flag {fl!r} — the badge is a neutral globe")
     w = sum(_words(b["say"]) for b in s["beats"])
     out.append(f"script_words={w} (≈{w / 3.5:.1f} s of speech at +8 %, measured)")
     return out
@@ -307,6 +342,8 @@ class Beat:
         self.hi = int(data.get("highlight", 0))
         self.num_label = str(data["num_label"])
         self.sub_label = str(data.get("sub_label") or "")
+        self.flag = (str(data.get("flag") or "").upper() or None)
+        self.pair = None                     # the station this one is compared against
         self.zoom = float(data.get("zoom", 1.0))
         self.a, self.b = a, b
         self.words = words
@@ -385,6 +422,9 @@ class Beat:
                 "num": self.num_label, "target": self.target, "v_start": self.v_start,
                 "say_words": _words(self.say), "num_end": round(self.num_end, 3),
                 "count_start": round(self.count_start, 3), "arrive": round(self.arrive, 3),
+                "a": round(self.a, 3), "b": round(self.b, 3), "zoom": self.zoom,
+                "sub": self.sub_label, "flag": self.flag,
+                "pair": (self.pair or {}).get("val"),
                 "pan": [round(self.pan_start, 3), round(self.pan_start + self.pan_dur, 3)],
                 "accent": self.accent, "x": self.x}
 
@@ -394,6 +434,15 @@ def plan(beats_data, windows, words):
     for i, (d, (a, b)) in enumerate(zip(beats_data, windows)):
         w = [w for w in words if a - 0.02 <= w["s"] < b]
         beats.append(Beat(i, d, a, b, w, beats[-1] if beats else None))
+    for k, bt in enumerate(beats):
+        bt.pair = None
+        if bt.mode == "rail" and k > 0:
+            pv = beats[k - 1]
+            val = pv.target if pv.target is not None else pv.n
+            val = int(max(0, min(100, val)))
+            bt.pair = {"i": pv.i, "val": val,
+                       "num": label_format(val, pv.num_label) if pv.target is not None else "",
+                       "name": pv.sub_label, "flag": pv.flag}
     # the pan for beat k ends when its line starts; if the gap is tighter than one move, the
     # move shrinks (down to 0.32 s) and the build log says so
     for k, bt in enumerate(beats):
@@ -451,7 +500,7 @@ def camera(beats, t, total):
 
 
 # --------------------------------------------------------------------------- pictograms
-SIZES = (34, 40, 46, 50, 56, 150, 200)     # the only heights a figure is ever drawn at
+SIZES = (22, 26, 30, 34, 40, 46, 50, 56, 150, 200)   # the only heights a figure is drawn at
 
 
 @functools.lru_cache(maxsize=512)
@@ -501,6 +550,195 @@ def put(im, sp, x, y):
     im.paste(crop, (x0, y0), crop)
 
 
+def put_clip(im, sp, x, y, clip):
+    """put(), but nothing may leave `clip` (screen px): the bodies inside a bar are seen only
+    inside the bar."""
+    cx0, cy0, cx1, cy1 = clip
+    x, y = int(round(x)), int(round(y))
+    x0, y0 = max(0, int(cx0), x), max(0, int(cy0), y)
+    x1, y1 = min(im.width, int(cx1), x + sp.width), min(im.height, int(cy1), y + sp.height)
+    if x1 <= x0 or y1 <= y0:
+        return
+    crop = sp.crop((x0 - x, y0 - y, x1 - x, y1 - y))
+    im.paste(crop, (x0, y0), crop)
+
+
+# --------------------------------------------------------------------------- flags
+# A country badge is a disc of the flag drawn from VECTORS in the page's own four tones — ink
+# `#141414`, the one red `#E63946`, one darker grey `#8A8A86`, paper `#FBFBF8`. No image, no
+# emoji, no fifth colour, so the paper gate (n90 <= 2, sat_hi <= 0.03) cannot be moved by it.
+#
+# The tone mapping is fixed so a Grok bot can reason about it: a dark colour (black, navy, blue)
+# is ink; a mid colour (green, gold, orange, light blue) is the grey; red stays red; white is the
+# paper. A code with no recipe gets a neutral globe token, never a wrong flag.
+BADGE_GRAY = (138, 138, 134)   # #8A8A86 — the badge's mid tone, and the country name
+FLAG_D = 56                    # badge diameter in a name row (world px)
+FLAG_REF_D = 30                # badge beside a paired reference value
+FLAG_GAP = 20                  # badge -> name
+_TONE = {"ink": INK, "red": RED, "gray": BADGE_GRAY, "paper": BG}
+
+# horizontal / vertical bands, in the order they are printed, with their real weights
+FLAG_BANDS = {
+    "DE": ("h", [("ink", 1), ("red", 1), ("gray", 1)]),        # black / red / gold
+    "AT": ("h", [("red", 1), ("paper", 1), ("red", 1)]),
+    "NL": ("h", [("red", 1), ("paper", 1), ("ink", 1)]),
+    "RU": ("h", [("paper", 1), ("ink", 1), ("red", 1)]),
+    "HU": ("h", [("red", 1), ("paper", 1), ("gray", 1)]),
+    "BG": ("h", [("paper", 1), ("gray", 1), ("red", 1)]),
+    "ES": ("h", [("red", 1), ("gray", 2), ("red", 1)]),
+    "PL": ("h", [("paper", 1), ("red", 1)]),
+    "ID": ("h", [("red", 1), ("paper", 1)]),
+    "FR": ("v", [("ink", 1), ("paper", 1), ("red", 1)]),
+    "IT": ("v", [("gray", 1), ("paper", 1), ("red", 1)]),
+    "BE": ("v", [("ink", 1), ("gray", 1), ("red", 1)]),
+    "NG": ("v", [("gray", 1), ("paper", 1), ("gray", 1)]),
+    "PE": ("v", [("red", 1), ("paper", 1), ("red", 1)]),
+}
+
+# field, cross, x of the vertical bar, bar width — the Nordic cross
+FLAG_NORDIC = {
+    "DK": ("red", "paper", 0.36, 0.20),
+    "SE": ("ink", "paper", 0.36, 0.20),
+    "FI": ("paper", "ink", 0.36, 0.22),
+}
+
+FLAG_RECIPES = (set(FLAG_BANDS) | set(FLAG_NORDIC) |
+                {"NO", "IS", "CH", "JP", "KR", "CN", "TR", "GB", "US", "CA"})
+
+# a maple leaf, roughly — the shape a 56 px disc can carry
+_LEAF = [(0.500, 0.060), (0.565, 0.240), (0.665, 0.175), (0.645, 0.345), (0.800, 0.310),
+         (0.735, 0.440), (0.885, 0.520), (0.700, 0.600), (0.755, 0.755), (0.575, 0.705),
+         (0.565, 0.900), (0.435, 0.900), (0.425, 0.705), (0.245, 0.755), (0.300, 0.600),
+         (0.115, 0.520), (0.265, 0.440), (0.200, 0.310), (0.355, 0.345), (0.335, 0.175),
+         (0.435, 0.240)]
+
+
+def _star(d, cx, cy, r, fill, points=5, inner=0.40, rot=-90.0):
+    pts = []
+    for k in range(points * 2):
+        a = math.radians(rot + k * 180.0 / points)
+        rr = r if k % 2 == 0 else r * inner
+        pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    d.polygon(pts, fill=fill)
+
+
+def _flag_art(code, S):
+    """The flag itself, drawn into an S x S square; the disc mask is applied afterwards."""
+    im = Image.new("RGB", (S, S), BG)
+    d = ImageDraw.Draw(im)
+    if code is None or code not in FLAG_RECIPES:
+        # no recipe: a neutral globe, so a canvas never shows a country's wrong flag
+        cx = cy = S / 2
+        w = max(2, int(round(S / 40)))
+        for rx in (0.33, 0.18):
+            d.ellipse([cx - rx * S, cy - 0.33 * S, cx + rx * S, cy + 0.33 * S],
+                      outline=BADGE_GRAY, width=w)
+        d.line([(cx - 0.35 * S, cy), (cx + 0.35 * S, cy)], fill=BADGE_GRAY, width=w)
+        return im
+    if code in FLAG_BANDS:
+        axis, bands = FLAG_BANDS[code]
+        tot = float(sum(w for _, w in bands))
+        p0 = 0.0
+        for tone, w in bands:
+            a, b = p0 / tot * S, (p0 + w) / tot * S
+            p0 += w
+            if axis == "h":
+                d.rectangle([0, a, S, b], fill=_TONE[tone])
+            else:
+                d.rectangle([a, 0, b, S], fill=_TONE[tone])
+    elif code in FLAG_NORDIC:
+        field, cross, ox, bw = FLAG_NORDIC[code]
+        d.rectangle([0, 0, S, S], fill=_TONE[field])
+        d.rectangle([(ox - bw / 2) * S, 0, (ox + bw / 2) * S, S], fill=_TONE[cross])
+        d.rectangle([0, (0.5 - bw / 2) * S, S, (0.5 + bw / 2) * S], fill=_TONE[cross])
+    elif code == "NO":
+        d.rectangle([0, 0, S, S], fill=RED)
+        d.rectangle([0.22 * S, 0, 0.50 * S, S], fill=BG)
+        d.rectangle([0, 0.36 * S, S, 0.64 * S], fill=BG)
+        d.rectangle([0.285 * S, 0, 0.435 * S, S], fill=INK)
+        d.rectangle([0, 0.425 * S, S, 0.575 * S], fill=INK)
+    elif code == "IS":
+        d.rectangle([0, 0, S, S], fill=INK)
+        d.rectangle([0.23 * S, 0, 0.53 * S, S], fill=BG)
+        d.rectangle([0, 0.35 * S, S, 0.65 * S], fill=BG)
+        d.rectangle([0.305 * S, 0, 0.455 * S, S], fill=RED)
+        d.rectangle([0, 0.425 * S, S, 0.575 * S], fill=RED)
+    elif code == "CH":
+        d.rectangle([0, 0, S, S], fill=RED)
+        d.rectangle([0.40 * S, 0.19 * S, 0.60 * S, 0.81 * S], fill=BG)
+        d.rectangle([0.19 * S, 0.40 * S, 0.81 * S, 0.60 * S], fill=BG)
+    elif code == "JP":
+        d.ellipse([0.20 * S, 0.20 * S, 0.80 * S, 0.80 * S], fill=RED)
+    elif code == "KR":
+        cx = cy = 0.5 * S
+        r = 0.30 * S
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=RED)
+        d.pieslice([cx - r, cy - r, cx + r, cy + r], 0, 180, fill=INK)      # lower half
+        d.ellipse([cx - r, cy - r / 2, cx, cy + r / 2], fill=INK)           # the S curve
+        d.ellipse([cx, cy - r / 2, cx + r, cy + r / 2], fill=RED)
+        for sx, sy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+            gx, gy = cx + sx * 0.305 * S, cy + sy * 0.305 * S
+            for k in range(3):
+                y0 = gy + (k - 1) * 0.052 * S
+                d.rectangle([gx - 0.10 * S, y0 - 0.008 * S, gx + 0.10 * S, y0 + 0.008 * S], fill=INK)
+    elif code == "CN":
+        d.rectangle([0, 0, S, S], fill=RED)
+        _star(d, 0.30 * S, 0.30 * S, 0.17 * S, BG)
+        for gx, gy in ((0.52, 0.16), (0.60, 0.31), (0.60, 0.47), (0.52, 0.62)):
+            _star(d, gx * S, gy * S, 0.055 * S, BG)
+    elif code == "TR":
+        d.rectangle([0, 0, S, S], fill=RED)
+        d.ellipse([0.12 * S, 0.20 * S, 0.72 * S, 0.80 * S], fill=BG)
+        d.ellipse([0.175 * S, 0.26 * S, 0.665 * S, 0.74 * S], fill=RED)
+        _star(d, 0.755 * S, 0.5 * S, 0.115 * S, BG)
+    elif code == "GB":
+        w = max(2, int(round(0.085 * S)))
+        d.line([(0, 0), (S, S)], fill=INK, width=w)
+        d.line([(S, 0), (0, S)], fill=INK, width=w)
+        d.rectangle([0.33 * S, 0, 0.67 * S, S], fill=BG)
+        d.rectangle([0, 0.33 * S, S, 0.67 * S], fill=BG)
+        d.rectangle([0.405 * S, 0, 0.595 * S, S], fill=RED)
+        d.rectangle([0, 0.405 * S, S, 0.595 * S], fill=RED)
+    elif code == "US":
+        stripes = 7
+        for k in range(0, stripes, 2):
+            d.rectangle([0, k * S / stripes, S, (k + 1) * S / stripes], fill=INK)
+        cw = ch = 0.46 * S
+        d.rectangle([0, 0, cw, ch], fill=BADGE_GRAY)
+        for r in range(3):
+            for c in range(3):
+                cx_, cy_ = cw * (0.20 + 0.30 * c), ch * (0.22 + 0.28 * r)
+                rr = 0.030 * S
+                d.ellipse([cx_ - rr, cy_ - rr, cx_ + rr, cy_ + rr], fill=BG)
+    elif code == "CA":
+        d.rectangle([0, 0, 0.25 * S, S], fill=RED)
+        d.rectangle([0.75 * S, 0, S, S], fill=RED)
+        d.polygon([((0.5 + (px_ - 0.5) * 0.52) * S, (0.5 + (py_ - 0.5) * 0.52) * S)
+                   for px_, py_ in _LEAF], fill=RED)
+    return im
+
+
+@functools.lru_cache(maxsize=384)
+def flag_badge(code, px, air=100):
+    """A round country badge at `px` screen pixels: the flag art clipped to a disc, with a hair
+    of paper and an ink rim so even a paper-field flag reads as a token."""
+    px = max(10, int(px))
+    ss = 4 if px <= 96 else 2
+    S = px * ss
+    art = _flag_art(code, S)
+    R = S / 2.0 - 2.0 * ss
+    mask = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(mask).ellipse([S / 2 - R, S / 2 - R, S / 2 + R, S / 2 + R], fill=255)
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    im.paste(art, (0, 0), mask)
+    ImageDraw.Draw(im).ellipse([S / 2 - R - ss, S / 2 - R - ss, S / 2 + R + ss, S / 2 + R + ss],
+                               outline=INK + (255,), width=max(2, int(round(1.2 * ss))))
+    im = im.resize((px, px), Image.LANCZOS)
+    if air < 100:
+        im.putalpha(im.getchannel("A").point(lambda v: int(v * air / 100)))
+    return im
+
+
 class Cam:
     __slots__ = ("cx", "cy", "z")
 
@@ -530,12 +768,24 @@ class TextBudget:
     def __init__(self, limits=None):
         self.limits = limits or TEXT_LIMITS
         self.frames, self.items, self.worst = 0, [], 0
-        self.overlaps, self.outside = [], []
-        self._cur = []
+        self.overlaps, self.outside, self.hits = [], [], []
+        self.obstacle_n = 0
+        self._cur, self._obs = [], []
 
     def reset(self):
         self.frames, self.items, self.worst = 0, [], 0
-        self.overlaps, self.outside = [], []
+        self.overlaps, self.outside, self.hits = [], [], []
+        self.obstacle_n = 0
+        self._cur, self._obs = [], []
+
+    def begin_frame(self):
+        self._cur, self._obs = [], []
+
+    def obstacle(self, what, box=None, c=None, r=None):
+        """Something DRAWN (a badge disc, a bar column, a crowd of bodies) that no string may
+        sit on. `text_qc` refuses a frame where a label lands on one."""
+        self.obstacle_n += 1
+        self._obs.append({"what": what, "box": box, "c": c, "r": r})
 
     def box(self, xy, s, size, anchor="ls", tracking=0.0, kind="text"):
         f = D.font(F_LABEL if size < 40 else F_TITLE, max(4, int(round(size))))
@@ -574,13 +824,32 @@ class TextBudget:
             if b[0] < 24 or b[2] > W - 24 or b[1] < 40 or b[3] > 1520:
                 self.outside.append({"t": round(t, 2), "why": "outside the safe box", "s": s,
                                      "box": [round(v) for v in b]})
-        self._cur = []
+            for o in self._obs:
+                if _on_graphic(b, o):
+                    self.hits.append({"t": round(t, 2), "s": s, "on": o["what"]})
+        self._cur, self._obs = [], []
 
     def report(self):
-        return {"pass": not self.overlaps and not self.outside and self.worst <= self.limits["max_items"],
+        return {"pass": (not self.overlaps and not self.outside and not self.hits
+                          and self.worst <= self.limits["max_items"]),
                 "frames": self.frames, "max_items_per_frame": self.worst,
-                "items": len(self.items), "overlaps": self.overlaps[:8],
-                "outside": self.outside[:8], "limits": self.limits}
+                "items": len(self.items), "obstacles": self.obstacle_n,
+                "overlaps": self.overlaps[:8], "outside": self.outside[:8],
+                "text_on_graphics": self.hits[:8], "limits": self.limits}
+
+
+def _on_graphic(box, o, pad=3.0):
+    """Does a text box touch a drawn object? Rect vs rect, or rect vs disc (real distance, so a
+    label may sit in the corner of a badge's bounding box without being on it)."""
+    if o.get("box"):
+        return _overlap(box, o["box"], pad)
+    if o.get("c"):
+        cx, cy = o["c"]
+        r = o.get("r") or 0.0
+        nx = min(max(cx, box[0]), box[2])
+        ny = min(max(cy, box[1]), box[3])
+        return math.hypot(cx - nx, cy - ny) < r + pad
+    return False
 
 
 def _overlap(a, b, pad=2.0):
@@ -654,6 +923,203 @@ class Painter:
         if gate:
             TEXT.add(s, TEXT.box((px, py), s, self.cam.L(size), a, tr), t, "label")
 
+    def outline(self, x0, y0, x1, y1, color=INK, width=2.5, alpha=1.0):
+        if alpha <= 0.004:
+            return
+        a = (self.cam.X(x0), self.cam.Y(y0))
+        b = (self.cam.X(x1), self.cam.Y(y1))
+        self.d.rectangle([min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])],
+                         outline=bc(color, alpha), width=max(1, int(round(self.cam.L(width)))))
+
+    def screen_box(self, x0, y0, x1, y1):
+        """A world rectangle as the screen rectangle it becomes under this camera."""
+        return [self.cam.X(x0), self.cam.Y(y0), self.cam.X(x1), self.cam.Y(y1)]
+
+    def glyph(self, px, x, feet, color=INK, alpha=1.0, shape="person", clip=None):
+        """A figure at a fixed SCREEN size — the caller resolves the ladder, so the bodies
+        inside a bar never resize while the camera creeps."""
+        h = max(8, int(round(px)))
+        sp = _person(h, color, max(0, min(100, int(round(alpha * 100)))), shape)
+        sx, sy = self.cam.X(x) - sp.width / 2, self.cam.Y(feet) - sp.height
+        if clip is None:
+            put(self.im, sp, sx, sy)
+        else:
+            put_clip(self.im, sp, sx, sy, clip)
+
+    def badge(self, x, y, code, d=FLAG_D, alpha=1.0, gate=True):
+        """A country badge: a cached disc of the flag at the nearest even pixel size."""
+        if not code or alpha <= 0.02:
+            return
+        px = max(10, int(round(self.cam.L(d) / 2.0)) * 2)
+        sp = flag_badge(str(code).upper(), px, max(0, min(100, int(round(alpha * 100)))))
+        cx, cy = self.cam.X(x), self.cam.Y(y)
+        put(self.im, sp, cx - sp.width / 2, cy - sp.height / 2)
+        if gate:
+            TEXT.obstacle("badge", c=(cx, cy), r=sp.width / 2.0 + 2)
+
+
+def label_row_geom(x, y_base, text, size=SUB_SIZE, flag=None, d=FLAG_D, gap=FLAG_GAP,
+                   track=SUB_TRACK):
+    """Where a name row sits: the measured width of the tracked string, the badge to its left,
+    the row centred on x. The painter and the geometry report both read this, so the numbers in
+    the build log describe the pixels that were drawn."""
+    f = D.font(F_LABEL, max(4, int(round(size))))
+    tw = f.getlength(text) + track * max(0, len(text) - 1)
+    row_w = tw + ((d + gap) if flag else 0.0)
+    left = x - row_w / 2.0
+    g = {"text": text, "size": size, "x": x, "y": y_base, "text_w": round(tw, 1),
+         "row_w": round(row_w, 1), "text_x": left,
+         "row": [left, y_base - size * 0.80, left + row_w, y_base + size * 0.20]}
+    if flag:
+        g["text_x"] = left + d + gap
+        g["badge"] = {"c": [left + d / 2.0, y_base - size * 0.34], "d": d, "code": flag}
+    return g
+
+
+def label_row(p, x, y_base, text, size=SUB_SIZE, color=BADGE_GRAY, alpha=1.0, t=0.0,
+              flag=None, d=FLAG_D, gap=FLAG_GAP, track=SUB_TRACK, gate=True):
+    """Draw a name row — [flag badge] COUNTRY — centred on the station. The badge prints at full
+    strength (it is the country's mark); the name sits at 95 % so it stays under the number."""
+    if alpha <= 0.02:
+        return None
+    g = label_row_geom(x, y_base, text, size, flag, d, gap, track)
+    if flag:
+        p.badge(g["badge"]["c"][0], g["badge"]["c"][1], flag, d, alpha, gate)
+    p.tracked((g["text_x"], y_base), text, size, color, alpha * 0.95, track, "ls", t, gate)
+    return g
+
+
+# --------------------------------------------------------------------------- geometry
+# The layout is declared, not just drawn: `layout_check` proves each station fits (before a
+# frame is rendered) and `station_geometry` describes the exact boxes on screen, so the encoded
+# mp4 can be checked against numbers instead of against an eye.
+def _scr(box, cam):
+    x0, y0, x1, y1 = box
+    return [round(cam.X(x0), 1), round(cam.Y(y0), 1), round(cam.X(x1), 1), round(cam.Y(y1), 1)]
+
+
+def _text_scr(x, y_base, s, size, cam, anchor="ms", kind="number"):
+    return [round(v, 1) for v in TEXT.box((cam.X(x), cam.Y(y_base)), s, cam.L(size), anchor,
+                                          0.0, kind)]
+
+
+def station_geometry(bt, cam, t):
+    """Where this station is on screen at time t — the numbers the verification tool measures."""
+    out = {"i": bt.i, "mode": bt.mode, "n": bt.n, "x": bt.x,
+           "cam": [round(cam.cx, 1), round(cam.z, 4)], "t": round(t, 3)}
+    if bt.sub_label:
+        g = label_row_geom(bt.x, LABEL_Y_RAIL if bt.mode == "rail" else LABEL_Y,
+                           bt.sub_label, SUB_SIZE, bt.flag)
+        out["label"] = {"text": bt.sub_label, "box": _scr(g["row"], cam),
+                        "size_px": round(cam.L(SUB_SIZE), 2),
+                        "text_box": _scr([g["text_x"], g["row"][1],
+                                          g["text_x"] + g["text_w"], g["row"][3]], cam)}
+        if bt.flag:
+            b = g["badge"]
+            out["badge"] = {"code": bt.flag, "c": [round(cam.X(b["c"][0]), 1),
+                                                    round(cam.Y(b["c"][1]), 1)],
+                            "r": round(cam.L(b["d"]) / 2.0, 1)}
+    if bt.mode == "morph":
+        cells = field_layout(bt.n, bt.x)
+        out["crowd"] = _scr([min(c["x"] for c in cells) - 22,
+                             min(c["feet"] - c["h"] for c in cells) - 8,
+                             max(c["x"] for c in cells) + 22,
+                             max(c["feet"] for c in cells) + 8], cam)
+        out["number"] = _text_scr(bt.x, 680, bt.num_label, 190, cam)
+        out["number_size"] = round(cam.L(190), 1)
+    else:
+        h_fin = rail_bar_h(bt.n)
+        out["number"] = _text_scr(bt.x, 792, bt.num_label, 186, cam)
+        out["number_size"] = round(cam.L(186), 1)
+        out["live"] = {"val": bt.n, "box": _scr([bt.x - BAR_W / 2, BAR_BASE - h_fin,
+                                                  bt.x + BAR_W / 2, BAR_BASE], cam),
+                       "top_px": round(cam.Y(BAR_BASE - h_fin), 1),
+                       "bottom_px": round(cam.Y(BAR_BASE), 1),
+                       "fill_px": round(cam.Y(BAR_BASE - h_fin * min(1.0, bt.count_at(t) /
+                                                                   max(1e-6, float(bt.v_end or 1)))), 1),
+                       "edge_px": round(cam.L(BAR_EDGE), 2)}
+        if bt.pair:
+            rh = rail_bar_h(bt.pair["val"])
+            out["ref"] = {"val": bt.pair["val"], "num": bt.pair.get("num"),
+                          "box": _scr([bt.x - BAR_PITCH - BAR_W / 2, BAR_BASE - rh,
+                                       bt.x - BAR_PITCH + BAR_W / 2, BAR_BASE], cam),
+                          "top_px": round(cam.Y(BAR_BASE - rh), 1),
+                          "bottom_px": round(cam.Y(BAR_BASE), 1)}
+            if bt.pair.get("num"):
+                pg = label_row_geom(bt.x - BAR_PITCH, PAIR_Y, bt.pair["num"], 30,
+                                    bt.pair.get("flag"), FLAG_REF_D, 12, 4)
+                out["ref_label"] = {
+                    "text": bt.pair["num"], "box": _scr(pg["row"], cam),
+                    "text_box": _scr([pg["text_x"], pg["row"][1], pg["text_x"] + pg["text_w"],
+                                      pg["row"][3]], cam),
+                    "size_px": round(cam.L(30), 2)}
+                if pg.get("badge"):
+                    b = pg["badge"]
+                    out["ref_badge"] = {"code": b["code"],
+                                        "c": [round(cam.X(b["c"][0]), 1), round(cam.Y(b["c"][1]), 1)],
+                                        "r": round(cam.L(b["d"]) / 2.0, 1)}
+    return out
+
+
+def layout_check(beats):
+    """Pure geometry: does every station fit the page at zoom 1 (the tightest case)?"""
+    rows, bad = [], []
+    for bt in beats:
+        x = W / 2.0        # the station as the camera frames it (world x does not matter)
+        r = {"i": bt.i, "mode": bt.mode}
+        if bt.sub_label:
+            g = label_row_geom(x, LABEL_Y_RAIL if bt.mode == "rail" else LABEL_Y,
+                               bt.sub_label, SUB_SIZE, bt.flag)
+            r["label"] = g["text"]
+            r["label_w"] = round(g["row_w"], 1)
+            r["label_x"] = [round(g["row"][0]), round(g["row"][2])]
+            r["label_y"] = [round(g["row"][1]), round(g["row"][3])]
+            if g["row"][0] < 24 or g["row"][2] > W - 24:
+                bad.append([bt.i, "name row outside the safe box"])
+            if g["row_w"] > 900:
+                bad.append([bt.i, f"name row {g['row_w']:.0f} px is too wide"])
+            if bt.flag:
+                b = g["badge"]
+                r["badge"] = {"code": b["code"], "d": b["d"],
+                              "box": [round(b["c"][0] - b["d"] / 2), round(b["c"][1] - b["d"] / 2),
+                                      round(b["c"][0] + b["d"] / 2), round(b["c"][1] + b["d"] / 2)]}
+                if b["c"][0] - b["d"] / 2 < 24 or b["c"][0] + b["d"] / 2 > W - 24:
+                    bad.append([bt.i, "badge outside the safe box"])
+                if b["c"][0] + b["d"] / 2 > g["text_x"] - 1:
+                    bad.append([bt.i, "badge touches its own name"])
+        if bt.mode == "morph":
+            cells = field_layout(bt.n, x)
+            ctop = min(c["feet"] - c["h"] for c in cells)
+            cbot = max(c["feet"] for c in cells)
+            r["crowd"] = [ctop, cbot]
+            if ctop < LABEL_BOTTOM + 2:
+                bad.append([bt.i, f"crowd top {ctop} is inside the name row"])
+            if cbot > CAP_BOTTOM - 40:
+                bad.append([bt.i, f"crowd bottom {cbot} runs into the captions"])
+            nb = TEXT.box((x, 680), bt.num_label, 190, "ms", 0.0, "number")
+            r["number"] = [round(v) for v in nb]
+            if nb[3] > ctop - 6:
+                bad.append([bt.i, "number sits on the crowd"])
+        else:
+            r["bars"] = [x - (BAR_PITCH if bt.pair else 0) - BAR_W / 2, BAR_TOP,
+                         x + BAR_W / 2, BAR_BASE]
+            if r["bars"][0] < 24 or r["bars"][2] > W - 24:
+                bad.append([bt.i, "bar group outside the safe box"])
+            nb = TEXT.box((x, 792), bt.num_label, 186, "ms", 0.0, "number")
+            r["number"] = [round(v) for v in nb]
+            if nb[3] > BAR_TOP - 4:
+                bad.append([bt.i, "number sits on the 100 % line"])
+            if bt.pair and bt.pair.get("num"):
+                pg = label_row_geom(x - BAR_PITCH, PAIR_Y, bt.pair["num"], 30,
+                                    bt.pair.get("flag"), FLAG_REF_D, 12, 4)
+                r["ref_label"] = [round(pg["row"][0]), round(pg["row"][2])]
+                if pg["row"][1] < RAIL_Y + 6:
+                    bad.append([bt.i, "reference label sits on the spine"])
+                if pg["row"][2] > W - 24 or pg["row"][0] < 24:
+                    bad.append([bt.i, "reference label outside the safe box"])
+        rows.append(r)
+    return {"pass": not bad, "fails": bad[:12], "stations": rows}
+
 
 # --------------------------------------------------------------------------- layouts
 def field_layout(n, x):
@@ -669,7 +1135,7 @@ def field_layout(n, x):
         pitch = 92
     rows = int(math.ceil(n / cols))
     row_pitch = min(78, 594 / max(1, rows - 1)) if rows > 1 else 0
-    top = 840
+    top = max(840, LABEL_BOTTOM + 10 + h)      # the crowd never reaches into the name row
     left = x - (cols - 1) * pitch / 2
     return [{"x": left + (i % cols) * pitch, "feet": top + (i // cols) * row_pitch, "h": h}
             for i in range(n)]
@@ -722,68 +1188,100 @@ def _draw_morph(p, bt, t, alpha, cur, gate):
         else:
             col = GRAY                 # not (yet) counted: a light body, never a hairline
         p.fig(c["h"], fx, fy, col, air, bt.shape)
+    if gate:
+        TEXT.obstacle("crowd", box=p.screen_box(min(c["x"] for c in cells) - 22,
+                                                min(c["feet"] - c["h"] for c in cells) - 8,
+                                                max(c["x"] for c in cells) + 22,
+                                                max(c["feet"] for c in cells) + 8))
     # headline number, counting up to the word that says it
     if bt.target is not None:
         txt = label_format(int(round(v)), bt.num_label)
-        shown = True
     else:
-        txt, shown = bt.num_label, True
+        txt = bt.num_label
     num_a = alpha * ramp(t, bt.arrive, bt.arrive + 0.22)
     col = RED if bt.accent == "headline" else INK
-    if shown:
-        p.text((x, 680), txt, 190, col, "ms", num_a, t, "number", gate)
+    p.text((x, 680), txt, 190, col, "ms", num_a, t, "number", gate)
     if bt.sub_label:
-        p.tracked((x, 750), bt.sub_label, 25, GRAY, alpha * 0.95, 9, "ms", t, gate)
+        label_row(p, x, LABEL_Y, bt.sub_label, SUB_SIZE, BADGE_GRAY, alpha, t,
+                  flag=bt.flag, gate=gate)
 
 
 def _draw_rail(p, bt, t, alpha, cur, gate):
+    """One station: a PAIRED column, not a lone post. The station before it stands beside it in
+    quiet grey so the two heights are read against each other, and this station's own column is
+    a thin border with a grid of bodies rising inside it — the same crowd the morph beats count,
+    now counted as a level."""
     x = bt.x
+    cam = p.cam
     t_in = (bt.pan_start + 0.45 * bt.pan_dur) if bt.i else -0.9
     u_in = spring((t - t_in) / MOTION["enter"])
     v = bt.count_at(t)
     h_final = rail_bar_h(bt.n)
-    # the bar's height follows the count — a rectangle grows, nothing is stretched
     bar_h = h_final
     if bt.v_end:
         bar_h = max(2.0, h_final * (v / float(bt.v_end)))
     accent = bt.accent
     head_col = RED if accent == "headline" else INK
     node_col = INK if accent == "headline" else RED
-    # the node closes onto the spine in 0.40 s, no bounce
+    # the node closes onto the spine in 0.40 s, no bounce; the ping leaves it before the bars are
+    # laid down, so the ring never draws over a label
     disc_r = 13 * u_in
     if disc_r > 0.5:
         p.disc(x, RAIL_Y, disc_r, node_col, alpha)
         p.ring(x, RAIL_Y, disc_r + 15 * u_in, node_col, 3, alpha * 0.85)
-    # the track: the whole 100 % stays on screen even when the value is 4, so the frame always
-    # carries its own scale; the value is the solid column inside it
-    p.rect(x - 48, RAIL_Y - 12 - RAIL_MAX_H, x + 48, RAIL_Y - 14, TRACK, alpha * u_in)
-    p.line((x - 64, RAIL_Y - 12 - RAIL_MAX_H), (x + 64, RAIL_Y - 12 - RAIL_MAX_H), GRAY, 3,
-           alpha * u_in)
-    if bar_h > 3:
-        p.rect(x - 48, RAIL_Y - 14 - bar_h, x + 48, RAIL_Y - 14, node_col, alpha)
     ping = (t - (bt.num_end + 0.18)) / 0.55
     if 0 < ping < 1:
-        p.ring(x, RAIL_Y, 26 + 92 * ease_out(ping), GRAY, 2, alpha * 0.45 * (1 - ping))
-    # mini icons sprouting beside the bar top — the rail's own 'more of them' signal
-    icons = min(4, max(1, int(round(bt.n / 25.0))))
-    top_y = RAIL_Y - 12 - h_final
-    for k in range(icons):
-        ti = bt.count_start + (bt.num_end - bt.count_start) * (0.30 + 0.16 * k)
-        if cur and t < ti:
-            continue
-        a = alpha * (1.0 if not cur else ramp(t, ti, ti + MOTION["icon"]))
-        p.fig(44, x + (-26 if k % 2 == 0 else 26), top_y - 6 - (k // 2) * 48, INK, a, bt.shape)
+        p.ring(x, RAIL_Y, 26 + 44 * ease_out(ping), GRAY, 2, alpha * 0.42 * (1 - ping))
+
+    live_l, live_r = x - BAR_W / 2.0, x + BAR_W / 2.0
+    group_l = live_l
+    pair = bt.pair
+    a_pair = alpha * ramp(t, bt.arrive - 0.10, bt.arrive + 0.40) if pair else 0.0
+    if pair is not None:
+        # the station before this one, as a quiet grey column on the same 0-100 scale
+        ref_l, ref_r = live_l - BAR_PITCH, live_r - BAR_PITCH
+        group_l = ref_l
+        ref_h = rail_bar_h(pair["val"])
+        p.rect(ref_l, BAR_TOP, ref_r, BAR_BASE, TRACK, alpha * u_in)
+        if a_pair > 0.02:
+            p.rect(ref_l, BAR_BASE - ref_h, ref_r, BAR_BASE, GRAY, a_pair * 0.40)
+            p.outline(ref_l, BAR_BASE - ref_h, ref_r, BAR_BASE, GRAY, 2.0, a_pair * 0.85)
+            for k in range(3):          # the level runs across the gap: compare these two
+                gx = ref_r + 4 + k * 9
+                p.line((gx, BAR_BASE - ref_h), (gx + 5, BAR_BASE - ref_h), GRAY, 1.8,
+                       a_pair * 0.7)
+    # this station's column: its 100 % track, a thin border, and the crowd inside it
+    p.rect(live_l, BAR_TOP, live_r, BAR_BASE, TRACK, alpha * u_in)
+    # the 100 % line both columns are measured against: one rule across the pair
+    p.line((group_l - 4, BAR_TOP), (live_r + 4, BAR_TOP), GRAY, 2.5, alpha * u_in * 0.8)
+    top = BAR_BASE - max(0.0, bar_h)
+    if gate:
+        TEXT.obstacle("bars", box=p.screen_box(group_l - 3, BAR_TOP - 3, live_r + 3, BAR_BASE + 3))
+    if bar_h > 2 * BAR_EDGE:
+        clip = (cam.X(live_l + BAR_EDGE), cam.Y(top + BAR_EDGE),
+                cam.X(live_r - BAR_EDGE), cam.Y(BAR_BASE - BAR_EDGE))
+        sp_h = _snap_size(ICON_H * bt.zoom)
+        for k in range(12):
+            feet_y = BAR_BASE - 6 - k * ICON_ROW
+            if feet_y <= top + BAR_EDGE + 1:
+                break
+            for c in range(ICON_COLS):
+                gx = x + (c - (ICON_COLS - 1) / 2.0) * ICON_COL
+                p.glyph(sp_h, gx, feet_y, node_col, alpha, bt.shape, clip)
+        p.outline(live_l, top, live_r, BAR_BASE, INK, BAR_EDGE, alpha)
     # headline number on one line across every node, so the ladder reads as a ladder
     if bt.target is not None:
         txt = label_format(int(round(v)), bt.num_label)
-        shown = True
     else:
-        txt, shown = bt.num_label, True
-    a_num = alpha * ramp(t, bt.arrive, bt.arrive + 0.22)
-    if shown:
-        p.text((x, 796), txt, 186, head_col, "ms", a_num, t, "number", gate)
+        txt = bt.num_label
+    p.text((x, 792), txt, 186, head_col, "ms", alpha * ramp(t, bt.arrive, bt.arrive + 0.22),
+           t, "number", gate)
+    if pair is not None and pair.get("num"):
+        label_row(p, x - BAR_PITCH, PAIR_Y, pair["num"], 30, GRAY, a_pair * 0.95, t,
+                  flag=pair.get("flag"), d=FLAG_REF_D, gap=12, track=4, gate=gate)
     if bt.sub_label:
-        p.tracked((x, RAIL_Y + 64), bt.sub_label, 25, GRAY, alpha * 0.95, 9, "ms", t, gate)
+        label_row(p, x, LABEL_Y_RAIL, bt.sub_label, SUB_SIZE, BADGE_GRAY, alpha, t,
+                  flag=bt.flag, gate=gate)
 
 
 # --------------------------------------------------------------------------- overlay
@@ -840,7 +1338,7 @@ class Renderer:
     def frame(self, t):
         im = self.paper.copy()
         cam = Cam(*camera(self.beats, t, self.total))
-        TEXT._cur = []
+        TEXT.begin_frame()
         cur = current_beat(self.beats, t)
         draw_spine(im, cam, self.beats, t, self.total)
         for bt in self.beats:
@@ -997,6 +1495,9 @@ def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5,
     beats = plan(beats0, windows, words)
     log["warnings"].extend(plan_notes(beats))
     log["beats"] = [bt.as_dict() for bt in beats]
+    log["layout_qc"] = layout_check(beats)
+    if not log["layout_qc"]["pass"]:
+        log["warnings"].append(f"layout_qc: {log['layout_qc']['fails']}")
     log["script_words"] = sum(_words(bt.say) for bt in beats)
     dr = tuple(story.get("dur_range") or (STANDARD["min"], STANDARD["max"]))
     log["dur_range"] = list(dr)
@@ -1031,6 +1532,21 @@ def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5,
     log["text_qc"] = r.text_qc
     log["motion_qc"] = r.motion_qc
 
+    # what the frames must carry, at two declared times per station: the verification tool
+    # measures the encoded file against these numbers instead of against an eye
+    geo = []
+    for k, bt in enumerate(beats):
+        nxt = beats[k + 1] if k + 1 < len(beats) else None
+        t2 = bt.num_end + 0.45
+        if nxt is not None:
+            t2 = min(t2, nxt.pan_start - 0.05)
+        t2 = max(t2, bt.arrive + 0.30)
+        t1 = bt.arrive + 0.35 * (bt.b - max(bt.arrive, 0.0))
+        for tt in (round(t1, 2), round(t2, 2)):
+            cam = Cam(*camera(beats, tt, total))
+            geo.append(station_geometry(bt, cam, tt))
+    log["geometry"] = geo
+
     # 6. gates
     t = time.time()
     q = amp_qa.run(mp4, dur_range=dr, caption_report=log["caption_report"])
@@ -1041,6 +1557,7 @@ def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5,
     log["style_gate"] = style_gate(mp4, total)
     log["opening_gate"] = opening_gate(mp4)
     log["pass"] = bool(log["qa"]["pass"] and log["style_gate"]["pass"] and log["opening_gate"]["pass"]
+                       and log["layout_qc"]["pass"]
                        and (log["text_qc"] or {}).get("pass") and (r.motion_qc or {}).get("pass"))
     log["steps"]["gates"] = round(time.time() - t, 2)
 
