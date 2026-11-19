@@ -11,6 +11,7 @@
 | `amp/visuals.py` | `Renderer(sb, windows, words).frames(total)` → RGB bytes | storyboard + timings → frames (`title`, `flow`, `stats`, `route`, `timeline`, `cause_effect`, **`footage`**, **`still`**); items reveal on cue words; optional `key` overlay | Pillow | frame inspection |
 | `amp/render.py` | `encode(frames, wav, ass, af, out) -> n_frames` | frames+audio+ASS → mp4 | ffmpeg (libx264, aac, libass) | ffprobe |
 | `amp/qa.py` | `run(mp4, dur_range, lufs, caption_report) -> report` | mp4 → checks + pass | ffmpeg/ffprobe | E2E |
+| `nfmt/morph_rail.py` | `python3 -m nfmt.morph_rail story.json` → mp4; `validate_story(s)`; `plan(beats, windows, words)` | one story JSON (say + mode/n/highlight/num_label/sub_label/zoom) → 35-45 s 1080×1920 mp4 + `build_log.json` | `nfmt.engine` (edge-tts WordBoundary), `amp.audio`, `amp.sfx`, `amp.qa`, `nfmt.style_qc` | `tests/test_morph_rail.py` |
 | `amp/run.py` | CLI `python3 -m amp.run SB [--out --min --max]` | storyboard → mp4 + render_log.json; exit 2 on QA fail | all above | E2E |
 
 ## Scene type schemas (visual.*)

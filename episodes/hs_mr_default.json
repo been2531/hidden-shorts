@@ -1,0 +1,119 @@
+{
+ "version": 1,
+ "id": "default_effect",
+ "out_name": "hs_morph_rail_pilot.mp4",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "rate": "+8%",
+ "dur_range": [
+  35.0,
+  45.0
+ ],
+ "pads": {
+  "lead": 0.34,
+  "gap": 0.44,
+  "tail": 1.0
+ },
+ "encode": {
+  "crf": 18,
+  "preset": "medium",
+  "noise": 0.85
+ },
+ "title": [
+  "The Default",
+  "Effect"
+ ],
+ "cite": "JOHNSON & GOLDSTEIN, 2003",
+ "research_checked": "2026-11-19",
+ "research_sources": [
+  {
+   "id": "science-2003",
+   "publisher": "Science 302(5649) 1338-1339 — Johnson & Goldstein, 'Do Defaults Save Lives?'",
+   "date": "2003-11-21",
+   "url": "https://www.science.org/doi/10.1126/science.1091721",
+   "fact": "Effective consent to be an organ donor, by country: opt-in — Denmark 4.25%, the Netherlands 27.5%, United Kingdom 17.17%, Germany 12%; presumed consent (opt-out) — Austria 99.98%, Belgium 98%, France 99.91%, Hungary 99.97%, Poland 99.5%, Portugal 99.64%, Sweden 85.9%."
+  },
+  {
+   "id": "goldstein-pdf",
+   "publisher": "Author's copy of the same paper (dangoldstein.com)",
+   "date": "2003-11-21",
+   "url": "https://www.dangoldstein.com/papers/DefaultsScience.pdf",
+   "fact": "Since 1995 more than 45,000 people in the United States have died waiting for a suitable donor organ; 85% of Americans approve of donation, less than half have decided, 28% have signed a donor card. In their online experiment (n=161), consent was 42% opt-in, 82% opt-out, 79% neutral."
+  }
+ ],
+ "angles": [
+  "consent rate by country",
+  "the controlled experiment",
+  "approval versus action"
+ ],
+ "source_note": "Every number on the canvas is read from Johnson & Goldstein 2003: 12% (Germany, opt-in), 99% (Austria, 99.98%, opt-out), 4% (Denmark, 4.25%), 86% (Sweden, 85.9%), 82% (opt-out condition of the 161-person online experiment, where opt-in was 42%), 28% (Americans who had signed a donor card while 85% approved). 99% is the paper's 99.98% rounded down so the canvas never overstates; 86% is 85.9% rounded the same way.",
+ "beats": [
+  {
+   "say": "In Germany, twelve in a hundred sign up to donate their organs after they die.",
+   "mode": "morph",
+   "shape": "person",
+   "n": 100,
+   "highlight": 12,
+   "num_label": "12%",
+   "sub_label": "GERMANY",
+   "zoom": 1.02
+  },
+  {
+   "say": "In Austria, ninety nine in a hundred are donors, and most of them never signed a single thing.",
+   "mode": "morph",
+   "shape": "person",
+   "n": 100,
+   "highlight": 99,
+   "num_label": "99%",
+   "sub_label": "AUSTRIA",
+   "zoom": 1.03
+  },
+  {
+   "say": "In Denmark, four in a hundred say yes, because the form asks them first and they leave it blank.",
+   "mode": "rail",
+   "shape": "person",
+   "n": 4,
+   "num_label": "4%",
+   "sub_label": "DENMARK",
+   "zoom": 1.0
+  },
+  {
+   "say": "In Sweden, eighty six in a hundred stay in, because the form answers for them instead.",
+   "mode": "rail",
+   "shape": "person",
+   "n": 86,
+   "num_label": "86%",
+   "sub_label": "SWEDEN",
+   "zoom": 1.02
+  },
+  {
+   "say": "In one lab, forty two in a hundred said yes when the form asked them to sign.",
+   "mode": "morph",
+   "shape": "person",
+   "n": 100,
+   "highlight": 42,
+   "num_label": "42%",
+   "sub_label": "OPT IN",
+   "zoom": 1.02
+  },
+  {
+   "say": "Asked the other way around, with the box already ticked, eighty two in a hundred did.",
+   "mode": "morph",
+   "shape": "person",
+   "n": 100,
+   "highlight": 82,
+   "num_label": "82%",
+   "sub_label": "OPT OUT",
+   "zoom": 1.03
+  },
+  {
+   "say": "In America, twenty eight in a hundred sign a donor card, though eighty five percent say they approve of it.",
+   "mode": "morph",
+   "shape": "person",
+   "n": 100,
+   "highlight": 28,
+   "num_label": "28%",
+   "sub_label": "SIGNED A CARD",
+   "zoom": 1.04
+  }
+ ]
+}
