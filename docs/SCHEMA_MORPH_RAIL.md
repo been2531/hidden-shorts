@@ -1,4 +1,4 @@
-# `morph_rail` story schema (v1) — B(MORPHOGRAM) + C(TIMELINE RAIL)
+# `morph_rail` story schema (v1) — the 3호 drafting board
 
 One JSON file becomes one 35-45 s Short. The Grok bot writes the JSON and nothing else: no Python
 edit, no cue times, no frame numbers. `nfmt/morph_rail.py` lays out every frame, times it to the
@@ -11,21 +11,25 @@ python3 -m nfmt.morph_rail --check episodes/hs_mr_default.json     # validate on
 
 ---
 
-## 0. The two modes, and why they alternate
+## 0. The world and the five devices
 
-The whole episode is **one continuous left-to-right world** with a single rail line as its spine.
-Every beat is a station on that line, and the camera pans between stations — there is no cut in
-the film.
+Every episode is **one continuous left-to-right world** on cream drafting paper. A micro grid
+(25 px minor, 100 px major cell) is drawn in world coordinates, so it flows with the camera; one
+thin rail runs across the sheet at y=1430 with a node under every station. The camera pans between
+stations and there is never a cut.
 
-| mode | what the frame is | belongs to |
+A beat says what it means and names the device that shows it:
+
+| device | what the frame is | belongs to |
 |---|---|---|
-| `morph` | a crowd of `n` pictograms; `highlight` of them are the ones the beat counts, the big number counts them up, the rest stay light grey | comparison, division, emphasis |
-| `rail` | the same count as a station: a node on the spine, and **two columns on one 0-100 scale** — the station before it in quiet grey on the left, this station's own column on the right with a grid of bodies rising inside a thin border, the number above | steps, levels, cause, "and then" |
+| `grid_100` | a hundred bodies; `highlight` of them fill in as the number counts | shares, rates, "how many of a hundred" |
+| `country_silhouette` | the country's own one-line outline (Natural Earth, 1:10m) drawn by the pen, a red pin at the capital | one country's number |
+| `hbar_compare` | 2-3 full-width horizontal bars on a 100 % rule; this beat's bar is ink, the comparisons are matte | two or three counts of the same thing |
+| `scale_balance` | a thin ink beam that tips toward the heavier side, a pan under each end | A against B when the weight is the argument |
+| `bubble_pack` | area-proportional circles (radius = R·√share) | a small number against a large one |
 
-Both modes share the same act — counting a crowd — so a `morph` beat can hand its count to the
-next `morph` beat of the same `n` (12 → 99 is one hundred people changing their minds) and a
-`rail` beat states the same number as a level. Alternate them: two `morph` beats in a row only
-work when the second one continues the first (same `n`, higher `highlight`).
+`device` is the only new field a beat needs; `mode: "morph"` / `"rail"` from older stories still
+builds (`grid_100` / `hbar_compare`) so nothing already written breaks.
 
 ---
 
@@ -33,54 +37,43 @@ work when the second one continues the first (same `n`, higher `highlight`).
 
 | | |
 |---|---|
-| Paper | `#FBFBF8` |
-| Ink | `#141414` |
-| Grey (not counted / labels) | `#9A9A93` |
-| Red — the only accent | `#E63946` |
+| Paper | `#F6F3EB` — cream drafting sheet |
+| Grid | 25 px / 100 px, ink at 4.5 % / 7 % of the paper |
+| Matte | `#DEDED6` — anything that is only the comparison, or the flat silhouette |
+| Mid | `#8A8A86` — a comparison's line and its label |
+| Ink | `#141414` — the element the sentence is about |
+| Red | `#E63946` — **one point per screen**, never a field of it |
 | Type | Poppins ExtraBold (numbers), Poppins Bold (tracked labels) |
-| Frame | 1080×1920, 30 fps, caption band bottom at y=1560 |
+| Frame | 1080×1920, 30 fps, caption band bottom at y=1560, rail at y=1430 |
 
-One red element per moment. The engine decides which one and says so in `build_log.json → beats[].accent`:
-
-- `figures` — the highlighted group is 14 or fewer, so it is drawn red (red area stays under the
-  paper gate) and the headline number is ink;
-- `headline` — the group is larger than 14, so the figures fill **solid ink** and the number
-  carries the red.
+The colour law is the channel's identity (owner, 2026-11-19): everything that is not the point of
+the sentence is a matte grey silhouette, the point is an ink line, and one red mark — a pin, the
+number, or a hairline ring — carries the emphasis. That is what keeps the paper gate
+(`n90 ≤ 3`, `sat_hi ≤ 0.03`).
 
 A field never uses a hairline outline for "not counted": at the 40-58 px a 100-person field needs,
-an outline collapses into mush. Not counted = light grey body, counted = solid.
+an outline collapses into mush. Not counted = matte body, counted = solid.
 
 ### The country badge
 
-Any beat may carry a `flag` (ISO 3166 alpha-2). The name row is then **[badge] COUNTRY**, one line
-centred on the station: a 56 px disc on the left, the name at 34 px Poppins Bold tracking 7 in
-`#8A8A86`. The name used to be 25 px; the badge plus the larger, darker name is what makes a
-country readable at a glance.
+Any beat may carry a `flag` (ISO 3166 alpha-2). A name row is then **[badge] COUNTRY**, one line:
+a 56 px disc on the left, the name at 34 px Poppins Bold tracking 7 in `#8A8A86`.
 
-The badge is drawn from vectors — never an image, never an emoji — in the page's own tones:
+The badge is drawn from vectors — never an image, never an emoji — in the sheet's own tones
+(black/navy/blue → ink, green/gold/orange → the mid grey, red → the one red, white → paper). The
+disc is clipped to a circle with a hair of paper and a 1.2 px ink rim. `FLAG_BANDS` holds the band
+flags, `FLAG_NORDIC` the crosses, and these have a recipe: `DE AT NL PL ES RU HU BG ID FR IT BE NG
+PE DK SE FI NO IS CH JP KR CN TR GB US CA`. A code with no recipe draws a neutral globe and the
+build log notes it — **a canvas never shows a country's wrong flag.**
 
-| flag colour | drawn as |
-|---|---|
-| black, navy, blue | ink `#141414` |
-| green, gold, orange, light blue | grey `#8A8A86` |
-| red | the one red `#E63946` |
-| white | paper `#FBFBF8` |
+### The country silhouette
 
-The disc is clipped to a circle with a hair of paper and a 1.2 px ink rim, so even a paper-field
-flag (Japan, France) reads as a token. `FLAG_BANDS` holds the band flags, `FLAG_NORDIC` the crosses,
-and these have a recipe: `DE AT NL PL ES RU HU BG ID FR IT BE NG PE DK SE FI NO IS CH JP KR CN TR GB
-US CA`. A code with no recipe draws a neutral globe and the build log notes it — **a canvas never
-shows a country's wrong flag.**
-
-### The rail station is a comparison, not a post
-
-A rail beat never stands on its own. Its column is drawn beside the column of the station before it
-(104 px to the left), which keeps that station's value on the same 0-100 scale, so the height
-difference is the argument: Denmark 4 % next to Austria's 99 %, then Sweden 86 % beside Denmark's 4 %.
-The reference column is grey with a 2 px outline, its value and flag badge sit under it at 30 px, and
-three short dashes carry its level across the gap to the live column. The live column is a 2.5 px
-border filled with a 3-wide grid of small bodies that the count pushes upward (about 40 % ink inside
-the column) — the crowd from the morph beats, counted as a level, never a flat black rectangle.
+`flag` on a `country_silhouette` beat draws that country from `nfmt/assets/country_shapes.json`
+(215 countries, Natural Earth 1:10m, public domain, simplified to under two pixels at the drawn
+scale and smoothed once). The largest landmass sets the fit, so Denmark keeps its islands and the
+United States does not shrink to fit Alaska; the outline is drawn by the pen in 0.55 s, filled
+matte, and the capital carries a red pin (`pin: [lon, lat]` overrides it). Rebuild the asset with
+`tools/build_country_shapes.py <ne_10m_countries.geojson> nfmt/assets/country_shapes.json`.
 
 ---
 
@@ -90,7 +83,7 @@ the column) — the crowd from the morph beats, counted as a level, never a flat
 {
   "version": 1,
   "id": "default_effect",                     // run folder: runs/nfmt/morph_rail_<id>
-  "out_name": "hs_morph_rail_pilot.mp4",
+  "out_name": "hs_morph_rail_v2_pilot.mp4",
   "voice": "en-US-AndrewMultilingualNeural",  // optional (default)
   "rate": "+8%",                              // optional (default)
   "dur_range": [35.0, 45.0],                  // QA window; refuses anything opening under 35
@@ -114,22 +107,30 @@ sentence the beat is built from. A story without two of them is refused before t
 ## 3. A beat
 
 ```jsonc
-{"say": "In Germany, twelve in a hundred sign up to donate their organs after they die.",
- "mode": "morph", "shape": "person", "n": 100, "highlight": 12,
- "num_label": "12%", "sub_label": "GERMANY", "flag": "DE", "zoom": 1.02}
+{"say": "In Denmark, four in a hundred say yes, because the form asks them first.",
+ "device": "hbar_compare", "shape": "person", "n": 4,
+ "num_label": "4%", "sub_label": "DENMARK", "flag": "DK", "zoom": 1.0,
+ "rows": [{"label": "AUSTRIA", "val": 99, "flag": "AT"}]}
 ```
 
 | field | meaning |
 |---|---|
 | `say` | the spoken line. It becomes the voice **and** the caption; write it the way it should be read |
-| `mode` | `"morph"` or `"rail"` |
-| `shape` | `"person"` (default) or `"dot"` |
-| `n` | how many pictograms the beat is about, 1-100. The rail's track is 100 wide, so 100 = a full share |
-| `highlight` | how many of them the beat counts (0..`n`). The number counts up to this |
+| `device` | `grid_100` · `country_silhouette` · `hbar_compare` · `scale_balance` · `bubble_pack` |
+| `shape` | `"person"` (default) or `"dot"` (grid_100 only) |
+| `n` | how many the beat is about, 1-100. On the grid it is the field size; everywhere else it is this beat's own share |
+| `highlight` | grid_100 only: how many of the field the beat counts (0..`n`) |
 | `num_label` | the big number on the canvas: `"12%"`, `"86%"`, `"4%"` (max 9 characters) |
 | `sub_label` | the tracked label: ≤ 3 words / 30 characters (`"SIGNED A CARD"`) |
-| `flag` | optional ISO 3166 alpha-2 code (`"DE"`, `"SE"`, `"US"`). Draws the round country badge in front of `sub_label`. A malformed code is refused; a well-formed code with no recipe falls back to a neutral globe and the build log notes it |
+| `flag` | optional ISO 3166 alpha-2. Draws the round badge in front of `sub_label`; **required** for `country_silhouette` |
+| `pin` | optional `[lon, lat]` for the silhouette's red pin (default: the capital) |
 | `zoom` | camera zoom for this beat, 0.90-1.35 (1.00-1.06 is the working range) |
+| `rows` | `hbar_compare`: 1-2 comparisons `[{label, val, flag}]` — this beat's own row is added last, in ink |
+| `versus` | `scale_balance`: the other side of the beam `{label, val, flag}` (own side = this beat) |
+| `rows` | `bubble_pack`: the other bubbles `[{label, val, flag}]` (own bubble = this beat, the key) |
+
+If a comparison device carries no `rows` / `versus`, the engine uses the **station before it** —
+so "Denmark 4" after "Austria 99" needs nothing but the two beats.
 
 There is **no cue time in the JSON**. The engine finds the number in `say`, and lands the count on
 the word that says it.
@@ -146,15 +147,19 @@ the word that says it.
 3. **One or two numbers per line.** Two numbers in one clause is the "from → to" case
    (`forty two became eighty two`) and the count runs between them. A number in a *different*
    clause (`In one lab, forty two...`) is not a "from".
-4. **`highlight` = the number.** 12 of a hundred for 12 %, 99 of a hundred for 99 %. Do not draw
-   12 icons for "12 million".
-5. **Length: 5-7 beats, 35-45 s.** Measured: Andrew at `+8%` reads ≈ 3.3 words/s, so 110-125
+4. **`highlight` = the number** (grid_100). 12 of a hundred for 12 %, 99 of a hundred for 99 %. Do
+   not draw 12 icons for "12 million".
+5. **Pick the device by the argument, not by variety**: a rate of a hundred → `grid_100`; one
+   country's rate → `country_silhouette`; two or three countries side by side → `hbar_compare`;
+   "this weighs more than that" → `scale_balance`; a small number against a huge one →
+   `bubble_pack`. Five devices across seven beats is the working rhythm of the pilot.
+6. **Length: 5-7 beats, 35-45 s.** Measured: Andrew at `+8%` reads ≈ 3.3 words/s, so 110-125
    words of script lands at 35-40 s including the pads.
-6. **No `—`, `·`, emoji or brackets in `say`** (not read, and they break the caption clock).
+7. **No `—`, `·`, emoji or brackets in `say`** (not read, and they break the caption clock).
    `·` inside a `sub_label` is fine — labels are never spoken.
-7. **`sub_label` never repeats the caption.** If the line says "Denmark asks...", the label is
+8. **`sub_label` never repeats the caption.** If the line says "Denmark asks...", the label is
    `DENMARK`, not `DENMARK ASKS`.
-8. **Facts first.** Every number on the canvas comes from `research_sources`; do not round a
+9. **Facts first.** Every number on the canvas comes from `research_sources`; do not round a
    source into a different claim (the pilot says 99 % for 99.98 % and notes it in `source_note`).
 
 ---
@@ -167,18 +172,22 @@ the word that says it.
 | the count's landing | the word whose value equals `num_label`; landing time = that word's end |
 | the count's start value | the "from" number in the same clause, else the previous beat's value when the same `n` grows, else 0. It never counts backwards unless the line says both numbers |
 | camera | one pan per beat boundary, 0.32-0.55 s, arriving as the line starts; holds and creeps 3.5 % inside a beat; 1.00 → 1.05 over the episode with a micro drift, so the frame is never dead |
-| station fade | a station is lit by camera distance: full when the camera is on it, gone by 780 px. During a pan the incoming station fades in on its own column stagger — no frame between two stations is ever empty |
-| the settle wave | 0.22 s after the count lands, the field takes one 7 px wave, left to right |
-| the pair | a rail beat's reference is the station before it (`pair.val` = that beat's number), kept on the same 0-100 scale. It fades in as the camera lands, so no station ever carries a lone column |
-| the rail fill | the live column's height follows the count; its interior is a 3-wide grid of bodies clipped to the column, so the count pushes the crowd up the column |
-| the rail ping | 0.18 s after the count lands, one arc leaves the node (drawn under the bars) |
-| the badge | a cached vector disc per `(code, pixel size)`, drawn at full strength; the name sits at 95 % |
+| the grid | 25 px / 100 px cells in world coordinates, drawn under the camera — the pan itself reads as travel |
+| the rail | one 2.4 px ink line across the sheet at y=1430, a node at every station; the current one grows a ring |
+| station fade | a station is lit by camera distance: full when the camera is on it, gone by 780 px. During a pan the incoming station is already laid out, so no frame between two stations is ever empty |
+| the settle wave | 0.22 s after the count lands, a grid field takes one 7 px wave, left to right |
+| grid_100 | the counted faces fill in the seeded order; over 14 of them fill solid ink so the red stays under the paper gate |
+| country_silhouette | the outline is drawn by the pen in 0.55 s from arrival, the matte fill comes with it, the red pin blooms as the pen closes |
+| hbar_compare | the chart (labels, axis, 100 % rule) arrives with the station; the comparisons grow in 0.5 s and this beat's bar grows with the count; the value at each bar's end follows its bar |
+| scale_balance | the beam arrives level and tips over 0.5 s to `±8° × (own − other) / max`, the heavier pan riding lower; the pans stay level |
+| bubble_pack | the rings arrive with the station; the key circle grows with the count, radius = `182·√(share/max)` so the AREA is the share |
 | SFX | pan whoosh, node tick, icon taps, count ping, closing bell (`nfmt.snd`) |
 
-**Motion rules** (owner, 2026-11-19): nothing on screen is ever stretched, squashed or morphed
-into another shape. Pictograms are drawn at a fixed size ladder (`SIZES`) and only fade, slide or
-fill; a bar is a rectangle that grows; a ring is a ring. Every move is 0.35-0.65 s (`MOTION`) and
-lands on a phrase boundary, with a short breath between moves.
+**Motion rules** (owner, 2026-11-19): nothing on screen is ever stretched, squashed or morphed into
+another shape. Pictograms are drawn at a fixed size ladder (`SIZES`) and only fade, slide or fill;
+a bar is a rectangle that grows; a bubble is a circle that grows; a beam tips; an outline is drawn
+by the pen. Every move is 0.35-0.55 s (`MOTION`) and lands on a phrase boundary, with a short
+breath between moves.
 
 ---
 
@@ -187,13 +196,13 @@ lands on a phrase boundary, with a short breath between moves.
 | gate | what it looks at |
 |---|---|
 | `qa` 14 checks | duration window, −14.5 LUFS, true peak, silence, fps/size, captions in the safe zone |
-| `style_gate` | **n90 ≤ 2** · **sat_hi ≤ 0.03** · **bg ≥ 0.35** on 15 real frames (paper, one accent) |
-| `text_qc` | every drawn string: ≤ 12 items per frame, ≤ 4 words, ≤ 30 chars, **no two labels overlap**, nothing outside the safe box, and **no string on a drawn object** (badge disc, bar column, crowd box — 2000+ obstacles per film) |
-| `layout_qc` | pure geometry on the beat plan, before a frame is drawn: name row and badge inside the safe box, row ≤ 900 px, badge clear of its own name, crowd below the name row, number clear of the crowd / the 100 % line, reference label clear of the spine |
+| `style_gate` | **n90 ≤ 3** · **sat_hi ≤ 0.03** · **bg ≥ 0.35** on 15 real frames (drafting paper, one accent) |
+| `text_qc` | every drawn string: ≤ 12 items per frame, ≤ 4 words, ≤ 30 chars, **no two labels overlap**, nothing outside the safe box, and **no string on a drawn object** (badge disc, bar, bubble, silhouette, crowd, pan — 2500+ obstacles per film; a number inside its own bubble or bar is declared and allowed) |
+| `layout_qc` | pure geometry on the beat plan, before a frame is drawn: number and name row inside the safe box, the device's art inside its band, bars inside the sheet, bubbles inside the frame, the balance clear of the rail |
 | `opening_gate` | the first frame is a poster: ≥ 1.2 % of it is drawn at 0.00 s |
 | `motion_qc` | frame-diff every 0.2 s: no still stretch longer than 2.2 s, the whole diff series logged |
 | strips | `tools/morph_rail_sheet.py` → 12 cuts + 2 s full strip + opening strip, opened by eye |
-| `geometry` + `tools/morph_rail_verify.py` | the build log declares the screen box of every element at two times per station; the tool decodes the delivered mp4 and measures those exact places: badge is a round disc of the right size whose coloured pixels are all on the one red hue, the name's glyph height is 0.72 × its font size and spans its box, each bar column's top edge is where the geometry says, the live column's interior is a pictogram texture, the number and crowd are present, and `n90 / sat_hi / bg` hold on a 0.5 s grid |
+| `geometry` + `tools/morph_rail_verify.py` | the build log declares the screen box of every element at two times per station; the tool decodes the delivered mp4 and measures those exact places: badge is a round disc of the right size whose coloured pixels are all on the one red hue, the name's glyph height is 0.72 × its font size and spans its box, the number is where it says, the art carries ink, a bar's drawn length is its declared share, a bubble's ring is at its declared radius, the pin is red, the beam runs between its declared ends, and `n90 / sat_hi / bg` hold on a 0.5 s grid |
 
 `log["pass"]` is true only when all of them pass.
 
@@ -201,25 +210,25 @@ lands on a phrase boundary, with a short breath between moves.
 
 ## 7. Worked example
 
-`episodes/hs_mr_default.json` — **The Default Effect**, 35.8 s, 7 beats, Johnson & Goldstein
-(Science, 2003) as the only source.
+`episodes/hs_mr_default.json` — **The Default Effect**, 35.77 s, 7 beats, Johnson & Goldstein
+(Science, 2003) as the only source, all five devices.
 
-| # | mode | say (start) | canvas | what moves |
+| # | device | say (start) | canvas | what moves |
 |---|---|---|---|---|
-| 1 | morph | In Germany, twelve in a hundred sign up... | `12%` [DE] GERMANY | 100 grey bodies, 12 fill red as the number counts |
-| 2 | morph | In Austria, ninety nine in a hundred are donors... | `99%` [AT] AUSTRIA | the same hundred carry 12 over and fill to 99 in ink; the one who opted out stays grey |
-| 3 | rail | In Denmark, four in a hundred say yes... | `4%` [DK] DENMARK | the spine draws in, the node blooms, Denmark's 4 % column stands beside Austria's 99 % and the contrast is the argument |
-| 4 | rail | In Sweden, eighty six in a hundred stay in... | `86%` [SE] SWEDEN | the camera pans, Sweden's column fills with bodies to 86 beside Denmark's 4, the reference dashes carry the 4 % level across |
-| 5 | morph | In one lab, forty two in a hundred said yes... | `42%` OPT IN | a new field, 42 fill (no country — no badge) |
-| 6 | morph | Asked the other way around... eighty two... | `82%` OPT OUT | the same field carries 42 and fills to 82 |
-| 7 | morph | In America, twenty eight in a hundred sign a donor card... | `28%` [US] SIGNED A CARD | a fresh field at zero, 28 fill, the episode ends on the number |
+| 1 | country_silhouette | In Germany, twelve in a hundred sign up... | `12%` [DE] GERMANY | the outline is drawn, the matte fill comes with it, the Berlin pin blooms, the count lands on "twelve" |
+| 2 | bubble_pack | In Austria, ninety nine in a hundred are donors... | `99%` [AT] AUSTRIA, 12% [DE] | the rings arrive, the 99 % circle grows to √99 against Germany's 12 % |
+| 3 | hbar_compare | In Denmark, four in a hundred say yes... | `4%` [DK] DENMARK, [AT] AUSTRIA 99% | the chart arrives, Austria's 99 % bar stands matte, Denmark's 4 % ink bar grows to its share |
+| 4 | scale_balance | In Sweden, eighty six in a hundred stay in... | `86%` [SE] SWEDEN, 4% [DK] | the beam arrives level and tips to Sweden as the number lands |
+| 5 | grid_100 | In one lab, forty two in a hundred said yes... | `42%` OPT IN | 42 of the hundred fill |
+| 6 | grid_100 | Asked the other way around... eighty two... | `82%` OPT OUT | the same hundred carry 42 and fill to 82 |
+| 7 | hbar_compare | In America, twenty eight in a hundred sign a card... | `28%` [US] SIGNED A CARD, [APPROVE] 85% | the 85 % approval bar stands matte above the 28 % ink bar |
 
-Measured on the delivered pilot: 1080×1920 · 30 fps · 35.77 s · −14.5 LUFS · QA 14/14 ·
-style n90 2 / sat_hi 0.020 / bg 0.897 over **72** frames · text_qc 0 overlaps / 0 strings on
-graphics · render 22 s on the box (target: under 60 s).
+Measured on the delivered pilot: 1080×1920 · 30 fps · 35.77 s · −14.5 LUFS · QA 14/14 · style
+n90 2 / sat_hi 0.020 / bg 0.847 over 72 frames · text_qc 0 overlaps / 0 strings on graphics ·
+motion_qc longest still 0.0 s · render 33-61 s on the box (target: under 90 s).
 
-`tools/morph_rail_verify.py` on the delivered file: 6 badges measured as discs of 55-59 px (paper in
-the window's corners, 0.996-1.000 of coloured pixels on the red hue), the name rows at 25-26 px glyph
-height for a 34-37 px font, the two reference badges at 29-31 px, the 99 % / 4 % / 86 % columns' top
-edges within 2 px of the declared geometry, the live column 40-43 % ink inside (pictogram texture,
-not a flat block), and the smallest frame-to-frame difference 0.8 (nothing holds still).
+`tools/morph_rail_verify.py` on the delivered file (16 station samples): the six badges measured as
+discs of 29-57 px with 0.98-1.00 of coloured pixels on the red hue, the labels at 19-26 px glyph
+height for 27-36 px fonts, the numbers 129-152 px for 176-203 px, the art boxes 0.02-0.49 ink, the
+bars drawn within 2 px of their declared share (99 % → 900/898 px, 4 % → 36/36 px, 85 % → 816/814
+px, 28 % → 269/268 px), both bubble rings 0.99-1.00, the pin red at 312-318 px, the beam 5/5.

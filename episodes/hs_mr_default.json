@@ -1,7 +1,7 @@
 {
  "version": 1,
  "id": "default_effect",
- "out_name": "hs_morph_rail_pilot.mp4",
+ "out_name": "hs_morph_rail_v2_pilot.mp4",
  "voice": "en-US-AndrewMultilingualNeural",
  "rate": "+8%",
  "dur_range": [
@@ -45,11 +45,11 @@
   "the controlled experiment",
   "approval versus action"
  ],
- "source_note": "Every number on the canvas is read from Johnson & Goldstein 2003: 12% (Germany, opt-in), 99% (Austria, 99.98%, opt-out), 4% (Denmark, 4.25%), 86% (Sweden, 85.9%), 82% (opt-out condition of the 161-person online experiment, where opt-in was 42%), 28% (Americans who had signed a donor card while 85% approved). 99% is the paper's 99.98% rounded down so the canvas never overstates; 86% is 85.9% rounded the same way.",
+ "source_note": "Every number on the canvas is read from Johnson & Goldstein 2003: 12% (Germany, opt-in), 99% (Austria, 99.98%, opt-out), 4% (Denmark, 4.25%), 86% (Sweden, 85.9%), 42% and 82% (the 161-person online experiment, opt-in vs opt-out), 28% (Americans who had signed a donor card) against 85% who approve. 99% is the paper's 99.98% rounded down so the canvas never overstates; 86% is 85.9% rounded the same way.",
  "beats": [
   {
    "say": "In Germany, twelve in a hundred sign up to donate their organs after they die.",
-   "mode": "morph",
+   "device": "country_silhouette",
    "shape": "person",
    "n": 100,
    "highlight": 12,
@@ -60,38 +60,57 @@
   },
   {
    "say": "In Austria, ninety nine in a hundred are donors, and most of them never signed a single thing.",
-   "mode": "morph",
+   "device": "bubble_pack",
    "shape": "person",
    "n": 100,
    "highlight": 99,
    "num_label": "99%",
    "sub_label": "AUSTRIA",
    "zoom": 1.03,
-   "flag": "AT"
+   "flag": "AT",
+   "rows": [
+    {
+     "label": "GERMANY",
+     "val": 12,
+     "flag": "DE"
+    }
+   ]
   },
   {
    "say": "In Denmark, four in a hundred say yes, because the form asks them first and they leave it blank.",
-   "mode": "rail",
+   "device": "hbar_compare",
    "shape": "person",
    "n": 4,
    "num_label": "4%",
    "sub_label": "DENMARK",
    "zoom": 1.0,
-   "flag": "DK"
+   "flag": "DK",
+   "rows": [
+    {
+     "label": "AUSTRIA",
+     "val": 99,
+     "flag": "AT"
+    }
+   ]
   },
   {
    "say": "In Sweden, eighty six in a hundred stay in, because the form answers for them instead.",
-   "mode": "rail",
+   "device": "scale_balance",
    "shape": "person",
    "n": 86,
    "num_label": "86%",
    "sub_label": "SWEDEN",
    "zoom": 1.02,
-   "flag": "SE"
+   "flag": "SE",
+   "versus": {
+    "label": "DENMARK",
+    "val": 4,
+    "flag": "DK"
+   }
   },
   {
    "say": "In one lab, forty two in a hundred said yes when the form asked them to sign.",
-   "mode": "morph",
+   "device": "grid_100",
    "shape": "person",
    "n": 100,
    "highlight": 42,
@@ -101,7 +120,7 @@
   },
   {
    "say": "Asked the other way around, with the box already ticked, eighty two in a hundred did.",
-   "mode": "morph",
+   "device": "grid_100",
    "shape": "person",
    "n": 100,
    "highlight": 82,
@@ -111,14 +130,20 @@
   },
   {
    "say": "In America, twenty eight in a hundred sign a donor card, though eighty five percent say they approve of it.",
-   "mode": "morph",
+   "device": "hbar_compare",
    "shape": "person",
-   "n": 100,
-   "highlight": 28,
+   "n": 28,
    "num_label": "28%",
    "sub_label": "SIGNED A CARD",
    "zoom": 1.04,
-   "flag": "US"
+   "flag": "US",
+   "rows": [
+    {
+     "label": "APPROVE",
+     "val": 85,
+     "flag": "US"
+    }
+   ]
   }
  ]
 }

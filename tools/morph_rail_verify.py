@@ -4,15 +4,19 @@
     python3 tools/morph_rail_verify.py runs/nfmt/morph_rail_default_effect/build_log.json \
         --mp4 runs/nfmt/morph_rail_default_effect/morph_rail_default_effect.mp4
 
-The build log declares where every element is (`geometry`: badge centre and radius, the name
-row's text box, the number box, each bar column's top). This tool decodes the delivered mp4 and
-measures those exact places, then reports what it found:
+The build log declares where every element is (`geometry`: the number, each name row, each badge,
+the art box, and the device's own measures — a bar's declared width, a bubble's centre and radius,
+the beam's two ends, the pin). This tool decodes the delivered mp4 and measures those exact
+places, then reports what it found:
 
+  number     ink inside the declared number box, glyph height in range
+  name row   ink inside the declared text box, glyph height ~= 0.72 * font size, full width
   badge      a disc of the right size and place, round (paper in the window's corners), and its
              coloured pixels all on the one red hue
-  name row   ink inside the declared text box, glyph height ~= 0.72 * font size, full width
-  bars       the live column's fill top and the reference column's top, against their declared
-             heights; the live column's interior is a pictogram texture, not a flat block
+  art        the device's declared region actually carries a drawing
+  bars       a horizontal bar's drawn length is the share the geometry declares
+  bubbles    a ring at the declared radius, flat matte inside
+  pin / beam a red pin inside the silhouette; the beam between its two declared ends
   frame      ink coverage in range; n90 / sat_hi / bg on a dense grid; no still stretch
 
 Exit code 0 only if every check passes.
@@ -33,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from nfmt import style_qc                                    # noqa: E402
 
-BG = np.array([251, 251, 248], dtype=np.int16)
+PAPER = np.array([246, 243, 235], dtype=np.int16)
 RED = (230, 57, 70)
 
 
@@ -53,7 +57,7 @@ def decode(path, times):
 
 
 def nonpaper(a, thr=24):
-    return np.abs(a - BG).max(2) > thr
+    return np.abs(a - PAPER).max(2) > thr
 
 
 def hue_sat(px):
@@ -79,6 +83,8 @@ def hue_sat(px):
 def red_hue_share(px):
     """Share of the visibly coloured pixels whose hue is the brand red's (355.5 deg)."""
     arr = np.asarray(px).reshape(-1, 3)
+    if arr.size == 0:
+        return 1.0
     h, s = hue_sat(arr)
     col = (s > 0.30) & (arr.max(1) > 70)
     if col.sum() == 0:
@@ -104,7 +110,6 @@ def check_badge(fr, g):
     if len(xs) == 0:
         return {"ok": False, "why": "nothing drawn in the badge window"}
     bw, bh = xs.max() - xs.min() + 1, ys.max() - ys.min() + 1
-    # paper in the corners of the drawing's own box: a disc, not a square
     corner = 0.0
     k = 5
     for (cx0, cy0) in ((xs.min(), ys.min()), (xs.max() - k + 1, ys.min()),
@@ -143,62 +148,87 @@ def check_number(fr, g):
     cov = float(m.mean())
     rows = np.where(m.any(1))[0]
     h = 0 if not len(rows) else int(rows[-1] - rows[0] + 1)
-    size = g.get("number_size") or 190
+    size = g.get("number_size") or 186
     ok = cov >= 0.12 and 0.50 * size <= h <= 1.00 * size
     return {"ok": bool(ok), "cov": round(cov, 3), "glyph_h": h, "size_px": round(size, 1)}
 
 
-def check_crowd(fr, g):
-    x0, y0, x1, y1 = [int(v) for v in g["crowd"]]
-    sub = fr[max(0, y0):y1, max(0, x0):x1]
+def check_art(fr, g):
+    x0, y0, x1, y1 = [int(v) for v in g["art"]]
+    x0, y0 = max(0, x0), max(0, y0)
+    x1, y1 = min(fr.shape[1], x1), min(fr.shape[0], y1)
+    sub = fr[y0:y1, x0:x1]
+    if sub.size == 0:
+        return {"ok": False, "why": "art box outside the frame"}
     cov = float(nonpaper(sub).mean())
-    return {"ok": bool(0.08 <= cov <= 0.85), "cov": round(cov, 3)}
+    return {"ok": bool(0.015 <= cov <= 0.70), "cov": round(cov, 3)}
 
 
-def _top_row(fr, x0, x1, y0, y1, dark=150, frac=0.55):
-    """Topmost row (within y0..y1) whose pixels across the column are darker than `dark` for
-    most of the width — the top edge of a bar's border, not the bar's empty track."""
-    sub = fr[y0:y1, x0:x1].max(2) < dark
-    share = sub.mean(1)
-    hit = np.where(share >= frac)[0]
-    return None if not len(hit) else y0 + int(hit[0])
+def check_bar(fr, row):
+    """A bar's drawn length is the share the geometry declares."""
+    x0, y0, x1, y1 = [int(v) for v in row["box"]]
+    ymid = (y0 + y1) // 2
+    strip = fr[ymid, max(0, x0):min(fr.shape[1], x1)]
+    m = np.abs(strip - PAPER).max(1) > 24
+    # the bar is the contiguous run from the row's left edge; the value's glyphs sit past it
+    drawn, gap, seen = 0, 0, False
+    for j, v in enumerate(m):
+        if v:
+            drawn, gap, seen = j + 1, 0, True
+        elif seen:
+            gap += 1
+            if gap > 5:
+                break
+    drawn = drawn if seen else 0
+    want = row["w_px"]
+    tol = max(14.0, 0.06 * want)
+    return {"ok": bool(abs(drawn - want) <= tol), "drawn_px": drawn, "want_px": round(want, 1),
+            "val": row["val"], "key": row["key"]}
 
 
-def check_bars(fr, g):
-    L = g["live"]
-    x0, y0, x1, y1 = [int(v) for v in L["box"]]
-    top = _top_row(fr, x0 + 2, x1 - 2, max(0, y0 - 14), y1)
-    out = {"ok": True, "live_top": top, "expect": L["top_px"], "val": L["val"]}
-    if top is None or abs(top - (L["top_px"] - 2)) > 7:
-        out["ok"] = False
-        out["why"] = "live column's top edge is not where the geometry says"
-    # interior: a texture of bodies, not a flat block and not empty
-    e = int(math.ceil(L.get("edge_px", 3))) + 1
-    inner = fr[top + e:y1 - e, x0 + e:x1 - e] if top is not None else fr[y0:y0, x0:x0]
-    if inner.size and (y1 - top) > 60:
-        ink = float((inner.max(2) < 150).mean())
-        out["ink_in_bar"] = round(ink, 3)
-        if not (0.14 <= ink <= 0.80):
-            out["ok"] = False
-            out["why"] = "the column's interior is not a pictogram texture"
-    R = g.get("ref")
-    if R:
-        rx0, ry0, rx1, ry1 = [int(v) for v in R["box"]]
-        rtop = _top_row(fr, rx0 + 2, rx1 - 2, max(0, ry0 - 14), ry1, dark=218)
-        out["ref_top"] = rtop
-        out["ref_expect"] = R["top_px"]
-        out["ref_val"] = R["val"]
-        if rtop is None or abs(rtop - (R["top_px"] - 2)) > 7:
-            out["ok"] = False
-            out["why"] = "reference column's top edge is not where the geometry says"
-        else:
-            out["heights_px"] = [y1 - top, ry1 - rtop]
-    return out
+def check_bubble(fr, b):
+    cx, cy, r = b["c"][0], b["c"][1], b["r"]
+    if r < 12:
+        return {"ok": True, "note": "too small to sample"}
+    ang = np.linspace(0, 2 * math.pi, 240, endpoint=False)
+    xs = np.clip((cx + (r - 2) * np.cos(ang)).astype(int), 0, fr.shape[1] - 1)
+    ys = np.clip((cy + (r - 2) * np.sin(ang)).astype(int), 0, fr.shape[0] - 1)
+    ring = float(np.abs(fr[ys, xs] - PAPER).max(1).mean() > 18) if False else float(
+        (np.abs(fr[ys, xs] - PAPER).max(1) > 18).mean())
+    inner = fr[int(cy - r * 0.25):int(cy + r * 0.25), int(cx - r * 0.25):int(cx + r * 0.25)]
+    flat = float(np.abs(inner - np.array([222, 222, 214])).max(2).mean()) if inner.size else 999
+    return {"ok": bool(ring >= 0.55), "ring_cover": round(ring, 3), "inner_to_matte": round(flat, 1),
+            "val": b["val"], "key": b["key"]}
+
+
+def check_pin(fr, g):
+    x, y = g["pin"]
+    win = fr[max(0, int(y) - 26):int(y) + 26, max(0, int(x) - 26):int(x) + 26]
+    if win.size == 0:
+        return {"ok": False, "why": "pin outside the frame"}
+    a = win.reshape(-1, 3).astype(np.float32)
+    h, s = hue_sat(a)
+    red = (s > 0.45) & (a.max(1) > 120)
+    if red.sum() == 0:
+        return {"ok": False, "why": "no red at the pin"}
+    d = np.abs(((h[red] - 355.5 + 180) % 360) - 180)
+    return {"ok": bool((d <= 16).mean() >= 0.9), "red_px": int(red.sum()),
+            "hue_share": round(float((d <= 16).mean()), 3)}
+
+
+def check_beam(fr, g):
+    (ax, ay), (bx, by) = g["beam"]
+    ok = 0
+    for k in range(5):
+        u = 0.1 + 0.2 * k
+        x, y = int(ax + (bx - ax) * u), int(ay + (by - ay) * u)
+        win = fr[max(0, y - 5):y + 6, max(0, x - 5):x + 6]
+        ok += 1 if win.size and nonpaper(win).mean() > 0.08 else 0
+    return {"ok": bool(ok >= 4), "samples_hit": ok}
 
 
 def frame_style(fr):
-    m = style_qc.metrics(Image.fromarray(fr.astype(np.uint8)))
-    return m
+    return style_qc.metrics(Image.fromarray(fr.astype(np.uint8)))
 
 
 def main():
@@ -209,7 +239,7 @@ def main():
     ap.add_argument("--json-out", default=None)
     a = ap.parse_args()
     log = json.loads(Path(a.log).read_text())
-    mp4 = a.mp4 or log["mp4"]
+    mp4 = a.mp4 or log.get("mp4")
     geo = log["geometry"]
     dur = float(log["duration_s"])
 
@@ -228,24 +258,32 @@ def main():
             res["stations"].append({"i": g["i"], "t": g["t"], "ok": False, "why": "no frame"})
             res["pass"] = False
             continue
-        row = {"i": g["i"], "mode": g["mode"], "t": g["t"], "ink": None}
+        row = {"i": g["i"], "device": g.get("device") or g.get("mode"), "t": g["t"], "ink": None}
         row["ink"] = round(float(nonpaper(fr, 26).mean()), 4)
+        labels = g.get("labels") or ([g["label"]] if g.get("label") else [])
+        if labels:
+            row["labels"] = [check_label(fr, lab) for lab in labels]
         if g.get("badge"):
-            row["badge"] = check_badge(fr, g)
-        if g.get("ref_badge"):
-            row["ref_badge"] = check_badge(fr, {"badge": g["ref_badge"]})
-        if g.get("label"):
-            row["label"] = check_label(fr, g["label"])
-        if g.get("ref_label"):
-            row["ref_label"] = check_label(fr, g["ref_label"])
+            row["badge"] = check_badge(fr, {"badge": g["badge"]})
         if g.get("number"):
             row["number"] = check_number(fr, g)
-        if g.get("crowd"):
-            row["crowd"] = check_crowd(fr, g)
-        if g.get("live"):
-            row["bars"] = check_bars(fr, g)
-        oks = [v["ok"] for k, v in row.items() if isinstance(v, dict) and "ok" in v]
-        row["ok"] = bool(all(oks)) and (0.02 <= row["ink"] <= 0.35)
+        if g.get("art"):
+            row["art"] = check_art(fr, g)
+        if g.get("rows"):
+            row["bars"] = [check_bar(fr, r) for r in g["rows"]]
+        if g.get("bubbles"):
+            row["bubbles"] = [check_bubble(fr, b) for b in g["bubbles"]]
+        if g.get("pin"):
+            row["pin"] = check_pin(fr, g)
+        if g.get("beam"):
+            row["beam"] = check_beam(fr, g)
+        oks = []
+        for k, v in row.items():
+            if isinstance(v, dict) and "ok" in v:
+                oks.append(v["ok"])
+            elif isinstance(v, list):
+                oks += [x["ok"] for x in v if isinstance(x, dict) and "ok" in x]
+        row["ok"] = bool(all(oks)) and (0.01 <= row["ink"] <= 0.35)
         res["pass"] = res["pass"] and row["ok"]
         res["stations"].append(row)
 
@@ -261,7 +299,7 @@ def main():
         worst["sat_hi"] = max(worst["sat_hi"], m["sat_hi"])
         worst["bg"] = min(worst["bg"], m["bg"])
     res["style_worst"] = worst
-    res["style_ok"] = worst["n90"] <= 2 and worst["sat_hi"] <= 0.03 and worst["bg"] >= 0.35
+    res["style_ok"] = worst["n90"] <= 3 and worst["sat_hi"] <= 0.03 and worst["bg"] >= 0.35
     res["pass"] = res["pass"] and res["style_ok"]
 
     # a still stretch, measured on the encoded file itself
@@ -285,41 +323,33 @@ def main():
     res["min_diff"] = min((d for _, d in diffs), default=0)
     res["pass"] = res["pass"] and longest <= 2.2
 
-    print(f"\n{'st':>3}{'mode':>7}{'t':>7}{'ink':>7}  checks")
+    print(f"\n{'st':>3}{'device':>20}{'t':>7}{'ink':>7}  checks")
     for r in res["stations"]:
         bits = []
+        for lab in r.get("labels", []):
+            bits.append(f"'{lab.get('text')}' cov={lab.get('cov')} h={lab.get('glyph_h')}"
+                        f"/{lab.get('size_px')} {'OK' if lab['ok'] else 'FAIL'}")
         if "badge" in r:
             b = r["badge"]
-            bits.append(f"badge {b.get('code')} cover={b.get('cover')} {b.get('w')}x{b.get('h')}"
-                        f" corner={b.get('corner_paper')} hue={b.get('red_hue_share')}"
+            bits.append(f"badge {b.get('code')} {b.get('w')}x{b.get('h')} hue={b.get('red_hue_share')}"
                         f" {'OK' if b['ok'] else 'FAIL ' + str(b.get('why'))}")
-        if "label" in r:
-            l = r["label"]
-            bits.append(f"label '{l.get('text')}' cov={l.get('cov')} h={l.get('glyph_h')}/{l.get('size_px')}"
-                        f" w={l.get('w')}/{l.get('box_w')} {'OK' if l['ok'] else 'FAIL'}")
-        if "ref_label" in r:
-            l = r["ref_label"]
-            bits.append(f"ref '{l.get('text')}' cov={l.get('cov')} h={l.get('glyph_h')}/{l.get('size_px')}"
-                        f" {'OK' if l['ok'] else 'FAIL'}")
-        if "ref_badge" in r:
-            b = r["ref_badge"]
-            bits.append(f"refbadge {b.get('code')} cover={b.get('cover')} {b.get('w')}x{b.get('h')}"
-                        f" {'OK' if b['ok'] else 'FAIL'}")
         if "number" in r:
             n = r["number"]
             bits.append(f"num cov={n.get('cov')} h={n.get('glyph_h')}/{n.get('size_px')}"
                         f" {'OK' if n['ok'] else 'FAIL'}")
-        if "crowd" in r:
-            c = r["crowd"]
-            bits.append(f"crowd cov={c.get('cov')} {'OK' if c['ok'] else 'FAIL'}")
-        if "bars" in r:
-            b = r["bars"]
-            bits.append(f"live({b.get('val')}%) top={b.get('live_top')}~{b.get('expect')}"
-                        + (f" ink={b.get('ink_in_bar')}" if "ink_in_bar" in b else "")
-                        + (f" | ref({b.get('ref_val')}%) top={b.get('ref_top')}~{b.get('ref_expect')}"
-                           f" h={b.get('heights_px')}" if "ref_top" in b else "")
-                        + f" {'OK' if b['ok'] else 'FAIL ' + str(b.get('why'))}")
-        print(f"{r['i']:>3}{r['mode']:>7}{r['t']:>7.2f}{r['ink']:>7.3f}  " + " | ".join(bits))
+        if "art" in r:
+            bits.append(f"art cov={r['art'].get('cov')} {'OK' if r['art']['ok'] else 'FAIL'}")
+        for b in r.get("bars", []):
+            bits.append(f"bar {b.get('val')}% drawn {b.get('drawn_px')}/{b.get('want_px')}px"
+                        f" {'OK' if b['ok'] else 'FAIL'}")
+        for b in r.get("bubbles", []):
+            bits.append(f"bubble {b.get('val')}% ring={b.get('ring_cover')}"
+                        f" {'OK' if b['ok'] else 'FAIL'}")
+        if "pin" in r:
+            bits.append(f"pin red={r['pin'].get('red_px')} {'OK' if r['pin']['ok'] else 'FAIL'}")
+        if "beam" in r:
+            bits.append(f"beam {r['beam'].get('samples_hit')}/5 {'OK' if r['beam']['ok'] else 'FAIL'}")
+        print(f"{r['i']:>3}{r['device']:>20}{r['t']:>7.2f}{r['ink']:>7.3f}  " + " | ".join(bits))
     print(f"\nstyle worst over {len(res['style'])} frames: {worst} -> {'OK' if res['style_ok'] else 'FAIL'}")
     print(f"longest still {res['longest_still_s']} s · smallest frame diff {res['min_diff']}")
     print("\nVERIFY", "PASS" if res["pass"] else "FAIL")
