@@ -62,17 +62,21 @@ a 56 px disc on the left, the name at 34 px Poppins Bold tracking 7 in `#8A8A86`
 The badge is drawn from vectors — never an image, never an emoji — in the sheet's own tones
 (black/navy/blue → ink, green/gold/orange → the mid grey, red → the one red, white → paper). The
 disc is clipped to a circle with a hair of paper and a 1.2 px ink rim. `FLAG_BANDS` holds the band
-flags, `FLAG_NORDIC` the crosses, and these have a recipe: `DE AT NL PL ES RU HU BG ID FR IT BE NG
-PE DK SE FI NO IS CH JP KR CN TR GB US CA`. A code with no recipe draws a neutral globe and the
-build log notes it — **a canvas never shows a country's wrong flag.**
+flags, `FLAG_NORDIC` the crosses, and these have a recipe: `DE IN NL PL ES RU HU BG ID FR IT BE NG
+PE DK SE FI NO IS CH JP KR CN TR GB US CA`. (`IN` is the band recipe saffron/white/green in the
+sheet's tones, plus one ink chakra ring — the mark the tones cannot carry.) A code with no recipe
+draws a neutral globe and the build log notes it — **a canvas never shows a country's wrong flag.**
 
 ### The country silhouette
 
 `flag` on a `country_silhouette` beat draws that country from `nfmt/assets/country_shapes.json`
 (215 countries, Natural Earth 1:10m, public domain, simplified to under two pixels at the drawn
 scale and smoothed once). The largest landmass sets the fit, so Denmark keeps its islands and the
-United States does not shrink to fit Alaska; the outline is drawn by the pen in 0.55 s, filled
-matte, and the capital carries a red pin (`pin: [lon, lat]` overrides it). Rebuild the asset with
+United States does not shrink to fit Alaska; island rings are drawn as separate strokes (the pen lifts
+between them — joining them drew a line across the page), and a ring more than half a landmass away
+from the main one is dropped, so a US outline is the lower 48 and a Japanese one keeps Hokkaido. The
+outline is drawn by the pen in 0.55 s, filled
+matte, and the capital carries a red pin (`pin: [lon, lat]` in the asset's own hundredths — `[-11207, 3345]` is Phoenix — overrides it). Rebuild the asset with
 `tools/build_country_shapes.py <ne_10m_countries.geojson> nfmt/assets/country_shapes.json`.
 
 ---
@@ -123,7 +127,7 @@ sentence the beat is built from. A story without two of them is refused before t
 | `num_label` | the big number on the canvas: `"12%"`, `"86%"`, `"4%"` (max 9 characters) |
 | `sub_label` | the tracked label: ≤ 3 words / 30 characters (`"SIGNED A CARD"`) |
 | `flag` | optional ISO 3166 alpha-2. Draws the round badge in front of `sub_label`; **required** for `country_silhouette` |
-| `pin` | optional `[lon, lat]` for the silhouette's red pin (default: the capital) |
+| `pin` | optional `[lon, lat]` × 100 — the units of `nfmt/assets/country_shapes.json` (`[-11207, 3345]` = Phoenix, `[13969, 3569]` = Tokyo); default: the capital |
 | `zoom` | camera zoom for this beat, 0.90-1.35 (1.00-1.06 is the working range) |
 | `rows` | `hbar_compare`: 1-2 comparisons `[{label, val, flag}]` — this beat's own row is added last, in ink |
 | `versus` | `scale_balance`: the other side of the beam `{label, val, flag}` (own side = this beat) |
@@ -171,6 +175,7 @@ the word that says it.
 | line start/end, every word | `edge-tts` `WordBoundary` on the padded track (`nfmt.engine`) |
 | the count's landing | the word whose value equals `num_label`; landing time = that word's end |
 | the count's start value | the "from" number in the same clause, else the previous beat's value when the same `n` grows, else 0. It never counts backwards unless the line says both numbers |
+| when the number appears | not at arrival: a count that starts from nothing draws no zero, so the number arrives with the count's first unit and lands on its word. A carried value (the beat before's number) is on screen from arrival. This is what removed the pilot's "0 % waiting" (owner, 2026-11-19) |
 | camera | one pan per beat boundary, 0.32-0.55 s, arriving as the line starts; holds and creeps 3.5 % inside a beat; 1.00 → 1.05 over the episode with a micro drift, so the frame is never dead |
 | the grid | 25 px / 100 px cells in world coordinates, drawn under the camera — the pan itself reads as travel |
 | the rail | one 2.4 px ink line across the sheet at y=1430, a node at every station; the current one grows a ring |
@@ -178,7 +183,7 @@ the word that says it.
 | the settle wave | 0.22 s after the count lands, a grid field takes one 7 px wave, left to right |
 | grid_100 | the counted faces fill in the seeded order; over 14 of them fill solid ink so the red stays under the paper gate |
 | country_silhouette | the outline is drawn by the pen in 0.55 s from arrival, the matte fill comes with it, the red pin blooms as the pen closes |
-| hbar_compare | the chart (labels, axis, 100 % rule) arrives with the station; the comparisons grow in 0.5 s and this beat's bar grows with the count; the value at each bar's end follows its bar |
+| hbar_compare | the chart (labels, axis, 100 % rule) arrives during the pan, like the crowd, so no transition is an empty sheet; the value labels wait for arrival; the comparisons grow in 0.5 s and this beat's bar grows with the count; the value at each bar's end follows its bar |
 | scale_balance | the beam arrives level and tips over 0.5 s to `±8° × (own − other) / max`, the heavier pan riding lower; the pans stay level |
 | bubble_pack | the rings arrive with the station; the key circle grows with the count, radius = `182·√(share/max)` so the AREA is the share |
 | SFX | pan whoosh, node tick, icon taps, count ping, closing bell (`nfmt.snd`) |

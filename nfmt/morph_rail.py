@@ -146,6 +146,8 @@ MOTION = {
     "creep": 0.035,       # the push inside one beat — the frame is never still
 }
 MOTION_MAX = 0.65
+# how long a canvas number takes to appear once its count begins (no number before it counts)
+NUMBER_IN = 0.06
 
 DEFAULT_PADS = {"lead": 0.34, "gap": 0.40, "tail": 0.90}
 DEFAULT_ENCODE = {"crf": 18, "preset": "medium", "noise": 0.85}
@@ -474,6 +476,12 @@ class Beat:
         if self.target is not None:
             self.steps.append((self.num_end, self.target))
         self.arrive = a - 0.05
+        # A number is not a value until it counts. A station arrives before its line says the
+        # number, so drawing it at arrival left the frame reading "0%" for up to a second and a
+        # half (owner, 2026-11-19: "the 0% waits before the count"). The number is now drawn from
+        # the count's own start; a value carried over from the beat before is the argument of the
+        # comparison, so that one is on screen as soon as the station is.
+        self.num_in = self.arrive if self.v_start else (self.count_start + 0.05)
         self.pan_start, self.pan_dur = self.arrive - MOTION["camera"], MOTION["camera"]
         # a figure that stands for a number must be fillable without breaking the red budget:
         # 100 figures fill a little under 4 % of the frame, so a group over 14 is drawn solid ink
@@ -681,6 +689,7 @@ _TONE = {"ink": INK, "red": RED, "gray": BADGE_GRAY, "paper": PAPER}
 # horizontal / vertical bands, in the order they are printed, with their real weights
 FLAG_BANDS = {
     "DE": ("h", [("ink", 1), ("red", 1), ("gray", 1)]),        # black / red / gold
+    "IN": ("h", [("gray", 1), ("paper", 1), ("gray", 1)]),     # saffron / white / green (+ chakra)
     "AT": ("h", [("red", 1), ("paper", 1), ("red", 1)]),
     "NL": ("h", [("red", 1), ("paper", 1), ("ink", 1)]),
     "RU": ("h", [("paper", 1), ("ink", 1), ("red", 1)]),
@@ -816,6 +825,11 @@ def _flag_art(code, S):
         d.rectangle([0.75 * S, 0, S, S], fill=RED)
         d.polygon([((0.5 + (px_ - 0.5) * 0.52) * S, (0.5 + (py_ - 0.5) * 0.52) * S)
                    for px_, py_ in _LEAF], fill=RED)
+    if code == "IN":
+        # the chakra: one ink ring on the white band, the only mark the tone bands cannot carry
+        cx = cy = 0.5 * S
+        r = 0.115 * S
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=INK, width=max(1, int(round(S / 60))))
     return im
 
 
@@ -892,8 +906,9 @@ def country_art(code, cx, cy, max_w, max_h, pin=None):
         rx = [p[0] / 100.0 for p in r]
         ry = [p[1] / 100.0 for p in r]
         rcx, rcy = (min(rx) + max(rx)) / 2.0, (min(ry) + max(ry)) / 2.0
-        if abs((rcx - cxm) * kx) > w / 2.0 + 0.45 * w or abs(rcy - cym) > h / 2.0 + 0.60 * h:
+        if abs((rcx - cxm) * kx) > w / 2.0 + 0.45 * w or abs(rcy - cym) > h / 2.0 + 0.45 * h:
             continue                                   # an exclave on the other side of the world
+            # (the margin is a neighbour's reach, not a continent's: Alaska is out, islands in)
         pts = [((px / 100.0 - cxm) * kx * s + cx, (cym - py / 100.0) * s + cy) for px, py in r]
         if len(pts) >= 4 and s < 220:
             pts = _chaikin(pts, 1)
@@ -1307,8 +1322,13 @@ def station_geometry(bt, cam, t):
            "cam": [round(cam.cx, 1), round(cam.z, 4)], "t": round(t, 3),
            "number_size": round(cam.L(number_slot(bt)[2]), 1)}
     nx, ny, _ = number_slot(bt)
-    out["number"] = _text_scr(nx, ny, label_format(int(round(bt.count_at(t))), bt.num_label)
+    # the build log only declares a number where the film actually draws one: before the count
+    # starts the canvas carries none, so the verifier must not measure a box that is empty by design
+    out["number"] = (_text_scr(nx, ny, label_format(int(round(bt.count_at(t))), bt.num_label)
                               if bt.target is not None else bt.num_label, number_slot(bt)[2], cam)
+                     if (t >= bt.num_in + NUMBER_IN and
+                         not (bt.v_start == 0 and bt.target is not None and
+                              int(round(bt.count_at(t))) < 1)) else None)
 
     labels = []
     if bt.device == "grid_100":
@@ -1332,7 +1352,12 @@ def station_geometry(bt, cam, t):
                            rows[0]["bar"][2], rows[-1]["bar"][3] + 44], cam)
         out["rows"] = [{"label": r["label"], "val": r["val"], "key": r["key"],
                         "box": _scr(r["bar"], cam),
-                        "w_px": round(cam.L(r["w"]), 1)} for r in rows]
+                        # this beat's bar grows with its count, so the log declares the length
+                        # that is drawn at THIS time — otherwise a sample taken before the count
+                        # lands would call a half-grown bar a failed bar
+                        "w_px": round(cam.L(r["w"] * (min(1.0, (bt.count_at(t) /
+                                                                 max(1e-6, float(bt.v_end or 1))))
+                                                      if r["key"] else 1.0)), 1)} for r in rows]
         for k, r in enumerate(rows):
             if r["label"]:
                 gw = label_row_geom(0, 0, r["label"], 30, r["flag"], FLAG_REF_D, 12, 4)["row_w"]
@@ -1495,8 +1520,13 @@ def _draw_number(p, bt, t, alpha, gate, text=None, color=None, x=None, y=None, s
         label_format(int(round(bt.count_at(t))), bt.num_label) if bt.target is not None
         else bt.num_label)
     col = color or (RED if bt.accent == "headline" else INK)
+    # a count that starts from nothing never shows its zero: the number appears with the first
+    # unit of the count, so no frame carries a "0%" nobody asked for
+    if bt.v_start == 0 and bt.target is not None and int(round(bt.count_at(t))) < 1:
+        return
+    na = alpha * ramp(t, bt.num_in, bt.num_in + NUMBER_IN)
     p.text((sx if x is None else x, sy if y is None else y), txt, ss if size is None else size,
-           col, "ms", alpha, t, "number", gate)
+           col, "ms", na, t, "number", gate)
 
 
 def _draw_grid100(p, bt, t, alpha, cur, gate):
@@ -1539,24 +1569,35 @@ def _draw_grid100(p, bt, t, alpha, cur, gate):
 
 
 def _pen(p, rings, prog, color, width, alpha):
-    """Draw the rings as one continuous pen stroke, `prog` (0-1) of the total length laid down."""
-    path = []
+    """Draw the rings as one continuous pen stroke, `prog` (0-1) of the total length laid down.
+
+    A country's islands are separate rings, and the pen LIFTS between them: joining them into one
+    path drew a straight line across the page from one island to the next (the US/Alaska line,
+    owner review 2026-11-19). The stroke keeps one clock, so the outline still draws as one move.
+    """
+    segs, total = [], 0.0
     for r in rings:
-        path.extend(r + [r[0]])
-    segs = []
-    total = 0.0
-    for a, b in zip(path, path[1:]):
-        d = math.hypot(b[0] - a[0], b[1] - a[1])
-        if d > 1e-6:
-            segs.append((a, b, d))
-            total += d
+        loop = r + [r[0]]
+        for k, (a, b) in enumerate(zip(loop, loop[1:])):
+            d = math.hypot(b[0] - a[0], b[1] - a[1])
+            if d > 1e-6:
+                segs.append((a, b, d, k == 0))
+                total += d
     if total <= 0 or prog <= 0:
         return
     left = prog * total
     run = []
-    for a, b, d in segs:
+
+    def flush():
+        if len(run) >= 2:
+            p.path(run, color, width, alpha)
+
+    for a, b, d, starts in segs:
         if left <= 0:
             break
+        if starts and run:
+            flush()
+            run = []
         if d <= left:
             run.append(a)
             left -= d
@@ -1565,8 +1606,7 @@ def _pen(p, rings, prog, color, width, alpha):
             run.append(a)
             run.append((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u))
             left = 0
-    if len(run) >= 2:
-        p.path(run, color, width, alpha)
+    flush()
 
 
 def _draw_silhouette(p, bt, t, alpha, cur, gate):
@@ -1600,7 +1640,12 @@ def _draw_hbar(p, bt, t, alpha, cur, gate):
     cap at its end; this beat's own bar is the ink one."""
     rows = hbar_layout(bt)
     v = bt.count_at(t)
-    u = spring((t - bt.arrive) / MOTION["enter"])       # the chart arrives with the station
+    # The chart arrives while the camera is still travelling — the same rule the crowd follows —
+    # so a transition is never an empty sheet of paper. The value labels still wait for arrival
+    # (the last ramp below), and text_qc only registers a station's labels once the camera is on
+    # it, so nothing is measured off the safe box.
+    t_in = bt.pan_start + 0.45 * bt.pan_dur if bt.i else bt.arrive - MOTION["enter"]
+    u = spring((t - t_in) / MOTION["enter"])       # the chart arrives with the station
     ts = (bt.num_end - MOTION["art"])
     grew = max(0.0, min(1.0, v / max(1e-6, float(bt.v_end or 1))))
     x0, x1 = rows[0]["bar"][0], rows[0]["bar"][2]
@@ -1623,9 +1668,12 @@ def _draw_hbar(p, bt, t, alpha, cur, gate):
             vx, van = x0 + r["w"] - 14, "rs"
         vtxt = (label_format(int(round(v)), f"{r['val']}%") if r["key"]
                 else label_format(r["val"], f"{r['val']}%"))
+        # a key value is not read before it counts: "0%" at the bar's end was the same empty
+        # wait as a 0% headline (owner, 2026-11-19), so it arrives with the count like the number
+        v_in = ramp(t, bt.num_in, bt.num_in + NUMBER_IN) if r["key"] else 1.0
         p.text((vx, (y0 + y1) / 2 + 11), vtxt, 46,
                INK if r["key"] else MID, van,
-               alpha * u * ramp(t, bt.arrive, bt.arrive + 0.3), t, "value", gate)
+               alpha * u * v_in * ramp(t, bt.arrive, bt.arrive + 0.3), t, "value", gate)
         if gate:
             TEXT.obstacle("bar", box=p.screen_box(x0, y0, x0 + r["w"], y1),
                           allow=("value",))

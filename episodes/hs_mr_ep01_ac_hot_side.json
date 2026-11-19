@@ -1,0 +1,139 @@
+{
+ "version": 1,
+ "id": "ac_hot_side",
+ "out_name": "hs_mr_ep01.mp4",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "rate": "+8%",
+ "dur_range": [
+  35.0,
+  45.0
+ ],
+ "pads": {
+  "lead": 0.34,
+  "gap": 0.44,
+  "tail": 1.0
+ },
+ "encode": {
+  "crf": 18,
+  "preset": "medium",
+  "noise": 0.85
+ },
+ "title": [
+  "The Hot Side",
+  "of Cold Air"
+ ],
+ "cite": "IEA 2018, SALAMANCA 2014",
+ "research_checked": "2026-11-19",
+ "research_sources": [
+  {
+   "id": "iea-future-of-cooling",
+   "publisher": "IEA, 'The Future of Cooling: Opportunities for energy-efficient air conditioning' (CC BY 4.0)",
+   "date": "2018-05-14",
+   "url": "https://www.iea.org/reports/the-future-of-cooling",
+   "fact": "Household ownership of ACs runs from around 4% in India and less than 10% in Europe to over 90% in the United States and Japan. Using ACs and electric fans accounts for nearly 20% of the electricity used in buildings worldwide, or 10% of all global electricity consumption. In India the share of space cooling in peak electricity load jumps from just 10% today to 45% in 2050 in the Baseline Scenario. 'The average efficiency of air conditioners sold today is less than half of what is typically available on the shelves.'"
+  },
+  {
+   "id": "iea-news-2018",
+   "publisher": "IEA news release, 'Air conditioning use emerges as one of the key drivers of global electricity-demand growth'",
+   "date": "2018-05-14",
+   "url": "https://www.iea.org/news/air-conditioning-use-emerges-as-one-of-the-key-drivers-of-global-electricity-demand-growth",
+   "fact": "In countries such as the United States and Japan, more than 90% of households have air conditioning, compared to just 8% of the 2.8 billion people living in the hottest parts of the world."
+  },
+  {
+   "id": "salamanca-2014",
+   "publisher": "Salamanca, Georgescu, Mahalov, Moustaoui & Wang, 'Anthropogenic heating of the urban environment due to air conditioning', JGR Atmospheres 119(10) 5949-5965",
+   "date": "2014-05-27",
+   "url": "https://doi.org/10.1002/2013JD021225",
+   "fact": "Waste heat release from AC systems was maximum during the day but the mean effect was negligible near the surface; during the night, heat emitted from AC systems increased the mean 2 m air temperature by more than 1 degree Celsius for some urban locations, in a 10-day extreme heat simulation of the Phoenix metropolitan area."
+  }
+ ],
+ "angles": [
+  "who owns cooling, and where",
+  "cooling's share of the grid",
+  "the waste heat the cold air leaves behind",
+  "efficiency on the same shelf"
+ ],
+ "source_note": "Every canvas number is read from the two IEA 2018 publications and Salamanca et al. 2014. Japan 90% stands for the report's 'over 90%' (rounded down, and the line says 'more than ninety'); India 4% is the report's 'around 4%'; 8% is the share of the 2.8 billion people in the hottest parts of the world, per the IEA news release; India's 10% today and 45% in 2050 are the report's Baseline Scenario peak-load shares (the line says 'could' and 'on current trends'); 100% is the physical statement that the heat removed from a room plus the compressor's electricity is rejected outdoors; 1 degree Celsius is the paper's 'more than 1 C for some urban locations' at night, rounded down; 50% is the ceiling the average unit stops short of ('less than half of what is typically available on the shelves'). No number on the canvas is rounded up.",
+ "beats": [
+  {
+   "say": "In Japan, more than ninety households in a hundred own an air conditioner.",
+   "device": "country_silhouette",
+   "flag": "JP",
+   "n": 90,
+   "num_label": "90%",
+   "sub_label": "HOUSEHOLDS",
+   "zoom": 1.02
+  },
+  {
+   "say": "In India, it is four in a hundred.",
+   "device": "country_silhouette",
+   "flag": "IN",
+   "n": 4,
+   "num_label": "4%",
+   "sub_label": "HOUSEHOLDS",
+   "zoom": 1.0
+  },
+  {
+   "say": "Eight people in a hundred in the hottest parts of the world have one, where it is hot every day.",
+   "device": "grid_100",
+   "shape": "person",
+   "n": 100,
+   "highlight": 8,
+   "num_label": "8%",
+   "sub_label": "HOTTEST REGIONS",
+   "zoom": 1.03
+  },
+  {
+   "say": "In India, forty five in a hundred of peak power could come from air conditioners by 2050, up from ten today, on current trends.",
+   "device": "hbar_compare",
+   "flag": "IN",
+   "n": 45,
+   "num_label": "45%",
+   "sub_label": "PEAK POWER 2050",
+   "zoom": 1.0,
+   "rows": [
+    {
+     "label": "TODAY",
+     "val": 10
+    }
+   ]
+  },
+  {
+   "say": "One hundred percent of the heat it pulls out of your room goes into the street, plus the electricity it burns.",
+   "device": "grid_100",
+   "shape": "person",
+   "n": 100,
+   "highlight": 100,
+   "num_label": "100%",
+   "sub_label": "STREET",
+   "zoom": 1.05
+  },
+  {
+   "say": "In Phoenix, more than one degree of summer night heat came from the air conditioners below, long after sunset.",
+   "device": "country_silhouette",
+   "flag": "US",
+   "pin": [
+    -11207,
+    3345
+   ],
+   "n": 1,
+   "num_label": "1°C",
+   "sub_label": "PHOENIX",
+   "zoom": 1.0
+  },
+  {
+   "say": "The average unit sold stops short of fifty, against a hundred for the typical model on the same shelf.",
+   "device": "hbar_compare",
+   "n": 50,
+   "num_label": "50%",
+   "sub_label": "AVERAGE UNIT",
+   "zoom": 1.0,
+   "rows": [
+    {
+     "label": "TYPICAL SHELF",
+     "val": 100
+    }
+   ]
+  }
+ ]
+}
