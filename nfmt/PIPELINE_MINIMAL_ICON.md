@@ -63,11 +63,12 @@ Rules:
 **Goal:** the film's shape, decided before a word is written: what moves in each beat, and
 which preset carries it.
 
-The 3호 standard (`STANDARD_SEC` in `nfmt/formats/minimal_icon.py`):
+The 3호 standard (`STANDARD_SEC` in `nfmt/formats/minimal_icon.py`), measured against the 20
+reference channels this format was built from (their median sits at 30-56 s):
 
 | | |
 |---|---|
-| Length | **35-50 s** (hard QA window usually 35-45 s) |
+| Length | **35-50 s** (hard QA window usually 35-45 s); **30 s is the floor** — shorter is a test cut |
 | Beats | **5-7** |
 | Words | ≈ 85-110 English words at `+8%` (measured ≈ 2.5 words/s) |
 | Under 25 s | renders, but the build log carries `short_duration_warn` |

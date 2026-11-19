@@ -23,6 +23,11 @@ is the full brief. `nfmt.build` refuses a story that skips Stage 1.
 | 2. Storyboard & beat plan | 35-50 s in 5-7 beats, one preset per beat, 기승전결 | `beats[]`, `dur_range` |
 | 3. Build & strip QC | `nfmt.build` → `amp.qa` · style gate · `text_qc` → sheet + strips | `build_log.json` |
 
+**Length standard.** 35-50 s in 5-7 beats. The basis is measured, not taste: the 20 reference
+channels this format was built against have a measured median of 30-56 s, and the 3호 line
+lands inside it. 30 s is the floor — a shorter cut is a test, not an episode — and the build
+logs `short_duration_warn` for anything under 25 s.
+
 **Planning order inside a beat:**
 
 1. **Facts.** Every number comes from a source and goes into `research_sources` + `source_note`.
