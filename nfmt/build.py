@@ -113,6 +113,7 @@ def build(name, voice=None, rate=None, tag=None, out_dir=None, lufs_target=-14.5
     work.mkdir(parents=True, exist_ok=True)
     log = {"id": key, "story": getattr(fmt, "id", None), "steps": {}, "warnings": [],
            "tts_engine": "edge-tts", "tts_voice": voice, "tts_rate": rate}
+    log["warnings"].extend(getattr(fmt, "story_warnings", []) or [])
     t_all = time.time()
 
     scenes = fmt.scenes
@@ -133,6 +134,13 @@ def build(name, voice=None, rate=None, tag=None, out_dir=None, lufs_target=-14.5
         log["warnings"].append("boundary tokens != script tokens on some lines")
     if not words:
         raise RuntimeError("no word timings")
+
+    # 1b. the format's own duration standard (3호: 35-50 s; under 25 s is a logged warning)
+    tw = getattr(fmt, "timing_warnings", None)
+    for msg in (tw(total) if tw else []):
+        log["warnings"].append(msg)
+        if msg.startswith("short_duration_warn"):
+            log["short_duration_warn"] = msg
 
     # 2. captions (in-frame, 1-3 word contract drawn by the format's own renderer)
     cls = fmt.captions_cls
@@ -222,7 +230,9 @@ def build(name, voice=None, rate=None, tag=None, out_dir=None, lufs_target=-14.5
           "| style gate", {True: "PASS", False: "FAIL", None: "n/a"}[log.get("style_gate_pass")],
           "| text gate", {True: "PASS", False: "FAIL", None: "n/a"}.get(
               (log.get("text_qc") or {}).get("pass")),
-          f"| {log['lufs_mix']} LUFS")
+          f"| {log['lufs_mix']} LUFS",
+          "| SHORT" if log.get("short_duration_warn") else "",
+          "|", f"{log['duration_s']} s")
     return log, dest
 
 

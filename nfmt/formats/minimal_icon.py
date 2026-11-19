@@ -66,6 +66,13 @@ PRESETS = ("figure_row", "grid_100", "bar_compare", "split_vs")
 # canvas text budget: a number or a short label, a handful of them per frame
 TEXT_LIMITS = {"max_items": 12, "max_words": 4, "max_chars": 30}
 
+# The 3호 episode standard (measured, not invented): the 20 reference channels sit at a
+# 30-56 s median and the 3호 line is built to land there too — 35-50 s in 5-7 beats, so the
+# 기승전결 has room for a turn instead of a single number. Anything under `warn_below` still
+# renders (short tests and the built-in demo exist) but carries `short_duration_warn` in the
+# build log, so a sub-25 s cut cannot quietly pass as a finished episode.
+STANDARD_SEC = {"min": 35.0, "max": 50.0, "warn_below": 25.0, "beats": (5, 7)}
+
 CAP_BOTTOM = 1560
 CAP_SIZE = 58
 
@@ -79,6 +86,7 @@ DEFAULT_ENCODE = {"crf": 18, "preset": "medium", "noise": 0.9}
 DEFAULT_STORY = {
     "version": 2,
     "id": "bystander",
+    "legacy_demo": True,          # the 17 s v1 regression: exempt from the 35-50 s standard
     "out_name": "hs_style3_minimal_icon.mp4",
     "dur_range": [15.0, 22.0],
     "pads": dict(DEFAULT_PADS),
@@ -149,7 +157,7 @@ def validate_story(s):
     if not isinstance(beats, list) or not beats:
         _err("`beats` must be a non-empty list")
     if len(beats) > 14:
-        _err("at most 14 beats (keep the episode 15-40 s)")
+        _err("at most 14 beats (a 3호 episode is 5-7 beats over 35-50 s)")
     for i, b in enumerate(beats):
         where = f"beats[{i}]"
         if not isinstance(b, dict):
@@ -200,7 +208,43 @@ def validate_story(s):
         s.setdefault("cues", {})
         for k in ("title", "numbers", "row", "victim", "cite"):
             s.pop(k, None)
+    if s.get("legacy_demo"):
+        return s                        # the built-in 17 s regression keeps its old contract
+
+    # Stage 1 gate: a beat is only written on top of a source list. A story without it is
+    # refused before a single TTS call, so an episode cannot be invented from a topic alone.
+    src = s.get("research_sources")
+    if not isinstance(src, list) or len(src) < 2:
+        _err("`research_sources` is required — at least two {url, fact} entries from Stage 1 "
+             "(official/primary sources) before a beat is written; "
+             "see nfmt/PIPELINE_MINIMAL_ICON.md")
+    for i, e in enumerate(src):
+        if not isinstance(e, dict):
+            _err(f"research_sources[{i}] must be an object with url and fact")
+        if not str(e.get("url", "")).startswith("http"):
+            _err(f"research_sources[{i}].url must be the source page (http...)")
+        if len(str(e.get("fact", "")).strip()) < 20:
+            _err(f"research_sources[{i}].fact must state the verified fact, not a topic word")
     return s
+
+
+def story_notes(s):
+    """Soft findings about a story: logged as build warnings, never a refusal."""
+    if s.get("legacy_demo"):
+        return []
+    out = []
+    lo, hi = STANDARD_SEC["beats"]
+    beats = s.get("beats") or []
+    if not lo <= len(beats) <= hi:
+        out.append(f"standard: {len(beats)} beats — a 3호 episode runs {lo}-{hi} beats over "
+                   f"{STANDARD_SEC['min']:.0f}-{STANDARD_SEC['max']:.0f} s")
+    if not isinstance(s.get("angles"), list) or not s.get("angles"):
+        out.append("stage1: `angles` is empty — list the methods/angles the beats cover")
+    dr = s.get("dur_range") or []
+    if len(dr) == 2 and float(dr[0]) < STANDARD_SEC["min"]:
+        out.append(f"standard: dur_range {list(dr)} opens below the "
+                   f"{STANDARD_SEC['min']:.0f} s floor")
+    return out
 
 
 def canvas_strings(story):
@@ -888,9 +932,9 @@ class FigureRow(_Preset):
 class Grid100(_Preset):
     """A field of figures on a grid — 10×10 for a rate, 4×7 for one exam room.
 
-    `marked` fills N of them red. `flicker` instead moves one red figure from seat to seat,
-    leaving a short afterimage behind: "one of them may be hiding AI" without ever saying
-    which one.
+    `marked` fills N of them red. `flicker` instead moves one red figure from seat to seat:
+    "one of them may be hiding AI" without ever saying which one. Nothing is left on the seat
+    he leaves — no afterimage, no faded red — so every frame holds exactly one red figure.
 
     Add a `lock` cue and the hop stops there; the ending is a JSON choice. `cull` throws the
     other figures out one by one and (with `center`) leaves the one alone in the middle of the
@@ -1064,22 +1108,17 @@ class Grid100(_Preset):
             put_fig(im, h * (1.26 - 0.18 * u), RED, True, x, feet, alpha=u)
             mark_a.append(k)
 
-        # one red figure that will not stay put: it hops seat to seat, afterimages trailing —
+        # one red figure that will not stay put: it hops seat to seat and leaves nothing behind —
         # until the `lock` cue, when it stops, the room empties and the camera comes in on him
         if plan is not None and seat is not None:
             order, every, t0, _lock = plan
             idx = hidx
-            fade = 1.0 if not caught else max(0.0, 1.0 - (t - lock) / 0.40)
-            for back, ghost in ((2, 0.10 * fade), (1, 0.18 * fade)):
-                j = idx - back
-                if j < 0 or order[j] >= len(pos) or ghost <= 0.01:
-                    continue
-                x, feet, h = pos[order[j]]
-                put_fig(im, h, RED, True, x, feet, alpha=ghost)
+            # No trail: the previous seat is left as clean ink. Only the seat he is on right now
+            # is red (plus its ring below), so at any moment the frame holds exactly one red figure.
 
             x, feet, h = seat
             u = D.ease_out(D.seg(t, t0 + idx * every, t0 + idx * every + 0.16))
-            h *= 1.12 - 0.12 * u
+            h *= 1.12 - 0.12 * u          # a short snap into the seat, nothing left behind
             t_settled = t_cull_end
             if cull and caught:
                 c = cull.get("center") or {}
@@ -1093,7 +1132,7 @@ class Grid100(_Preset):
                 t_settled = t_cull_end + slide
             # the ending push-in: the figure is redrawn larger, so the line stays crisp
             h *= self._isolate_zoom(beat, t, t_settled, h, feet)
-            put_fig(im, h, RED, True, x, feet, alpha=max(0.5, u))
+            put_fig(im, h, RED, True, x, feet, alpha=1.0)
             if caught and ring:
                 r = self._lock_ring(beat, (t - lock) / rdur)
                 lw = int(ring.get("width", 3))
@@ -1119,11 +1158,11 @@ class Grid100(_Preset):
         # the number lands on its word, then the label
         num = beat.p("number")
         if num is not None:
-            u = D.back_out(D.seg(t, tr - 0.04, tr + 0.24))
-            if u > 0:
+            u = max(0.0, min(1.0, D.back_out(D.seg(t, tr - 0.04, tr + 0.24))))
+            if u > 1e-3:          # back_out(0) returns a float epsilon; never draw before the cue
                 f = D.font(F_TITLE, int(beat.p("number_size", 250)))
                 tile, ox, oy = text_tile(str(num), f, RED, tracking=-10, pad=70)
-                paste_tile(im, tile, ox, oy, 88, 560, 1.06 - 0.06 * u, int(255 * min(1.0, u)))
+                paste_tile(im, tile, ox, oy, 88, 560, 1.06 - 0.06 * u)   # full red from frame one
         sub = beat.p("sub")
         if sub:
             a = D.ease_out(D.seg(t, sub_t, sub_t + 0.26))
@@ -1178,11 +1217,11 @@ class BarCompare(_Preset):
         emp = beat.p("emphasis")
         if emp:
             tr = beat.cue("emphasis", beat.a + 0.35)
-            u = D.back_out(D.seg(t, tr - 0.05, tr + 0.22))
-            if u > 0:
+            u = max(0.0, min(1.0, D.back_out(D.seg(t, tr - 0.05, tr + 0.22))))
+            if u > 1e-3:          # back_out(0) returns a float epsilon; never draw before the cue
                 f = D.font(F_TITLE, int(beat.p("emphasis_size", 110)))
                 tile, ox, oy = text_tile(str(emp), f, RED, tracking=-4, pad=40, anchor="rs")
-                paste_tile(im, tile, ox, oy, 984, 268, 1.05 - 0.05 * u, int(255 * min(1, u)))
+                paste_tile(im, tile, ox, oy, 984, 268, 1.05 - 0.05 * u)  # full red from frame one
             sub = beat.p("emphasis_sub")
             if sub:
                 a = D.ease_out(D.seg(t, tr + 0.20, tr + 0.45))
@@ -1191,22 +1230,36 @@ class BarCompare(_Preset):
         rows = beat.p("rows") or []
         vmax = max([abs(float(r["value"])) for r in rows] + [1e-9])
         ax = self.AX
-        d.line([(ax, 640), (ax, 1180)], fill=HAIR + (255,), width=2)
+        # Poster rule: the axis and every row's value + label are on screen from the cut, so a
+        # cut into this preset is never a blank frame. Only the bar widths wait for their cue
+        # (they grow into the number that is already there).
+        a0 = D.ease_out(D.seg(t, beat.a - 0.06, beat.a + 0.18))
+        d.line([(ax, 640), (ax, 1180)], fill=HAIR + (int(255 * a0),), width=2)
         fv = D.font(F_TITLE, 72)
 
+        # Rows are centred in the bar field: 3 rows keep the fixed slots (700/890/1080), 1-2 sit
+        # around the middle instead of hanging at the top, and 4-6 spread evenly over the span so
+        # a 4th bar can never land on the 3rd one.
+        n_rows = len(rows)
+        span = self.ROWS[-1] - self.ROWS[0]
+        pitch_y = span / (max(3, n_rows) - 1)
+        mid_y = (self.ROWS[0] + self.ROWS[-1]) / 2.0
+        ys = [mid_y + (i - (n_rows - 1) / 2.0) * pitch_y for i in range(n_rows)]
         for i, r in enumerate(rows):
-            cy = self.ROWS[min(i, len(self.ROWS) - 1)]
+            cy = ys[i]
             tt = beat.cue(f"bar{i}", beat.a + 0.18 + 0.13 * i)
             u = D.ease_out(D.seg(t, tt, tt + 0.42))
+            col = RED if str(r.get("color", "")).lower() == "red" else INK
+            if a0 > 0:
+                d.text((320, cy + 26), str(r["label"]), font=fv, fill=col + (int(255 * a0),),
+                       anchor="rs")
+                note = r.get("note")
+                if note:
+                    kicker(im, (320, cy + 62), note, size=23, tracking=4, anchor="rs",
+                           alpha=int(230 * a0), max_w=224)   # never crosses the x=96 margin
             if u <= 0:
                 continue
             wbar = self.BAR_MAX * abs(float(r["value"])) / vmax * u
-            col = RED if str(r.get("color", "")).lower() == "red" else INK
-            d.text((320, cy + 26), str(r["label"]), font=fv, fill=col + (255,), anchor="rs")
-            note = r.get("note")
-            if note:
-                kicker(im, (320, cy + 62), note, size=23, tracking=4, anchor="rs",
-                       alpha=int(230 * u), max_w=224)   # never crosses the x=96 margin
             d.rectangle([ax + 10, cy - 8, ax + 10 + max(2, wbar), cy + 8],
                         fill=col + (int(255 * min(1.0, 0.35 + 0.65 * u)),))
 
@@ -1253,7 +1306,7 @@ class SplitVs(_Preset):
             f = D.font(F_TITLE, int(spec.get("number_size", 180)))
             col = RED if str(spec.get("color", "ink")).lower() == "red" else INK
             tile, ox, oy = text_tile(str(spec["number"]), f, col, tracking=-10, pad=60)
-            paste_tile(im, tile, ox, oy, 88, y + self.NUM_DY, 1.04 - 0.04 * nu, int(255 * nu))
+            paste_tile(im, tile, ox, oy, 88, y + self.NUM_DY, 1.04 - 0.04 * nu)  # full red
         if spec.get("label"):
             kicker(im, (96, y + self.LAB_DY), spec["label"], size=26, tracking=6,
                    alpha=int(255 * u))
@@ -1398,6 +1451,8 @@ class MinimalIcon:
     def __init__(self, story=None):
         self.story = load_story(story)
         s = self.story
+        self.legacy = bool(s.get("legacy_demo"))
+        self.story_warnings = story_notes(s)
         self.id = s.get("id") or "minimal_icon"
         self.run_id = None if self.id == "bystander" else f"minimal_icon_{self.id}"
         self.pads = dict(DEFAULT_PADS, **(s.get("pads") or {}))
@@ -1411,6 +1466,17 @@ class MinimalIcon:
 
     def load_story(self, path):
         self.__init__(path)
+
+    def timing_warnings(self, total):
+        """Measured duration against the 3호 standard — reported in `build_log.json`."""
+        if self.legacy:
+            return []
+        if float(total) < STANDARD_SEC["warn_below"]:
+            return [f"short_duration_warn: {float(total):.1f} s is under the "
+                    f"{STANDARD_SEC['warn_below']:.0f} s floor (3호 standard "
+                    f"{STANDARD_SEC['min']:.0f}-{STANDARD_SEC['max']:.0f} s, "
+                    f"{STANDARD_SEC['beats'][0]}-{STANDARD_SEC['beats'][1]} beats)"]
+        return []
 
     # ---------------------------------------------------------------- scenes
     @property

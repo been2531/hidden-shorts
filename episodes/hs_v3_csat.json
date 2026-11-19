@@ -5,8 +5,8 @@
   "voice": "en-US-AndrewMultilingualNeural",
   "rate": "+8%",
   "dur_range": [
-    16.0,
-    21.0
+    35.0,
+    45.0
   ],
   "pads": {
     "lead": 0.25,
@@ -18,11 +18,72 @@
     "preset": "medium",
     "noise": 0.9
   },
-  "source_note": "2027 CSAT, held 2026-11-19: 1,312 test centres, 551,864 candidates, max 28 candidates per room (4x7 seats) with 2 proctors (3 in the inquiry period), corridor proctors carry handheld metal detectors - KICE plan as reported by Asia Economy 2026-11-18 (ajunews.com/view/20261118154406721). 11/17 measures: all devices banned, glasses placed on the desk and inspected before period 1 and every period, buttons stickered, 8,400 extra staff on top of ~75,000 proctors (1,800 smart-device staff + 6,600 corridor), emergency alert to find hidden phones - PM Han Seong-suk address 2026-11-17 (korea.kr briefing 156789631; yna.co.kr AKR20261117126651001). Wearing/using a smart device = exam void + next-year eligibility barred; simple possession = exam void - Ministry of Education fact-check 2026-11-06 (moe.go.kr 107580) and sen.go.kr CSAT notice. AI glasses look like ordinary spectacles and are hard to tell by eye; 2 cases caught at TOEIC on 2026-05-10 and 05-31, 4-year ban - Yonhap 2026-06-10 (AKR20260610051100530). No AI-glasses case at the CSAT yet - Ministry data to the National Assembly, Newsis 2026-09-16 (NISX20260915_0003790527).",
+  "topic": "Korea's 2027 CSAT, held 2026-11-19: AI cheating in the exam room, and the checks added on 2026-11-17",
+  "research_checked": "2026-11-19",
+  "research_sources": [
+    {
+      "id": "kice-plan",
+      "publisher": "아주경제 (평가원 2027 시행 세부계획 보도)",
+      "date": "2026-11-18",
+      "url": "https://www.ajunews.com/view/20261118154406721",
+      "fact": "1,312 시험장·551,864명 응시, 시험실당 28명 이내(4x7) 배치, 감독관 시험실당 2명(탐구 영역 3명), 복도 감독관에게 휴대용 금속탐지기 지급"
+    },
+    {
+      "id": "pm-1117",
+      "publisher": "국무총리 담화 (대한민국 정책브리핑)",
+      "date": "2026-11-17",
+      "url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156789631",
+      "fact": "11/17 강화 대책: 휴대폰·스마트안경·스마트워치·스마트반지·초소형 카메라·카메라 내장 필기구·무선 이어폰·전자시계 반입 금지. 1교시 전 안경을 책상에 내려놓고 전수 점검, 매 교시 착용 상태 재점검, 3교시 전 전수 재점검. 옷 단추마다 스티커 부착, 양 소매·옷깃 확인. 가방은 교실 밖 복도 보관, 시험 시작 전 위급재난문자로 미제출 휴대폰 색출. 의심 정황 시 금속탐지기 사용. 기존 약 75,000명 위에 스마트기기 전담 1,800 + 복도 6,600 = 8,400명 추가"
+    },
+    {
+      "id": "pm-1117-penalty",
+      "publisher": "디지털투데이 (11/17 담화 제재 부분)",
+      "date": "2026-11-17",
+      "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=716115",
+      "fact": "스마트기기 착용·사용 시 당해 시험 무효 + 다음 연도 응시자격 박탈, 단순 소지·미제출도 시험 무효. 응시자격 제한 1년→10년 확대 추진(국회 협의), 중대 부정행위는 형사 고발(위계공무집행방해 5년 이하)"
+    },
+    {
+      "id": "moe-factcheck",
+      "publisher": "교육부 팩트체크",
+      "date": "2026-11-06",
+      "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=340&boardSeq=107580&lev=0&m=0202",
+      "fact": "시험 중 스마트기기 사용(착용 포함) = 당해 시험 무효 + 다음 해 응시자격 박탈, 스마트기기 반입·단순 소지 = 당해 시험 무효"
+    },
+    {
+      "id": "assembly-1229",
+      "publisher": "뉴시스 (교육부가 국회에 제출한 최근 5년 부정행위 자료)",
+      "date": "2026-09-16",
+      "url": "https://www.newsis.com/view/NISX20260915_0003790527",
+      "fact": "2022~2026학년도 수능 부정행위 1,229건 전부 무효 처리. 유형별 반입금지 물품 미제출 348건(휴대폰 113·전자시계 107·전자담배 등 기타 60·블루투스 이어폰 40·태블릿 26·스마트워치 2). 수능 AI·스마트안경 적발은 아직 0건"
+    },
+    {
+      "id": "toeic-ai-glasses",
+      "publisher": "연합뉴스",
+      "date": "2026-06-10",
+      "url": "https://en.yna.co.kr/view/AEN20260610004300315",
+      "fact": "토익에서 AI 안경 부정행위 2건 적발(2026-05-10·05-31), 성적 무효 + 4년 응시 제한. AI 안경은 일반 안경처럼 보여 육안 식별이 어렵다"
+    },
+    {
+      "id": "tax-accountant-micro-camera",
+      "publisher": "연합뉴스 (세무사 수석 합격자 자수)",
+      "date": "2026-11-15",
+      "url": "https://www.yna.co.kr/view/AKR20261115020551004",
+      "fact": "제63회 세무사 시험 수석 합격자는 AI 안경이 아니라 초소형 카메라로 문제를 촬영해 생성형 AI로 전송하는 수법을 썼다 — 11/17 대책의 배경"
+    }
+  ],
+  "angles": [
+    "기기 종류: 스마트안경 하나가 아니라 초소형 무선 이어폰·스마트워치·단추형 초소형 카메라",
+    "강화 기준: 안경 책상 위 전수 점검(매 교시 재점검)·단추 스티커·소매와 옷깃 확인·금속탐지기·가방 복도 보관·재난문자",
+    "대립 규모: 숨기는 1명 vs 시험실당 감독관 2명 + 전국 8,400명 추가 배치",
+    "공식 통계: 5년 부정행위 1,229건 전부 무효, 그중 기기 미제출 348건",
+    "제재: 착용·사용은 당해 무효 + 다음 해 응시자격 박탈",
+    "결말: 결국 적발 — 교실이 비고 혼자 남는다"
+  ],
+  "source_note": "2027 CSAT, held 2026-11-19: 1,312 test centres, 551,864 candidates, max 28 candidates per room (4x7) with 2 proctors (3 in the inquiry period), corridor proctors carry handheld metal detectors - KICE plan as reported by Asia Economy 2026-11-18 (ajunews.com/view/20261118154406721). 11/17 measures: all devices banned (phone, smart glasses, smart watch, smart ring, micro camera, camera pen, wireless earbuds, electronic watch); glasses placed on the desk and inspected before period 1 and re-checked while worn every period, full re-inspection before period 3; a sticker on every button, sleeves rolled up, collar and buttons checked; bags kept in the corridor; an emergency alert before the start to find unsubmitted phones; metal detectors used when a proctor is suspicious; 8,400 extra staff (1,800 smart-device + 6,600 corridor) on top of ~75,000 proctors - PM Han Seong-suk address 2026-11-17 (korea.kr briefing 156789631; digitaltoday.co.kr idxno=716115). Wearing/using a smart device = exam void + next-year eligibility barred; simple possession or non-submission = exam void - Ministry of Education fact-check 2026-11-06 (moe.go.kr 107580). Five-year record: 1,229 cheating cases 2022-2026 CSATs, all voided; 348 were 'banned item not submitted' (phones 113, electronic watches 107, other 60, Bluetooth earbuds 40, tablets 26, smart watches 2); no AI-glasses case at the CSAT yet - Ministry data to the National Assembly, Newsis 2026-09-16 (NISX20260915_0003790527). AI glasses look like ordinary spectacles and are hard to tell by eye; 2 cases caught at TOEIC on 2026-05-10 and 05-31, 4-year ban - Yonhap 2026-06-10 (AEN20260610004300315). The 11/17 package followed a tax-accountant exam top scorer who used a micro camera, not glasses, to photograph questions for an AI - Yonhap 2026-11-15 (AKR20261115020551004).",
   "beats": [
     {
       "scene": "grid_100",
-      "text": "Up to twenty-eight students sit down in one Korean exam room.",
+      "text": "Up to twenty-eight students sit down in one Korean exam room today.",
       "kicker": "KOREA'S CSAT · TODAY",
       "number": "28",
       "sub": "ONE CLASSROOM",
@@ -36,7 +97,7 @@
       "marked": 0,
       "cues": {
         "reveal": {
-          "at": "Twenty-eight",
+          "at": "twenty-eight",
           "offset": 0.05
         },
         "sub": {
@@ -47,7 +108,7 @@
     },
     {
       "scene": "grid_100",
-      "text": "One of them may be cheating with AI hidden in ordinary glasses.",
+      "text": "One of them may be hiding AI in plain glasses, a tiny earbud, or a camera in a button.",
       "kicker": "ONE OF 28",
       "count": 28,
       "cols": 4,
@@ -56,8 +117,8 @@
       "cell": 100,
       "y0": 770,
       "flicker": {
-        "steps": 8,
-        "every": 0.26,
+        "steps": 14,
+        "every": 0.34,
         "seed": 11
       },
       "cues": {
@@ -68,12 +129,42 @@
       }
     },
     {
+      "scene": "bar_compare",
+      "text": "In the last five years, 348 students were caught carrying devices: phones, watches, earbuds.",
+      "kicker": "CAUGHT CARRYING",
+      "emphasis": "348",
+      "emphasis_sub": "IN 5 YEARS",
+      "rows": [
+        {
+          "label": "113",
+          "value": 113,
+          "note": "PHONES"
+        },
+        {
+          "label": "107",
+          "value": 107,
+          "note": "E-WATCHES"
+        },
+        {
+          "label": "40",
+          "value": 40,
+          "note": "BLUETOOTH EARBUDS"
+        }
+      ],
+      "cues": {
+        "emphasis": {
+          "at": "348",
+          "offset": -0.05
+        }
+      }
+    },
+    {
       "scene": "split_vs",
-      "text": "One hidden pair, two proctors. Eight thousand four hundred more nationwide.",
+      "text": "One hidden device against two proctors. 8,400 more are checking every single pair of glasses.",
       "relation": "oppose",
       "top": {
         "number": "1",
-        "label": "HIDDEN AI PAIR",
+        "label": "HIDDEN DEVICE",
         "color": "red",
         "figures": 1,
         "red": 1,
@@ -112,8 +203,33 @@
       }
     },
     {
+      "scene": "bar_compare",
+      "text": "1,229 cheating cases in five years, every one voided. Wear smart gear and next year is barred too.",
+      "kicker": "CHEATING · 5 YEARS",
+      "emphasis": "1,229",
+      "emphasis_sub": "ALL VOIDED",
+      "rows": [
+        {
+          "label": "479",
+          "value": 479,
+          "note": "LATE ANSWERS"
+        },
+        {
+          "label": "348",
+          "value": 348,
+          "note": "DEVICES"
+        }
+      ],
+      "cues": {
+        "emphasis": {
+          "at": "1,229",
+          "offset": -0.05
+        }
+      }
+    },
+    {
       "scene": "grid_100",
-      "text": "One caught pair voids everything. Eventually, caught.",
+      "text": "Every button gets a sticker. Metal detectors. Eventually, caught.",
       "kicker": "ONE OF 28",
       "count": 28,
       "cols": 4,
@@ -121,16 +237,16 @@
       "row_pitch": 112,
       "cell": 100,
       "y0": 770,
-      "hold": 0.8,
+      "hold": 0.5,
       "flicker": {
-        "steps": 7,
+        "steps": 8,
         "every": 0.24,
         "seed": 23
       },
       "cues": {
         "flicker": {
-          "at": "One",
-          "offset": 0.18
+          "at": "Every",
+          "offset": 0.1
         },
         "lock": {
           "at": "Eventually",
