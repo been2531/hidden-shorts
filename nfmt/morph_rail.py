@@ -69,6 +69,14 @@ art is already drawn and its number is already the value the line names, so the 
 scroll-stopper instead of an outline waiting for a number. `hook_gate` measures the delivered file
 inside that window.
 
+`opening: {"hook": "sketch", "by": 0.20}` keeps the poster's NUMBER (the line's value, complete at
+0.00 s) but leaves the art to be drawn across the opening sentence: the first frame carries the
+number, the name row, the rail and a first stroke of the pen, and the outline, the pin and the
+dashed flow arrive while the line is spoken. That is for a first beat of five or more seconds, where
+a finished poster would sit still. `sketch_gate` measures the delivered file: the number is there
+at 0.02 s, and the art ink keeps growing from the first fifth of a second to the middle of the
+line and is complete before it ends.
+
 Motion rules (owner 2026-11-19: "이상함이 안 느껴지게"): no pictogram is ever stretched, squashed
 or morphed into another shape. Figures slide, fade and fill, a bar grows, a bubble grows, a beam
 tips, an outline is drawn by the pen. Every move is 0.35-0.55 s (`MOTION`) and lands on a
@@ -783,6 +791,8 @@ def validate_story(s):
     if op is not None:
         if not isinstance(op, dict):
             _err("opening must be an object: {\"hook\": true, \"by\": 0.20}")
+        if str(op.get("hook", True)).lower() not in ("true", "false", "sketch"):
+            _err(f"opening.hook {op.get('hook')!r} is not true, false or 'sketch'")
         by = float(op.get("by", HOOK_BY))
         if not (0.05 <= by <= 0.35):
             _err(f"opening.by {by} s is outside 0.05-0.35 (the hook lands inside the first "
@@ -805,7 +815,9 @@ def story_notes(s):
     out.append("devices=" + ",".join(used))
     op = s.get("opening") or {}
     if op.get("hook", True):
-        out.append(f"opening: beat 0 is a poster from 0.00 s (art + number), complete by "
+        kind = "sketch (number at 0.00 s, art drawn on the line)" if \
+            str(op.get("hook")).lower() == "sketch" else "poster (art + number)"
+        out.append(f"opening: beat 0 is a {kind}, complete by "
                    f"{float(op.get('by', HOOK_BY)):.2f} s")
     for i, b in enumerate(s["beats"]):
         for l in _links_of(b):
@@ -845,6 +857,7 @@ class Beat:
         self.links = _links_of(data) if self.device == "country_silhouette" else []
         self.dev = _dev_of(data) if self.device in DRAW_DEVICES else None
         self.hook = False                    # beat 0 of a story with opening.hook
+        self.sketch = False                  # ... with hook == "sketch": number now, art drawn
         self.zoom = float(data.get("zoom", 1.0))
         self.a, self.b = a, b
         self.words = words
@@ -950,13 +963,33 @@ class Beat:
         return order
 
     # --- the five drawing devices -------------------------------------------------------------
+    def sketch_p(self, t):
+        """0 -> 1 across the opening line: the poster's number is already spoken, the drawing
+        catches up with it (opening.hook == "sketch"). Nothing is authored: the span is the beat's
+        own line, minus a breath at the end so the drawing is finished as the sentence is. Linear
+        on purpose — a pen lays a line down at one speed, and an eased start would leave the first
+        half second of the film without a moving stroke."""
+        if not self.sketch:
+            return 1.0
+        span = max(0.8, self.b - 0.60)
+        return c01(t / span)
+
     def dev_u(self, t):
         """0 -> 1 across the beat's own sentence (the demo's clock, no authored cue times)."""
         if self.dev is None:
             return 1.0
+        if self.sketch:
+            return self.sketch_p(t)
         if self.hook:
             return 1.0
         return c01((t - self.u0) / max(0.4, self.u1 - self.u0))
+
+    def art_end(self):
+        """When this beat's own drawing is finished — the build samples the delivered file here
+        (a sketch beat draws until the end of its line, not until the count lands)."""
+        if self.sketch:
+            return max(self.arrive + 0.80, self.b - 0.60)
+        return self.num_end
 
     def stack_landed(self, t):
         """How many floors of a block_stack have landed: the number and the tower are one count."""
@@ -997,7 +1030,10 @@ class Beat:
         return spring((t - (land - MOTION["art"])) / MOTION["art"])
 
     def prog(self, t, land=None):
-        """The device's own move: a hook beat opens finished, everything else lands on the word."""
+        """The device's own move: a poster opens finished, a sketch opens with its number only and
+        draws on the line, everything else lands on the word."""
+        if self.sketch:
+            return self.sketch_p(t)
         return 1.0 if self.hook else self.art_u(t, land)
 
     @property
@@ -1056,10 +1092,13 @@ def plan(beats_data, windows, words, opening=None):
     # the opening hook (owner 2026-11-19): the first frame is the poster — the beat's art is
     # already drawn and its number is already the value the line names, inside 0.2 s. Nothing on
     # it has to arrive, so no frame reads as an empty sheet with a number still missing.
-    hook = True if opening is None else bool(opening.get("hook", True))
+    # `"sketch"` keeps the number and the station and draws the art across the opening line, for a
+    # first beat long enough that a finished poster would sit still (owner 2026-11-19).
+    hook = True if opening is None else opening.get("hook", True)
     if hook and beats:
         b0 = beats[0]
         b0.hook = True
+        b0.sketch = (str(hook).lower() == "sketch")
         b0.arrive = min(b0.arrive, -max(MOTION["enter"], MOTION["draw"]))
         b0.num_in = b0.arrive
         b0.count_start = b0.arrive
@@ -1080,7 +1119,11 @@ def plan_notes(beats):
     if not any(bt.accent == "figures" for bt in beats):
         out.append("no beat keeps the red on the figures: every headline carries the accent")
     if beats and beats[0].hook:
-        out.append("opening hook: beat 0 is a poster at 0.00 s (art drawn, number at value)")
+        if beats[0].sketch:
+            out.append("opening hook (sketch): beat 0 opens with its number at 0.00 s and draws "
+                       "its art across the first line")
+        else:
+            out.append("opening hook: beat 0 is a poster at 0.00 s (art drawn, number at value)")
     return out
 
 
@@ -1210,6 +1253,7 @@ FLAG_BANDS = {
     "MX": ("v", [("gray", 1), ("paper", 1), ("red", 1)]),      # green / white / red
     "CO": ("h", [("gray", 2), ("ink", 1), ("red", 1)]),        # yellow / blue / red
     "CL": ("h", [("paper", 1), ("red", 1)]),                   # white over red (canton implied)
+    "IE": ("v", [("gray", 1), ("paper", 1), ("gray", 1)]),     # green / white / orange
 }
 
 # field, cross, x of the vertical bar, bar width — the Nordic cross
@@ -1930,9 +1974,11 @@ def link_layout(bt, x=None):
     mx, my = (sx + ex) / 2.0, (sy + ey) / 2.0
     ctrl = (mx + nx * bulge, my + ny * bulge)
     # the control point cannot put the stroke above the band (the curve's top is 0.5*ctrl + 0.25
-    # of each end) or outside the frame
+    # of each end) or outside the station's own band. The band is expressed around the station's
+    # centre: clamping to 40..W-40 was clamping WORLD x to a SCREEN width, so every flow after
+    # station 0 was dragged thousands of pixels to the left of the frame (found in ep02, 2026-11-19)
     need = (ART_TOP + 12 - 0.25 * (sy + ey)) / 0.5
-    ctrl = (min(max(ctrl[0], 40.0), W - 40.0), max(ctrl[1], need))
+    ctrl = (min(max(ctrl[0], x - 470.0), x + 470.0), max(ctrl[1], need))
     pts = []
     for i in range(25):
         u = i / 24.0
@@ -2798,15 +2844,23 @@ def _draw_silhouette(p, bt, t, alpha, cur, gate):
         return
     rings, (pinx, piny), box = art
     u = spring((t - bt.arrive) / MOTION["enter"])
-    prog = smoother((t - bt.arrive) / MOTION["draw"])
+    if bt.sketch:
+        # the opening hook's drawing: the number is already the poster, so the pen, the wash and
+        # the pin are the motion of the first line (no finished poster sitting still)
+        sp = bt.sketch_p(t)
+        prog, wash, pinp = _seg(sp, 0.00, 0.88), _seg(sp, 0.30, 0.94), _seg(sp, 0.86, 0.98)
+    else:
+        prog = smoother((t - bt.arrive) / MOTION["draw"])
+        wash = u
+        pinp = spring((prog - 0.55) / 0.45)
     for r in rings:
-        p.polygon(r, MATTE, alpha * (0.35 + 0.55 * u))
+        p.polygon(r, MATTE, alpha * (0.35 + 0.55 * wash))
     _pen(p, rings, prog, INK, 3.4, alpha)
     if gate:
         TEXT.obstacle("silhouette", box=p.screen_box(*box))
     # the pin: the one red mark on a country beat
-    if prog > 0.55:
-        pr = 15 * spring((prog - 0.55) / 0.45)
+    if pinp > 0.02:
+        pr = 15 * pinp
         p.ring(pinx, piny, pr, RED, 2.6, alpha)
         p.disc(pinx, piny, 4.6, RED, alpha)
         if gate:
@@ -2825,20 +2879,27 @@ def _draw_link(p, bt, t, alpha, cur, gate):
     s, d = L["src"], L["dst"]
     u = spring((t - bt.arrive) / MOTION["enter"])
     prog = bt.prog(t)
+    if bt.sketch:
+        # the opening's stages, across the first line: source outline, pin, destination, flow
+        sp, dp, fp = _seg(prog, 0.00, 0.50), _seg(prog, 0.42, 0.74), _seg(prog, 0.60, 1.00)
+    else:
+        sp, fp = prog, prog
     for r in s["rings"]:
         p.polygon(r, MATTE, alpha * (0.35 + 0.55 * u))
-    _pen(p, s["rings"], prog, INK, 3.2, alpha)
+    _pen(p, s["rings"], sp, INK, 3.2, alpha)
     if gate:
         TEXT.obstacle("silhouette", box=p.screen_box(*s["box"]))
     du = 1.0 if bt.hook else smoother((t - bt.arrive - 0.10) / max(0.2, MOTION["draw"]))
+    if bt.sketch:
+        du = dp
     for r in d["rings"]:
         p.polygon(r, MATTE, alpha * (0.20 + 0.45 * u))
     _pen(p, d["rings"], du, MID, 2.6, alpha * 0.95)
     if gate:
         TEXT.obstacle("silhouette", box=p.screen_box(*d["box"]))
-    if prog > 0.55:
+    if sp > 0.55:
         px, py = s["pin"]
-        pr = 15 * spring((prog - 0.55) / 0.45)
+        pr = 15 * spring((sp - 0.55) / 0.45)
         p.ring(px, py, pr, RED, 2.6, alpha)
         p.disc(px, py, 4.6, RED, alpha)
         if gate:
@@ -2848,8 +2909,8 @@ def _draw_link(p, bt, t, alpha, cur, gate):
         p.ring(px, py, 11, RED, 2.2, alpha)
         p.disc(px, py, 4.0, RED, alpha)
     # the flow: dashes that lay down along the curve as the number lands, then the head
-    _dash_poly(p, L["pts"], prog, RED, LINK_WIDTH, alpha)
-    if prog > 0.98:
+    _dash_poly(p, L["pts"], fp, RED, LINK_WIDTH, alpha)
+    if fp > 0.98:
         _arrow_head(p, L["pts"], RED, alpha)
     _draw_number(p, bt, t, alpha, gate, color=INK)
     if bt.sub_label:
@@ -3165,10 +3226,16 @@ def _draw_stack(p, bt, t, alpha, cur, gate):
     n, ref = L["floors"], L["ref"]
     bw, bh, gap = L["bw"], L["bh"], L["gap"]
     ground, sx, rx = L["ground"], L["sx"], L["rx"]
-    gp = _poly_partial([(rx - bw / 2 - 44, ground), (sx + bw / 2 + 34, ground)], _seg(u, 0.00, 0.12))
+    # the ground line and the reference block arrive WITH the station (during the pan), the way a
+    # bar chart's axis does: a station the camera has just landed on is never a bare sheet with
+    # one thin stroke on it. The floors still land one at a time on the line's own clock.
+    t_in = bt.pan_start + 0.45 * bt.pan_dur if bt.i else bt.arrive - MOTION["enter"]
+    uin = spring((t - t_in) / MOTION["enter"])
+    gp = _poly_partial([(rx - bw / 2 - 44, ground), (sx + bw / 2 + 34, ground)],
+                       max(_seg(u, 0.00, 0.12), uin))
     if len(gp) >= 2:
         p.path(gp, INK, 3.0, alpha)
-    ra = _seg(u, 0.00, 0.14)
+    ra = max(_seg(u, 0.00, 0.14), uin)
     for k in range(ref):                   # the base is `ref` blocks of the same size
         if ra <= 0.01:
             break
@@ -3200,7 +3267,7 @@ def _draw_stack(p, bt, t, alpha, cur, gate):
     if bt.sub_label:
         # the name row fades in with the drawing, so an arriving station is never a bare label
         label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID,
-                  alpha * _seg(u, 0.02, 0.14), t, flag=bt.flag, gate=gate)
+                  alpha * max(_seg(u, 0.02, 0.14), uin), t, flag=bt.flag, gate=gate)
 
 
 def _draw_branch(p, bt, t, alpha, cur, gate):
@@ -3256,24 +3323,29 @@ def _draw_tilt(p, bt, t, alpha, cur, gate):
     a = ang * (-0.26 * t1 + t2)
     ex_l, ey_l = px - half * math.cos(a), py - half * math.sin(a)
     ex_r, ey_r = px + half * math.cos(a), py + half * math.sin(a)
-    sa = _seg(u, 0.00, 0.13)
+    # the stand, the beam and the pans arrive WITH the station (during the pan), as a bar chart's
+    # axis does: the camera never lands on a station whose only mark is a pair of legs. The
+    # weights still drop on the line's own clock.
+    t_in = bt.pan_start + 0.45 * bt.pan_dur if bt.i else bt.arrive - MOTION["enter"]
+    uin = spring((t - t_in) / MOTION["enter"])
+    sa = max(_seg(u, 0.00, 0.13), uin)
     sp = _poly_partial([(px, py), (px - 116, 1288)], sa)
     if len(sp) >= 2:
         p.path(sp, INK, 3.2, alpha)
     sp = _poly_partial([(px, py), (px + 116, 1288)], sa)
     if len(sp) >= 2:
         p.path(sp, INK, 3.2, alpha)
-    bp = _poly_partial([(px - 150, 1288), (px + 150, 1288)], _seg(u, 0.06, 0.17))
+    bp = _poly_partial([(px - 150, 1288), (px + 150, 1288)], max(_seg(u, 0.06, 0.17), uin))
     if len(bp) >= 2:
         p.path(bp, INK, 3.6, alpha)
     lv = _seg(u, 0.72, 0.86)               # the level it started from, for the eye to measure
     if lv > 0:
         _dash_poly(p, [(px - 356, py), (px + 356, py)], lv, MID, 1.4, alpha * 0.42, 7.0, 9.0)
-    bpp = _seg(u, 0.08, 0.20)
+    bpp = max(_seg(u, 0.08, 0.20), uin)
     if bpp > 0:
         p.path([(px - half + (ex_l - (px - half)) * bpp, py + (ey_l - py) * bpp),
                 (px + half + (ex_r - (px + half)) * bpp, py + (ey_r - py) * bpp)], INK, 5.0, alpha)
-    pa = _seg(u, 0.14, 0.22)
+    pa = max(_seg(u, 0.14, 0.22), uin)
     if pa > 0.01:
         p.disc(px, py, 9 * pa, INK, alpha)
         for (ex, ey) in ((ex_l, ey_l), (ex_r, ey_r)):
@@ -3316,7 +3388,7 @@ def _draw_tilt(p, bt, t, alpha, cur, gate):
     if bt.sub_label:
         # the name row fades in with the drawing, so an arriving station is never a bare label
         label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID,
-                  alpha * _seg(u, 0.02, 0.14), t, flag=bt.flag, gate=gate)
+                  alpha * max(_seg(u, 0.02, 0.14), uin), t, flag=bt.flag, gate=gate)
 
 
 # --------------------------------------------------------------------------- world paint
@@ -3567,6 +3639,8 @@ def hook_gate(mp4, beats, total, by=HOOK_BY):
     b0 = beats[0] if beats else None
     if b0 is None or not b0.hook:
         return {"pass": True, "skipped": "opening.hook is off"}
+    if b0.sketch:
+        return {"pass": True, "skipped": "opening.hook is 'sketch' — measured by sketch_gate"}
     rows, ok = [], True
     for tt in (0.02, min(0.10, by * 0.5), float(by)):
         im = style_qc.frame_at(mp4, tt)
@@ -3587,6 +3661,51 @@ def hook_gate(mp4, beats, total, by=HOOK_BY):
 
 
 # --------------------------------------------------------------------------- build
+def sketch_gate(mp4, beats, total, by=HOOK_BY):
+    """The opening when it is a sketch: the number is the poster from the first frame, and the art
+    is drawn across the line instead of arriving finished.
+
+    Three things, measured on the delivered file: the opening beat's number carries ink at 0.02,
+    0.10 and `by`; the art has a first stroke on paper by `by`; and the art keeps growing — the ink
+    inside the art box at the middle of the line is several times what it was at `by`, and the
+    drawing is substantially complete before the line ends. A finished poster fails the growth
+    test, which is exactly the "7 seconds of still" the sketch exists to remove.
+    """
+    from . import style_qc
+    b0 = beats[0] if beats else None
+    if b0 is None or not b0.sketch:
+        return {"pass": True, "skipped": "the opening beat is not a sketch"}
+    mid = round(max(by + 0.15, 0.55 * b0.b), 2)
+    nxt = beats[1] if len(beats) > 1 else None
+    end = round(max(mid + 0.15, min(b0.b - 0.90, (nxt.pan_start - 0.06) if nxt else b0.b - 0.90)), 2)
+    rows, ok = [], True
+    ink = {}
+    for tt in (0.02, min(0.10, by * 0.5), float(by), mid, end):
+        im = style_qc.frame_at(mp4, tt)
+        if im is None:
+            return {"pass": False, "why": f"no frame at {tt:.2f} s"}
+        a = np.asarray(im.convert("RGB")).astype(np.int16)
+        cam = Cam(*camera(beats, tt, total))
+        g = station_geometry(b0, cam, tt)
+        cov_num = _ink_in(a, g["number"]) if g.get("number") else 0.0
+        cov_art = _ink_in(a, g["art"]) if g.get("art") else 0.0
+        ink[round(tt, 2)] = (cov_num, cov_art)
+        rows.append({"t": round(tt, 2), "device": b0.device, "number_ink": round(cov_num, 4),
+                     "art_ink": round(cov_art, 4)})
+    num_ok = all(ink[round(t, 2)][0] >= 0.04 for t in (0.02, min(0.10, by * 0.5), float(by)))
+    first = ink[round(float(by), 2)][1]
+    midink = ink[mid][1]
+    endink = ink[end][1]
+    draw_ok = first > 0.0005 and midink >= 1.6 * max(first, 1e-4) and midink >= 0.01
+    done_ok = endink >= 0.03 and endink >= midink * 0.9
+    ok = bool(num_ok and draw_ok and done_ok)
+    return {"pass": ok, "by": float(by), "samples": rows,
+            "number_at_poster": bool(num_ok), "drawing_grows": bool(draw_ok),
+            "drawing_completes": bool(done_ok),
+            "rule": "number ink >= 4 % at 0.02/0.10/by; art ink grows >= 1.6x from by to mid "
+                    "and is >= 1 % there; art ink >= 3 % before the line ends"}
+
+
 def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5, check=False):
     story = validate_story(load_story(story_path))
     sid = story.get("id") or "morph_rail"
@@ -3679,11 +3798,15 @@ def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5,
             t1 = max(t1, bt.arrive + 0.30)
             t2 = max(t2, t1 + 0.20)
         else:
-            t2 = bt.num_end + 0.45
+            t2 = bt.art_end() + 0.45
             if nxt is not None:
                 t2 = min(t2, nxt.pan_start - 0.05)
             t2 = max(t2, bt.arrive + 0.30)
             t1 = bt.arrive + 0.35 * (bt.b - max(bt.arrive, 0.0))
+            if bt.sketch or bt.links:
+                # a sketch draws until its line ends, and a dashed flow is one stroke with the
+                # count: both are measured once the drawing is complete, not while it is in flight
+                t1 = max(bt.arrive + 0.30, min(bt.art_end() + 0.02, t2 - 0.10))
         for tt in (round(t1, 2), round(t2, 2)):
             cam = Cam(*camera(beats, tt, total))
             geo.append(station_geometry(bt, cam, tt))
@@ -3700,8 +3823,10 @@ def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5,
     log["opening_gate"] = opening_gate(mp4)
     log["hook_gate"] = hook_gate(mp4, beats, total,
                                  by=float((story.get("opening") or {}).get("by", HOOK_BY)))
+    log["sketch_gate"] = sketch_gate(mp4, beats, total,
+                                     by=float((story.get("opening") or {}).get("by", HOOK_BY)))
     log["pass"] = bool(log["qa"]["pass"] and log["style_gate"]["pass"] and log["opening_gate"]["pass"]
-                       and log["hook_gate"]["pass"]
+                       and log["hook_gate"]["pass"] and log["sketch_gate"]["pass"]
                        and log["layout_qc"]["pass"]
                        and (log["text_qc"] or {}).get("pass") and (r.motion_qc or {}).get("pass"))
     log["steps"]["gates"] = round(time.time() - t, 2)

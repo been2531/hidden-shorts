@@ -436,6 +436,41 @@ def test_opening_hook_can_be_switched_off_in_json():
         assert "opening.by" in str(e)
 
 
+def test_a_sketch_opening_keeps_the_number_and_draws_the_art_on_the_line():
+    """opening.hook == "sketch": the poster's number is complete at 0.00 s, and the art is a
+    first stroke that keeps growing until the end of the line — no finished poster sitting still."""
+    story = _demo()
+    beats, total = _plan(story, {"hook": "sketch", "by": 0.20})
+    b0 = beats[0]
+    assert b0.hook and b0.sketch and b0.device == "country_silhouette"
+    assert b0.arrive <= -M.MOTION["draw"] and b0.num_in <= 0
+    assert abs(b0.count_at(0.0) - b0.target) < 1e-6, "the number is the poster from the first frame"
+    assert b0.prog(0.0) < 0.02 and b0.prog(0.10) < 0.30
+    assert b0.prog(b0.b - 0.60) >= 0.99, "the drawing is finished with the line"
+    assert b0.prog(0.25 * b0.b) < b0.prog(0.75 * b0.b) < 1.0
+    # a value the story does not use is refused, so the mode is a word and not a truthy string
+    bad = json.loads(DEMO.read_text())
+    bad["opening"] = {"hook": "slow"}
+    try:
+        M.validate_story(bad)
+        assert False
+    except SystemExit as e:
+        assert "opening.hook" in str(e)
+
+    r = M.Renderer(story, beats, total)
+    r.caps = None
+    last = None
+    for t in (0.02, 0.10, 0.20, 0.55 * b0.b, b0.b - 0.70):
+        a = np.asarray(r.frame(t).convert("RGB")).astype(np.int16)
+        g = M.station_geometry(b0, M.Cam(*M.camera(beats, t, total)), t)
+        assert _ink(a, g["number"]) >= 0.04, (t, "the number must be the poster")
+        art = _ink(a, g["art"])
+        if last is not None:
+            assert art >= last - 0.004, (t, "the drawing never loses ink")
+        last = art
+    assert last >= 0.03, "the drawing completes before the line ends"
+
+
 def test_link_geometry_lands_in_the_whitespace_before_the_destination():
     beats, _ = _plan(_demo())
     b0 = beats[0]

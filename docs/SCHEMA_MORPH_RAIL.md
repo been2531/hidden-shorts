@@ -76,7 +76,7 @@ The badge is drawn from vectors — never an image, never an emoji — in the sh
 (black/navy/blue → ink, green/gold/orange → the mid grey, red → the one red, white → paper). The
 disc is clipped to a circle with a hair of paper and a 1.2 px ink rim. `FLAG_BANDS` holds the band
 flags, `FLAG_NORDIC` the crosses, and these have a recipe: `DE IN NL PL ES RU HU BG ID FR IT BE NG
-PE DK SE FI NO IS CH JP KR CN TR GB US CA`. (`IN` is the band recipe saffron/white/green in the
+PE DK SE FI NO IS CH JP KR CN TR GB US CA IE`. (`IN` is the band recipe saffron/white/green in the
 sheet's tones, plus one ink chakra ring — the mark the tones cannot carry.) A code with no recipe
 draws a neutral globe and the build log notes it — **a canvas never shows a country's wrong flag.**
 
@@ -236,6 +236,17 @@ outline waiting for a number or a number waiting for an outline. The `by` window
 `hook_gate` measures the delivered file inside it (number and art both present at 0.02, 0.10 and
 0.20 s). `{"hook": false}` restores the old arrival, where the count lands on the first line's word.
 
+`opening: {"hook": "sketch", "by": 0.20}` (owner, 2026-11-19) is for a first beat long enough — five
+seconds or more — that a finished poster would sit still: the **number** is still the poster (the
+line's value, complete at 0.00 s, with the name row, the rail and the grid), but the **art is drawn
+across the opening line** instead of arriving finished. A `country_silhouette` lays its outline at
+one pen speed, the matte wash comes in behind the pen and the pin blooms as the ring closes; a
+`link_to` beat stages source outline → destination → dashed flow; a drawing device runs its own `u`
+on the same line. Nothing is authored: the drawing's span is `beat.b - 0.60`, i.e. the line minus a
+breath. `sketch_gate` measures the delivered file: the number carries ink at 0.02 / 0.10 / `by`, and
+the ink inside the art box keeps growing from the first stroke to the middle of the line and is at
+least 3 % before the line ends (a finished poster fails that growth test).
+
 `research_sources[]`: `{id, publisher, date, url, fact}` with an `http` url and a `fact` that is the
 sentence the beat is built from. A story without two of them is refused before the first TTS call.
 
@@ -350,7 +361,8 @@ breath between moves.
 | `text_qc` | every drawn string: ≤ 12 items per frame, ≤ 4 words, ≤ 30 chars, **no two labels overlap**, nothing outside the safe box, and **no string on a drawn object** (badge disc, bar, bubble, silhouette, crowd, pan — 2500+ obstacles per film; a number inside its own bubble or bar is declared and allowed) |
 | `layout_qc` | pure geometry on the beat plan, before a frame is drawn: number and name row inside the safe box, the device's art inside its band, bars inside the sheet, bubbles inside the frame, the balance clear of the rail |
 | `opening_gate` | the first frame is a poster: ≥ 1.2 % of it is drawn at 0.00 s |
-| `hook_gate` | the 0.2 s hook on the delivered file: the opening beat's number and its art both carry ink at 0.02, 0.10 and 0.20 s (skipped when `opening.hook` is off) |
+| `hook_gate` | the 0.2 s hook on the delivered file: the opening beat's number and its art both carry ink at 0.02, 0.10 and 0.20 s (skipped when `opening.hook` is off, and when it is `"sketch"` — that opening is measured by `sketch_gate`) |
+| `sketch_gate` | `opening.hook: "sketch"` only: the number carries ink at 0.02 / 0.10 / `by`, the art ink grows at least 1.6× between `by` and the middle of the line and is ≥ 1 % there, and reaches ≥ 3 % before the line ends — the poster number, with the drawing alive |
 | `motion_qc` | frame-diff every 0.2 s: no still stretch longer than 2.2 s, the whole diff series logged |
 | strips | `tools/morph_rail_sheet.py` → 12 cuts + 2 s full strip + opening strip, opened by eye |
 | `geometry` + `tools/morph_rail_verify.py` | the build log declares the screen box of every element at two times per station; the tool decodes the delivered mp4 and measures those exact places: badge is a round disc of the right size whose coloured pixels are all on the one red hue, the name's glyph height is 0.72 × its font size and spans its box, the number is where it says, the art carries ink, a bar's drawn length is its declared share, a bubble's ring is at its declared radius, the pin is red, the beam runs between its declared ends, the gauge's needle runs from its hub to its tip and its red point is red, the trend line is drawn along its declared polyline with a red end point, the dashed flow is red along its declared curve, and `n90 / sat_hi / bg` hold on a 0.5 s grid |
@@ -429,3 +441,25 @@ beam along its declared (tilting) line 5/5, and `n90 / sat_hi / bg` held on an 8
 Note for whoever writes the next story: `block_stack`'s number is the floors it has landed, so say
 its number late (60 % of the line or later) and the voice and the count arrive together. A
 `branch_ripple` number is its node count, and a `xray_slice` percent is the cap's share.
+
+### The second production episode — the sketch opening, three devices
+
+`episodes/hs_mr_ep02_ai_power.json` — **The Grid Behind the Answer** (AI's electricity bill: CSO,
+IEA, LBNL, PJM, NYSERDA), 37.4 s, 6 beats, the three devices the episode needs and nothing else:
+`country_silhouette` (three times, once with `link_to`), `tilt_balance`, `block_stack`.
+
+| # | device | canvas | what moves |
+|---|---|---|---|
+| 0 | `country_silhouette` IE | `23%` DATA CENTRES | the **sketch opening**: `23%`, the name row, the rail and the grid at 0.00 s, then the pen draws Ireland across the line, the wash follows it and the pin blooms as the ring closes |
+| 1 | `country_silhouette` US | `12%` BY 2028 | 4 % is on screen at arrival (today's share), counts to 12 on "twelve", the outline drawn with it |
+| 2 | `tilt_balance` | `65x` BY 2027, ONE HOME / ONE RACK | stand, beam and pans arrive with the station, the home weight drops, the rack drops, the beam answers to ~11°, one red dot on the heavy end |
+| 3 | `block_stack` | `11x` RACK POWER | ground and reference block arrive with the station, eleven floors land one at a time, the number counts them |
+| 4 | `country_silhouette` CA + `link_to: US` | `20%` NEW YORK POWER, NEW YORK CITY | Canada's outline, the pin, the US outline and the red dashed flow from Quebec to the city |
+| 5 | `block_stack` | `9x` GRID PRICE | the same tower, nine floors: the PJM capacity price from $28.92 to $269.92 |
+
+Measured on the delivered file: 1080×1920 · 30 fps · 37.38 s · −14.5 LUFS · QA 14/14 · style
+n90 2 / sat_hi 0.003 / bg 0.812 (build gate, 15 frames; the verifier's 75-frame grid: sat_hi 0.004,
+bg 0.808) · text_qc 0 overlaps / 0 on graphics / 0 outside · layout_qc pass ·
+motion_qc longest still 0.0 s · `sketch_gate` number ink 0.51 at 0.02 s, art ink 0.4 % → 4 % →
+56 % across the line · `tools/morph_rail_verify.py` PASS on all 12 declared samples (the dashed
+flow red 26/26 along its curve).
