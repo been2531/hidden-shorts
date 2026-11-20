@@ -34,14 +34,40 @@ Everything that is not the point of the sentence is a matte grey silhouette; the
 line, and the one red mark is the pin, the number or a hairline ring. That is what holds the paper
 gate (`sat_hi <= 0.03`, `n90 <= 3`).
 
-## The five devices (100 % JSON, all drawn from numbers)
+## The twelve devices (100 % JSON, all drawn from numbers)
 
     grid_100            a hundred bodies; `highlight` of them are the ones the beat counts
     country_silhouette  the country's own one-line outline (`nfmt/assets/country_shapes.json`,
-                        built from Natural Earth 1:10m), a red pin at the capital
+                        built from Natural Earth 1:10m), a red pin at the capital; `link_to`
+                        adds a second country and a thin red dashed flow to it
     hbar_compare        two or three full-width horizontal bars on a 100 % rule
     scale_balance       a thin ink beam that tips toward the heavier side
     bubble_pack         area-proportional circles (radius ∝ sqrt of the share)
+    arc_gauge           a half-circle scale: ticks, the previous reading as a matte arc, a needle
+                        that rides the count and stops on one red point (`gauge` block)
+    trend_line          a time axis with year ticks and a polyline drawn along it to one red end
+                        point, the number above it the same end value (`trend` block)
+
+The five drawing devices (owner-approved 2026-11-19, parameter contract in `dev`):
+
+    xray_slice          a whole drawn by the pen, a red dashed kerf, the `part` cap lifted out
+    loupe_zoom          a field of `field_n` items, a compass ring that finds one, a lens that
+                        clears the paper and draws the magnified detail inside it
+    block_stack         a reference block beside a tower that lands floor by floor
+    branch_ripple       one red point, dotted branches to `branch**levels` nodes, edge ripples
+    tilt_balance        a beam that answers two weights with its tilt
+
+Each of them is a pure function of `u` = 0 -> 1 across ONE spoken sentence (first word to last
+word + a breath), so every stage is a fraction of the sentence and any wording length works; the
+camera does not have to move, because the drawing is the motion. The number is still the engine's
+word-clocked count, except `block_stack`, which counts its own landed floors (`dev.floors` = `n`).
+
+## The opening hook (owner 2026-11-19)
+
+With `opening: {"hook": true, "by": 0.20}` (the default) the first beat is a poster: at 0.00 s its
+art is already drawn and its number is already the value the line names, so the first frame is the
+scroll-stopper instead of an outline waiting for a number. `hook_gate` measures the delivered file
+inside that window.
 
 Motion rules (owner 2026-11-19: "이상함이 안 느껴지게"): no pictogram is ever stretched, squashed
 or morphed into another shape. Figures slide, fade and fill, a bar grows, a bubble grows, a beam
@@ -127,8 +153,56 @@ TILT_MAX = 8.0
 BUBBLE_R = 182
 BUBBLE_KEY_C = (660, 1010)
 
+# --- arc_gauge ------------------------------------------------------------------------------
+# a half circle over the art band: centre y such that the arc top clears ART_TOP and its two
+# ends (left/right) sit above the rail with room for the end labels
+GAUGE_R = 300
+GAUGE_CY = 1164
+GAUGE_TICK_MAJOR = 24
+GAUGE_TICK_MINOR = 11
+GAUGE_END_LABEL_R = 70
+
+# --- trend_line -----------------------------------------------------------------------------
+TREND_DX0, TREND_DX1 = -400, 400        # the axis, relative to the station's centre
+TREND_TOP = 874                         # the tallest knot may not rise above this
+TREND_AXIS_Y = 1252                     # the time axis
+TREND_TICK = 9                          # a year tick under the axis
+TREND_LABEL_DY = 44                     # a year label's baseline below the axis
+
+# --- country_silhouette link (geo_flow) -----------------------------------------------------
+LINK_GAP = 42          # the arrow lands in the whitespace this far in front of the country
+LINK_WIDTH = 3.2
+LINK_DASH, LINK_OFF = 13.0, 11.0
+LINK_HEAD = 22.0
+
+# --- xray_slice -----------------------------------------------------------------------------
+XRAY_R = 224.0         # the disc's radius; the cap's arc is solved from its area, never eyeballed
+
+# --- loupe_zoom -----------------------------------------------------------------------------
+LOUPE_LENS = (96.0, 170.0)      # lens radius range
+LOUPE_PITCH = (34.0, 62.0)      # seat pitch range (auto-squeezed to the band)
+
+# --- block_stack ----------------------------------------------------------------------------
+STACK_GROUND = 1346.0
+STACK_BLOCK = (34.0, 96.0)      # block height range (auto-fits `floors` into the band)
+STACK_LAND = (0.10, 0.58)       # u window in which the floors land, one at a time
+
+# --- branch_ripple --------------------------------------------------------------------------
+BRANCH_YS = (900.0, 1030.0, 1160.0, 1290.0)     # root, level 1, 2, 3
+
+# --- tilt_balance ---------------------------------------------------------------------------
+TILT_HALF = 330.0      # half the beam
+TILT_MAX_D = 11.5      # the beam never tilts further than this (degrees)
+
+# --- opening hook ---------------------------------------------------------------------------
+HOOK_BY = 0.20         # silhouette + number on screen from 0.00 s, complete by 0.20 s
+
 MODES = ("morph", "rail")                     # legacy names, kept so old stories still build
-DEVICES = ("grid_100", "country_silhouette", "hbar_compare", "scale_balance", "bubble_pack")
+DEVICES = ("grid_100", "country_silhouette", "hbar_compare", "scale_balance", "bubble_pack",
+           "arc_gauge", "trend_line", "xray_slice", "loupe_zoom", "block_stack",
+           "branch_ripple", "tilt_balance")
+# the five drawing devices: geometry comes from a `dev` block, the drawing from `dev_u(t)`
+DRAW_DEVICES = ("xray_slice", "loupe_zoom", "block_stack", "branch_ripple", "tilt_balance")
 MODE_DEVICE = {"morph": "grid_100", "rail": "hbar_compare"}
 SHAPES = ("person", "dot")
 
@@ -252,6 +326,41 @@ def label_number(label):
     return int(digits) if digits else None
 
 
+_NUM_RE = re.compile(r"([+-]?)(\d[\d,]*(?:\.\d+)?)")
+
+
+def label_value(label):
+    """The value a canvas label names, decimals kept ('+1.5°C' -> 1.5, '4 KG' -> 4.0)."""
+    m = _NUM_RE.search(str(label).replace("\u2212", "-"))
+    return float(m.group(2).replace(",", "")) if m else None
+
+
+def label_parts(label):
+    """(prefix, suffix, sign, decimals, grouped) around the number a label draws."""
+    s = str(label)
+    m = _NUM_RE.search(s)
+    if not m:
+        return s, "", "", 0, False
+    body = m.group(2)
+    return (s[:m.start()], s[m.end():], m.group(1),
+            len(body.split(".")[1]) if "." in body else 0, "," in body)
+
+
+def label_fmt(value, label):
+    """A running value written the way the label is written — decimals, sign, grouping and
+    prefix/suffix all come from the label, so '+1.5°C' counts as '+0.8°C' and never '1°C'."""
+    pre, suf, sign, dec, grp = label_parts(label)
+    if dec:
+        num = f"{value:,.{dec}f}" if grp else f"{value:.{dec}f}"
+    else:
+        num = f"{int(round(value)):,}" if grp else f"{int(round(value))}"
+    if sign == "+" and value >= 0:
+        num = "+" + num
+    elif sign == "-" and value < 0:
+        num = "-" + num.lstrip("-")
+    return pre + num + suf
+
+
 def label_format(value, label):
     """Format the running count the way the label is written ('12%' -> '7%')."""
     s = str(label)
@@ -305,6 +414,209 @@ def _rows_of(b):
     return out
 
 
+def _gauge_of(b):
+    """The gauge's own numbers: its range, where the needle starts, and where it lands.
+
+    `value` defaults to the number the label shows, so the canvas never names a value the
+    needle does not point at; `prev` is the value the beat before left behind — it is drawn as
+    a matte arc, so the move is visible rather than implied.
+    """
+    g = dict(b.get("gauge") or {})
+    vmin = float(g.get("min", 0.0))
+    vmax = float(g.get("max", 100.0))
+    val = g.get("value", label_value(b.get("num_label")))
+    val = float(val if val is not None else vmin)
+    prev = float(g.get("prev", vmin))
+    major = float(g.get("major") or 0.0)
+    minor = float(g.get("minor") or 0.0)
+    if major <= 0:
+        major = (vmax - vmin) / 6.0
+    if minor <= 0:
+        minor = major / 4.0
+    return {"min": vmin, "max": vmax, "value": val, "prev": prev,
+            "major": major, "minor": minor}
+
+
+def _trend_of(b):
+    """A time series: (year, value) knots, the vertical scale, and the years that get a tick.
+
+    `points` is the whole series when the story has it; otherwise it runs from `start` to `end`
+    on `ease` (1 = straight, >1 = the later years carry the rise), which is what most
+    "it keeps going up" beats need without authoring five numbers.
+    """
+    t = dict(b.get("trend") or {})
+    pts = t.get("points") or []
+    if pts:
+        points = sorted(((float(p[0]), float(p[1])) for p in pts), key=lambda p: p[0])
+    else:
+        y0 = float(t.get("start_year", 2000))
+        y1 = float(t.get("end_year", 2025))
+        start = float(t.get("start", 0.0))
+        end = t.get("end", label_value(b.get("num_label")))
+        end = float(end if end is not None else start)
+        knots = max(2, min(6, int(t.get("knots", 5))))
+        ease = float(t.get("ease", 1.8))
+        points = []
+        for k in range(knots):
+            u = k / float(knots - 1)
+            points.append((y0 + (y1 - y0) * u, start + (end - start) * (u ** ease)))
+    vals = [p[1] for p in points]
+    vmin = float(t.get("min", 0.0))
+    vmax = float(t.get("max", max(vals) * 1.08))
+    if vmax <= vmin:
+        vmax = vmin + 1.0
+    return {"points": points, "min": vmin, "max": vmax,
+            "start": points[0][1], "end": points[-1][1],
+            "years": [float(y) for y in (t.get("years") or [p[0] for p in points])]}
+
+
+def _links_of(b):
+    """The dashed flow a silhouette beat may carry: one or two countries it feeds.
+
+    JSON is `link_to` (or its alias `geo_flow`) — a country code, an optional name, an optional
+    landing shape. Nothing about the curve is authored: the engine fits both silhouettes into
+    the band and lands the arrow in the whitespace in front of the destination.
+    """
+    src = b.get("link_to")
+    if src is None:
+        src = b.get("geo_flow")
+    if not src:
+        return []
+    items = src if isinstance(src, list) else [src]
+    out = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        out.append({"flag": str(it.get("flag") or "").upper() or None,
+                    "label": str(it.get("label") or ""),
+                    "pin": it.get("pin"),
+                    "curve": float(it.get("curve", 0.34)),
+                    "gap": float(it.get("gap", LINK_GAP))})
+    return out[:1]
+
+
+def _dev_of(b):
+    """The parameters of one of the five drawing devices, defaults filled.
+
+    The demo this set was approved on (`work/hs_mr_5ideas/DEVICES_SPEC.md`) draws each device from
+    a parameter dict; here the dict is the beat's optional `dev` block, so the same geometry serves
+    8 of 100, 3 of 40 or 1 of 9 without a new function. Ranges are checked in `validate_story`
+    before a frame is drawn; this reader only fills what the story left out.
+    """
+    dev = b.get("device")
+    p = dict(b.get("dev") or {})
+    n = int(b.get("n") or 0)
+    if dev == "xray_slice":
+        return {"part": float(p.get("part", n or 8)), "of": float(p.get("of", 100)),
+                "shape": str(p.get("shape") or "disc")}
+    if dev == "loupe_zoom":
+        return {"field_n": int(p.get("field_n", 100)), "cols": int(p.get("cols", 10)),
+                "pitch": float(p.get("pitch", 50.0)),
+                "field_shape": str(p.get("field_shape") or "person"),
+                "highlight_idx": int(p.get("highlight_idx", 0)),
+                "lens_r": float(p.get("lens_r", 150.0)),
+                "zoom_shape": str(p.get("zoom_shape") or p.get("field_shape") or "person")}
+    if dev == "block_stack":
+        return {"floors": int(p.get("floors", n)), "ref_floors": int(p.get("ref_floors", 1)),
+                "block_w": float(p.get("block_w", 150.0)), "gap": float(p.get("gap", 5.0))}
+    if dev == "branch_ripple":
+        return {"branch": int(p.get("branch", 3)), "levels": int(p.get("levels", 2))}
+    if dev == "tilt_balance":
+        return {"left_val": float(p.get("left_val", 1.0)),
+                "right_val": float(p.get("right_val", max(2.0, float(n or 12)))),
+                "left_label": str(p.get("left_label") or ""),
+                "right_label": str(p.get("right_label") or "")}
+    return None
+
+
+def _num_in_label(label):
+    v = label_value(label)
+    return None if v is None else float(v)
+
+
+def _validate_dev(i, b, dev):
+    """Refuse a `dev` block the geometry cannot draw, with the range in the message.
+
+    Nothing here is clamped silently: a writer that asks for 60 of 100 wants a cap of 50 and must
+    be told, because a silently halved cap is a canvas that says something the story did not.
+    """
+    p = b.get("dev")
+    if p is None:
+        p = {}
+    if not isinstance(p, dict):
+        _err(f"beats[{i}].dev must be an object of {dev} parameters")
+    P = _dev_of(b)
+    lab = _num_in_label(b.get("num_label"))
+    if dev == "xray_slice":
+        if P["shape"] != "disc":
+            _err(f"beats[{i}].dev.shape {P['shape']!r} is not supported — xray_slice draws a disc")
+        if not (2 <= P["of"] <= 1000):
+            _err(f"beats[{i}].dev.of {P['of']:g} is outside 2-1000 (the whole the cut is taken from)")
+        if not (0.5 <= P["part"] <= P["of"] / 2.0):
+            _err(f"beats[{i}].dev.part {P['part']:g} must be 0.5 to half of of ({P['of'] / 2.0:g}) "
+                 f"— the lifted piece is the smaller cap")
+        if lab is not None and b.get("num_label", "").strip().endswith("%"):
+            share = 100.0 * P["part"] / P["of"]
+            if abs(share - lab) > 1.0:
+                _err(f"beats[{i}] says {b['num_label']!r} but the cap is {share:.1f} % of the disc "
+                     f"— the cut and the number are one share")
+    elif dev == "loupe_zoom":
+        if not (4 <= P["field_n"] <= 400):
+            _err(f"beats[{i}].dev.field_n {P['field_n']} is outside 4-400")
+        if not (2 <= P["cols"] <= 20):
+            _err(f"beats[{i}].dev.cols {P['cols']} is outside 2-20")
+        if not (LOUPE_PITCH[0] <= P["pitch"] <= LOUPE_PITCH[1]):
+            _err(f"beats[{i}].dev.pitch {P['pitch']:g} px is outside {LOUPE_PITCH[0]:g}-"
+                 f"{LOUPE_PITCH[1]:g} (the seat pitch of a readable field)")
+        if not (0 <= P["highlight_idx"] < P["field_n"]):
+            _err(f"beats[{i}].dev.highlight_idx {P['highlight_idx']} is outside 0.."
+                 f"{P['field_n'] - 1}")
+        if not (LOUPE_LENS[0] <= P["lens_r"] <= LOUPE_LENS[1]):
+            _err(f"beats[{i}].dev.lens_r {P['lens_r']:g} is outside {LOUPE_LENS[0]:g}-"
+                 f"{LOUPE_LENS[1]:g} (it has to fit between the name row and the rail)")
+        for k in ("field_shape", "zoom_shape"):
+            if P[k] not in SHAPES:
+                _err(f"beats[{i}].dev.{k} {P[k]!r} is not one of {list(SHAPES)}")
+    elif dev == "block_stack":
+        if not (2 <= P["floors"] <= 12):
+            _err(f"beats[{i}].dev.floors {P['floors']} is outside 2-12 (a tower taller than 12 "
+                 f"floors stops reading as floors)")
+        if P["floors"] != int(b["n"]):
+            _err(f"beats[{i}] is a stack of {P['floors']} floors but n is {b['n']} — the stack "
+                 f"counts its own floors, so n, dev.floors and the number are one count")
+        if not (1 <= P["ref_floors"] <= 3):
+            _err(f"beats[{i}].dev.ref_floors {P['ref_floors']} is outside 1-3")
+        if not (90 <= P["block_w"] <= 220):
+            _err(f"beats[{i}].dev.block_w {P['block_w']:g} is outside 90-220 px")
+        if not (0 <= P["gap"] <= 14):
+            _err(f"beats[{i}].dev.gap {P['gap']:g} px is outside 0-14")
+        if lab is not None and abs(lab - P["floors"]) > 0.001:
+            _err(f"beats[{i}] says {b['num_label']!r} but the stack has {P['floors']} floors — the "
+                 f"number is the floors")
+    elif dev == "branch_ripple":
+        if not (2 <= P["branch"] <= 4):
+            _err(f"beats[{i}].dev.branch {P['branch']} is outside 2-4")
+        if not (1 <= P["levels"] <= 3):
+            _err(f"beats[{i}].dev.levels {P['levels']} is outside 1-3")
+        nodes = P["branch"] ** P["levels"]
+        if nodes > 100:
+            _err(f"beats[{i}] draws {nodes} nodes — a branch of {P['branch']} over {P['levels']} "
+                 f"levels has to stay at or under 100")
+        if lab is not None and abs(lab - nodes) > 0.001:
+            _err(f"beats[{i}] says {b['num_label']!r} but the ripple ends on {nodes} nodes "
+                 f"({P['branch']}^{P['levels']}) — the number is the node count")
+    elif dev == "tilt_balance":
+        if not (P["left_val"] >= 0.1):
+            _err(f"beats[{i}].dev.left_val {P['left_val']:g} must be at least 0.1")
+        if not (P["right_val"] >= P["left_val"] * 1.2):
+            _err(f"beats[{i}].dev.right_val {P['right_val']:g} must exceed left_val by at least "
+                 f"1.2x ({P['left_val'] * 1.2:g}) — a beam that barely moves reads as level")
+        for k in ("left_label", "right_label"):
+            if _words(P[k]) > 3 or len(P[k]) > 30:
+                _err(f"beats[{i}].dev.{k} {P[k]!r} is longer than a canvas label (3 words / 30)")
+    return P
+
+
 def validate_story(s):
     if int(s.get("version") or 1) != 1:
         _err(f"version {s.get('version')!r} is not the morph_rail schema (1)")
@@ -347,6 +659,11 @@ def validate_story(s):
         sub = str(b.get("sub_label") or "")
         if _words(sub) > 3 or len(sub) > 30:
             _err(f"beats[{i}].sub_label {sub!r} is longer than a canvas label (3 words / 30 chars)")
+        if dev in DRAW_DEVICES:
+            _validate_dev(i, b, dev)
+        elif b.get("dev"):
+            _err(f"beats[{i}].dev belongs to the five drawing devices ({', '.join(DRAW_DEVICES)}), "
+                 f"not to {dev}")
         fl = str(b.get("flag") or "").upper()
         if fl and (len(fl) != 2 or not fl.isalpha()):
             _err(f"beats[{i}].flag {b.get('flag')!r} is not an ISO 3166 alpha-2 code ('DE', 'US')")
@@ -360,6 +677,81 @@ def validate_story(s):
             pin = b.get("pin")
             if pin is not None and (not isinstance(pin, (list, tuple)) or len(pin) != 2):
                 _err(f"beats[{i}].pin must be [lon, lat] in degrees")
+        if dev == "arc_gauge":
+            g = b.get("gauge")
+            if not isinstance(g, dict):
+                _err(f"beats[{i}] is an arc_gauge without a gauge block — it needs "
+                     f"{{\"min\", \"max\", \"prev\"}} (see SCHEMA_MORPH_RAIL.md)")
+            lo, hi = float(g.get("min", 0.0)), float(g.get("max", 100.0))
+            if not hi > lo:
+                _err(f"beats[{i}].gauge needs max > min (got {lo}..{hi})")
+            val = g.get("value", label_value(b["num_label"]))
+            if val is None:
+                _err(f"beats[{i}] gauge has no value and num_label {b['num_label']!r} names none")
+            if not (lo <= float(val) <= hi):
+                _err(f"beats[{i}].gauge value {val} is outside its own {lo}..{hi} scale")
+            prev = float(g.get("prev", lo))
+            if not (lo <= prev <= hi):
+                _err(f"beats[{i}].gauge prev {prev} is outside its own {lo}..{hi} scale")
+            major = float(g.get("major") or (hi - lo) / 6.0)
+            minor = float(g.get("minor") or major / 4.0)
+            if minor <= 0 or major <= 0 or minor > major:
+                _err(f"beats[{i}].gauge ticks must be positive, minor <= major")
+            if not (2 <= (hi - lo) / major <= 13):
+                _err(f"beats[{i}].gauge draws {(hi - lo) / major:.0f} major ticks — a half circle "
+                     f"holds 2-13 (widen major)")
+        if dev == "trend_line":
+            t = b.get("trend")
+            if not isinstance(t, dict):
+                _err(f"beats[{i}] is a trend_line without a trend block — it needs "
+                     f"{{\"start_year\", \"end_year\", \"start\", \"end\"}}")
+            pts = t.get("points") or []
+            if pts:
+                if not (2 <= len(pts) <= 6):
+                    _err(f"beats[{i}].trend.points holds {len(pts)} knots — 2-6")
+                yrs = [float(p[0]) for p in pts]
+                if yrs != sorted(yrs) or len(set(yrs)) != len(yrs):
+                    _err(f"beats[{i}].trend.points years must strictly increase")
+            else:
+                if not (float(t.get("end_year", 0)) > float(t.get("start_year", 0))):
+                    _err(f"beats[{i}].trend needs end_year > start_year")
+            tr = _trend_of(b)
+            lab = label_value(b["num_label"])
+            if lab is None:
+                _err(f"beats[{i}].num_label {b['num_label']!r} names no number")
+            if abs(float(lab) - tr["end"]) > 0.6:
+                _err(f"beats[{i}] says {b['num_label']!r} but the trend ends at {tr['end']:g} — "
+                     f"the end point and the number are one value")
+            if any(not (tr["min"] <= v <= tr["max"]) for v in [p[1] for p in tr["points"]]):
+                _err(f"beats[{i}].trend values are outside its own {tr['min']:g}..{tr['max']:g} scale")
+            if not (2 <= len(tr["years"]) <= 7):
+                _err(f"beats[{i}].trend draws {len(tr['years'])} year labels — 2-7")
+        links = _links_of(b)
+        if (b.get("link_to") or b.get("geo_flow")) and dev != "country_silhouette":
+            _err(f"beats[{i}] carries link_to but is a {dev} — a dashed flow needs a country "
+                 f"silhouette to leave from")
+        if links and not isinstance(b.get("link_to") or b.get("geo_flow"), (dict, list)):
+            _err(f"beats[{i}].link_to must be an object or a list of objects")
+        if (isinstance(b.get("link_to") or b.get("geo_flow"), list)
+                and len(b.get("link_to") or b.get("geo_flow")) > 1):
+            _err(f"beats[{i}].link_to holds more than one flow — one silhouette leaves for one "
+                 f"destination per beat (give the second flow its own beat)")
+        for l in links:
+            if not l["flag"] or len(l["flag"]) != 2 or not l["flag"].isalpha():
+                _err(f"beats[{i}].link_to needs an ISO 3166 alpha-2 flag to draw ('JP')")
+            if l["flag"] not in country_shapes():
+                _err(f"beats[{i}].link_to flag {l['flag']!r} has no silhouette")
+            if l["flag"] == fl:
+                _err(f"beats[{i}].link_to points at its own country — the flow needs two")
+            if _words(l["label"]) > 3 or len(l["label"]) > 30:
+                _err(f"beats[{i}].link_to label {l['label']!r} is longer than 3 words / 30 chars")
+            if not (0.0 <= l["curve"] <= 0.8):
+                _err(f"beats[{i}].link_to curve {l['curve']} is outside 0.0-0.8")
+            if not (18.0 <= l["gap"] <= 90.0):
+                _err(f"beats[{i}].link_to gap {l['gap']} px is outside 18-90")
+            pn = l["pin"]
+            if pn is not None and (not isinstance(pn, (list, tuple)) or len(pn) != 2):
+                _err(f"beats[{i}].link_to pin must be [lon, lat]")
         rows = _rows_of(b)
         if len(rows) > 2:
             _err(f"beats[{i}] carries {len(rows)} comparison rows — a 100 % bar panel holds 3 "
@@ -387,6 +779,14 @@ def validate_story(s):
     if float(dr[0]) < STANDARD["min"]:
         _err(f"dur_range opens at {dr[0]} s — the 3호 standard is {STANDARD['min']:.0f}-"
              f"{STANDARD['max']:.0f} s")
+    op = s.get("opening")
+    if op is not None:
+        if not isinstance(op, dict):
+            _err("opening must be an object: {\"hook\": true, \"by\": 0.20}")
+        by = float(op.get("by", HOOK_BY))
+        if not (0.05 <= by <= 0.35):
+            _err(f"opening.by {by} s is outside 0.05-0.35 (the hook lands inside the first "
+                 f"fifth of a second)")
     return s
 
 
@@ -403,6 +803,18 @@ def story_notes(s):
             out.append(f"beat {i}: no vector recipe for flag {fl!r} — the badge is a neutral globe")
         used.append(beat_device(b))
     out.append("devices=" + ",".join(used))
+    op = s.get("opening") or {}
+    if op.get("hook", True):
+        out.append(f"opening: beat 0 is a poster from 0.00 s (art + number), complete by "
+                   f"{float(op.get('by', HOOK_BY)):.2f} s")
+    for i, b in enumerate(s["beats"]):
+        for l in _links_of(b):
+            out.append(f"beat {i}: dashed flow -> {l['flag']}" +
+                       (f" ({l['label']})" if l["label"] else ""))
+        if beat_device(b) in DRAW_DEVICES:
+            P = _dev_of(b)
+            out.append(f"beat {i}: {beat_device(b)} " +
+                       " ".join(f"{k}={v}" for k, v in P.items() if v not in ("", None)))
     w = sum(_words(b["say"]) for b in s["beats"])
     out.append(f"script_words={w} (≈{w / 3.5:.1f} s of speech at +8 %, measured)")
     return out
@@ -428,15 +840,32 @@ class Beat:
         self.rows_data = _rows_of(data)
         self.pair = None                     # the station this one is compared against
         self.comp = []                       # resolved comparison rows (other than this beat)
+        self.gauge = _gauge_of(data) if self.device == "arc_gauge" else None
+        self.trend = _trend_of(data) if self.device == "trend_line" else None
+        self.links = _links_of(data) if self.device == "country_silhouette" else []
+        self.dev = _dev_of(data) if self.device in DRAW_DEVICES else None
+        self.hook = False                    # beat 0 of a story with opening.hook
         self.zoom = float(data.get("zoom", 1.0))
         self.a, self.b = a, b
         self.words = words
+        if self.dev is not None:
+            # the drawing's own clock: the sentence's first word (or the station's arrival, so the
+            # incoming station is already being drawn during the pan) to its last word plus a breath
+            arrive = a - 0.05
+            self.u0 = min((words[0]["s"] - 0.06) if words else a, arrive)
+            self.u1 = max(self.u0 + 0.8, min(b, (words[-1]["e"] + 0.38) if words else b))
         self.x = X0 + i * STEP
-        self.target = label_number(self.num_label)
+        self.target = (self.gauge["value"] if self.gauge else
+                       (self.trend["end"] if self.trend else label_number(self.num_label)))
         toks = number_tokens(words)
         self.num_tokens = toks
         # the word that names the number: exact match on the label's value, else the last number
-        hit = [k for k in toks if self.target is not None and k[0] == self.target]
+        hit = [k for k in toks if self.target is not None and abs(k[0] - self.target) < 1e-6]
+        if not hit and self.target is not None and self.device in ("arc_gauge", "trend_line"):
+            # a gauge and a time series own their precision: '3.6 KG' is spoken as 'almost four',
+            # and the landing is the nearest spoken number, never the year in 'since 2001'
+            near = [k for k in toks if abs(k[0] - self.target) <= max(0.6, 0.08 * abs(self.target))]
+            hit = near[:1]
         if hit:
             self.num_end = hit[-1][2]
         elif toks:
@@ -444,7 +873,8 @@ class Beat:
         else:
             self.num_end = a + 0.55 * (b - a)
         first = None
-        idx_t = [k for k, tok in enumerate(toks) if self.target is not None and tok[0] == self.target]
+        idx_t = [k for k, tok in enumerate(toks) if self.target is not None
+                 and abs(tok[0] - self.target) < 1e-6]
         if idx_t:
             # a 'from' number only counts inside the same clause: "In one lab, forty two..."
             # starts at zero, not at the 'one' in 'one lab'
@@ -462,18 +892,29 @@ class Beat:
         if first is None and prev is not None and prev.n == self.n and self.target is not None \
                 and 0 < prev.v_end < self.target:
             self.v_start = prev.v_end
+        # a gauge and a time series already know where they start: the previous reading is in
+        # the JSON (gauge.prev / trend.start), so the needle and the number move from there and
+        # a spoken 'from' never overrides the device's own baseline
+        if self.gauge:
+            self.v_start = self.gauge["prev"]
+        elif self.trend:
+            self.v_start = self.trend["start"]
         self.v_end = self.target if self.target is not None else 0
         self.count_dur = MOTION["count"]
         self.count_start = max(a + 0.06, self.num_end - self.count_dur)
         # the count is a short list of landings, one per number the line actually says about
         # this beat ('forty two became eighty two' -> land on 42, hold, land on 82). Nothing is
-        # authored: the landing times are the words.
+        # authored: the landing times are the words. A gauge or a trend lands on one value, the
+        # one the canvas names; the word that says it is the landing.
         self.steps = []
-        if self.v_start and toks:
+        if self.gauge or self.trend:
+            if self.target is not None:
+                self.steps.append((self.num_end, self.target))
+        elif self.v_start and toks:
             hit = [tok for tok in toks if tok[0] == self.v_start]
             if hit:
                 self.steps.append((hit[-1][2], self.v_start))
-        if self.target is not None:
+        if not (self.gauge or self.trend) and self.target is not None:
             self.steps.append((self.num_end, self.target))
         self.arrive = a - 0.05
         # A number is not a value until it counts. A station arrives before its line says the
@@ -482,18 +923,61 @@ class Beat:
         # the count's own start; a value carried over from the beat before is the argument of the
         # comparison, so that one is on screen as soon as the station is.
         self.num_in = self.arrive if self.v_start else (self.count_start + 0.05)
+        if self.device == "block_stack" and self.dev is not None:
+            # the tower's first landing is the number's first unit, not the word that says the last
+            span = max(0.4, self.u1 - self.u0)
+            first = STACK_LAND[0] + (STACK_LAND[1] - STACK_LAND[0]) / float(self.dev["floors"])
+            self.num_in = self.u0 + span * first
+        elif self.device in DRAW_DEVICES and self.v_start:
+            # a carried value (no count from zero) would stand alone on an empty sheet before the
+            # device is drawn: hold it until the drawing has its skeleton
+            self.num_in = max(self.num_in, self.u0 + 0.18 * max(0.4, self.u1 - self.u0))
         self.pan_start, self.pan_dur = self.arrive - MOTION["camera"], MOTION["camera"]
         # a figure that stands for a number must be fillable without breaking the red budget:
         # 100 figures fill a little under 4 % of the frame, so a group over 14 is drawn solid ink
-        self.accent = "figures" if (self.device == "grid_100" and 0 < self.hi <= 14) else "headline"
+        if self.device in ("arc_gauge", "trend_line"):
+            self.accent = "device"           # the device's own red point carries the emphasis
+        elif self.device in DRAW_DEVICES:
+            self.accent = "device"           # the kerf / compass / measure / root / dot is the red
+        elif self.device == "grid_100" and 0 < self.hi <= 14:
+            self.accent = "figures"
+        else:
+            self.accent = "headline"
 
     def fill_order(self):
         order = list(range(self.n))
         random.Random(1000 + self.i * 7 + self.n).shuffle(order)
         return order
 
+    # --- the five drawing devices -------------------------------------------------------------
+    def dev_u(self, t):
+        """0 -> 1 across the beat's own sentence (the demo's clock, no authored cue times)."""
+        if self.dev is None:
+            return 1.0
+        if self.hook:
+            return 1.0
+        return c01((t - self.u0) / max(0.4, self.u1 - self.u0))
+
+    def stack_landed(self, t):
+        """How many floors of a block_stack have landed: the number and the tower are one count."""
+        if self.dev is None:
+            return 0
+        n = int(self.dev["floors"])
+        u = self.dev_u(t)
+        k = 0
+        for f in range(n):
+            if u >= STACK_LAND[0] + (STACK_LAND[1] - STACK_LAND[0]) * (f + 1) / n:
+                k = f + 1
+        return k
+
     def count_at(self, t):
-        """The number on screen: it holds, then lands on the word that says the next value."""
+        """The number on screen: it holds, then lands on the word that says the next value.
+
+        A block_stack is the one device whose number is its own structure: the floors land one by
+        one and the number counts them, so the tower and the number can never disagree.
+        """
+        if self.device == "block_stack":
+            return float(self.stack_landed(t))
         if self.target is None or not self.steps:
             return 0
         v = self.v_start
@@ -512,6 +996,10 @@ class Beat:
         land = self.num_end if land is None else land
         return spring((t - (land - MOTION["art"])) / MOTION["art"])
 
+    def prog(self, t, land=None):
+        """The device's own move: a hook beat opens finished, everything else lands on the word."""
+        return 1.0 if self.hook else self.art_u(t, land)
+
     @property
     def own_val(self):
         return self.target if self.target is not None else self.n
@@ -523,13 +1011,14 @@ class Beat:
                 "num_end": round(self.num_end, 3), "count_start": round(self.count_start, 3),
                 "arrive": round(self.arrive, 3), "a": round(self.a, 3), "b": round(self.b, 3),
                 "zoom": self.zoom, "sub": self.sub_label, "flag": self.flag,
+                "hook": self.hook, "links": [l["flag"] for l in self.links],
                 "pair": (self.pair or {}).get("val"),
                 "comp": [c["val"] for c in self.comp],
                 "pan": [round(self.pan_start, 3), round(self.pan_start + self.pan_dur, 3)],
                 "accent": self.accent, "x": self.x}
 
 
-def plan(beats_data, windows, words):
+def plan(beats_data, windows, words, opening=None):
     beats = []
     for i, (d, (a, b)) in enumerate(zip(beats_data, windows)):
         w = [w for w in words if a - 0.02 <= w["s"] < b]
@@ -564,6 +1053,19 @@ def plan(beats_data, windows, words):
         start = min(start, bt.arrive - 0.32)
         bt.pan_start = start
         bt.pan_dur = max(0.32, bt.arrive - start)
+    # the opening hook (owner 2026-11-19): the first frame is the poster — the beat's art is
+    # already drawn and its number is already the value the line names, inside 0.2 s. Nothing on
+    # it has to arrive, so no frame reads as an empty sheet with a number still missing.
+    hook = True if opening is None else bool(opening.get("hook", True))
+    if hook and beats:
+        b0 = beats[0]
+        b0.hook = True
+        b0.arrive = min(b0.arrive, -max(MOTION["enter"], MOTION["draw"]))
+        b0.num_in = b0.arrive
+        b0.count_start = b0.arrive
+        b0.steps = [(b0.arrive, b0.v_end)] if b0.target is not None else []
+        b0.v_start = b0.v_end
+        b0.pan_start, b0.pan_dur = -1.0, MOTION["camera"]
     return beats
 
 
@@ -577,6 +1079,8 @@ def plan_notes(beats):
                        f"{bt.num_end:.2f} s")
     if not any(bt.accent == "figures" for bt in beats):
         out.append("no beat keeps the red on the figures: every headline carries the accent")
+    if beats and beats[0].hook:
+        out.append("opening hook: beat 0 is a poster at 0.00 s (art drawn, number at value)")
     return out
 
 
@@ -703,6 +1207,9 @@ FLAG_BANDS = {
     "BE": ("v", [("ink", 1), ("gray", 1), ("red", 1)]),
     "NG": ("v", [("gray", 1), ("paper", 1), ("gray", 1)]),
     "PE": ("v", [("red", 1), ("paper", 1), ("red", 1)]),
+    "MX": ("v", [("gray", 1), ("paper", 1), ("red", 1)]),      # green / white / red
+    "CO": ("h", [("gray", 2), ("ink", 1), ("red", 1)]),        # yellow / blue / red
+    "CL": ("h", [("paper", 1), ("red", 1)]),                   # white over red (canton implied)
 }
 
 # field, cross, x of the vertical bar, bar width — the Nordic cross
@@ -1097,6 +1604,14 @@ class Painter:
                        fill=(bc(fill, alpha) if fill else None),
                        outline=bc(color, alpha), width=max(1, int(round(self.cam.L(width)))))
 
+    def arc(self, x, y, r, a0, a1, color=INK, width=3, alpha=1.0):
+        """A circular arc in world units; PIL angles (0 = east, clockwise, y down)."""
+        if alpha <= 0.004:
+            return
+        cx, cy, rr = self.cam.X(x), self.cam.Y(y), max(1.0, self.cam.L(r))
+        self.d.arc([cx - rr, cy - rr, cx + rr, cy + rr], a0, a1, fill=bc(color, alpha),
+                   width=max(1, int(round(self.cam.L(width)))))
+
     def text(self, xy, s, size, color=INK, anchor="ms", alpha=1.0, t=0.0, kind="text",
              gate=True):
         if alpha <= 0.004:
@@ -1294,7 +1809,293 @@ def bubble_layout(bt, x=None):
     return out
 
 
+# ---------------------------------------------------------------- arc_gauge
+def gauge_layout(bt, x=None):
+    """The half circle: its scale, every tick, and where the needle starts and lands.
+
+    Angles are PIL's (0 = east, clockwise, y down): a half circle over the art band runs from
+    180 (left) over the top to 360 (right), so `min` sits at the left end and `max` at the right.
+    """
+    g = bt.gauge
+    x = bt.x if x is None else x
+    cx, cy, R = x, float(GAUGE_CY), float(GAUGE_R)
+    lo, hi = g["min"], g["max"]
+    span = max(1e-9, hi - lo)
+
+    def ang(v):
+        return 180.0 + 180.0 * (float(v) - lo) / span
+
+    def pt(v, r):
+        a = math.radians(ang(v))
+        return (cx + r * math.cos(a), cy + r * math.sin(a))
+
+    ticks = []
+    steps = int(round(span / g["minor"]))
+    for k in range(steps + 1):
+        v = lo + k * g["minor"]
+        q = (v - lo) / g["major"]
+        major = abs(q - round(q)) < 1e-6
+        ticks.append({"v": v, "a": ang(v), "major": major,
+                      "r1": R + (GAUGE_TICK_MAJOR if major else GAUGE_TICK_MINOR)})
+    labels = [{"role": "lo", "v": lo, "text": label_fmt(lo, bt.num_label),
+               "pt": pt(lo, R + GAUGE_END_LABEL_R), "size": 30},
+              {"role": "hi", "v": hi, "text": label_fmt(hi, bt.num_label),
+               "pt": pt(hi, R + GAUGE_END_LABEL_R), "size": 30}]
+    prev, val = g["prev"], g["value"]
+    if min(abs(prev - lo), abs(prev - hi)) > 0.10 * span:
+        labels.append({"role": "prev", "v": prev, "text": label_fmt(prev, bt.num_label),
+                       "pt": pt(prev, R + 40), "size": 26})
+    box = [cx - R - 30, cy - R - GAUGE_TICK_MAJOR - 8, cx + R + 30, cy + 40]
+    for lab in labels:                     # end labels sit outside the circle: widen the box
+        w = 0.62 * lab["size"] * max(1, len(lab["text"]))
+        box[0] = min(box[0], lab["pt"][0] - w / 2)
+        box[2] = max(box[2], lab["pt"][0] + w / 2)
+        box[3] = max(box[3], lab["pt"][1] + lab["size"] * 0.5)
+    return {"c": (cx, cy), "r": R, "lo": lo, "hi": hi, "value": val, "prev": prev,
+            "angle": ang(val), "prev_angle": ang(prev), "ticks": ticks, "labels": labels,
+            "pt": pt, "box": box}
+
+
+# ---------------------------------------------------------------- trend_line
+def trend_layout(bt, x=None):
+    """The time axis, its year ticks, and the polyline drawn along it (world px)."""
+    t = bt.trend
+    x = bt.x if x is None else x
+    x0, x1 = x + TREND_DX0, x + TREND_DX1
+    years = [p[0] for p in t["points"]]
+    y0, y1 = years[0], years[-1]
+    spanx = max(1e-9, y1 - y0)
+    lo, hi = t["min"], t["max"]
+    spanv = max(1e-9, hi - lo)
+
+    def X(yr):
+        return x0 + (float(yr) - y0) / spanx * (x1 - x0)
+
+    def Y(v):
+        return TREND_AXIS_Y - (float(v) - lo) / spanv * (TREND_AXIS_Y - TREND_TOP)
+
+    pts = [(X(yr), Y(v)) for yr, v in t["points"]]
+    ticks = [{"year": yr, "x": X(yr)} for yr in t["years"]]
+    start_text = label_fmt(t["start"], bt.num_label)
+    # the start value sits just above the line's first stretch — the line rises under it, so the
+    # anchor is measured against the highest the line gets inside the label's own width
+    lw = D.font(F_LABEL, 30).getlength(start_text)
+    lx = pts[0][0] + 10
+    seg = [y for x, y in (pts[0],) + tuple(_poly_point(pts, i / 240.0) for i in range(241))
+           if lx - 2 <= x <= lx + lw + 2]
+    lab_y = min(seg or [pts[0][1]]) - 26
+    if lab_y - 24 < ART_TOP + 2:
+        lab_y = (min(seg or [pts[0][1]])) + 56
+    return {"axis": [(x0, TREND_AXIS_Y), (x1, TREND_AXIS_Y)], "points": pts,
+            "ticks": ticks, "start": pts[0], "end": pts[-1],
+            "start_text": start_text, "start_pt": (lx, lab_y),
+            "box": [x0 - 8, TREND_TOP - 34, x1 + 8, TREND_AXIS_Y + TREND_LABEL_DY + 12]}
+
+
+# ---------------------------------------------------------------- country_silhouette + link
+def link_layout(bt, x=None):
+    """Two silhouettes and the dashed flow between them.
+
+    The source keeps the left half of the band, the destination the right, and the arrow leaves
+    the source's right edge and lands `gap` px in front of the destination — in whitespace, not
+    on the drawing. The curve is a quadratic; its bulge is pushed to the emptier side of the
+    chord and clamped so the whole stroke stays inside the art band.
+    """
+    if not bt.links:
+        return None
+    l = bt.links[0]
+    x = bt.x if x is None else x
+    cy = (ART_TOP + ART_BOTTOM) / 2.0
+    src = country_art(bt.flag, x - 232, cy + 10, 400, 420, bt.pin)
+    dst = country_art(l["flag"], x + 292, cy - 6, 300, 300, l["pin"])
+    if not src or not dst:
+        return None
+    srings, (spx, spy), sbox = src
+    drings, (dpx, dpy), dbox = dst
+    sh = max(1e-6, sbox[3] - sbox[1])
+    dh = max(1e-6, dbox[3] - dbox[1])
+    sx = sbox[2] + 6.0
+    sy = min(max(spy, sbox[1] + 0.22 * sh), sbox[3] - 0.22 * sh)
+    ex = dbox[0] - l["gap"]
+    eyc = dpy if l["pin"] else (dbox[1] + dbox[3]) / 2.0
+    ey = min(max(eyc, dbox[1] + 0.28 * dh), dbox[3] - 0.28 * dh)
+    dx, dy = ex - sx, ey - sy
+    dist = math.hypot(dx, dy)
+    if dist < 12:
+        return None
+    nx, ny = -dy / dist, dx / dist
+    if ny > 0:
+        nx, ny = -nx, -ny                    # bulge upward: the emptier side of a rising flow
+    bulge = l["curve"] * dist
+    mx, my = (sx + ex) / 2.0, (sy + ey) / 2.0
+    ctrl = (mx + nx * bulge, my + ny * bulge)
+    # the control point cannot put the stroke above the band (the curve's top is 0.5*ctrl + 0.25
+    # of each end) or outside the frame
+    need = (ART_TOP + 12 - 0.25 * (sy + ey)) / 0.5
+    ctrl = (min(max(ctrl[0], 40.0), W - 40.0), max(ctrl[1], need))
+    pts = []
+    for i in range(25):
+        u = i / 24.0
+        a, b, c = (1 - u) ** 2, 2 * (1 - u) * u, u * u
+        pts.append((a * sx + b * ctrl[0] + c * ex, a * sy + b * ctrl[1] + c * ey))
+    lab_h = 52 if l["label"] else 0
+    box = [min(sbox[0], dbox[0], min(p[0] for p in pts)), ART_TOP,
+           max(sbox[2], dbox[2], max(p[0] for p in pts)), max(sbox[3], dbox[3]) + lab_h]
+    return {"src": {"rings": srings, "pin": (spx, spy), "box": sbox},
+            "dst": {"rings": drings, "pin": (dpx, dpy) if l["pin"] else None, "box": dbox},
+            "start": (sx, sy), "end": (ex, ey), "ctrl": ctrl, "pts": pts,
+            "label": l["label"], "flag": l["flag"], "gap": l["gap"], "box": box}
+
+
 # ---------------------------------------------------------------- per-device art & number
+# The five drawing devices (owner-approved set): every number below is derived from the beat's
+# `dev` block, never authored in the story, so the same code draws 8 of 100, 3 of 40 and 1 of 9.
+def _arc_pts(cx, cy, r, a0, a1, n=140):
+    return [(cx + r * math.cos(a0 + (a1 - a0) * k / n),
+             cy + r * math.sin(a0 + (a1 - a0) * k / n)) for k in range(n + 1)]
+
+
+def _seg(u, a, b):
+    """Eased 0-1 progress of `u` through the stage window [a, b] of one sentence."""
+    return smoother((u - a) / max(1e-6, b - a))
+
+
+def _cap_angle(f):
+    """Central angle of a circular cap whose area is `f` of the disc: f = (theta - sin theta)/2pi."""
+    f = min(max(float(f), 0.006), 0.5)
+    lo, hi = 1e-4, 2 * math.pi - 1e-4
+    for _ in range(80):
+        mid = (lo + hi) / 2.0
+        if (mid - math.sin(mid)) / (2 * math.pi) < f:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2.0
+
+
+def xray_layout(bt, x=None):
+    """A disc with its cap: the cap's area is `part / of` of the disc, solved from the chord."""
+    x = bt.x if x is None else x
+    P = bt.dev
+    R = XRAY_R
+    cx, cy = x - 88.0, 1100.0
+    share = max(0.006, min(0.5, float(P["part"]) / max(1e-9, float(P["of"]))))
+    half = _cap_angle(share) / 2.0
+    depth = R * (1.0 - math.cos(half))
+    chx = cx + R * math.cos(half)
+    return {"c": (cx, cy), "R": R, "half": half, "depth": depth,
+            "body": _arc_pts(cx, cy, R, half, 2 * math.pi - half, 150),
+            "cap": _arc_pts(cx, cy, R, -half, half, 40),
+            "c_top": (chx, cy - R * math.sin(half)),
+            "c_bot": (chx, cy + R * math.sin(half)),
+            "slide": depth + 15.0,
+            "box": [cx - R - 8, cy - R - 8, cx + R + depth + 24, cy + R + 8]}
+
+
+def loupe_layout(bt, x=None):
+    """A field on its seats, the found item, and the lens that clears the paper around it."""
+    x = bt.x if x is None else x
+    P = bt.dev
+    n, cols = int(P["field_n"]), int(P["cols"])
+    rows = int(math.ceil(n / float(cols)))
+    pitch = float(P["pitch"])
+    fit = min((ART_BOTTOM - ART_TOP - 40) / max(1.0, (rows - 1) * pitch),
+              (980.0 - 100.0) / max(1.0, (cols - 1) * pitch), 1.0)
+    pitch *= fit
+    lr = float(P["lens_r"])
+    w, hh = (cols - 1) * pitch, (rows - 1) * pitch
+    x0 = x - w / 2.0
+    y0 = (ART_TOP + ART_BOTTOM) / 2.0 - hh / 2.0
+    hi = int(P["highlight_idx"])
+    row, col = divmod(hi, cols)
+    hx, hy = x0 + col * pitch, y0 + row * pitch
+    # the lens is the device's own frame: it has to sit between the name row and the rail
+    shift = 0.0
+    if hy - lr < LABEL_BOTTOM + 8:
+        shift = (LABEL_BOTTOM + 8) - (hy - lr)
+    elif hy + lr > ART_BOTTOM - 8:
+        shift = (ART_BOTTOM - 8) - (hy + lr)
+    y0 += shift
+    hy += shift
+    box = [min(x0 - 22, hx - lr - 6), min(y0 - 20, hy - lr - 6),
+           max(x0 + w + 22, hx + lr + 6), max(y0 + hh + 22, hy + lr + 6)]
+    return {"pitch": pitch, "cols": cols, "rows": rows, "n": n, "x0": x0, "y0": y0,
+            "hx": hx, "hy": hy, "lens_r": lr, "idx": hi,
+            "field_shape": P["field_shape"], "zoom_shape": P["zoom_shape"], "box": box}
+
+
+def stack_layout(bt, x=None):
+    """A reference block on the left and a tower on the right, both standing on one ground line."""
+    x = bt.x if x is None else x
+    P = bt.dev
+    n, ref = int(P["floors"]), int(P["ref_floors"])
+    bw, gap = float(P["block_w"]), float(P["gap"])
+    bh = (STACK_GROUND - 6 - ART_TOP - 4 - (n - 1) * gap) / float(n)
+    bh = max(STACK_BLOCK[0], min(STACK_BLOCK[1], bh))
+    sx, rx = x + 222.0, x - 240.0
+    top = STACK_GROUND - n * bh - (n - 1) * gap
+    rtop = STACK_GROUND - ref * bh - (ref - 1) * gap
+    return {"ground": STACK_GROUND, "sx": sx, "rx": rx, "bw": bw, "bh": bh, "gap": gap,
+            "floors": n, "ref": ref, "top": top, "ref_top": rtop,
+            "box": [rx - bw / 2 - 4, min(top, rtop) - 4, sx + bw / 2 + 4, STACK_GROUND + 6]}
+
+
+def branch_layout(bt, x=None):
+    """One root, then `branch` children per node down to `levels`, each level a row."""
+    x = bt.x if x is None else x
+    P = bt.dev
+    B, L = int(P["branch"]), int(P["levels"])
+    root = (float(x), BRANCH_YS[0])
+    lvl = [[root]]
+    for d in range(1, L + 1):
+        cnt = B ** d
+        spread = 470.0 if d == 1 else 820.0
+        lvl.append([(x + (j - (cnt - 1) / 2.0) * (spread / max(1, cnt - 1)), BRANCH_YS[d])
+                    for j in range(cnt)])
+    xs = [p[0] for row in lvl for p in row]
+    box = [min(xs) - 50, 878.0, max(xs) + 50, BRANCH_YS[L] + 50]
+    return {"root": root, "levels": lvl, "branch": B, "depth": L,
+            "nodes": B ** L, "box": box}
+
+
+def _tilt_weight(v, vmax):
+    """A weight's height: proportional to the cube root of its value, so 1 against 100 reads."""
+    return 34.0 + 62.0 * (max(0.0, float(v)) / max(1e-9, float(vmax))) ** 0.35
+
+
+def tilt_layout(bt, x=None):
+    """A beam on a stand, one pan under each end, tilting to the heavier side."""
+    x = bt.x if x is None else x
+    P = bt.dev
+    lv, rv = float(P["left_val"]), float(P["right_val"])
+    deg = TILT_MAX_D * (rv - lv) / max(1e-6, rv + lv)
+    ang = math.radians(deg)
+    px, py, half = float(x), 1000.0, TILT_HALF
+    lx, ly = px - half * math.cos(ang), py - half * math.sin(ang)
+    rx, ry = px + half * math.cos(ang), py + half * math.sin(ang)
+    hl = _tilt_weight(lv, max(lv, rv))
+    hr = _tilt_weight(rv, max(lv, rv))
+    box = [px - half - 86, min(ly, ry) - 66, px + half + 86, 1292.0]
+    return {"pivot": (px, py), "half": half, "left": (lx, ly), "right": (rx, ry),
+            "deg": deg, "hl": hl, "hr": hr, "box": box,
+            "left_val": lv, "right_val": rv,
+            "left_label": P["left_label"], "right_label": P["right_label"]}
+
+
+def _dev_layout(bt, x=None):
+    if bt.device == "xray_slice":
+        return xray_layout(bt, x)
+    if bt.device == "loupe_zoom":
+        return loupe_layout(bt, x)
+    if bt.device == "block_stack":
+        return stack_layout(bt, x)
+    if bt.device == "branch_ripple":
+        return branch_layout(bt, x)
+    if bt.device == "tilt_balance":
+        return tilt_layout(bt, x)
+    return None
+
+
 def art_top(bt):
     if bt.device == "scale_balance":
         return 660
@@ -1305,15 +2106,31 @@ def art_top(bt):
 
 def number_slot(bt):
     """(x, y_base, size) of the number this beat is about — where the eye must land first."""
+    if bt.device in DRAW_DEVICES:
+        return (bt.x, NUM_Y, 186)
     if bt.device == "scale_balance":
         L = balance_layout(bt)
         return (L["right"][0], L["right"][1] - 96, 112)
     if bt.device == "bubble_pack":
         B = bubble_layout(bt)[0]
         return (B["c"][0], B["c"][1] + 26, max(34, min(84, int(B["r"] * 0.50))))
+    if bt.device in ("arc_gauge", "trend_line"):
+        return (bt.x, NUM_Y, 172)
     if bt.device == "country_silhouette":
         return (bt.x, NUM_Y, 170)
     return (bt.x, NUM_Y, 180 if bt.device == "hbar_compare" else 186)
+
+
+def _solo_label_geo(x, y_base, text, size, cam, anchor="ms", kind="label"):
+    """A single centred/tracked string's box, in the same shape the name rows use."""
+    f = D.font(F_LABEL if size < 40 else F_TITLE, max(4, int(round(size))))
+    w = f.getlength(text)
+    x0 = x - (w if anchor[0] == "r" else (w / 2.0 if anchor[0] == "m" else 0.0))
+    row = [x0, y_base - size * 0.80, x0 + w, y_base + size * 0.20]
+    box = _text_scr(x, y_base, text, size, cam, anchor, kind)
+    return {"text": text, "size": size, "x": x, "y": y_base, "text_w": round(w, 1),
+            "row_w": round(w, 1), "text_x": x0, "row": row, "box": box,
+            "text_box": box, "size_px": round(cam.L(size), 2), "badge": None}
 
 
 def station_geometry(bt, cam, t):
@@ -1337,15 +2154,134 @@ def station_geometry(bt, cam, t):
             labels.append(("main", g))
         out["art"] = _scr(crowd_box(field_layout(bt.n, bt.x)), cam)
     elif bt.device == "country_silhouette":
-        a = country_art(bt.flag, bt.x, (ART_TOP + ART_BOTTOM) / 2.0, 820, ART_BOTTOM - ART_TOP,
-                        bt.pin)
-        if a:
-            rings, pxy, box = a
-            out["art"] = _scr(box, cam)
-            out["pin"] = [round(cam.X(pxy[0]), 1), round(cam.Y(pxy[1]), 1)]
+        if bt.links:
+            L = link_layout(bt)
+            if L:
+                out["art"] = _scr(L["box"], cam)
+                out["silhouette"] = _scr(L["src"]["box"], cam)
+                out["destination"] = _scr(L["dst"]["box"], cam)
+                out["flow"] = {"start": [round(cam.X(L["start"][0]), 1),
+                                          round(cam.Y(L["start"][1]), 1)],
+                               "end": [round(cam.X(L["end"][0]), 1),
+                                       round(cam.Y(L["end"][1]), 1)],
+                               "pts": [[round(cam.X(q[0]), 1), round(cam.Y(q[1]), 1)]
+                                       for q in L["pts"]],
+                               "gap_px": round(cam.L(L["gap"]), 1),
+                               "progress": round(bt.prog(t), 3)}
+                out["pin"] = [round(cam.X(L["src"]["pin"][0]), 1),
+                              round(cam.Y(L["src"]["pin"][1]), 1)]
+                if L["label"]:
+                    dcx = (L["dst"]["box"][0] + L["dst"]["box"][2]) / 2.0
+                    g = label_row_geom(dcx, L["dst"]["box"][3] + 40, L["label"], 26,
+                                       L["flag"], 40, 12, 5)
+                    labels.append(("destination", g))
+            if bt.sub_label:
+                g = label_row_geom(bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, bt.flag)
+                labels.append(("main", g))
+        else:
+            a = country_art(bt.flag, bt.x, (ART_TOP + ART_BOTTOM) / 2.0, 820,
+                            ART_BOTTOM - ART_TOP, bt.pin)
+            if a:
+                rings, pxy, box = a
+                out["art"] = _scr(box, cam)
+                out["pin"] = [round(cam.X(pxy[0]), 1), round(cam.Y(pxy[1]), 1)]
+            if bt.sub_label:
+                g = label_row_geom(bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, bt.flag)
+                labels.append(("main", g))
+    elif bt.device == "arc_gauge":
+        L = gauge_layout(bt)
+        out["art"] = _scr(L["box"], cam)
+        v = bt.count_at(t)
+
+        def gp(val, r):
+            p0 = L["pt"](val, r)
+            return [round(cam.X(p0[0]), 1), round(cam.Y(p0[1]), 1)]
+
+        out["gauge"] = {"c": [round(cam.X(L["c"][0]), 1), round(cam.Y(L["c"][1]), 1)],
+                        "r": round(cam.L(L["r"]), 1),
+                        "lo": L["lo"], "hi": L["hi"], "value": L["value"],
+                        "prev": L["prev"], "now": round(float(v), 3),
+                        "angle": round(L["angle"], 2), "prev_angle": round(L["prev_angle"], 2),
+                        "needle": [round(cam.X(L["c"][0]), 1), round(cam.Y(L["c"][1]), 1)]
+                                  + gp(v, L["r"] - 34),
+                        "dot": gp(L["value"], L["r"]), "ticks": len(L["ticks"])}
+        for lab in L["labels"]:
+            labels.append(("gauge_" + lab["role"],
+                           _solo_label_geo(lab["pt"][0], lab["pt"][1], lab["text"], lab["size"], cam)))
         if bt.sub_label:
             g = label_row_geom(bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, bt.flag)
             labels.append(("main", g))
+    elif bt.device == "trend_line":
+        L = trend_layout(bt)
+        out["art"] = _scr(L["box"], cam)
+        out["trend"] = {"axis": [[round(cam.X(a), 1), round(cam.Y(b), 1)] for a, b in L["axis"]],
+                        "points": [[round(cam.X(x), 1), round(cam.Y(y), 1)] for x, y in L["points"]],
+                        "start": [round(cam.X(L["start"][0]), 1),
+                                  round(cam.Y(L["start"][1]), 1)],
+                        "end": [round(cam.X(L["end"][0]), 1), round(cam.Y(L["end"][1]), 1)],
+                        "years": [int(round(tk["year"])) for tk in L["ticks"]],
+                        "progress": round(bt.prog(t), 3)}
+        for k, tk in enumerate(L["ticks"]):
+            labels.append((f"year{k}", _solo_label_geo(tk["x"], TREND_AXIS_Y + TREND_LABEL_DY,
+                                                       f"{int(round(tk['year']))}", 26, cam)))
+        labels.append(("start", _solo_label_geo(L["start_pt"][0], L["start_pt"][1],
+                                                L["start_text"], 30, cam, "ls", "value")))
+        if bt.sub_label:
+            g = label_row_geom(bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, bt.flag)
+            labels.append(("main", g))
+    elif bt.device in DRAW_DEVICES:
+        L = _dev_layout(bt)
+        out["art"] = _scr(L["box"], cam)
+        out["draw"] = {"device": bt.device, "u": round(bt.dev_u(t), 3), "hook": bool(bt.hook)}
+        if bt.device == "xray_slice":
+            out["xray"] = {"c": [round(cam.X(L["c"][0]), 1), round(cam.Y(L["c"][1]), 1)],
+                           "r": round(cam.L(L["R"]), 1),
+                           "kerf": [[round(cam.X(L["c_top"][0]), 1), round(cam.Y(L["c_top"][1]), 1)],
+                                    [round(cam.X(L["c_bot"][0]), 1), round(cam.Y(L["c_bot"][1]), 1)]],
+                           "share": round(float(bt.dev["part"]) / float(bt.dev["of"]), 4)}
+        elif bt.device == "loupe_zoom":
+            out["lens"] = {"c": [round(cam.X(L["hx"]), 1), round(cam.Y(L["hy"]), 1)],
+                           "r": round(cam.L(L["lens_r"]), 1), "field": L["n"],
+                           "idx": L["idx"], "pitch": round(cam.L(L["pitch"]), 1),
+                           "rows": L["rows"], "cols": L["cols"]}
+        elif bt.device == "block_stack":
+            out["stack"] = {"floors": int(bt.stack_landed(t)), "of": L["floors"],
+                            "ref": L["ref"], "ground": round(cam.Y(L["ground"]), 1),
+                            "top": round(cam.Y(L["top"]), 1),
+                            "block": round(cam.L(L["bh"]), 1)}
+        elif bt.device == "branch_ripple":
+            out["branch"] = {"nodes": L["nodes"], "branch": L["branch"],
+                             "levels": L["depth"],
+                             "root": [round(cam.X(L["root"][0]), 1), round(cam.Y(L["root"][1]), 1)]}
+        elif bt.device == "tilt_balance":
+            # the beam the frame carries at THIS time: it tilts as the weights drop, so the
+            # declared line is the drawn line, not the settled one
+            u = bt.dev_u(t)
+            a = math.radians(L["deg"]) * (-0.26 * _seg(u, 0.20, 0.34) + _seg(u, 0.44, 0.66))
+            ex_l = L["pivot"][0] - L["half"] * math.cos(a)
+            ey_l = L["pivot"][1] - L["half"] * math.sin(a)
+            ex_r = L["pivot"][0] + L["half"] * math.cos(a)
+            ey_r = L["pivot"][1] + L["half"] * math.sin(a)
+            out["beam"] = [[round(cam.X(ex_l), 1), round(cam.Y(ey_l), 1)],
+                           [round(cam.X(ex_r), 1), round(cam.Y(ey_r), 1)]]
+            out["tilt"] = {"deg": round(L["deg"], 2), "left": L["left_val"],
+                           "right": L["right_val"]}
+        if bt.sub_label:
+            g = label_row_geom(bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, bt.flag)
+            labels.append(("main", g))
+            out["labels"] = [{"role": role, "text": g["text"], "box": _scr(g["row"], cam),
+                              "text_box": _scr([g["text_x"], g["row"][1],
+                                                g["text_x"] + g["text_w"], g["row"][3]], cam),
+                              "size_px": round(cam.L(g["size"]), 2),
+                              "badge": ({"code": g["badge"]["code"],
+                                         "c": [round(cam.X(g["badge"]["c"][0]), 1),
+                                               round(cam.Y(g["badge"]["c"][1]), 1)],
+                                         "r": round(cam.L(g["badge"]["d"]) / 2.0, 1)}
+                                        if g.get("badge") else None)}
+                             for role, g in labels]
+            out["label"] = out["labels"][0]
+            if out["label"].get("badge"):
+                out["badge"] = out["label"]["badge"]
     elif bt.device == "hbar_compare":
         rows = hbar_layout(bt)
         out["art"] = _scr([rows[0]["bar"][0], rows[0]["bar"][1] - BAR_LABEL_H - 6,
@@ -1393,21 +2329,53 @@ def station_geometry(bt, cam, t):
                 labels.append(("key" if b["key"] else "other",
                                label_row_geom(b["c"][0], b["c"][1] + b["r"] + 46, b["label"], 28,
                                               b["flag"], 40, 12, 5)))
-    if labels:
-        out["labels"] = [{"role": role, "text": g["text"], "box": _scr(g["row"], cam),
-                          "text_box": _scr([g["text_x"], g["row"][1], g["text_x"] + g["text_w"],
-                                            g["row"][3]], cam),
-                          "size_px": round(cam.L(g["size"]), 2),
-                          "badge": ({"code": g["badge"]["code"],
-                                     "c": [round(cam.X(g["badge"]["c"][0]), 1),
-                                           round(cam.Y(g["badge"]["c"][1]), 1)],
-                                     "r": round(cam.L(g["badge"]["d"]) / 2.0, 1)}
-                                    if g.get("badge") else None)}
-                         for role, g in labels]
-        out["label"] = out["labels"][0]               # back-compat single label
-        if out["label"].get("badge"):
-            out["badge"] = out["label"]["badge"]
+        if labels:
+            out["labels"] = [{"role": role, "text": g["text"], "box": _scr(g["row"], cam),
+                              "text_box": _scr([g["text_x"], g["row"][1], g["text_x"] + g["text_w"],
+                                                g["row"][3]], cam),
+                              "size_px": round(cam.L(g["size"]), 2),
+                              "badge": ({"code": g["badge"]["code"],
+                                         "c": [round(cam.X(g["badge"]["c"][0]), 1),
+                                               round(cam.Y(g["badge"]["c"][1]), 1)],
+                                         "r": round(cam.L(g["badge"]["d"]) / 2.0, 1)}
+                                        if g.get("badge") else None)}
+                             for role, g in labels]
+            out["label"] = out["labels"][0]               # back-compat single label
+            if out["label"].get("badge"):
+                out["badge"] = out["label"]["badge"]
     return out
+
+
+def _pt_in_box(p, box, pad=0.0):
+    return (box[0] - pad <= p[0] <= box[2] + pad) and (box[1] - pad <= p[1] <= box[3] + pad)
+
+
+def _pt_box_dist(p, box):
+    nx = min(max(p[0], box[0]), box[2])
+    ny = min(max(p[1], box[1]), box[3])
+    return math.hypot(p[0] - nx, p[1] - ny)
+
+
+def _poly_point(pts, u):
+    """A point at fraction `u` of a polyline's own length."""
+    if not pts:
+        return (0.0, 0.0)
+    if len(pts) == 1:
+        return pts[0]
+    segs = [(a, b, math.hypot(b[0] - a[0], b[1] - a[1])) for a, b in zip(pts, pts[1:])]
+    total = sum(s[2] for s in segs)
+    left = c01(u) * total
+    for a, b, d in segs:
+        if left <= d:
+            k = left / max(1e-9, d)
+            return (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)
+        left -= d
+    return pts[-1]
+
+
+def _box_poly_gap(box, pts, n=240):
+    """Smallest distance between a text box and a polyline (0 when it crosses or touches)."""
+    return min(_pt_box_dist(_poly_point(pts, i / n), box) for i in range(n + 1))
 
 
 def layout_check(beats):
@@ -1435,18 +2403,96 @@ def layout_check(beats):
             if nb[3] > ctop - 4:
                 bad.append([bt.i, "number sits on the crowd"])
         elif bt.device == "country_silhouette":
-            a = country_art(bt.flag, x, (ART_TOP + ART_BOTTOM) / 2.0, 820,
-                            ART_BOTTOM - ART_TOP, bt.pin)
-            if not a:
-                bad.append([bt.i, "no silhouette"])
+            if bt.links:
+                L = link_layout(bt, x)
+                if not L:
+                    bad.append([bt.i, "no silhouette or no destination to draw"])
+                else:
+                    sb, db = L["src"]["box"], L["dst"]["box"]
+                    r["art"] = [round(v) for v in L["box"]]
+                    for nm, box in (("source", sb), ("destination", db)):
+                        if box[0] < 22 or box[2] > W - 22 or box[1] < LABEL_BOTTOM + 4 \
+                                or box[3] > ART_BOTTOM + 0.5:
+                            bad.append([bt.i, f"the {nm} silhouette is outside the art band"])
+                    if _overlap(sb, db, 4):
+                        bad.append([bt.i, "the two silhouettes overlap"])
+                    end = L["end"]
+                    if not (db[0] - end[0] >= L["gap"] - 1.0):
+                        bad.append([bt.i, "the arrow does not land in the gap before the destination"])
+                    if _pt_in_box(end, db, -6) or _pt_in_box(end, sb, -6):
+                        bad.append([bt.i, "the arrow lands on a silhouette"])
+                    ys = [q[1] for q in L["pts"]]
+                    xs = [q[0] for q in L["pts"]]
+                    if min(ys) < ART_TOP + 4 or max(ys) > ART_BOTTOM - 4 \
+                            or min(xs) < 24 or max(xs) > W - 24:
+                        bad.append([bt.i, "the flow leaves the art band"])
+                    if nb[3] > min(sb[1], db[1]) - 4:
+                        bad.append([bt.i, "number sits on the silhouettes"])
+                    if L["label"]:
+                        gb = label_row_geom((db[0] + db[2]) / 2.0, db[3] + 40, L["label"], 26,
+                                            L["flag"], 40, 12, 5)["row"]
+                        if gb[0] < 20 or gb[2] > W - 20 or gb[3] > ART_BOTTOM + 1:
+                            bad.append([bt.i, "the destination label runs out of the art band"])
+                        if _box_poly_gap(gb, L["pts"]) < 3:
+                            bad.append([bt.i, "the flow runs into the destination label"])
             else:
-                box = a[2]
-                r["art"] = [round(box[0]), round(box[1]), round(box[2]), round(box[3])]
-                if (box[0] < 26 or box[2] > W - 26 or box[1] < LABEL_BOTTOM + 4
-                        or box[3] > ART_BOTTOM + 0.5):
-                    bad.append([bt.i, "silhouette outside the art band"])
-                if nb[3] > box[1] - 4:
-                    bad.append([bt.i, "number sits on the silhouette"])
+                a = country_art(bt.flag, x, (ART_TOP + ART_BOTTOM) / 2.0, 820,
+                                ART_BOTTOM - ART_TOP, bt.pin)
+                if not a:
+                    bad.append([bt.i, "no silhouette"])
+                else:
+                    box = a[2]
+                    r["art"] = [round(box[0]), round(box[1]), round(box[2]), round(box[3])]
+                    if (box[0] < 26 or box[2] > W - 26 or box[1] < LABEL_BOTTOM + 4
+                            or box[3] > ART_BOTTOM + 0.5):
+                        bad.append([bt.i, "silhouette outside the art band"])
+                    if nb[3] > box[1] - 4:
+                        bad.append([bt.i, "number sits on the silhouette"])
+        elif bt.device == "arc_gauge":
+            L = gauge_layout(bt, x)
+            r["art"] = [round(v) for v in L["box"]]
+            if r["art"][0] < 20 or r["art"][2] > W - 20:
+                bad.append([bt.i, "the gauge runs outside the frame"])
+            if r["art"][1] < LABEL_BOTTOM + 4 or r["art"][3] > ART_BOTTOM + 1:
+                bad.append([bt.i, "the gauge is outside the art band"])
+            if nb[3] > L["box"][1] - 4:
+                bad.append([bt.i, "number sits on the gauge"])
+            boxes = []
+            for lab in L["labels"]:
+                b = TEXT.box(lab["pt"], lab["text"], lab["size"], "ms", 0.0, "label")
+                boxes.append((lab["role"], b))
+                if b[0] < 20 or b[2] > W - 20 or b[1] < LABEL_BOTTOM + 2:
+                    bad.append([bt.i, f"gauge label {lab['role']} leaves the safe box"])
+            for i2 in range(len(boxes)):
+                for j2 in range(i2 + 1, len(boxes)):
+                    if _overlap(boxes[i2][1], boxes[j2][1], 3):
+                        bad.append([bt.i, f"gauge labels {boxes[i2][0]}/{boxes[j2][0]} overlap"])
+            r["labels"] = [lab["role"] for lab in L["labels"]]
+        elif bt.device == "trend_line":
+            L = trend_layout(bt, x)
+            r["art"] = [round(v) for v in L["box"]]
+            if r["art"][0] < 20 or r["art"][2] > W - 20:
+                bad.append([bt.i, "the trend runs outside the frame"])
+            if r["art"][1] < LABEL_BOTTOM + 4 or r["art"][3] > ART_BOTTOM + 1:
+                bad.append([bt.i, "the trend is outside the art band"])
+            if nb[3] > L["box"][1] - 4:
+                bad.append([bt.i, "number sits on the trend"])
+            boxes = []
+            for tk in L["ticks"]:
+                b = TEXT.box((tk["x"], TREND_AXIS_Y + TREND_LABEL_DY),
+                             f"{int(round(tk['year']))}", 26, "ms", 3.0, "label")
+                boxes.append((int(round(tk["year"])), b))
+                if b[0] < 20 or b[2] > W - 20 or b[3] > ART_BOTTOM:
+                    bad.append([bt.i, f"year {int(round(tk['year']))} leaves the art band"])
+            for i2 in range(len(boxes)):
+                for j2 in range(i2 + 1, len(boxes)):
+                    if _overlap(boxes[i2][1], boxes[j2][1], 4):
+                        bad.append([bt.i, f"year labels {boxes[i2][0]}/{boxes[j2][0]} overlap"])
+            sb = TEXT.box(L["start_pt"], L["start_text"], 30, "ls", 0.0, "value")
+            if sb[0] < 20 or sb[3] > ART_BOTTOM:
+                bad.append([bt.i, "the start value leaves the art band"])
+            if _box_poly_gap(sb, L["points"]) < 6:
+                bad.append([bt.i, "the start value sits on the line"])
         elif bt.device == "hbar_compare":
             rows_h = hbar_layout(bt, x)
             r["art"] = [round(rows_h[0]["bar"][1]), round(rows_h[-1]["bar"][3])]
@@ -1483,6 +2529,46 @@ def layout_check(beats):
                           max(34, min(96, int(keyb["r"] * 0.50))), "mm", 0.0, "number")
             if kb[0] < keyb["c"][0] - keyb["r"] or kb[2] > keyb["c"][0] + keyb["r"]:
                 bad.append([bt.i, "the number is wider than its bubble"])
+        elif bt.device in DRAW_DEVICES:
+            L = _dev_layout(bt, x)
+            r["art"] = [round(v) for v in L["box"]]
+            if L["box"][0] < 16 or L["box"][2] > W - 16:
+                bad.append([bt.i, "the drawing runs outside the frame"])
+            if L["box"][1] < LABEL_BOTTOM + 4:
+                bad.append([bt.i, f"the drawing top {L['box'][1]:.0f} is inside the name row"])
+            if L["box"][3] > ART_BOTTOM + 1:
+                bad.append([bt.i, f"the drawing bottom {L['box'][3]:.0f} runs into the rail"])
+            if nb[3] > L["box"][1] - 4:
+                bad.append([bt.i, "number sits on the drawing"])
+            if bt.device == "xray_slice":
+                if L["c"][1] + L["R"] > ART_BOTTOM or L["c"][1] - L["R"] < ART_TOP:
+                    bad.append([bt.i, "the disc leaves the art band"])
+                if L["c"][0] + L["R"] + L["slide"] > W - 16:
+                    bad.append([bt.i, "the lifted cap runs out of the frame"])
+            elif bt.device == "loupe_zoom":
+                if L["hy"] - L["lens_r"] < LABEL_BOTTOM + 4:
+                    bad.append([bt.i, "the lens ring touches the name row"])
+                if L["hy"] + L["lens_r"] > ART_BOTTOM - 4:
+                    bad.append([bt.i, "the lens ring reaches the rail"])
+                if L["y0"] - 20 < ART_TOP - 2 or L["y0"] + (L["rows"] - 1) * L["pitch"] + 24 > ART_BOTTOM:
+                    bad.append([bt.i, "the field leaves the art band"])
+            elif bt.device == "block_stack":
+                if L["top"] < ART_TOP:
+                    bad.append([bt.i, "the tower is taller than the art band"])
+                if L["rx"] - L["bw"] / 2 < 24 or L["sx"] + L["bw"] / 2 > W - 24:
+                    bad.append([bt.i, "the stack runs out of the frame"])
+                if int(bt.stack_landed(bt.b)) != int(bt.n):
+                    bad.append([bt.i, "the tower does not finish at n floors"])
+            elif bt.device == "branch_ripple":
+                if L["box"][0] < 24 or L["box"][2] > W - 24:
+                    bad.append([bt.i, "the ripple runs out of the frame"])
+                if L["box"][3] > ART_BOTTOM:
+                    bad.append([bt.i, "the leaves run into the rail"])
+            elif bt.device == "tilt_balance":
+                if L["box"][0] < 24 or L["box"][2] > W - 24:
+                    bad.append([bt.i, "the beam runs out of the frame"])
+                if abs(L["deg"]) > TILT_MAX_D + 1e-6:
+                    bad.append([bt.i, "the beam tilts past 11.5 degrees"])
         if bt.sub_label and bt.device not in ("scale_balance", "bubble_pack"):
             g = label_row_geom(x, LABEL_Y, bt.sub_label, SUB_SIZE, bt.flag)
             r["label"] = g["text"]
@@ -1512,19 +2598,37 @@ def draw_beat(p, bt, t, total, alpha=1.0, cur=True, gate=True):
         _draw_balance(p, bt, t, alpha, cur, gate)
     elif bt.device == "bubble_pack":
         _draw_bubble(p, bt, t, alpha, cur, gate)
+    elif bt.device == "arc_gauge":
+        _draw_gauge(p, bt, t, alpha, cur, gate)
+    elif bt.device == "trend_line":
+        _draw_trend(p, bt, t, alpha, cur, gate)
+    elif bt.device == "xray_slice":
+        _draw_xray(p, bt, t, alpha, cur, gate)
+    elif bt.device == "loupe_zoom":
+        _draw_loupe(p, bt, t, alpha, cur, gate)
+    elif bt.device == "block_stack":
+        _draw_stack(p, bt, t, alpha, cur, gate)
+    elif bt.device == "branch_ripple":
+        _draw_branch(p, bt, t, alpha, cur, gate)
+    elif bt.device == "tilt_balance":
+        _draw_tilt(p, bt, t, alpha, cur, gate)
 
 
 def _draw_number(p, bt, t, alpha, gate, text=None, color=None, x=None, y=None, size=None):
     sx, sy, ss = number_slot(bt)
-    txt = text if text is not None else (
-        label_format(int(round(bt.count_at(t))), bt.num_label) if bt.target is not None
-        else bt.num_label)
+    if text is not None:
+        txt = text
+    elif bt.hook:
+        txt = bt.num_label                   # the poster's number is already the value
+    else:
+        txt = (label_fmt(bt.count_at(t), bt.num_label) if bt.target is not None
+               else bt.num_label)
     col = color or (RED if bt.accent == "headline" else INK)
     # a count that starts from nothing never shows its zero: the number appears with the first
     # unit of the count, so no frame carries a "0%" nobody asked for
-    if bt.v_start == 0 and bt.target is not None and int(round(bt.count_at(t))) < 1:
+    if not bt.hook and bt.v_start == 0 and bt.target is not None and bt.count_at(t) < 1:
         return
-    na = alpha * ramp(t, bt.num_in, bt.num_in + NUMBER_IN)
+    na = alpha if bt.hook else alpha * ramp(t, bt.num_in, bt.num_in + NUMBER_IN)
     p.text((sx if x is None else x, sy if y is None else y), txt, ss if size is None else size,
            col, "ms", na, t, "number", gate)
 
@@ -1609,7 +2713,85 @@ def _pen(p, rings, prog, color, width, alpha):
     flush()
 
 
+def _poly_partial(pts, u):
+    """The first `u` (0-1) of a polyline's own length, as a polyline."""
+    if u <= 0 or len(pts) < 2:
+        return []
+    if u >= 1:
+        return list(pts)
+    segs = [(a, b, math.hypot(b[0] - a[0], b[1] - a[1])) for a, b in zip(pts, pts[1:])]
+    total = sum(s[2] for s in segs)
+    left = u * total
+    out = [pts[0]]
+    for a, b, d in segs:
+        if left >= d:
+            out.append(b)
+            left -= d
+        else:
+            k = left / max(1e-9, d)
+            out.append((a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k))
+            break
+    return out
+
+
+def _dash_poly(p, pts, prog, color=RED, width=LINK_WIDTH, alpha=1.0, dash=None, off=None):
+    """A dashed stroke along a polyline, laid down up to `prog` of its length."""
+    dash = LINK_DASH if dash is None else dash
+    off = LINK_OFF if off is None else off
+    if prog <= 0 or len(pts) < 2:
+        return
+    segs = [(a, b, math.hypot(b[0] - a[0], b[1] - a[1])) for a, b in zip(pts, pts[1:])]
+    total = sum(s[2] for s in segs)
+    if total <= 1e-6:
+        return
+    cum = [0.0]
+    for _, _, d in segs:
+        cum.append(cum[-1] + d)
+    limit = min(1.0, prog) * total
+
+    def at(s):
+        s = min(max(s, 0.0), total)
+        for i, (a, b, d) in enumerate(segs):
+            if s <= cum[i + 1]:
+                k = (s - cum[i]) / max(1e-9, d)
+                return (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)
+        return pts[-1]
+
+    k, period = 0, (dash + off)
+    while k * period < limit:
+        s0 = k * period
+        s1 = min(limit, s0 + dash)
+        if s1 > s0:
+            run = [at(s0)] + [at(c) for c in cum if s0 < c < s1] + [at(s1)]
+            if len(run) >= 2:
+                p.path(run, color, width, alpha)
+        k += 1
+
+
+def _arrow_head(p, pts, color=RED, alpha=1.0, size=LINK_HEAD):
+    """The head of the flow: two short strokes off the landing point, the way the pen ends a line."""
+    if len(pts) < 2:
+        return
+    ex, ey = pts[-1]
+    k = len(pts) - 1
+    while k > 0 and math.hypot(pts[k][0] - ex, pts[k][1] - ey) < size * 0.8:
+        k -= 1
+    ax, ay = pts[max(0, k)]
+    dx, dy = ex - ax, ey - ay
+    d = math.hypot(dx, dy)
+    if d < 1e-6:
+        return
+    ux, uy = dx / d, dy / d
+    for sgn in (-1, 1):
+        a = math.radians(26.0 * sgn)
+        rx = ux * math.cos(a) - uy * math.sin(a)
+        ry = ux * math.sin(a) + uy * math.cos(a)
+        p.line((ex, ey), (ex - rx * size, ey - ry * size), color, LINK_WIDTH, alpha)
+
+
 def _draw_silhouette(p, bt, t, alpha, cur, gate):
+    if bt.links:
+        return _draw_link(p, bt, t, alpha, cur, gate)
     art = country_art(bt.flag, bt.x, (ART_TOP + ART_BOTTOM) / 2.0, 820,
                       ART_BOTTOM - ART_TOP, bt.pin)
     if not art:
@@ -1629,6 +2811,115 @@ def _draw_silhouette(p, bt, t, alpha, cur, gate):
         p.disc(pinx, piny, 4.6, RED, alpha)
         if gate:
             TEXT.obstacle("pin", c=(p.cam.X(pinx), p.cam.Y(piny)), r=p.cam.L(pr) + 4)
+    _draw_number(p, bt, t, alpha, gate, color=INK)
+    if bt.sub_label:
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID, alpha, t, flag=bt.flag, gate=gate)
+
+
+def _draw_link(p, bt, t, alpha, cur, gate):
+    """A country silhouette feeding another: two outlines and one thin red dashed flow between
+    them, landing in the whitespace in front of the destination (never on a drawing or a word)."""
+    L = link_layout(bt)
+    if not L:
+        return
+    s, d = L["src"], L["dst"]
+    u = spring((t - bt.arrive) / MOTION["enter"])
+    prog = bt.prog(t)
+    for r in s["rings"]:
+        p.polygon(r, MATTE, alpha * (0.35 + 0.55 * u))
+    _pen(p, s["rings"], prog, INK, 3.2, alpha)
+    if gate:
+        TEXT.obstacle("silhouette", box=p.screen_box(*s["box"]))
+    du = 1.0 if bt.hook else smoother((t - bt.arrive - 0.10) / max(0.2, MOTION["draw"]))
+    for r in d["rings"]:
+        p.polygon(r, MATTE, alpha * (0.20 + 0.45 * u))
+    _pen(p, d["rings"], du, MID, 2.6, alpha * 0.95)
+    if gate:
+        TEXT.obstacle("silhouette", box=p.screen_box(*d["box"]))
+    if prog > 0.55:
+        px, py = s["pin"]
+        pr = 15 * spring((prog - 0.55) / 0.45)
+        p.ring(px, py, pr, RED, 2.6, alpha)
+        p.disc(px, py, 4.6, RED, alpha)
+        if gate:
+            TEXT.obstacle("pin", c=(p.cam.X(px), p.cam.Y(py)), r=p.cam.L(pr) + 4)
+    if d.get("pin") and du > 0.9:
+        px, py = d["pin"]
+        p.ring(px, py, 11, RED, 2.2, alpha)
+        p.disc(px, py, 4.0, RED, alpha)
+    # the flow: dashes that lay down along the curve as the number lands, then the head
+    _dash_poly(p, L["pts"], prog, RED, LINK_WIDTH, alpha)
+    if prog > 0.98:
+        _arrow_head(p, L["pts"], RED, alpha)
+    _draw_number(p, bt, t, alpha, gate, color=INK)
+    if bt.sub_label:
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID, alpha, t, flag=bt.flag, gate=gate)
+    if L["label"]:
+        dcx = (d["box"][0] + d["box"][2]) / 2.0
+        label_row(p, dcx, d["box"][3] + 40, L["label"], 26, MID, alpha * du, t, flag=L["flag"],
+                  d=40, gap=12, track=5, gate=gate)
+
+
+def _draw_gauge(p, bt, t, alpha, cur, gate):
+    """A half-circle scale: the previous reading stays as a matte arc, the needle rides the count
+    and comes to rest on the one red point of the frame."""
+    L = gauge_layout(bt)
+    cx, cy, R = L["c"][0], L["c"][1], L["r"]
+    u = spring((t - bt.arrive) / MOTION["enter"])
+    a_prev, a_val = L["prev_angle"], L["angle"]
+    if abs(a_val - a_prev) > 0.6:
+        p.arc(cx, cy, R - 17, min(a_prev, a_val), max(a_prev, a_val), MATTE, 12, alpha * u)
+    p.arc(cx, cy, R, 180, 360, INK, 4.0, alpha * u)
+    for tk in L["ticks"]:
+        a = math.radians(tk["a"])
+        p.line((cx + R * math.cos(a), cy + R * math.sin(a)),
+               (cx + tk["r1"] * math.cos(a), cy + tk["r1"] * math.sin(a)),
+               INK, 3.2 if tk["major"] else 2.0, alpha * u)
+    v = bt.count_at(t)
+    a = math.radians(180.0 + 180.0 * (float(v) - L["lo"]) / max(1e-9, L["hi"] - L["lo"]))
+    p.line((cx, cy), (cx + (R - 34) * math.cos(a), cy + (R - 34) * math.sin(a)),
+           INK, 5.0, alpha * u)
+    p.disc(cx, cy, 10, INK, alpha * u)
+    dot_r = 9.0 * spring((bt.prog(t) - 0.55) / 0.45)
+    if dot_r > 0.6:
+        dx, dy = L["pt"](L["value"], R)
+        p.disc(dx, dy, dot_r, RED, alpha)
+        if gate:
+            TEXT.obstacle("gauge dot", c=(p.cam.X(dx), p.cam.Y(dy)), r=p.cam.L(dot_r) + 3)
+    for lab in L["labels"]:
+        p.text(lab["pt"], lab["text"], lab["size"], MID, "ms", alpha * u, t, "label", gate)
+    _draw_number(p, bt, t, alpha, gate, color=INK)
+    if bt.sub_label:
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID, alpha, t, flag=bt.flag, gate=gate)
+
+
+def _draw_trend(p, bt, t, alpha, cur, gate):
+    """The time axis with its year ticks, and the polyline drawn along it up to the one red point
+    at the end — the number above it is the same value."""
+    L = trend_layout(bt)
+    u = spring((t - bt.arrive) / MOTION["enter"])
+    prog = bt.prog(t)
+    (x0, ay), (x1, _) = L["axis"]
+    p.line((x0, ay), (x1, ay), INK, 2.6, alpha * u)
+    for tk in L["ticks"]:
+        p.line((tk["x"], ay), (tk["x"], ay + TREND_TICK), INK, 2.2, alpha * u)
+        p.tracked((tk["x"], ay + TREND_LABEL_DY), f"{int(round(tk['year']))}", 26, MID,
+                  alpha * u, 3, "ms", t, gate)
+    if gate:
+        TEXT.obstacle("trend axis", box=p.screen_box(x0, ay - 2, x1, ay + TREND_TICK + 2))
+    # the chart arrives with the station as a matte guide, the way a bar panel does; the ink line
+    # then draws along it and lands on the number, so the station is never a bare axis
+    p.path(L["points"], MATTE, 3.6, alpha * u * 0.9)
+    pts = _poly_partial(L["points"], prog)
+    if len(pts) >= 2:
+        p.path(pts, INK, 3.6, alpha)
+    sx, sy = L["start"]
+    p.text(L["start_pt"], L["start_text"], 30, MID, "ls", alpha * u, t, "value", gate)
+    if prog > 0.97:
+        ex, ey = L["end"]
+        p.disc(ex, ey, 9, RED, alpha)
+        if gate:
+            TEXT.obstacle("trend end", c=(p.cam.X(ex), p.cam.Y(ey)), r=p.cam.L(9) + 3)
     _draw_number(p, bt, t, alpha, gate, color=INK)
     if bt.sub_label:
         label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID, alpha, t, flag=bt.flag, gate=gate)
@@ -1765,6 +3056,267 @@ def _draw_bubble(p, bt, t, alpha, cur, gate):
         if b["label"]:
             label_row(p, b["c"][0], b["c"][1] + b["r"] + 46, b["label"], 28, MID, alpha * u_in,
                       t, flag=b["flag"], d=40, gap=12, track=5, gate=gate)
+
+
+# ---------------------------------------------------------------- the five drawing devices
+def _draw_xray(p, bt, t, alpha, cur, gate):
+    """The whole, drawn by the pen; a red dashed kerf on the chord; the cap lifted out.
+
+    The cap's arc is solved from its area, so the share is the drawing: 22 of 100, 3 of 40 and
+    1 of 9 cut correctly, and the slide is the cap's own depth, never a constant.
+    """
+    u, L = bt.dev_u(t), xray_layout(bt)
+    body, cap = L["body"], L["cap"]
+    sep = (L["depth"] + 11.0) * spring((u - 0.72) / 0.14) if u > 0.72 else 0.0
+    if u > 0.88:
+        sep += 4.0 * smoother((u - 0.88) / 0.12)
+    capp = [(x + sep, y) for x, y in cap]
+    pb = _seg(u, 0.00, 0.44)          # the pen is on the paper at the station's first frame
+    pc = _seg(u, 0.40, 0.52)
+    wash = c01((u - 0.38) / 0.16)          # the fill goes in once the pen has closed the ring
+    if wash > 0.01:
+        p.polygon(body, MATTE, alpha * wash)
+    _pen(p, [body], pb, INK, 3.4, alpha)
+    if sep <= 0.6:
+        if wash > 0.01:
+            p.polygon(cap, MATTE, alpha * wash)
+        _pen(p, [cap], pc, INK, 3.4, alpha)
+    else:
+        p.polygon(capp, INK, alpha)
+        p.path(capp, INK, 2.6, alpha, close=True)
+    if sep > 0.6:                          # the body's cut edge, inked once the piece is out
+        p.line(L["c_top"], L["c_bot"], INK, 3.2, alpha)
+    cut = _seg(u, 0.60, 0.70)              # the kerf itself, red, on the cut edge
+    if cut > 0:
+        _dash_poly(p, [L["c_top"], L["c_bot"]], cut, RED, 3.4, alpha)
+    if gate:
+        TEXT.obstacle("xray", box=p.screen_box(*L["box"]))
+    _draw_number(p, bt, t, alpha, gate)
+    if bt.sub_label:
+        # the name row fades in with the drawing, so an arriving station is never a bare label
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID,
+                  alpha * _seg(u, 0.02, 0.14), t, flag=bt.flag, gate=gate)
+
+
+def _draw_loupe(p, bt, t, alpha, cur, gate):
+    """The field draws itself, the compass ring finds one, the lens clears the paper, and the
+    magnified detail is drawn inside it."""
+    u, L = bt.dev_u(t), loupe_layout(bt)
+    n, cols, pitch = L["n"], L["cols"], L["pitch"]
+    x0, y0 = L["x0"], L["y0"]
+    hx, hy, lr, hi = L["hx"], L["hy"], L["lens_r"], L["idx"]
+    for k in range(n):                     # a diagonal wave, never a hundred dots at once
+        r_, c_ = divmod(k, cols)
+        a = alpha * _seg(u, 0.005 * (c_ + r_), 0.09 + 0.005 * (c_ + r_))
+        if a <= 0.02:
+            continue
+        px, py = x0 + c_ * pitch, y0 + r_ * pitch
+        key = (k == hi) and u >= 0.24
+        if L["field_shape"] == "dot":
+            p.disc(px, py, 8.0, INK if key else MATTE, a)
+        else:
+            p.fig(30, px, py + 15, INK if key else MATTE, a, "person")
+    if u >= 0.24:                          # the one the sentence is about
+        bl = _seg(u, 0.24, 0.32)
+        if L["field_shape"] == "dot":
+            p.disc(hx, hy, 8.0 + 2.0 * bl, INK, alpha)
+        p.ring(hx, hy, 20 + 30 * _seg(u, 0.26, 0.40), INK, 1.6,
+               alpha * (1.0 - _seg(u, 0.28, 0.42)))
+    clr = _seg(u, 0.50, 0.62)              # the lens clears the paper inside the ring
+    if clr > 0.01:
+        m = Image.new("L", (W, H), 0)
+        rr = max(1.0, p.cam.L((lr - 2.0) * clr))
+        cxs, cys = p.cam.X(hx), p.cam.Y(hy)
+        ImageDraw.Draw(m).ellipse([cxs - rr, cys - rr, cxs + rr, cys + rr],
+                                  fill=int(round(255 * max(0.0, min(1.0, alpha)))))
+        p.im.paste(Image.new("RGB", (W, H), PAPER), (0, 0), m)
+    if u >= 0.56:                          # and the magnified one is drawn in it
+        fg = _seg(u, 0.56, 0.80)
+        if L["zoom_shape"] == "dot":
+            p.disc(hx, hy, 60 * (0.6 + 0.4 * fg), INK, alpha * fg)
+        else:
+            p.fig(200, hx, hy + lr - 16, INK, alpha * fg, "person")
+            p.line((hx - 54, hy + lr - 13), (hx + 54, hy + lr - 13), INK, 2.2, alpha * fg * 0.75)
+    sw = _seg(u, 0.26, 0.46)               # the compass, one sweep and its leg
+    if sw > 0:
+        a0 = math.radians(-104)
+        pts = _arc_pts(hx, hy, lr, a0, a0 + 2 * math.pi * sw * 1.06, 150)
+        p.path(pts, RED, 3.2, alpha)
+        if 0.0 < sw < 1.0:
+            ex, ey = pts[-1]
+            p.line((hx, hy), (ex, ey), RED, 1.4, alpha * 0.45)
+    if u > 0.86:
+        q = _seg(u, 0.86, 1.0)
+        p.ring(hx, hy, lr + 10 + 16 * q, INK, 1.4, alpha * 0.45 * (1 - q))
+    if gate:
+        TEXT.obstacle("lens", c=(p.cam.X(hx), p.cam.Y(hy)), r=p.cam.L(lr) + 4)
+        TEXT.obstacle("field", box=p.screen_box(*L["box"]))
+    _draw_number(p, bt, t, alpha, gate)
+    if bt.sub_label:
+        # the name row fades in with the drawing, so an arriving station is never a bare label
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID,
+                  alpha * _seg(u, 0.02, 0.14), t, flag=bt.flag, gate=gate)
+
+
+def _draw_stack(p, bt, t, alpha, cur, gate):
+    """A reference block beside a tower that lands floor by floor, then a red measure: this
+    height is the reference. The number counts the landed floors (block_stack's own count)."""
+    u, L = bt.dev_u(t), stack_layout(bt)
+    n, ref = L["floors"], L["ref"]
+    bw, bh, gap = L["bw"], L["bh"], L["gap"]
+    ground, sx, rx = L["ground"], L["sx"], L["rx"]
+    gp = _poly_partial([(rx - bw / 2 - 44, ground), (sx + bw / 2 + 34, ground)], _seg(u, 0.00, 0.12))
+    if len(gp) >= 2:
+        p.path(gp, INK, 3.0, alpha)
+    ra = _seg(u, 0.00, 0.14)
+    for k in range(ref):                   # the base is `ref` blocks of the same size
+        if ra <= 0.01:
+            break
+        y1 = ground - k * (bh + gap) - 2
+        y0 = y1 - bh
+        p.polygon([(rx - bw / 2, y0), (rx + bw / 2, y0), (rx + bw / 2, y1), (rx - bw / 2, y1)],
+                  MATTE, alpha * 0.85 * ra)
+        p.outline(rx - bw / 2, y0, rx + bw / 2, y1, MID, 2.4, alpha * ra)
+    for k in range(n):
+        land = STACK_LAND[0] + (STACK_LAND[1] - STACK_LAND[0]) * (k + 1) / float(n)
+        st = land - 0.055
+        if u < st:
+            break
+        dy = -30.0 * (1.0 - spring((u - st) / 0.055))
+        y1 = ground - k * (bh + gap) + dy
+        y0 = y1 - bh
+        p.polygon([(sx - bw / 2, y0), (sx + bw / 2, y0), (sx + bw / 2, y1), (sx - bw / 2, y1)],
+                  MATTE, alpha * 0.55)
+        p.outline(sx - bw / 2, y0, sx + bw / 2, y1, INK, 2.8, alpha)
+    gd = _seg(u, 0.84, 0.94)               # one red measure: this height is the reference
+    if gd > 0:
+        gy = ground - ref * bh - (ref - 1) * gap
+        _dash_poly(p, [(rx + bw / 2 + 12, gy), (sx - bw / 2 - 10, gy)], gd, RED, 2.2, alpha, 9.0, 8.0)
+        p.line((rx + bw / 2 + 4, gy - 9), (rx + bw / 2 + 4, gy + 9), RED, 2.2, alpha * gd)
+        p.line((sx - bw / 2 - 2, gy - 9), (sx - bw / 2 - 2, gy + 9), RED, 2.2, alpha * gd)
+    if gate:
+        TEXT.obstacle("stack", box=p.screen_box(*L["box"]))
+    _draw_number(p, bt, t, alpha, gate)
+    if bt.sub_label:
+        # the name row fades in with the drawing, so an arriving station is never a bare label
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID,
+                  alpha * _seg(u, 0.02, 0.14), t, flag=bt.flag, gate=gate)
+
+
+def _draw_branch(p, bt, t, alpha, cur, gate):
+    """One red point, then dotted strokes branch out to `branch**levels` nodes, and every leaf
+    keeps pushing a hairline ripple out to the edge."""
+    u, L = bt.dev_u(t), branch_layout(bt)
+    lvl, B = L["levels"], L["branch"]
+    root = L["root"]
+    rb = _seg(u, 0.00, 0.12)
+    if rb > 0.01:
+        p.disc(root[0], root[1], 12 * rb, RED, alpha)
+        p.ring(root[0], root[1], 20 + 26 * _seg(u, 0.04, 0.22), RED, 1.4,
+               alpha * (1 - _seg(u, 0.06, 0.24)))
+    for d in range(1, L["depth"] + 1):
+        for j, child in enumerate(lvl[d]):
+            parent = lvl[d - 1][j // B]
+            st = (0.16 + 0.020 * j) if d == 1 else (0.36 + 0.016 * j)
+            dur = 0.14 if d == 1 else 0.13
+            pr = _seg(u, st, st + dur)
+            if pr <= 0:
+                continue
+            _dash_poly(p, [parent, child], pr, INK, 2.6, alpha * 0.9, 8.0, 7.0)
+            if pr > 0.55:
+                bl = _seg(u, st + dur * 0.55, st + dur * 1.1)
+                p.disc(child[0], child[1], 9 * (0.8 + 0.2 * bl), INK, alpha * bl)
+                p.ring(child[0], child[1], 14, INK, 1.6, alpha * bl * 0.7)
+    if u > 0.68:
+        for j, leaf in enumerate(lvl[L["depth"]]):
+            ph = u - 0.68 - 0.02 * (j % 3)
+            if ph <= 0:
+                continue
+            for w in range(int(ph / 0.11) + 1):
+                q = (ph - 0.11 * w) / 0.11
+                if 0 <= q < 1:
+                    p.ring(leaf[0], leaf[1], 14 + 30 * q, INK, 1.2, alpha * 0.32 * (1 - q))
+    if gate:
+        TEXT.obstacle("ripple", box=p.screen_box(*L["box"]))
+    _draw_number(p, bt, t, alpha, gate)
+    if bt.sub_label:
+        # the name row fades in with the drawing, so an arriving station is never a bare label
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID,
+                  alpha * _seg(u, 0.02, 0.14), t, flag=bt.flag, gate=gate)
+
+
+def _draw_tilt(p, bt, t, alpha, cur, gate):
+    """A beam on its stand, both weights drop into their pans, and the beam answers with its tilt;
+    a dashed level line shows where it started and one red dot pins the settled heavy end."""
+    u, L = bt.dev_u(t), tilt_layout(bt)
+    px, py = L["pivot"]
+    half, ang = L["half"], math.radians(L["deg"])
+    t1 = _seg(u, 0.20, 0.34)
+    t2 = _seg(u, 0.44, 0.66)
+    a = ang * (-0.26 * t1 + t2)
+    ex_l, ey_l = px - half * math.cos(a), py - half * math.sin(a)
+    ex_r, ey_r = px + half * math.cos(a), py + half * math.sin(a)
+    sa = _seg(u, 0.00, 0.13)
+    sp = _poly_partial([(px, py), (px - 116, 1288)], sa)
+    if len(sp) >= 2:
+        p.path(sp, INK, 3.2, alpha)
+    sp = _poly_partial([(px, py), (px + 116, 1288)], sa)
+    if len(sp) >= 2:
+        p.path(sp, INK, 3.2, alpha)
+    bp = _poly_partial([(px - 150, 1288), (px + 150, 1288)], _seg(u, 0.06, 0.17))
+    if len(bp) >= 2:
+        p.path(bp, INK, 3.6, alpha)
+    lv = _seg(u, 0.72, 0.86)               # the level it started from, for the eye to measure
+    if lv > 0:
+        _dash_poly(p, [(px - 356, py), (px + 356, py)], lv, MID, 1.4, alpha * 0.42, 7.0, 9.0)
+    bpp = _seg(u, 0.08, 0.20)
+    if bpp > 0:
+        p.path([(px - half + (ex_l - (px - half)) * bpp, py + (ey_l - py) * bpp),
+                (px + half + (ex_r - (px + half)) * bpp, py + (ey_r - py) * bpp)], INK, 5.0, alpha)
+    pa = _seg(u, 0.14, 0.22)
+    if pa > 0.01:
+        p.disc(px, py, 9 * pa, INK, alpha)
+        for (ex, ey) in ((ex_l, ey_l), (ex_r, ey_r)):
+            p.line((ex, ey), (ex - 62, ey + 58), INK, 2.0, alpha * pa)
+            p.line((ex, ey), (ex + 62, ey + 58), INK, 2.0, alpha * pa)
+            p.line((ex - 76, ey + 58), (ex + 76, ey + 58), INK, 2.6, alpha * pa)
+            p.arc(ex, ey + 58 - 25, 76, 0, 180, INK, 2.8, alpha * pa)
+    for (ex, ey, h, a0) in ((ex_l, ey_l, L["hl"], 0.16), (ex_r, ey_r, L["hr"], 0.36)):
+        wa = _seg(u, a0, a0 + 0.10)
+        if wa <= 0.01:
+            continue
+        dy = -44.0 * (1.0 - spring((u - a0) / 0.10))
+        rim = ey + 58 + dy
+        w = h * 1.45
+        big = h > L["hl"] + 4
+        p.polygon([(ex - w / 2, rim - h), (ex + w / 2, rim - h), (ex + w / 2, rim - 2),
+                   (ex - w / 2, rim - 2)], INK if big else MATTE, alpha * wa)
+        p.outline(ex - w / 2, rim - h, ex + w / 2, rim - 2, INK, 2.6, alpha * wa)
+        if not big:
+            p.line((ex - w / 2 + 8, rim - h + 12), (ex + w / 2 - 8, rim - h + 12), MID, 1.6,
+                   alpha * wa * 0.9)
+    rp = _seg(u, 0.64, 0.76)               # the one red point: where the beam settled
+    if rp > 0:
+        p.disc(ex_r, ey_r + 1, 6.5 * rp, RED, alpha)
+        p.ring(ex_r, ey_r + 1, 12 + 10 * rp, RED, 1.2, alpha * 0.6 * (1 - rp))
+    for ex, ey, lab, a0 in ((ex_l, ey_l, L["left_label"], 0.22), (ex_r, ey_r, L["right_label"], 0.42)):
+        if lab:
+            label_row(p, ex, ey + 150, lab, 26, MID, alpha * _seg(u, a0, a0 + 0.10), t,
+                      d=34, gap=10, track=5, gate=gate)
+    if gate:
+        # the beam is a 5 px line and each pan its own small object, so a value may sit above a
+        # pan but no label may land on the beam or hang inside a pan
+        TEXT.obstacle("beam", box=p.screen_box(min(ex_l, ex_r), min(ey_l, ey_r) - 8,
+                                                max(ex_l, ex_r), max(ey_l, ey_r) + 8),
+                      allow=("number", "value"))
+        for ex, ey in ((ex_l, ey_l), (ex_r, ey_r)):
+            TEXT.obstacle("pan", box=p.screen_box(ex - 80, ey - 104, ex + 80, ey + 113),
+                          allow=("number", "value"))
+    _draw_number(p, bt, t, alpha, gate)
+    if bt.sub_label:
+        # the name row fades in with the drawing, so an arriving station is never a bare label
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID,
+                  alpha * _seg(u, 0.02, 0.14), t, flag=bt.flag, gate=gate)
 
 
 # --------------------------------------------------------------------------- world paint
@@ -1911,6 +3463,32 @@ def sfx_track(beats, total, work):
             trk.put(snd.tick(2300 + 60 * bt.i), bt.arrive + 0.04, -30, "node")
             for k in range(min(4, max(1, int(round(bt.n / 25.0))))):
                 trk.put(snd.paper_tap(0.07, 3 + k), bt.count_start + 0.22 + 0.16 * k, -38, "icon")
+        if bt.dev is not None:
+            span = max(0.6, bt.u1 - bt.u0)
+            if bt.device == "xray_slice":
+                trk.put(snd.pen_scratch(min(1.5, span * 0.42), 11), bt.u0 + 0.10 * span, -30, "pen")
+                trk.put(snd.crack(0.3, 21), bt.u0 + 0.50 * span, -34, "cut")
+                trk.put(snd.paper_tap(0.10, 4), bt.u0 + 0.66 * span, -32, "lift")
+            elif bt.device == "loupe_zoom":
+                trk.put(snd.pen_scratch(min(1.2, span * 0.34), 12), bt.u0 + 0.08 * span, -33, "field")
+                trk.put(snd.tick(2400), bt.u0 + 0.32 * span, -34, "found")
+                trk.put(snd.riser(0.42, 900, 2600), bt.u0 + 0.40 * span, -40, "compass")
+                trk.put(snd.ping(720, 0.5), bt.u0 + 0.64 * span, -33, "lens")
+            elif bt.device == "block_stack":
+                n = int(bt.dev["floors"])
+                for k in range(n):
+                    land = STACK_LAND[0] + (STACK_LAND[1] - STACK_LAND[0]) * (k + 1) / float(n)
+                    trk.put(snd.thump(52 + 3 * k, 0.22, 0.25, 3 + k), bt.u0 + land * span,
+                            -30 + 0.5 * k, "floor")
+            elif bt.device == "branch_ripple":
+                trk.put(snd.ping(520, 0.4), bt.u0 + 0.04 * span, -34, "root")
+                for k in range(2):
+                    trk.put(snd.tick(1900 + 120 * k), bt.u0 + (0.16 + 0.06 * k) * span, -36, "branch")
+                trk.put(snd.tinkle(0.8, 9, 31), bt.u0 + 0.72 * span, -34, "ripple")
+            elif bt.device == "tilt_balance":
+                trk.put(snd.pen_scratch(min(1.0, span * 0.30), 13), bt.u0 + 0.06 * span, -32, "stand")
+                trk.put(snd.thump(64, 0.30, 0.35, 9), bt.u0 + 0.48 * span, -30, "weight")
+                trk.put(snd.thump(46, 0.45, 0.45, 10), bt.u0 + 0.64 * span, -26, "heavy")
         trk.put(snd.ping(660 if bt.device != "grid_100" else 520, 0.5), bt.num_end, -32, "count")
     trk.put(snd.bell(587 if beats[-1].device != "grid_100" else 523, 1.1), max(0.0, total - 1.15),
             -31, "end")
@@ -1971,6 +3549,43 @@ def opening_gate(mp4):
             "rule": ">= 1.2 % of the opening frame is drawn"}
 
 
+def _ink_in(a, box, thr=18):
+    x0, y0, x1, y1 = [int(v) for v in box]
+    x0, x1 = max(0, x0), min(a.shape[1], x1)
+    y0, y1 = max(0, y0), min(a.shape[0], y1)
+    if x1 <= x0 or y1 <= y0:
+        return 0.0
+    sub = a[y0:y1, x0:x1]
+    return float((np.abs(sub - np.array(PAPER)).max(2) > thr).mean())
+
+
+def hook_gate(mp4, beats, total, by=HOOK_BY):
+    """The 0.2 s hook, measured on the delivered file: at every sample inside the window the
+    opening beat's number AND its drawn art are both on screen — not an outline waiting for a
+    number, and not a number waiting for an outline."""
+    from . import style_qc
+    b0 = beats[0] if beats else None
+    if b0 is None or not b0.hook:
+        return {"pass": True, "skipped": "opening.hook is off"}
+    rows, ok = [], True
+    for tt in (0.02, min(0.10, by * 0.5), float(by)):
+        im = style_qc.frame_at(mp4, tt)
+        if im is None:
+            return {"pass": False, "why": f"no frame at {tt:.2f} s"}
+        a = np.asarray(im.convert("RGB")).astype(np.int16)
+        cam = Cam(*camera(beats, tt, total))
+        g = station_geometry(b0, cam, tt)
+        cov_num = _ink_in(a, g["number"]) if g.get("number") else 0.0
+        cov_art = _ink_in(a, g["art"]) if g.get("art") else 0.0
+        row = {"t": round(tt, 2), "device": b0.device, "number_ink": round(cov_num, 4),
+               "art_ink": round(cov_art, 4)}
+        row["ok"] = bool(cov_num >= 0.04 and cov_art >= 0.008)
+        ok = ok and row["ok"]
+        rows.append(row)
+    return {"pass": bool(ok), "by": float(by), "samples": rows,
+            "rule": "number ink >= 4 % and art ink >= 0.8 % in every sample up to `by`"}
+
+
 # --------------------------------------------------------------------------- build
 def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5, check=False):
     story = validate_story(load_story(story_path))
@@ -2006,7 +3621,7 @@ def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5,
         log["warnings"].append("boundary tokens != script tokens on some lines")
 
     # 2. the beat plan on that clock (no authored times)
-    beats = plan(beats0, windows, words)
+    beats = plan(beats0, windows, words, story.get("opening"))
     log["warnings"].extend(plan_notes(beats))
     log["beats"] = [bt.as_dict() for bt in beats]
     log["layout_qc"] = layout_check(beats)
@@ -2051,11 +3666,24 @@ def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5,
     geo = []
     for k, bt in enumerate(beats):
         nxt = beats[k + 1] if k + 1 < len(beats) else None
-        t2 = bt.num_end + 0.45
-        if nxt is not None:
-            t2 = min(t2, nxt.pan_start - 0.05)
-        t2 = max(t2, bt.arrive + 0.30)
-        t1 = bt.arrive + 0.35 * (bt.b - max(bt.arrive, 0.0))
+        if bt.dev is not None:
+            # a drawing device is measured while it is drawing and when it is finished: its
+            # number may land at the first word, so a fixed offset from `num_end` would sample
+            # a station whose drawing has not started
+            span = max(0.4, bt.u1 - bt.u0)
+            t1 = bt.u0 + 0.50 * span
+            t2 = min(bt.u1 - 0.02, bt.b - 0.03)
+            if nxt is not None:
+                t1 = min(t1, nxt.pan_start - 0.05)
+                t2 = min(t2, nxt.pan_start - 0.05)
+            t1 = max(t1, bt.arrive + 0.30)
+            t2 = max(t2, t1 + 0.20)
+        else:
+            t2 = bt.num_end + 0.45
+            if nxt is not None:
+                t2 = min(t2, nxt.pan_start - 0.05)
+            t2 = max(t2, bt.arrive + 0.30)
+            t1 = bt.arrive + 0.35 * (bt.b - max(bt.arrive, 0.0))
         for tt in (round(t1, 2), round(t2, 2)):
             cam = Cam(*camera(beats, tt, total))
             geo.append(station_geometry(bt, cam, tt))
@@ -2070,7 +3698,10 @@ def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5,
                  "checks": q["checks"]}
     log["style_gate"] = style_gate(mp4, total)
     log["opening_gate"] = opening_gate(mp4)
+    log["hook_gate"] = hook_gate(mp4, beats, total,
+                                 by=float((story.get("opening") or {}).get("by", HOOK_BY)))
     log["pass"] = bool(log["qa"]["pass"] and log["style_gate"]["pass"] and log["opening_gate"]["pass"]
+                       and log["hook_gate"]["pass"]
                        and log["layout_qc"]["pass"]
                        and (log["text_qc"] or {}).get("pass") and (r.motion_qc or {}).get("pass"))
     log["steps"]["gates"] = round(time.time() - t, 2)
@@ -2088,7 +3719,7 @@ def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5,
     (run / "build_log.json").write_text(json.dumps(log, indent=1, ensure_ascii=False))
     print(json.dumps({k: log.get(k) for k in ("id", "duration_s", "frames", "render_s", "wall_s",
                                               "lufs_mix", "text_qc", "style_gate", "opening_gate",
-                                              "mp4")}, indent=1, ensure_ascii=False))
+                                              "hook_gate", "mp4")}, indent=1, ensure_ascii=False))
     print("QA", "PASS" if log["qa"]["pass"] else f"FAIL {log['qa']['failed']}",
           f"({log['qa']['passed']}/{log['qa']['n']})",
           "| style", "PASS" if log["style_gate"]["pass"] else f"FAIL {log['style_gate']['worst']}",
