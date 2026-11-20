@@ -1,0 +1,978 @@
+{
+ "version": 1,
+ "id": "hs_mr_ep03",
+ "out_name": "hs_mr_ep03.mp4",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "rate": "+8%",
+ "dur_range": [
+  35.0,
+  45.0
+ ],
+ "pads": {
+  "lead": 0.34,
+  "gap": 0.44,
+  "tail": 1.0
+ },
+ "encode": {
+  "crf": 18,
+  "preset": "medium",
+  "noise": 0.85
+ },
+ "title": [
+  "The Box That",
+  "Blocks the Grid"
+ ],
+ "cite": "IEA, US DOE, AEP",
+ "research_checked": "2026-11-20",
+ "opening": {
+  "hook": "sketch",
+  "by": 0.2
+ },
+ "research_sources": [
+  {
+   "id": "iea-transmission-grid-2025",
+   "publisher": "International Energy Agency, 'Building the Future Transmission Grid' (executive summary, survey of leading industry players)",
+   "date": "2025-02-25",
+   "url": "https://www.iea.org/reports/building-the-future-transmission-grid/executive-summary",
+   "fact": "It now takes two to three years to procure cables and up to four years to secure large power transformers; average lead times for cables and large power transformers have almost doubled since 2021, and the price of power transformers rose by around 75% since 2019."
+  },
+  {
+   "id": "iea-electricity-2026",
+   "publisher": "International Energy Agency, 'Electricity 2026' (Grids chapter)",
+   "date": "2026-02-06",
+   "url": "https://www.iea.org/reports/electricity-2026/grids",
+   "fact": "Planning, permitting and completing new grid infrastructure can take anywhere from 5 to 15 years, whereas a data centre is built in 1 to 3 years; more than 2 500 GW of projects are stalled in grid queues worldwide."
+  },
+  {
+   "id": "doe-lpt-2012",
+   "publisher": "U.S. Department of Energy, Office of Electricity Delivery and Energy Reliability, 'Large Power Transformers and the U.S. Electric Grid'",
+   "date": "2012-06",
+   "url": "https://www.energy.gov/oe/articles/large-power-transformers-and-us-electric-grid-report-june-2012",
+   "fact": "A large power transformer, a unit rated 100 MVA or more, can cost millions of dollars and weighs between approximately 100 and 400 tons (200,000 to 800,000 pounds); typical units run to 410 tons for a 765-138 kV, 750 MVA three-phase transmission transformer."
+  },
+  {
+   "id": "aep-765kv",
+   "publisher": "American Electric Power, '765 kV Transmission'",
+   "date": "2025-09-26",
+   "url": "https://www.aep.com/about/businesses/transmission/765kv/",
+   "fact": "765 kV extra-high-voltage transmission is the highest voltage level used in North America; AEP energized the world's first 765 kV line in 1969 and today operates more than 2,200 miles of 765 kV lines on more than 8,000 structures across six states."
+  }
+ ],
+ "angles": [
+  "the line starts as a pin on a map and leaves at the highest voltage America runs",
+  "the other end of the line is a hall with racks in it",
+  "the one box between them weighs 400 tons and takes years to arrive",
+  "the box is no taller than the rest of the street",
+  "its price since 2019",
+  "the line takes 5 to 15 years while the hall takes 1 to 3"
+ ],
+ "source_note": "Every number on the canvas is one of the four sources. Line: 'the highest voltage America runs' is AEP's own description of 765 kV as the highest voltage level in North America (DOE lists 765 kV among the typical US transmission voltages); the pin is a drawing position inside the US outline, not a named project. Hall: 27 m of racks and a 12 m roof are the preset's drawing dimensions, not a measured building, and the line says them as the hall's own size. Box: 400 tons is the top of DOE's 'approximately 100 and 400 tons' for a large power transformer (its 765-138 kV, 750 MVA example is 410 tons); the canvas says 400 T and the line says 'four hundred tons' - no rounding past the source. 'Four years' is the IEA survey's 'up to four years to secure large power transformers'. Scale: 2 m, 36 m and 42 m are drawing heights for the person, the block and the pylon; the canvas says 42 M because that is the tallest subject on the scale. Price: the IEA's 'around 75%' since 2019; the trend draws the change from 0 to 75 (a rise since 2019), not a price index, and the canvas says 75%. Time: 'five years at best, fifteen at worst' is the IEA's 5-15 years to plan, permit and complete new grid infrastructure; the needle starts on the 5 and lands on the 15. 'The hall goes up in three' is the top of the IEA's 1-3 years for a data centre.",
+ "beats": [
+  {
+   "say": "The highest voltage America runs starts as a pin on a map: a wire at seven hundred sixty five kilovolts.",
+   "device": "sketch_prop",
+   "flag": "US",
+   "pin": [
+    -8620,
+    3980
+   ],
+   "n": 76,
+   "num_label": "765 KV",
+   "sub_label": "ONE LINE",
+   "dev": {
+    "preset": "map_to_subject",
+    "flag": "US"
+   }
+  },
+  {
+   "say": "The circuit it replaces runs at three hundred forty five kilovolts, and the new one carries up to six times the power.",
+   "device": "block_stack",
+   "n": 6,
+   "num_label": "6x",
+   "sub_label": "PER CIRCUIT",
+   "dev": {
+    "floors": 6,
+    "ref_floors": 1
+   }
+  },
+  {
+   "say": "None of it is tall: a person two metres, a block thirty six, the pylon forty two.",
+   "device": "sketch_prop",
+   "n": 42,
+   "num_label": "42 M",
+   "sub_label": "ONE SCALE",
+   "dev": {
+    "preset": "scale_metaphor",
+    "items": [
+     {
+      "kind": "person",
+      "m": 2,
+      "w_m": 0.6,
+      "label": "2 M"
+     },
+     {
+      "kind": "box",
+      "m": 36,
+      "w_m": 13,
+      "label": "BLOCK"
+     },
+     {
+      "kind": "tower",
+      "m": 42,
+      "w_m": 9,
+      "label": "PYLON"
+     }
+    ]
+   }
+  },
+  {
+   "say": "But a new line still takes five years at best, fifteen at worst.",
+   "device": "arc_gauge",
+   "n": 15,
+   "num_label": "15 YRS",
+   "sub_label": "TO BUILD",
+   "gauge": {
+    "min": 0,
+    "max": 20,
+    "prev": 5,
+    "value": 15,
+    "major": 5,
+    "minor": 1
+   }
+  },
+  {
+   "say": "The slowest piece is one box, four hundred tons, built to order, and the wait for it is now four years.",
+   "device": "sketch_prop",
+   "n": 40,
+   "num_label": "400 T",
+   "sub_label": "TRANSFORMER",
+   "dev": {
+    "prims": [
+     {
+      "k": "line",
+      "a": [
+       -436.0,
+       1286.0
+      ],
+      "b": [
+       436.0,
+       1286.0
+      ],
+      "w": 4.6,
+      "c": "ink",
+      "t0": 0.0,
+      "t1": 0.04,
+      "al": 1.0,
+      "hd": 1
+     },
+     {
+      "k": "rect",
+      "a": [
+       -252,
+       1266
+      ],
+      "b": [
+       252,
+       1286.0
+      ],
+      "w": 2.6,
+      "c": "mid",
+      "fill": "matte",
+      "t0": 0.02,
+      "t1": 0.08,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "rect",
+      "a": [
+       -200,
+       1078
+      ],
+      "b": [
+       200,
+       1266
+      ],
+      "w": 7.0,
+      "c": "ink",
+      "fill": "matte",
+      "t0": 0.04,
+      "t1": 0.26,
+      "al": 1.0,
+      "hd": 1
+     },
+     {
+      "k": "line",
+      "a": [
+       -204,
+       1092
+      ],
+      "b": [
+       204,
+       1092
+      ],
+      "w": 2.4,
+      "c": "mid",
+      "t0": 0.22,
+      "t1": 0.27,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -204,
+       1078
+      ],
+      "b": [
+       204,
+       1078
+      ],
+      "w": 5.0,
+      "c": "ink",
+      "t0": 0.24,
+      "t1": 0.29,
+      "al": 1.0,
+      "hd": 1
+     },
+     {
+      "k": "line",
+      "a": [
+       -206.0,
+       1120
+      ],
+      "b": [
+       -266.0,
+       1120
+      ],
+      "w": 2.6,
+      "c": "mid",
+      "t0": 0.26,
+      "t1": 0.3,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -206.0,
+       1252
+      ],
+      "b": [
+       -266.0,
+       1252
+      ],
+      "w": 2.6,
+      "c": "mid",
+      "t0": 0.27,
+      "t1": 0.31,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -213.2,
+       1120
+      ],
+      "b": [
+       -213.2,
+       1252
+      ],
+      "w": 3.0,
+      "c": "mid",
+      "t0": 0.29,
+      "t1": 0.32999999999999996,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -222.5,
+       1120
+      ],
+      "b": [
+       -222.5,
+       1252
+      ],
+      "w": 3.0,
+      "c": "mid",
+      "t0": 0.3,
+      "t1": 0.33999999999999997,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -231.8,
+       1120
+      ],
+      "b": [
+       -231.8,
+       1252
+      ],
+      "w": 3.0,
+      "c": "mid",
+      "t0": 0.31,
+      "t1": 0.35,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -241.1,
+       1120
+      ],
+      "b": [
+       -241.1,
+       1252
+      ],
+      "w": 3.0,
+      "c": "mid",
+      "t0": 0.31999999999999995,
+      "t1": 0.35999999999999993,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -250.4,
+       1120
+      ],
+      "b": [
+       -250.4,
+       1252
+      ],
+      "w": 3.0,
+      "c": "mid",
+      "t0": 0.32999999999999996,
+      "t1": 0.36999999999999994,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -259.7,
+       1120
+      ],
+      "b": [
+       -259.7,
+       1252
+      ],
+      "w": 3.0,
+      "c": "mid",
+      "t0": 0.33999999999999997,
+      "t1": 0.37999999999999995,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       206.0,
+       1120
+      ],
+      "b": [
+       266.0,
+       1120
+      ],
+      "w": 2.6,
+      "c": "mid",
+      "t0": 0.26,
+      "t1": 0.3,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       206.0,
+       1252
+      ],
+      "b": [
+       266.0,
+       1252
+      ],
+      "w": 2.6,
+      "c": "mid",
+      "t0": 0.27,
+      "t1": 0.31,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       213.2,
+       1120
+      ],
+      "b": [
+       213.2,
+       1252
+      ],
+      "w": 3.0,
+      "c": "mid",
+      "t0": 0.29,
+      "t1": 0.32999999999999996,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       222.5,
+       1120
+      ],
+      "b": [
+       222.5,
+       1252
+      ],
+      "w": 3.0,
+      "c": "mid",
+      "t0": 0.3,
+      "t1": 0.33999999999999997,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       231.8,
+       1120
+      ],
+      "b": [
+       231.8,
+       1252
+      ],
+      "w": 3.0,
+      "c": "mid",
+      "t0": 0.31,
+      "t1": 0.35,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       241.1,
+       1120
+      ],
+      "b": [
+       241.1,
+       1252
+      ],
+      "w": 3.0,
+      "c": "mid",
+      "t0": 0.31999999999999995,
+      "t1": 0.35999999999999993,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       250.4,
+       1120
+      ],
+      "b": [
+       250.4,
+       1252
+      ],
+      "w": 3.0,
+      "c": "mid",
+      "t0": 0.32999999999999996,
+      "t1": 0.36999999999999994,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       259.7,
+       1120
+      ],
+      "b": [
+       259.7,
+       1252
+      ],
+      "w": 3.0,
+      "c": "mid",
+      "t0": 0.33999999999999997,
+      "t1": 0.37999999999999995,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -118.0,
+       1078
+      ],
+      "b": [
+       -118.0,
+       1002.0
+      ],
+      "w": 5.6,
+      "c": "ink",
+      "t0": 0.36,
+      "t1": 0.42,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -128.0,
+       1060.8
+      ],
+      "b": [
+       -108.0,
+       1060.8
+      ],
+      "w": 3.2,
+      "c": "ink",
+      "t0": 0.39999999999999997,
+      "t1": 0.418,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -127.1,
+       1043.6
+      ],
+      "b": [
+       -108.9,
+       1043.6
+      ],
+      "w": 3.2,
+      "c": "ink",
+      "t0": 0.411,
+      "t1": 0.429,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -126.2,
+       1026.4
+      ],
+      "b": [
+       -109.8,
+       1026.4
+      ],
+      "w": 3.2,
+      "c": "ink",
+      "t0": 0.422,
+      "t1": 0.44,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -125.3,
+       1009.2
+      ],
+      "b": [
+       -110.7,
+       1009.2
+      ],
+      "w": 3.2,
+      "c": "ink",
+      "t0": 0.43299999999999994,
+      "t1": 0.45099999999999996,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "circ",
+      "c0": [
+       -118.0,
+       998.0
+      ],
+      "r": 7.0,
+      "w": 2.6,
+      "c": "ink",
+      "fill": null,
+      "t0": 0.428,
+      "t1": 0.44799999999999995,
+      "al": 1.0
+     },
+     {
+      "k": "line",
+      "a": [
+       2.0,
+       1078
+      ],
+      "b": [
+       2.0,
+       982.0
+      ],
+      "w": 5.6,
+      "c": "ink",
+      "t0": 0.4,
+      "t1": 0.46,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -8.0,
+       1056.8
+      ],
+      "b": [
+       12.0,
+       1056.8
+      ],
+      "w": 3.2,
+      "c": "ink",
+      "t0": 0.44,
+      "t1": 0.458,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -7.1,
+       1035.6
+      ],
+      "b": [
+       11.1,
+       1035.6
+      ],
+      "w": 3.2,
+      "c": "ink",
+      "t0": 0.451,
+      "t1": 0.46900000000000003,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -6.2,
+       1014.4
+      ],
+      "b": [
+       10.2,
+       1014.4
+      ],
+      "w": 3.2,
+      "c": "ink",
+      "t0": 0.462,
+      "t1": 0.48000000000000004,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -5.3,
+       993.2
+      ],
+      "b": [
+       9.3,
+       993.2
+      ],
+      "w": 3.2,
+      "c": "ink",
+      "t0": 0.473,
+      "t1": 0.491,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "circ",
+      "c0": [
+       2.0,
+       978.0
+      ],
+      "r": 7.0,
+      "w": 2.6,
+      "c": "ink",
+      "fill": null,
+      "t0": 0.468,
+      "t1": 0.488,
+      "al": 1.0
+     },
+     {
+      "k": "line",
+      "a": [
+       122.0,
+       1078
+      ],
+      "b": [
+       122.0,
+       1002.0
+      ],
+      "w": 5.6,
+      "c": "ink",
+      "t0": 0.44,
+      "t1": 0.5,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       112.0,
+       1060.8
+      ],
+      "b": [
+       132.0,
+       1060.8
+      ],
+      "w": 3.2,
+      "c": "ink",
+      "t0": 0.48,
+      "t1": 0.498,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       112.9,
+       1043.6
+      ],
+      "b": [
+       131.1,
+       1043.6
+      ],
+      "w": 3.2,
+      "c": "ink",
+      "t0": 0.491,
+      "t1": 0.509,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       113.8,
+       1026.4
+      ],
+      "b": [
+       130.2,
+       1026.4
+      ],
+      "w": 3.2,
+      "c": "ink",
+      "t0": 0.502,
+      "t1": 0.52,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       114.7,
+       1009.2
+      ],
+      "b": [
+       129.3,
+       1009.2
+      ],
+      "w": 3.2,
+      "c": "ink",
+      "t0": 0.513,
+      "t1": 0.531,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "circ",
+      "c0": [
+       122.0,
+       998.0
+      ],
+      "r": 7.0,
+      "w": 2.6,
+      "c": "ink",
+      "fill": null,
+      "t0": 0.508,
+      "t1": 0.528,
+      "al": 1.0
+     },
+     {
+      "k": "rect",
+      "a": [
+       104,
+       1014
+      ],
+      "b": [
+       186,
+       1046
+      ],
+      "w": 3.4,
+      "c": "ink",
+      "fill": "matte",
+      "t0": 0.5,
+      "t1": 0.56,
+      "al": 1.0,
+      "hd": 1
+     },
+     {
+      "k": "line",
+      "a": [
+       145,
+       1046
+      ],
+      "b": [
+       145,
+       1078
+      ],
+      "w": 3.0,
+      "c": "mid",
+      "t0": 0.55,
+      "t1": 0.58,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       -330,
+       1148
+      ],
+      "b": [
+       -208,
+       1148
+      ],
+      "w": 3.8,
+      "c": "red",
+      "t0": 0.62,
+      "t1": 0.7,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "dot",
+      "c0": [
+       -206,
+       1148
+      ],
+      "r": 6.0,
+      "c": "red",
+      "t0": 0.7,
+      "t1": 0.76,
+      "al": 1.0
+     },
+     {
+      "k": "rect",
+      "a": [
+       96,
+       1150
+      ],
+      "b": [
+       176,
+       1244
+      ],
+      "w": 2.8,
+      "c": "ink",
+      "fill": null,
+      "t0": 0.8,
+      "t1": 0.9,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       110,
+       1170
+      ],
+      "b": [
+       162,
+       1170
+      ],
+      "w": 2.2,
+      "c": "mid",
+      "t0": 0.88,
+      "t1": 0.9,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       110,
+       1192
+      ],
+      "b": [
+       162,
+       1192
+      ],
+      "w": 2.2,
+      "c": "mid",
+      "t0": 0.895,
+      "t1": 0.915,
+      "al": 1.0,
+      "hd": 0
+     },
+     {
+      "k": "line",
+      "a": [
+       110,
+       1214
+      ],
+      "b": [
+       162,
+       1214
+      ],
+      "w": 2.2,
+      "c": "mid",
+      "t0": 0.91,
+      "t1": 0.93,
+      "al": 1.0,
+      "hd": 0
+     }
+    ]
+   }
+  },
+  {
+   "say": "Since twenty nineteen its price has climbed about seventy five percent.",
+   "device": "trend_line",
+   "n": 75,
+   "num_label": "75%",
+   "sub_label": "SINCE 2019",
+   "trend": {
+    "start_year": 2019,
+    "end_year": 2024,
+    "start": 0,
+    "end": 75,
+    "min": 0,
+    "max": 90,
+    "ease": 1.8,
+    "knots": 4,
+    "years": [
+     2019,
+     2021,
+     2024
+    ]
+   }
+  },
+  {
+   "say": "The hall it feeds is twenty seven metres of racks, and it goes up in three years.",
+   "device": "sketch_prop",
+   "n": 27,
+   "num_label": "27 M",
+   "sub_label": "DATA CENTRE",
+   "dev": {
+    "preset": "blueprint_assemble",
+    "w_m": 27,
+    "h_m": 12
+   }
+  }
+ ]
+}

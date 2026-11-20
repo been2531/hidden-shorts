@@ -865,6 +865,26 @@ def test_each_drawing_device_puts_ink_where_it_says():
             assert M._ink_in(a, g["number"]) >= 0.03, (bt.device, "the number is missing")
 
 
+def test_a_value_named_late_is_measured_after_it_lands():
+    """A gauge or a trend is measured once its red point / ink line exists, not at a midpoint a
+    late-spoken number has not reached yet."""
+    late = {"say": "But a new line still takes five years at best, fifteen at worst.",
+            "device": "arc_gauge", "n": 15, "num_label": "15 YRS", "sub_label": "TO BUILD",
+            "gauge": {"min": 0, "max": 20, "prev": 5}}
+    w = _words(late["say"])
+    bt = M.Beat(0, late, 0.0, len(w) / 3.3 + 0.4, w, None)
+    t1, t2 = M.geo_sample_times(bt, None)
+    assert bt.num_end > 0.55 * (t2 - bt.arrive), "the number lands late in this line"
+    assert t1 >= bt.num_end + 0.19, (t1, bt.num_end)
+    assert t1 < t2
+    early = dict(late, say="Fifteen years at worst, five at best, for one new line.",
+                 num_label="15 YRS")
+    w2 = _words(early["say"])
+    bt2 = M.Beat(0, early, 0.0, len(w2) / 3.3 + 0.4, w2, None)
+    t1b, _ = M.geo_sample_times(bt2, None)
+    assert t1b >= bt2.arrive + 0.34, "an early number keeps the station measured mid-line"
+
+
 def test_a_dev_block_on_a_non_drawing_device_is_refused():
     story = json.loads(FIVE.read_text())
     bad = json.loads(json.dumps(story))

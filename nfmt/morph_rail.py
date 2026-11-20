@@ -3553,8 +3553,11 @@ def _draw_sketch(p, bt, t, alpha, cur, gate):
                       allow=("number", "value", "sketch"))
     _draw_number(p, bt, t, alpha, gate)
     if bt.sub_label:
+        # the opening poster is the NUMBER with its name row (SCHEMA section 2), so a sketch beat
+        # carries the name row from 0.00 s; every other sketch fades it in with the first strokes
+        a = 1.0 if bt.sketch else _seg(u, 0.02, 0.12)
         label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID,
-                  alpha * _seg(u, 0.02, 0.12), t, flag=bt.flag, gate=gate)
+                  alpha * a, t, flag=bt.flag, gate=gate)
 
 
 def _draw_tilt(p, bt, t, alpha, cur, gate):
@@ -3958,6 +3961,39 @@ def sketch_gate(mp4, beats, total, by=HOOK_BY):
                     "and is >= 1 % there; art ink >= 3 % before the line ends"}
 
 
+def geo_sample_times(bt, nxt=None):
+    """The two times a station's declared geometry is measured at, on the beat's own clock.
+
+    A drawing device is measured while it is drawing and when it is finished, because its number
+    may land on the first word (a fixed offset from `num_end` would sample a station whose
+    drawing has not started). A gauge's red point and a trend's ink line, on the other hand, exist
+    only after the word that says the number: a line that names its number late is measured after
+    that word, never at a midpoint the device never claims to have reached.
+    """
+    if bt.dev is not None:
+        span = max(0.4, bt.u1 - bt.u0)
+        t1 = bt.u0 + 0.50 * span
+        t2 = min(bt.u1 - 0.02, bt.b - 0.03)
+        if nxt is not None:
+            t1 = min(t1, nxt.pan_start - 0.05)
+            t2 = min(t2, nxt.pan_start - 0.05)
+        t1 = max(t1, bt.arrive + 0.30)
+        t2 = max(t2, t1 + 0.20)
+        return t1, t2
+    t2 = bt.art_end() + 0.45
+    if nxt is not None:
+        t2 = min(t2, nxt.pan_start - 0.05)
+    t2 = max(t2, bt.arrive + 0.30)
+    t1 = bt.arrive + 0.35 * (bt.b - max(bt.arrive, 0.0))
+    if bt.sketch or bt.links:
+        # a sketch draws until its line ends, and a dashed flow is one stroke with the count:
+        # both are measured once the drawing is complete, not while it is in flight
+        t1 = max(bt.arrive + 0.30, min(bt.art_end() + 0.02, t2 - 0.10))
+    elif bt.device in ("arc_gauge", "trend_line"):
+        t1 = max(t1, min(bt.num_end + 0.20, t2 - 0.20))
+    return t1, t2
+
+
 def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5, check=False):
     story = validate_story(load_story(story_path))
     demo = str(story.get("kind") or "") == "device_demo"
@@ -4038,28 +4074,7 @@ def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5,
     geo = []
     for k, bt in enumerate(beats):
         nxt = beats[k + 1] if k + 1 < len(beats) else None
-        if bt.dev is not None:
-            # a drawing device is measured while it is drawing and when it is finished: its
-            # number may land at the first word, so a fixed offset from `num_end` would sample
-            # a station whose drawing has not started
-            span = max(0.4, bt.u1 - bt.u0)
-            t1 = bt.u0 + 0.50 * span
-            t2 = min(bt.u1 - 0.02, bt.b - 0.03)
-            if nxt is not None:
-                t1 = min(t1, nxt.pan_start - 0.05)
-                t2 = min(t2, nxt.pan_start - 0.05)
-            t1 = max(t1, bt.arrive + 0.30)
-            t2 = max(t2, t1 + 0.20)
-        else:
-            t2 = bt.art_end() + 0.45
-            if nxt is not None:
-                t2 = min(t2, nxt.pan_start - 0.05)
-            t2 = max(t2, bt.arrive + 0.30)
-            t1 = bt.arrive + 0.35 * (bt.b - max(bt.arrive, 0.0))
-            if bt.sketch or bt.links:
-                # a sketch draws until its line ends, and a dashed flow is one stroke with the
-                # count: both are measured once the drawing is complete, not while it is in flight
-                t1 = max(bt.arrive + 0.30, min(bt.art_end() + 0.02, t2 - 0.10))
+        t1, t2 = geo_sample_times(bt, nxt)
         for tt in (round(t1, 2), round(t2, 2)):
             cam = Cam(*camera(beats, tt, total))
             geo.append(station_geometry(bt, cam, tt))

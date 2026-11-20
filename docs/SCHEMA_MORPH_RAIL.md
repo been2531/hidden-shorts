@@ -537,6 +537,51 @@ motion_qc longest still 0.0 s · `sketch_gate` number ink 0.51 at 0.02 s, art in
 56 % across the line · `tools/morph_rail_verify.py` PASS on all 12 declared samples (the dashed
 flow red 26/26 along its curve).
 
+### The third production episode — the subject itself, drawn from primitives
+
+`episodes/hs_mr_ep03.json` — **The Box That Blocks the Grid** (what decides when a new line and
+the hall behind it arrive: IEA *Building the Future Transmission Grid* 2025 and *Electricity 2026*,
+US DOE *Large Power Transformers and the U.S. Electric Grid*, AEP on 765 kV), 40.35 s, 7 beats.
+
+| # | device | canvas | what moves |
+|---|---|---|---|
+| 0 | `sketch_prop` B `map_to_subject` US | `765 KV` ONE LINE | the **sketch opening**: the number, the name row, the rail and the grid at 0.00 s, then the US outline is drawn across the line, the wash follows it, the pin blooms and the dashed wire runs to the pylon |
+| 1 | `block_stack` `{floors: 6}` | `6x` PER CIRCUIT | the reference block stands, six floors land one at a time, the red measure marks one floor |
+| 2 | `sketch_prop` D `scale_metaphor` | `42 M` ONE SCALE | person 2 m, block 36 m, pylon 42 m on one ground, then the labels and the guide line: nothing on the sheet is tall |
+| 3 | `arc_gauge` `{min:0, max:20, prev:5, value:15}` | `15 YRS` TO BUILD | the scale arrives, the matte arc holds the 5, the needle rides the count from 5 and lands on 15 with one red point |
+| 4 | `sketch_prop` **custom** (`dev.prims`, 47 strokes) | `400 T` TRANSFORMER | ground and plinth, the tank with its lid band, six-plate fin banks each side, three bushings with their sheds, the conservator and its pipe, the one red feed, then the tap changer |
+| 5 | `trend_line` `{2019 → 2024, 0 → 75}` | `75%` SINCE 2019 | the axis and the matte guide arrive, the ink line draws to +75 % and ends on one red point |
+| 6 | `sketch_prop` A `blueprint_assemble` 27 × 12 m | `27 M` DATA CENTRE | ground, envelope, seven racks, the cooling plant, the red feed, the wall hatch and both dimensions |
+
+Measured on the delivered file (`/workspace/downloads/hs_mr_ep03.mp4`): 1080×1920 · 30 fps ·
+40.35 s · −14.5 LUFS · **amp.qa 14/14** · style n90 2 / sat_hi 0.003 / bg 0.855 · text_qc
+0 overlaps / 0 on graphics / 0 outside (9 strings in the busiest frame) · layout_qc pass ·
+motion_qc longest still 0.0 s · `sketch_gate` number ink 0.487 at 0.02 s, art ink 0.8 % → 0.9 % →
+1.4 % → 14.4 % across the opening line · render 33.7 s. `tools/morph_rail_verify.py` PASS on all 14
+declared samples (badge round and on the one red hue, the gauge's red point 304 px at the landing,
+the trend 12/12, smallest frame diff 5.486).
+
+Three things this episode fixed in the engine:
+
+- **A value named late is measured after it lands.** A gauge's red point and a trend's ink line
+exist only after the word that says the number. The build sampled every non-drawing station at
+`arrive + 0.35 × line`, which for a line that names its number in its last third measured a state
+the device never claims to have reached (the gauge reported a 0 px red point, the trend 1.1 % ink).
+`geo_sample_times()` now takes the early sample at `num_end + 0.20` for those two devices, and
+`tests/test_morph_rail.py` locks it (`test_a_value_named_late_is_measured_after_it_lands`).
+- **The opening poster is the number with its name row.** `_draw_sketch()` faded the name row in
+with the first strokes (`u` 0.02-0.12), so a sketch opening's first frames carried the number
+alone even though the schema calls the poster "the number ... with the name row, the rail and the
+grid". A sketch beat now draws its name row at 1.0 from 0.00 s; every other sketch keeps the fade.
+- **A subject no preset knows is still one JSON object.** The transformer is 47 primitives; the
+only rule it had to respect was the page contract (`|x| <= 520`, y 832-1352, labels off strokes),
+which `_validate_sketch()` measured before a frame was drawn. Nothing about the door to a new
+subject is a new Python function.
+
+Writing note for the next story: put a non-drawing device between two `sketch_prop` beats. Four
+sketch beats in a row is one drawing after another with no comparison to break it, and the film
+reads as a slow catalogue even though every station passes its gates.
+
 ### The sketch_prop demo — B → A → D in one 18.7 s film
 
 `episodes/hs_mr_sketch_prop_demo.json` (`kind: "device_demo"`, opened as a sketch).
