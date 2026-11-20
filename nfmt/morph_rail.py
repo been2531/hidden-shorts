@@ -3523,7 +3523,7 @@ def _draw_span(p, bt, t, alpha, cur, gate):
         g = ease_out(_seg(u, a0, a0 + 0.18), 2)
         bx1 = r["x0"] + (r["x1"] - r["x0"]) * g
         if bx1 - r["x0"] >= 1.0:
-            p.rect(r["x0"], r["y0"], bx1, r["y1"], MATTE, alpha * 0.95)
+            p.rect(r["x0"], r["y0"], bx1, r["y1"], MATTE, alpha)
             p.outline(r["x0"], r["y0"], bx1, r["y1"], MID, 2.4, alpha)
             if gate:
                 TEXT.obstacle("span bar", box=p.screen_box(r["x0"], r["y0"], r["x1"], r["y1"]))
