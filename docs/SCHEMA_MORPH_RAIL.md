@@ -4,9 +4,11 @@ One JSON file becomes one 35-45 s Short. The Grok bot writes the JSON and nothin
 edit, no cue times, no frame numbers. `nfmt/morph_rail.py` lays out every frame, times it to the
 voice, mixes the audio and runs the gates.
 
-Twelve devices now: the five of the pilot, `arc_gauge` (a half-circle scale) and `trend_line` (a
-time axis), and five drawing devices (`xray_slice`, `loupe_zoom`, `block_stack`, `branch_ripple`,
-`tilt_balance`) whose parameter contract is the beat's `dev` block. Any `country_silhouette` can
+Thirteen devices now: the five of the pilot, `arc_gauge` (a half-circle scale) and `trend_line` (a
+time axis), five drawing devices (`xray_slice`, `loupe_zoom`, `block_stack`, `branch_ripple`,
+`tilt_balance`) whose parameter contract is the beat's `dev` block, and `sketch_prop` — the
+story's own subject drawn by the pen from flat primitives, with three staged presets
+(`map_to_subject`, `blueprint_assemble`, `scale_metaphor`). Any `country_silhouette` can
 carry a red dashed flow to a second country (`link_to`). The first beat is a poster from 0.00 s
 (`opening: {"hook": true}`).
 
@@ -17,7 +19,7 @@ python3 -m nfmt.morph_rail --check episodes/hs_mr_default.json     # validate on
 
 ---
 
-## 0. The world and the twelve devices
+## 0. The world and the thirteen devices
 
 Every episode is **one continuous left-to-right world** on cream drafting paper. A micro grid
 (25 px minor, 100 px major cell) is drawn in world coordinates, so it flows with the camera; one
@@ -40,6 +42,7 @@ A beat says what it means and names the device that shows it:
 | `block_stack` | a reference block beside a tower that lands floor by floor | a multiple: this many times that |
 | `branch_ripple` | one red point, dotted branches to `branch^levels` nodes, ripple rings at the leaves | something that spreads: a referral chain, a network, a flow that fans out |
 | `tilt_balance` | a beam on a stand, a pan under each end, tilting to the heavier side | this weighs more than that |
+| `sketch_prop` | the subject itself, drawn by the pen from a list of strokes (`dev.prims`), or from one of three staged presets | the pylon, the hall, the block — the thing the film is about |
 
 `device` is the only new field a beat needs; `mode: "morph"` / `"rail"` from older stories still
 builds (`grid_100` / `hbar_compare`) so nothing already written breaks.
@@ -151,7 +154,7 @@ years carry the rise) with `knots` knots (2-6). `min` / `max` set the vertical s
 1.08 × the top value). The label's number must be the end value — the point and the number are one
 value, and the build refuses a story where they disagree.
 
-### The five drawing devices (`dev`)
+### The six drawing devices (`dev`)
 
 These five come from the demo the owner approved on 2026-11-19 (`work/hs_mr_5ideas/`). Each one is
 a pure function of `u` = 0 -> 1 across **its own spoken sentence** (first word to last word plus a
@@ -203,6 +206,67 @@ Stage times, as fractions of the sentence (nothing is authored in the JSON):
 landed, so the tower and the number can never disagree. Say its number late in the line (60 % or
 later) so the count and the voice arrive together.
 
+### `sketch_prop` — the subject itself (`dev`)
+
+The six previous drawing devices each draw *one kind of argument*. `sketch_prop` draws the **thing
+the sentence is about**, and it draws it from a list of strokes rather than from a new Python
+function, so a subject nobody anticipated is still one JSON object.
+
+```jsonc
+// A: the hall, assembled — outline -> racks + cooling -> red feed -> dimensions
+{"say": "Inside it is a hall: twenty seven metres of racks, twelve metres to the roof, one red feed.",
+ "device": "sketch_prop", "n": 27, "num_label": "27 M", "sub_label": "AI HALL",
+ "dev": {"preset": "blueprint_assemble", "w_m": 27, "h_m": 12}}
+
+// B: the map introduces the subject — silhouette + pin, dashed wire, then the pylon
+{"device": "sketch_prop", "flag": "US", "num_label": "345 KV", "sub_label": "ONE WIRE",
+ "dev": {"preset": "map_to_subject", "flag": "US"}}
+
+// D: one ground, one scale — person, block, pylon, hall, in that order
+{"device": "sketch_prop", "n": 42, "num_label": "42 M", "sub_label": "ONE SCALE",
+ "dev": {"preset": "scale_metaphor", "items": [
+   {"kind": "person", "m": 2, "label": "2 M"}, {"kind": "box", "m": 36, "w_m": 13, "label": "APT"},
+   {"kind": "tower", "m": 42, "w_m": 9, "label": "GRID"}, {"kind": "hall", "m": 12, "w_m": 31, "label": "CAMPUS"}]}}
+```
+
+| preset | `dev` block | rule |
+|---|---|---|
+| `blueprint_assemble` | `{w_m, h_m, w_label?, h_label?}` | `w_m` 18-36 m, `h_m` 5-18 m; every part is a fraction of the hall box, so the drawn proportion and the two dimension labels are one measurement. Stages: envelope → racks and cooling plant → the one red feed → wall hatch and dimensions |
+| `map_to_subject` | `{flag, pin?}` | an ISO 3166 flag with a silhouette in `nfmt/assets/country_shapes.json`; the map is `country_art` — the same asset `country_silhouette` draws — fitted left of the subject, the pin is red, the dashed wire runs pin → the pylon's top insulator. Stages: map + pin → wire → pylon → conductors |
+| `scale_metaphor` | `{items:[{kind, m, w_m?, label?}], gap_m?}` | 2-5 items, `kind` in `person`/`box`/`tower`/`hall`, `m` 1-60 m; one scale is solved for both the band's height and its width, and every item stands on the same ground. `num_label` must be one of the heights. Stages: person + block → pylon → hall → labels and the guide line |
+
+A subject no preset knows is written as primitives directly — the renderer only ever sees these
+eight kinds, and `dash`/`hatch` are expanded into them at build time:
+
+| `k` | fields | meaning |
+|---|---|---|
+| `line` | `a`, `b`, `w`, `c`, `t0`, `t1`, `hd` | one stroke |
+| `poly` | `pts`, `close`, `fill`, `w`, `c`, `t0`, `t1`, `hd` | polyline / closed outline |
+| `rect` | `a`, `b`, `fill`, `w`, `c`, `t0`, `t1`, `hd` | box, optional matte fill |
+| `circ` | `c0`, `r`, `fill`, `w`, `c`, `t0`, `t1` | ring or disc |
+| `arc` | `c0`, `r`, `a0`, `a1`, `w`, `c`, `t0`, `t1` | a circular arc in degrees |
+| `dot` | `c0`, `r`, `c`, `t0`, `t1` | filled disc (pins, insulator tips) |
+| `text` | `at`, `s`, `size`, `font`, `anchor`, `track`, `c`, `t0`, `t1` | 1-3 word label |
+| `scan` | `x0`, `x1`, `y0`, `y1`, `w`, `t0`, `t1` | a travelling section hairline |
+
+`t0..t1` is the stroke's window on the beat's own 0-1 clock (`dev_u`, i.e. the sentence's first
+word to its last word plus a breath): at stage `u` the pen has laid down `ease((u-t0)/(t1-t0))` of
+that stroke's own length, so a stage is literally "the pen has got this far". A block's fill
+arrives in the last third of its outline; `hd=1` adds the hand pass (0.9 px wander, 1.4-3.6 px
+overshoot) and is a brush parameter, not geometry.
+
+What the engine refuses before a frame is drawn: a kind outside the eight, a window outside
+`0 <= t0 < t1 <= 1`, a label longer than 3 words / 30 characters or a size outside 18-44 px, a
+stroke outside the art band (`|x| <= 520`, y 812-1360), a label outside the safe box, two labels
+that overlap, and any label closer than 3 px to a stroke. At draw time the frame budget also
+refuses a label that lands on another string or on the name row, so `text_qc` on the delivered
+file has 0 overlaps by construction.
+
+The preset primitives are in the station's own frame (x from the station centre); the engine
+shifts them by the station's x, which is why the same drawing can be laid out at any station.
+
+-----------------------------------------------------------------------------------------------
+
 ---
 
 ## 2. Top-level fields
@@ -210,6 +274,7 @@ later) so the count and the voice arrive together.
 ```jsonc
 {
   "version": 1,
+  "kind": "device_demo",                       // optional: 2-4 stations, 10-30 s (see below)
   "id": "default_effect",                     // run folder: runs/nfmt/morph_rail_<id>
   "out_name": "hs_morph_rail_v2_pilot.mp4",
   "voice": "en-US-AndrewMultilingualNeural",  // optional (default)
@@ -249,6 +314,14 @@ least 3 % before the line ends (a finished poster fails that growth test).
 
 `research_sources[]`: `{id, publisher, date, url, fact}` with an `http` url and a `fact` that is the
 sentence the beat is built from. A story without two of them is refused before the first TTS call.
+
+### `kind: "device_demo"`
+
+A new device has to be shown before a 35-45 s episode carries it. With `"kind": "device_demo"`
+the story is held to 2-4 beats and `dur_range` must sit inside 10-30 s; every other rule — the
+two sources, the beat fields, the layout gate, the style gate, `amp.qa` — is unchanged, because a
+demo renders through the same `build()` and the same gates. `episodes/hs_mr_sketch_prop_demo.json`
+is one: B → A → D in 18.7 s, opened as a sketch, QA 14/14.
 
 ---
 
@@ -463,3 +536,24 @@ bg 0.808) · text_qc 0 overlaps / 0 on graphics / 0 outside · layout_qc pass ·
 motion_qc longest still 0.0 s · `sketch_gate` number ink 0.51 at 0.02 s, art ink 0.4 % → 4 % →
 56 % across the line · `tools/morph_rail_verify.py` PASS on all 12 declared samples (the dashed
 flow red 26/26 along its curve).
+
+### The sketch_prop demo — B → A → D in one 18.7 s film
+
+`episodes/hs_mr_sketch_prop_demo.json` (`kind: "device_demo"`, opened as a sketch).
+
+| beat | preset | number | name row | what the pen does |
+|---|---|---|---|---|
+| 0 | `map_to_subject` US | `345 KV` | ONE WIRE | the US outline and its red pin while the line starts, the dashed wire off the pin, then the pylon and its three conductors |
+| 1 | `blueprint_assemble` 27 × 12 m | `27 M` | AI HALL | ground, envelope, the roof step, seven racks, the cooling plant, the red feed, the wall hatch and both dimensions |
+| 2 | `scale_metaphor` | `42 M` | ONE SCALE | person (2 m, filled red) + block (36 m), pylon (42 m), hall (12 m), then the labels and the 42 m guide |
+
+Measured on the delivered file (`/workspace/downloads/hs_sketch_prop_demo.mp4`): 1080×1920 ·
+30 fps · 18.70 s · −14.5 LUFS · **amp.qa 14/14** · style n90 2 / sat_hi 0.004 / bg 0.859 ·
+text_qc 0 overlaps / 0 on graphics / 0 outside (9 strings per frame) · layout_qc pass ·
+motion_qc longest still 0.0 s · `sketch_gate` number ink 0.485 at 0.02 s, art ink 0.8 % → 9.5 %
+→ 15.8 % across the line.
+
+The strip (`/workspace/downloads/hs_sketch_prop_demo_strip.png`, `tools/sketch_prop_strip.py`)
+is decoded from that mp4: each stage u is found by inverting `dev_u`, so a cell is the frame the
+film shows when the pen has got that far. Its own page QC (label boxes, paper gate, ink growth
+per row) passes.

@@ -51,7 +51,9 @@ def test_number_tokens_reads_the_way_the_voice_says_it():
         "ninety nine in a hundred": [99, 100],
         "forty two": [42],
         "eighty two": [82],
-        "a hundred and sixty one": [100, 61],          # 161 is two tokens, documented
+        "a hundred and sixty one": [161],   # hundreds carry their tens and ones: one number
+        "one hundred two": [102],
+        "three hundred forty five": [345],
         "four percent": [4],
     }
     for line, want in cases.items():
