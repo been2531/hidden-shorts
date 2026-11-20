@@ -1,7 +1,7 @@
 {
  "id": "hs_mr_ep03",
  "brand": "hidden_systems",
- "status": "ready - third production episode; the subject itself drawn by sketch_prop (B map_to_subject, custom prims, D scale_metaphor, A blueprint_assemble) with block_stack, arc_gauge and trend_line between them. Upload only after the owner approves (publish_at_kst stays null until scheduled)",
+ "status": "ready - third production episode; the subject itself drawn by sketch_prop (B map_to_subject, custom prims, D scale_metaphor, A blueprint_assemble) with block_stack, year_span and trend_line between them. Upload only after the owner approves (publish_at_kst stays null until scheduled)",
  "format": "morph_rail",
  "format_doc": "docs/SCHEMA_MORPH_RAIL.md",
  "episode": "episodes/hs_mr_ep03.json",
@@ -51,7 +51,7 @@
   "sketch_prop",
   "block_stack",
   "sketch_prop",
-  "arc_gauge",
+  "year_span",
   "sketch_prop",
   "trend_line",
   "sketch_prop"
@@ -71,5 +71,5 @@
  ],
  "pinned_comment": "The wire is not the slow part. The box at the end of it is. 👇",
  "firstComment": "The wire is not the slow part. The box at the end of it is. 👇",
- "notes": "Episode 3, and the first one where a subject no preset knows is drawn from primitives: the transformer is 47 strokes of tank, lid, fin banks, three bushings, a conservator and a tap changer, all authored in the episode JSON's dev.prims. The three staged presets carry the rest of the chain (B map_to_subject opens, D scale_metaphor shows how ordinary every object is, A blueprint_assemble closes on the hall that goes up in three years), with block_stack, arc_gauge and trend_line between them, so no device repeats on two beats in a row. Every canvas number and its rounding lives in the episode JSON's research_sources[] and source_note."
+ "notes": "Episode 3, and the first one where a subject no preset knows is drawn from primitives: the transformer is 47 strokes of tank, lid, fin banks, three bushings, a conservator and a tap changer, all authored in the episode JSON's dev.prims. The three staged presets carry the rest of the chain (B map_to_subject opens, D scale_metaphor shows how ordinary every object is, A blueprint_assemble closes on the hall that goes up in three years), with block_stack, year_span and trend_line between them, so no device repeats on two beats in a row. Every canvas number and its rounding lives in the episode JSON's research_sources[] and source_note."
 }

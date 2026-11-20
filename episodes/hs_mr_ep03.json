@@ -66,7 +66,7 @@
   "its price since 2019",
   "the line takes 5 to 15 years while the hall takes 1 to 3"
  ],
- "source_note": "Every number on the canvas is one of the four sources. Line: 'the highest voltage America runs' is AEP's own description of 765 kV as the highest voltage level in North America (DOE lists 765 kV among the typical US transmission voltages); the pin is a drawing position inside the US outline, not a named project. Hall: 27 m of racks and a 12 m roof are the preset's drawing dimensions, not a measured building, and the line says them as the hall's own size. Box: 400 tons is the top of DOE's 'approximately 100 and 400 tons' for a large power transformer (its 765-138 kV, 750 MVA example is 410 tons); the canvas says 400 T and the line says 'four hundred tons' - no rounding past the source. 'Four years' is the IEA survey's 'up to four years to secure large power transformers'. Scale: 2 m, 36 m and 42 m are drawing heights for the person, the block and the pylon; the canvas says 42 M because that is the tallest subject on the scale. Price: the IEA's 'around 75%' since 2019; the trend draws the change from 0 to 75 (a rise since 2019), not a price index, and the canvas says 75%. Time: 'five years at best, fifteen at worst' is the IEA's 5-15 years to plan, permit and complete new grid infrastructure; the needle starts on the 5 and lands on the 15. 'The hall goes up in three' is the top of the IEA's 1-3 years for a data centre.",
+ "source_note": "Every number on the canvas is one of the four sources. Line: 'the highest voltage America runs' is AEP's own description of 765 kV as the highest voltage level in North America (DOE lists 765 kV among the typical US transmission voltages); the pin is a drawing position inside the US outline, not a named project. Hall: 27 m of racks and a 12 m roof are the preset's drawing dimensions, not a measured building, and the line says them as the hall's own size. Box: 400 tons is the top of DOE's 'approximately 100 and 400 tons' for a large power transformer (its 765-138 kV, 750 MVA example is 410 tons); the canvas says 400 T and the line says 'four hundred tons' - no rounding past the source. 'Four years' is the IEA survey's 'up to four years to secure large power transformers'. Scale: 2 m, 36 m and 42 m are drawing heights for the person, the block and the pylon; the canvas says 42 M because that is the tallest subject on the scale. Price: the IEA's 'around 75%' since 2019; the trend draws the change from 0 to 75 (a rise since 2019), not a price index, and the canvas says 75%. Time: 'five years at best, fifteen at worst' is the IEA's 5-15 years to plan, permit and complete new grid infrastructure; the ruler draws that interval from 5 to 15 and the number counts 5 -> 15 with the red cap on the 15 tick. Its comparison row, DATA CENTRE 1-3, is the same IEA sentence ('a data centre is built in 1 to 3 years') drawn on the same ruler, so the two periods compare by length; the line names only the line's own 5 and 15. 'The hall goes up in three' is the top of that 1-3 years.",
  "beats": [
   {
    "say": "The highest voltage America runs starts as a pin on a map: a wire at seven hundred sixty five kilovolts.",
@@ -127,17 +127,27 @@
   },
   {
    "say": "But a new line still takes five years at best, fifteen at worst.",
-   "device": "arc_gauge",
+   "device": "year_span",
    "n": 15,
    "num_label": "15 YRS",
    "sub_label": "TO BUILD",
-   "gauge": {
+   "span": {
     "min": 0,
-    "max": 20,
-    "prev": 5,
-    "value": 15,
+    "max": 15,
     "major": 5,
-    "minor": 1
+    "minor": 1,
+    "rows": [
+     {
+      "label": "GRID LINE",
+      "from": 5,
+      "to": 15
+     },
+     {
+      "label": "DATA CENTRE",
+      "from": 1,
+      "to": 3
+     }
+    ]
    }
   },
   {

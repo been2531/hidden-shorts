@@ -186,6 +186,16 @@ TREND_AXIS_Y = 1252                     # the time axis
 TREND_TICK = 9                          # a year tick under the axis
 TREND_LABEL_DY = 44                     # a year label's baseline below the axis
 
+# --- year_span -------------------------------------------------------------------------------
+# a ruler, not a dial: years run left to right, and every interval on it is as long as it is
+SPAN_DX0, SPAN_DX1 = -430, 430      # the ruler, relative to the station's centre
+SPAN_AXIS_Y = 1176                  # the ruler's own baseline
+SPAN_TICK = 16                      # a one-year tick under the ruler (a major one is longer)
+SPAN_LABEL_DY = 46                  # a year print's baseline below the ruler
+SPAN_ROW_Y = (1080.0, 992.0, 904.0)  # the bar of row 0 (nearest the ruler), row 1, row 2
+SPAN_BAR_H = 30.0
+SPAN_ROW_NAME_DY = 22.0             # a span's name sits this far above its own bar
+
 # --- country_silhouette link (geo_flow) -----------------------------------------------------
 LINK_GAP = 42          # the arrow lands in the whitespace this far in front of the country
 LINK_WIDTH = 3.2
@@ -218,6 +228,15 @@ MAP_W, MAP_H = 380.0, 226.0
 SKETCH_LABEL_GAP = 3.0     # a label may not come closer than this to a stroke (px)
 SKETCH_MAX_PRIMS = 400
 
+# --- the drawing clock (owner, 2026-11-20: no blank paper, no drawing cut off at the beat) ---
+HOLD_TAIL = 0.85       # dev_u reaches 1.0 at least this long before the beat ends (the camera
+                       # starts its 0.55 s pan at b-0.60, so a finished drawing is seen still for
+                       # ~0.25 s and then travels out of frame instead of being cut mid-stroke)
+MIN_DRAW = 0.80        # ... and a drawing is never shorter than this inside its own beat
+ENTRY_LEAD = 0.32      # the pen starts this long before the camera lands (during the pan)
+ENTRY_SHARE = 0.12     # ... and this much of that sentence's drawing is on paper at t_rel = 0
+READ_HOLD = 0.50       # the number that lands last stays readable this long before the next
+
 # --- opening hook ---------------------------------------------------------------------------
 HOOK_BY = 0.20         # silhouette + number on screen from 0.00 s, complete by 0.20 s
 
@@ -226,7 +245,7 @@ MODES = ("morph", "rail")                     # legacy names, kept so old storie
 # its own before a 35-45 s episode carries it
 DEMO = {"beats": (2, 4), "dur": (10.0, 30.0)}
 DEVICES = ("grid_100", "country_silhouette", "hbar_compare", "scale_balance", "bubble_pack",
-           "arc_gauge", "trend_line", "xray_slice", "loupe_zoom", "block_stack",
+           "arc_gauge", "trend_line", "year_span", "xray_slice", "loupe_zoom", "block_stack",
            "branch_ripple", "tilt_balance", "sketch_prop")
 # the six drawing devices: geometry comes from a `dev` block, the drawing from `dev_u(t)`
 DRAW_DEVICES = ("xray_slice", "loupe_zoom", "block_stack", "branch_ripple", "tilt_balance",
@@ -515,6 +534,32 @@ def _trend_of(b):
     return {"points": points, "min": vmin, "max": vmax,
             "start": points[0][1], "end": points[-1][1],
             "years": [float(y) for y in (t.get("years") or [p[0] for p in points])]}
+
+
+def _span_of(b):
+    """A year span: the ruler it is read on, and the intervals laid along it.
+
+    `rows` is `[{label, from, to}]` — each row is one interval, drawn at the length it really is
+    against the same ruler. The row whose `to` equals the number the label names is this beat's
+    own (ink, with the one red cap); the rest are the comparison (matte). One ruler serves a
+    forecast range, a build time, a payback, a lifespan — the device is the comparison, never a
+    dial forced onto a period.
+    """
+    s = dict(b.get("span") or {})
+    lo = float(s.get("min", 0.0))
+    hi = float(s.get("max", 20.0))
+    major = float(s.get("major") or max(1.0, round((hi - lo) / 4.0)))
+    minor = float(s.get("minor") or max(1.0, round(major / 5.0)))
+    lab = label_value(b.get("num_label"))
+    rows = []
+    for r in (s.get("rows") or []):
+        rows.append({"label": str(r.get("label") or ""), "from": float(r.get("from", lo)),
+                     "to": float(r.get("to", lo)),
+                     "key": bool(lab is not None and abs(float(r.get("to", lo)) - float(lab)) < 1e-6)})
+    key = [r for r in rows if r["key"]]
+    return {"min": lo, "max": hi, "major": major, "minor": minor, "rows": rows,
+            "value": (float(lab) if lab is not None else hi),
+            "start": (key[0]["from"] if key else lo)}
 
 
 def _links_of(b):
@@ -896,6 +941,51 @@ def validate_story(s):
                 _err(f"beats[{i}].trend values are outside its own {tr['min']:g}..{tr['max']:g} scale")
             if not (2 <= len(tr["years"]) <= 7):
                 _err(f"beats[{i}].trend draws {len(tr['years'])} year labels — 2-7")
+        if dev == "year_span":
+            sp = b.get("span")
+            if not isinstance(sp, dict):
+                _err(f"beats[{i}] is a year_span without a span block — it needs "
+                     f'{{"min", "max", "rows": [{{"label", "from", "to"}}]}} '
+                     f"(see SCHEMA_MORPH_RAIL.md)")
+            lo, hi = float(sp.get("min", 0.0)), float(sp.get("max", 20.0))
+            if not hi > lo:
+                _err(f"beats[{i}].span needs max > min (got {lo}..{hi})")
+            rows = sp.get("rows")
+            if not isinstance(rows, list) or not (2 <= len(rows) <= 3):
+                _err(f"beats[{i}].span.rows holds "
+                     f"{len(rows) if isinstance(rows, list) else type(rows).__name__} spans — "
+                     f"one ruler compares 2-3 (a single interval measures nothing)")
+            for k, r in enumerate(rows):
+                if not isinstance(r, dict):
+                    _err(f"beats[{i}].span.rows[{k}] is not an object")
+                f0, t0 = float(r.get("from", lo)), float(r.get("to", lo))
+                if not (t0 > f0):
+                    _err(f"beats[{i}].span.rows[{k}] ends at {t0:g} before it starts ({f0:g})")
+                if not (lo <= f0 and t0 <= hi):
+                    _err(f"beats[{i}].span.rows[{k}] {f0:g}..{t0:g} is outside the ruler "
+                         f"{lo:g}..{hi:g}")
+                nm = str(r.get("label") or "")
+                if _words(nm) > 2 or len(nm) > 22:
+                    _err(f"beats[{i}].span.rows[{k}].label {nm!r} is longer than 2 words / 22")
+            lab = label_value(b["num_label"])
+            if lab is None:
+                _err(f"beats[{i}].num_label {b['num_label']!r} names no number")
+            ends = [r for r in rows if abs(float(r.get("to", lo)) - float(lab)) < 1e-6]
+            if len(ends) != 1:
+                _err(f"beats[{i}] says {b['num_label']!r} but {len(ends)} spans end at {lab:g} — "
+                     f"exactly one interval must end on the number the canvas names")
+            major = float(sp.get("major") or max(1.0, round((hi - lo) / 4.0)))
+            minor = float(sp.get("minor") or max(1.0, round(major / 5.0)))
+            if minor <= 0 or major <= 0 or minor > major:
+                _err(f"beats[{i}].span ticks must be positive, minor <= major")
+            if (hi - lo) / minor > 20:
+                _err(f"beats[{i}].span draws {(hi - lo) / minor:.0f} ticks on one ruler — a "
+                     f"frame holds 20 (widen minor)")
+            if not (2 <= (hi - lo) / major <= 8):
+                _err(f"beats[{i}].span draws {(hi - lo) / major:.0f} year prints — a ruler "
+                     f"holds 2-8 (widen major)")
+        if b.get("span") is not None and dev != "year_span":
+            _err(f"beats[{i}].span belongs to year_span, not to {dev}")
         links = _links_of(b)
         if (b.get("link_to") or b.get("geo_flow")) and dev != "country_silhouette":
             _err(f"beats[{i}] carries link_to but is a {dev} — a dashed flow needs a country "
@@ -996,6 +1086,11 @@ def story_notes(s):
                 shown["prims"] = len(P["prims"])
             out.append(f"beat {i}: {beat_device(b)} " +
                        " ".join(f"{k}={v}" for k, v in shown.items() if v not in ("", None)))
+        if beat_device(b) == "year_span":
+            S = _span_of(b)
+            out.append(f"beat {i}: year_span {S['min']:g}-{S['max']:g} " +
+                       ", ".join(f"{r['label'] or '-'} {r['from']:g}-{r['to']:g}"
+                                 + (" (own)" if r["key"] else "") for r in S["rows"]))
     w = sum(_words(b["say"]) for b in s["beats"])
     out.append(f"script_words={w} (≈{w / 3.5:.1f} s of speech at +8 %, measured)")
     return out
@@ -1023,6 +1118,7 @@ class Beat:
         self.comp = []                       # resolved comparison rows (other than this beat)
         self.gauge = _gauge_of(data) if self.device == "arc_gauge" else None
         self.trend = _trend_of(data) if self.device == "trend_line" else None
+        self.span = _span_of(data) if self.device == "year_span" else None
         self.links = _links_of(data) if self.device == "country_silhouette" else []
         self.dev = _dev_of(data) if self.device in DRAW_DEVICES else None
         self._sk = None                      # sketch_prop's primitives, built once per beat
@@ -1032,19 +1128,26 @@ class Beat:
         self.a, self.b = a, b
         self.words = words
         if self.dev is not None:
-            # the drawing's own clock: the sentence's first word (or the station's arrival, so the
-            # incoming station is already being drawn during the pan) to its last word plus a breath
+            # The drawing's own clock, and the two rules the owner gave it (2026-11-20):
+            #  * it starts before the camera lands (ENTRY_LEAD), so the station the pan arrives at
+            #    already has its first strokes on the sheet — no 0.5-1.0 s of bare paper;
+            #  * it is finished HOLD_TAIL before the beat ends, so the complete drawing (and the
+            #    number on it) is read for half a second instead of being cut off by the pan.
             arrive = a - 0.05
-            self.u0 = min((words[0]["s"] - 0.06) if words else a, arrive)
-            self.u1 = max(self.u0 + 0.8, min(b, (words[-1]["e"] + 0.38) if words else b))
+            last = (words[-1]["e"] + 0.38) if words else b
+            self.u0 = min((words[0]["s"] - 0.06) if words else a, arrive - ENTRY_LEAD)
+            self.u1 = min(b, max(self.u0 + MIN_DRAW, min(last, b - HOLD_TAIL)))
+            self.u1 = max(self.u0 + 0.40, self.u1)      # a very short beat keeps a moving pen
         self.x = X0 + i * STEP
         self.target = (self.gauge["value"] if self.gauge else
-                       (self.trend["end"] if self.trend else label_number(self.num_label)))
+                       (self.trend["end"] if self.trend else
+                        (self.span["value"] if self.span else label_number(self.num_label))))
         toks = number_tokens(words)
         self.num_tokens = toks
         # the word that names the number: exact match on the label's value, else the last number
         hit = [k for k in toks if self.target is not None and abs(k[0] - self.target) < 1e-6]
-        if not hit and self.target is not None and self.device in ("arc_gauge", "trend_line"):
+        if not hit and self.target is not None and self.device in ("arc_gauge", "trend_line",
+                                                                  "year_span"):
             # a gauge and a time series own their precision: '3.6 KG' is spoken as 'almost four',
             # and the landing is the nearest spoken number, never the year in 'since 2001'
             near = [k for k in toks if abs(k[0] - self.target) <= max(0.6, 0.08 * abs(self.target))]
@@ -1082,6 +1185,8 @@ class Beat:
             self.v_start = self.gauge["prev"]
         elif self.trend:
             self.v_start = self.trend["start"]
+        elif self.span:
+            self.v_start = self.span["start"]      # the near end of this beat's own span
         self.v_end = self.target if self.target is not None else 0
         self.count_dur = MOTION["count"]
         self.count_start = max(a + 0.06, self.num_end - self.count_dur)
@@ -1090,14 +1195,14 @@ class Beat:
         # authored: the landing times are the words. A gauge or a trend lands on one value, the
         # one the canvas names; the word that says it is the landing.
         self.steps = []
-        if self.gauge or self.trend:
+        if self.gauge or self.trend or self.span:
             if self.target is not None:
                 self.steps.append((self.num_end, self.target))
         elif self.v_start and toks:
             hit = [tok for tok in toks if tok[0] == self.v_start]
             if hit:
                 self.steps.append((hit[-1][2], self.v_start))
-        if not (self.gauge or self.trend) and self.target is not None:
+        if not (self.gauge or self.trend or self.span) and self.target is not None:
             self.steps.append((self.num_end, self.target))
         self.arrive = a - 0.05
         # A number is not a value until it counts. A station arrives before its line says the
@@ -1118,7 +1223,7 @@ class Beat:
         self.pan_start, self.pan_dur = self.arrive - MOTION["camera"], MOTION["camera"]
         # a figure that stands for a number must be fillable without breaking the red budget:
         # 100 figures fill a little under 4 % of the frame, so a group over 14 is drawn solid ink
-        if self.device in ("arc_gauge", "trend_line"):
+        if self.device in ("arc_gauge", "trend_line", "year_span"):
             self.accent = "device"           # the device's own red point carries the emphasis
         elif self.device in DRAW_DEVICES:
             self.accent = "device"           # the kerf / compass / measure / root / dot is the red
@@ -1144,15 +1249,44 @@ class Beat:
         span = max(0.8, self.b - 0.60)
         return c01(t / span)
 
+    def arrive_u(self, t):
+        """How settled a station's own frame is: its scale, axis, rings or beam arrives DURING the
+        pan, so the camera never lands on a bare sheet (measured: the art band carries ink at
+        t_rel = 0, where before it took 0.5-1.0 s to show anything)."""
+        if self.i == 0:
+            return spring((t - (self.arrive - MOTION["enter"])) / MOTION["enter"])
+        t_in = self.pan_start + 0.45 * self.pan_dur
+        return spring((t - t_in) / MOTION["enter"])
+
+    def entry_u(self, t):
+        """The head start the pen gets from the camera itself: from the middle of the pan to the
+        landing, so that the first strokes are already on the sheet at t_rel = 0.
+
+        It is capped at ENTRY_SHARE of the sentence, which is what keeps it a head start and not a
+        second clock: the sentence's own clock passes it within the first fifth of the line and
+        carries the drawing on. Measured on the delivered file, a station's art band went from
+        0.2-0.5 % of ink at the landing (bare paper) to well over 1 % with it in place.
+        """
+        if self.dev is None or self.i == 0 or not self.pan_dur:
+            return 0.0
+        t_in = self.pan_start + 0.45 * self.pan_dur
+        return ENTRY_SHARE * spring((t - t_in) / max(0.16, MOTION["enter"] * 0.80))
+
     def dev_u(self, t):
-        """0 -> 1 across the beat's own sentence (the demo's clock, no authored cue times)."""
+        """0 -> 1 across the beat's own sentence (the demo's clock, no authored cue times).
+
+        The pen is at work from ENTRY_LEAD before the camera lands (so no station opens on a bare
+        sheet) and reaches 1.0 HOLD_TAIL before the beat ends (so the finished drawing is read,
+        not cut off). Both are properties of the clock, so every drawing device inherits them.
+        """
         if self.dev is None:
             return 1.0
         if self.sketch:
             return self.sketch_p(t)
         if self.hook:
             return 1.0
-        return c01((t - self.u0) / max(0.4, self.u1 - self.u0))
+        u = c01((t - self.u0) / max(0.4, self.u1 - self.u0))
+        return max(u, self.entry_u(t))
 
     def art_end(self):
         """When this beat's own drawing is finished — the build samples the delivered file here
@@ -1218,10 +1352,19 @@ class Beat:
                 "arrive": round(self.arrive, 3), "a": round(self.a, 3), "b": round(self.b, 3),
                 "zoom": self.zoom, "sub": self.sub_label, "flag": self.flag,
                 "hook": self.hook, "links": [l["flag"] for l in self.links],
+                "u0": (round(self.u0, 3) if self.dev is not None else None),
+                "u1": (round(self.u1, 3) if self.dev is not None else None),
                 "pair": (self.pair or {}).get("val"),
                 "comp": [c["val"] for c in self.comp],
                 "pan": [round(self.pan_start, 3), round(self.pan_start + self.pan_dur, 3)],
                 "accent": self.accent, "x": self.x}
+
+
+def read_hold_needs(beats):
+    """How much longer each beat's own window has to be for its number to be readable before the
+    next station arrives. The build gives that air to the line and re-plans; nothing in the JSON
+    has to say it, and no number is ever yanked away by a pan."""
+    return [max(0.0, READ_HOLD - (bt.b - bt.num_end)) for bt in beats]
 
 
 def plan(beats_data, windows, words, opening=None):
@@ -1286,6 +1429,12 @@ def plan_notes(beats):
         if not bt.num_tokens:
             out.append(f"beat {bt.i}: no number in the spoken line, the count falls back to "
                        f"{bt.num_end:.2f} s")
+        if bt.b - bt.num_end < READ_HOLD - 0.02:
+            out.append(f"beat {bt.i}: the number lands {bt.b - bt.num_end:.2f} s before the beat "
+                       f"ends (the build adds the air it needs)")
+        if bt.dev is not None and not bt.hook and bt.b - bt.u1 < HOLD_TAIL - 0.02:
+            out.append(f"beat {bt.i}: the drawing has {bt.b - bt.u1:.2f} s of hold (HOLD_TAIL is "
+                       f"{HOLD_TAIL:.2f} s) — the beat is shorter than its own clock")
     if not any(bt.accent == "figures" for bt in beats):
         out.append("no beat keeps the red on the figures: every headline carries the accent")
     if beats and beats[0].hook:
@@ -2106,6 +2255,44 @@ def trend_layout(bt, x=None):
             "box": [x0 - 8, TREND_TOP - 34, x1 + 8, TREND_AXIS_Y + TREND_LABEL_DY + 12]}
 
 
+def span_layout(bt, x=None):
+    """The year ruler, its ticks, and every interval laid on it at its real length.
+
+    One scale for the whole canvas: `X(year)` maps a value to the ruler, so a 10-year span and a
+    2-year span are 5x apart on the page, not merely labelled that way. The rows arrive nearest
+    the ruler first, which puts this beat's own span against the ticks it is read with.
+    """
+    S = bt.span
+    x = bt.x if x is None else x
+    x0, x1 = x + SPAN_DX0, x + SPAN_DX1
+    lo, hi = S["min"], S["max"]
+    total = max(1e-9, hi - lo)
+
+    def X(v):
+        return x0 + (float(v) - lo) / total * (x1 - x0)
+
+    steps = int(round(total / S["minor"]))
+    ticks = []
+    for k in range(steps + 1):
+        v = lo + k * S["minor"]
+        q = (v - lo) / S["major"]
+        ticks.append({"v": v, "x": X(v), "pos": (v - lo) / total,
+                      "major": abs(q - round(q)) < 1e-6})
+    labels = [{"v": t["v"], "x": t["x"], "pos": t["pos"],
+               "text": f"{int(round(t['v']))}"} for t in ticks if t["major"]]
+    rows = []
+    for k, r in enumerate(S["rows"]):
+        y0 = float(SPAN_ROW_Y[min(k, len(SPAN_ROW_Y) - 1)])
+        rows.append({"label": r["label"], "from": r["from"], "to": r["to"], "key": r["key"],
+                     "x0": X(r["from"]), "x1": X(r["to"]), "y0": y0, "y1": y0 + SPAN_BAR_H,
+                     "name_pt": (X(r["from"]), y0 - SPAN_ROW_NAME_DY)})
+    top = min(r["y0"] for r in rows) - SPAN_ROW_NAME_DY - 26
+    return {"x0": x0, "x1": x1, "lo": lo, "hi": hi, "ay": SPAN_AXIS_Y, "X": X,
+            "ticks": ticks, "labels": labels, "rows": rows,
+            "value": S["value"], "start": S["start"],
+            "box": [x0 - 12, top - 6, x1 + 12, SPAN_AXIS_Y + SPAN_LABEL_DY + 10]}
+
+
 # ---------------------------------------------------------------- country_silhouette + link
 def link_layout(bt, x=None):
     """Two silhouettes and the dashed flow between them.
@@ -2364,7 +2551,7 @@ def number_slot(bt):
     if bt.device == "bubble_pack":
         B = bubble_layout(bt)[0]
         return (B["c"][0], B["c"][1] + 26, max(34, min(84, int(B["r"] * 0.50))))
-    if bt.device in ("arc_gauge", "trend_line"):
+    if bt.device in ("arc_gauge", "trend_line", "year_span"):
         return (bt.x, NUM_Y, 172)
     if bt.device == "country_silhouette":
         return (bt.x, NUM_Y, 170)
@@ -2458,6 +2645,35 @@ def station_geometry(bt, cam, t):
         for lab in L["labels"]:
             labels.append(("gauge_" + lab["role"],
                            _solo_label_geo(lab["pt"][0], lab["pt"][1], lab["text"], lab["size"], cam)))
+        if bt.sub_label:
+            g = label_row_geom(bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, bt.flag)
+            labels.append(("main", g))
+    elif bt.device == "year_span":
+        L = span_layout(bt)
+        out["art"] = _scr(L["box"], cam)
+        caps = [(round(cam.X(L["X"](max(r["from"], min(r["to"], bt.count_at(t))))), 1),
+                 round(cam.Y(r["y1"] + 11), 1)) for r in L["rows"] if r["key"]]
+        out["span"] = {"axis": [[round(cam.X(L["x0"]), 1), round(cam.Y(L["ay"]), 1)],
+                                [round(cam.X(L["x1"]), 1), round(cam.Y(L["ay"]), 1)]],
+                        "lo": L["lo"], "hi": L["hi"], "value": L["value"],
+                        "now": round(float(bt.count_at(t)), 3),
+                        "progress": round(bt.prog(t), 3), "ticks": len(L["ticks"]),
+                        "cap": caps[0] if caps else None,
+                        "rows": [{"label": r["label"], "from": r["from"], "to": r["to"],
+                                  "key": r["key"], "w_px": round(cam.L(r["x1"] - r["x0"]), 1),
+                                  # the ink a key span carries at THIS time: it grows with the count
+                                  "w_now": round(cam.L((L["X"](max(r["from"], min(r["to"], bt.count_at(t))))
+                                                        - r["x0"]) if r["key"] else (r["x1"] - r["x0"])), 1),
+                                  "box": _scr([r["x0"], r["y0"], r["x1"], r["y1"]], cam)}
+                                 for r in L["rows"]]}
+        for k, lab in enumerate(L["labels"]):
+            labels.append((f"year{k}", _solo_label_geo(lab["x"], L["ay"] + SPAN_LABEL_DY,
+                                                       lab["text"], 26, cam)))
+        for r in L["rows"]:
+            if r["label"]:
+                labels.append((("key" if r["key"] else "span") + str(int(r["from"])),
+                               _solo_label_geo(r["name_pt"][0], r["name_pt"][1],
+                                               r["label"].upper(), 24, cam, "ls")))
         if bt.sub_label:
             g = label_row_geom(bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, bt.flag)
             labels.append(("main", g))
@@ -2751,6 +2967,37 @@ def layout_check(beats):
                 bad.append([bt.i, "the start value leaves the art band"])
             if _box_poly_gap(sb, L["points"]) < 6:
                 bad.append([bt.i, "the start value sits on the line"])
+        elif bt.device == "year_span":
+            L = span_layout(bt, x)
+            r["art"] = [round(v) for v in L["box"]]
+            if r["art"][0] < 20 or r["art"][2] > W - 20:
+                bad.append([bt.i, "the ruler runs outside the frame"])
+            if r["art"][1] < LABEL_BOTTOM + 4 or r["art"][3] > ART_BOTTOM + 1:
+                bad.append([bt.i, "the ruler is outside the art band"])
+            if nb[3] > L["box"][1] - 4:
+                bad.append([bt.i, "number sits on the ruler"])
+            boxes = []
+            for lab in L["labels"]:
+                b = TEXT.box((lab["x"], L["ay"] + SPAN_LABEL_DY), lab["text"], 26, "ms", 3.0,
+                             "label")
+                boxes.append((lab["text"], b))
+                if b[0] < 20 or b[2] > W - 20 or b[3] > ART_BOTTOM:
+                    bad.append([bt.i, f"year {lab['text']} leaves the art band"])
+            for row in L["rows"]:
+                if not row["label"]:
+                    continue
+                b = TEXT.box(row["name_pt"], row["label"].upper(), 24, "ls", 5.0, "label")
+                boxes.append((row["label"], b))
+                if b[0] < 20 or b[2] > W - 20 or b[1] < LABEL_BOTTOM + 2:
+                    bad.append([bt.i, f"span name {row['label']!r} leaves the safe box"])
+                if b[3] > row["y0"] + 1:
+                    bad.append([bt.i, f"span name {row['label']!r} sits on its own bar"])
+            for i2 in range(len(boxes)):
+                for j2 in range(i2 + 1, len(boxes)):
+                    if _overlap(boxes[i2][1], boxes[j2][1], 3):
+                        bad.append([bt.i, f"ruler labels {boxes[i2][0]}/{boxes[j2][0]} overlap"])
+            r["span_rows"] = [{k2: row[k2] for k2 in ("label", "from", "to", "key")}
+                              for row in L["rows"]]
         elif bt.device == "hbar_compare":
             rows_h = hbar_layout(bt, x)
             r["art"] = [round(rows_h[0]["bar"][1]), round(rows_h[-1]["bar"][3])]
@@ -2873,6 +3120,8 @@ def draw_beat(p, bt, t, total, alpha=1.0, cur=True, gate=True):
         _draw_gauge(p, bt, t, alpha, cur, gate)
     elif bt.device == "trend_line":
         _draw_trend(p, bt, t, alpha, cur, gate)
+    elif bt.device == "year_span":
+        _draw_span(p, bt, t, alpha, cur, gate)
     elif bt.device == "xray_slice":
         _draw_xray(p, bt, t, alpha, cur, gate)
     elif bt.device == "loupe_zoom":
@@ -3070,7 +3319,7 @@ def _draw_silhouette(p, bt, t, alpha, cur, gate):
     if not art:
         return
     rings, (pinx, piny), box = art
-    u = spring((t - bt.arrive) / MOTION["enter"])
+    u = bt.arrive_u(t)
     if bt.sketch:
         # the opening hook's drawing: the number is already the poster, so the pen, the wash and
         # the pin are the motion of the first line (no finished poster sitting still)
@@ -3104,7 +3353,7 @@ def _draw_link(p, bt, t, alpha, cur, gate):
     if not L:
         return
     s, d = L["src"], L["dst"]
-    u = spring((t - bt.arrive) / MOTION["enter"])
+    u = bt.arrive_u(t)
     prog = bt.prog(t)
     if bt.sketch:
         # the opening's stages, across the first line: source outline, pin, destination, flow
@@ -3153,7 +3402,7 @@ def _draw_gauge(p, bt, t, alpha, cur, gate):
     and comes to rest on the one red point of the frame."""
     L = gauge_layout(bt)
     cx, cy, R = L["c"][0], L["c"][1], L["r"]
-    u = spring((t - bt.arrive) / MOTION["enter"])
+    u = bt.arrive_u(t)
     a_prev, a_val = L["prev_angle"], L["angle"]
     if abs(a_val - a_prev) > 0.6:
         p.arc(cx, cy, R - 17, min(a_prev, a_val), max(a_prev, a_val), MATTE, 12, alpha * u)
@@ -3185,7 +3434,7 @@ def _draw_trend(p, bt, t, alpha, cur, gate):
     """The time axis with its year ticks, and the polyline drawn along it up to the one red point
     at the end — the number above it is the same value."""
     L = trend_layout(bt)
-    u = spring((t - bt.arrive) / MOTION["enter"])
+    u = bt.arrive_u(t)
     prog = bt.prog(t)
     (x0, ay), (x1, _) = L["axis"]
     p.line((x0, ay), (x1, ay), INK, 2.6, alpha * u)
@@ -3208,6 +3457,90 @@ def _draw_trend(p, bt, t, alpha, cur, gate):
         p.disc(ex, ey, 9, RED, alpha)
         if gate:
             TEXT.obstacle("trend end", c=(p.cam.X(ex), p.cam.Y(ey)), r=p.cam.L(9) + 3)
+    _draw_number(p, bt, t, alpha, gate, color=INK)
+    if bt.sub_label:
+        label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID, alpha, t, flag=bt.flag, gate=gate)
+
+
+def _draw_span(p, bt, t, alpha, cur, gate):
+    """Years on a ruler: the ticks are stamped left to right as the sentence runs, the comparison
+    span goes down in matte, this beat's own span in ink, and its far end carries the one red cap
+    — the same value the big number lands on.
+
+    The ruler arrives with the station (during the pan, like a bar chart's axis), the scale is
+    one scale for both rows, so a 2-year span is visibly a fifth of a 10-year one. The pen's own
+    clock runs from the landing to the word that says the number, so the cap closes as the count
+    lands: nothing on this canvas is on screen before the sentence has said it.
+    """
+    L = span_layout(bt)
+    x0, x1, ay = L["x0"], L["x1"], L["ay"]
+    arrive = getattr(bt, "arrive", 0.0)
+    u = 1.0 if bt.hook else c01((t - arrive) / max(0.9, bt.num_end - arrive))
+    t_in = (bt.pan_start + 0.45 * bt.pan_dur) if bt.i else (arrive - MOTION["enter"])
+    uin = spring((t - t_in) / MOTION["enter"])
+    # the ruler itself: on paper as the camera lands, and drawn out to its end within 0.15
+    axe = max(_seg(u, 0.00, 0.15), uin)
+    if axe > 0.004:
+        p.path([(x0, ay), (x0 + (x1 - x0) * axe, ay)], INK, 3.0, alpha)
+    if gate:
+        TEXT.obstacle("ruler", box=p.screen_box(x0, ay - 5, x1, ay + SPAN_TICK + 6))
+    prog = bt.prog(t)
+    for tk in L["ticks"]:                      # stamped where the pen has got to
+        a = _seg(u, 0.02 + 0.36 * tk["pos"], 0.08 + 0.36 * tk["pos"])
+        if a <= 0.01:
+            continue
+        ln = (SPAN_TICK + (7.0 if tk["major"] else 0.0)) * a
+        p.line((tk["x"], ay), (tk["x"], ay + ln), INK, 3.2 if tk["major"] else 2.2, alpha)
+    for lab in L["labels"]:                    # the year prints itself with its own major tick
+        a = _seg(u, 0.05 + 0.36 * lab["pos"], 0.13 + 0.36 * lab["pos"])
+        if a <= 0.01:
+            continue
+        p.tracked((lab["x"], ay + SPAN_LABEL_DY), lab["text"], 26, MID, alpha * a, 3, "ms", t,
+                  gate)
+    # the intervals: the comparison goes down in matte, this beat's own span arrives as a hollow
+    # guide and its ink catches up with the count (the trend's matte guide + ink line, on a ruler)
+    v = bt.count_at(t)
+    for k, r in enumerate(L["rows"]):
+        if r["key"]:
+            ga = _seg(u, 0.34, 0.46)
+            if ga > 0.004:
+                p.outline(r["x0"], r["y0"], r["x1"], r["y1"], MID, 2.0, alpha * ga * 0.85)
+                for xx in (r["x0"], r["x1"]):
+                    p.line((xx, r["y0"] - 7), (xx, r["y1"] + 7), MID, 2.2, alpha * ga * 0.85)
+            if gate:
+                TEXT.obstacle("span guide", box=p.screen_box(r["x0"], r["y0"] - 8, r["x1"],
+                                                              r["y1"] + 8))
+            end_v = max(r["from"], min(r["to"], v if t >= bt.count_start else r["from"]))
+            bx1 = L["X"](end_v)
+            if bx1 - r["x0"] >= 1.0:
+                p.rect(r["x0"], r["y0"], bx1, r["y1"], INK, alpha)
+                p.outline(r["x0"], r["y0"], bx1, r["y1"], INK, 2.4, alpha)
+            if r["label"]:
+                nm = _seg(u, 0.46, 0.58)
+                p.tracked(r["name_pt"], r["label"].upper(), 24, INK, alpha * nm, 5, "ls", t, gate)
+            continue
+        a0 = 0.16 + 0.05 * k
+        g = ease_out(_seg(u, a0, a0 + 0.18), 2)
+        bx1 = r["x0"] + (r["x1"] - r["x0"]) * g
+        if bx1 - r["x0"] >= 1.0:
+            p.rect(r["x0"], r["y0"], bx1, r["y1"], MATTE, alpha * 0.95)
+            p.outline(r["x0"], r["y0"], bx1, r["y1"], MID, 2.4, alpha)
+            if gate:
+                TEXT.obstacle("span bar", box=p.screen_box(r["x0"], r["y0"], r["x1"], r["y1"]))
+            for xx in (r["x0"], bx1):
+                p.line((xx, r["y0"] - 7), (xx, r["y1"] + 7), MID, 2.6, alpha)
+        if r["label"]:
+            nm = _seg(u, a0 + 0.10, a0 + 0.22)
+            p.tracked(r["name_pt"], r["label"].upper(), 24, MID, alpha * nm, 5, "ls", t, gate)
+    # the one red mark: where the count has run to, on the ruler the number is read against
+    key = next((r for r in L["rows"] if r["key"]), None)
+    if key is not None and prog > 0.96:
+        cx = L["X"](max(key["from"], min(key["to"], v)))
+        p.line((cx, key["y0"] - 11), (cx, key["y1"] + 11), RED, 4.2, alpha)
+        p.disc(cx, key["y1"] + 11, 6.0, RED, alpha)
+        if gate:
+            TEXT.obstacle("span cap", c=(p.cam.X(cx), p.cam.Y(key["y1"] + 11)),
+                          r=p.cam.L(8.0) + 3, allow=("label", "number"))
     _draw_number(p, bt, t, alpha, gate, color=INK)
     if bt.sub_label:
         label_row(p, bt.x, LABEL_Y, bt.sub_label, SUB_SIZE, MID, alpha, t, flag=bt.flag, gate=gate)
@@ -3284,7 +3617,7 @@ def _draw_balance(p, bt, t, alpha, cur, gate):
     half = BEAM_HALF
     lx, ly = px - half * math.cos(a), py - half * math.sin(a)
     rx, ry = px + half * math.cos(a), py + half * math.sin(a)
-    u = spring((t - bt.arrive) / MOTION["enter"])
+    u = bt.arrive_u(t)
     # stand
     p.path([(px, py + 2), (px - 96, py + 118)], INK, 3.0, alpha * u)
     p.path([(px, py + 2), (px + 96, py + 118)], INK, 3.0, alpha * u)
@@ -3317,7 +3650,7 @@ def _draw_balance(p, bt, t, alpha, cur, gate):
 
 def _draw_bubble(p, bt, t, alpha, cur, gate):
     B = bubble_layout(bt)
-    u_in = spring((t - bt.arrive) / MOTION["enter"])     # the rings arrive with the station
+    u_in = bt.arrive_u(t)     # the rings arrive with the station
     u = bt.art_u(t)                                      # the key circle grows with the count
     for b in B:
         val = b["val"] * ((0.30 + 0.70 * u) if b["key"] else 1.0)
@@ -3783,6 +4116,18 @@ def sfx_track(beats, total, work):
             trk.put(snd.tick(2300 + 60 * bt.i), bt.arrive + 0.04, -30, "node")
             for k in range(min(4, max(1, int(round(bt.n / 25.0))))):
                 trk.put(snd.paper_tap(0.07, 3 + k), bt.count_start + 0.22 + 0.16 * k, -38, "icon")
+        if bt.device == "year_span":
+            # a tick as each year print lands, a tap as the comparison span goes down, a heavier
+            # one as this beat's own span closes, and the count ping on the red cap
+            L = span_layout(bt)
+            span = max(0.9, bt.num_end - bt.arrive)
+            for lab in L["labels"]:
+                trk.put(snd.tick(1750 + 30 * int(lab["v"])), bt.arrive + (0.10 + 0.42 * lab["pos"]) * span,
+                        -39, "year")
+            for k, rr in enumerate(L["rows"]):
+                a0 = 0.46 if rr["key"] else 0.18 + 0.05 * k
+                trk.put(snd.paper_tap(0.08, 6 + k), bt.arrive + (a0 + 0.18) * span, -36, "span")
+            trk.put(snd.thump(58, 0.22, 0.28, 7), bt.arrive + 0.64 * span, -31, "span key")
         if bt.dev is not None:
             span = max(0.6, bt.u1 - bt.u0)
             if bt.device == "xray_slice":
@@ -4030,6 +4375,25 @@ def build(story_path, out_dir=None, tag=None, voice=None, rate=None, lufs=-14.5,
 
     # 2. the beat plan on that clock (no authored times)
     beats = plan(beats0, windows, words, story.get("opening"))
+    # 2b. the number that lands late is not yanked away by the next station: measure every beat's
+    # own landing, and give a line the air it needs before re-planning. Only the pads change (the
+    # voice is cached), so one pass is exact: the extension moves the beat's end, not its words.
+    need = read_hold_needs(beats)
+    if max(need) > 0.02:
+        scenes = [{"text": b["say"], "hold": float(b.get("hold") or 0.0) + need[k]}
+                  for k, b in enumerate(beats0)]
+        windows, total, words, info, bd_report = engine.narrate(scenes, work, voice, rate, pads=pads)
+        beats = plan(beats0, windows, words, story.get("opening"))
+        log["read_hold_added"] = [round(v, 2) for v in need]
+        log["warnings"].append(
+            "read_hold: " + ", ".join(f"beat {k} +{v:.2f} s" for k, v in enumerate(need) if v > 0.02)
+            + f" — the number was read for under {READ_HOLD:.2f} s before the next station")
+        log["steps"]["tts"] = round(time.time() - t, 2)
+        log["duration_s"] = round(total, 3)
+        log["scene_windows"] = [[round(a2, 3), round(b2, 3)] for a2, b2 in windows]
+        log["timed_words"] = len(words)
+        log["word_boundary_report"] = bd_report
+        log["edge_lines"] = info
     log["warnings"].extend(plan_notes(beats))
     log["beats"] = [bt.as_dict() for bt in beats]
     log["layout_qc"] = layout_check(beats)

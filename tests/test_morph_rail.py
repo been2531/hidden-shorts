@@ -896,6 +896,124 @@ def test_a_dev_block_on_a_non_drawing_device_is_refused():
         assert ".dev belongs" in str(e), str(e)
 
 
+# ------------------------------------------------------------------ year_span
+EP03 = Path(__file__).resolve().parent.parent / "episodes" / "hs_mr_ep03.json"
+
+
+def _ep03():
+    return M.validate_story(M.load_story(EP03))
+
+
+def test_year_span_is_a_ruler_whose_spans_keep_their_real_length():
+    """A period is read as a length, not as a needle on a dial: every interval on one ruler, at
+    the ratio the numbers themselves have."""
+    beats, total = _plan(_ep03())
+    bt = [b for b in beats if b.device == "year_span"][0]
+    L = M.span_layout(bt, 540)
+    assert (L["lo"], L["hi"]) == (0.0, 15.0)
+    assert L["x1"] > L["x0"]
+    key = [r for r in L["rows"] if r["key"]][0]
+    other = [r for r in L["rows"] if not r["key"]][0]
+    assert (key["from"], key["to"]) == (5.0, 15.0) and (other["from"], other["to"]) == (1.0, 3.0)
+    # the same scale for every row: a 10-year span is 5x the 2-year one on the page
+    assert abs((key["x1"] - key["x0"]) / (other["x1"] - other["x0"]) - 5.0) < 1e-6
+    assert abs(L["X"](0) - L["x0"]) < 1e-9 and abs(L["X"](15) - L["x1"]) < 1e-9
+    assert len(L["ticks"]) == 16 and [t["v"] for t in L["ties" if False else "labels"]] == [0, 5, 10, 15]
+    assert L["box"][1] >= M.ART_TOP and L["box"][3] <= M.ART_BOTTOM
+    # the number counts 5 -> 15 and lands on the word that says fifteen
+    assert bt.v_start == 5.0 and abs(bt.count_at(bt.num_end + 0.01) - 15.0) < 1e-6
+    assert bt.count_at(bt.num_end - 1.0) < 15.0
+    for lab in L["labels"]:
+        b = M.TEXT.box((lab["x"], L["ay"] + M.SPAN_LABEL_DY), lab["text"], 26, "ms", 3.0,
+                       "label")
+        assert b[0] >= 20 and b[2] <= M.W - 20 and b[3] <= M.ART_BOTTOM, (lab, b)
+
+
+def test_year_span_lays_out_and_declares_what_it_draws():
+    beats, total = _plan(_ep03())
+    rep = M.layout_check(beats)
+    assert rep["pass"], rep["fails"]
+    bt = [b for b in beats if b.device == "year_span"][0]
+    g = M.station_geometry(bt, M.Cam(*M.camera(beats, bt.num_end + 0.30, total)), bt.num_end + 0.30)
+    assert g.get("art") and len(g["art"]) == 4
+    sp = g["span"]
+    assert sp["ticks"] == 16 and sp["value"] == 15.0 and abs(sp["now"] - 15.0) < 1e-6
+    assert sp["cap"] and sp["axis"][1][0] > sp["axis"][0][0]
+    key = [r for r in sp["rows"] if r["key"]][0]
+    assert abs(key["w_now"] - key["w_px"]) < 1.0, "the key span is drawn to its end"
+
+
+def test_year_span_validation_refuses_what_it_should():
+    base = json.loads(EP03.read_text())
+    i = [k for k, b in enumerate(base["beats"]) if b.get("device") == "year_span"][0]
+    cases = [
+        (lambda s: s["beats"][i].pop("span"), "span block"),
+        (lambda s: s["beats"][i]["span"].update({"max": 0, "min": 15}), "max > min"),
+        (lambda s: s["beats"][i]["span"].update({"rows": [{"label": "A", "from": 5, "to": 15}]}),
+         "compares 2-3"),
+        (lambda s: s["beats"][i]["span"]["rows"][0].update({"to": 14}), "exactly one interval"),
+        (lambda s: s["beats"][i]["span"]["rows"][1].update({"from": 7, "to": 3}), "before it starts"),
+        (lambda s: s["beats"][i]["span"]["rows"][1].update({"from": -2, "to": 3}), "outside the ruler"),
+        (lambda s: s["beats"][i]["span"].update({"minor": 0.5}), "one ruler"),
+        (lambda s: s["beats"][i].update({"device": "hbar_compare"}), "belongs to year_span"),
+    ]
+    for patch, needle in cases:
+        bad = json.loads(json.dumps(base))
+        patch(bad)
+        try:
+            M.validate_story(bad)
+            assert False, needle
+        except SystemExit as e:
+            assert needle in str(e), (needle, str(e))
+
+
+# ------------------------------------------------------------------ the clock the owner asked for
+def test_a_drawing_is_finished_before_the_beat_ends():
+    """Post-finish hold: dev_u = 1.0 at least HOLD_TAIL before the beat ends, and it stays 1.0
+    (the finished drawing is read, not cut mid-stroke by the next pan)."""
+    beats, _ = _plan(_five())
+    devs = [b for b in beats if b.dev]
+    assert devs
+    for bt in devs:
+        assert bt.b - bt.u1 >= M.HOLD_TAIL - 1e-6, (bt.device, bt.b - bt.u1)
+        assert abs(bt.dev_u(bt.u1) - 1.0) < 1e-9, bt.device
+        assert bt.dev_u(bt.b - 0.01) == 1.0, bt.device
+        assert bt.u1 - bt.u0 >= 0.4, bt.device
+
+
+def test_the_pen_is_already_on_the_sheet_when_the_camera_lands():
+    """No bare paper at t_rel = 0: the pen starts ENTRY_LEAD before the landing and a head start
+    of the sentence's drawing is on paper when the station is framed."""
+    beats, _ = _plan(_five())
+    for bt in beats:
+        if not bt.dev or bt.i == 0:
+            continue
+        assert bt.u0 <= bt.arrive - M.ENTRY_LEAD + 1e-6, (bt.device, bt.u0, bt.arrive)
+        assert bt.dev_u(bt.arrive) >= M.ENTRY_SHARE * 0.70, (bt.device, bt.dev_u(bt.arrive))
+        # the head start never outruns the sentence for long: the pen's own clock takes over
+        assert bt.dev_u(bt.u1) == 1.0 and bt.entry_u(bt.u1) <= M.ENTRY_SHARE + 1e-9
+
+
+def test_the_number_is_never_cut_off_by_the_next_station():
+    """`read_hold_needs` measures the air each number still needs, and the build gives it to the
+    line before re-planning, so a late number is read for READ_HOLD before the pan."""
+    story = _ep03()
+    beats, _ = _plan(story)
+    need = M.read_hold_needs(beats)
+    assert len(need) == len(beats) and all(v >= 0 for v in need)
+    late = {"say": "None of it is tall: a person two metres, a block thirty six, the pylon forty two.",
+            "device": "grid_100", "n": 42, "highlight": 42, "num_label": "42 M"}
+    first = {"say": "The highest voltage America runs starts as a pin on a map today.",
+             "device": "grid_100", "n": 76, "highlight": 76, "num_label": "76%"}
+    w0 = _words(first["say"])
+    b0 = M.Beat(0, first, 0.0, w0[-1]["e"] + 0.40, w0, None)
+    w = _words(late["say"], b0.b)
+    bt = M.Beat(1, late, b0.b, b0.b + (len(w) / 3.3) - 0.25, w, b0)
+    assert M.read_hold_needs([b0, bt])[1] > 0.2, "a number on the last word needs the air"
+    # plan_notes says so out loud in the build log
+    assert any("before the beat ends" in n for n in M.plan_notes([b0, bt]))
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in sorted(globals().items()):
