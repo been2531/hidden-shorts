@@ -58,3 +58,7 @@ assets/third_party/**
 runs/
 !assets/audio/cc0/kenney/*.ogg
 .local_bak/
+
+# lite_hook_stock: one hook image + real stock beats per episode (licences in assets/lite/*/LICENSES.csv)
+!assets/lite/**/*.jpg
+!assets/lite/**/*.png
