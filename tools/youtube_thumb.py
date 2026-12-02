@@ -1,5 +1,5 @@
 """Set a custom thumbnail on a Hidden Systems video (channel UCVmFq5azypW651i7pZJdcUg ONLY).
-Reuses tools/youtube_upload.py auth (token file in /home/box/.hiddensystems, never printed).
+Reuses tools/youtube_upload.py auth (token file in HS_YT_HOME, default ~/.hiddensystems, never printed).
 Guards: channels.list(mine) must be the Hidden Systems channel AND videos.list must show the video on that channel.
 Usage: python3 tools/youtube_thumb.py VIDEO_ID path.jpg [--dry-run]   (jpg/png, <= 2 MB)
 Exit: 0 ok · 2 bad file · 3 token · 4 wrong channel/video · 5 API error (error printed verbatim)."""

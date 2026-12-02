@@ -702,7 +702,7 @@ def inspect_file(path: str | Path) -> dict:
         import bpy  # noqa: F401
     except ImportError:
         bpyenv = Path("/workspace/.bpyenv/bin/python")
-        blender = Path("/home/box/opt/blender-4.2.3-linux-x64/blender")
+        blender = Path(os.environ.get("BLENDER") or (Path.home() / "opt" / "blender-4.2.3-linux-x64" / "blender"))
         cmd = None
         if bpyenv.exists():
             cmd = [str(bpyenv), str(Path(__file__).resolve()), "inspect", str(path)]

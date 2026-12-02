@@ -25,7 +25,7 @@ and prints a PASS/FAIL summary. --no-upload / --no-telegram stop just before
 those steps on a real render.
 
 By default the script detaches immediately (start_new_session, nice 19) and
-waits in the box load gate (/home/box/routinizer/rz_loadgate.py, read-only)
+waits in the box load gate (<ROUTINIZER>/rz_loadgate.py, read-only, env ROUTINIZER or ~/routinizer)
 before every render. It writes a running log plus finish_episode_report.json
 on exit so it can run unattended.
 Use --foreground to stay attached. Exit 0 on PASS, 1 on FAIL (child process).
@@ -54,9 +54,9 @@ from tools.episode_fix_rules import FixState, classify, needs_human
 from tools import rising_bar
 from tools import ground_truth
 
-NOTIFY = Path("/home/box/routinizer/notify_telegram.py")
-AIQ = Path("/home/box/routinizer/ai_queue/hidden_systems.jsonl")
-ROUTINIZER = Path("/home/box/routinizer")
+NOTIFY = Path(os.environ.get("RZ_NOTIFY_TELEGRAM") or (Path.home() / "routinizer" / "notify_telegram.py"))
+AIQ = Path(os.environ.get("RZ_AI_QUEUE") or (Path.home() / "routinizer" / "ai_queue" / "hidden_systems.jsonl"))
+ROUTINIZER = Path(os.environ.get("ROUTINIZER") or (Path.home() / "routinizer"))
 FACT_PLACEHOLDER = "__SOURCED_FACT_REQUIRED__"
 DEFAULT_PUBLISH_AT = "2026-11-16T19:00"
 BOT_NAME = "Hidden Systems"

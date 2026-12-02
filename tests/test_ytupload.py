@@ -165,7 +165,10 @@ def test_mocked_upload_schedule_playlist_localizations():
         td.cleanup()
 
 
-def test_channel_guard_blocks_writes():
+def test_channel_guard_blocks_writes(monkeypatch):
+    monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
+    monkeypatch.delenv("TELEGRAM_CHAT_ID", raising=False)
+    monkeypatch.setenv("YTUPLOAD_NOTIFY_TELEGRAM", "/opt/test/notify_telegram.py")
     http = FakeYouTube(channel_id="UC_WRONG")
     td, tok, cli = _cred_dir()
     try:
@@ -189,7 +192,11 @@ def test_channel_guard_blocks_writes():
         td.cleanup()
 
 
-def test_channel_guard_helper_and_quota():
+def test_channel_guard_helper_and_quota(monkeypatch):
+    monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
+    monkeypatch.delenv("TELEGRAM_CHAT_ID", raising=False)
+    monkeypatch.setenv("YTUPLOAD_NOTIFY_TELEGRAM", "/opt/test/notify_telegram.py")
+
     def wrong(method, url, *a, **kw):
         return 200, {}, {"items": [{"id": "UC_OTHER", "snippet": {"title": "x"}}]}
     with mock.patch("ytupload.core.subprocess.run") as run:
@@ -293,8 +300,16 @@ def _notify_cmd(run_mock):
     return cmd
 
 
-def test_mismatch_alerts_and_aborts():
-    """Mismatch must abort before any write and call the Telegram notifier (mocked)."""
+def test_mismatch_alerts_and_aborts(monkeypatch):
+    """Mismatch must abort before any write and call the Telegram notifier (mocked).
+
+    The notifier script is an env choice ($YTUPLOAD_NOTIFY_TELEGRAM), never a baked-in home path;
+    this pins it so the test behaves the same on a box and on a clean runner.
+    """
+    monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
+    monkeypatch.delenv("TELEGRAM_CHAT_ID", raising=False)
+    script = "/opt/test/notify_telegram.py"
+    monkeypatch.setenv("YTUPLOAD_NOTIFY_TELEGRAM", script)
     http = FakeYouTube(channel_id="UC_WRONG")
     td, tok, cli = _cred_dir()
     try:
@@ -312,7 +327,7 @@ def test_mismatch_alerts_and_aborts():
                            or "/videos" in c["url"] for c in http.calls)
             cmd = _notify_cmd(run)
             assert cmd[0] == "python3"
-            assert cmd[1] == "/home/box/routinizer/notify_telegram.py"
+            assert cmd[1] == script
             assert cmd[cmd.index("--status") + 1] == "❌"
             assert cmd[cmd.index("--title") + 1] == "채널 불일치로 업로드 중단"
             assert cmd[cmd.index("--bot") + 1] == "Hidden Systems"
@@ -323,7 +338,10 @@ def test_mismatch_alerts_and_aborts():
         td.cleanup()
 
 
-def test_mismatch_notifier_failure_still_aborts():
+def test_mismatch_notifier_failure_still_aborts(monkeypatch):
+    monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
+    monkeypatch.delenv("TELEGRAM_CHAT_ID", raising=False)
+    monkeypatch.setenv("YTUPLOAD_NOTIFY_TELEGRAM", "/opt/test/notify_telegram.py")
     http = FakeYouTube(channel_id="UC_WRONG")
     td, tok, cli = _cred_dir()
     try:
@@ -421,8 +439,9 @@ def test_no_default_paths():
 
 
 def test_hidden_wrapper_pins_channel():
-    assert hidden.TOKEN == "/home/box/.hiddensystems/youtube_token.json"
-    assert hidden.CLIENT == "/home/box/.hiddensystems/client_secret.json"
+    home = str(Path.home() / ".hiddensystems")
+    assert hidden.TOKEN == os.path.join(home, "youtube_token.json")
+    assert hidden.CLIENT == os.path.join(home, "client_secret.json")
     assert hidden.EXPECT_CHANNEL_ID == HIDDEN_CHANNEL
     import inspect
     assert list(inspect.signature(hidden.access_token).parameters) == []

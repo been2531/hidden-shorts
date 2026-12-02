@@ -113,7 +113,7 @@ def _ensure_bpy(argv):
     except ImportError:
         pass
     bpyenv = Path("/workspace/.bpyenv/bin/python")
-    blender = Path(os.environ.get("BLENDER") or "/home/box/opt/blender-4.2.3-linux-x64/blender")
+    blender = Path(os.environ.get("BLENDER") or (Path.home() / "opt" / "blender-4.2.3-linux-x64" / "blender"))
     self = str(Path(__file__).resolve())
     prefix = ["nice", "-n", "19"]
     if Path("/usr/bin/taskset").exists():
