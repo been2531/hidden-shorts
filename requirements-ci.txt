@@ -6,3 +6,4 @@ edge-tts>=6.1,<8
 Pillow>=10,<14
 numpy>=1.26,<3
 pytest>=8            # for the CI script tests in tests/test_ci_*.py
+PyYAML>=6,<7         # tests/test_hs_rerender_workflow.py parses the workflow YAML
