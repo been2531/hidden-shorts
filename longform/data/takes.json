@@ -1,0 +1,1698 @@
+{
+ "voice": {
+  "engine": "edge-tts",
+  "voice": "en-US-AndrewNeural",
+  "rate": "-4%",
+  "pitch": "+0Hz",
+  "timeout": 45,
+  "cache_dir": "/workspace/work/geo_data_card/v3/split/longform/build/ae_cache_lf",
+  "chain": [
+   "edge",
+   "cache",
+   "local"
+  ]
+ },
+ "takes": [
+  {
+   "id": "v1",
+   "text": "In nineteen sixty, these two countries earned the same money: two hundred and sixty-nine dollars a person.",
+   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v1.trim.wav",
+   "dur": 5.6648,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.03847883333333335
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 0.05147883333333336,
+     "b": 0.4811868333333333
+    },
+    {
+     "word": "sixty",
+     "norm": "sixty",
+     "a": 0.4941868333333333,
+     "b": 0.9759778333333333
+    },
+    {
+     "word": "these",
+     "norm": "these",
+     "a": 1.0671038333333334,
+     "b": 1.2624368333333333
+    },
+    {
+     "word": "two",
+     "norm": "two",
+     "a": 1.2754368333333335,
+     "b": 1.4837698333333333
+    },
+    {
+     "word": "countries",
+     "norm": "countries",
+     "a": 1.4968118333333333,
+     "b": 1.9916028333333335
+    },
+    {
+     "word": "earned",
+     "norm": "earned",
+     "a": 2.0176458333333334,
+     "b": 2.2259788333333335
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.2389788333333334,
+     "b": 2.3041038333333335
+    },
+    {
+     "word": "same",
+     "norm": "same",
+     "a": 2.3171038333333334,
+     "b": 2.590561833333333
+    },
+    {
+     "word": "money",
+     "norm": "money",
+     "a": 2.603561833333333,
+     "b": 2.916061833333333
+    },
+    {
+     "word": "two",
+     "norm": "two",
+     "a": 3.215561833333333,
+     "b": 3.384852833333333
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 3.397853833333333,
+     "b": 3.7754788333333327
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 3.7884788333333335,
+     "b": 3.8926448333333337
+    },
+    {
+     "word": "sixty-nine",
+     "norm": "sixtynine",
+     "a": 3.905645833333333,
+     "b": 4.647853833333333
+    },
+    {
+     "word": "dollars",
+     "norm": "dollars",
+     "a": 4.660853833333333,
+     "b": 5.025436833333333
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 5.0384788333333335,
+     "b": 5.090561833333333
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 5.103561833333333,
+     "b": 5.572311833333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 2000
+    }
+   ]
+  },
+  {
+   "id": "v2",
+   "text": "Sixty years later, one of them is one point six times richer. And it is not the one with the rain.",
+   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v2.trim.wav",
+   "dur": 5.4881,
+   "words": [
+    {
+     "word": "Sixty",
+     "norm": "sixty",
+     "a": 0.0,
+     "b": 0.31945766666666675
+    },
+    {
+     "word": "years",
+     "norm": "years",
+     "a": 0.33245766666666665,
+     "b": 0.5668326666666667
+    },
+    {
+     "word": "later",
+     "norm": "later",
+     "a": 0.5798746666666666,
+     "b": 0.9444576666666666
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 1.1918326666666668,
+     "b": 1.3090406666666667
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 1.3220416666666668,
+     "b": 1.4001666666666668
+    },
+    {
+     "word": "them",
+     "norm": "them",
+     "a": 1.4132076666666666,
+     "b": 1.5954986666666666
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 1.7517496666666665,
+     "b": 1.8819576666666666
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 1.8949576666666665,
+     "b": 2.1163326666666666
+    },
+    {
+     "word": "point",
+     "norm": "point",
+     "a": 2.1293326666666665,
+     "b": 2.4678736666666667
+    },
+    {
+     "word": "six",
+     "norm": "six",
+     "a": 2.480916666666667,
+     "b": 2.754374666666667
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 2.7673746666666665,
+     "b": 3.1059156666666663
+    },
+    {
+     "word": "richer",
+     "norm": "richer",
+     "a": 3.118916666666667,
+     "b": 3.5355826666666665
+    },
+    {
+     "word": "And",
+     "norm": "and",
+     "a": 3.9152916666666666,
+     "b": 4.084582666666667
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 4.097582666666667,
+     "b": 4.175707666666667
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 4.188707666666667,
+     "b": 4.266832666666667
+    },
+    {
+     "word": "not",
+     "norm": "not",
+     "a": 4.279874666666666,
+     "b": 4.514249666666666
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 4.527249666666667,
+     "b": 4.605374666666667
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 4.618416666666667,
+     "b": 4.787707666666667
+    },
+    {
+     "word": "with",
+     "norm": "with",
+     "a": 4.800707666666667,
+     "b": 4.917915666666667
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 4.930916666666667,
+     "b": 5.022082666666667
+    },
+    {
+     "word": "rain",
+     "norm": "rain",
+     "a": 5.035082666666667,
+     "b": 5.386665666666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 989
+    }
+   ]
+  },
+  {
+   "id": "v3",
+   "text": "Libya is the Sahara with a coastline attached: sand and heat, all the way to the sea.",
+   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v3.trim.wav",
+   "dur": 4.9991,
+   "words": [
+    {
+     "word": "Libya",
+     "norm": "libya",
+     "a": 0.0,
+     "b": 0.32427016666666675
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.33727016666666665,
+     "b": 0.44143616666666663
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.45447916666666666,
+     "b": 0.5456451666666666
+    },
+    {
+     "word": "Sahara",
+     "norm": "sahara",
+     "a": 0.5586451666666666,
+     "b": 1.0534361666666667
+    },
+    {
+     "word": "with",
+     "norm": "with",
+     "a": 1.0794791666666668,
+     "b": 1.2096871666666664
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 1.2226871666666668,
+     "b": 1.2747701666666669
+    },
+    {
+     "word": "coastline",
+     "norm": "coastline",
+     "a": 1.2878121666666669,
+     "b": 1.8477281666666667
+    },
+    {
+     "word": "attached",
+     "norm": "attached",
+     "a": 1.8607291666666668,
+     "b": 2.3555201666666665
+    },
+    {
+     "word": "sand",
+     "norm": "sand",
+     "a": 2.7201041666666668,
+     "b": 3.0456451666666666
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 3.0586451666666665,
+     "b": 3.1758531666666667
+    },
+    {
+     "word": "heat",
+     "norm": "heat",
+     "a": 3.1888541666666668,
+     "b": 3.553437166666667
+    },
+    {
+     "word": "all",
+     "norm": "all",
+     "a": 3.9701041666666663,
+     "b": 4.087312166666666
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 4.100312166666667,
+     "b": 4.191478166666667
+    },
+    {
+     "word": "way",
+     "norm": "way",
+     "a": 4.204479166666666,
+     "b": 4.321687166666666
+    },
+    {
+     "word": "to",
+     "norm": "to",
+     "a": 4.334687166666667,
+     "b": 4.412812166666667
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 4.425812166666667,
+     "b": 4.529978166666667
+    },
+    {
+     "word": "sea",
+     "norm": "sea",
+     "a": 4.5430201666666665,
+     "b": 4.907603166666666
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 898
+    }
+   ]
+  },
+  {
+   "id": "v3b",
+   "text": "Almost everyone lives on that coast. Inland there is almost nothing to live on.",
+   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v3b.trim.wav",
+   "dur": 4.3787,
+   "words": [
+    {
+     "word": "Almost",
+     "norm": "almost",
+     "a": 0.0,
+     "b": 0.3249993333333334
+    },
+    {
+     "word": "everyone",
+     "norm": "everyone",
+     "a": 0.46820833333333334,
+     "b": 0.8718743333333333
+    },
+    {
+     "word": "lives",
+     "norm": "lives",
+     "a": 0.8848743333333334,
+     "b": 1.1322903333333336
+    },
+    {
+     "word": "on",
+     "norm": "on",
+     "a": 1.1452913333333332,
+     "b": 1.2364573333333335
+    },
+    {
+     "word": "that",
+     "norm": "that",
+     "a": 1.2494583333333336,
+     "b": 1.3796663333333337
+    },
+    {
+     "word": "coast",
+     "norm": "coast",
+     "a": 1.3927083333333332,
+     "b": 1.8224163333333334
+    },
+    {
+     "word": "Inland",
+     "norm": "inland",
+     "a": 2.2020833333333334,
+     "b": 2.6838743333333333
+    },
+    {
+     "word": "there",
+     "norm": "there",
+     "a": 2.6968743333333336,
+     "b": 2.814082333333334
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 2.8270833333333334,
+     "b": 2.9312493333333336
+    },
+    {
+     "word": "almost",
+     "norm": "almost",
+     "a": 2.9442493333333335,
+     "b": 3.3218743333333336
+    },
+    {
+     "word": "nothing",
+     "norm": "nothing",
+     "a": 3.3348743333333335,
+     "b": 3.6343743333333336
+    },
+    {
+     "word": "to",
+     "norm": "to",
+     "a": 3.6473743333333335,
+     "b": 3.7124993333333336
+    },
+    {
+     "word": "live",
+     "norm": "live",
+     "a": 3.7254993333333335,
+     "b": 3.933832333333333
+    },
+    {
+     "word": "on",
+     "norm": "on",
+     "a": 3.9468743333333336,
+     "b": 4.259374333333334
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1952
+    }
+   ]
+  },
+  {
+   "id": "v4",
+   "text": "The Philippines is seven thousand six hundred and forty-one islands, with fresh water on almost every one.",
+   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v4.trim.wav",
+   "dur": 5.8729,
+   "words": [
+    {
+     "word": "The",
+     "norm": "the",
+     "a": 0.0,
+     "b": 0.028166000000000024
+    },
+    {
+     "word": "Philippines",
+     "norm": "philippines",
+     "a": 0.04120800000000002,
+     "b": 0.679249
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.7312909999999999,
+     "b": 0.8484990000000001
+    },
+    {
+     "word": "seven",
+     "norm": "seven",
+     "a": 0.8615000000000002,
+     "b": 1.2130830000000001
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 1.226083,
+     "b": 1.642749
+    },
+    {
+     "word": "six",
+     "norm": "six",
+     "a": 1.655791,
+     "b": 1.9813319999999999
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 1.994333,
+     "b": 2.3068329999999997
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.319833,
+     "b": 2.410999
+    },
+    {
+     "word": "forty-one",
+     "norm": "fortyone",
+     "a": 2.424,
+     "b": 3.009958
+    },
+    {
+     "word": "islands",
+     "norm": "islands",
+     "a": 3.022958,
+     "b": 3.504749
+    },
+    {
+     "word": "with",
+     "norm": "with",
+     "a": 3.726083,
+     "b": 3.869333
+    },
+    {
+     "word": "fresh",
+     "norm": "fresh",
+     "a": 3.882333,
+     "b": 4.220874
+    },
+    {
+     "word": "water",
+     "norm": "water",
+     "a": 4.233916,
+     "b": 4.5984989999999994
+    },
+    {
+     "word": "on",
+     "norm": "on",
+     "a": 4.6114999999999995,
+     "b": 4.715666
+    },
+    {
+     "word": "almost",
+     "norm": "almost",
+     "a": 4.728708,
+     "b": 5.132374
+    },
+    {
+     "word": "every",
+     "norm": "every",
+     "a": 5.197458,
+     "b": 5.431833
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 5.444833,
+     "b": 5.757333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 941
+    }
+   ]
+  },
+  {
+   "id": "v5",
+   "text": "Libya gets 56 millimetres of rain a year. The Philippines gets 2,348.",
+   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v5.trim.wav",
+   "dur": 6.1586,
+   "words": [
+    {
+     "word": "Libya",
+     "norm": "libya",
+     "a": 0.0,
+     "b": 0.2466243333333334
+    },
+    {
+     "word": "gets",
+     "norm": "gets",
+     "a": 0.2596243333333333,
+     "b": 0.4809993333333333
+    },
+    {
+     "word": "56",
+     "norm": "56",
+     "a": 0.4939993333333333,
+     "b": 1.1711242333333334
+    },
+    {
+     "word": "millimetres",
+     "norm": "millimetres",
+     "a": 1.1841243333333333,
+     "b": 1.7830823333333334
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 1.7960833333333335,
+     "b": 1.9132913333333337
+    },
+    {
+     "word": "rain",
+     "norm": "rain",
+     "a": 1.9262913333333336,
+     "b": 2.1867073333333336
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 2.199749333333333,
+     "b": 2.2388323333333333
+    },
+    {
+     "word": "year",
+     "norm": "year",
+     "a": 2.2518333333333334,
+     "b": 2.6424583333333334
+    },
+    {
+     "word": "The",
+     "norm": "the",
+     "a": 3.022124333333333,
+     "b": 3.2174573333333334
+    },
+    {
+     "word": "Philippines",
+     "norm": "philippines",
+     "a": 3.230458333333333,
+     "b": 3.8164163333333327
+    },
+    {
+     "word": "gets",
+     "norm": "gets",
+     "a": 3.8294163333333335,
+     "b": 4.037749333333333
+    },
+    {
+     "word": "2,348",
+     "norm": "2348",
+     "a": 4.050791333333333,
+     "b": 6.082041333333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 982
+    }
+   ]
+  },
+  {
+   "id": "v6",
+   "text": "That is not a difference of degree. That is a different planet.",
+   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v6.trim.wav",
+   "dur": 3.1116,
+   "words": [
+    {
+     "word": "That",
+     "norm": "that",
+     "a": 0.0,
+     "b": 0.038583000000000034
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.051583000000000045,
+     "b": 0.14274900000000007
+    },
+    {
+     "word": "not",
+     "norm": "not",
+     "a": 0.15575,
+     "b": 0.429208
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 0.442208,
+     "b": 0.507333
+    },
+    {
+     "word": "difference",
+     "norm": "difference",
+     "a": 0.5203329999999999,
+     "b": 0.9369989999999999
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 0.9500409999999999,
+     "b": 1.015166
+    },
+    {
+     "word": "degree",
+     "norm": "degree",
+     "a": 1.028166,
+     "b": 1.470874
+    },
+    {
+     "word": "That",
+     "norm": "that",
+     "a": 1.850541,
+     "b": 2.0588740000000003
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 2.0719160000000003,
+     "b": 2.163082
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 2.176083,
+     "b": 2.267249
+    },
+    {
+     "word": "different",
+     "norm": "different",
+     "a": 2.28025,
+     "b": 2.59275
+    },
+    {
+     "word": "planet",
+     "norm": "planet",
+     "a": 2.60575,
+     "b": 3.0354579999999998
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 863
+    }
+   ]
+  },
+  {
+   "id": "v7",
+   "text": "In nineteen fifty-nine, Libya found oil. And rent replaced work.",
+   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v7.trim.wav",
+   "dur": 4.0447,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.02683266666666667
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 0.03987466666666667,
+     "b": 0.4565406666666667
+    },
+    {
+     "word": "fifty-nine",
+     "norm": "fiftynine",
+     "a": 0.46954166666666663,
+     "b": 1.1857076666666666
+    },
+    {
+     "word": "Libya",
+     "norm": "libya",
+     "a": 1.3940416666666666,
+     "b": 1.6544576666666666
+    },
+    {
+     "word": "found",
+     "norm": "found",
+     "a": 1.6674576666666667,
+     "b": 1.9929986666666668
+    },
+    {
+     "word": "oil",
+     "norm": "oil",
+     "a": 2.005999666666667,
+     "b": 2.318499666666667
+    },
+    {
+     "word": "And",
+     "norm": "and",
+     "a": 2.698207666666667,
+     "b": 2.919582666666667
+    },
+    {
+     "word": "rent",
+     "norm": "rent",
+     "a": 2.932582666666667,
+     "b": 3.114873666666667
+    },
+    {
+     "word": "replaced",
+     "norm": "replaced",
+     "a": 3.1278746666666666,
+     "b": 3.5966246666666666
+    },
+    {
+     "word": "work",
+     "norm": "work",
+     "a": 3.6096666666666666,
+     "b": 3.9612496666666663
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 3775
+    }
+   ]
+  },
+  {
+   "id": "v7b",
+   "text": "Nothing had to be built for it. The money arrived by pipeline.",
+   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v7b.trim.wav",
+   "dur": 3.6528,
+   "words": [
+    {
+     "word": "Nothing",
+     "norm": "nothing",
+     "a": 0.0,
+     "b": 0.264916
+    },
+    {
+     "word": "had",
+     "norm": "had",
+     "a": 0.277958,
+     "b": 0.434208
+    },
+    {
+     "word": "to",
+     "norm": "to",
+     "a": 0.447208,
+     "b": 0.486291
+    },
+    {
+     "word": "be",
+     "norm": "be",
+     "a": 0.499291,
+     "b": 0.629499
+    },
+    {
+     "word": "built",
+     "norm": "built",
+     "a": 0.642541,
+     "b": 0.8899570000000001
+    },
+    {
+     "word": "for",
+     "norm": "for",
+     "a": 0.9029580000000001,
+     "b": 1.1503740000000002
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 1.163375,
+     "b": 1.280583
+    },
+    {
+     "word": "The",
+     "norm": "the",
+     "a": 1.66025,
+     "b": 1.8425410000000002
+    },
+    {
+     "word": "money",
+     "norm": "money",
+     "a": 1.855541,
+     "b": 2.220124
+    },
+    {
+     "word": "arrived",
+     "norm": "arrived",
+     "a": 2.233166,
+     "b": 2.740999
+    },
+    {
+     "word": "by",
+     "norm": "by",
+     "a": 2.754,
+     "b": 2.923291
+    },
+    {
+     "word": "pipeline",
+     "norm": "pipeline",
+     "a": 2.936291,
+     "b": 3.5482910000000003
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 4351
+    }
+   ]
+  },
+  {
+   "id": "v8",
+   "text": "By nineteen eighty, Libya earned 15.6× what the Philippines did: 11,960 dollars a person.",
+   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v8.trim.wav",
+   "dur": 7.5365,
+   "words": [
+    {
+     "word": "By",
+     "norm": "by",
+     "a": 0.0,
+     "b": 0.0363121666666667
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 0.04931216666666671,
+     "b": 0.5961871666666667
+    },
+    {
+     "word": "eighty",
+     "norm": "eighty",
+     "a": 0.6092291666666667,
+     "b": 0.9217291666666667
+    },
+    {
+     "word": "Libya",
+     "norm": "libya",
+     "a": 1.0779791666666667,
+     "b": 1.4555621666666667
+    },
+    {
+     "word": "earned",
+     "norm": "earned",
+     "a": 1.4555621666666667,
+     "b": 1.6899371666666667
+    },
+    {
+     "word": "15",
+     "norm": "15",
+     "a": 1.7029791666666667,
+     "b": 2.2498541666666663
+    },
+    {
+     "word": ".",
+     "norm": "",
+     "a": 2.2628541666666666,
+     "b": 2.536312166666667
+    },
+    {
+     "word": "6",
+     "norm": "6",
+     "a": 2.5493121666666667,
+     "b": 2.8227701666666665
+    },
+    {
+     "word": "×",
+     "norm": "",
+     "a": 2.8357701666666664,
+     "b": 3.2003531666666665
+    },
+    {
+     "word": "what",
+     "norm": "what",
+     "a": 3.2133951666666665,
+     "b": 3.3436031666666666
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 3.3566041666666666,
+     "b": 3.4477701666666665
+    },
+    {
+     "word": "Philippines",
+     "norm": "philippines",
+     "a": 3.4607701666666664,
+     "b": 4.059728166666666
+    },
+    {
+     "word": "did",
+     "norm": "did",
+     "a": 4.0727701666666665,
+     "b": 4.398311166666667
+    },
+    {
+     "word": "11,960 dollars",
+     "norm": "11960dollars",
+     "a": 4.788895166666666,
+     "b": 6.9113120666666665
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 6.924312166666667,
+     "b": 6.9633951666666665
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 6.976395166666666,
+     "b": 7.4321451666666665
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 928
+    }
+   ]
+  },
+  {
+   "id": "v9",
+   "text": "In twenty eleven, the state that handed out that rent was fought over. And it broke.",
+   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v9.trim.wav",
+   "dur": 4.5364,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.012999333333333363
+    },
+    {
+     "word": "twenty",
+     "norm": "twenty",
+     "a": 0.025999333333333374,
+     "b": 0.2864153333333334
+    },
+    {
+     "word": "eleven",
+     "norm": "eleven",
+     "a": 0.2994583333333333,
+     "b": 0.7161243333333334
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.8463333333333334,
+     "b": 0.9504993333333334
+    },
+    {
+     "word": "state",
+     "norm": "state",
+     "a": 0.9634993333333335,
+     "b": 1.2759993333333335
+    },
+    {
+     "word": "that",
+     "norm": "that",
+     "a": 1.2890413333333335,
+     "b": 1.4192493333333334
+    },
+    {
+     "word": "handed",
+     "norm": "handed",
+     "a": 1.4322493333333335,
+     "b": 1.8749573333333334
+    },
+    {
+     "word": "out",
+     "norm": "out",
+     "a": 1.8879993333333334,
+     "b": 2.0833323333333333
+    },
+    {
+     "word": "that",
+     "norm": "that",
+     "a": 2.0963333333333334,
+     "b": 2.2916663333333336
+    },
+    {
+     "word": "rent",
+     "norm": "rent",
+     "a": 2.304666333333333,
+     "b": 2.4869573333333332
+    },
+    {
+     "word": "was",
+     "norm": "was",
+     "a": 2.4999583333333333,
+     "b": 2.6301663333333334
+    },
+    {
+     "word": "fought",
+     "norm": "fought",
+     "a": 2.6432083333333334,
+     "b": 2.9166663333333336
+    },
+    {
+     "word": "over",
+     "norm": "over",
+     "a": 2.929666333333333,
+     "b": 3.320291333333333
+    },
+    {
+     "word": "And",
+     "norm": "and",
+     "a": 3.699958333333333,
+     "b": 3.8952913333333328
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 3.9082913333333336,
+     "b": 3.9864163333333336
+    },
+    {
+     "word": "broke",
+     "norm": "broke",
+     "a": 3.999458333333333,
+     "b": 4.455208333333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 926
+    }
+   ]
+  },
+  {
+   "id": "v10",
+   "text": "Here is the whole story in one line. Both start at the same point.",
+   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v10.trim.wav",
+   "dur": 3.4696,
+   "words": [
+    {
+     "word": "Here",
+     "norm": "here",
+     "a": 0.0,
+     "b": 0.031208000000000014
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.044208000000000025,
+     "b": 0.13537400000000005
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.14837499999999998,
+     "b": 0.22649999999999998
+    },
+    {
+     "word": "whole",
+     "norm": "whole",
+     "a": 0.23954099999999995,
+     "b": 0.49995699999999993
+    },
+    {
+     "word": "story",
+     "norm": "story",
+     "a": 0.512958,
+     "b": 0.8775409999999999
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 0.8905830000000001,
+     "b": 0.9817490000000002
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 0.99475,
+     "b": 1.190083
+    },
+    {
+     "word": "line",
+     "norm": "line",
+     "a": 1.2030830000000001,
+     "b": 1.5155830000000001
+    },
+    {
+     "word": "Both",
+     "norm": "both",
+     "a": 1.8952499999999999,
+     "b": 2.20775
+    },
+    {
+     "word": "start",
+     "norm": "start",
+     "a": 2.220791,
+     "b": 2.5202910000000003
+    },
+    {
+     "word": "at",
+     "norm": "at",
+     "a": 2.533291,
+     "b": 2.5984160000000003
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.611416,
+     "b": 2.6765410000000003
+    },
+    {
+     "word": "same",
+     "norm": "same",
+     "a": 2.689541,
+     "b": 2.9890410000000003
+    },
+    {
+     "word": "point",
+     "norm": "point",
+     "a": 3.002041,
+     "b": 3.3796660000000003
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 958
+    }
+   ]
+  },
+  {
+   "id": "v11",
+   "text": "The oil line leaves the ground, peaks, and falls for forty years.",
+   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v11.trim.wav",
+   "dur": 3.8382,
+   "words": [
+    {
+     "word": "The",
+     "norm": "the",
+     "a": 0.0,
+     "b": 0.03924966666666668
+    },
+    {
+     "word": "oil",
+     "norm": "oil",
+     "a": 0.052249666666666694,
+     "b": 0.33870766666666674
+    },
+    {
+     "word": "line",
+     "norm": "line",
+     "a": 0.3517496666666666,
+     "b": 0.5991656666666666
+    },
+    {
+     "word": "leaves",
+     "norm": "leaves",
+     "a": 0.6121666666666666,
+     "b": 0.8465416666666666
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.8595416666666668,
+     "b": 0.9507076666666668
+    },
+    {
+     "word": "ground",
+     "norm": "ground",
+     "a": 0.9637076666666667,
+     "b": 1.3934156666666668
+    },
+    {
+     "word": "peaks",
+     "norm": "peaks",
+     "a": 1.7059166666666665,
+     "b": 2.1225826666666667
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.330916666666667,
+     "b": 2.448124666666667
+    },
+    {
+     "word": "falls",
+     "norm": "falls",
+     "a": 2.4611246666666666,
+     "b": 2.8647906666666665
+    },
+    {
+     "word": "for",
+     "norm": "for",
+     "a": 2.877791666666667,
+     "b": 2.994999666666667
+    },
+    {
+     "word": "forty",
+     "norm": "forty",
+     "a": 3.0079996666666666,
+     "b": 3.2944576666666667
+    },
+    {
+     "word": "years",
+     "norm": "years",
+     "a": 3.3074576666666666,
+     "b": 3.7371656666666664
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 889
+    }
+   ]
+  },
+  {
+   "id": "v12",
+   "text": "The other line climbs slowly, and never stops. By 2024, the gap is 1.6×.",
+   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v12.trim.wav",
+   "dur": 6.4031,
+   "words": [
+    {
+     "word": "The",
+     "norm": "the",
+     "a": 0.0,
+     "b": 0.053666333333333316
+    },
+    {
+     "word": "other",
+     "norm": "other",
+     "a": 0.06670833333333337,
+     "b": 0.2880833333333334
+    },
+    {
+     "word": "line",
+     "norm": "line",
+     "a": 0.3010833333333333,
+     "b": 0.5354583333333334
+    },
+    {
+     "word": "climbs",
+     "norm": "climbs",
+     "a": 0.5484583333333333,
+     "b": 0.9000413333333332
+    },
+    {
+     "word": "slowly",
+     "norm": "slowly",
+     "a": 0.9130413333333334,
+     "b": 1.4208743333333334
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 1.6682493333333335,
+     "b": 1.7854573333333335
+    },
+    {
+     "word": "never",
+     "norm": "never",
+     "a": 1.7984583333333335,
+     "b": 2.0588743333333333
+    },
+    {
+     "word": "stops",
+     "norm": "stops",
+     "a": 2.0719163333333332,
+     "b": 2.5927493333333334
+    },
+    {
+     "word": "By 2024",
+     "norm": "by2024",
+     "a": 2.9724163333333333,
+     "b": 4.105249333333333
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 4.2875413333333325,
+     "b": 4.391707333333333
+    },
+    {
+     "word": "gap",
+     "norm": "gap",
+     "a": 4.404708333333333,
+     "b": 4.7562913333333325
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 4.808374333333333,
+     "b": 4.925582333333333
+    },
+    {
+     "word": "1",
+     "norm": "1",
+     "a": 4.938583333333333,
+     "b": 5.159958333333333
+    },
+    {
+     "word": ".",
+     "norm": "",
+     "a": 5.172958333333333,
+     "b": 5.485458333333333
+    },
+    {
+     "word": "6",
+     "norm": "6",
+     "a": 5.498458333333333,
+     "b": 5.758874333333333
+    },
+    {
+     "word": "×",
+     "norm": "",
+     "a": 5.7719163333333325,
+     "b": 6.305791333333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1079
+    }
+   ]
+  },
+  {
+   "id": "v13",
+   "text": "Geography set the starting line. Oil set the gap.",
+   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v13.trim.wav",
+   "dur": 3.1701,
+   "words": [
+    {
+     "word": "Geography",
+     "norm": "geography",
+     "a": 0.0,
+     "b": 0.5176038333333333
+    },
+    {
+     "word": "set",
+     "norm": "set",
+     "a": 0.5306458333333333,
+     "b": 0.7520208333333331
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.7650208333333333,
+     "b": 0.8431458333333333
+    },
+    {
+     "word": "starting",
+     "norm": "starting",
+     "a": 0.8561458333333334,
+     "b": 1.2467708333333334
+    },
+    {
+     "word": "line",
+     "norm": "line",
+     "a": 1.2598118333333332,
+     "b": 1.6243948333333333
+    },
+    {
+     "word": "Oil",
+     "norm": "oil",
+     "a": 2.0040618333333335,
+     "b": 2.3946868333333335
+    },
+    {
+     "word": "set",
+     "norm": "set",
+     "a": 2.4077288333333335,
+     "b": 2.5900198333333337
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.6030208333333333,
+     "b": 2.694186833333333
+    },
+    {
+     "word": "gap",
+     "norm": "gap",
+     "a": 2.7071868333333335,
+     "b": 3.0848118333333336
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 972
+    }
+   ]
+  },
+  {
+   "id": "v14",
+   "text": "And the state built to share the oil is what closed it again.",
+   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v14.trim.wav",
+   "dur": 2.7983,
+   "words": [
+    {
+     "word": "And",
+     "norm": "and",
+     "a": 0.0,
+     "b": 0.01804100000000003
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.031083000000000027,
+     "b": 0.10920800000000003
+    },
+    {
+     "word": "state",
+     "norm": "state",
+     "a": 0.12220800000000004,
+     "b": 0.4217080000000001
+    },
+    {
+     "word": "built",
+     "norm": "built",
+     "a": 0.434708,
+     "b": 0.603999
+    },
+    {
+     "word": "to",
+     "norm": "to",
+     "a": 0.617,
+     "b": 0.695125
+    },
+    {
+     "word": "share",
+     "norm": "share",
+     "a": 0.708166,
+     "b": 0.9946240000000001
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 1.007625,
+     "b": 1.1117910000000002
+    },
+    {
+     "word": "oil",
+     "norm": "oil",
+     "a": 1.1248330000000002,
+     "b": 1.5154580000000002
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 1.528458,
+     "b": 1.619624
+    },
+    {
+     "word": "what",
+     "norm": "what",
+     "a": 1.632625,
+     "b": 1.762833
+    },
+    {
+     "word": "closed",
+     "norm": "closed",
+     "a": 1.775875,
+     "b": 2.1665
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 2.1795,
+     "b": 2.244625
+    },
+    {
+     "word": "again",
+     "norm": "again",
+     "a": 2.257625,
+     "b": 2.64825
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 794
+    }
+   ]
+  },
+  {
+   "id": "v15",
+   "text": "Same start. Different ground.",
+   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v15.trim.wav",
+   "dur": 1.8789,
+   "words": [
+    {
+     "word": "Same",
+     "norm": "same",
+     "a": 0.0,
+     "b": 0.20227049999999996
+    },
+    {
+     "word": "start",
+     "norm": "start",
+     "a": 0.21531250000000002,
+     "b": 0.5929375000000001
+    },
+    {
+     "word": "Different",
+     "norm": "different",
+     "a": 0.9726035,
+     "b": 1.3502284999999998
+    },
+    {
+     "word": "ground",
+     "norm": "ground",
+     "a": 1.3632285,
+     "b": 1.8059364999999998
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1722
+    }
+   ]
+  }
+ ]
+}
