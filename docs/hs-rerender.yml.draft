@@ -1,0 +1,224 @@
+# hs-rerender - draft workflow for the nfmt (9:16) shorts
+#
+# HOW TO INSTALL (bot/owner): copy this file to .github/workflows/hs-rerender.yml unchanged.
+# It is kept out of .github/workflows/ on purpose, so this PR cannot start running on its own.
+#
+# What it does
+#  - workflow_dispatch: 1-6 episodes as a JSON array, render + QC + comparison sheet + one
+#    Telegram message, and (only when `upload` is true) a PRIVATE, never-scheduled upload.
+#  - pull_request: only same-repo PRs whose change touches the nfmt path; one sample episode,
+#    render + QC + sheet + Telegram. Upload is impossible in this event (no secrets, and the
+#    upload step is gated on workflow_dispatch).
+#  - One validation pass, then a summary. There is no auto-fix and no retry loop.
+#
+# Secrets the owner must add to the repo (Settings > Secrets and variables > Actions):
+#   YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN   (the Hidden Systems channel token)
+#   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID               (@jh_bots_alert_bot)
+#
+# Hard guarantees kept by tools/ci_yt_private_upload.py (tested in tests/test_ci_yt_private_upload.py):
+#   hs_f1..hs_f6 are refused before any network call, privacyStatus is always private,
+#   publishAt is never sent, videos.update is never called, and a title already on the channel
+#   (version tag included) is skipped.
+
+name: hs-rerender
+
+on:
+  workflow_dispatch:
+    inputs:
+      episodes:
+        description: 'Episodes as a JSON array of 1-6 ids (e.g. ["hs_f5_quiz"])'
+        default: '["hs_f5_quiz"]'
+        required: false
+      upload:
+        description: 'Upload the episodes without a QC FAIL as PRIVATE (hs_f1-hs_f6 are always refused)'
+        type: boolean
+        default: false
+      version:
+        description: 'Version tag appended to the YouTube title, e.g. v2 (empty = none)'
+        default: 'v2'
+        required: false
+  pull_request:
+    paths:
+      - 'nfmt/**'
+      - 'amp/**'
+      - 'q5/**'
+      - 'ytupload/**'
+      - 'tools/ci_*.py'
+      - 'requirements-ci.txt'
+      - '.github/workflows/hs-rerender.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hs-rerender-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TZ: Asia/Seoul
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  plan:
+    # Fork PRs get no secrets and must never reach upload/notify, so they do not run at all.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      names: ${{ steps.p.outputs.names }}
+      upload: ${{ steps.p.outputs.upload }}
+    steps:
+      - id: p
+        env:
+          INPUT_EPISODES: ${{ github.event.inputs.episodes }}
+          INPUT_UPLOAD: ${{ github.event.inputs.upload }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          raw = os.environ.get("INPUT_EPISODES") or ""
+          if not raw:
+              # pull_request (or an empty dispatch): one sample episode, never uploaded
+              eps = ["hs_f1_paper_diagram"]
+          else:
+              eps = json.loads(raw)
+          assert isinstance(eps, list) and 1 <= len(eps) <= 6, "episodes must be a JSON array of 1-6 ids"
+          assert all(isinstance(e, str) and re.fullmatch(r"[a-z0-9_]+", e) for e in eps), "bad episode id"
+          eps = list(dict.fromkeys(eps))
+          upload = "true" if (os.environ.get("EVENT") == "workflow_dispatch"
+                              and str(os.environ.get("INPUT_UPLOAD", "")).lower() == "true") else "false"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("matrix=" + json.dumps(eps) + "\n")
+              f.write("names=" + " ".join(eps) + "\n")
+              f.write("upload=" + upload + "\n")
+          print("episodes:", eps, "upload:", upload)
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      OUT: ${{ github.workspace }}/ci_out
+      EP: ${{ matrix.episode }}
+      HS_OUT: ${{ github.workspace }}/ci_out
+      HS_RUNS: ${{ github.workspace }}/ci_work
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            nfmt
+            amp
+            q5
+            publish
+            tools
+            tests
+            ytupload
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -r requirements-ci.txt
+          ffmpeg -version | head -1
+          python -c "import PIL, numpy, edge_tts; print('PIL', PIL.__version__, 'numpy', numpy.__version__)"
+      - name: QC scripts unit tests
+        run: python -m pytest tests/test_ci_qc_aggregate.py tests/test_ci_sheet.py tests/test_ci_notify.py \
+             tests/test_ci_yt_private_upload.py tests/test_nfmt_build_episode.py tests/test_ci_no_box_paths.py -q
+      - name: Render + QA (mp4 + <episode>.qa.json into ci_out)
+        run: |
+          mkdir -p "$OUT"
+          rc=0
+          echo "::group::$EP render"
+          python3 -m nfmt.build "$EP" --out "$OUT" --qa-json "$OUT/$EP.qa.json" || rc=1
+          echo "::endgroup::"
+          # One verdict with an exit code: any amp.qa check or style-gate failure fails the job.
+          python3 tools/ci_qc_aggregate.py --dir "$OUT" --episode "$EP" \
+            --out-json "$OUT/$EP.qc_aggregate.json" || rc=1
+          exit $rc
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-${{ matrix.episode }}
+          path: |
+            ci_out/${{ matrix.episode }}.mp4
+            ci_out/${{ matrix.episode }}.qa.json
+            ci_out/${{ matrix.episode }}.qc_aggregate.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  publish_and_notify:
+    needs: [plan, render]
+    # always(): one summary after failed or cancelled renders too. The fork guard is repeated
+    # because always() replaces the implicit success() check.
+    if: always() && needs.plan.result == 'success' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OUT_DIR: ${{ github.workspace }}/ci_out
+      EPISODES: ${{ needs.plan.outputs.names }}
+      EXPECTED_CHANNEL_ID: UCVmFq5azypW651i7pZJdcUg
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            nfmt
+            tools
+            publish
+            ytupload
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -r requirements-ci.txt
+      - name: Collect artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: render-*
+          path: ci_out
+          merge-multiple: true
+      - name: Comparison sheet (always a sheet, always exit 0)
+        run: python3 tools/ci_sheet.py
+      - name: Private YouTube upload (workflow_dispatch only, QC PASS only, hs_f1-hs_f6 blocked)
+        if: github.event_name == 'workflow_dispatch' && needs.plan.outputs.upload == 'true'
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          TITLE_VERSION: ${{ github.event.inputs.version }}
+        run: python3 tools/ci_yt_private_upload.py --dir "$OUT_DIR" --episodes "$EPISODES"
+      - name: Publish artifacts (sheet + aggregate + upload results)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: summary
+          path: |
+            ci_out/ci_sheet.jpg
+            ci_out/qc_aggregate.json
+            ci_out/upload_results.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Telegram (one message per run, sheet attached)
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          JOB_STATUS: ${{ needs.render.result }}
+          RUN_EVENT: ${{ github.event_name }}
+          UPLOAD_ENABLED: ${{ needs.plan.outputs.upload }}
+        run: python3 tools/ci_notify.py

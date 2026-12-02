@@ -3,7 +3,7 @@
   python3 tools/youtube_upload.py publish/hs_001.json --variant pen --dry-run
   python3 tools/youtube_upload.py publish/hs_001.json --variant pen --confirm-upload   # real upload (owner approval first!)
 
-- Credentials: ONLY /home/box/.hiddensystems/youtube_token.json (+ its OAuth client in the same folder).
+- Credentials: ONLY the Hidden Systems token in HS_YT_HOME (default ~/.hiddensystems)/youtube_token.json (+ its OAuth client in the same folder).
   No env/CLI override on purpose (never touch other channels' tokens). Secrets are never printed.
 - Before any upload: refresh token -> channels.list(mine) -> abort (exit 4) unless id == UCVmFq5azypW651i7pZJdcUg.
 - Upload: privacyStatus=private, optional status.publishAt (metadata "publish_at_kst" or --publish-at-kst, KST -> UTC Z),
@@ -44,9 +44,11 @@ STUDIO_ONLY = ["auto-dubbing: Settings > Channel > Advanced settings > 'Allow au
                "first comment: posted by --post-comment (commentThreads.insert, needs youtube.force-ssl) once the video is public; PIN it in Studio (not in the API)",
                "Remixing (Shorts remix) default ON: leave as is - no API field",
                "Altered/synthetic content: verify 'Yes' in Studio > Details (sent as status.containsSyntheticMedia; token lacks force-ssl for re-apply)"]
-HOME = "/home/box/.hiddensystems"
+HOME = os.environ.get("HS_YT_HOME") or str(_TitlesPath.home() / ".hiddensystems")
 TOKEN = os.path.join(HOME, "youtube_token.json")
 CLIENT = os.path.join(HOME, "client_secret.json")
+ROUTINIZER = os.environ.get("ROUTINIZER") or str(_TitlesPath.home() / "routinizer")
+NOTIFY_TELEGRAM = os.path.join(ROUTINIZER, "notify_telegram.py")
 EXPECT_CHANNEL_ID = "UCVmFq5azypW651i7pZJdcUg"
 API = "https://www.googleapis.com/youtube/v3"
 UPLOAD_API = "https://www.googleapis.com/upload/youtube/v3"
@@ -268,15 +270,15 @@ def post_first_comment(meta_path, variant=None, confirm=False, video_id=None, no
                             "thread_id": r["thread_id"], "text": text, "why": PIN_NOT_IN_API, "done": False}}
     json.dump(todo, open(base + ".todo.json", "w"), ensure_ascii=False, indent=1)
     log("comment posted + verified:", r["thread_id"], "| TODO(owner): pin it in Studio")
-    if notify and os.path.exists("/home/box/routinizer/notify_telegram.py"):
-        subprocess.run([sys.executable, "/home/box/routinizer/notify_telegram.py", "--status", "✅", "--title", "고정 댓글 필요",
+    if notify and os.path.exists(NOTIFY_TELEGRAM):
+        subprocess.run([sys.executable, NOTIFY_TELEGRAM, "--status", "✅", "--title", "고정 댓글 필요",
                         "--bot", "Hidden Systems", "--task", f"{mid} 첫 댓글",
                         "--result", "첫 댓글을 올렸습니다. 고정은 API로 안 되니 Studio 댓글 메뉴에서 '고정'을 눌러 주세요.",
                         "--immediate"], check=False)
     return 0
 
 
-RZ_UPLOADER = "/home/box/routinizer/rz_youtube_upload.py"
+RZ_UPLOADER = os.environ.get("RZ_UPLOADER") or os.path.join(ROUTINIZER, "rz_youtube_upload.py")
 
 
 def unified_main():

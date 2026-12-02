@@ -1,0 +1,8 @@
+# CI-only dependencies for the nfmt 9:16 shorts (render + QC).
+# ffmpeg/ffprobe come from apt (`apt-get install ffmpeg`), not from pip.
+# The formats import nothing else: nfmt/, amp/ and q5/ use PIL + numpy, and the narration
+# clock is edge-tts' own WordBoundary stream (no whisper pass, no model download).
+edge-tts>=6.1,<8
+Pillow>=10,<14
+numpy>=1.26,<3
+pytest>=8            # for the CI script tests in tests/test_ci_*.py

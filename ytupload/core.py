@@ -17,6 +17,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+from pathlib import Path
 
 API = "https://www.googleapis.com/youtube/v3"
 UPLOAD_API = "https://www.googleapis.com/upload/youtube/v3"
@@ -26,7 +27,9 @@ SCOPE_FORCE_SSL = "https://www.googleapis.com/auth/youtube.force-ssl"
 VALID_CATEGORIES = {"1", "2", "10", "15", "17", "19", "20", "22", "23", "24", "25", "26", "27", "28", "29"}
 TOKEN_ENV = "YTUPLOAD_TOKEN"
 CLIENT_ENV = "YTUPLOAD_CLIENT_SECRET"
-NOTIFY_TELEGRAM = "/home/box/routinizer/notify_telegram.py"
+# Optional box notifier script. Unset here on purpose: the box path is a caller's environment
+# variable, not a module default, so a clean checkout (and CI) has no dangling home directory.
+NOTIFY_TELEGRAM_ENV = "YTUPLOAD_NOTIFY_TELEGRAM"
 
 
 class Fail(Exception):
@@ -106,21 +109,53 @@ def require_expected_channel_id(expected_channel_id):
     return str(expected_channel_id).strip()
 
 
-def notify_channel_mismatch(expected, actual, *, bot_name="ytupload", task=""):
-    """Best-effort Telegram ❌ alert. Never prints secrets. Failures are swallowed; caller still aborts."""
-    cmd = [
-        "python3", NOTIFY_TELEGRAM,
-        "--status", "❌",
-        "--title", "채널 불일치로 업로드 중단",
-        "--bot", bot_name or "ytupload",
-        "--task", task or "",
-        "--result", f"token channel {actual} != expected {expected}",
-        "--immediate",
-    ]
+def notify_script():
+    """An optional external notifier, from env or the current user's home; None when absent."""
+    explicit = os.environ.get(NOTIFY_TELEGRAM_ENV)
+    if _explicit(explicit):
+        return Path(explicit)
+    candidate = Path.home() / "routinizer" / "notify_telegram.py"
+    return candidate if candidate.is_file() else None
+
+
+def _telegram_direct(title, result, bot_name, task) -> bool:
+    """Send the alert with the bot token in env. True when it was sent (or attempted)."""
+    token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    if not (token and chat):
+        return False
+    text = f"❌ {title}\nbot: {bot_name}\ntask: {task}\n{result}"
     try:
-        subprocess.run(cmd, check=False, timeout=30, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    except Exception:
-        pass
+        req = urllib.request.Request(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            urllib.parse.urlencode({"chat_id": chat, "text": text,
+                                    "disable_web_page_preview": "true"}).encode())
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return 200 <= r.status < 300
+    except Exception:                      # noqa: BLE001 - alerting never blocks the abort
+        return True                        # attempted; the caller still aborts with code 4
+
+
+def notify_channel_mismatch(expected, actual, *, bot_name="ytupload", task=""):
+    """Best-effort Telegram ❌ alert. Never prints secrets. Failures are swallowed; caller still aborts.
+
+    Order: the bot token in env (CI), then an optional notifier script (a box), then a warning.
+    A CI run with neither still aborts cleanly instead of failing on a missing box path.
+    """
+    title, result = "채널 불일치로 업로드 중단", f"token channel {actual} != expected {expected}"
+    if _telegram_direct(title, result, bot_name, task):
+        return
+    script = notify_script()
+    if script is not None:
+        cmd = ["python3", str(script), "--status", "❌", "--title", title,
+               "--bot", bot_name or "ytupload", "--task", task or "", "--result", result,
+               "--immediate"]
+        try:
+            subprocess.run(cmd, check=False, timeout=30, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return
+        except Exception:                  # noqa: BLE001
+            pass
+    print(f"WARN channel mismatch alert not sent (no TELEGRAM_BOT_TOKEN and no {NOTIFY_TELEGRAM_ENV} "
+          f"notifier); aborting anyway", file=sys.stderr)
 
 
 def refresh_access_token(token_path=None, client_secret_path=None, *, reauth_hint=None, http_fn=None):

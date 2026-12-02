@@ -68,7 +68,7 @@ def main(argv=None):
     if spec is None:
         raise SystemExit(f"no shot labelled {a.label}")
     if not a.no_gate:
-        sys.path.insert(0, "/home/box/routinizer")
+        sys.path.insert(0, str(Path(os.environ.get("ROUTINIZER") or (Path.home() / "routinizer"))))
         try:
             import rz_loadgate
             rz_loadgate.wait(timeout=3600, poll=30)
