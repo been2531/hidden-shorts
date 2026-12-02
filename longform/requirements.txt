@@ -1,0 +1,12 @@
+# longform engine — pinned to what the v3 reference film was measured on.
+# Python 3.12.  Install: python -m pip install -r requirements.txt
+numpy>=2.0,<3
+opencv-python-headless>=4.9        # cv2: plates, masks, rotation
+pillow>=10                         # frames, type bake
+imageio-ffmpeg>=0.4                # bundled ffmpeg binary (render/mux/probe)
+pytest>=8                          # tests/
+PyYAML>=6                          # optional: episode specs may be .yaml
+
+# audio.mode=synth only (edge-tts narration + bed/sfx mix)
+scipy>=1.11
+edge-tts>=6.1

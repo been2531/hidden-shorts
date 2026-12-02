@@ -1,0 +1,1939 @@
+{
+ "id": "hidden_systems_polymatter_v3_90s",
+ "title": "Libya vs the Philippines - same start, different ground (v3 engine)",
+ "duration": 90.0,
+ "fps": 30,
+ "timing": {
+  "pre": 1.2,
+  "lead": 0.1,
+  "breath": 0.55,
+  "chapter": 0.78,
+  "takes": "data/takes.json"
+ },
+ "audio": {
+  "mode": "reuse",
+  "path": "build/v2_mix.wav"
+ },
+ "encoder": {
+  "crf": 19,
+  "maxrate": "8M",
+  "bufsize": "16M",
+  "preset": "medium",
+  "keyint": 60,
+  "faststart": true,
+  "audio_bitrate": "192k"
+ },
+ "style": {
+  "grain": {
+   "sigma": 1.9,
+   "tiles": 8
+  },
+  "fades": {
+   "in": 1.0,
+   "out": 0.9
+  }
+ },
+ "voice": {
+  "engine": "edge-tts",
+  "voice": "en-US-AndrewNeural",
+  "rate": "-4%",
+  "pitch": "+0Hz",
+  "timeout": 45,
+  "cache_dir": "/workspace/work/geo_data_card/v3/split/longform/build/ae_cache_lf",
+  "chain": [
+   "edge",
+   "cache",
+   "local"
+  ]
+ },
+ "data": {
+  "source": "World Bank WDI · NY.GDP.PCAP.CD · NY.GDP.PETR.RT.ZS · fetched 2026-12-01",
+  "series_years": [
+   1960,
+   2024
+  ],
+  "rank_year": 2024,
+  "note": "every figure on screen is a World Bank WDI value; rank NY.GDP.PCAP.CD 2024, series 1960-2024, oil rents NY.GDP.PETR.RT.ZS 1990-2021"
+ },
+ "notes": [
+  "no flat single-colour cut: every scene stands on satellite imagery or a globe plate",
+  "satellite_city draws its OSM network along arc length and pops its pins in sequence",
+  "metric cards count their figures up and land exactly on the printed value",
+  "closing is cut to the three narration beats (~3.4 s each), not 6.5 s of one static card",
+  "encoder CRF 19 + 8M ceiling + faststart: 90 s 1080p inside YouTube's 70-95 MB band"
+ ],
+ "scenes": [
+  {
+   "scene": "open",
+   "template": "opening_footage",
+   "lines": [
+    "v1"
+   ],
+   "params": {
+    "background": {
+     "mode": "photo",
+     "file": "cache/v2f/open_plate.jpg"
+    },
+    "camera": {
+     "z": [
+      1.05,
+      1.17
+     ],
+     "cx": [
+      0.5,
+      0.54
+     ],
+     "cy": [
+      0.6,
+      0.55
+     ]
+    },
+    "eyebrow": "LIBYA · PHILIPPINES · 1960",
+    "display": "Tripoli",
+    "sub": "Two countries, one income: $269 a person.",
+    "credit": "PHOTO: MOOMKENB3 · WIKIMEDIA COMMONS · CC BY-SA 4.0",
+    "scrim": {
+     "vignette_radius": 1250,
+     "vignette_strength": 0.28,
+     "bottom": [
+      520,
+      0.76,
+      1.35
+     ],
+     "boxes": [
+      [
+       [
+        0,
+        0,
+        1920,
+        470
+       ],
+       0.7,
+       140
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "scene": "rank",
+   "template": "globe_ranking",
+   "lines": [
+    "v2"
+   ],
+   "params": {
+    "background": {
+     "mode": "globe",
+     "file": "cache/v3/globe_rank_me.png"
+    },
+    "camera": {
+     "z": [
+      1.02,
+      1.18
+     ],
+     "cx": [
+      0.5,
+      0.45
+     ],
+     "cy": [
+      0.5,
+      0.53
+     ]
+    },
+    "title": "2024 GDP per person (USD)",
+    "rows": [
+     {
+      "name": "Kuwait",
+      "value": 32856
+     },
+     {
+      "name": "Kazakhstan",
+      "value": 14155
+     },
+     {
+      "name": "Azerbaijan",
+      "value": 7295
+     },
+     {
+      "name": "Libya",
+      "value": 6569
+     },
+     {
+      "name": "Iraq",
+      "value": 6074
+     },
+     {
+      "name": "Algeria",
+      "value": 5753
+     },
+     {
+      "name": "Philippines",
+      "value": 3985
+     }
+    ],
+    "highlight": 3,
+    "note": "1.6× THE PHILIPPINES",
+    "note_t": 3.3,
+    "source": "SOURCE: WORLD BANK · NY.GDP.PCAP.CD",
+    "scrim": {
+     "vignette_radius": 1400,
+     "vignette_strength": 0.24,
+     "boxes": [
+      [
+       [
+        330,
+        120,
+        1920,
+        890
+       ],
+       0.54,
+       300
+      ]
+     ],
+     "bands": [
+      [
+       1360,
+       1920,
+       0.5,
+       100
+      ]
+     ]
+    },
+    "bracket": {
+     "a": 3,
+     "b": 6,
+     "t0": 2.0,
+     "dur": 1.6,
+     "label": "1.6×",
+     "x": 470
+    }
+   }
+  },
+  {
+   "scene": "coast",
+   "template": "satellite_city",
+   "lines": [
+    "v3"
+   ],
+   "params": {
+    "variant": "region",
+    "background": {
+     "mode": "satellite",
+     "name": "libya8",
+     "center": [
+      17.4,
+      30.6
+     ],
+     "z": 8,
+     "angle": 0.0,
+     "tone": {
+      "sat": 0.3,
+      "gamma": 1.3,
+      "gain": 0.52,
+      "floor": 0.02,
+      "vignette": 0.8,
+      "edge": 0.26,
+      "sharpen": 0.55,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.28,
+      1.08
+     ],
+     "cx": [
+      0.52,
+      0.5
+     ],
+     "cy": [
+      0.5,
+      0.54
+     ]
+    },
+    "labels": [
+     {
+      "text": "MEDITERRANEAN",
+      "lon": 19.6,
+      "lat": 34.4,
+      "size": 22,
+      "color": [
+       196,
+       214,
+       232
+      ],
+      "t": 0.3
+     },
+     {
+      "text": "SAHARA",
+      "lon": 17.0,
+      "lat": 26.8,
+      "size": 22,
+      "color": [
+       220,
+       210,
+       190
+      ],
+      "t": 0.5
+     }
+    ],
+    "eyebrow": "THE SAHARA COAST",
+    "display": "Libya",
+    "sub": "Sand and heat, all the way to the sea.",
+    "source": "SOURCE: ESRI WORLD IMAGERY",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.34,
+     "bottom": [
+      620,
+      0.66,
+      1.35
+     ],
+     "boxes": [
+      [
+       [
+        40,
+        690,
+        900,
+        1000
+       ],
+       0.42,
+       110
+      ],
+      [
+       [
+        30,
+        60,
+        760,
+        300
+       ],
+       0.4,
+       110
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "scene": "city",
+   "template": "satellite_city",
+   "lines": [
+    "v3b"
+   ],
+   "params": {
+    "variant": "city",
+    "background": {
+     "mode": "satellite",
+     "name": "tripoli14",
+     "center": [
+      13.245,
+      32.862
+     ],
+     "z": 14,
+     "angle": -22.0,
+     "tone": {
+      "sat": 0.42,
+      "gamma": 1.1,
+      "gain": 0.8,
+      "floor": 0.06,
+      "vignette": 0.62,
+      "edge": 0.28,
+      "sharpen": 0.32,
+      "clahe": 0.6
+     },
+     "margin": 1.55
+    },
+    "camera": {
+     "z": [
+      1.1,
+      1.16
+     ],
+     "cx": [
+      0.5,
+      0.49
+     ],
+     "cy": [
+      0.52,
+      0.5
+     ]
+    },
+    "roads": {
+     "bbox": [
+      32.6,
+      12.88,
+      33.12,
+      13.58
+     ],
+     "classes": [
+      "motorway",
+      "trunk"
+     ],
+     "t0": 0.35,
+     "dur": 2.6,
+     "core": 5.0,
+     "glow": 2.6
+    },
+    "pins": [
+     {
+      "lon": 13.1806,
+      "lat": 32.8872,
+      "role": "gold"
+     },
+     {
+      "lon": 13.19,
+      "lat": 32.9022,
+      "role": "gold"
+     },
+     {
+      "lon": 13.279,
+      "lat": 32.894,
+      "role": "gold"
+     },
+     {
+      "lon": 13.2085,
+      "lat": 32.86,
+      "role": "gold"
+     },
+     {
+      "lon": 13.164,
+      "lat": 32.823,
+      "role": "dim"
+     },
+     {
+      "lon": 13.245,
+      "lat": 32.803,
+      "role": "gold"
+     },
+     {
+      "lon": 13.115,
+      "lat": 32.835,
+      "role": "dim"
+     }
+    ],
+    "pin_t0": 0.9,
+    "pin_stagger": 0.34,
+    "callout": {
+     "pin": 0,
+     "text": "MARTYRS' SQUARE",
+     "dx": 56,
+     "dy": 36
+    },
+    "heads": [
+     {
+      "text": "OF LIBYA'S PEOPLE",
+      "x": 96,
+      "y": 132,
+      "size": 27,
+      "color": [
+       226,
+       231,
+       238
+      ],
+      "tag": "eyebrow"
+     },
+     {
+      "text": "81% LIVE IN CITIES",
+      "x": 94,
+      "y": 214,
+      "size": 62,
+      "tag": "title"
+     }
+    ],
+    "display": "Tripoli",
+    "source": "SOURCE: WORLD BANK · URBAN POPULATION",
+    "credit": "© ESRI WORLD IMAGERY · © OPENSTREETMAP CONTRIBUTORS",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.24,
+     "bottom": [
+      640,
+      0.58,
+      1.35
+     ],
+     "boxes": [
+      [
+       [
+        60,
+        70,
+        800,
+        260
+       ],
+       0.45,
+       90
+      ]
+     ],
+     "radials": [
+      [
+       110,
+       40,
+       1050,
+       0.62
+      ]
+     ],
+     "bands": [
+      [
+       0,
+       240,
+       0.1,
+       140
+      ]
+     ]
+    },
+    "headplate": {
+     "box": [
+      56,
+      96,
+      800,
+      252
+     ],
+     "strength": 0.42,
+     "feather": 36
+    }
+   }
+  },
+  {
+   "scene": "islands",
+   "template": "satellite_city",
+   "lines": [
+    "v4"
+   ],
+   "params": {
+    "variant": "region",
+    "background": {
+     "mode": "satellite",
+     "name": "phl9",
+     "center": [
+      121.9,
+      11.4
+     ],
+     "z": 9,
+     "angle": 0.0,
+     "tone": {
+      "sat": 0.4,
+      "gamma": 1.05,
+      "gain": 0.92,
+      "floor": 0.03,
+      "vignette": 0.66,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.5
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.22,
+      1.04
+     ],
+     "cx": [
+      0.5,
+      0.5
+     ],
+     "cy": [
+      0.48,
+      0.51
+     ]
+    },
+    "pins": [
+     {
+      "lon": 120.9,
+      "lat": 12.3,
+      "role": "gold"
+     },
+     {
+      "lon": 121.6,
+      "lat": 13.9,
+      "role": "gold"
+     },
+     {
+      "lon": 122.6,
+      "lat": 10.7,
+      "role": "gold"
+     },
+     {
+      "lon": 123.4,
+      "lat": 9.2,
+      "role": "gold"
+     },
+     {
+      "lon": 124.6,
+      "lat": 11.2,
+      "role": "dim"
+     },
+     {
+      "lon": 125.1,
+      "lat": 7.3,
+      "role": "gold"
+     },
+     {
+      "lon": 121.2,
+      "lat": 15.6,
+      "role": "dim"
+     }
+    ],
+    "pin_t0": 0.55,
+    "pin_stagger": 0.3,
+    "eyebrow": "THE PHILIPPINES · NAMRIA",
+    "heads": [
+     {
+      "text": "ISLANDS",
+      "x": 98,
+      "y": 738,
+      "size": 25,
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "tag": "label"
+     }
+    ],
+    "count": {
+     "value": 7641,
+     "x": 92,
+     "y": 906,
+     "size": 132,
+     "t0": 0.55,
+     "dur": 1.7
+    },
+    "source": "SOURCE: NAMRIA · OFFICIAL ISLAND COUNT · ESRI WORLD IMAGERY",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.28,
+     "bottom": [
+      740,
+      0.56,
+      1.4
+     ]
+    }
+   }
+  },
+  {
+   "scene": "rain",
+   "template": "satellite_metric_card",
+   "lines": [
+    "v5",
+    "v6"
+   ],
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "libya8",
+     "center": [
+      17.4,
+      30.6
+     ],
+     "z": 8,
+     "angle": 0.0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.35,
+      "gain": 0.34,
+      "floor": 0.02,
+      "vignette": 0.72,
+      "edge": 0.3,
+      "sharpen": 0.45,
+      "clahe": 1.2
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.0,
+      1.25
+     ],
+     "cx": [
+      0.5,
+      0.78
+     ],
+     "cy": [
+      0.35,
+      0.55
+     ]
+    },
+    "eyebrow": "RAINFALL · mm A YEAR",
+    "rows": [
+     {
+      "label": "LIBYA",
+      "value": 56,
+      "frac": 0.02385008517887564,
+      "color": "gold",
+      "y": 306,
+      "t": 0.35,
+      "count": 1.2
+     },
+     {
+      "label": "PHILIPPINES",
+      "value": 2348,
+      "frac": 1.0,
+      "color": "white",
+      "y": 606,
+      "t": 1.45,
+      "count": 2.0
+     }
+    ],
+    "badge": {
+     "value": 42,
+     "count": true,
+     "note": "TIMES THE RAIN",
+     "y": 934,
+     "t": 6.6,
+     "dur": 1.2
+    },
+    "source": "SOURCE: WORLD BANK WDI · AG.LND.PRCP.MM · 2022",
+    "scrim": {
+     "vignette_radius": 1200,
+     "vignette_strength": 0.3,
+     "bottom": [
+      700,
+      0.35,
+      1.3
+     ],
+     "boxes": [
+      [
+       [
+        60,
+        100,
+        1880,
+        900
+       ],
+       0.3,
+       180
+      ]
+     ]
+    },
+    "veil": {
+     "n": 260,
+     "len": 104,
+     "speed": 240,
+     "alpha": 0.16,
+     "drift": 32
+    }
+   }
+  },
+  {
+   "scene": "chart",
+   "template": "globe_dual_chart",
+   "lines": [
+    "v7",
+    "v7b",
+    "v8",
+    "v9"
+   ],
+   "cues": {
+    "rent": "v7",
+    "gdp": "v8",
+    "war": "v9"
+   },
+   "params": {
+    "background": {
+     "mode": "globe",
+     "file": "cache/v3/globe_chart_naf.png"
+    },
+    "camera": {
+     "z": [
+      1.03,
+      1.28
+     ],
+     "cx": [
+      0.46,
+      0.58
+     ],
+     "cy": [
+      0.52,
+      0.44
+     ]
+    },
+    "source": "SOURCE: WORLD BANK · NY.GDP.PCAP.CD · NY.GDP.PETR.RT.ZS",
+    "panels": [
+     {
+      "cue": "gdp",
+      "box": [
+       400,
+       236,
+       1330,
+       456
+      ],
+      "ticks": [
+       0,
+       5000,
+       10000,
+       15000
+      ],
+      "vmax": 16000,
+      "fmt": "usd_k",
+      "years": [
+       1960,
+       2024
+      ],
+      "title_xy": [
+       520,
+       136
+      ],
+      "grow": 6.2,
+      "title": [
+       {
+        "text": "Income",
+        "color": "gold"
+       },
+       {
+        "text": "per person"
+       }
+      ],
+      "subtitle": "WORLD BANK · CURRENT US$",
+      "series": [
+       {
+        "name": "LBY",
+        "years": [
+         1960,
+         1961,
+         1962,
+         1963,
+         1964,
+         1965,
+         1966,
+         1967,
+         1968,
+         1969,
+         1970,
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         269,
+         285,
+         382,
+         528,
+         765,
+         1001,
+         1251,
+         1437,
+         1972,
+         2175,
+         2210,
+         2443,
+         2830,
+         3727,
+         6214,
+         5721,
+         7018,
+         7783,
+         7252,
+         9443,
+         11960,
+         10044,
+         9064,
+         8927,
+         7811,
+         8087,
+         6019,
+         6465,
+         5736,
+         5793,
+         6502,
+         7040,
+         7303,
+         6478,
+         5933,
+         5205,
+         5591,
+         6062,
+         5301,
+         6895,
+         7214,
+         6313,
+         3718,
+         4674,
+         5774,
+         8079,
+         10049,
+         11145,
+         13906,
+         9551,
+         11601,
+         7594,
+         14976,
+         11952,
+         8926,
+         7458,
+         7526,
+         9966,
+         11197,
+         9963,
+         6650,
+         4936,
+         5987,
+         6027,
+         6569
+        ],
+        "color": [
+         248,
+         192,
+         0
+        ],
+        "width": 10.0,
+        "glow": 0.32
+       },
+       {
+        "name": "PHL",
+        "years": [
+         1960,
+         1961,
+         1962,
+         1963,
+         1964,
+         1965,
+         1966,
+         1967,
+         1968,
+         1969,
+         1970,
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         269,
+         284,
+         167,
+         179,
+         188,
+         200,
+         214,
+         223,
+         242,
+         261,
+         201,
+         217,
+         230,
+         283,
+         379,
+         401,
+         449,
+         502,
+         565,
+         667,
+         767,
+         821,
+         833,
+         723,
+         665,
+         633,
+         600,
+         650,
+         722,
+         792,
+         804,
+         804,
+         917,
+         919,
+         1060,
+         1200,
+         1311,
+         1273,
+         983,
+         1101,
+         1051,
+         970,
+         1015,
+         1027,
+         1100,
+         1220,
+         1426,
+         1713,
+         1959,
+         1864,
+         2163,
+         2384,
+         2615,
+         2781,
+         2867,
+         2910,
+         2985,
+         3038,
+         3169,
+         3401,
+         3228,
+         3484,
+         3548,
+         3804,
+         3985
+        ],
+        "color": [
+         230,
+         236,
+         244
+        ],
+        "width": 9.0,
+        "speed": 1.12
+       }
+      ],
+      "labels": [
+       {
+        "text": "Libya",
+        "year": 1996,
+        "value": 7300,
+        "dx": 12,
+        "dy": -14,
+        "size": 34,
+        "color": "gold",
+        "t": 2.4
+       },
+       {
+        "text": "Philippines",
+        "year": 1972,
+        "value": 900,
+        "dx": 2,
+        "dy": -10,
+        "size": 27,
+        "color": [
+         236,
+         240,
+         246
+        ],
+        "t": 3.2
+       },
+       {
+        "text": "$11,960",
+        "year": 1980,
+        "value": 11960,
+        "dx": 16,
+        "dy": 30,
+        "size": 34,
+        "color": "gold",
+        "t": 3.2,
+        "count": true,
+        "num": 11960
+       }
+      ],
+      "notes": [
+       {
+        "text": "1980 · 15.6×",
+        "year": 1980,
+        "value": 11960,
+        "dx": 16,
+        "dy": -44,
+        "size": 26,
+        "color": [
+         248,
+         192,
+         0
+        ],
+        "t": 3.2
+       }
+      ],
+      "markers": [
+       {
+        "year": 2011,
+        "label": "2011 · WAR",
+        "t": 16.8
+       }
+      ],
+      "walker": {
+       "years": [
+        1960,
+        2014
+       ],
+       "t0": 0.8,
+       "dur": 21.0
+      }
+     },
+     {
+      "cue": "rent",
+      "box": [
+       400,
+       660,
+       1330,
+       880
+      ],
+      "ticks": [
+       0,
+       20,
+       40,
+       60
+      ],
+      "vmax": 70,
+      "fmt": "percent",
+      "years": [
+       1990,
+       2021
+      ],
+      "title_xy": [
+       520,
+       560
+      ],
+      "grow": 8.8,
+      "title": [
+       {
+        "text": "Oil rents",
+        "color": "orange"
+       },
+       {
+        "text": "share of GDP"
+       }
+      ],
+      "subtitle": "WORLD BANK · NY.GDP.PETR.RT.ZS",
+      "series": [
+       {
+        "name": "LBY",
+        "years": [
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021
+        ],
+        "values": [
+         39.71,
+         23.35,
+         22.37,
+         22.27,
+         21.88,
+         26.78,
+         31.03,
+         26.34,
+         17.81,
+         19.7,
+         33.59,
+         29.49,
+         48.38,
+         47.84,
+         54.79,
+         61.02,
+         60.93,
+         59.93,
+         64.82,
+         49.91,
+         54.53,
+         36.33,
+         57.63,
+         45.8,
+         28.63,
+         14.43,
+         10.79,
+         20.95,
+         30.03,
+         32.75,
+         9.24,
+         56.38
+        ],
+        "color": [
+         238,
+         128,
+         52
+        ],
+        "width": 9.0,
+        "glow": 0.28
+       },
+       {
+        "name": "PHL",
+        "years": [
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021
+        ],
+        "values": [
+         0.07,
+         0.02,
+         0.07,
+         0.06,
+         0.02,
+         0.01,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.01,
+         0.01,
+         0.1,
+         0.1,
+         0.12,
+         0.21,
+         0.19,
+         0.18,
+         0.24,
+         0.16,
+         0.17,
+         0.23,
+         0.16,
+         0.13,
+         0.14,
+         0.04,
+         0.03,
+         0.04,
+         0.06,
+         0.03,
+         0.01,
+         0.03
+        ],
+        "color": [
+         150,
+         186,
+         216
+        ],
+        "width": 7.0
+       }
+      ],
+      "labels": [
+       {
+        "text": "Libya",
+        "year": 1996,
+        "value": 30,
+        "dx": 14,
+        "dy": -6,
+        "size": 34,
+        "color": "orange",
+        "t": 2.6
+       }
+      ],
+      "notes": [
+       {
+        "text": "Philippines ≈ 0%",
+        "year": 1998,
+        "value": 1.2,
+        "dx": -40,
+        "dy": -8,
+        "size": 26,
+        "color": [
+         206,
+         222,
+         240
+        ],
+        "t": 3.2
+       }
+      ],
+      "markers": [
+       {
+        "year": 2011,
+        "label": "",
+        "t": 16.8
+       }
+      ],
+      "walker": {
+       "years": [
+        1990,
+        2021
+       ],
+       "t0": 0.8,
+       "dur": 21.0
+      }
+     }
+    ],
+    "scrim": {
+     "vignette_radius": 1330,
+     "vignette_strength": 0.26,
+     "bands": [
+      [
+       1300,
+       1640,
+       0.72,
+       64
+      ],
+      [
+       250,
+       410,
+       0.55,
+       50
+      ]
+     ],
+     "boxes": [
+      [
+       [
+        280,
+        30,
+        1560,
+        1000
+       ],
+       0.45,
+       240
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "scene": "series",
+   "template": "fullbleed_timeseries",
+   "lines": [
+    "v10",
+    "v11",
+    "v12"
+   ],
+   "cues": {
+    "line": "v10",
+    "end": "v12"
+   },
+   "params": {
+    "background": {
+     "mode": "field",
+     "grid": true,
+     "ground": {
+      "file": "cache/v2f/globe_rank.png"
+     }
+    },
+    "ground_blend": 0.22,
+    "blur": 0,
+    "camera": {
+     "z": [
+      1.0,
+      1.05
+     ],
+     "cx": [
+      0.52,
+      0.55
+     ],
+     "cy": [
+      0.5,
+      0.48
+     ]
+    },
+    "box": [
+     220,
+     214,
+     1700,
+     828
+    ],
+    "ticks": [
+     0,
+     5000,
+     10000,
+     15000
+    ],
+    "vmax": 16000,
+    "years": [
+     1960,
+     2024
+    ],
+    "series": [
+     {
+      "name": "LBY",
+      "years": [
+       1960,
+       1961,
+       1962,
+       1963,
+       1964,
+       1965,
+       1966,
+       1967,
+       1968,
+       1969,
+       1970,
+       1971,
+       1972,
+       1973,
+       1974,
+       1975,
+       1976,
+       1977,
+       1978,
+       1979,
+       1980,
+       1981,
+       1982,
+       1983,
+       1984,
+       1985,
+       1986,
+       1987,
+       1988,
+       1989,
+       1990,
+       1991,
+       1992,
+       1993,
+       1994,
+       1995,
+       1996,
+       1997,
+       1998,
+       1999,
+       2000,
+       2001,
+       2002,
+       2003,
+       2004,
+       2005,
+       2006,
+       2007,
+       2008,
+       2009,
+       2010,
+       2011,
+       2012,
+       2013,
+       2014,
+       2015,
+       2016,
+       2017,
+       2018,
+       2019,
+       2020,
+       2021,
+       2022,
+       2023,
+       2024
+      ],
+      "values": [
+       269,
+       285,
+       382,
+       528,
+       765,
+       1001,
+       1251,
+       1437,
+       1972,
+       2175,
+       2210,
+       2443,
+       2830,
+       3727,
+       6214,
+       5721,
+       7018,
+       7783,
+       7252,
+       9443,
+       11960,
+       10044,
+       9064,
+       8927,
+       7811,
+       8087,
+       6019,
+       6465,
+       5736,
+       5793,
+       6502,
+       7040,
+       7303,
+       6478,
+       5933,
+       5205,
+       5591,
+       6062,
+       5301,
+       6895,
+       7214,
+       6313,
+       3718,
+       4674,
+       5774,
+       8079,
+       10049,
+       11145,
+       13906,
+       9551,
+       11601,
+       7594,
+       14976,
+       11952,
+       8926,
+       7458,
+       7526,
+       9966,
+       11197,
+       9963,
+       6650,
+       4936,
+       5987,
+       6027,
+       6569
+      ],
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "width": 7.0,
+      "glow": 0.14
+     },
+     {
+      "name": "PHL",
+      "years": [
+       1960,
+       1961,
+       1962,
+       1963,
+       1964,
+       1965,
+       1966,
+       1967,
+       1968,
+       1969,
+       1970,
+       1971,
+       1972,
+       1973,
+       1974,
+       1975,
+       1976,
+       1977,
+       1978,
+       1979,
+       1980,
+       1981,
+       1982,
+       1983,
+       1984,
+       1985,
+       1986,
+       1987,
+       1988,
+       1989,
+       1990,
+       1991,
+       1992,
+       1993,
+       1994,
+       1995,
+       1996,
+       1997,
+       1998,
+       1999,
+       2000,
+       2001,
+       2002,
+       2003,
+       2004,
+       2005,
+       2006,
+       2007,
+       2008,
+       2009,
+       2010,
+       2011,
+       2012,
+       2013,
+       2014,
+       2015,
+       2016,
+       2017,
+       2018,
+       2019,
+       2020,
+       2021,
+       2022,
+       2023,
+       2024
+      ],
+      "values": [
+       269,
+       284,
+       167,
+       179,
+       188,
+       200,
+       214,
+       223,
+       242,
+       261,
+       201,
+       217,
+       230,
+       283,
+       379,
+       401,
+       449,
+       502,
+       565,
+       667,
+       767,
+       821,
+       833,
+       723,
+       665,
+       633,
+       600,
+       650,
+       722,
+       792,
+       804,
+       804,
+       917,
+       919,
+       1060,
+       1200,
+       1311,
+       1273,
+       983,
+       1101,
+       1051,
+       970,
+       1015,
+       1027,
+       1100,
+       1220,
+       1426,
+       1713,
+       1959,
+       1864,
+       2163,
+       2384,
+       2615,
+       2781,
+       2867,
+       2910,
+       2985,
+       3038,
+       3169,
+       3401,
+       3228,
+       3484,
+       3548,
+       3804,
+       3985
+      ],
+      "color": [
+       238,
+       242,
+       248
+      ],
+      "width": 5.4
+     }
+    ],
+    "legend": [
+     {
+      "name": "LIBYA",
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "end": "$6,569",
+      "gold": true
+     },
+     {
+      "name": "PHILIPPINES",
+      "color": [
+       238,
+       242,
+       248
+      ],
+      "end": "$3,985"
+     }
+    ],
+    "unit": "USD A PERSON",
+    "footer": "INCOME PER PERSON · 1960–2024 · CURRENT US$",
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD",
+    "scrim": {
+     "vignette_radius": 1250,
+     "vignette_strength": 0.16
+    }
+   }
+  },
+  {
+   "scene": "close",
+   "template": "closing_statement",
+   "lines": [
+    "v13",
+    "v14",
+    "v15"
+   ],
+   "cues": {
+    "sum": "v13",
+    "state": "v14",
+    "turn": "v15"
+   },
+   "params": {
+    "background": {
+     "mode": "globe",
+     "file": "cache/v3/globe_close.png"
+    },
+    "camera": {
+     "z": [
+      1.0,
+      1.26
+     ],
+     "cx": [
+      0.54,
+      0.41
+     ],
+     "cy": [
+      0.52,
+      0.43
+     ]
+    },
+    "scrim": {
+     "vignette_radius": 1000,
+     "vignette_strength": 0.38,
+     "bottom": [
+      300,
+      0.28,
+      1.1
+     ],
+     "boxes": [
+      [
+       [
+        200,
+        250,
+        1720,
+        830
+       ],
+       0.55,
+       240
+      ]
+     ]
+    },
+    "beats": [
+     {
+      "cue": "sum",
+      "in": 0.55,
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "Geography set the starting line.",
+        "y": 506,
+        "size": 54,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "tag": "line1"
+       },
+       {
+        "text": "Oil set the gap.",
+        "y": 586,
+        "size": 54,
+        "color": "gold",
+        "tag": "line2"
+       }
+      ]
+     },
+     {
+      "cue": "state",
+      "in": 0.55,
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "And the state built to share the oil",
+        "y": 516,
+        "size": 44,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "tag": "line1"
+       },
+       {
+        "text": "is what closed it again.",
+        "y": 582,
+        "size": 44,
+        "color": "gold",
+        "tag": "line2"
+       }
+      ]
+     },
+     {
+      "cue": "turn",
+      "in": 0.6,
+      "out": 0.3,
+      "lines": [
+       {
+        "text": "Same start.",
+        "y": 498,
+        "size": 116,
+        "color": [
+         255,
+         255,
+         255
+        ],
+        "weight": "800",
+        "stroke": 0.8,
+        "shadow": [
+         [
+          2.0,
+          3.0,
+          0.3
+         ]
+        ],
+        "tag": "display"
+       },
+       {
+        "text": "Different ground.",
+        "y": 660,
+        "size": 116,
+        "color": "gold",
+        "weight": "800",
+        "stroke": 0.8,
+        "shadow": [
+         [
+          2.0,
+          3.0,
+          0.3
+         ]
+        ],
+        "tag": "display"
+       }
+      ]
+     }
+    ],
+    "footer": "SOURCE: WORLD BANK WDI · ESRI WORLD IMAGERY · NAMRIA",
+    "footer_t": 6.9
+   }
+  }
+ ]
+}

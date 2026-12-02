@@ -120,3 +120,22 @@ Visual JSON: `{"type":"shot","template":"machine_action","params":{"machine":"ca
 | `tools/story_episode.py` | `run_story(story_path, out_dir, W, H, overrides, plan_only)`; CLI | story.json → plan gates → render → overlay+audio → mp4 + QC log | `tests/test_story.py` |
 | `tools/finish_episode.py` | story specs: `story_finish()`; flags `--plan-only`, `--no-wait`, `--keep-frames`, `--legacy-camera-gates` | self-fix loop over story QC (rules in `episode_fix_rules.py`) | `tests/test_story.py` |
 | `research/topics/queue_20261117.json` | data | 10 topics (Track A/B) + licensed model candidates | — |
+
+## 2026-12-02 PolyMatter v3 long-form engine (`longform/`, 16:9 · 90 s)
+One episode spec (JSON/YAML) in, one 1920×1080 film out: plan → audio → frames → render → QC.
+Benchmark grammar measured off `Money on the Map` / `Vox Atlas` / `PolyMatter` frames
+(`longform/README.md`). Nothing in the engine knows the episode: `episodes/libya_vs_philippines.json`
+is data (9 cuts, 7 templates, 90.00 s); `data/takes.json` is the measured narration it is cut to.
+
+| Module | Interface | Input → Output | Deps | Test |
+|---|---|---|---|---|
+| `longform/engine/episode_builder.py` | `load_spec(p)`, `estimate_duration(spec)`, `build_plan(spec, out)`, `frames_stage(plan)`, `run(spec, stage, deliver)`; CLI `cd longform && python -m engine.episode_builder --spec episodes/<id>.json --stage plan\|audio\|frames\|render\|qc\|all` | spec → plan.json (cuts, lines, cues) → mix → segments → mp4 → qc.json | all below | `longform/tests/test_engine.py` |
+| `longform/engine/scene_templates.py` | `build_scenes(plan) -> [Scene]`, `Scene.prepare/frame(t, dur, rec)`; `TEMPLATES` = `opening_footage`, `globe_ranking`, `satellite_city`, `satellite_metric_card`, `globe_dual_chart`, `fullbleed_timeseries`, `closing_statement`; backgrounds `field`/`photo`/`globe`/`satellite`/`clip` | plan cut + params → 1920×1080 RGB frame + every drawn text box | `lf_globe`, `lf_sat`, `lf_pro`, `stock_media`, `engine.motion_layers` | assembly test (needs plates) |
+| `longform/engine/motion_layers.py` | `Camera`, `RoadLayer.frame()`, `polyline_at()`, `count_value()`, `fmt_usd()`, `ease_out_back()` | plate + camera path → cropped/projected plate; OSM way mask revealed by completion time; pin pops, count-ups | `lf_tokens` | unit |
+| `longform/engine/typography.py` | `put(img, text, xy, size, rec=, tag=, track_id=)`, `band()`, `plate_tile()`, `radial()`, `scrim_map()` | text → drawn glyphs + a record (contrast measured under the glyph, track id) | `lf_pro`, `lf_tokens` | unit |
+| `longform/engine/render.py` | `Film(plan).prepare/frame(i)/still(t, out)/render/render_segments(out, seg)`; `mux(video, audio, out)`; `ffmpeg_exe()` | frames → one ffmpeg pipe per segment, `-c copy` join, CRF 19 + VBV + `+faststart`; traces per drawn box | `imageio-ffmpeg`, `lf_tokens` | E2E |
+| `longform/engine/audio.py` | `ensure_mix(plan, out) -> {mode, path, seconds}` — `reuse` / `synth` / `silent` | plan → mix at the plan length (−14 LUFS on the real mix) | ffmpeg; `audio_engine` for `synth` | E2E |
+| `longform/engine/qc_longform.py` | `run(mp4, plan, traces, strip, proof, report)`; gates `bg_detail`, `bg_gate`, `motion_delta`, `page_gates`, `void_gate` + size/loudness/text-motion | delivered pixels + traces → per-gate pass/fail + strip/proof sheets | `cv2`, ffmpeg | unit |
+| `longform/engine/proof.py` | CLI `python -m engine.proof` | v2 vs v3 stills → measured before/after sheet | `engine.qc_longform` | — |
+| `longform/engine/stock_media.py` | `Clip(path, start, seconds, fps).plate_frame(t)`, `fetch_video()`, `try_pick_video()`, `clip_credit()` | licensed Wikimedia video → decoded 2× plate frames (disk-cached) | ffmpeg | unit (skips without clip) |
+| `longform/lf_sat.py` `longform/lf_globe.py` `longform/lf_pro.py` `longform/lf_tokens.py` `longform/stock_media.py` | plates / Earth / type / tone / stills — see `longform/README.md` | — | `cache/sat` tiles (network), `cache/stock` texture | via engine tests |

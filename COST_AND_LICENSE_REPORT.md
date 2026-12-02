@@ -13,6 +13,7 @@ _Last updated: 2026-11-03 15:35 KST_. **Spend to date: $0.** No paid API, credit
 | Pillow / numpy | 13.0 / 2.5.4 | HPND / BSD-3 | Yes | known licences |
 | Pretendard font | ExtraBold | SIL OFL 1.1 | Yes (embedding in video fine) | known licence; file `/home/box/.fonts/Pretendard-ExtraBold.otf` |
 | Noto Sans CJK KR | Bold | SIL OFL 1.1 | Yes | known licence |
+| **Inter** (`longform/fonts/Inter-400…800.ttf`) | 400–800 static | SIL OFL 1.1 | Yes (embedding in video fine) | font `name` table: "Copyright 2016 The Inter Project Authors" (nameID 0) + openfontlicense.org (nameID 14); upstream github.com/rsms/inter |
 
 ## Music / SFX
 **Downloaded, not yet applied (music work parked 15:23 KST on user priority change):**
