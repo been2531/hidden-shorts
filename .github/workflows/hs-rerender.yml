@@ -112,6 +112,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
+            .github
+            docs
             nfmt
             amp
             q5
@@ -130,9 +132,18 @@ jobs:
           pip install -r requirements-ci.txt
           ffmpeg -version | head -1
           python -c "import PIL, numpy, edge_tts; print('PIL', PIL.__version__, 'numpy', numpy.__version__)"
+      # A `run: |` block, not a plain scalar: a backslash at the end of a plain YAML line is
+      # folded into a space, so the shell would see "\ " and pass " tests/..." (leading space).
       - name: QC scripts unit tests
-        run: python -m pytest tests/test_ci_qc_aggregate.py tests/test_ci_sheet.py tests/test_ci_notify.py \
-             tests/test_ci_yt_private_upload.py tests/test_nfmt_build_episode.py tests/test_ci_no_box_paths.py -q
+        run: |
+          python -m pytest -q \
+            tests/test_ci_qc_aggregate.py \
+            tests/test_ci_sheet.py \
+            tests/test_ci_notify.py \
+            tests/test_ci_yt_private_upload.py \
+            tests/test_nfmt_build_episode.py \
+            tests/test_ci_no_box_paths.py \
+            tests/test_hs_rerender_workflow.py
       - name: Render + QA (mp4 + <episode>.qa.json into ci_out)
         run: |
           mkdir -p "$OUT"
@@ -149,10 +160,13 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: render-${{ matrix.episode }}
+          # Globs, not "ci_out/<matrix id>": the build names the mp4 after the canonical episode
+          # id ("hs_f1" renders hs_f1_paper_diagram.mp4), so a short id would upload nothing.
+          # Every matrix job renders exactly one episode, so these globs are one episode's files.
           path: |
-            ci_out/${{ matrix.episode }}.mp4
-            ci_out/${{ matrix.episode }}.qa.json
-            ci_out/${{ matrix.episode }}.qc_aggregate.json
+            ci_out/*.mp4
+            ci_out/*.qa.json
+            ci_out/*.qc_aggregate.json
           if-no-files-found: warn
           retention-days: 14
 
@@ -209,7 +223,7 @@ jobs:
           name: summary
           path: |
             ci_out/ci_sheet.jpg
-            ci_out/qc_aggregate.json
+            ci_out/*.qc_aggregate.json
             ci_out/upload_results.json
           if-no-files-found: ignore
           retention-days: 14
