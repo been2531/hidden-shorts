@@ -334,6 +334,23 @@ def test_a_re_run_attaches_the_track_to_the_video_it_found_by_title(tmp_path, mo
     assert b'"videoId": "vidOLD"' in fake.caption_posts[0][2]
 
 
+def test_a_re_run_without_the_caption_scope_is_green_too(tmp_path, monkeypatch):
+    """The film is already on the channel; only the track is attempted, and a 403 is a warning."""
+    _env(monkeypatch)
+    ep = "hs_x_demo"
+    out = _with_srt(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(META))
+    title = U.titled(META, "v2")
+    fake = FakeYT(titles=[(title, "vidOLD")], caption_status=403)
+    monkeypatch.setattr(U, "HTTP", fake)
+    res = U.run(str(out), [ep], version="v2", http_fn=fake)
+    assert ep in res["skipped"] and res["videos"][ep]["id"] is None
+    assert res["caption_errors"] == [] and res["caption_warnings"]
+    assert res["videos"][ep]["captions"][0]["warning"] is True
+    assert fake.caption_posts and b'"videoId": "vidOLD"' in fake.caption_posts[0][2]
+    assert U.main(["--dir", str(out), "--episodes", ep, "--version", "v2"]) == 0
+
+
 def test_no_srt_means_no_caption_call(tmp_path, monkeypatch):
     _env(monkeypatch)
     ep = "hs_x_demo"
