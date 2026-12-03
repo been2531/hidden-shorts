@@ -280,6 +280,7 @@ jobs:
           path: |
             ci_out/ci_sheet.jpg
             ci_out/*.qa.json
+            ci_out/*.srt
             ci_out/upload_results.json
           if-no-files-found: ignore
           retention-days: 14
