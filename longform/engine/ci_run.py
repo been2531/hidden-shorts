@@ -10,6 +10,8 @@ green over a failed film.  This module is the whole contract the workflow calls:
   out/<id>.mp4            the delivered film
   out/<id>.qa.json        longform.qa/1.0 - checks{gate: bool}, duration_s, size_mb,
                           lufs, failed[] - read by tools/ci_common.verdict()
+  out/<id>.en.srt         the English caption track, cut from the narration clock that was
+                          already measured (engine.captions; no second transcription)
   out/<id>.sheet.jpg      9 cut stills in one 16:9 strip (what the eye checks)
   out/<id>.plates.json    every plate, its hash key and whether it was a cache hit
   exit 0 only when every gate passed and every declared plate was produced.
@@ -27,6 +29,7 @@ import time
 from pathlib import Path
 
 import engine  # noqa: F401  (path bootstrap)
+from engine import captions as CAP
 from engine import episode_builder as EB
 from engine import ffmpeg as FF
 from engine import plates as PL
@@ -118,6 +121,29 @@ def build(spec_path: Path, out_dir: Path, *, stage: str = "all", force_plates: b
     qa_stage = "all" if stage == "all" else stage
     res = EB.run(Path(spec_path), "all" if qa_stage == "all" else qa_stage,
                  deliver=deliver, seg=seg, build=bd, quiet=quiet)
+
+    # 2b) the caption track: the same narration clock the mix was built from, one level
+    #     finer than the gated subtitle windows.  Written whenever audio exists (also on a
+    #     failing gate, so a reviewer can still read the film they are judging); a caption
+    #     problem is recorded and never turns a green film red.
+    cap: dict = {}
+    if stage in ("audio", "render", "qc", "all") and res.get("audio"):
+        try:
+            cap = CAP.build_for_run(bd, out_dir / f"{ep_id}.{CAP.SRT_LANG}.srt", res.get("audio"))
+        except Exception as e:  # noqa: BLE001 - the film is already made; say so, do not fail it
+            cap = {"path": None, "error": f"{type(e).__name__}: {str(e)[:200]}"}
+        if cap.get("path"):
+            report["notes"].append(
+                f"captions {CAP.SRT_LANG}: {cap['cues']} cues, {cap['estimated']} estimated, "
+                f"max {cap['max_cps']} cps -> {Path(cap['path']).name}")
+            if not quiet:
+                print(f"  captions {Path(cap['path']).name}  {cap['cues']} cues  "
+                      f"{cap['words']} words  max {cap['max_cps']} cps"
+                      + (f"  ({cap['estimated']} estimated)" if cap["estimated"] else ""))
+        else:
+            why = cap.get("error") or "no narration in this run"
+            report["notes"].append(f"captions {CAP.SRT_LANG}: not written ({why})")
+            print(f"  captions: not written ({why})", file=sys.stderr)
     qc = (res.get("qc") or {})
     checks = dict(qc.get("checks") or {})
     failed = [k for k, v in checks.items() if v is False]

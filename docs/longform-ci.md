@@ -14,12 +14,42 @@ python -m engine.ci_run --spec episodes/libya_vs_philippines.json --out ../ci_ou
 |---|---|
 | `<id>.mp4` | 납품 영상 (1920×1080 · 30 fps · h264/aac) |
 | `<id>.qa.json` | `longform.qa/1.0` — `checks{게이트: bool}`, `duration_s`, `size_mb`, `lufs`, `failed[]`, `credits[]` |
+| `<id>.en.srt` | 영어 자막 트랙 — 나레이션 음성 클럭에서 잘라낸 큐 (아래 「자막」) |
 | `<id>.sheet.jpg` | 9컷 스틸 시트 (눈으로 보는 검수) |
 | `<id>.plates.json` | 판 전수: 해시 키, 캐시 히트 여부, 실패 목록 |
 
 종료 코드가 곧 판정이다. 게이트 하나라도 false면 1. 임계값은 `engine/qc_longform.py`에만 있고
 워크플로·CI 코드는 그 값을 **읽기만** 한다 (`SIZE_BAND 70–95MB`, `MARGIN 96`, 대비 4.5/3.0,
 `STATIC_MAX_S 3.0`, `MOVED_MIN`, `BG_DETAIL_MIN` — 값 diff 0).
+
+## 자막 (`.srt`)
+
+`engine/captions.py`가 `<id>.en.srt`를 쓴다. 새로 전사하지 않고, 이미 있는 나레이션 클럭을
+한 단계 더 잘게 읽는 것뿐이다 — `audio_engine`의 edge-tts WordBoundary(단어 시각) +
+`audio_engine.run`이 게이트를 통과시킨 자막 윈도(`sub: [a, b]`) + `episode_builder`의 라인 배치.
+API 호출 0회, 비용 0원, 렌더 시간 증가 거의 없음(순수 JSON 계산).
+
+* **큐 나누기**: 문장부호(마침표·콜론·물음표) → 쉼표 → 균형 분할 순. 큐 하나는 안전영역
+  2줄(줄당 42자, 합 84자) 이내, 두 줄은 길이 균형을 맞춘다.
+* **시각**: 큐 시작 = 그 큐 첫 단어의 onset − 60 ms(첫 큐는 게이트된 윈도의 lead), 큐 끝 =
+  마지막 단어 끝 + 100 ms(마지막 큐는 게이트된 tail). **샷을 넘지 않는다** — 모든 큐는
+  자기 컷 안에 클램프되고, 서로 겹치지 않는다(최소 40 ms 간격, 최소 0.9 s 길이).
+* **텍스트**: 대본 라인 그대로. 숫자는 나레이터가 읽는 표기를 유지한다(`two hundred and
+  sixty-nine dollars`) — 음성과 다른 표기를 넣지 않는다.
+* **단어 클럭이 없거나 텍스트와 어긋나면**: 윈도 안에서 글자 가중치로 나누고 `source=estimated`로
+  표시한다(측정값으로 위장하지 않는다). 실측 납품편은 22큐 전부 `measured`.
+* **자동 업로드**: `tools/ci_yt_private_upload.py`가 `ci_out/<id>.<lang>.srt`를 찾아
+  `captions.insert`로 붙인다 — 오늘 올린 영상, 또는 같은 제목으로 이미 있는 영상(재실행으로
+  영상은 건너뛰었을 때). 이미 그 언어 트랙이 있으면 다시 붙이지 않는다.
+* **권한**: `captions.insert`는 `youtube.force-ssl` 스코프가 필요하다. 현재 `YT_REFRESH_TOKEN`이
+  `youtube.upload`+`youtube.readonly`만 가지면 403이 오고, 그 실패는 `upload_results.json`의
+  `captions[]`와 `caption_errors[]`에 그대로 남는다(영상은 정상).
+* **게이트 아님**: 자막은 QC 16/16 게이트에도 `longform.qa/1.0` 필드에도 들어가지 않는다.
+  요약은 사이드카의 `notes[]`와 런 로그에 한 줄로 남는다.
+
+```
+cd longform && python -m engine.captions --plan build/<id>/plan.json --out ../ci_out/<id>.en.srt --print
+```
 
 ## 판(plate)은 이제 스펙에 선언한다
 

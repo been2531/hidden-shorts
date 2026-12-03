@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 import engine  # noqa: E402,F401
+from engine import captions as CAP  # noqa: E402
 from engine import ci_run as CI  # noqa: E402
 from engine import episode_builder as EB  # noqa: E402
 from engine import plates as PL  # noqa: E402
@@ -125,3 +126,72 @@ def test_cut_sheet_survives_a_missing_still(tmp_path):
     Image.new("RGB", (192, 108), (40, 40, 40)).save(p)
     out = CI.cut_sheet([str(p), str(tmp_path / "gone.png")], tmp_path / "sheet.jpg", "x")
     assert out is not None and out.is_file()
+
+
+# ----------------------------------------------------------------- captions ---
+def _caption_run(monkeypatch, tmp_path):
+    """EB.run replaced by the real plan and a real caption pass, but no render."""
+    def warm(spec_path, force=False, quiet=False):
+        return dict(spec=str(spec_path), id=EP, built=0, missing=[], plates=[])
+
+    def run(spec_path, stage="all", deliver=None, seg=12.0, build=None, quiet=False):
+        EB.build_plan(Path(spec_path), out=Path(build) / "plan.json")
+        Path(deliver).write_bytes(b"\x00" * 2048)
+        return dict(plan=None, audio=dict(mode="synth", path=str(Path(build) / "mix.wav")),
+                    render=dict(frames=2700), mux=dict(mb=0.0),
+                    qc=dict(ok=True, checks={"1920x1080": True},
+                            check_details=[dict(gate="1920x1080", passed=True, detail="")],
+                            file=dict(seconds=90.0, mb=74.4),
+                            audio=dict(I=-14.0, TP=-2.2, LRA=2.9), cuts=[]))
+
+    monkeypatch.setattr(PL, "warm", warm)
+    monkeypatch.setattr(EB, "run", run)
+
+
+def test_the_caption_track_is_written_beside_the_film(monkeypatch, tmp_path):
+    _caption_run(monkeypatch, tmp_path)
+    rep = CI.build(SPEC, tmp_path, stage="all")
+    srt = tmp_path / f"{EP}.en.srt"
+    assert srt.is_file()
+    cues = CAP.parse_srt(srt.read_text(encoding="utf-8"))
+    assert len(cues) >= 16                       # 16 narration lines, 22 cues
+    assert cues[0]["start"] < 1.2                 # the caption leads the first word
+    assert cues[-1]["end"] <= 90.0
+    assert any(n.startswith("captions en:") for n in rep["notes"])
+    # the sidecar is still longform.qa/1.0 and its gates are untouched by the caption pass
+    side = json.loads((tmp_path / f"{EP}.qa.json").read_text())
+    assert side["checks"] == {"1920x1080": True} and side["pass"] is True
+
+
+def test_a_caption_problem_is_recorded_and_never_fails_the_film(monkeypatch, tmp_path):
+    _caption_run(monkeypatch, tmp_path)
+
+    def boom(*a, **k):
+        raise RuntimeError("quantum flux")
+
+    monkeypatch.setattr(CI.CAP, "build_for_run", boom)
+    rep = CI.build(SPEC, tmp_path, stage="all")
+    assert rep["pass"] is True
+    assert not (tmp_path / f"{EP}.en.srt").exists()
+    assert any("captions en: not written" in n and "quantum flux" in n for n in rep["notes"])
+
+
+def test_the_mix_report_wins_over_the_plan_and_keeps_its_word_clock(tmp_path):
+    """A synth run writes audio_report.json (the gated `sub` windows) + plan_audio.json."""
+    bd = tmp_path / "build"
+    bd.mkdir()
+    line = dict(id="v1", cut="C0", start=1.2, text="Same start. Different ground.",
+                dur_hint=1.9, sub=[1.1, 3.38],
+                words=[{"word": w, "a": i * 0.5, "b": i * 0.5 + 0.4}
+                       for i, w in enumerate(["Same", "start.", "Different", "ground."])])
+    (bd / "audio_report.json").write_text(json.dumps({"lines": [line]}))
+    (bd / "plan_audio.json").write_text(json.dumps(dict(
+        lines=[dict(line, sub=[1.2, 3.1])],                 # a stale window: must lose
+        cuts=[dict(id="C0", t0=1.1, t1=3.38)])))
+    st = CAP.build_for_run(bd, tmp_path / "x.en.srt", dict(mode="synth",
+                                                            report=str(bd / "audio_report.json")))
+    assert st["source"] == "audio report" and st["cues"] == 1
+    cue = CAP.parse_srt((tmp_path / "x.en.srt").read_text(encoding="utf-8"))[0]
+    assert cue["start"] == pytest.approx(1.1, abs=1e-3)
+    assert cue["end"] == pytest.approx(3.38, abs=1e-3)
+    assert cue["text"] == "Same start. Different ground."
