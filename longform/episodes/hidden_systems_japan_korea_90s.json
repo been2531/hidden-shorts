@@ -61,7 +61,28 @@
   "source": "World Bank WDI · CSV bulk download · Last Updated 2026-11-11 · fetched 2026-12-03",
   "thumbnail_hook": "KOREA PASSED JAPAN. THEN WHAT?",
   "rank_year": 2024,
-  "note": "Sixty years of catching up, won in the year Korea's fertility rate hit the floor."
+  "note": "Sixty years of catching up, won in the year Korea's fertility rate hit the floor.",
+  "thumbnail_style": {
+   "layout": "line",
+   "ground": "paper",
+   "accent": "#5E6AD2",
+   "title": [
+    "KOREA",
+    "PASSED JAPAN."
+   ],
+   "accent_line": 1,
+   "series": {
+    "name": "KOR",
+    "match": "FERTILITY",
+    "years": [
+     1990,
+     2024
+    ]
+   },
+   "end": "0.75",
+   "note": "the line is the film's own WDI fertility series for Korea (SP.DYN.TFRT.IN), 1990-2024; the end value is the film's stated 0.75 births per woman (the series rounds to 0.7)",
+   "vmax": 1.9
+  }
  },
  "notes": [
   "plates are declared, not file paths: globe lon/lat/r (Esri z5 mosaic), satellite center/z (Esri World_Imagery), no un-locked download",

@@ -42,9 +42,38 @@ python -m engine.episode_builder --spec episodes/libya_vs_philippines.json --sta
 | `audio` | | `{mode: reuse, path: build/v2_mix.wav}` 또는 `{mode: synth, voice: …}` |
 | `encoder` | | `crf` 19 · `maxrate` 8M · `bufsize` 16M · `preset` medium · `keyint` 60 · `audio_bitrate` 192k |
 | `style` | | `grain: {sigma: 1.9, tiles: 8}`, `fades: {in: 1.0, out: 0.9}` |
-| `data` | | 수치 출처·연도(문서용, 렌더에는 params가 이미 숫자를 들고 있다) + `thumbnail_hook`: 썸네일에 얹는 2~4단어 훅 (**이 값만은 썸네일이 실제로 읽는다**, `engine/thumbnail.py`) |
+| `data` | | 수치 출처·연도(문서용, 렌더에는 params가 이미 숫자를 들고 있다) + `thumbnail_hook`: 썸네일 훅(**`thumbnail_style`이 없을 때만** 쓰는 폴백) + `thumbnail_style`: 썸네일 도안(아래) |
 | `notes` | | 이 에피소드에서 지킨 개선 항목 |
 | `scenes` | ○ | 컷 목록(아래) |
+
+### thumbnail_style (선택, `engine/thumbnail.py`)
+
+썸네일은 영상 프레임이 아니라 **스펙 숫자만으로 그리는 1280×720 도안**이다. 이미지·국기·지형 파일을
+받아오지 않으므로 새 에피소드는 이 블록만 쓰면 100% 무인으로 생성된다.
+
+```json
+"thumbnail_style": {
+  "layout": "pair",              // bars | number | pair | areas | line | canal
+  "ground": "paper",             // paper(#FAF9F5) | dark(#0A0B0D)
+  "accent": "#D97757",           // terracotta · indigo · amber · sage
+  "title": ["SAME OIL.", "ONE SAVED IT."],   // 최대 2줄, 한 덩어리로 조판
+  "accent_line": 1,              // 강조할 줄 (4.5:1 미달이면 자동으로 잉크색)
+  "big": "$2T", "small": "$4K"   // layout별 숫자 키
+}
+```
+
+| layout | 숫자 키 | 그림 |
+|---|---|---|
+| `bars` | `bars: [{v, label}]` | 한 바닥에서 시작하는 수평 막대, 0은 아무것도 그리지 않는다 |
+| `number` | `value: "4.6×"` | 화면이 허락하는 만큼 큰 숫자 하나 |
+| `pair` | `big`, `small` | 한 베이스라인 위 큰 값·작은 값 |
+| `areas` | `ratio: 22` | 넓이 1:22인 두 정사각형 |
+| `line` | `series: {name, match?, years?}`, `end` | 영상이 실제로 그리는 시계열 한 줄 + 마지막 값 |
+| `canal` | `lift: "26 m"` | 계단 단면(좌)과 수평 단면(우) |
+
+한 장에 들어가는 것은 **① 큰 숫자/도형 하나 + ② 제목 한 덩어리**뿐이다. 작은 꼬리표·배지·로고·
+축 라벨·출처 캡션은 넣지 않는다. 제목은 88 px(피드 22 px) 아래로 내려가지 않고, 글자 대비는 실제
+배경에서 측정해 결과(`text_contrast`)로 돌려준다.
 
 ### scene
 

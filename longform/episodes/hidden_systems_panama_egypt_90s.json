@@ -61,7 +61,20 @@
   "source": "World Bank WDI · CSV bulk download · Last Updated 2026-11-11 · fetched 2026-12-03",
   "thumbnail_hook": "TWO CANALS. ONE NEEDS RAIN.",
   "rank_year": 2024,
-  "note": "The Panama Canal lifts ships 26 metres with fresh water. The Suez Canal is a ditch at sea level."
+  "note": "The Panama Canal lifts ships 26 metres with fresh water. The Suez Canal is a ditch at sea level.",
+  "thumbnail_style": {
+   "layout": "canal",
+   "ground": "paper",
+   "accent": "#1F7A5A",
+   "title": [
+    "TWO CANALS.",
+    "ONE NEEDS RAIN."
+   ],
+   "accent_line": 0,
+   "lift": "26 m",
+   "note": "the stepped profile is the Panama Canal lifting a ship 26 m through six locks; the flat line is Suez, a cut at sea level",
+   "lift_size": 72
+  }
  },
  "notes": [
   "plates are declared, not file paths: globe lon/lat/r (Esri z5 mosaic), satellite center/z (Esri World_Imagery), no un-locked download",

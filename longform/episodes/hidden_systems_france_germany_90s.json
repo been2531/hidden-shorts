@@ -61,7 +61,29 @@
   "source": "World Bank WDI · CSV bulk download · Last Updated 2026-11-11 · fetched 2026-12-03",
   "thumbnail_hook": "URANIUM VS WEATHER.",
   "rank_year": 2024,
-  "note": "Two neighbours, the same economy in 1990, opposite bets on where electricity comes from."
+  "note": "Two neighbours, the same economy in 1990, opposite bets on where electricity comes from.",
+  "thumbnail_style": {
+   "layout": "bars",
+   "ground": "paper",
+   "accent": "#F5C542",
+   "title": [
+    "URANIUM",
+    "VS WEATHER."
+   ],
+   "accent_line": 1,
+   "bars": [
+    {
+     "v": 70,
+     "label": "70%"
+    },
+    {
+     "v": 0,
+     "label": "0%"
+    }
+   ],
+   "accent_bar": 0,
+   "note": "bars = share of electricity from nuclear: France 70% (film: '70% of its electricity, from one fuel'), Germany 0% since the last three reactors closed in April 2023"
+  }
  },
  "notes": [
   "plates are declared, not file paths: globe lon/lat/r (Esri z5 mosaic), satellite center/z (Esri World_Imagery), no un-locked download",

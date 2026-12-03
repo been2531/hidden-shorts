@@ -13,7 +13,7 @@ green over a failed film.  This module is the whole contract the workflow calls:
   out/<id>.en.srt         the English caption track, cut from the narration clock that was
                           already measured (engine.captions; no second transcription)
   out/<id>.sheet.jpg      9 cut stills in one 16:9 strip (what the eye checks)
-  out/<id>.thumbnail.png  the 1280x720 still taken from the opening cut (what YouTube shows)
+  out/<id>.thumbnail.png  the 1280x720 still (drawn from the spec, or the opening cut)
   out/<id>.plates.json    every plate, its hash key and whether it was a cache hit
   exit 0 only when every gate passed and every declared plate was produced.
 
@@ -171,7 +171,8 @@ def build(spec_path: Path, out_dir: Path, *, stage: str = "all", force_plates: b
         return report
     sheet = cut_sheet(qc.get("cuts") or [], out_dir / f"{ep_id}.sheet.jpg", spec.get("title", ""))
     report["sheet"] = str(sheet) if sheet else None
-    # the 1280x720 still YouTube gets: a frame of the opening cut, never a separate design
+    # the 1280x720 still YouTube gets: composed from the spec when it names a layout,
+    # else a frame of the opening cut - the film-frame path every old spec still takes
     try:
         plan_doc = res.get("plan")
         if isinstance(plan_doc, str) and Path(plan_doc).is_file():
@@ -180,7 +181,8 @@ def build(spec_path: Path, out_dir: Path, *, stage: str = "all", force_plates: b
             th = TH.build_for_run(deliver, plan_doc, out_dir / f"{ep_id}.thumbnail.png")
             report["thumbnail"] = th
             if not quiet:
-                print(f"  thumbnail {Path(th['path']).name}  t={th['at']}s  {TH.TW}x{TH.TH}")
+                where = f"t={th['at']}s" if "at" in th else f"{th.get('layout', 'designed')}"
+                print(f"  thumbnail {Path(th['path']).name}  {where}  {TH.TW}x{TH.TH}")
         else:
             report["thumbnail"] = None
             report["notes"].append("thumbnail: not written (no plan to time the opening cut on)")

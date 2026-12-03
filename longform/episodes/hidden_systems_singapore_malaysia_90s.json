@@ -61,7 +61,19 @@
   "source": "World Bank WDI · CSV bulk download · Last Updated 2026-11-11 · fetched 2026-12-03",
   "thumbnail_hook": "MALAYSIA THREW SINGAPORE OUT.",
   "rank_year": 2024,
-  "note": "A 700-square-kilometre island with no water, no land and no army, against the country that threw it out."
+  "note": "A 700-square-kilometre island with no water, no land and no army, against the country that threw it out.",
+  "thumbnail_style": {
+   "layout": "number",
+   "ground": "dark",
+   "accent": "#F5C542",
+   "title": [
+    "MALAYSIA THREW",
+    "SINGAPORE OUT."
+   ],
+   "accent_line": 1,
+   "value": "8×",
+   "note": "8x = Singapore GDP per person against Malaysia's (2024 GDP per person panel: '8x MALAYSIA')"
+  }
  },
  "notes": [
   "plates are declared, not file paths: globe lon/lat/r (Esri z5 mosaic), satellite center/z (Esri World_Imagery), no un-locked download",

@@ -61,7 +61,19 @@
   "source": "World Bank WDI · CSV bulk download · Last Updated 2026-11-11 · fetched 2026-12-03",
   "thumbnail_hook": "22× SMALLER. 4× THE CROP.",
   "rank_year": 2024,
-  "note": "560 square metres of Dutch farmland per person against 1,600 in Nigeria, and twice the grain per hectare."
+  "note": "560 square metres of Dutch farmland per person against 1,600 in Nigeria, and twice the grain per hectare.",
+  "thumbnail_style": {
+   "layout": "areas",
+   "ground": "dark",
+   "accent": "#1F7A5A",
+   "title": [
+    "22× SMALLER.",
+    "4× THE CROP."
+   ],
+   "accent_line": 0,
+   "ratio": 22,
+   "note": "squares are areas at 1:22 - the Netherlands 41,850 km2 against Nigeria 923,768 km2"
+  }
  },
  "notes": [
   "plates are declared, not file paths: globe lon/lat/r (Esri z5 mosaic), satellite center/z (Esri World_Imagery), no un-locked download",
