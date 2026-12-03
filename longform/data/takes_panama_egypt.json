@@ -1,0 +1,1588 @@
+{
+ "takes": [
+  {
+   "id": "v1",
+   "text": "Two countries cut a canal through a desert and charged the world to pass through it.",
+   "dur": 3.9349,
+   "words": [
+    {
+     "word": "Two",
+     "norm": "two",
+     "a": 0.0,
+     "b": 0.08318749999999997
+    },
+    {
+     "word": "countries",
+     "norm": "countries",
+     "a": 0.0962285,
+     "b": 0.5389365
+    },
+    {
+     "word": "cut",
+     "norm": "cut",
+     "a": 0.5519375,
+     "b": 0.7081875
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 0.7212284999999999,
+     "b": 0.7733115
+    },
+    {
+     "word": "canal",
+     "norm": "canal",
+     "a": 0.7863125000000001,
+     "b": 1.2290205000000003
+    },
+    {
+     "word": "through",
+     "norm": "through",
+     "a": 1.2420624999999998,
+     "b": 1.4243535
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 1.4373535,
+     "b": 1.5285195000000003
+    },
+    {
+     "word": "desert",
+     "norm": "desert",
+     "a": 1.5415204999999998,
+     "b": 1.9451865000000002
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.0363125,
+     "b": 2.1274785
+    },
+    {
+     "word": "charged",
+     "norm": "charged",
+     "a": 2.1404785,
+     "b": 2.5701864999999997
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.5831875,
+     "b": 2.6743535
+    },
+    {
+     "word": "world",
+     "norm": "world",
+     "a": 2.6873535,
+     "b": 3.0649785
+    },
+    {
+     "word": "to",
+     "norm": "to",
+     "a": 3.0779785,
+     "b": 3.1300615
+    },
+    {
+     "word": "pass",
+     "norm": "pass",
+     "a": 3.1431035,
+     "b": 3.5076865
+    },
+    {
+     "word": "through",
+     "norm": "through",
+     "a": 3.5206875,
+     "b": 3.7160205000000004
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 3.7290205000000003,
+     "b": 3.8592285
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 881
+    }
+   ]
+  },
+  {
+   "id": "v2",
+   "text": "Twenty twenty-four. Panama, nineteen thousand dollars a person. Egypt, three thousand three hundred, with twenty-five times the people.",
+   "dur": 7.9976,
+   "words": [
+    {
+     "word": "Twenty",
+     "norm": "twenty",
+     "a": 0.0,
+     "b": 0.17902016666666665
+    },
+    {
+     "word": "twenty-four",
+     "norm": "twentyfour",
+     "a": 0.1920621666666667,
+     "b": 0.8691451666666666
+    },
+    {
+     "word": "Panama",
+     "norm": "panama",
+     "a": 1.2488121666666667,
+     "b": 1.7436031666666665
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 2.160270166666667,
+     "b": 2.5899781666666666
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 2.6029791666666666,
+     "b": 3.0066451666666665
+    },
+    {
+     "word": "dollars",
+     "norm": "dollars",
+     "a": 3.019645166666667,
+     "b": 3.332145166666667
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 3.3581871666666667,
+     "b": 3.410270166666667
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 3.423312166666667,
+     "b": 3.853020166666667
+    },
+    {
+     "word": "Egypt",
+     "norm": "egypt",
+     "a": 4.230604166666667,
+     "b": 4.764479166666667
+    },
+    {
+     "word": "three",
+     "norm": "three",
+     "a": 4.881645166666667,
+     "b": 5.103020166666667
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 5.116020166666667,
+     "b": 5.558728166666667
+    },
+    {
+     "word": "three",
+     "norm": "three",
+     "a": 5.571729166666667,
+     "b": 5.727979166666667
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 5.741020166666667,
+     "b": 6.144686166666667
+    },
+    {
+     "word": "with",
+     "norm": "with",
+     "a": 6.405062166666667,
+     "b": 6.535270166666667
+    },
+    {
+     "word": "twenty-five",
+     "norm": "twentyfive",
+     "a": 6.548312166666666,
+     "b": 7.0821871666666665
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 7.095187166666666,
+     "b": 7.407687166666666
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 7.420687166666667,
+     "b": 7.498812166666667
+    },
+    {
+     "word": "people",
+     "norm": "people",
+     "a": 7.511854166666667,
+     "b": 7.915520166666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 3153
+    }
+   ]
+  },
+  {
+   "id": "v3",
+   "text": "Panama's canal lifts ships eighty-five feet, using fresh water from Gatun Lake, and only gravity.",
+   "dur": 5.8371,
+   "words": [
+    {
+     "word": "Panama's",
+     "norm": "panamas",
+     "a": 0.0,
+     "b": 0.4299996666666666
+    },
+    {
+     "word": "canal",
+     "norm": "canal",
+     "a": 0.4429996666666666,
+     "b": 0.8206246666666666
+    },
+    {
+     "word": "lifts",
+     "norm": "lifts",
+     "a": 0.8336246666666667,
+     "b": 1.0679996666666667
+    },
+    {
+     "word": "ships",
+     "norm": "ships",
+     "a": 1.0810416666666667,
+     "b": 1.4065826666666668
+    },
+    {
+     "word": "eighty-five",
+     "norm": "eightyfive",
+     "a": 1.4977076666666667,
+     "b": 2.0445826666666664
+    },
+    {
+     "word": "feet",
+     "norm": "feet",
+     "a": 2.0575826666666663,
+     "b": 2.3440406666666664
+    },
+    {
+     "word": "using",
+     "norm": "using",
+     "a": 2.7346666666666666,
+     "b": 2.9950826666666663
+    },
+    {
+     "word": "fresh",
+     "norm": "fresh",
+     "a": 3.0081246666666663,
+     "b": 3.3206246666666663
+    },
+    {
+     "word": "water",
+     "norm": "water",
+     "a": 3.3336246666666667,
+     "b": 3.698207666666667
+    },
+    {
+     "word": "from",
+     "norm": "from",
+     "a": 3.7112496666666663,
+     "b": 3.854499666666666
+    },
+    {
+     "word": "Gatun",
+     "norm": "gatun",
+     "a": 3.867499666666667,
+     "b": 4.284165666666667
+    },
+    {
+     "word": "Lake",
+     "norm": "lake",
+     "a": 4.297166666666667,
+     "b": 4.570624666666666
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 4.896124666666667,
+     "b": 5.000290666666667
+    },
+    {
+     "word": "only",
+     "norm": "only",
+     "a": 5.013332666666667,
+     "b": 5.2216656666666665
+    },
+    {
+     "word": "gravity",
+     "norm": "gravity",
+     "a": 5.234666666666667,
+     "b": 5.729457666666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 964
+    }
+   ]
+  },
+  {
+   "id": "v3b",
+   "text": "Panama City grew around the locks, not around the old colonial coast.",
+   "dur": 3.6884,
+   "words": [
+    {
+     "word": "Panama",
+     "norm": "panama",
+     "a": 0.0,
+     "b": 0.21914549999999994
+    },
+    {
+     "word": "City",
+     "norm": "city",
+     "a": 0.23214549999999995,
+     "b": 0.5316454999999999
+    },
+    {
+     "word": "grew",
+     "norm": "grew",
+     "a": 0.5446454999999999,
+     "b": 0.7139365
+    },
+    {
+     "word": "around",
+     "norm": "around",
+     "a": 0.7269375,
+     "b": 1.0133955000000001
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 1.0264375,
+     "b": 1.0915625
+    },
+    {
+     "word": "locks",
+     "norm": "locks",
+     "a": 1.1045625,
+     "b": 1.5993534999999999
+    },
+    {
+     "word": "not",
+     "norm": "not",
+     "a": 1.7295625000000001,
+     "b": 1.9509375000000004
+    },
+    {
+     "word": "around",
+     "norm": "around",
+     "a": 1.9639375000000003,
+     "b": 2.2373955000000003
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.2503955,
+     "b": 2.3415614999999996
+    },
+    {
+     "word": "old",
+     "norm": "old",
+     "a": 2.3545625000000006,
+     "b": 2.6019785
+    },
+    {
+     "word": "colonial",
+     "norm": "colonial",
+     "a": 2.6149785,
+     "b": 3.1228114999999996
+    },
+    {
+     "word": "coast",
+     "norm": "coast",
+     "a": 3.1358125000000006,
+     "b": 3.6045625000000006
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 832
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 54ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v4",
+   "text": "Egypt's canal needs no water at all. It is a ditch at sea level, with no locks and no lake.",
+   "dur": 5.5053,
+   "words": [
+    {
+     "word": "Egypt's",
+     "norm": "egypts",
+     "a": 0.0,
+     "b": 0.28833299999999995
+    },
+    {
+     "word": "canal",
+     "norm": "canal",
+     "a": 0.30137499999999995,
+     "b": 0.6789999999999999
+    },
+    {
+     "word": "needs",
+     "norm": "needs",
+     "a": 0.692,
+     "b": 0.939416
+    },
+    {
+     "word": "no",
+     "norm": "no",
+     "a": 0.9524159999999999,
+     "b": 1.199832
+    },
+    {
+     "word": "water",
+     "norm": "water",
+     "a": 1.212833,
+     "b": 1.551374
+    },
+    {
+     "word": "at",
+     "norm": "at",
+     "a": 1.564375,
+     "b": 1.668541
+    },
+    {
+     "word": "all",
+     "norm": "all",
+     "a": 1.681583,
+     "b": 1.941999
+    },
+    {
+     "word": "It",
+     "norm": "it",
+     "a": 2.321666,
+     "b": 2.503957
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 2.517,
+     "b": 2.6081659999999998
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 2.621166,
+     "b": 2.699291
+    },
+    {
+     "word": "ditch",
+     "norm": "ditch",
+     "a": 2.712291,
+     "b": 2.920624
+    },
+    {
+     "word": "at",
+     "norm": "at",
+     "a": 2.933666,
+     "b": 3.024832
+    },
+    {
+     "word": "sea",
+     "norm": "sea",
+     "a": 3.037833,
+     "b": 3.259208
+    },
+    {
+     "word": "level",
+     "norm": "level",
+     "a": 3.272208,
+     "b": 3.597749
+    },
+    {
+     "word": "with",
+     "norm": "with",
+     "a": 3.8190829999999996,
+     "b": 3.9623329999999997
+    },
+    {
+     "word": "no",
+     "norm": "no",
+     "a": 3.9753329999999996,
+     "b": 4.170665999999999
+    },
+    {
+     "word": "locks",
+     "norm": "locks",
+     "a": 4.1836660000000006,
+     "b": 4.691499
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 4.7044999999999995,
+     "b": 4.8086660000000006
+    },
+    {
+     "word": "no",
+     "norm": "no",
+     "a": 4.8216660000000005,
+     "b": 5.016999
+    },
+    {
+     "word": "lake",
+     "norm": "lake",
+     "a": 5.029999999999999,
+     "b": 5.420624999999999
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 2151
+    }
+   ]
+  },
+  {
+   "id": "v5",
+   "text": "Panama gets almost three thousand millimetres of rain a year, and stores it in a lake.",
+   "dur": 4.6768,
+   "words": [
+    {
+     "word": "Panama",
+     "norm": "panama",
+     "a": 0.0,
+     "b": 0.2475208333333333
+    },
+    {
+     "word": "gets",
+     "norm": "gets",
+     "a": 0.2605208333333333,
+     "b": 0.45585383333333335
+    },
+    {
+     "word": "almost",
+     "norm": "almost",
+     "a": 0.46885383333333325,
+     "b": 0.8985618333333332
+    },
+    {
+     "word": "three",
+     "norm": "three",
+     "a": 0.9115618333333333,
+     "b": 1.1719778333333333
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 1.1850208333333332,
+     "b": 1.640770833333333
+    },
+    {
+     "word": "millimetres",
+     "norm": "millimetres",
+     "a": 1.6537708333333332,
+     "b": 2.2136868333333335
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 2.2266868333333334,
+     "b": 2.3568948333333335
+    },
+    {
+     "word": "rain",
+     "norm": "rain",
+     "a": 2.3698958333333335,
+     "b": 2.6173118333333334
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 2.6303118333333333,
+     "b": 2.6693948333333335
+    },
+    {
+     "word": "year",
+     "norm": "year",
+     "a": 2.6823958333333335,
+     "b": 3.0860618333333334
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 3.4115618333333333,
+     "b": 3.4896868333333333
+    },
+    {
+     "word": "stores",
+     "norm": "stores",
+     "a": 3.5027288333333333,
+     "b": 3.893353833333333
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 3.9063538333333336,
+     "b": 3.997519833333334
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 4.010520833333333,
+     "b": 4.088645833333333
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 4.101686833333333,
+     "b": 4.166811833333333
+    },
+    {
+     "word": "lake",
+     "norm": "lake",
+     "a": 4.179811833333333,
+     "b": 4.596477833333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1294
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 54ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v6",
+   "text": "Egypt gets eighteen millimetres.",
+   "dur": 1.8464,
+   "words": [
+    {
+     "word": "Egypt",
+     "norm": "egypt",
+     "a": 0.0,
+     "b": 0.29616666666666663
+    },
+    {
+     "word": "gets",
+     "norm": "gets",
+     "a": 0.30916666666666665,
+     "b": 0.4914576666666666
+    },
+    {
+     "word": "eighteen",
+     "norm": "eighteen",
+     "a": 0.5826246666666666,
+     "b": 1.0383746666666667
+    },
+    {
+     "word": "millimetres",
+     "norm": "millimetres",
+     "a": 1.0513746666666668,
+     "b": 1.754499666666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 803
+    }
+   ]
+  },
+  {
+   "id": "v7",
+   "text": "Panama's trade is twice its economy. Egypt's trade is forty percent of its.",
+   "dur": 4.7327,
+   "words": [
+    {
+     "word": "Panama's",
+     "norm": "panamas",
+     "a": 0.0,
+     "b": 0.4445833333333333
+    },
+    {
+     "word": "trade",
+     "norm": "trade",
+     "a": 0.45762433333333324,
+     "b": 0.8222073333333333
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.8352083333333333,
+     "b": 0.9393743333333333
+    },
+    {
+     "word": "twice",
+     "norm": "twice",
+     "a": 0.9524163333333333,
+     "b": 1.3560823333333334
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 1.3690833333333332,
+     "b": 1.499291333333333
+    },
+    {
+     "word": "economy",
+     "norm": "economy",
+     "a": 1.5122913333333332,
+     "b": 2.0722073333333335
+    },
+    {
+     "word": "Egypt's",
+     "norm": "egypts",
+     "a": 2.4518743333333335,
+     "b": 2.9206243333333335
+    },
+    {
+     "word": "trade",
+     "norm": "trade",
+     "a": 2.9336663333333335,
+     "b": 3.2982493333333336
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 3.3242913333333335,
+     "b": 3.4675413333333336
+    },
+    {
+     "word": "forty",
+     "norm": "forty",
+     "a": 3.4805413333333335,
+     "b": 3.871166333333334
+    },
+    {
+     "word": "percent",
+     "norm": "percent",
+     "a": 3.884166333333334,
+     "b": 4.261791333333334
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 4.274791333333334,
+     "b": 4.352916333333334
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 4.365958333333333,
+     "b": 4.652416333333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 841
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 24ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v7b",
+   "text": "Suez carries twelve percent of world trade. Panama carries three.",
+   "dur": 3.9758,
+   "words": [
+    {
+     "word": "Suez",
+     "norm": "suez",
+     "a": 0.0,
+     "b": 0.38975
+    },
+    {
+     "word": "carries",
+     "norm": "carries",
+     "a": 0.40279099999999995,
+     "b": 0.806457
+    },
+    {
+     "word": "twelve",
+     "norm": "twelve",
+     "a": 0.819458,
+     "b": 1.118958
+    },
+    {
+     "word": "percent",
+     "norm": "percent",
+     "a": 1.131958,
+     "b": 1.509583
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 1.522583,
+     "b": 1.600708
+    },
+    {
+     "word": "world",
+     "norm": "world",
+     "a": 1.613708,
+     "b": 1.9132079999999998
+    },
+    {
+     "word": "trade",
+     "norm": "trade",
+     "a": 1.9262080000000001,
+     "b": 2.3428740000000006
+    },
+    {
+     "word": "Panama",
+     "norm": "panama",
+     "a": 2.722583,
+     "b": 3.1522910000000004
+    },
+    {
+     "word": "carries",
+     "norm": "carries",
+     "a": 3.1652910000000003,
+     "b": 3.568957
+    },
+    {
+     "word": "three",
+     "norm": "three",
+     "a": 3.581958,
+     "b": 3.8684160000000003
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 854
+    }
+   ]
+  },
+  {
+   "id": "v8",
+   "text": "Egypt's canal moves four times the cargo. Panama's people are five times richer.",
+   "dur": 4.9327,
+   "words": [
+    {
+     "word": "Egypt's",
+     "norm": "egypts",
+     "a": 0.0,
+     "b": 0.26752049999999994
+    },
+    {
+     "word": "canal",
+     "norm": "canal",
+     "a": 0.28052049999999995,
+     "b": 0.6451034999999999
+    },
+    {
+     "word": "moves",
+     "norm": "moves",
+     "a": 0.6581454999999999,
+     "b": 0.9576454999999999
+    },
+    {
+     "word": "four",
+     "norm": "four",
+     "a": 0.9706455,
+     "b": 1.1920205
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 1.2050205,
+     "b": 1.5566035
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 1.5696035,
+     "b": 1.6607695
+    },
+    {
+     "word": "cargo",
+     "norm": "cargo",
+     "a": 1.6737705,
+     "b": 2.1816035
+    },
+    {
+     "word": "Panama's",
+     "norm": "panamas",
+     "a": 2.5612705,
+     "b": 3.1732705
+    },
+    {
+     "word": "people",
+     "norm": "people",
+     "a": 3.1862705,
+     "b": 3.5508535
+    },
+    {
+     "word": "are",
+     "norm": "are",
+     "a": 3.5638535,
+     "b": 3.6550195
+    },
+    {
+     "word": "five",
+     "norm": "five",
+     "a": 3.6680205,
+     "b": 4.058645500000001
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 4.0716874999999995,
+     "b": 4.423270499999999
+    },
+    {
+     "word": "richer",
+     "norm": "richer",
+     "a": 4.436270499999999,
+     "b": 4.8529365
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 924
+    }
+   ]
+  },
+  {
+   "id": "v9",
+   "text": "Panama is a canal with a country attached. Egypt is a country with a canal.",
+   "dur": 4.1959,
+   "words": [
+    {
+     "word": "Panama",
+     "norm": "panama",
+     "a": 0.0,
+     "b": 0.2291663333333333
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.24216633333333332,
+     "b": 0.3723743333333333
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 0.3854163333333333,
+     "b": 0.4505413333333333
+    },
+    {
+     "word": "canal",
+     "norm": "canal",
+     "a": 0.4635413333333333,
+     "b": 0.9062493333333332
+    },
+    {
+     "word": "with",
+     "norm": "with",
+     "a": 0.9192493333333334,
+     "b": 1.0364573333333333
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 1.0494583333333334,
+     "b": 1.1015413333333335
+    },
+    {
+     "word": "country",
+     "norm": "country",
+     "a": 1.1145833333333333,
+     "b": 1.4791663333333331
+    },
+    {
+     "word": "attached",
+     "norm": "attached",
+     "a": 1.4921663333333333,
+     "b": 2.0390413333333335
+    },
+    {
+     "word": "Egypt",
+     "norm": "egypt",
+     "a": 2.4187493333333334,
+     "b": 2.8354153333333336
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 2.848416333333333,
+     "b": 2.9525823333333334
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 2.9656243333333334,
+     "b": 3.0437493333333334
+    },
+    {
+     "word": "country",
+     "norm": "country",
+     "a": 3.0567493333333333,
+     "b": 3.4213323333333334
+    },
+    {
+     "word": "with",
+     "norm": "with",
+     "a": 3.4343743333333334,
+     "b": 3.5906243333333334
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 3.6036243333333333,
+     "b": 3.6427073333333335
+    },
+    {
+     "word": "canal",
+     "norm": "canal",
+     "a": 3.655708333333333,
+     "b": 4.111458333333334
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 907
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 44ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v10",
+   "text": "In nineteen sixty, both were poor, and both already had the shortcut.",
+   "dur": 4.3002,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.06595833333333329
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 0.0789583333333333,
+     "b": 0.5607493333333333
+    },
+    {
+     "word": "sixty",
+     "norm": "sixty",
+     "a": 0.5737493333333332,
+     "b": 1.1466653333333334
+    },
+    {
+     "word": "both",
+     "norm": "both",
+     "a": 1.4331243333333334,
+     "b": 1.6674993333333334
+    },
+    {
+     "word": "were",
+     "norm": "were",
+     "a": 1.6805413333333334,
+     "b": 1.7977493333333334
+    },
+    {
+     "word": "poor",
+     "norm": "poor",
+     "a": 1.8107493333333333,
+     "b": 2.2534573333333334
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.6049993333333332,
+     "b": 2.6701243333333333
+    },
+    {
+     "word": "both",
+     "norm": "both",
+     "a": 2.6831243333333332,
+     "b": 2.9695823333333333
+    },
+    {
+     "word": "already",
+     "norm": "already",
+     "a": 2.9826243333333333,
+     "b": 3.3211653333333335
+    },
+    {
+     "word": "had",
+     "norm": "had",
+     "a": 3.3341663333333336,
+     "b": 3.5424993333333337
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 3.555541333333333,
+     "b": 3.5946243333333334
+    },
+    {
+     "word": "shortcut",
+     "norm": "shortcut",
+     "a": 3.6076243333333333,
+     "b": 4.219624333333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 819
+    }
+   ]
+  },
+  {
+   "id": "v11",
+   "text": "Panama built banks and a registry around the canal. Egypt built a city of a million at each end.",
+   "dur": 5.2509,
+   "words": [
+    {
+     "word": "Panama",
+     "norm": "panama",
+     "a": 0.0,
+     "b": 0.2521454999999999
+    },
+    {
+     "word": "built",
+     "norm": "built",
+     "a": 0.2651874999999999,
+     "b": 0.5126034999999999
+    },
+    {
+     "word": "banks",
+     "norm": "banks",
+     "a": 0.5256034999999999,
+     "b": 0.9292695
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 0.9422705,
+     "b": 1.0724785
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 1.0854785,
+     "b": 1.1245615
+    },
+    {
+     "word": "registry",
+     "norm": "registry",
+     "a": 1.1375625,
+     "b": 1.6583955000000001
+    },
+    {
+     "word": "around",
+     "norm": "around",
+     "a": 1.6844375,
+     "b": 2.0360205000000002
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.0490205,
+     "b": 2.1141455000000002
+    },
+    {
+     "word": "canal",
+     "norm": "canal",
+     "a": 2.1271455,
+     "b": 2.5438115000000003
+    },
+    {
+     "word": "Egypt",
+     "norm": "egypt",
+     "a": 2.9235205000000004,
+     "b": 3.3922705000000004
+    },
+    {
+     "word": "built",
+     "norm": "built",
+     "a": 3.4052705000000003,
+     "b": 3.6006035
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 3.6136035,
+     "b": 3.6656865000000005
+    },
+    {
+     "word": "city",
+     "norm": "city",
+     "a": 3.6787285,
+     "b": 4.0303115
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 4.0433125,
+     "b": 4.1084375
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 4.1214375,
+     "b": 4.1865625
+    },
+    {
+     "word": "million",
+     "norm": "million",
+     "a": 4.1995625,
+     "b": 4.6162285
+    },
+    {
+     "word": "at",
+     "norm": "at",
+     "a": 4.6292285,
+     "b": 4.7203945
+    },
+    {
+     "word": "each",
+     "norm": "each",
+     "a": 4.7333955,
+     "b": 4.9156865000000005
+    },
+    {
+     "word": "end",
+     "norm": "end",
+     "a": 4.9287285,
+     "b": 5.1761445
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1613
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 34ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v12",
+   "text": "Panama's income multiplied by forty. Egypt's, by twenty-one.",
+   "dur": 4.0365,
+   "words": [
+    {
+     "word": "Panama's",
+     "norm": "panamas",
+     "a": 0.0,
+     "b": 0.41654099999999994
+    },
+    {
+     "word": "income",
+     "norm": "income",
+     "a": 0.44258299999999995,
+     "b": 0.8722909999999999
+    },
+    {
+     "word": "multiplied",
+     "norm": "multiplied",
+     "a": 0.885291,
+     "b": 1.471249
+    },
+    {
+     "word": "by",
+     "norm": "by",
+     "a": 1.48425,
+     "b": 1.6405
+    },
+    {
+     "word": "forty",
+     "norm": "forty",
+     "a": 1.653541,
+     "b": 2.0962490000000003
+    },
+    {
+     "word": "Egypt's",
+     "norm": "egypts",
+     "a": 2.475916,
+     "b": 3.087916
+    },
+    {
+     "word": "by",
+     "norm": "by",
+     "a": 3.2181249999999997,
+     "b": 3.361375
+    },
+    {
+     "word": "twenty-one",
+     "norm": "twentyone",
+     "a": 3.3743749999999997,
+     "b": 3.934291
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 818
+    }
+   ]
+  },
+  {
+   "id": "v13",
+   "text": "Geography gave both a shortcut. One built a business.",
+   "dur": 3.362,
+   "words": [
+    {
+     "word": "Geography",
+     "norm": "geography",
+     "a": 0.0,
+     "b": 0.5693118333333334
+    },
+    {
+     "word": "gave",
+     "norm": "gave",
+     "a": 0.5823538333333333,
+     "b": 0.8427698333333333
+    },
+    {
+     "word": "both",
+     "norm": "both",
+     "a": 0.8557708333333334,
+     "b": 1.0641038333333335
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 1.0771458333333332,
+     "b": 1.1162288333333332
+    },
+    {
+     "word": "shortcut",
+     "norm": "shortcut",
+     "a": 1.1292288333333333,
+     "b": 1.7412288333333332
+    },
+    {
+     "word": "One",
+     "norm": "one",
+     "a": 2.1208958333333334,
+     "b": 2.4203958333333335
+    },
+    {
+     "word": "built",
+     "norm": "built",
+     "a": 2.4333958333333334,
+     "b": 2.6547708333333335
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 2.6677708333333334,
+     "b": 2.7068538333333336
+    },
+    {
+     "word": "business",
+     "norm": "business",
+     "a": 2.7198538333333335,
+     "b": 3.2927698333333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 944
+    }
+   ]
+  },
+  {
+   "id": "v14",
+   "text": "The other built a budget line it cannot live without.",
+   "dur": 2.636,
+   "words": [
+    {
+     "word": "The",
+     "norm": "the",
+     "a": 0.0,
+     "b": 0.041603833333333284
+    },
+    {
+     "word": "other",
+     "norm": "other",
+     "a": 0.05464583333333334,
+     "b": 0.2760208333333334
+    },
+    {
+     "word": "built",
+     "norm": "built",
+     "a": 0.2890208333333333,
+     "b": 0.47131183333333326
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 0.4843118333333333,
+     "b": 0.5233948333333333
+    },
+    {
+     "word": "budget",
+     "norm": "budget",
+     "a": 0.5363958333333333,
+     "b": 0.9270208333333334
+    },
+    {
+     "word": "line",
+     "norm": "line",
+     "a": 0.9400618333333333,
+     "b": 1.2395618333333334
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 1.2525618333333333,
+     "b": 1.3827698333333334
+    },
+    {
+     "word": "cannot",
+     "norm": "cannot",
+     "a": 1.3957708333333334,
+     "b": 1.8515208333333335
+    },
+    {
+     "word": "live",
+     "norm": "live",
+     "a": 1.8645208333333334,
+     "b": 2.0858958333333337
+    },
+    {
+     "word": "without",
+     "norm": "without",
+     "a": 2.0988958333333336,
+     "b": 2.5546458333333337
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 724
+    }
+   ]
+  },
+  {
+   "id": "v15",
+   "text": "Same shortcut. Different water.",
+   "dur": 1.975,
+   "words": [
+    {
+     "word": "Same",
+     "norm": "same",
+     "a": 0.0,
+     "b": 0.16864516666666673
+    },
+    {
+     "word": "shortcut",
+     "norm": "shortcut",
+     "a": 0.1816451666666667,
+     "b": 0.7155201666666666
+    },
+    {
+     "word": "Different",
+     "norm": "different",
+     "a": 1.0951871666666666,
+     "b": 1.4858121666666666
+    },
+    {
+     "word": "water",
+     "norm": "water",
+     "a": 1.4988541666666666,
+     "b": 1.9025201666666665
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 773
+    }
+   ]
+  }
+ ],
+ "voice": "en-US-AndrewNeural",
+ "rate": "-4%",
+ "measured_at": "2026-12-03"
+}

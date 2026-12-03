@@ -1,0 +1,1954 @@
+{
+ "id": "hidden_systems_ireland_greece_90s",
+ "title": "Both Went Bankrupt in 2010. Ireland's Income Is Now 4.6× Greece's",
+ "duration": 87.35,
+ "fps": 30,
+ "timing": {
+  "pre": 1.2,
+  "lead": 0.1,
+  "breath": 0.55,
+  "chapter": 0.78,
+  "takes": "data/takes_ireland_greece.json",
+  "tail": 1.16
+ },
+ "audio": {
+  "mode": "synth",
+  "voice": {
+   "engine": "edge-tts",
+   "voice": "en-US-AndrewNeural",
+   "rate": "-4%",
+   "pitch": "+0Hz",
+   "timeout": 45,
+   "chain": [
+    "edge",
+    "cache"
+   ],
+   "cache_dir": "build/cache/voices/andrew-neural"
+  }
+ },
+ "encoder": {
+  "crf": 19,
+  "maxrate": "8M",
+  "bufsize": "16M",
+  "preset": "medium",
+  "keyint": 60,
+  "faststart": true,
+  "audio_bitrate": "192k"
+ },
+ "style": {
+  "grain": {
+   "sigma": 1.9,
+   "tiles": 8
+  },
+  "fades": {
+   "in": 1.0,
+   "out": 0.9
+  }
+ },
+ "voice": {
+  "engine": "edge-tts",
+  "voice": "en-US-AndrewNeural",
+  "rate": "-4%",
+  "pitch": "+0Hz",
+  "timeout": 45,
+  "chain": [
+   "edge",
+   "cache"
+  ],
+  "cache_dir": "build/cache/voices/andrew-neural"
+ },
+ "data": {
+  "source": "World Bank WDI · CSV bulk download · Last Updated 2026-11-11 · fetched 2026-12-03",
+  "thumbnail_hook": "SAME CRASH. 4.6× RICHER.",
+  "rank_year": 2024,
+  "note": "One crash, two exits — and a GDP number that stopped describing the country it belongs to."
+ },
+ "notes": [
+  "plates are declared, not file paths: globe lon/lat/r (Esri z5 mosaic), satellite center/z (Esri World_Imagery), no un-locked download",
+  "globe plates are built at zoom 5: the 2-core render box cannot hold the z6 mosaic of a 3840x2160 plate, and the plate is blurred 5 px either way",
+  "one episode per spec: the engine knows no country, every figure comes from the WDI extract in data/",
+  "narration takes were measured with edge-tts (en-US-AndrewNeural, -4%) and the cuts are laid on those measured takes"
+ ],
+ "scenes": [
+  {
+   "scene": "open",
+   "template": "opening_footage",
+   "lines": [
+    "v1"
+   ],
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "ireland_greece_open",
+     "center": [
+      -6.2603,
+      53.3498
+     ],
+     "z": 13,
+     "angle": -18,
+     "tone": {
+      "sat": 0.42,
+      "gamma": 1.1,
+      "gain": 0.86,
+      "floor": 0.06,
+      "vignette": 0.62,
+      "edge": 0.28,
+      "sharpen": 0.32,
+      "clahe": 0.6
+     },
+     "margin": 1.55
+    },
+    "camera": {
+     "z": [
+      1.05,
+      1.17
+     ],
+     "cx": [
+      0.5,
+      0.54
+     ],
+     "cy": [
+      0.6,
+      0.55
+     ]
+    },
+    "eyebrow": "DUBLIN · 2024",
+    "display": "Dublin",
+    "sub": "112,895 dollars a person. Ask who earned it.",
+    "credit": "© ESRI WORLD IMAGERY · © OPENSTREETMAP CONTRIBUTORS",
+    "scrim": {
+     "vignette_radius": 1250,
+     "vignette_strength": 0.28,
+     "bottom": [
+      520,
+      0.76,
+      1.35
+     ],
+     "boxes": [
+      [
+       [
+        0,
+        0,
+        1920,
+        470
+       ],
+       0.7,
+       140
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "scene": "rank",
+   "template": "globe_ranking",
+   "lines": [
+    "v2"
+   ],
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "ireland_greece_rank",
+     "center": [
+      -3.0,
+      53.0
+     ],
+     "z": 5,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.64,
+      "floor": 0.12,
+      "vignette": 0.25,
+      "edge": 0.0,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.02,
+      1.3
+     ],
+     "cx": [
+      0.5,
+      0.44
+     ],
+     "cy": [
+      0.5,
+      0.54
+     ]
+    },
+    "title": "2024 GDP per person (USD)",
+    "rows": [
+     {
+      "name": "Ireland",
+      "value": 112895
+     },
+     {
+      "name": "Netherlands",
+      "value": 67465
+     },
+     {
+      "name": "Germany",
+      "value": 56104
+     },
+     {
+      "name": "Italy",
+      "value": 40430
+     },
+     {
+      "name": "Spain",
+      "value": 35327
+     },
+     {
+      "name": "Portugal",
+      "value": 29328
+     },
+     {
+      "name": "Greece",
+      "value": 24626
+     }
+    ],
+    "highlight": 0,
+    "note": "4.6× GREECE",
+    "note_t": 3.3,
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · SL.UEM.TOTL.ZS",
+    "scrim": {
+     "vignette_radius": 1400,
+     "vignette_strength": 0.24,
+     "boxes": [
+      [
+       [
+        330,
+        120,
+        1920,
+        890
+       ],
+       0.54,
+       300
+      ],
+      [
+       [
+        0,
+        840,
+        1920,
+        1080
+       ],
+       0.66,
+       60
+      ]
+     ],
+     "bands": [
+      [
+       1360,
+       1920,
+       0.5,
+       100
+      ]
+     ]
+    },
+    "bracket": {
+     "a": 0,
+     "b": 6,
+     "t0": 4.0,
+     "dur": 1.8,
+     "label": "4.6×",
+     "x": 470
+    }
+   }
+  },
+  {
+   "scene": "region",
+   "template": "satellite_city",
+   "lines": [
+    "v3"
+   ],
+   "params": {
+    "variant": "region",
+    "background": {
+     "mode": "satellite",
+     "name": "ireland_greece_region",
+     "center": [
+      -6.6,
+      53.6
+     ],
+     "z": 6,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.56,
+      "floor": 0.02,
+      "vignette": 0.7,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.34,
+      1.04
+     ],
+     "cx": [
+      0.53,
+      0.5
+     ],
+     "cy": [
+      0.5,
+      0.53
+     ]
+    },
+    "labels": [
+     {
+      "text": "IRELAND",
+      "lon": -8.4,
+      "lat": 53.1,
+      "size": 24,
+      "color": [
+       214,
+       226,
+       240
+      ],
+      "t": 0.3
+     }
+    ],
+    "eyebrow": "THE CELTIC TIGER",
+    "display": "Ireland",
+    "sub": "A small, open, low-tax island.",
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · SL.UEM.TOTL.ZS",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.34,
+     "bottom": [
+      320,
+      0.56,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        40,
+        690,
+        900,
+        1000
+       ],
+       0.42,
+       110
+      ],
+      [
+       [
+        30,
+        60,
+        760,
+        300
+       ],
+       0.4,
+       110
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "scene": "city",
+   "template": "satellite_city",
+   "lines": [
+    "v3b"
+   ],
+   "params": {
+    "variant": "city",
+    "background": {
+     "mode": "satellite",
+     "name": "ireland_greece_city",
+     "center": [
+      -6.2603,
+      53.3498
+     ],
+     "z": 14,
+     "angle": -20,
+     "tone": {
+      "sat": 0.42,
+      "gamma": 1.1,
+      "gain": 0.86,
+      "floor": 0.06,
+      "vignette": 0.62,
+      "edge": 0.28,
+      "sharpen": 0.32,
+      "clahe": 0.6
+     },
+     "margin": 1.55
+    },
+    "camera": {
+     "z": [
+      1.08,
+      1.2
+     ],
+     "cx": [
+      0.5,
+      0.48
+     ],
+     "cy": [
+      0.52,
+      0.49
+     ]
+    },
+    "roads": {
+     "bbox": [
+      53.28,
+      -6.36,
+      53.42,
+      -6.14
+     ],
+     "classes": [
+      "motorway",
+      "trunk"
+     ],
+     "t0": 0.35,
+     "dur": 2.6,
+     "core": 5.0,
+     "glow": 2.6
+    },
+    "pins": [
+     {
+      "lon": -6.2603,
+      "lat": 53.3498,
+      "role": "gold"
+     },
+     {
+      "lon": -6.2478,
+      "lat": 53.3441,
+      "role": "gold"
+     },
+     {
+      "lon": -6.275,
+      "lat": 53.339,
+      "role": "dim"
+     },
+     {
+      "lon": -6.23,
+      "lat": 53.355,
+      "role": "gold"
+     },
+     {
+      "lon": -6.29,
+      "lat": 53.348,
+      "role": "dim"
+     },
+     {
+      "lon": -6.215,
+      "lat": 53.342,
+      "role": "gold"
+     },
+     {
+      "lon": -6.26,
+      "lat": 53.33,
+      "role": "dim"
+     }
+    ],
+    "pin_t0": 0.9,
+    "pin_stagger": 0.42,
+    "callout": {
+     "pin": 0,
+     "text": "DOCKLANDS",
+     "dx": 56,
+     "dy": -46
+    },
+    "heads": [
+     {
+      "text": "DUBLIN",
+      "x": 96,
+      "y": 132,
+      "size": 27,
+      "color": [
+       226,
+       231,
+       238
+      ],
+      "tag": "eyebrow"
+     },
+     {
+      "text": "THE DOCKS THAT HOLD THE PATENTS",
+      "x": 94,
+      "y": 214,
+      "size": 52,
+      "tag": "title"
+     }
+    ],
+    "display": "Dublin",
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · SL.UEM.TOTL.ZS",
+    "credit": "© ESRI WORLD IMAGERY · © OPENSTREETMAP CONTRIBUTORS",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.24,
+     "bottom": [
+      320,
+      0.58,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        60,
+        70,
+        800,
+        260
+       ],
+       0.45,
+       90
+      ]
+     ],
+     "radials": [
+      [
+       110,
+       40,
+       1050,
+       0.62
+      ]
+     ],
+     "bands": [
+      [
+       0,
+       240,
+       0.1,
+       140
+      ]
+     ]
+    },
+    "headplate": {
+     "box": [
+      56,
+      96,
+      800,
+      252
+     ],
+     "strength": 0.42,
+     "feather": 36
+    },
+    "sub": "European headquarters of companies with few employees."
+   }
+  },
+  {
+   "scene": "region2",
+   "template": "satellite_city",
+   "lines": [
+    "v4"
+   ],
+   "params": {
+    "variant": "region",
+    "background": {
+     "mode": "satellite",
+     "name": "ireland_greece_region2",
+     "center": [
+      23.73,
+      37.98
+     ],
+     "z": 8,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.56,
+      "floor": 0.02,
+      "vignette": 0.7,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.2,
+      1.04
+     ],
+     "cx": [
+      0.5,
+      0.5
+     ],
+     "cy": [
+      0.48,
+      0.51
+     ]
+    },
+    "pins": [
+     {
+      "lon": 23.7275,
+      "lat": 37.9838,
+      "role": "gold"
+     },
+     {
+      "lon": 23.63,
+      "lat": 37.94,
+      "role": "dim"
+     },
+     {
+      "lon": 23.8,
+      "lat": 38.03,
+      "role": "dim"
+     },
+     {
+      "lon": 23.65,
+      "lat": 38.05,
+      "role": "dim"
+     }
+    ],
+    "pin_t0": 0.55,
+    "pin_stagger": 0.34,
+    "eyebrow": "GREECE · 2012",
+    "heads": [
+     {
+      "text": "25% UNEMPLOYED",
+      "x": 98,
+      "y": 250,
+      "size": 25,
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "tag": "label"
+     }
+    ],
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · SL.UEM.TOTL.ZS",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.28,
+     "bottom": [
+      340,
+      0.62,
+      1.2
+     ]
+    },
+    "headplate": {
+     "box": [
+      40,
+      80,
+      1000,
+      296
+     ],
+     "strength": 0.5,
+     "feather": 44
+    },
+    "display": "Athens",
+    "sub": "A third of the country lives in this basin."
+   }
+  },
+  {
+   "scene": "metric",
+   "template": "satellite_metric_card",
+   "lines": [
+    "v5",
+    "v6"
+   ],
+   "cues": {},
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "ireland_greece_metric",
+     "center": [
+      8.0,
+      48.0
+     ],
+     "z": 5,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.56,
+      "floor": 0.02,
+      "vignette": 0.7,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.0,
+      1.42
+     ],
+     "cx": [
+      0.5,
+      0.8
+     ],
+     "cy": [
+      0.35,
+      0.55
+     ]
+    },
+    "eyebrow": "UNEMPLOYMENT · % · 2024",
+    "rows": [
+     {
+      "label": "IRELAND",
+      "value": 4,
+      "frac": 0.4,
+      "color": "gold",
+      "y": 306,
+      "t": 0.35,
+      "count": 1.2,
+      "fmt": "int"
+     },
+     {
+      "label": "GREECE",
+      "value": 10,
+      "frac": 1.0,
+      "color": "white",
+      "y": 606,
+      "t": 1.4500000000000002,
+      "count": 1.6,
+      "fmt": "int"
+     }
+    ],
+    "badge": {
+     "value": 2.3,
+     "count": true,
+     "note": "TIMES IRELAND",
+     "y": 934,
+     "t": 4.6,
+     "dur": 1.2
+    },
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · SL.UEM.TOTL.ZS",
+    "scrim": {
+     "vignette_radius": 1200,
+     "vignette_strength": 0.3,
+     "bottom": [
+      350,
+      0.56,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        60,
+        100,
+        1880,
+        900
+       ],
+       0.74,
+       180
+      ],
+      [
+       [
+        0,
+        50,
+        1920,
+        250
+       ],
+       0.66,
+       70
+      ]
+     ]
+    },
+    "veil": {
+     "n": 260,
+     "len": 104,
+     "speed": 240,
+     "alpha": 0.16,
+     "drift": 32
+    },
+    "bar": {
+     "x0": 96,
+     "x1": 1430
+    }
+   }
+  },
+  {
+   "scene": "chart",
+   "template": "globe_dual_chart",
+   "lines": [
+    "v7",
+    "v7b",
+    "v8",
+    "v9"
+   ],
+   "cues": {
+    "lower": "v7",
+    "upper": "v8"
+   },
+   "params": {
+    "background": {
+     "mode": "globe",
+     "lon": 8.0,
+     "lat": 50.0,
+     "r": 2750.0,
+     "zoom": 5,
+     "blur": 5.0,
+     "grade": {
+      "gain": 0.76,
+      "gamma": 1.18,
+      "sat": 0.68
+     }
+    },
+    "camera": {
+     "z": [
+      1.03,
+      1.28
+     ],
+     "cx": [
+      0.46,
+      0.58
+     ],
+     "cy": [
+      0.52,
+      0.44
+     ]
+    },
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · SL.UEM.TOTL.ZS",
+    "panels": [
+     {
+      "cue": "v7",
+      "box": [
+       400,
+       660,
+       1330,
+       880
+      ],
+      "ticks": [
+       0,
+       10000,
+       20000,
+       30000
+      ],
+      "vmax": 32000,
+      "fmt": "percent",
+      "years": [
+       1991,
+       2024
+      ],
+      "title_xy": [
+       520,
+       560
+      ],
+      "grow": 8.8,
+      "title": [
+       {
+        "text": "Unemployment",
+        "color": "orange"
+       }
+      ],
+      "subtitle": "WORLD BANK · % OF LABOUR FORCE · GREECE VS IRELAND",
+      "series": [
+       {
+        "name": "GRC",
+        "years": [
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         7.6,
+         8.9,
+         10.2,
+         9.8,
+         10.1,
+         10.4,
+         10.5,
+         12.2,
+         12.1,
+         11.3,
+         10.8,
+         10.3,
+         9.8,
+         10.6,
+         10.1,
+         8.9,
+         8.4,
+         7.7,
+         9.5,
+         12.7,
+         18.0,
+         24.7,
+         27.7,
+         26.7,
+         25.0,
+         23.5,
+         21.4,
+         19.2,
+         17.0,
+         15.9,
+         14.7,
+         12.4,
+         11.0,
+         10.0
+        ],
+        "color": [
+         238,
+         128,
+         52
+        ],
+        "width": 9.0
+       },
+       {
+        "name": "IRL",
+        "years": [
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         15.8,
+         15.0,
+         15.6,
+         14.5,
+         12.0,
+         11.7,
+         10.2,
+         7.7,
+         5.8,
+         4.3,
+         3.7,
+         4.2,
+         4.5,
+         4.5,
+         4.2,
+         4.4,
+         5.0,
+         6.8,
+         12.6,
+         14.5,
+         15.4,
+         15.5,
+         13.7,
+         11.9,
+         9.9,
+         8.4,
+         6.7,
+         5.7,
+         5.0,
+         5.6,
+         6.4,
+         4.5,
+         4.2,
+         4.3
+        ],
+        "color": [
+         150,
+         186,
+         216
+        ],
+        "width": 7.0
+       }
+      ],
+      "labels": [],
+      "notes": [],
+      "markers": [],
+      "walker": {
+       "years": [
+        1991,
+        2024
+       ],
+       "t0": 0.8,
+       "dur": 21.0
+      }
+     },
+     {
+      "cue": "v8",
+      "box": [
+       400,
+       236,
+       1330,
+       456
+      ],
+      "ticks": [
+       0,
+       45000,
+       90000,
+       130000
+      ],
+      "vmax": 130000,
+      "fmt": "usd_k",
+      "years": [
+       1960,
+       2024
+      ],
+      "title_xy": [
+       520,
+       136
+      ],
+      "grow": 6.2,
+      "title": [
+       {
+        "text": "Income",
+        "color": "gold"
+       }
+      ],
+      "subtitle": "WORLD BANK · CURRENT US$ · IRELAND VS GREECE",
+      "series": [
+       {
+        "name": "IRL",
+        "years": [
+         1960,
+         1961,
+         1962,
+         1963,
+         1964,
+         1965,
+         1966,
+         1967,
+         1968,
+         1969,
+         1970,
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         706.6,
+         761.9,
+         821.3,
+         878.2,
+         994.6,
+         1055,
+         1107,
+         1187,
+         1159,
+         1331,
+         1487,
+         1704,
+         2080,
+         2424,
+         2517,
+         2973,
+         2920,
+         3427,
+         4400,
+         5430,
+         6372,
+         5986,
+         6161,
+         5915,
+         5692,
+         6012,
+         8112,
+         9582,
+         10716,
+         11176,
+         14031,
+         14087,
+         15714,
+         14657,
+         15903,
+         19158,
+         20836,
+         22551,
+         24295,
+         26338,
+         26335,
+         28282,
+         32705,
+         41204,
+         47754,
+         50933,
+         54329,
+         61396,
+         61353,
+         52133,
+         48624,
+         52614,
+         49336,
+         52538,
+         57215,
+         64250,
+         64130,
+         72161,
+         80804,
+         81828,
+         86514,
+         103783,
+         105191,
+         106819,
+         112895
+        ],
+        "color": [
+         248,
+         192,
+         0
+        ],
+        "width": 10.0
+       },
+       {
+        "name": "GRC",
+        "years": [
+         1960,
+         1961,
+         1962,
+         1963,
+         1964,
+         1965,
+         1966,
+         1967,
+         1968,
+         1969,
+         1970,
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         513.1,
+         582.6,
+         608.5,
+         685.6,
+         772.8,
+         886.8,
+         983.6,
+         1053,
+         1138,
+         1306,
+         1474,
+         1629,
+         1873,
+         2468,
+         2789,
+         3109,
+         3343,
+         3832,
+         4629,
+         5627,
+         5812,
+         5305,
+         5502,
+         4950,
+         4785,
+         4747,
+         5578,
+         6474,
+         7492,
+         7738,
+         9467,
+         10047,
+         11021,
+         10257,
+         10937,
+         12779,
+         13433,
+         13016,
+         13023,
+         12743,
+         11638,
+         12157,
+         13782,
+         18021,
+         21449,
+         22054,
+         24416,
+         28441,
+         31696,
+         29425,
+         26653,
+         25505,
+         21624,
+         21573,
+         21475,
+         17981,
+         17919,
+         18632,
+         19873,
+         19335,
+         17887,
+         20653,
+         20885,
+         23344,
+         24626
+        ],
+        "color": [
+         230,
+         236,
+         244
+        ],
+        "width": 9.0
+       }
+      ],
+      "labels": [],
+      "notes": [],
+      "markers": [],
+      "walker": {
+       "years": [
+        1960,
+        2024
+       ],
+       "t0": 0.8,
+       "dur": 21.0
+      }
+     }
+    ],
+    "scrim": {
+     "vignette_radius": 1330,
+     "vignette_strength": 0.26,
+     "bands": [
+      [
+       1300,
+       1640,
+       0.72,
+       64
+      ],
+      [
+       250,
+       410,
+       0.55,
+       50
+      ]
+     ],
+     "boxes": [
+      [
+       [
+        270,
+        20,
+        1570,
+        1010
+       ],
+       0.82,
+       250
+      ]
+     ],
+     "bottom": [
+      300,
+      0.46,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "scene": "series",
+   "template": "fullbleed_timeseries",
+   "lines": [
+    "v10",
+    "v11",
+    "v12"
+   ],
+   "cues": {
+    "line": "v10",
+    "cue_end": "v11",
+    "end": "v12"
+   },
+   "params": {
+    "background": {
+     "mode": "field",
+     "grid": true,
+     "ground": {
+      "mode": "globe",
+      "lon": 5.0,
+      "lat": 50.0,
+      "r": 2600.0,
+      "zoom": 5,
+      "blur": 6.0,
+      "grade": {
+       "gain": 0.76,
+       "gamma": 1.18,
+       "sat": 0.68
+      }
+     }
+    },
+    "ground_blend": 0.22,
+    "blur": 0,
+    "camera": {
+     "z": [
+      1.0,
+      1.05
+     ],
+     "cx": [
+      0.52,
+      0.55
+     ],
+     "cy": [
+      0.5,
+      0.48
+     ]
+    },
+    "box": [
+     220,
+     214,
+     1700,
+     828
+    ],
+    "ticks": [
+     0,
+     45000,
+     90000,
+     130000
+    ],
+    "vmax": 130000,
+    "years": [
+     1960,
+     2024
+    ],
+    "series": [
+     {
+      "name": "IRL",
+      "years": [
+       1960,
+       1961,
+       1962,
+       1963,
+       1964,
+       1965,
+       1966,
+       1967,
+       1968,
+       1969,
+       1970,
+       1971,
+       1972,
+       1973,
+       1974,
+       1975,
+       1976,
+       1977,
+       1978,
+       1979,
+       1980,
+       1981,
+       1982,
+       1983,
+       1984,
+       1985,
+       1986,
+       1987,
+       1988,
+       1989,
+       1990,
+       1991,
+       1992,
+       1993,
+       1994,
+       1995,
+       1996,
+       1997,
+       1998,
+       1999,
+       2000,
+       2001,
+       2002,
+       2003,
+       2004,
+       2005,
+       2006,
+       2007,
+       2008,
+       2009,
+       2010,
+       2011,
+       2012,
+       2013,
+       2014,
+       2015,
+       2016,
+       2017,
+       2018,
+       2019,
+       2020,
+       2021,
+       2022,
+       2023,
+       2024
+      ],
+      "values": [
+       706.6,
+       761.9,
+       821.3,
+       878.2,
+       994.6,
+       1055,
+       1107,
+       1187,
+       1159,
+       1331,
+       1487,
+       1704,
+       2080,
+       2424,
+       2517,
+       2973,
+       2920,
+       3427,
+       4400,
+       5430,
+       6372,
+       5986,
+       6161,
+       5915,
+       5692,
+       6012,
+       8112,
+       9582,
+       10716,
+       11176,
+       14031,
+       14087,
+       15714,
+       14657,
+       15903,
+       19158,
+       20836,
+       22551,
+       24295,
+       26338,
+       26335,
+       28282,
+       32705,
+       41204,
+       47754,
+       50933,
+       54329,
+       61396,
+       61353,
+       52133,
+       48624,
+       52614,
+       49336,
+       52538,
+       57215,
+       64250,
+       64130,
+       72161,
+       80804,
+       81828,
+       86514,
+       103783,
+       105191,
+       106819,
+       112895
+      ],
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "width": 7.0,
+      "glow": 0.14
+     },
+     {
+      "name": "GRC",
+      "years": [
+       1960,
+       1961,
+       1962,
+       1963,
+       1964,
+       1965,
+       1966,
+       1967,
+       1968,
+       1969,
+       1970,
+       1971,
+       1972,
+       1973,
+       1974,
+       1975,
+       1976,
+       1977,
+       1978,
+       1979,
+       1980,
+       1981,
+       1982,
+       1983,
+       1984,
+       1985,
+       1986,
+       1987,
+       1988,
+       1989,
+       1990,
+       1991,
+       1992,
+       1993,
+       1994,
+       1995,
+       1996,
+       1997,
+       1998,
+       1999,
+       2000,
+       2001,
+       2002,
+       2003,
+       2004,
+       2005,
+       2006,
+       2007,
+       2008,
+       2009,
+       2010,
+       2011,
+       2012,
+       2013,
+       2014,
+       2015,
+       2016,
+       2017,
+       2018,
+       2019,
+       2020,
+       2021,
+       2022,
+       2023,
+       2024
+      ],
+      "values": [
+       513.1,
+       582.6,
+       608.5,
+       685.6,
+       772.8,
+       886.8,
+       983.6,
+       1053,
+       1138,
+       1306,
+       1474,
+       1629,
+       1873,
+       2468,
+       2789,
+       3109,
+       3343,
+       3832,
+       4629,
+       5627,
+       5812,
+       5305,
+       5502,
+       4950,
+       4785,
+       4747,
+       5578,
+       6474,
+       7492,
+       7738,
+       9467,
+       10047,
+       11021,
+       10257,
+       10937,
+       12779,
+       13433,
+       13016,
+       13023,
+       12743,
+       11638,
+       12157,
+       13782,
+       18021,
+       21449,
+       22054,
+       24416,
+       28441,
+       31696,
+       29425,
+       26653,
+       25505,
+       21624,
+       21573,
+       21475,
+       17981,
+       17919,
+       18632,
+       19873,
+       19335,
+       17887,
+       20653,
+       20885,
+       23344,
+       24626
+      ],
+      "color": [
+       238,
+       242,
+       248
+      ],
+      "width": 5.4,
+      "glow": 0.0
+     }
+    ],
+    "legend": [
+     {
+      "name": "IRELAND",
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "end": "$112,895",
+      "gold": true
+     },
+     {
+      "name": "GREECE",
+      "color": [
+       238,
+       242,
+       248
+      ],
+      "end": "$24,626",
+      "gold": false
+     }
+    ],
+    "unit": "USD A PERSON",
+    "footer": "INCOME PER PERSON · 1960–2024 · WORLD BANK WDI",
+    "source": "",
+    "scrim": {
+     "vignette_radius": 1250,
+     "vignette_strength": 0.2,
+     "bottom": [
+      260,
+      0.3,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "scene": "close",
+   "template": "closing_statement",
+   "lines": [
+    "v13",
+    "v14",
+    "v15"
+   ],
+   "cues": {
+    "b0": "v13",
+    "b1": "v14",
+    "b2": "v15"
+   },
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "ireland_greece_close",
+     "center": [
+      4.0,
+      51.0
+     ],
+     "z": 5,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.58,
+      "floor": 0.12,
+      "vignette": 0.25,
+      "edge": 0.0,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.0,
+      1.26
+     ],
+     "cx": [
+      0.54,
+      0.41
+     ],
+     "cy": [
+      0.52,
+      0.43
+     ]
+    },
+    "scrim": {
+     "vignette_radius": 1000,
+     "vignette_strength": 0.26,
+     "bottom": [
+      300,
+      0.24,
+      1.1
+     ],
+     "boxes": [
+      [
+       [
+        200,
+        250,
+        1720,
+        830
+       ],
+       0.46,
+       240
+      ]
+     ]
+    },
+    "beats": [
+     {
+      "cue": "b0",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "One crash. Two exits.",
+        "y": 506,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line1"
+       },
+       {
+        "text": "One of them is a statistic.",
+        "y": 578,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line2"
+       }
+      ],
+      "in": 0.55
+     },
+     {
+      "cue": "b1",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "Ireland's GDP left Ireland",
+        "y": 506,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line1"
+       },
+       {
+        "text": "somewhere around 2015.",
+        "y": 578,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line2"
+       }
+      ],
+      "in": 0.55
+     },
+     {
+      "cue": "b2",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "Same shock.",
+        "y": 498,
+        "size": 96,
+        "color": [
+         255,
+         255,
+         255
+        ],
+        "weight": "800",
+        "tag": "display",
+        "shadow": [
+         [
+          2.0,
+          3.0,
+          0.3
+         ]
+        ],
+        "stroke": 0.8
+       },
+       {
+        "text": "Different books.",
+        "y": 660,
+        "size": 96,
+        "color": "gold",
+        "weight": "800",
+        "tag": "display",
+        "shadow": [
+         [
+          2.0,
+          3.0,
+          0.3
+         ]
+        ],
+        "stroke": 0.8
+       }
+      ],
+      "in": 0.55
+     }
+    ],
+    "footer": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · SL.UEM.TOTL.ZS",
+    "footer_t": 6.9
+   }
+  }
+ ]
+}

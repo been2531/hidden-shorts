@@ -3,7 +3,14 @@
 에피소드 하나 = JSON 파일 하나. 엔진(`engine/`)은 국가도 수치도 모르고, 이 스펙만 읽는다.
 
 ```
-episodes/libya_vs_philippines.json     v3 기준편 (90 s · 9컷 · 7종 템플릿)
+episodes/libya_vs_philippines.json              v3 기준편 (90 s · 9컷 · 7종 템플릿)
+episodes/hidden_systems_france_germany_90s.json   주 1일차 — 우라늄 vs 날씨
+episodes/hidden_systems_ireland_greece_90s.json   주 2일차 — 같은 위기, 다른 장부
+episodes/hidden_systems_japan_korea_90s.json      주 3일차 — 추월한 해에 사라지기 시작
+episodes/hidden_systems_netherlands_nigeria_90s.json  주 4일차 — 22배 작은 나라의 농업
+episodes/hidden_systems_norway_venezuela_90s.json 주 5일차 — 같은 기름, 다른 규칙
+episodes/hidden_systems_panama_egypt_90s.json     주 6일차 — 두 운하, 한쪽만 비를 기다린다
+episodes/hidden_systems_singapore_malaysia_90s.json  주 7일차 — 쫓겨난 섬
 ```
 
 ## 실행
@@ -35,7 +42,7 @@ python -m engine.episode_builder --spec episodes/libya_vs_philippines.json --sta
 | `audio` | | `{mode: reuse, path: build/v2_mix.wav}` 또는 `{mode: synth, voice: …}` |
 | `encoder` | | `crf` 19 · `maxrate` 8M · `bufsize` 16M · `preset` medium · `keyint` 60 · `audio_bitrate` 192k |
 | `style` | | `grain: {sigma: 1.9, tiles: 8}`, `fades: {in: 1.0, out: 0.9}` |
-| `data` | | 수치 출처·연도(문서용, 렌더에는 params가 이미 숫자를 들고 있다) |
+| `data` | | 수치 출처·연도(문서용, 렌더에는 params가 이미 숫자를 들고 있다) + `thumbnail_hook`: 썸네일에 얹는 2~4단어 훅 (**이 값만은 썸네일이 실제로 읽는다**, `engine/thumbnail.py`) |
 | `notes` | | 이 에피소드에서 지킨 개선 항목 |
 | `scenes` | ○ | 컷 목록(아래) |
 

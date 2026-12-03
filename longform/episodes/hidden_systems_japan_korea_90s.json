@@ -1,0 +1,2010 @@
+{
+ "id": "hidden_systems_japan_korea_90s",
+ "title": "Korea Just Passed Japan. Then It Started to Disappear",
+ "duration": 86.84,
+ "fps": 30,
+ "timing": {
+  "pre": 1.2,
+  "lead": 0.1,
+  "breath": 0.55,
+  "chapter": 0.78,
+  "takes": "data/takes_japan_korea.json",
+  "tail": 1.16
+ },
+ "audio": {
+  "mode": "synth",
+  "voice": {
+   "engine": "edge-tts",
+   "voice": "en-US-AndrewNeural",
+   "rate": "-4%",
+   "pitch": "+0Hz",
+   "timeout": 45,
+   "chain": [
+    "edge",
+    "cache"
+   ],
+   "cache_dir": "build/cache/voices/andrew-neural"
+  }
+ },
+ "encoder": {
+  "crf": 19,
+  "maxrate": "8M",
+  "bufsize": "16M",
+  "preset": "medium",
+  "keyint": 60,
+  "faststart": true,
+  "audio_bitrate": "192k"
+ },
+ "style": {
+  "grain": {
+   "sigma": 1.9,
+   "tiles": 8
+  },
+  "fades": {
+   "in": 1.0,
+   "out": 0.9
+  }
+ },
+ "voice": {
+  "engine": "edge-tts",
+  "voice": "en-US-AndrewNeural",
+  "rate": "-4%",
+  "pitch": "+0Hz",
+  "timeout": 45,
+  "chain": [
+   "edge",
+   "cache"
+  ],
+  "cache_dir": "build/cache/voices/andrew-neural"
+ },
+ "data": {
+  "source": "World Bank WDI · CSV bulk download · Last Updated 2026-11-11 · fetched 2026-12-03",
+  "thumbnail_hook": "KOREA PASSED JAPAN. THEN WHAT?",
+  "rank_year": 2024,
+  "note": "Sixty years of catching up, won in the year Korea's fertility rate hit the floor."
+ },
+ "notes": [
+  "plates are declared, not file paths: globe lon/lat/r (Esri z5 mosaic), satellite center/z (Esri World_Imagery), no un-locked download",
+  "globe plates are built at zoom 5: the 2-core render box cannot hold the z6 mosaic of a 3840x2160 plate, and the plate is blurred 5 px either way",
+  "one episode per spec: the engine knows no country, every figure comes from the WDI extract in data/",
+  "narration takes were measured with edge-tts (en-US-AndrewNeural, -4%) and the cuts are laid on those measured takes"
+ ],
+ "scenes": [
+  {
+   "scene": "open",
+   "template": "opening_footage",
+   "lines": [
+    "v1"
+   ],
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "japan_korea_open",
+     "center": [
+      126.98,
+      37.5665
+     ],
+     "z": 13,
+     "angle": -20,
+     "tone": {
+      "sat": 0.42,
+      "gamma": 1.1,
+      "gain": 0.86,
+      "floor": 0.06,
+      "vignette": 0.62,
+      "edge": 0.28,
+      "sharpen": 0.32,
+      "clahe": 0.6
+     },
+     "margin": 1.55
+    },
+    "camera": {
+     "z": [
+      1.05,
+      1.17
+     ],
+     "cx": [
+      0.5,
+      0.54
+     ],
+     "cy": [
+      0.6,
+      0.55
+     ]
+    },
+    "eyebrow": "SEOUL · 2024",
+    "display": "Seoul",
+    "sub": "36,239 dollars a person — more than Tokyo.",
+    "credit": "© ESRI WORLD IMAGERY · © OPENSTREETMAP CONTRIBUTORS",
+    "scrim": {
+     "vignette_radius": 1250,
+     "vignette_strength": 0.28,
+     "bottom": [
+      520,
+      0.76,
+      1.35
+     ],
+     "boxes": [
+      [
+       [
+        0,
+        0,
+        1920,
+        470
+       ],
+       0.7,
+       140
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "scene": "rank",
+   "template": "globe_ranking",
+   "lines": [
+    "v2"
+   ],
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "japan_korea_rank",
+     "center": [
+      128.0,
+      37.0
+     ],
+     "z": 5,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.64,
+      "floor": 0.12,
+      "vignette": 0.25,
+      "edge": 0.0,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.02,
+      1.3
+     ],
+     "cx": [
+      0.5,
+      0.44
+     ],
+     "cy": [
+      0.5,
+      0.54
+     ]
+    },
+    "title": "2024 GDP per person (USD)",
+    "rows": [
+     {
+      "name": "United States",
+      "value": 86170
+     },
+     {
+      "name": "Germany",
+      "value": 56104
+     },
+     {
+      "name": "Korea",
+      "value": 36239
+     },
+     {
+      "name": "Japan",
+      "value": 33797
+     },
+     {
+      "name": "China",
+      "value": 13293
+     },
+     {
+      "name": "Brazil",
+      "value": 10311
+     },
+     {
+      "name": "Thailand",
+      "value": 7387
+     }
+    ],
+    "highlight": 2,
+    "note": "KOREA > JAPAN",
+    "note_t": 3.3,
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · SP.POP.65UP.TO.ZS · SP.DYN.TFRT.IN",
+    "scrim": {
+     "vignette_radius": 1400,
+     "vignette_strength": 0.24,
+     "boxes": [
+      [
+       [
+        330,
+        120,
+        1920,
+        890
+       ],
+       0.54,
+       300
+      ],
+      [
+       [
+        0,
+        840,
+        1920,
+        1080
+       ],
+       0.66,
+       60
+      ]
+     ],
+     "bands": [
+      [
+       1360,
+       1920,
+       0.5,
+       100
+      ]
+     ]
+    },
+    "bracket": {
+     "a": 2,
+     "b": 3,
+     "t0": 4.0,
+     "dur": 1.8,
+     "label": "1.07×",
+     "x": 470
+    }
+   }
+  },
+  {
+   "scene": "region",
+   "template": "satellite_city",
+   "lines": [
+    "v3"
+   ],
+   "params": {
+    "variant": "region",
+    "background": {
+     "mode": "satellite",
+     "name": "japan_korea_region",
+     "center": [
+      129.0,
+      35.5
+     ],
+     "z": 5,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.56,
+      "floor": 0.02,
+      "vignette": 0.7,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.34,
+      1.04
+     ],
+     "cx": [
+      0.53,
+      0.5
+     ],
+     "cy": [
+      0.5,
+      0.53
+     ]
+    },
+    "labels": [
+     {
+      "text": "KOREA",
+      "lon": 127.6,
+      "lat": 36.3,
+      "size": 22,
+      "color": [
+       214,
+       226,
+       240
+      ],
+      "t": 0.3
+     },
+     {
+      "text": "JAPAN",
+      "lon": 138.0,
+      "lat": 36.6,
+      "size": 22,
+      "color": [
+       214,
+       226,
+       240
+      ],
+      "t": 0.48
+     }
+    ],
+    "eyebrow": "SIXTY YEARS APART",
+    "display": "East Asia",
+    "sub": "Two peninsulas, one playbook.",
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · SP.POP.65UP.TO.ZS · SP.DYN.TFRT.IN",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.34,
+     "bottom": [
+      320,
+      0.56,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        40,
+        690,
+        900,
+        1000
+       ],
+       0.42,
+       110
+      ],
+      [
+       [
+        30,
+        60,
+        760,
+        300
+       ],
+       0.4,
+       110
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "scene": "city",
+   "template": "satellite_city",
+   "lines": [
+    "v3b"
+   ],
+   "params": {
+    "variant": "city",
+    "background": {
+     "mode": "satellite",
+     "name": "japan_korea_city",
+     "center": [
+      126.978,
+      37.5665
+     ],
+     "z": 14,
+     "angle": -22,
+     "tone": {
+      "sat": 0.42,
+      "gamma": 1.1,
+      "gain": 0.86,
+      "floor": 0.06,
+      "vignette": 0.62,
+      "edge": 0.28,
+      "sharpen": 0.32,
+      "clahe": 0.6
+     },
+     "margin": 1.55
+    },
+    "camera": {
+     "z": [
+      1.08,
+      1.2
+     ],
+     "cx": [
+      0.5,
+      0.48
+     ],
+     "cy": [
+      0.52,
+      0.49
+     ]
+    },
+    "roads": {
+     "bbox": [
+      37.48,
+      126.9,
+      37.62,
+      127.08
+     ],
+     "classes": [
+      "motorway",
+      "trunk"
+     ],
+     "t0": 0.35,
+     "dur": 2.6,
+     "core": 5.0,
+     "glow": 2.6
+    },
+    "pins": [
+     {
+      "lon": 126.978,
+      "lat": 37.566,
+      "role": "gold"
+     },
+     {
+      "lon": 127.03,
+      "lat": 37.5,
+      "role": "gold"
+     },
+     {
+      "lon": 126.9,
+      "lat": 37.52,
+      "role": "gold"
+     },
+     {
+      "lon": 127.06,
+      "lat": 37.6,
+      "role": "gold"
+     },
+     {
+      "lon": 126.92,
+      "lat": 37.6,
+      "role": "dim"
+     },
+     {
+      "lon": 127.1,
+      "lat": 37.55,
+      "role": "dim"
+     },
+     {
+      "lon": 126.86,
+      "lat": 37.47,
+      "role": "gold"
+     }
+    ],
+    "pin_t0": 0.9,
+    "pin_stagger": 0.42,
+    "callout": {
+     "pin": 0,
+     "text": "JONGNO",
+     "dx": 56,
+     "dy": -46
+    },
+    "heads": [
+     {
+      "text": "SEOUL",
+      "x": 96,
+      "y": 132,
+      "size": 27,
+      "color": [
+       226,
+       231,
+       238
+      ],
+      "tag": "eyebrow"
+     },
+     {
+      "text": "20% OF KOREA LIVES IN THIS FRAME",
+      "x": 94,
+      "y": 214,
+      "size": 52,
+      "tag": "title"
+     }
+    ],
+    "display": "Seoul",
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · SP.POP.65UP.TO.ZS · SP.DYN.TFRT.IN",
+    "credit": "© ESRI WORLD IMAGERY · © OPENSTREETMAP CONTRIBUTORS",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.24,
+     "bottom": [
+      320,
+      0.58,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        60,
+        70,
+        800,
+        260
+       ],
+       0.45,
+       90
+      ]
+     ],
+     "radials": [
+      [
+       110,
+       40,
+       1050,
+       0.62
+      ]
+     ],
+     "bands": [
+      [
+       0,
+       240,
+       0.1,
+       140
+      ]
+     ]
+    },
+    "headplate": {
+     "box": [
+      56,
+      96,
+      800,
+      252
+     ],
+     "strength": 0.42,
+     "feather": 36
+    },
+    "sub": "Half the country's income is made in this metro."
+   }
+  },
+  {
+   "scene": "region2",
+   "template": "satellite_city",
+   "lines": [
+    "v4"
+   ],
+   "params": {
+    "variant": "region",
+    "background": {
+     "mode": "satellite",
+     "name": "japan_korea_region2",
+     "center": [
+      139.7,
+      35.7
+     ],
+     "z": 8,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.56,
+      "floor": 0.02,
+      "vignette": 0.7,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.2,
+      1.04
+     ],
+     "cx": [
+      0.5,
+      0.5
+     ],
+     "cy": [
+      0.48,
+      0.51
+     ]
+    },
+    "pins": [
+     {
+      "lon": 139.69,
+      "lat": 35.69,
+      "role": "gold"
+     },
+     {
+      "lon": 139.6,
+      "lat": 35.4,
+      "role": "dim"
+     },
+     {
+      "lon": 139.9,
+      "lat": 35.9,
+      "role": "dim"
+     },
+     {
+      "lon": 140.2,
+      "lat": 35.5,
+      "role": "dim"
+     }
+    ],
+    "pin_t0": 0.55,
+    "pin_stagger": 0.34,
+    "eyebrow": "JAPAN · OVER 65",
+    "heads": [
+     {
+      "text": "30%",
+      "x": 98,
+      "y": 250,
+      "size": 25,
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "tag": "label"
+     }
+    ],
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · SP.POP.65UP.TO.ZS · SP.DYN.TFRT.IN",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.28,
+     "bottom": [
+      340,
+      0.62,
+      1.2
+     ]
+    },
+    "headplate": {
+     "box": [
+      40,
+      80,
+      1000,
+      296
+     ],
+     "strength": 0.5,
+     "feather": 44
+    },
+    "display": "Tokyo",
+    "sub": "A third of Japan is already retired."
+   }
+  },
+  {
+   "scene": "metric",
+   "template": "satellite_metric_card",
+   "lines": [
+    "v5",
+    "v6"
+   ],
+   "cues": {},
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "japan_korea_metric",
+     "center": [
+      128.5,
+      36.5
+     ],
+     "z": 6,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.56,
+      "floor": 0.02,
+      "vignette": 0.7,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.0,
+      1.42
+     ],
+     "cx": [
+      0.5,
+      0.8
+     ],
+     "cy": [
+      0.35,
+      0.55
+     ]
+    },
+    "eyebrow": "INCOME PER PERSON · 2024",
+    "rows": [
+     {
+      "label": "JAPAN",
+      "value": 33797,
+      "frac": 0.9326,
+      "color": "white",
+      "y": 306,
+      "t": 0.35,
+      "count": 1.2,
+      "fmt": "usd"
+     },
+     {
+      "label": "KOREA",
+      "value": 36239,
+      "frac": 1.0,
+      "color": "gold",
+      "y": 606,
+      "t": 1.4500000000000002,
+      "count": 1.6,
+      "fmt": "usd"
+     }
+    ],
+    "badge": {
+     "value": 1.07,
+     "count": true,
+     "note": "KOREA VS JAPAN",
+     "y": 934,
+     "t": 4.6,
+     "dur": 1.2
+    },
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · SP.POP.65UP.TO.ZS · SP.DYN.TFRT.IN",
+    "scrim": {
+     "vignette_radius": 1200,
+     "vignette_strength": 0.3,
+     "bottom": [
+      350,
+      0.56,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        60,
+        100,
+        1880,
+        900
+       ],
+       0.74,
+       180
+      ],
+      [
+       [
+        0,
+        50,
+        1920,
+        250
+       ],
+       0.66,
+       70
+      ]
+     ]
+    },
+    "veil": {
+     "n": 260,
+     "len": 104,
+     "speed": 240,
+     "alpha": 0.16,
+     "drift": 32
+    },
+    "bar": {
+     "x0": 96,
+     "x1": 1430
+    }
+   }
+  },
+  {
+   "scene": "chart",
+   "template": "globe_dual_chart",
+   "lines": [
+    "v7",
+    "v7b",
+    "v8",
+    "v9"
+   ],
+   "cues": {
+    "lower": "v7",
+    "upper": "v8"
+   },
+   "params": {
+    "background": {
+     "mode": "globe",
+     "lon": 136.0,
+     "lat": 36.0,
+     "r": 2750.0,
+     "zoom": 5,
+     "blur": 5.0,
+     "grade": {
+      "gain": 0.76,
+      "gamma": 1.18,
+      "sat": 0.68
+     }
+    },
+    "camera": {
+     "z": [
+      1.03,
+      1.28
+     ],
+     "cx": [
+      0.46,
+      0.58
+     ],
+     "cy": [
+      0.52,
+      0.44
+     ]
+    },
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · SP.POP.65UP.TO.ZS · SP.DYN.TFRT.IN",
+    "panels": [
+     {
+      "cue": "v7",
+      "box": [
+       400,
+       660,
+       1330,
+       880
+      ],
+      "ticks": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "vmax": 3.0,
+      "fmt": "int",
+      "years": [
+       1980,
+       2024
+      ],
+      "title_xy": [
+       520,
+       560
+      ],
+      "grow": 8.8,
+      "title": [
+       {
+        "text": "Fertility",
+        "color": "orange"
+       }
+      ],
+      "subtitle": "WORLD BANK · BIRTHS PER WOMAN · JAPAN VS KOREA",
+      "series": [
+       {
+        "name": "JPN",
+        "years": [
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         1.8,
+         1.7,
+         1.8,
+         1.8,
+         1.8,
+         1.8,
+         1.7,
+         1.7,
+         1.7,
+         1.6,
+         1.5,
+         1.5,
+         1.5,
+         1.5,
+         1.5,
+         1.4,
+         1.4,
+         1.4,
+         1.4,
+         1.3,
+         1.4,
+         1.3,
+         1.3,
+         1.3,
+         1.3,
+         1.3,
+         1.3,
+         1.3,
+         1.4,
+         1.4,
+         1.4,
+         1.4,
+         1.4,
+         1.4,
+         1.4,
+         1.4,
+         1.4,
+         1.4,
+         1.4,
+         1.4,
+         1.3,
+         1.3,
+         1.3,
+         1.2,
+         1.1
+        ],
+        "color": [
+         238,
+         128,
+         52
+        ],
+        "width": 7.0
+       },
+       {
+        "name": "KOR",
+        "years": [
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         2.8,
+         2.6,
+         2.4,
+         2.1,
+         1.7,
+         1.7,
+         1.6,
+         1.5,
+         1.6,
+         1.6,
+         1.6,
+         1.7,
+         1.8,
+         1.7,
+         1.7,
+         1.6,
+         1.6,
+         1.5,
+         1.5,
+         1.4,
+         1.5,
+         1.3,
+         1.2,
+         1.2,
+         1.2,
+         1.1,
+         1.1,
+         1.3,
+         1.2,
+         1.1,
+         1.2,
+         1.2,
+         1.3,
+         1.2,
+         1.2,
+         1.2,
+         1.2,
+         1.1,
+         1.0,
+         0.9,
+         0.8,
+         0.8,
+         0.8,
+         0.7,
+         0.7
+        ],
+        "color": [
+         248,
+         192,
+         0
+        ],
+        "width": 9.0
+       }
+      ],
+      "labels": [],
+      "notes": [],
+      "markers": [],
+      "walker": {
+       "years": [
+        1980,
+        2024
+       ],
+       "t0": 0.8,
+       "dur": 21.0
+      }
+     },
+     {
+      "cue": "v8",
+      "box": [
+       400,
+       236,
+       1330,
+       456
+      ],
+      "ticks": [
+       0,
+       10,
+       20,
+       30
+      ],
+      "vmax": 35,
+      "fmt": "percent",
+      "years": [
+       1960,
+       2024
+      ],
+      "title_xy": [
+       520,
+       136
+      ],
+      "grow": 6.2,
+      "title": [
+       {
+        "text": "Over 65",
+        "color": "gold"
+       }
+      ],
+      "subtitle": "WORLD BANK · % OF POPULATION · JAPAN VS KOREA",
+      "series": [
+       {
+        "name": "JPN",
+        "years": [
+         1960,
+         1961,
+         1962,
+         1963,
+         1964,
+         1965,
+         1966,
+         1967,
+         1968,
+         1969,
+         1970,
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         5.7,
+         5.8,
+         6.0,
+         6.1,
+         6.2,
+         6.3,
+         6.5,
+         6.7,
+         6.8,
+         7.0,
+         7.1,
+         7.2,
+         7.4,
+         7.6,
+         7.7,
+         7.9,
+         8.1,
+         8.4,
+         8.6,
+         8.8,
+         9.1,
+         9.3,
+         9.5,
+         9.8,
+         10.0,
+         10.4,
+         10.6,
+         11.0,
+         11.3,
+         11.7,
+         12.2,
+         12.6,
+         13.1,
+         13.6,
+         14.1,
+         14.7,
+         15.2,
+         15.8,
+         16.3,
+         16.9,
+         17.4,
+         18.0,
+         18.6,
+         19.1,
+         19.6,
+         20.3,
+         21.0,
+         21.6,
+         22.3,
+         22.8,
+         23.1,
+         23.7,
+         24.5,
+         25.4,
+         26.2,
+         26.9,
+         27.5,
+         28.0,
+         28.3,
+         28.6,
+         28.9,
+         29.2,
+         29.4,
+         29.6,
+         29.8
+        ],
+        "color": [
+         248,
+         192,
+         0
+        ],
+        "width": 10.0
+       },
+       {
+        "name": "KOR",
+        "years": [
+         1960,
+         1961,
+         1962,
+         1963,
+         1964,
+         1965,
+         1966,
+         1967,
+         1968,
+         1969,
+         1970,
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         3.1,
+         3.2,
+         3.2,
+         3.2,
+         3.3,
+         3.3,
+         3.3,
+         3.3,
+         3.3,
+         3.3,
+         3.4,
+         3.4,
+         3.5,
+         3.5,
+         3.6,
+         3.6,
+         3.6,
+         3.7,
+         3.7,
+         3.8,
+         3.8,
+         3.9,
+         4.0,
+         4.1,
+         4.1,
+         4.2,
+         4.4,
+         4.5,
+         4.6,
+         4.8,
+         4.9,
+         5.0,
+         5.2,
+         5.4,
+         5.6,
+         5.8,
+         6.0,
+         6.2,
+         6.5,
+         6.8,
+         7.1,
+         7.4,
+         7.8,
+         8.2,
+         8.6,
+         9.0,
+         9.4,
+         9.9,
+         10.2,
+         10.6,
+         11.0,
+         11.4,
+         11.7,
+         12.1,
+         12.5,
+         13.0,
+         13.4,
+         13.9,
+         14.5,
+         15.1,
+         15.8,
+         16.7,
+         17.5,
+         18.3,
+         19.3
+        ],
+        "color": [
+         230,
+         236,
+         244
+        ],
+        "width": 9.0
+       }
+      ],
+      "labels": [],
+      "notes": [],
+      "markers": [],
+      "walker": {
+       "years": [
+        1960,
+        2024
+       ],
+       "t0": 0.8,
+       "dur": 21.0
+      }
+     }
+    ],
+    "scrim": {
+     "vignette_radius": 1330,
+     "vignette_strength": 0.26,
+     "bands": [
+      [
+       1300,
+       1640,
+       0.72,
+       64
+      ],
+      [
+       250,
+       410,
+       0.55,
+       50
+      ]
+     ],
+     "boxes": [
+      [
+       [
+        270,
+        20,
+        1570,
+        1010
+       ],
+       0.82,
+       250
+      ]
+     ],
+     "bottom": [
+      300,
+      0.46,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "scene": "series",
+   "template": "fullbleed_timeseries",
+   "lines": [
+    "v10",
+    "v11",
+    "v12"
+   ],
+   "cues": {
+    "line": "v10",
+    "cue_end": "v11",
+    "end": "v12"
+   },
+   "params": {
+    "background": {
+     "mode": "field",
+     "grid": true,
+     "ground": {
+      "mode": "globe",
+      "lon": 132.0,
+      "lat": 34.0,
+      "r": 2600.0,
+      "zoom": 5,
+      "blur": 6.0,
+      "grade": {
+       "gain": 0.76,
+       "gamma": 1.18,
+       "sat": 0.68
+      }
+     }
+    },
+    "ground_blend": 0.22,
+    "blur": 0,
+    "camera": {
+     "z": [
+      1.0,
+      1.05
+     ],
+     "cx": [
+      0.52,
+      0.55
+     ],
+     "cy": [
+      0.5,
+      0.48
+     ]
+    },
+    "box": [
+     220,
+     214,
+     1700,
+     828
+    ],
+    "ticks": [
+     0,
+     20000,
+     40000,
+     60000
+    ],
+    "vmax": 70000,
+    "years": [
+     1960,
+     2024
+    ],
+    "series": [
+     {
+      "name": "JPN",
+      "years": [
+       1960,
+       1961,
+       1962,
+       1963,
+       1964,
+       1965,
+       1966,
+       1967,
+       1968,
+       1969,
+       1970,
+       1971,
+       1972,
+       1973,
+       1974,
+       1975,
+       1976,
+       1977,
+       1978,
+       1979,
+       1980,
+       1981,
+       1982,
+       1983,
+       1984,
+       1985,
+       1986,
+       1987,
+       1988,
+       1989,
+       1990,
+       1991,
+       1992,
+       1993,
+       1994,
+       1995,
+       1996,
+       1997,
+       1998,
+       1999,
+       2000,
+       2001,
+       2002,
+       2003,
+       2004,
+       2005,
+       2006,
+       2007,
+       2008,
+       2009,
+       2010,
+       2011,
+       2012,
+       2013,
+       2014,
+       2015,
+       2016,
+       2017,
+       2018,
+       2019,
+       2020,
+       2021,
+       2022,
+       2023,
+       2024
+      ],
+      "values": [
+       519.4,
+       621.7,
+       699.0,
+       791.9,
+       921.9,
+       1015,
+       1168,
+       1354,
+       1586,
+       1841,
+       2145,
+       2370,
+       3095,
+       4147,
+       4542,
+       4876,
+       5422,
+       6609,
+       9202,
+       9497,
+       9872,
+       10806,
+       9986,
+       10876,
+       11443,
+       12058,
+       17819,
+       21587,
+       26037,
+       25798,
+       26345,
+       30048,
+       32667,
+       37111,
+       40774,
+       44947,
+       39930,
+       36331,
+       32835,
+       37029,
+       39753,
+       34910,
+       33316,
+       35809,
+       38678,
+       38159,
+       36354,
+       36130,
+       40294,
+       41678,
+       45378,
+       49122,
+       49627,
+       41369,
+       39173,
+       35665,
+       40215,
+       39680,
+       40645,
+       41425,
+       41099,
+       41581,
+       35548,
+       35215,
+       33797
+      ],
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "width": 7.0,
+      "glow": 0.14
+     },
+     {
+      "name": "KOR",
+      "years": [
+       1960,
+       1961,
+       1962,
+       1963,
+       1964,
+       1965,
+       1966,
+       1967,
+       1968,
+       1969,
+       1970,
+       1971,
+       1972,
+       1973,
+       1974,
+       1975,
+       1976,
+       1977,
+       1978,
+       1979,
+       1980,
+       1981,
+       1982,
+       1983,
+       1984,
+       1985,
+       1986,
+       1987,
+       1988,
+       1989,
+       1990,
+       1991,
+       1992,
+       1993,
+       1994,
+       1995,
+       1996,
+       1997,
+       1998,
+       1999,
+       2000,
+       2001,
+       2002,
+       2003,
+       2004,
+       2005,
+       2006,
+       2007,
+       2008,
+       2009,
+       2010,
+       2011,
+       2012,
+       2013,
+       2014,
+       2015,
+       2016,
+       2017,
+       2018,
+       2019,
+       2020,
+       2021,
+       2022,
+       2023,
+       2024
+      ],
+      "values": [
+       158.8,
+       94.2,
+       106.6,
+       147.0,
+       124.2,
+       109.4,
+       134.4,
+       162.5,
+       200.0,
+       245.5,
+       281.8,
+       304.3,
+       328.0,
+       412.5,
+       572.5,
+       627.1,
+       847.2,
+       1073,
+       1429,
+       1814,
+       1746,
+       1918,
+       2032,
+       2246,
+       2469,
+       2543,
+       2911,
+       3658,
+       4889,
+       5989,
+       6813,
+       7873,
+       8387,
+       9180,
+       10734,
+       13002,
+       13865,
+       12822,
+       8583,
+       11063,
+       12710,
+       11981,
+       13643,
+       15212,
+       17122,
+       20167,
+       22610,
+       25078,
+       22252,
+       19937,
+       24071,
+       26175,
+       26601,
+       28449,
+       30667,
+       30172,
+       30832,
+       33297,
+       35364,
+       33827,
+       33646,
+       37518,
+       34822,
+       35674,
+       36239
+      ],
+      "color": [
+       238,
+       242,
+       248
+      ],
+      "width": 5.4,
+      "glow": 0.0
+     }
+    ],
+    "legend": [
+     {
+      "name": "KOREA",
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "end": "$33,797",
+      "gold": true
+     },
+     {
+      "name": "JAPAN",
+      "color": [
+       238,
+       242,
+       248
+      ],
+      "end": "$36,239",
+      "gold": false
+     }
+    ],
+    "unit": "USD A PERSON",
+    "footer": "INCOME PER PERSON · 1960–2024 · WORLD BANK WDI",
+    "source": "",
+    "scrim": {
+     "vignette_radius": 1250,
+     "vignette_strength": 0.2,
+     "bottom": [
+      260,
+      0.3,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "scene": "close",
+   "template": "closing_statement",
+   "lines": [
+    "v13",
+    "v14",
+    "v15"
+   ],
+   "cues": {
+    "b0": "v13",
+    "b1": "v14",
+    "b2": "v15"
+   },
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "japan_korea_close",
+     "center": [
+      128.0,
+      36.0
+     ],
+     "z": 5,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.58,
+      "floor": 0.12,
+      "vignette": 0.25,
+      "edge": 0.0,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.0,
+      1.26
+     ],
+     "cx": [
+      0.54,
+      0.41
+     ],
+     "cy": [
+      0.52,
+      0.43
+     ]
+    },
+    "scrim": {
+     "vignette_radius": 1000,
+     "vignette_strength": 0.26,
+     "bottom": [
+      300,
+      0.24,
+      1.1
+     ],
+     "boxes": [
+      [
+       [
+        200,
+        250,
+        1720,
+        830
+       ],
+       0.46,
+       240
+      ]
+     ]
+    },
+    "beats": [
+     {
+      "cue": "b0",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "Catching up was the easy part.",
+        "y": 506,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line1"
+       },
+       {
+        "text": "Japan was the map.",
+        "y": 578,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line2"
+       }
+      ],
+      "in": 0.55
+     },
+     {
+      "cue": "b1",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "Korea skipped the stage",
+        "y": 506,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line1"
+       },
+       {
+        "text": "where a country gets rich slowly.",
+        "y": 578,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line2"
+       }
+      ],
+      "in": 0.55
+     },
+     {
+      "cue": "b2",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "Same race.",
+        "y": 498,
+        "size": 96,
+        "color": [
+         255,
+         255,
+         255
+        ],
+        "weight": "800",
+        "tag": "display",
+        "shadow": [
+         [
+          2.0,
+          3.0,
+          0.3
+         ]
+        ],
+        "stroke": 0.8
+       },
+       {
+        "text": "Different finish.",
+        "y": 660,
+        "size": 96,
+        "color": "gold",
+        "weight": "800",
+        "tag": "display",
+        "shadow": [
+         [
+          2.0,
+          3.0,
+          0.3
+         ]
+        ],
+        "stroke": 0.8
+       }
+      ],
+      "in": 0.55
+     }
+    ],
+    "footer": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · SP.POP.65UP.TO.ZS · SP.DYN.TFRT.IN",
+    "footer_t": 6.9
+   }
+  }
+ ]
+}

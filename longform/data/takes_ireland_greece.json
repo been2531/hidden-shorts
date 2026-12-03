@@ -1,0 +1,1562 @@
+{
+ "takes": [
+  {
+   "id": "v1",
+   "text": "In twenty ten, both of these countries needed a bailout from the rest of Europe, and both accepted one.",
+   "dur": 5.4312,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.021853500000000026
+    },
+    {
+     "word": "twenty",
+     "norm": "twenty",
+     "a": 0.034895500000000024,
+     "b": 0.29531150000000006
+    },
+    {
+     "word": "ten",
+     "norm": "ten",
+     "a": 0.3083125,
+     "b": 0.6208125
+    },
+    {
+     "word": "both",
+     "norm": "both",
+     "a": 0.8551875000000001,
+     "b": 1.1156035000000002
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 1.1286455000000002,
+     "b": 1.2198115
+    },
+    {
+     "word": "these",
+     "norm": "these",
+     "a": 1.2328125,
+     "b": 1.4151034999999998
+    },
+    {
+     "word": "countries",
+     "norm": "countries",
+     "a": 1.4281035000000002,
+     "b": 1.9228945
+    },
+    {
+     "word": "needed",
+     "norm": "needed",
+     "a": 1.9359375,
+     "b": 2.2744785
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 2.2874784999999997,
+     "b": 2.3526035
+    },
+    {
+     "word": "bailout",
+     "norm": "bailout",
+     "a": 2.3656034999999997,
+     "b": 2.8473944999999996
+    },
+    {
+     "word": "from",
+     "norm": "from",
+     "a": 2.8603955,
+     "b": 3.0036455
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 3.0166455,
+     "b": 3.1078115
+    },
+    {
+     "word": "rest",
+     "norm": "rest",
+     "a": 3.1208125,
+     "b": 3.4072705
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 3.4203125,
+     "b": 3.4984375
+    },
+    {
+     "word": "Europe",
+     "norm": "europe",
+     "a": 3.5114375,
+     "b": 3.8499784999999997
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 4.2145624999999995,
+     "b": 4.2796875
+    },
+    {
+     "word": "both",
+     "norm": "both",
+     "a": 4.3057285,
+     "b": 4.5791865
+    },
+    {
+     "word": "accepted",
+     "norm": "accepted",
+     "a": 4.5921875,
+     "b": 5.034895499999999
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 5.0478955,
+     "b": 5.3213535
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1025
+    }
+   ]
+  },
+  {
+   "id": "v2",
+   "text": "Twenty twenty-four. Ireland, one hundred and thirteen thousand dollars a person. Greece, twenty-five thousand. Ireland's number is the one that needs a footnote.",
+   "dur": 9.3651,
+   "words": [
+    {
+     "word": "Twenty",
+     "norm": "twenty",
+     "a": 0.0,
+     "b": 0.17902016666666665
+    },
+    {
+     "word": "twenty-four",
+     "norm": "twentyfour",
+     "a": 0.1920621666666667,
+     "b": 0.8691451666666666
+    },
+    {
+     "word": "Ireland",
+     "norm": "ireland",
+     "a": 1.2488121666666667,
+     "b": 1.7956871666666667
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 2.1081871666666667,
+     "b": 2.251437166666667
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 2.2644371666666667,
+     "b": 2.5899781666666666
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.6029791666666666,
+     "b": 2.6941451666666665
+    },
+    {
+     "word": "thirteen",
+     "norm": "thirteen",
+     "a": 2.707145166666667,
+     "b": 3.254020166666667
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 3.267062166666667,
+     "b": 3.657687166666667
+    },
+    {
+     "word": "dollars",
+     "norm": "dollars",
+     "a": 3.6706871666666667,
+     "b": 4.0092281666666665
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 4.022270166666667,
+     "b": 4.074353166666667
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 4.087354166666667,
+     "b": 4.504020166666667
+    },
+    {
+     "word": "Greece",
+     "norm": "greece",
+     "a": 4.881645166666667,
+     "b": 5.493645166666667
+    },
+    {
+     "word": "twenty-five",
+     "norm": "twentyfive",
+     "a": 5.636854166666667,
+     "b": 6.105604166666667
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 6.118604166666667,
+     "b": 6.600395166666667
+    },
+    {
+     "word": "Ireland's",
+     "norm": "irelands",
+     "a": 6.977979166666667,
+     "b": 7.485812166666666
+    },
+    {
+     "word": "number",
+     "norm": "number",
+     "a": 7.498812166666667,
+     "b": 7.824353166666667
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 7.8373541666666675,
+     "b": 7.941520166666667
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 7.954562166666667,
+     "b": 8.045728166666667
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 8.058729166666668,
+     "b": 8.280104166666668
+    },
+    {
+     "word": "that",
+     "norm": "that",
+     "a": 8.293104166666668,
+     "b": 8.449354166666668
+    },
+    {
+     "word": "needs",
+     "norm": "needs",
+     "a": 8.462354166666668,
+     "b": 8.683729166666668
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 8.696729166666668,
+     "b": 8.748812166666667
+    },
+    {
+     "word": "footnote",
+     "norm": "footnote",
+     "a": 8.761854166666668,
+     "b": 9.282687166666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 6805
+    }
+   ]
+  },
+  {
+   "id": "v3",
+   "text": "Ireland's income per person is now four point six times Greece's, on the same continent, in the same currency.",
+   "dur": 6.5033,
+   "words": [
+    {
+     "word": "Ireland's",
+     "norm": "irelands",
+     "a": 0.0,
+     "b": 0.3484996666666666
+    },
+    {
+     "word": "income",
+     "norm": "income",
+     "a": 0.3875416666666666,
+     "b": 0.7260826666666667
+    },
+    {
+     "word": "per",
+     "norm": "per",
+     "a": 0.7391246666666667,
+     "b": 0.8953746666666664
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 0.9083746666666666,
+     "b": 1.3380826666666665
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 1.3901666666666666,
+     "b": 1.5203746666666664
+    },
+    {
+     "word": "now",
+     "norm": "now",
+     "a": 1.5333746666666666,
+     "b": 1.8068326666666665
+    },
+    {
+     "word": "four",
+     "norm": "four",
+     "a": 1.8198326666666664,
+     "b": 2.1714156666666664
+    },
+    {
+     "word": "point",
+     "norm": "point",
+     "a": 2.184416666666667,
+     "b": 2.5099576666666668
+    },
+    {
+     "word": "six",
+     "norm": "six",
+     "a": 2.5229576666666667,
+     "b": 2.8224576666666668
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 2.8354576666666667,
+     "b": 3.1609986666666665
+    },
+    {
+     "word": "Greece's",
+     "norm": "greeces",
+     "a": 3.173999666666667,
+     "b": 3.7729576666666667
+    },
+    {
+     "word": "on",
+     "norm": "on",
+     "a": 4.020374666666667,
+     "b": 4.098499666666667
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 4.111499666666667,
+     "b": 4.176624666666667
+    },
+    {
+     "word": "same",
+     "norm": "same",
+     "a": 4.189624666666667,
+     "b": 4.489124666666667
+    },
+    {
+     "word": "continent",
+     "norm": "continent",
+     "a": 4.502124666666667,
+     "b": 5.035999666666667
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 5.361499666666667,
+     "b": 5.413582666666667
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 5.426624666666667,
+     "b": 5.491749666666667
+    },
+    {
+     "word": "same",
+     "norm": "same",
+     "a": 5.504749666666667,
+     "b": 5.791207666666667
+    },
+    {
+     "word": "currency",
+     "norm": "currency",
+     "a": 5.804207666666667,
+     "b": 6.416207666666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1018
+    }
+   ]
+  },
+  {
+   "id": "v3b",
+   "text": "Dublin hosts the European headquarters of companies with very few employees.",
+   "dur": 4.273,
+   "words": [
+    {
+     "word": "Dublin",
+     "norm": "dublin",
+     "a": 0.0,
+     "b": 0.23072916666666665
+    },
+    {
+     "word": "hosts",
+     "norm": "hosts",
+     "a": 0.24377016666666662,
+     "b": 0.6083531666666666
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.6213541666666667,
+     "b": 0.6864791666666666
+    },
+    {
+     "word": "European",
+     "norm": "european",
+     "a": 0.6994791666666667,
+     "b": 1.3505201666666666
+    },
+    {
+     "word": "headquarters",
+     "norm": "headquarters",
+     "a": 1.3635621666666666,
+     "b": 2.014603166666667
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 2.027604166666667,
+     "b": 2.157812166666667
+    },
+    {
+     "word": "companies",
+     "norm": "companies",
+     "a": 2.170854166666667,
+     "b": 2.678687166666667
+    },
+    {
+     "word": "with",
+     "norm": "with",
+     "a": 2.6916871666666666,
+     "b": 2.8609781666666665
+    },
+    {
+     "word": "very",
+     "norm": "very",
+     "a": 2.873979166666667,
+     "b": 3.199520166666667
+    },
+    {
+     "word": "few",
+     "norm": "few",
+     "a": 3.2125201666666667,
+     "b": 3.433895166666667
+    },
+    {
+     "word": "employees",
+     "norm": "employees",
+     "a": 3.4468951666666667,
+     "b": 4.176061166666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 795
+    }
+   ]
+  },
+  {
+   "id": "v4",
+   "text": "Athens holds a third of Greece, and the port at Piraeus that feeds it.",
+   "dur": 3.7936,
+   "words": [
+    {
+     "word": "Athens",
+     "norm": "athens",
+     "a": 0.0,
+     "b": 0.31206249999999996
+    },
+    {
+     "word": "holds",
+     "norm": "holds",
+     "a": 0.32510349999999993,
+     "b": 0.5985615
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 0.6115625,
+     "b": 0.6896875
+    },
+    {
+     "word": "third",
+     "norm": "third",
+     "a": 0.7026874999999999,
+     "b": 1.0282285
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 1.0412285000000001,
+     "b": 1.1323945000000002
+    },
+    {
+     "word": "Greece",
+     "norm": "greece",
+     "a": 1.1453955,
+     "b": 1.6532285
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 1.9006035,
+     "b": 1.9917694999999997
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.0047705000000002,
+     "b": 2.0828955000000002
+    },
+    {
+     "word": "port",
+     "norm": "port",
+     "a": 2.0959375000000002,
+     "b": 2.3693955000000004
+    },
+    {
+     "word": "at",
+     "norm": "at",
+     "a": 2.3823955,
+     "b": 2.4735614999999997
+    },
+    {
+     "word": "Piraeus",
+     "norm": "piraeus",
+     "a": 2.4865625000000002,
+     "b": 3.0464785
+    },
+    {
+     "word": "that",
+     "norm": "that",
+     "a": 3.0594785,
+     "b": 3.2027285
+    },
+    {
+     "word": "feeds",
+     "norm": "feeds",
+     "a": 3.2157285,
+     "b": 3.5412695
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 3.5542705,
+     "b": 3.7105205
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 876
+    }
+   ]
+  },
+  {
+   "id": "v5",
+   "text": "Greek unemployment is still twice Ireland's, fourteen years after the bailout.",
+   "dur": 4.0954,
+   "words": [
+    {
+     "word": "Greek",
+     "norm": "greek",
+     "a": 0.0,
+     "b": 0.18424933333333327
+    },
+    {
+     "word": "unemployment",
+     "norm": "unemployment",
+     "a": 0.19729133333333332,
+     "b": 0.7832493333333334
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.7962493333333333,
+     "b": 0.8874153333333333
+    },
+    {
+     "word": "still",
+     "norm": "still",
+     "a": 0.9004163333333334,
+     "b": 1.1347913333333333
+    },
+    {
+     "word": "twice",
+     "norm": "twice",
+     "a": 1.1477913333333332,
+     "b": 1.5123743333333333
+    },
+    {
+     "word": "Ireland's",
+     "norm": "irelands",
+     "a": 1.5254163333333333,
+     "b": 2.1113743333333335
+    },
+    {
+     "word": "fourteen",
+     "norm": "fourteen",
+     "a": 2.2285413333333333,
+     "b": 2.7363743333333335
+    },
+    {
+     "word": "years",
+     "norm": "years",
+     "a": 2.7493743333333334,
+     "b": 3.022832333333333
+    },
+    {
+     "word": "after",
+     "norm": "after",
+     "a": 3.0358333333333336,
+     "b": 3.3483333333333336
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 3.3613333333333335,
+     "b": 3.4394583333333335
+    },
+    {
+     "word": "bailout",
+     "norm": "bailout",
+     "a": 3.4524993333333334,
+     "b": 4.012415333333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 853
+    }
+   ]
+  },
+  {
+   "id": "v6",
+   "text": "Ten percent against four point three, fourteen years after the bailout.",
+   "dur": 3.649,
+   "words": [
+    {
+     "word": "Ten",
+     "norm": "ten",
+     "a": 0.0,
+     "b": 0.082125
+    },
+    {
+     "word": "percent",
+     "norm": "percent",
+     "a": 0.09516600000000003,
+     "b": 0.44674899999999995
+    },
+    {
+     "word": "against",
+     "norm": "against",
+     "a": 0.45975,
+     "b": 0.77225
+    },
+    {
+     "word": "four",
+     "norm": "four",
+     "a": 0.7852500000000001,
+     "b": 1.019625
+    },
+    {
+     "word": "point",
+     "norm": "point",
+     "a": 1.0326659999999999,
+     "b": 1.306124
+    },
+    {
+     "word": "three",
+     "norm": "three",
+     "a": 1.319125,
+     "b": 1.6967499999999998
+    },
+    {
+     "word": "fourteen",
+     "norm": "fourteen",
+     "a": 1.879,
+     "b": 2.3737909999999998
+    },
+    {
+     "word": "years",
+     "norm": "years",
+     "a": 2.3868329999999998,
+     "b": 2.6342489999999996
+    },
+    {
+     "word": "after",
+     "norm": "after",
+     "a": 2.64725,
+     "b": 2.9207080000000003
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.9337079999999998,
+     "b": 3.0118329999999998
+    },
+    {
+     "word": "bailout",
+     "norm": "bailout",
+     "a": 3.024833,
+     "b": 3.558708
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1555
+    }
+   ]
+  },
+  {
+   "id": "v7",
+   "text": "Ireland's unemployment went from fifteen percent in twenty twelve to four today.",
+   "dur": 3.9656,
+   "words": [
+    {
+     "word": "Ireland's",
+     "norm": "irelands",
+     "a": 0.0,
+     "b": 0.4072493333333333
+    },
+    {
+     "word": "unemployment",
+     "norm": "unemployment",
+     "a": 0.4202913333333333,
+     "b": 1.0583323333333332
+    },
+    {
+     "word": "went",
+     "norm": "went",
+     "a": 1.0713333333333332,
+     "b": 1.2145833333333331
+    },
+    {
+     "word": "from",
+     "norm": "from",
+     "a": 1.2275833333333332,
+     "b": 1.3838333333333332
+    },
+    {
+     "word": "fifteen",
+     "norm": "fifteen",
+     "a": 1.3968333333333334,
+     "b": 1.8786243333333332
+    },
+    {
+     "word": "percent",
+     "norm": "percent",
+     "a": 1.8916243333333331,
+     "b": 2.321332333333333
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 2.3343333333333334,
+     "b": 2.4384993333333336
+    },
+    {
+     "word": "twenty",
+     "norm": "twenty",
+     "a": 2.451541333333333,
+     "b": 2.7510413333333332
+    },
+    {
+     "word": "twelve",
+     "norm": "twelve",
+     "a": 2.764041333333333,
+     "b": 3.1156243333333333
+    },
+    {
+     "word": "to",
+     "norm": "to",
+     "a": 3.1286243333333332,
+     "b": 3.2327903333333334
+    },
+    {
+     "word": "four",
+     "norm": "four",
+     "a": 3.2457913333333335,
+     "b": 3.4801663333333335
+    },
+    {
+     "word": "today",
+     "norm": "today",
+     "a": 3.4932083333333335,
+     "b": 3.8447913333333337
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 839
+    }
+   ]
+  },
+  {
+   "id": "v7b",
+   "text": "Greece's went from twenty-five to ten.",
+   "dur": 1.695,
+   "words": [
+    {
+     "word": "Greece's",
+     "norm": "greeces",
+     "a": 0.0,
+     "b": 0.2780625
+    },
+    {
+     "word": "went",
+     "norm": "went",
+     "a": 0.29110349999999996,
+     "b": 0.43435349999999995
+    },
+    {
+     "word": "from",
+     "norm": "from",
+     "a": 0.44735349999999996,
+     "b": 0.6036035
+    },
+    {
+     "word": "twenty-five",
+     "norm": "twentyfive",
+     "a": 0.6166034999999999,
+     "b": 1.0983945
+    },
+    {
+     "word": "to",
+     "norm": "to",
+     "a": 1.1113955,
+     "b": 1.1895205
+    },
+    {
+     "word": "ten",
+     "norm": "ten",
+     "a": 1.2025625,
+     "b": 1.5801874999999999
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 716
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 34ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v8",
+   "text": "But Ireland's income is not really Ireland's income, and never was.",
+   "dur": 3.9198,
+   "words": [
+    {
+     "word": "But",
+     "norm": "but",
+     "a": 0.0,
+     "b": 0.05947916666666664
+    },
+    {
+     "word": "Ireland's",
+     "norm": "irelands",
+     "a": 0.07247916666666665,
+     "b": 0.5282291666666666
+    },
+    {
+     "word": "income",
+     "norm": "income",
+     "a": 0.5542701666666666,
+     "b": 0.9969781666666667
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 1.0620621666666668,
+     "b": 1.1922701666666664
+    },
+    {
+     "word": "not",
+     "norm": "not",
+     "a": 1.2053121666666669,
+     "b": 1.4657281666666666
+    },
+    {
+     "word": "really",
+     "norm": "really",
+     "a": 1.4787291666666667,
+     "b": 1.7521871666666669
+    },
+    {
+     "word": "Ireland's",
+     "norm": "irelands",
+     "a": 1.7651871666666668,
+     "b": 2.2469781666666666
+    },
+    {
+     "word": "income",
+     "norm": "income",
+     "a": 2.2599791666666667,
+     "b": 2.7287291666666667
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 3.0542701666666665,
+     "b": 3.1584361666666667
+    },
+    {
+     "word": "never",
+     "norm": "never",
+     "a": 3.1714371666666668,
+     "b": 3.457895166666667
+    },
+    {
+     "word": "was",
+     "norm": "was",
+     "a": 3.4709371666666664,
+     "b": 3.8355201666666665
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 945
+    }
+   ]
+  },
+  {
+   "id": "v9",
+   "text": "In twenty fifteen, Irish GDP grew twenty-six percent in one year, in real terms.",
+   "dur": 5.4279,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.025499333333333374
+    },
+    {
+     "word": "twenty",
+     "norm": "twenty",
+     "a": 0.03854133333333337,
+     "b": 0.2729163333333334
+    },
+    {
+     "word": "fifteen",
+     "norm": "fifteen",
+     "a": 0.28591633333333333,
+     "b": 0.8979163333333332
+    },
+    {
+     "word": "Irish",
+     "norm": "irish",
+     "a": 1.2364583333333332,
+     "b": 1.5359583333333333
+    },
+    {
+     "word": "GDP",
+     "norm": "gdp",
+     "a": 1.5489583333333332,
+     "b": 2.2390833333333333
+    },
+    {
+     "word": "grew",
+     "norm": "grew",
+     "a": 2.2520833333333337,
+     "b": 2.434374333333334
+    },
+    {
+     "word": "twenty-six",
+     "norm": "twentysix",
+     "a": 2.4473743333333333,
+     "b": 3.033332333333333
+    },
+    {
+     "word": "percent",
+     "norm": "percent",
+     "a": 3.0463333333333336,
+     "b": 3.4499993333333334
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 3.4629993333333333,
+     "b": 3.554165333333333
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 3.5671663333333337,
+     "b": 3.8015413333333337
+    },
+    {
+     "word": "year",
+     "norm": "year",
+     "a": 3.814583333333333,
+     "b": 4.114083333333333
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 4.374458333333333,
+     "b": 4.504666333333333
+    },
+    {
+     "word": "real",
+     "norm": "real",
+     "a": 4.517708333333333,
+     "b": 4.804166333333333
+    },
+    {
+     "word": "terms",
+     "norm": "terms",
+     "a": 4.817166333333334,
+     "b": 5.298957333333334
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 861
+    }
+   ]
+  },
+  {
+   "id": "v10",
+   "text": "Nothing happened in Ireland that year. Aircraft leasing and patent moves did, and the money was never Irish.",
+   "dur": 6.2094,
+   "words": [
+    {
+     "word": "Nothing",
+     "norm": "nothing",
+     "a": 0.0,
+     "b": 0.25522849999999997
+    },
+    {
+     "word": "happened",
+     "norm": "happened",
+     "a": 0.26827049999999997,
+     "b": 0.6458955
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 0.6588955,
+     "b": 0.7370205
+    },
+    {
+     "word": "Ireland",
+     "norm": "ireland",
+     "a": 0.7500205,
+     "b": 1.1666865
+    },
+    {
+     "word": "that",
+     "norm": "that",
+     "a": 1.1797285,
+     "b": 1.2838945
+    },
+    {
+     "word": "year",
+     "norm": "year",
+     "a": 1.2968955,
+     "b": 1.5833534999999999
+    },
+    {
+     "word": "Aircraft",
+     "norm": "aircraft",
+     "a": 1.9630625,
+     "b": 2.5620205
+    },
+    {
+     "word": "leasing",
+     "norm": "leasing",
+     "a": 2.5750205,
+     "b": 3.0307705
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 3.0437705,
+     "b": 3.1609785
+    },
+    {
+     "word": "patent",
+     "norm": "patent",
+     "a": 3.1739785,
+     "b": 3.6557695
+    },
+    {
+     "word": "moves",
+     "norm": "moves",
+     "a": 3.6687705,
+     "b": 3.9682704999999996
+    },
+    {
+     "word": "did",
+     "norm": "did",
+     "a": 3.9812705000000004,
+     "b": 4.3068115
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 4.645353500000001,
+     "b": 4.7365195
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 4.749520499999999,
+     "b": 4.814645499999999
+    },
+    {
+     "word": "money",
+     "norm": "money",
+     "a": 4.827645499999999,
+     "b": 5.0750615
+    },
+    {
+     "word": "was",
+     "norm": "was",
+     "a": 5.0880624999999995,
+     "b": 5.2313125
+    },
+    {
+     "word": "never",
+     "norm": "never",
+     "a": 5.2443124999999995,
+     "b": 5.582853500000001
+    },
+    {
+     "word": "Irish",
+     "norm": "irish",
+     "a": 5.5958535000000005,
+     "b": 6.129728500000001
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 946
+    }
+   ]
+  },
+  {
+   "id": "v11",
+   "text": "Ireland outgrew its own statistics, and kept the headline.",
+   "dur": 3.1702,
+   "words": [
+    {
+     "word": "Ireland",
+     "norm": "ireland",
+     "a": 0.0,
+     "b": 0.3329993333333333
+    },
+    {
+     "word": "outgrew",
+     "norm": "outgrew",
+     "a": 0.3460413333333333,
+     "b": 0.7497073333333333
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 0.7627083333333333,
+     "b": 0.9319993333333334
+    },
+    {
+     "word": "own",
+     "norm": "own",
+     "a": 0.9579993333333334,
+     "b": 1.1012493333333333
+    },
+    {
+     "word": "statistics",
+     "norm": "statistics",
+     "a": 1.1142493333333334,
+     "b": 1.8434153333333334
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.0777913333333338,
+     "b": 2.2079993333333334
+    },
+    {
+     "word": "kept",
+     "norm": "kept",
+     "a": 2.221041333333333,
+     "b": 2.481457333333333
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.494458333333333,
+     "b": 2.5595833333333333
+    },
+    {
+     "word": "headline",
+     "norm": "headline",
+     "a": 2.572583333333333,
+     "b": 3.0673743333333334
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 785
+    }
+   ]
+  },
+  {
+   "id": "v12",
+   "text": "Greece's numbers are painful, and they are true.",
+   "dur": 2.3962,
+   "words": [
+    {
+     "word": "Greece's",
+     "norm": "greeces",
+     "a": 0.0,
+     "b": 0.31206249999999996
+    },
+    {
+     "word": "numbers",
+     "norm": "numbers",
+     "a": 0.32510349999999993,
+     "b": 0.7157285
+    },
+    {
+     "word": "are",
+     "norm": "are",
+     "a": 0.7287284999999999,
+     "b": 0.8459365000000001
+    },
+    {
+     "word": "painful",
+     "norm": "painful",
+     "a": 0.8589375000000001,
+     "b": 1.3797705000000002
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 1.6141455,
+     "b": 1.6792705
+    },
+    {
+     "word": "they",
+     "norm": "they",
+     "a": 1.6922705,
+     "b": 1.8094785
+    },
+    {
+     "word": "are",
+     "norm": "are",
+     "a": 1.8224785,
+     "b": 1.9006035
+    },
+    {
+     "word": "true",
+     "norm": "true",
+     "a": 1.9136454999999999,
+     "b": 2.2782285
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 897
+    }
+   ]
+  },
+  {
+   "id": "v13",
+   "text": "One crash. Two exits. One of them is a statistic.",
+   "dur": 3.7363,
+   "words": [
+    {
+     "word": "One",
+     "norm": "one",
+     "a": 0.0,
+     "b": 0.09904099999999993
+    },
+    {
+     "word": "crash",
+     "norm": "crash",
+     "a": 0.11208299999999999,
+     "b": 0.6459579999999999
+    },
+    {
+     "word": "Two",
+     "norm": "two",
+     "a": 1.0256249999999998,
+     "b": 1.3120829999999999
+    },
+    {
+     "word": "exits",
+     "norm": "exits",
+     "a": 1.3250829999999998,
+     "b": 1.8849989999999996
+    },
+    {
+     "word": "One",
+     "norm": "one",
+     "a": 2.262583,
+     "b": 2.496958
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 2.51,
+     "b": 2.6011659999999996
+    },
+    {
+     "word": "them",
+     "norm": "them",
+     "a": 2.614166,
+     "b": 2.770416
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 2.8354999999999997,
+     "b": 2.965708
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 2.97875,
+     "b": 3.030833
+    },
+    {
+     "word": "statistic",
+     "norm": "statistic",
+     "a": 3.043833,
+     "b": 3.655833
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 873
+    }
+   ]
+  },
+  {
+   "id": "v14",
+   "text": "Ireland's GDP left Ireland around twenty fifteen, and it has not come back.",
+   "dur": 4.7759,
+   "words": [
+    {
+     "word": "Ireland's",
+     "norm": "irelands",
+     "a": 0.0,
+     "b": 0.3623746666666666
+    },
+    {
+     "word": "GDP",
+     "norm": "gdp",
+     "a": 0.3754166666666666,
+     "b": 1.0394996666666665
+    },
+    {
+     "word": "left",
+     "norm": "left",
+     "a": 1.0524996666666668,
+     "b": 1.3780406666666667
+    },
+    {
+     "word": "Ireland",
+     "norm": "ireland",
+     "a": 1.4170826666666665,
+     "b": 1.8858326666666665
+    },
+    {
+     "word": "around",
+     "norm": "around",
+     "a": 1.9118746666666664,
+     "b": 2.2243746666666664
+    },
+    {
+     "word": "twenty",
+     "norm": "twenty",
+     "a": 2.2373746666666667,
+     "b": 2.523832666666667
+    },
+    {
+     "word": "fifteen",
+     "norm": "fifteen",
+     "a": 2.5368746666666664,
+     "b": 3.1228326666666666
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 3.5394576666666664,
+     "b": 3.6175826666666664
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 3.6306246666666664,
+     "b": 3.6957496666666665
+    },
+    {
+     "word": "has",
+     "norm": "has",
+     "a": 3.7087496666666664,
+     "b": 3.864999666666666
+    },
+    {
+     "word": "not",
+     "norm": "not",
+     "a": 3.8779996666666667,
+     "b": 4.099374666666667
+    },
+    {
+     "word": "come",
+     "norm": "come",
+     "a": 4.112374666666667,
+     "b": 4.3077076666666665
+    },
+    {
+     "word": "back",
+     "norm": "back",
+     "a": 4.320707666666666,
+     "b": 4.6983326666666665
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1011
+    }
+   ]
+  },
+  {
+   "id": "v15",
+   "text": "Same shock. Different books.",
+   "dur": 1.9467,
+   "words": [
+    {
+     "word": "Same",
+     "norm": "same",
+     "a": 0.0,
+     "b": 0.1651868333333334
+    },
+    {
+     "word": "shock",
+     "norm": "shock",
+     "a": 0.17818683333333335,
+     "b": 0.6339368333333333
+    },
+    {
+     "word": "Different",
+     "norm": "different",
+     "a": 1.0136038333333333,
+     "b": 1.4172698333333333
+    },
+    {
+     "word": "books",
+     "norm": "books",
+     "a": 1.4302708333333334,
+     "b": 1.8729788333333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 751
+    }
+   ]
+  }
+ ],
+ "voice": "en-US-AndrewNeural",
+ "rate": "-4%",
+ "measured_at": "2026-12-03"
+}

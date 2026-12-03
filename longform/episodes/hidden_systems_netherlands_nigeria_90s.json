@@ -1,0 +1,2082 @@
+{
+ "id": "hidden_systems_netherlands_nigeria_90s",
+ "title": "The Netherlands Is 22 Times Smaller Than Nigeria. Its Farms Beat Nigeria's",
+ "duration": 86.29,
+ "fps": 30,
+ "timing": {
+  "pre": 1.2,
+  "lead": 0.1,
+  "breath": 0.55,
+  "chapter": 0.78,
+  "takes": "data/takes_netherlands_nigeria.json",
+  "tail": 1.16
+ },
+ "audio": {
+  "mode": "synth",
+  "voice": {
+   "engine": "edge-tts",
+   "voice": "en-US-AndrewNeural",
+   "rate": "-4%",
+   "pitch": "+0Hz",
+   "timeout": 45,
+   "chain": [
+    "edge",
+    "cache"
+   ],
+   "cache_dir": "build/cache/voices/andrew-neural"
+  }
+ },
+ "encoder": {
+  "crf": 19,
+  "maxrate": "8M",
+  "bufsize": "16M",
+  "preset": "medium",
+  "keyint": 60,
+  "faststart": true,
+  "audio_bitrate": "192k"
+ },
+ "style": {
+  "grain": {
+   "sigma": 1.9,
+   "tiles": 8
+  },
+  "fades": {
+   "in": 1.0,
+   "out": 0.9
+  }
+ },
+ "voice": {
+  "engine": "edge-tts",
+  "voice": "en-US-AndrewNeural",
+  "rate": "-4%",
+  "pitch": "+0Hz",
+  "timeout": 45,
+  "chain": [
+   "edge",
+   "cache"
+  ],
+  "cache_dir": "build/cache/voices/andrew-neural"
+ },
+ "data": {
+  "source": "World Bank WDI · CSV bulk download · Last Updated 2026-11-11 · fetched 2026-12-03",
+  "thumbnail_hook": "22× SMALLER. 4× THE CROP.",
+  "rank_year": 2024,
+  "note": "560 square metres of Dutch farmland per person against 1,600 in Nigeria, and twice the grain per hectare."
+ },
+ "notes": [
+  "plates are declared, not file paths: globe lon/lat/r (Esri z5 mosaic), satellite center/z (Esri World_Imagery), no un-locked download",
+  "globe plates are built at zoom 5: the 2-core render box cannot hold the z6 mosaic of a 3840x2160 plate, and the plate is blurred 5 px either way",
+  "one episode per spec: the engine knows no country, every figure comes from the WDI extract in data/",
+  "narration takes were measured with edge-tts (en-US-AndrewNeural, -4%) and the cuts are laid on those measured takes"
+ ],
+ "scenes": [
+  {
+   "scene": "open",
+   "template": "opening_footage",
+   "lines": [
+    "v1"
+   ],
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "netherlands_nigeria_open",
+     "center": [
+      4.4,
+      51.95
+     ],
+     "z": 13,
+     "angle": -15,
+     "tone": {
+      "sat": 0.42,
+      "gamma": 1.1,
+      "gain": 0.86,
+      "floor": 0.06,
+      "vignette": 0.62,
+      "edge": 0.28,
+      "sharpen": 0.32,
+      "clahe": 0.6
+     },
+     "margin": 1.55
+    },
+    "camera": {
+     "z": [
+      1.05,
+      1.17
+     ],
+     "cx": [
+      0.5,
+      0.54
+     ],
+     "cy": [
+      0.6,
+      0.55
+     ]
+    },
+    "eyebrow": "ROTTERDAM · 2024",
+    "display": "Rotterdam",
+    "sub": "A country smaller than West Virginia feeds the world.",
+    "credit": "© ESRI WORLD IMAGERY · © OPENSTREETMAP CONTRIBUTORS",
+    "scrim": {
+     "vignette_radius": 1250,
+     "vignette_strength": 0.28,
+     "bottom": [
+      520,
+      0.76,
+      1.35
+     ],
+     "boxes": [
+      [
+       [
+        0,
+        0,
+        1920,
+        470
+       ],
+       0.7,
+       140
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "scene": "rank",
+   "template": "globe_ranking",
+   "lines": [
+    "v2"
+   ],
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "netherlands_nigeria_rank",
+     "center": [
+      6.0,
+      51.0
+     ],
+     "z": 5,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.64,
+      "floor": 0.12,
+      "vignette": 0.25,
+      "edge": 0.0,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.02,
+      1.3
+     ],
+     "cx": [
+      0.5,
+      0.44
+     ],
+     "cy": [
+      0.5,
+      0.54
+     ]
+    },
+    "title": "2024 GDP per person (USD)",
+    "rows": [
+     {
+      "name": "Netherlands",
+      "value": 67465
+     },
+     {
+      "name": "Belgium",
+      "value": 56582
+     },
+     {
+      "name": "Germany",
+      "value": 56104
+     },
+     {
+      "name": "Ghana",
+      "value": 2419
+     },
+     {
+      "name": "Kenya",
+      "value": 2133
+     },
+     {
+      "name": "Ethiopia",
+      "value": 1134
+     },
+     {
+      "name": "Nigeria",
+      "value": 1084
+     }
+    ],
+    "highlight": 0,
+    "note": "62× NIGERIA",
+    "note_t": 3.3,
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · AG.YLD.CREL.KG · AG.LND.ARBL.HA.PC",
+    "scrim": {
+     "vignette_radius": 1400,
+     "vignette_strength": 0.24,
+     "boxes": [
+      [
+       [
+        330,
+        120,
+        1920,
+        890
+       ],
+       0.54,
+       300
+      ],
+      [
+       [
+        0,
+        840,
+        1920,
+        1080
+       ],
+       0.66,
+       60
+      ]
+     ],
+     "bands": [
+      [
+       1360,
+       1920,
+       0.5,
+       100
+      ]
+     ]
+    },
+    "bracket": {
+     "a": 0,
+     "b": 6,
+     "t0": 4.0,
+     "dur": 1.8,
+     "label": "62×",
+     "x": 470
+    }
+   }
+  },
+  {
+   "scene": "region",
+   "template": "satellite_city",
+   "lines": [
+    "v3"
+   ],
+   "params": {
+    "variant": "region",
+    "background": {
+     "mode": "satellite",
+     "name": "netherlands_nigeria_region",
+     "center": [
+      5.4,
+      52.2
+     ],
+     "z": 7,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.56,
+      "floor": 0.02,
+      "vignette": 0.7,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.34,
+      1.04
+     ],
+     "cx": [
+      0.53,
+      0.5
+     ],
+     "cy": [
+      0.5,
+      0.53
+     ]
+    },
+    "labels": [
+     {
+      "text": "NORTH SEA",
+      "lon": 3.6,
+      "lat": 53.4,
+      "size": 22,
+      "color": [
+       214,
+       226,
+       240
+      ],
+      "t": 0.3
+     },
+     {
+      "text": "RHINE DELTA",
+      "lon": 4.6,
+      "lat": 51.6,
+      "size": 22,
+      "color": [
+       214,
+       226,
+       240
+      ],
+      "t": 0.48
+     }
+    ],
+    "eyebrow": "FORTY-ONE THOUSAND SQUARE KILOMETRES",
+    "display": "Netherlands",
+    "sub": "A fifth of it is below sea level.",
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · AG.YLD.CREL.KG · AG.LND.ARBL.HA.PC",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.34,
+     "bottom": [
+      320,
+      0.56,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        40,
+        690,
+        900,
+        1000
+       ],
+       0.42,
+       110
+      ],
+      [
+       [
+        30,
+        60,
+        760,
+        300
+       ],
+       0.4,
+       110
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "scene": "city",
+   "template": "satellite_city",
+   "lines": [
+    "v3b"
+   ],
+   "params": {
+    "variant": "city",
+    "background": {
+     "mode": "satellite",
+     "name": "netherlands_nigeria_city",
+     "center": [
+      4.2,
+      52.0
+     ],
+     "z": 14,
+     "angle": -18,
+     "tone": {
+      "sat": 0.42,
+      "gamma": 1.1,
+      "gain": 0.86,
+      "floor": 0.06,
+      "vignette": 0.62,
+      "edge": 0.28,
+      "sharpen": 0.32,
+      "clahe": 0.6
+     },
+     "margin": 1.55
+    },
+    "camera": {
+     "z": [
+      1.08,
+      1.2
+     ],
+     "cx": [
+      0.5,
+      0.48
+     ],
+     "cy": [
+      0.52,
+      0.49
+     ]
+    },
+    "roads": {
+     "bbox": [
+      51.94,
+      4.1,
+      52.06,
+      4.34
+     ],
+     "classes": [
+      "motorway",
+      "trunk"
+     ],
+     "t0": 0.35,
+     "dur": 2.6,
+     "core": 5.0,
+     "glow": 2.6
+    },
+    "pins": [
+     {
+      "lon": 4.2,
+      "lat": 52.0,
+      "role": "gold"
+     },
+     {
+      "lon": 4.24,
+      "lat": 52.02,
+      "role": "gold"
+     },
+     {
+      "lon": 4.16,
+      "lat": 51.99,
+      "role": "gold"
+     },
+     {
+      "lon": 4.28,
+      "lat": 52.01,
+      "role": "dim"
+     },
+     {
+      "lon": 4.12,
+      "lat": 52.02,
+      "role": "dim"
+     },
+     {
+      "lon": 4.19,
+      "lat": 52.04,
+      "role": "gold"
+     },
+     {
+      "lon": 4.25,
+      "lat": 51.97,
+      "role": "gold"
+     }
+    ],
+    "pin_t0": 0.9,
+    "pin_stagger": 0.42,
+    "callout": {
+     "pin": 0,
+     "text": "WESTLAND",
+     "dx": 56,
+     "dy": -46
+    },
+    "heads": [
+     {
+      "text": "WESTLAND",
+      "x": 96,
+      "y": 132,
+      "size": 27,
+      "color": [
+       226,
+       231,
+       238
+      ],
+      "tag": "eyebrow"
+     },
+     {
+      "text": "GLASS, GAS, AND LIGHT AT NIGHT",
+      "x": 94,
+      "y": 214,
+      "size": 52,
+      "tag": "title"
+     }
+    ],
+    "display": "Westland",
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · AG.YLD.CREL.KG · AG.LND.ARBL.HA.PC",
+    "credit": "© ESRI WORLD IMAGERY · © OPENSTREETMAP CONTRIBUTORS",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.24,
+     "bottom": [
+      320,
+      0.58,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        60,
+        70,
+        800,
+        260
+       ],
+       0.45,
+       90
+      ]
+     ],
+     "radials": [
+      [
+       110,
+       40,
+       1050,
+       0.62
+      ]
+     ],
+     "bands": [
+      [
+       0,
+       240,
+       0.1,
+       140
+      ]
+     ]
+    },
+    "headplate": {
+     "box": [
+      56,
+      96,
+      800,
+      252
+     ],
+     "strength": 0.42,
+     "feather": 36
+    },
+    "sub": "Greenhouses the size of towns."
+   }
+  },
+  {
+   "scene": "region2",
+   "template": "satellite_city",
+   "lines": [
+    "v4"
+   ],
+   "params": {
+    "variant": "region",
+    "background": {
+     "mode": "satellite",
+     "name": "netherlands_nigeria_region2",
+     "center": [
+      8.2,
+      9.0
+     ],
+     "z": 6,
+     "angle": 0,
+     "tone": {
+      "sat": 0.3,
+      "gamma": 1.12,
+      "gain": 0.72,
+      "floor": 0.02,
+      "vignette": 0.68,
+      "edge": 0.3,
+      "sharpen": 0.45,
+      "clahe": 1.4
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.2,
+      1.04
+     ],
+     "cx": [
+      0.5,
+      0.5
+     ],
+     "cy": [
+      0.48,
+      0.51
+     ]
+    },
+    "pins": [
+     {
+      "lon": 3.38,
+      "lat": 6.52,
+      "role": "gold"
+     },
+     {
+      "lon": 7.49,
+      "lat": 9.06,
+      "role": "dim"
+     },
+     {
+      "lon": 8.52,
+      "lat": 12.0,
+      "role": "dim"
+     },
+     {
+      "lon": 5.2,
+      "lat": 13.0,
+      "role": "dim"
+     }
+    ],
+    "pin_t0": 0.55,
+    "pin_stagger": 0.34,
+    "eyebrow": "NIGERIA",
+    "heads": [
+     {
+      "text": "3× THE FARMLAND",
+      "x": 98,
+      "y": 250,
+      "size": 25,
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "tag": "label"
+     }
+    ],
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · AG.YLD.CREL.KG · AG.LND.ARBL.HA.PC",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.28,
+     "bottom": [
+      340,
+      0.62,
+      1.2
+     ]
+    },
+    "headplate": {
+     "box": [
+      40,
+      80,
+      1000,
+      296
+     ],
+     "strength": 0.5,
+     "feather": 44
+    },
+    "display": "Nigeria",
+    "sub": "Two hundred and thirty million people."
+   }
+  },
+  {
+   "scene": "metric",
+   "template": "satellite_metric_card",
+   "lines": [
+    "v5",
+    "v6"
+   ],
+   "cues": {},
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "netherlands_nigeria_metric",
+     "center": [
+      8.0,
+      9.0
+     ],
+     "z": 6,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.56,
+      "floor": 0.02,
+      "vignette": 0.7,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.0,
+      1.42
+     ],
+     "cx": [
+      0.5,
+      0.8
+     ],
+     "cy": [
+      0.35,
+      0.55
+     ]
+    },
+    "eyebrow": "CEREAL YIELD · kg PER HECTARE · 2024",
+    "rows": [
+     {
+      "label": "NIGERIA",
+      "value": 1558,
+      "frac": 0.2289,
+      "color": "white",
+      "y": 306,
+      "t": 0.35,
+      "count": 1.2,
+      "fmt": "usd"
+     },
+     {
+      "label": "NETHERLANDS",
+      "value": 6806,
+      "frac": 1.0,
+      "color": "gold",
+      "y": 606,
+      "t": 1.4500000000000002,
+      "count": 1.6,
+      "fmt": "usd"
+     }
+    ],
+    "badge": {
+     "value": 4.4,
+     "count": true,
+     "note": "TIMES THE YIELD",
+     "y": 934,
+     "t": 4.6,
+     "dur": 1.2
+    },
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · AG.YLD.CREL.KG · AG.LND.ARBL.HA.PC",
+    "scrim": {
+     "vignette_radius": 1200,
+     "vignette_strength": 0.3,
+     "bottom": [
+      350,
+      0.56,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        60,
+        100,
+        1880,
+        900
+       ],
+       0.74,
+       180
+      ],
+      [
+       [
+        0,
+        50,
+        1920,
+        250
+       ],
+       0.66,
+       70
+      ]
+     ]
+    },
+    "veil": {
+     "n": 260,
+     "len": 104,
+     "speed": 240,
+     "alpha": 0.16,
+     "drift": 32
+    },
+    "bar": {
+     "x0": 96,
+     "x1": 1430
+    }
+   }
+  },
+  {
+   "scene": "chart",
+   "template": "globe_dual_chart",
+   "lines": [
+    "v7",
+    "v7b",
+    "v8",
+    "v9"
+   ],
+   "cues": {
+    "lower": "v7",
+    "upper": "v8"
+   },
+   "params": {
+    "background": {
+     "mode": "globe",
+     "lon": 6.0,
+     "lat": 45.0,
+     "r": 2750.0,
+     "zoom": 5,
+     "blur": 5.0,
+     "grade": {
+      "gain": 0.76,
+      "gamma": 1.18,
+      "sat": 0.68
+     }
+    },
+    "camera": {
+     "z": [
+      1.03,
+      1.28
+     ],
+     "cx": [
+      0.46,
+      0.58
+     ],
+     "cy": [
+      0.52,
+      0.44
+     ]
+    },
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · AG.YLD.CREL.KG · AG.LND.ARBL.HA.PC",
+    "panels": [
+     {
+      "cue": "v7",
+      "box": [
+       400,
+       660,
+       1330,
+       880
+      ],
+      "ticks": [
+       0,
+       2000,
+       4000,
+       6000
+      ],
+      "vmax": 6000,
+      "fmt": "int",
+      "years": [
+       1961,
+       2024
+      ],
+      "title_xy": [
+       520,
+       560
+      ],
+      "grow": 8.8,
+      "title": [
+       {
+        "text": "Farmland per person",
+        "color": "orange"
+       }
+      ],
+      "subtitle": "WORLD BANK · m² OF ARABLE LAND · NIGERIA VS NETHERLANDS",
+      "series": [
+       {
+        "name": "NGA",
+        "years": [
+         1961,
+         1962,
+         1963,
+         1964,
+         1965,
+         1966,
+         1967,
+         1968,
+         1969,
+         1970,
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         5148,
+         5072,
+         4997,
+         4921,
+         4845,
+         4769,
+         4697,
+         4624,
+         4550,
+         4473,
+         4396,
+         4317,
+         4235,
+         4149,
+         4059,
+         3967,
+         3872,
+         3776,
+         3682,
+         3589,
+         3500,
+         3416,
+         3346,
+         3280,
+         3205,
+         3136,
+         3067,
+         3012,
+         2950,
+         2891,
+         2908,
+         2940,
+         2863,
+         2872,
+         2969,
+         2910,
+         2844,
+         2837,
+         2844,
+         2769,
+         2745,
+         2674,
+         2603,
+         2604,
+         2501,
+         2407,
+         2329,
+         2299,
+         2260,
+         2185,
+         2093,
+         2013,
+         1948,
+         1934,
+         1928,
+         1928,
+         1931,
+         1882,
+         1761,
+         1687,
+         1648,
+         1637,
+         1632,
+         1598
+        ],
+        "color": [
+         238,
+         128,
+         52
+        ],
+        "width": 9.0
+       },
+       {
+        "name": "NLD",
+        "years": [
+         1961,
+         1962,
+         1963,
+         1964,
+         1965,
+         1966,
+         1967,
+         1968,
+         1969,
+         1970,
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         852.3,
+         818.2,
+         793.1,
+         772.6,
+         754.8,
+         728.0,
+         699.9,
+         684.9,
+         662.4,
+         638.3,
+         618.4,
+         607.8,
+         597.8,
+         595.3,
+         592.3,
+         590.9,
+         602.2,
+         593.7,
+         592.0,
+         597.5,
+         593.7,
+         595.5,
+         580.4,
+         583.6,
+         594.3,
+         602.5,
+         609.3,
+         612.3,
+         610.5,
+         618.3,
+         592.1,
+         592.9,
+         590.1,
+         587.2,
+         594.5,
+         597.0,
+         622.1,
+         592.0,
+         639.6,
+         642.2,
+         628.7,
+         628.6,
+         672.5,
+         692.5,
+         680.8,
+         654.5,
+         646.9,
+         648.6,
+         638.0,
+         615.5,
+         602.6,
+         603.4,
+         617.9,
+         619.6,
+         615.1,
+         603.6,
+         605.3,
+         592.5,
+         582.9,
+         576.1,
+         572.1,
+         567.2,
+         564.4,
+         557.4
+        ],
+        "color": [
+         150,
+         186,
+         216
+        ],
+        "width": 7.0
+       }
+      ],
+      "labels": [],
+      "notes": [],
+      "markers": [],
+      "walker": {
+       "years": [
+        1961,
+        2024
+       ],
+       "t0": 0.8,
+       "dur": 21.0
+      }
+     },
+     {
+      "cue": "v8",
+      "box": [
+       400,
+       236,
+       1330,
+       456
+      ],
+      "ticks": [
+       0,
+       3000,
+       6000,
+       9000
+      ],
+      "vmax": 9500,
+      "fmt": "int",
+      "years": [
+       1961,
+       2024
+      ],
+      "title_xy": [
+       520,
+       136
+      ],
+      "grow": 6.2,
+      "title": [
+       {
+        "text": "Cereal yield",
+        "color": "gold"
+       }
+      ],
+      "subtitle": "WORLD BANK · kg PER HECTARE · NETHERLANDS VS NIGERIA",
+      "series": [
+       {
+        "name": "NLD",
+        "years": [
+         1961,
+         1962,
+         1963,
+         1964,
+         1965,
+         1966,
+         1967,
+         1968,
+         1969,
+         1970,
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         3691,
+         4277,
+         3987,
+         4396,
+         3673,
+         3514,
+         4206,
+         3939,
+         3981,
+         3768,
+         4320,
+         3982,
+         4640,
+         5042,
+         4473,
+         4780,
+         4768,
+         5798,
+         5403,
+         5689,
+         5976,
+         6741,
+         6352,
+         7189,
+         6174,
+         7420,
+         6268,
+         6194,
+         6751,
+         6990,
+         7063,
+         7459,
+         7998,
+         7164,
+         7769,
+         8293,
+         7176,
+         7307,
+         7470,
+         7906,
+         7280,
+         7314,
+         7957,
+         8066,
+         7880,
+         7854,
+         7290,
+         8332,
+         9033,
+         8569,
+         7801,
+         8545,
+         8630,
+         9074,
+         8753,
+         7777,
+         8794,
+         7927,
+         8677,
+         7944,
+         7851,
+         8860,
+         8080,
+         6806
+        ],
+        "color": [
+         248,
+         192,
+         0
+        ],
+        "width": 10.0
+       },
+       {
+        "name": "NGA",
+        "years": [
+         1961,
+         1962,
+         1963,
+         1964,
+         1965,
+         1966,
+         1967,
+         1968,
+         1969,
+         1970,
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         743.0,
+         782.8,
+         763.7,
+         717.8,
+         687.1,
+         607.8,
+         693.5,
+         671.1,
+         611.0,
+         722.9,
+         709.6,
+         654.9,
+         659.2,
+         996.1,
+         967.1,
+         725.2,
+         932.6,
+         916.1,
+         1053,
+         1087,
+         1656,
+         1633,
+         1526,
+         1266,
+         1248,
+         1157,
+         1203,
+         1306,
+         1253,
+         1148,
+         1094,
+         1164,
+         1153,
+         1132,
+         1210,
+         1220,
+         1183,
+         1202,
+         1239,
+         1172,
+         1234,
+         1255,
+         1309,
+         1373,
+         1422,
+         1508,
+         1400,
+         1598,
+         1531,
+         1528,
+         1334,
+         1399,
+         1297,
+         1555,
+         1527,
+         1597,
+         1506,
+         1549,
+         1630,
+         1620,
+         1622,
+         1660,
+         1549,
+         1558
+        ],
+        "color": [
+         230,
+         236,
+         244
+        ],
+        "width": 9.0
+       }
+      ],
+      "labels": [],
+      "notes": [],
+      "markers": [],
+      "walker": {
+       "years": [
+        1961,
+        2024
+       ],
+       "t0": 0.8,
+       "dur": 21.0
+      }
+     }
+    ],
+    "scrim": {
+     "vignette_radius": 1330,
+     "vignette_strength": 0.26,
+     "bands": [
+      [
+       1300,
+       1640,
+       0.72,
+       64
+      ],
+      [
+       250,
+       410,
+       0.55,
+       50
+      ]
+     ],
+     "boxes": [
+      [
+       [
+        270,
+        20,
+        1570,
+        1010
+       ],
+       0.82,
+       250
+      ]
+     ],
+     "bottom": [
+      300,
+      0.46,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "scene": "series",
+   "template": "fullbleed_timeseries",
+   "lines": [
+    "v10",
+    "v11",
+    "v12"
+   ],
+   "cues": {
+    "line": "v10",
+    "cue_end": "v11",
+    "end": "v12"
+   },
+   "params": {
+    "background": {
+     "mode": "field",
+     "grid": true,
+     "ground": {
+      "mode": "globe",
+      "lon": 8.0,
+      "lat": 48.0,
+      "r": 2600.0,
+      "zoom": 5,
+      "blur": 6.0,
+      "grade": {
+       "gain": 0.76,
+       "gamma": 1.18,
+       "sat": 0.68
+      }
+     }
+    },
+    "ground_blend": 0.22,
+    "blur": 0,
+    "camera": {
+     "z": [
+      1.0,
+      1.05
+     ],
+     "cx": [
+      0.52,
+      0.55
+     ],
+     "cy": [
+      0.5,
+      0.48
+     ]
+    },
+    "box": [
+     220,
+     214,
+     1700,
+     828
+    ],
+    "ticks": [
+     0,
+     20000,
+     40000,
+     60000
+    ],
+    "vmax": 70000,
+    "years": [
+     1960,
+     2024
+    ],
+    "series": [
+     {
+      "name": "NLD",
+      "years": [
+       1960,
+       1961,
+       1962,
+       1963,
+       1964,
+       1965,
+       1966,
+       1967,
+       1968,
+       1969,
+       1970,
+       1971,
+       1972,
+       1973,
+       1974,
+       1975,
+       1976,
+       1977,
+       1978,
+       1979,
+       1980,
+       1981,
+       1982,
+       1983,
+       1984,
+       1985,
+       1986,
+       1987,
+       1988,
+       1989,
+       1990,
+       1991,
+       1992,
+       1993,
+       1994,
+       1995,
+       1996,
+       1997,
+       1998,
+       1999,
+       2000,
+       2001,
+       2002,
+       2003,
+       2004,
+       2005,
+       2006,
+       2007,
+       2008,
+       2009,
+       2010,
+       2011,
+       2012,
+       2013,
+       2014,
+       2015,
+       2016,
+       2017,
+       2018,
+       2019,
+       2020,
+       2021,
+       2022,
+       2023,
+       2024
+      ],
+      "values": [
+       1156,
+       1254,
+       1342,
+       1437,
+       1668,
+       1848,
+       1986,
+       2155,
+       2364,
+       2647,
+       2931,
+       3384,
+       4110,
+       5353,
+       6450,
+       7346,
+       7937,
+       9180,
+       11196,
+       12817,
+       13812,
+       11537,
+       11089,
+       10696,
+       9992,
+       9941,
+       13804,
+       16734,
+       17771,
+       17423,
+       21322,
+       21764,
+       23939,
+       23156,
+       24683,
+       29301,
+       29064,
+       26745,
+       27924,
+       28319,
+       26225,
+       26956,
+       29447,
+       35897,
+       40611,
+       42165,
+       45124,
+       52101,
+       58247,
+       53172,
+       51306,
+       54702,
+       50474,
+       52602,
+       53457,
+       45794,
+       46809,
+       49514,
+       53955,
+       53555,
+       53468,
+       60142,
+       59123,
+       63516,
+       67465
+      ],
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "width": 7.0,
+      "glow": 0.14
+     },
+     {
+      "name": "NGA",
+      "years": [
+       1960,
+       1961,
+       1962,
+       1963,
+       1964,
+       1965,
+       1966,
+       1967,
+       1968,
+       1969,
+       1970,
+       1971,
+       1972,
+       1973,
+       1974,
+       1975,
+       1976,
+       1977,
+       1978,
+       1979,
+       1980,
+       1981,
+       1982,
+       1983,
+       1984,
+       1985,
+       1986,
+       1987,
+       1988,
+       1989,
+       1990,
+       1991,
+       1992,
+       1993,
+       1994,
+       1995,
+       1996,
+       1997,
+       1998,
+       1999,
+       2000,
+       2001,
+       2002,
+       2003,
+       2004,
+       2005,
+       2006,
+       2007,
+       2008,
+       2009,
+       2010,
+       2011,
+       2012,
+       2013,
+       2014,
+       2015,
+       2016,
+       2017,
+       2018,
+       2019,
+       2020,
+       2021,
+       2022,
+       2023,
+       2024
+      ],
+      "values": [
+       93.1,
+       97.1,
+       104.5,
+       107.7,
+       113.3,
+       117.3,
+       124.4,
+       99.5,
+       97.3,
+       121.4,
+       224.5,
+       160.5,
+       209.5,
+       252.4,
+       402.8,
+       438.1,
+       556.4,
+       536.0,
+       526.9,
+       661.0,
+       870.4,
+       2162,
+       1822,
+       1207,
+       890.4,
+       868.6,
+       628.2,
+       588.0,
+       539.5,
+       465.5,
+       556.4,
+       596.9,
+       508.5,
+       539.6,
+       744.9,
+       1272,
+       1633,
+       1720,
+       1822,
+       480.7,
+       547.3,
+       566.4,
+       712.2,
+       763.4,
+       962.5,
+       1211,
+       1600,
+       1816,
+       2154,
+       1820,
+       2202,
+       2418,
+       2633,
+       2873,
+       3089,
+       2586,
+       2070,
+       1876,
+       2058,
+       3190,
+       2797,
+       2787,
+       2899,
+       2139,
+       1084
+      ],
+      "color": [
+       238,
+       242,
+       248
+      ],
+      "width": 5.4,
+      "glow": 0.0
+     }
+    ],
+    "legend": [
+     {
+      "name": "NETHERLANDS",
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "end": "$67,465",
+      "gold": true
+     },
+     {
+      "name": "NIGERIA",
+      "color": [
+       238,
+       242,
+       248
+      ],
+      "end": "$1,084",
+      "gold": false
+     }
+    ],
+    "unit": "USD A PERSON",
+    "footer": "INCOME PER PERSON · 1960–2024 · WORLD BANK WDI",
+    "source": "",
+    "scrim": {
+     "vignette_radius": 1250,
+     "vignette_strength": 0.2,
+     "bottom": [
+      260,
+      0.3,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "scene": "close",
+   "template": "closing_statement",
+   "lines": [
+    "v13",
+    "v14",
+    "v15"
+   ],
+   "cues": {
+    "b0": "v13",
+    "b1": "v14",
+    "b2": "v15"
+   },
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "netherlands_nigeria_close",
+     "center": [
+      6.0,
+      47.0
+     ],
+     "z": 5,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.58,
+      "floor": 0.12,
+      "vignette": 0.25,
+      "edge": 0.0,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.0,
+      1.26
+     ],
+     "cx": [
+      0.54,
+      0.41
+     ],
+     "cy": [
+      0.52,
+      0.43
+     ]
+    },
+    "scrim": {
+     "vignette_radius": 1000,
+     "vignette_strength": 0.26,
+     "bottom": [
+      300,
+      0.24,
+      1.1
+     ],
+     "boxes": [
+      [
+       [
+        200,
+        250,
+        1720,
+        830
+       ],
+       0.46,
+       240
+      ]
+     ]
+    },
+    "beats": [
+     {
+      "cue": "b0",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "Land is not the constraint.",
+        "y": 506,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line1"
+       },
+       {
+        "text": "A hectare is a technology.",
+        "y": 578,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line2"
+       }
+      ],
+      "in": 0.55
+     },
+     {
+      "cue": "b1",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "Nigeria has the sun, the soil",
+        "y": 506,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line1"
+       },
+       {
+        "text": "and three times the farmland per person.",
+        "y": 578,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line2"
+       }
+      ],
+      "in": 0.55
+     },
+     {
+      "cue": "b2",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "Same sun.",
+        "y": 498,
+        "size": 96,
+        "color": [
+         255,
+         255,
+         255
+        ],
+        "weight": "800",
+        "tag": "display",
+        "shadow": [
+         [
+          2.0,
+          3.0,
+          0.3
+         ]
+        ],
+        "stroke": 0.8
+       },
+       {
+        "text": "Different farm.",
+        "y": 660,
+        "size": 96,
+        "color": "gold",
+        "weight": "800",
+        "tag": "display",
+        "shadow": [
+         [
+          2.0,
+          3.0,
+          0.3
+         ]
+        ],
+        "stroke": 0.8
+       }
+      ],
+      "in": 0.55
+     }
+    ],
+    "footer": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · AG.YLD.CREL.KG · AG.LND.ARBL.HA.PC",
+    "footer_t": 6.9
+   }
+  }
+ ]
+}

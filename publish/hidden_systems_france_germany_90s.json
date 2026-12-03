@@ -1,0 +1,28 @@
+{
+ "id": "hidden_systems_france_germany_90s",
+ "format": "longform",
+ "brand": "hidden_systems",
+ "status": "PRIVATE ONLY - the CI uploads this as private; the owner publishes it by hand in Studio",
+ "title": "France Chose Uranium. Germany Chose the Weather",
+ "description": "In 1990 France and Germany were the same economy: 21,000 dollars a person, either side of the Rhine. In 2024 Germany earns 56,000 and France 46,100 - a gap that did not exist when both started level.\n\nFrance put its whole grid on one fuel: uranium in 56 reactors, 75 percent of its electricity in 1990. Germany bet on wind and sun with guaranteed prices for twenty years, took renewables from 3 to 40 percent, and closed its last three reactors in 2023. Nuclear is a bet on engineers. Renewables on weather. Both bets are still running.\n\nEvery figure on screen is a World Bank WDI value (NY.GDP.PCAP.CD 1960-2024, EG.ELC.NUCL.ZS, EG.ELC.RNEW.ZS; fetched 2026-12-03).\n\nIMAGERY: ESRI WORLD IMAGERY",
+ "tags": [
+  "france",
+  "germany",
+  "nuclear power",
+  "renewables",
+  "electricity grid",
+  "world bank data",
+  "geography",
+  "hidden systems",
+  "long form documentary"
+ ],
+ "categoryId": "27",
+ "defaultLanguage": "en",
+ "defaultAudioLanguage": "en",
+ "notes": {
+  "privacy": "tools/ci_yt_private_upload.py always sends privacyStatus=private, never publishAt, and never calls videos.update.",
+  "credits": "The upload appends the plate credits recorded in <id>.qa.json to the description; the line here is the same one, kept in sync by hand.",
+  "thumbnail": "ci_out/<id>.thumbnail.png is a 1280x720 frame of the opening cut (engine/thumbnail.py); the uploader attaches it with thumbnails.set.",
+  "synthetic": "containsSyntheticMedia=true is sent (AI voice + satellite/globe plates)."
+ }
+}

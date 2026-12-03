@@ -1,0 +1,1514 @@
+{
+ "takes": [
+  {
+   "id": "v1",
+   "text": "Nigeria is twenty-two times the size of the Netherlands, and has thirteen times the people on that land.",
+   "dur": 5.6682,
+   "words": [
+    {
+     "word": "Nigeria",
+     "norm": "nigeria",
+     "a": 0.0,
+     "b": 0.6021663333333334
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.6152083333333334,
+     "b": 0.7454163333333332
+    },
+    {
+     "word": "twenty-two",
+     "norm": "twentytwo",
+     "a": 0.7584163333333334,
+     "b": 1.1881243333333333
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 1.2011243333333335,
+     "b": 1.5527073333333334
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 1.5657083333333335,
+     "b": 1.6568743333333336
+    },
+    {
+     "word": "size",
+     "norm": "size",
+     "a": 1.6698743333333335,
+     "b": 2.060499333333333
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 2.073541333333333,
+     "b": 2.125624333333333
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.138624333333333,
+     "b": 2.203749333333333
+    },
+    {
+     "word": "Netherlands",
+     "norm": "netherlands",
+     "a": 2.216749333333333,
+     "b": 2.841749333333333
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 3.076124333333333,
+     "b": 3.193332333333333
+    },
+    {
+     "word": "has",
+     "norm": "has",
+     "a": 3.2063333333333333,
+     "b": 3.4407083333333333
+    },
+    {
+     "word": "thirteen",
+     "norm": "thirteen",
+     "a": 3.453749333333333,
+     "b": 4.039707333333333
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 4.052708333333333,
+     "b": 4.404291333333333
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 4.417291333333334,
+     "b": 4.508457333333334
+    },
+    {
+     "word": "people",
+     "norm": "people",
+     "a": 4.521458333333333,
+     "b": 4.873041333333333
+    },
+    {
+     "word": "on",
+     "norm": "on",
+     "a": 4.886041333333334,
+     "b": 4.990207333333334
+    },
+    {
+     "word": "that",
+     "norm": "that",
+     "a": 5.003208333333333,
+     "b": 5.172499333333334
+    },
+    {
+     "word": "land",
+     "norm": "land",
+     "a": 5.1854993333333335,
+     "b": 5.589165333333334
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1987
+    }
+   ]
+  },
+  {
+   "id": "v2",
+   "text": "Twenty twenty-four. Netherlands, sixty-seven thousand dollars a person. Nigeria, one thousand and eighty-four.",
+   "dur": 7.0636,
+   "words": [
+    {
+     "word": "Twenty",
+     "norm": "twenty",
+     "a": 0.0,
+     "b": 0.17902016666666665
+    },
+    {
+     "word": "twenty-four",
+     "norm": "twentyfour",
+     "a": 0.1920621666666667,
+     "b": 0.8691451666666666
+    },
+    {
+     "word": "Netherlands",
+     "norm": "netherlands",
+     "a": 1.2488121666666667,
+     "b": 1.9258951666666668
+    },
+    {
+     "word": "sixty-seven",
+     "norm": "sixtyseven",
+     "a": 2.147270166666667,
+     "b": 2.876436166666667
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 2.8894371666666667,
+     "b": 3.2931031666666666
+    },
+    {
+     "word": "dollars",
+     "norm": "dollars",
+     "a": 3.3061041666666666,
+     "b": 3.644645166666667
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 3.657687166666667,
+     "b": 3.709770166666667
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 3.722770166666667,
+     "b": 4.1654781666666665
+    },
+    {
+     "word": "Nigeria",
+     "norm": "nigeria",
+     "a": 4.543104166666667,
+     "b": 5.298312166666666
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 5.675895166666667,
+     "b": 5.832145166666667
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 5.845187166666666,
+     "b": 6.261853166666667
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 6.274854166666667,
+     "b": 6.379020166666667
+    },
+    {
+     "word": "eighty-four",
+     "norm": "eightyfour",
+     "a": 6.392062166666666,
+     "b": 6.991020166666666
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 824
+    }
+   ]
+  },
+  {
+   "id": "v3",
+   "text": "The Netherlands has five hundred and sixty square metres of farmland per person, about one small garden.",
+   "dur": 5.798,
+   "words": [
+    {
+     "word": "The",
+     "norm": "the",
+     "a": 0.0,
+     "b": 0.01483266666666666
+    },
+    {
+     "word": "Netherlands",
+     "norm": "netherlands",
+     "a": 0.027832666666666672,
+     "b": 0.4965826666666667
+    },
+    {
+     "word": "has",
+     "norm": "has",
+     "a": 0.5096246666666666,
+     "b": 0.7179576666666666
+    },
+    {
+     "word": "five",
+     "norm": "five",
+     "a": 0.7309576666666666,
+     "b": 1.1346236666666667
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 1.1476246666666667,
+     "b": 1.4601246666666667
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 1.4731666666666667,
+     "b": 1.5643326666666666
+    },
+    {
+     "word": "sixty",
+     "norm": "sixty",
+     "a": 1.5773326666666665,
+     "b": 2.0460826666666665
+    },
+    {
+     "word": "square",
+     "norm": "square",
+     "a": 2.0590826666666664,
+     "b": 2.410665666666666
+    },
+    {
+     "word": "metres",
+     "norm": "metres",
+     "a": 2.4236666666666666,
+     "b": 2.775249666666667
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 2.7882496666666667,
+     "b": 2.8794156666666666
+    },
+    {
+     "word": "farmland",
+     "norm": "farmland",
+     "a": 2.8924166666666666,
+     "b": 3.5044166666666667
+    },
+    {
+     "word": "per",
+     "norm": "per",
+     "a": 3.5174166666666666,
+     "b": 3.6736666666666666
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 3.6867076666666665,
+     "b": 4.142457666666667
+    },
+    {
+     "word": "about",
+     "norm": "about",
+     "a": 4.480957666666667,
+     "b": 4.741373666666667
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 4.754416666666667,
+     "b": 4.923707666666667
+    },
+    {
+     "word": "small",
+     "norm": "small",
+     "a": 4.936707666666667,
+     "b": 5.236207666666667
+    },
+    {
+     "word": "garden",
+     "norm": "garden",
+     "a": 5.249207666666667,
+     "b": 5.704957666666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1986
+    }
+   ]
+  },
+  {
+   "id": "v3b",
+   "text": "This is Westland: greenhouses, heated with gas, lit through the night.",
+   "dur": 4.2669,
+   "words": [
+    {
+     "word": "This",
+     "norm": "this",
+     "a": 0.0,
+     "b": 0.10772849999999995
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.1207705,
+     "b": 0.22493649999999998
+    },
+    {
+     "word": "Westland",
+     "norm": "westland",
+     "a": 0.23793749999999997,
+     "b": 0.7066874999999999
+    },
+    {
+     "word": "greenhouses",
+     "norm": "greenhouses",
+     "a": 1.1493955,
+     "b": 1.9046035
+    },
+    {
+     "word": "heated",
+     "norm": "heated",
+     "a": 2.2301455,
+     "b": 2.4645205
+    },
+    {
+     "word": "with",
+     "norm": "with",
+     "a": 2.4775205000000002,
+     "b": 2.5947285000000004
+    },
+    {
+     "word": "gas",
+     "norm": "gas",
+     "a": 2.6077285,
+     "b": 3.1806445
+    },
+    {
+     "word": "lit",
+     "norm": "lit",
+     "a": 3.4801455,
+     "b": 3.6233955
+    },
+    {
+     "word": "through",
+     "norm": "through",
+     "a": 3.6363955,
+     "b": 3.7536035
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 3.7666035,
+     "b": 3.8317285
+    },
+    {
+     "word": "night",
+     "norm": "night",
+     "a": 3.8447285,
+     "b": 4.196311499999999
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 815
+    }
+   ]
+  },
+  {
+   "id": "v4",
+   "text": "Nigeria has three times more farmland per person than the Netherlands does.",
+   "dur": 4.1323,
+   "words": [
+    {
+     "word": "Nigeria",
+     "norm": "nigeria",
+     "a": 0.0,
+     "b": 0.5599368333333332
+    },
+    {
+     "word": "has",
+     "norm": "has",
+     "a": 0.5729368333333333,
+     "b": 0.8463948333333333
+    },
+    {
+     "word": "three",
+     "norm": "three",
+     "a": 0.8593958333333334,
+     "b": 1.1198118333333333
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 1.1328538333333333,
+     "b": 1.5104788333333332
+    },
+    {
+     "word": "more",
+     "norm": "more",
+     "a": 1.5234788333333333,
+     "b": 1.7578538333333336
+    },
+    {
+     "word": "farmland",
+     "norm": "farmland",
+     "a": 1.7708538333333335,
+     "b": 2.3307698333333335
+    },
+    {
+     "word": "per",
+     "norm": "per",
+     "a": 2.3437708333333336,
+     "b": 2.4870208333333337
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 2.5000208333333336,
+     "b": 2.8906458333333336
+    },
+    {
+     "word": "than",
+     "norm": "than",
+     "a": 2.9036868333333334,
+     "b": 3.0208948333333336
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 3.0338958333333337,
+     "b": 3.099020833333334
+    },
+    {
+     "word": "Netherlands",
+     "norm": "netherlands",
+     "a": 3.1120208333333337,
+     "b": 3.6068118333333334
+    },
+    {
+     "word": "does",
+     "norm": "does",
+     "a": 3.6198118333333333,
+     "b": 4.0364778333333335
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1587
+    }
+   ]
+  },
+  {
+   "id": "v5",
+   "text": "A Dutch hectare yields six thousand eight hundred kilos of cereal.",
+   "dur": 3.4284,
+   "words": [
+    {
+     "word": "A",
+     "norm": "a",
+     "a": 0.0,
+     "b": 0.025582666666666698
+    },
+    {
+     "word": "Dutch",
+     "norm": "dutch",
+     "a": 0.038624666666666696,
+     "b": 0.27299966666666675
+    },
+    {
+     "word": "hectare",
+     "norm": "hectare",
+     "a": 0.28599966666666665,
+     "b": 0.7157076666666666
+    },
+    {
+     "word": "yields",
+     "norm": "yields",
+     "a": 0.7287076666666666,
+     "b": 1.0672486666666667
+    },
+    {
+     "word": "six",
+     "norm": "six",
+     "a": 1.0802916666666667,
+     "b": 1.4188326666666666
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 1.4318326666666668,
+     "b": 1.8224576666666665
+    },
+    {
+     "word": "eight",
+     "norm": "eight",
+     "a": 1.8484996666666669,
+     "b": 1.965707666666667
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 1.9787076666666665,
+     "b": 2.317248666666667
+    },
+    {
+     "word": "kilos",
+     "norm": "kilos",
+     "a": 2.3302916666666667,
+     "b": 2.7209166666666667
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 2.7339166666666666,
+     "b": 2.8120416666666666
+    },
+    {
+     "word": "cereal",
+     "norm": "cereal",
+     "a": 2.825082666666667,
+     "b": 3.3459156666666665
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 853
+    }
+   ]
+  },
+  {
+   "id": "v6",
+   "text": "A Nigerian hectare yields one thousand five hundred.",
+   "dur": 2.863,
+   "words": [
+    {
+     "word": "A",
+     "norm": "a",
+     "a": 0.0,
+     "b": 0.0
+    },
+    {
+     "word": "Nigerian",
+     "norm": "nigerian",
+     "a": 0.012561833333333328,
+     "b": 0.6375618333333333
+    },
+    {
+     "word": "hectare",
+     "norm": "hectare",
+     "a": 0.6505618333333333,
+     "b": 1.1063118333333333
+    },
+    {
+     "word": "yields",
+     "norm": "yields",
+     "a": 1.1193118333333334,
+     "b": 1.4708948333333334
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 1.4838958333333334,
+     "b": 1.6922288333333335
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 1.7052708333333333,
+     "b": 2.1089368333333334
+    },
+    {
+     "word": "five",
+     "norm": "five",
+     "a": 2.1219368333333333,
+     "b": 2.395394833333333
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 2.4083958333333335,
+     "b": 2.7860208333333336
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 775
+    }
+   ]
+  },
+  {
+   "id": "v7",
+   "text": "Nigeria's farmland per person fell by seventy percent since nineteen sixty, as the population grew.",
+   "dur": 6.1344,
+   "words": [
+    {
+     "word": "Nigeria's",
+     "norm": "nigerias",
+     "a": 0.0,
+     "b": 0.5609993333333333
+    },
+    {
+     "word": "farmland",
+     "norm": "farmland",
+     "a": 0.5739993333333333,
+     "b": 1.0948323333333332
+    },
+    {
+     "word": "per",
+     "norm": "per",
+     "a": 1.1078743333333332,
+     "b": 1.2380823333333333
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 1.2510833333333333,
+     "b": 1.6547493333333336
+    },
+    {
+     "word": "fell",
+     "norm": "fell",
+     "a": 1.6677493333333335,
+     "b": 1.9672493333333332
+    },
+    {
+     "word": "by",
+     "norm": "by",
+     "a": 1.980249333333333,
+     "b": 2.136499333333333
+    },
+    {
+     "word": "seventy",
+     "norm": "seventy",
+     "a": 2.149541333333333,
+     "b": 2.631332333333333
+    },
+    {
+     "word": "percent",
+     "norm": "percent",
+     "a": 2.6443333333333334,
+     "b": 3.1261243333333333
+    },
+    {
+     "word": "since",
+     "norm": "since",
+     "a": 3.139124333333333,
+     "b": 3.412582333333333
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 3.4255833333333334,
+     "b": 4.011541333333334
+    },
+    {
+     "word": "sixty",
+     "norm": "sixty",
+     "a": 4.0245413333333335,
+     "b": 4.5714163333333335
+    },
+    {
+     "word": "as",
+     "norm": "as",
+     "a": 4.857874333333333,
+     "b": 4.9490403333333335
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 4.9620413333333335,
+     "b": 5.053207333333334
+    },
+    {
+     "word": "population",
+     "norm": "population",
+     "a": 5.066208333333333,
+     "b": 5.730291333333333
+    },
+    {
+     "word": "grew",
+     "norm": "grew",
+     "a": 5.7432913333333335,
+     "b": 6.016749333333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 8853
+    }
+   ]
+  },
+  {
+   "id": "v7b",
+   "text": "The Netherlands lost a third of its farmland per person, and doubled the yield.",
+   "dur": 4.1005,
+   "words": [
+    {
+     "word": "The",
+     "norm": "the",
+     "a": 0.0,
+     "b": 0.015478500000000006
+    },
+    {
+     "word": "Netherlands",
+     "norm": "netherlands",
+     "a": 0.028478500000000018,
+     "b": 0.5102695
+    },
+    {
+     "word": "lost",
+     "norm": "lost",
+     "a": 0.5232705,
+     "b": 0.8357705
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 0.8488125,
+     "b": 0.9008955000000001
+    },
+    {
+     "word": "third",
+     "norm": "third",
+     "a": 0.9138955,
+     "b": 1.3045205
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 1.3175625,
+     "b": 1.3826875
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 1.3956875,
+     "b": 1.5258954999999998
+    },
+    {
+     "word": "farmland",
+     "norm": "farmland",
+     "a": 1.5388955,
+     "b": 2.1118115
+    },
+    {
+     "word": "per",
+     "norm": "per",
+     "a": 2.1248535,
+     "b": 2.2681035
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 2.2811035,
+     "b": 2.7498535
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 3.1274375,
+     "b": 3.2055625
+    },
+    {
+     "word": "doubled",
+     "norm": "doubled",
+     "a": 3.2316035,
+     "b": 3.5441035
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 3.5571455,
+     "b": 3.6222705
+    },
+    {
+     "word": "yield",
+     "norm": "yield",
+     "a": 3.6352705,
+     "b": 4.012895499999999
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 2813
+    }
+   ]
+  },
+  {
+   "id": "v8",
+   "text": "In nineteen sixty, Dutch yields were five times Nigeria's.",
+   "dur": 3.606,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.049541333333333326
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 0.06258333333333338,
+     "b": 0.5052913333333334
+    },
+    {
+     "word": "sixty",
+     "norm": "sixty",
+     "a": 0.5182913333333333,
+     "b": 1.039124333333333
+    },
+    {
+     "word": "Dutch",
+     "norm": "dutch",
+     "a": 1.1953743333333335,
+     "b": 1.4297493333333335
+    },
+    {
+     "word": "yields",
+     "norm": "yields",
+     "a": 1.4427913333333335,
+     "b": 1.8073743333333332
+    },
+    {
+     "word": "were",
+     "norm": "were",
+     "a": 1.820374333333333,
+     "b": 1.9375823333333333
+    },
+    {
+     "word": "five",
+     "norm": "five",
+     "a": 1.9505833333333333,
+     "b": 2.367249333333333
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 2.380291333333333,
+     "b": 2.705832333333333
+    },
+    {
+     "word": "Nigeria's",
+     "norm": "nigerias",
+     "a": 2.7188333333333334,
+     "b": 3.5131243333333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 780
+    }
+   ]
+  },
+  {
+   "id": "v9",
+   "text": "Today they are four point four times apart, and the gap in kilos is wider than in nineteen sixty.",
+   "dur": 5.5253,
+   "words": [
+    {
+     "word": "Today",
+     "norm": "today",
+     "a": 0.0,
+     "b": 0.2405
+    },
+    {
+     "word": "they",
+     "norm": "they",
+     "a": 0.266541,
+     "b": 0.38374899999999995
+    },
+    {
+     "word": "are",
+     "norm": "are",
+     "a": 0.39675,
+     "b": 0.5139579999999999
+    },
+    {
+     "word": "four",
+     "norm": "four",
+     "a": 0.526958,
+     "b": 0.8915409999999999
+    },
+    {
+     "word": "point",
+     "norm": "point",
+     "a": 0.9045830000000001,
+     "b": 1.191041
+    },
+    {
+     "word": "four",
+     "norm": "four",
+     "a": 1.2040410000000001,
+     "b": 1.425416
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 1.4384160000000001,
+     "b": 1.7899990000000001
+    },
+    {
+     "word": "apart",
+     "norm": "apart",
+     "a": 1.8030000000000002,
+     "b": 2.193625
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.597291,
+     "b": 2.649374
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.662375,
+     "b": 2.7405
+    },
+    {
+     "word": "gap",
+     "norm": "gap",
+     "a": 2.753541,
+     "b": 3.013957
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 3.026958,
+     "b": 3.157166
+    },
+    {
+     "word": "kilos",
+     "norm": "kilos",
+     "a": 3.1702079999999997,
+     "b": 3.5868739999999995
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 3.599875,
+     "b": 3.717083
+    },
+    {
+     "word": "wider",
+     "norm": "wider",
+     "a": 3.730083,
+     "b": 4.1207080000000005
+    },
+    {
+     "word": "than",
+     "norm": "than",
+     "a": 4.13375,
+     "b": 4.250958
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 4.263958000000001,
+     "b": 4.368124000000001
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 4.381125,
+     "b": 4.915
+    },
+    {
+     "word": "sixty",
+     "norm": "sixty",
+     "a": 4.928,
+     "b": 5.435833
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 3234
+    }
+   ]
+  },
+  {
+   "id": "v10",
+   "text": "In nineteen sixty, the Netherlands earned one thousand one hundred and sixty dollars a person.",
+   "dur": 4.7774,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.039312166666666704
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 0.052312166666666715,
+     "b": 0.49502016666666676
+    },
+    {
+     "word": "sixty",
+     "norm": "sixty",
+     "a": 0.5080621666666667,
+     "b": 1.0288951666666666
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 1.0939791666666667,
+     "b": 1.1851451666666668
+    },
+    {
+     "word": "Netherlands",
+     "norm": "netherlands",
+     "a": 1.1981451666666667,
+     "b": 1.6929361666666667
+    },
+    {
+     "word": "earned",
+     "norm": "earned",
+     "a": 1.7189791666666667,
+     "b": 1.9533541666666667
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 1.9663951666666666,
+     "b": 2.1877701666666667
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 2.2007701666666666,
+     "b": 2.6434781666666667
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 2.6564791666666667,
+     "b": 2.8257701666666666
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 2.8387701666666665,
+     "b": 3.2033531666666666
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 3.2163951666666666,
+     "b": 3.3075611666666664
+    },
+    {
+     "word": "sixty",
+     "norm": "sixty",
+     "a": 3.3205621666666665,
+     "b": 3.776312166666666
+    },
+    {
+     "word": "dollars",
+     "norm": "dollars",
+     "a": 3.789312166666667,
+     "b": 4.166937166666667
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 4.179937166666667,
+     "b": 4.219020166666667
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 4.232020166666667,
+     "b": 4.674728166666666
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 877
+    }
+   ]
+  },
+  {
+   "id": "v11",
+   "text": "Nigeria earned ninety-three dollars, two years after independence.",
+   "dur": 3.6851,
+   "words": [
+    {
+     "word": "Nigeria",
+     "norm": "nigeria",
+     "a": 0.0,
+     "b": 0.5751451666666667
+    },
+    {
+     "word": "earned",
+     "norm": "earned",
+     "a": 0.5881871666666667,
+     "b": 0.7835201666666667
+    },
+    {
+     "word": "ninety-three",
+     "norm": "ninetythree",
+     "a": 0.7965201666666666,
+     "b": 1.2652701666666666
+    },
+    {
+     "word": "dollars",
+     "norm": "dollars",
+     "a": 1.2782701666666667,
+     "b": 1.8121451666666666
+    },
+    {
+     "word": "two",
+     "norm": "two",
+     "a": 2.007437166666667,
+     "b": 2.228812166666667
+    },
+    {
+     "word": "years",
+     "norm": "years",
+     "a": 2.241812166666667,
+     "b": 2.554312166666667
+    },
+    {
+     "word": "after",
+     "norm": "after",
+     "a": 2.567354166666667,
+     "b": 2.879854166666667
+    },
+    {
+     "word": "independence",
+     "norm": "independence",
+     "a": 2.892854166666667,
+     "b": 3.609020166666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 4193
+    }
+   ]
+  },
+  {
+   "id": "v12",
+   "text": "Today the Netherlands is sixty-two times richer.",
+   "dur": 2.6379,
+   "words": [
+    {
+     "word": "Today",
+     "norm": "today",
+     "a": 0.0,
+     "b": 0.18922916666666664
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.20222916666666665,
+     "b": 0.29339516666666665
+    },
+    {
+     "word": "Netherlands",
+     "norm": "netherlands",
+     "a": 0.30639516666666666,
+     "b": 0.8402701666666665
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.8793121666666666,
+     "b": 1.0355621666666666
+    },
+    {
+     "word": "sixty-two",
+     "norm": "sixtytwo",
+     "a": 1.0486041666666666,
+     "b": 1.7256871666666664
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 1.7386871666666668,
+     "b": 2.1163121666666673
+    },
+    {
+     "word": "richer",
+     "norm": "richer",
+     "a": 2.1293121666666672,
+     "b": 2.559020166666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 926
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 34ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v13",
+   "text": "Land is not the constraint. A hectare is a technology.",
+   "dur": 3.501,
+   "words": [
+    {
+     "word": "Land",
+     "norm": "land",
+     "a": 0.0,
+     "b": 0.26237433333333327
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.27541633333333326,
+     "b": 0.37958233333333324
+    },
+    {
+     "word": "not",
+     "norm": "not",
+     "a": 0.3925833333333333,
+     "b": 0.6529993333333333
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.6660413333333333,
+     "b": 0.7572073333333332
+    },
+    {
+     "word": "constraint",
+     "norm": "constraint",
+     "a": 0.7702083333333333,
+     "b": 1.3561663333333334
+    },
+    {
+     "word": "A",
+     "norm": "a",
+     "a": 1.7358333333333333,
+     "b": 1.9051243333333332
+    },
+    {
+     "word": "hectare",
+     "norm": "hectare",
+     "a": 1.9181243333333335,
+     "b": 2.3738743333333336
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 2.3868743333333335,
+     "b": 2.5561653333333334
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 2.5691663333333334,
+     "b": 2.6212493333333335
+    },
+    {
+     "word": "technology",
+     "norm": "technology",
+     "a": 2.6342493333333334,
+     "b": 3.4024993333333335
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 857
+    }
+   ]
+  },
+  {
+   "id": "v14",
+   "text": "Nigeria has three times the farmland per person, and a third of the yield.",
+   "dur": 4.3081,
+   "words": [
+    {
+     "word": "Nigeria",
+     "norm": "nigeria",
+     "a": 0.0,
+     "b": 0.5901455
+    },
+    {
+     "word": "has",
+     "norm": "has",
+     "a": 0.6031454999999999,
+     "b": 0.8766034999999999
+    },
+    {
+     "word": "three",
+     "norm": "three",
+     "a": 0.8896035,
+     "b": 1.1370195
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 1.1500205,
+     "b": 1.5016034999999999
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 1.5146035,
+     "b": 1.6057695
+    },
+    {
+     "word": "farmland",
+     "norm": "farmland",
+     "a": 1.6187705,
+     "b": 2.1656455
+    },
+    {
+     "word": "per",
+     "norm": "per",
+     "a": 2.1786875,
+     "b": 2.3349375
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 2.3479375,
+     "b": 2.8166875
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 3.2073125,
+     "b": 3.2854375
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 3.2984785,
+     "b": 3.3375615
+    },
+    {
+     "word": "third",
+     "norm": "third",
+     "a": 3.3505625,
+     "b": 3.6500625
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 3.6630625,
+     "b": 3.7281875
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 3.7411875,
+     "b": 3.8063124999999998
+    },
+    {
+     "word": "yield",
+     "norm": "yield",
+     "a": 3.8193124999999997,
+     "b": 4.2099375
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 5931
+    }
+   ]
+  },
+  {
+   "id": "v15",
+   "text": "Same sun. Different farm.",
+   "dur": 1.7984,
+   "words": [
+    {
+     "word": "Same",
+     "norm": "same",
+     "a": 0.0,
+     "b": 0.2042496666666666
+    },
+    {
+     "word": "sun",
+     "norm": "sun",
+     "a": 0.21729166666666666,
+     "b": 0.5688746666666666
+    },
+    {
+     "word": "Different",
+     "norm": "different",
+     "a": 0.9485416666666666,
+     "b": 1.3131246666666667
+    },
+    {
+     "word": "farm",
+     "norm": "farm",
+     "a": 1.3261246666666666,
+     "b": 1.7037496666666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 763
+    }
+   ]
+  }
+ ],
+ "voice": "en-US-AndrewNeural",
+ "rate": "-4%",
+ "measured_at": "2026-12-03"
+}

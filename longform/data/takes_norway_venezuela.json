@@ -1,0 +1,1538 @@
+{
+ "takes": [
+  {
+   "id": "v1",
+   "text": "Venezuela sits on the largest oil reserves on Earth. Its people earned four thousand two hundred dollars in twenty twenty-four.",
+   "dur": 6.9982,
+   "words": [
+    {
+     "word": "Venezuela",
+     "norm": "venezuela",
+     "a": 0.0,
+     "b": 0.5560826666666666
+    },
+    {
+     "word": "sits",
+     "norm": "sits",
+     "a": 0.5821246666666666,
+     "b": 0.8685826666666666
+    },
+    {
+     "word": "on",
+     "norm": "on",
+     "a": 0.8815826666666667,
+     "b": 0.9727486666666668
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.9857496666666666,
+     "b": 1.0899156666666667
+    },
+    {
+     "word": "largest",
+     "norm": "largest",
+     "a": 1.1029576666666667,
+     "b": 1.5977486666666665
+    },
+    {
+     "word": "oil",
+     "norm": "oil",
+     "a": 1.6107496666666665,
+     "b": 1.9102496666666666
+    },
+    {
+     "word": "reserves",
+     "norm": "reserves",
+     "a": 1.923249666666667,
+     "b": 2.339915666666667
+    },
+    {
+     "word": "on",
+     "norm": "on",
+     "a": 2.3529576666666667,
+     "b": 2.535248666666667
+    },
+    {
+     "word": "Earth",
+     "norm": "earth",
+     "a": 2.548249666666667,
+     "b": 2.925874666666667
+    },
+    {
+     "word": "Its",
+     "norm": "its",
+     "a": 3.3055416666666666,
+     "b": 3.5138746666666667
+    },
+    {
+     "word": "people",
+     "norm": "people",
+     "a": 3.5269166666666667,
+     "b": 3.865457666666667
+    },
+    {
+     "word": "earned",
+     "norm": "earned",
+     "a": 3.878457666666667,
+     "b": 4.112832666666667
+    },
+    {
+     "word": "four",
+     "norm": "four",
+     "a": 4.125874666666666,
+     "b": 4.399332666666666
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 4.412332666666667,
+     "b": 4.855040666666667
+    },
+    {
+     "word": "two",
+     "norm": "two",
+     "a": 4.868041666666667,
+     "b": 5.024291666666667
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 5.037332666666667,
+     "b": 5.336832666666667
+    },
+    {
+     "word": "dollars",
+     "norm": "dollars",
+     "a": 5.349832666666667,
+     "b": 5.740457666666667
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 5.753457666666667,
+     "b": 5.844623666666667
+    },
+    {
+     "word": "twenty",
+     "norm": "twenty",
+     "a": 5.857624666666667,
+     "b": 6.170124666666667
+    },
+    {
+     "word": "twenty-four",
+     "norm": "twentyfour",
+     "a": 6.183166666666667,
+     "b": 6.9253746666666665
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 6417
+    }
+   ]
+  },
+  {
+   "id": "v2",
+   "text": "Twenty twenty-four. Income per person. Norway, eighty-nine thousand dollars. Venezuela, four thousand two hundred.",
+   "dur": 7.4543,
+   "words": [
+    {
+     "word": "Twenty",
+     "norm": "twenty",
+     "a": 0.0,
+     "b": 0.17902016666666665
+    },
+    {
+     "word": "twenty-four",
+     "norm": "twentyfour",
+     "a": 0.1920621666666667,
+     "b": 0.8691451666666666
+    },
+    {
+     "word": "Income",
+     "norm": "income",
+     "a": 1.2488121666666667,
+     "b": 1.7175621666666667
+    },
+    {
+     "word": "per",
+     "norm": "per",
+     "a": 1.7306041666666667,
+     "b": 1.8738541666666668
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 1.8868541666666667,
+     "b": 2.3165621666666665
+    },
+    {
+     "word": "Norway",
+     "norm": "norway",
+     "a": 2.694145166666667,
+     "b": 3.293103166666667
+    },
+    {
+     "word": "eighty-nine",
+     "norm": "eightynine",
+     "a": 3.579562166666667,
+     "b": 4.0353121666666665
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 4.048312166666666,
+     "b": 4.438937166666666
+    },
+    {
+     "word": "dollars",
+     "norm": "dollars",
+     "a": 4.451937166666667,
+     "b": 4.946728166666667
+    },
+    {
+     "word": "Venezuela",
+     "norm": "venezuela",
+     "a": 5.324354166666667,
+     "b": 6.027479166666667
+    },
+    {
+     "word": "four",
+     "norm": "four",
+     "a": 6.183729166666667,
+     "b": 6.353020166666667
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 6.366020166666667,
+     "b": 6.782686166666667
+    },
+    {
+     "word": "two",
+     "norm": "two",
+     "a": 6.795687166666667,
+     "b": 6.951937166666667
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 6.964979166666667,
+     "b": 7.355604166666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 3957
+    }
+   ]
+  },
+  {
+   "id": "v3",
+   "text": "Venezuela's oil sits under Lake Maracaibo, and in the heavy crude of the Orinoco belt further south.",
+   "dur": 5.7454,
+   "words": [
+    {
+     "word": "Venezuela's",
+     "norm": "venezuelas",
+     "a": 0.0,
+     "b": 0.5743326666666666
+    },
+    {
+     "word": "oil",
+     "norm": "oil",
+     "a": 0.5873746666666666,
+     "b": 0.8477906666666667
+    },
+    {
+     "word": "sits",
+     "norm": "sits",
+     "a": 0.8607916666666667,
+     "b": 1.1472496666666667
+    },
+    {
+     "word": "under",
+     "norm": "under",
+     "a": 1.1602916666666667,
+     "b": 1.3556246666666665
+    },
+    {
+     "word": "Lake",
+     "norm": "lake",
+     "a": 1.3686246666666668,
+     "b": 1.5509156666666666
+    },
+    {
+     "word": "Maracaibo",
+     "norm": "maracaibo",
+     "a": 1.5639166666666666,
+     "b": 2.2800826666666665
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.6055826666666664,
+     "b": 2.7357906666666665
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 2.7488326666666665,
+     "b": 2.8009156666666666
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.8139166666666666,
+     "b": 2.8790416666666667
+    },
+    {
+     "word": "heavy",
+     "norm": "heavy",
+     "a": 2.8920416666666666,
+     "b": 3.2045416666666666
+    },
+    {
+     "word": "crude",
+     "norm": "crude",
+     "a": 3.2175826666666665,
+     "b": 3.5561236666666667
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 3.5691246666666667,
+     "b": 3.6472496666666667
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 3.6602916666666667,
+     "b": 3.7644576666666665
+    },
+    {
+     "word": "Orinoco",
+     "norm": "orinoco",
+     "a": 3.790499666666667,
+     "b": 4.467582666666667
+    },
+    {
+     "word": "belt",
+     "norm": "belt",
+     "a": 4.480582666666667,
+     "b": 4.740998666666667
+    },
+    {
+     "word": "further",
+     "norm": "further",
+     "a": 4.754041666666667,
+     "b": 5.092582666666667
+    },
+    {
+     "word": "south",
+     "norm": "south",
+     "a": 5.105582666666667,
+     "b": 5.665498666666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 3594
+    }
+   ]
+  },
+  {
+   "id": "v3b",
+   "text": "In nineteen eighty, Caracas was the richest city in Latin America, and it looked it.",
+   "dur": 4.6715,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.041520500000000016
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 0.05452050000000003,
+     "b": 0.5363115
+    },
+    {
+     "word": "eighty",
+     "norm": "eighty",
+     "a": 0.5493125,
+     "b": 0.9790204999999998
+    },
+    {
+     "word": "Caracas",
+     "norm": "caracas",
+     "a": 1.0961875,
+     "b": 1.6561035
+    },
+    {
+     "word": "was",
+     "norm": "was",
+     "a": 1.6691035,
+     "b": 1.7993115
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 1.8123535,
+     "b": 1.9035194999999998
+    },
+    {
+     "word": "richest",
+     "norm": "richest",
+     "a": 1.9165204999999998,
+     "b": 2.3462285
+    },
+    {
+     "word": "city",
+     "norm": "city",
+     "a": 2.3592285,
+     "b": 2.6847695
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 2.6977705,
+     "b": 2.8279785
+    },
+    {
+     "word": "Latin",
+     "norm": "latin",
+     "a": 2.8409785,
+     "b": 3.1795195
+    },
+    {
+     "word": "America",
+     "norm": "america",
+     "a": 3.1925625,
+     "b": 3.7133955000000003
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 3.9738124999999997,
+     "b": 4.091020499999999
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 4.104020500000001,
+     "b": 4.2212285000000005
+    },
+    {
+     "word": "looked",
+     "norm": "looked",
+     "a": 4.2342285,
+     "b": 4.4425615
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 4.455562499999999,
+     "b": 4.585770499999999
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 2249
+    }
+   ]
+  },
+  {
+   "id": "v4",
+   "text": "Norway's oil was smaller, deeper, and it only started in nineteen sixty-nine.",
+   "dur": 4.7884,
+   "words": [
+    {
+     "word": "Norway's",
+     "norm": "norways",
+     "a": 0.0,
+     "b": 0.34641633333333327
+    },
+    {
+     "word": "oil",
+     "norm": "oil",
+     "a": 0.3594163333333333,
+     "b": 0.5937913333333333
+    },
+    {
+     "word": "was",
+     "norm": "was",
+     "a": 0.6068333333333333,
+     "b": 0.7630833333333333
+    },
+    {
+     "word": "smaller",
+     "norm": "smaller",
+     "a": 0.7760833333333335,
+     "b": 1.2839163333333334
+    },
+    {
+     "word": "deeper",
+     "norm": "deeper",
+     "a": 1.5964163333333334,
+     "b": 2.0782073333333333
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.4037083333333333,
+     "b": 2.4557913333333334
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 2.4687913333333333,
+     "b": 2.5729573333333335
+    },
+    {
+     "word": "only",
+     "norm": "only",
+     "a": 2.598999333333333,
+     "b": 2.833374333333333
+    },
+    {
+     "word": "started",
+     "norm": "started",
+     "a": 2.846416333333333,
+     "b": 3.276124333333333
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 3.289124333333333,
+     "b": 3.380290333333333
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 3.393291333333333,
+     "b": 3.9271663333333326
+    },
+    {
+     "word": "sixty-nine",
+     "norm": "sixtynine",
+     "a": 3.9401663333333334,
+     "b": 4.669332333333334
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 804
+    }
+   ]
+  },
+  {
+   "id": "v5",
+   "text": "Norway's income per person is now twenty-one times Venezuela's, after sixty years of oil.",
+   "dur": 5.236,
+   "words": [
+    {
+     "word": "Norway's",
+     "norm": "norways",
+     "a": 0.0,
+     "b": 0.3779583333333333
+    },
+    {
+     "word": "income",
+     "norm": "income",
+     "a": 0.40399933333333327,
+     "b": 0.7685823333333334
+    },
+    {
+     "word": "per",
+     "norm": "per",
+     "a": 0.7815833333333334,
+     "b": 0.9378333333333334
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 0.9508743333333333,
+     "b": 1.4196243333333332
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 1.4326243333333335,
+     "b": 1.5888743333333335
+    },
+    {
+     "word": "now",
+     "norm": "now",
+     "a": 1.6019163333333335,
+     "b": 1.8493323333333334
+    },
+    {
+     "word": "twenty-one",
+     "norm": "twentyone",
+     "a": 1.8623333333333334,
+     "b": 2.357124333333333
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 2.370124333333333,
+     "b": 2.734707333333333
+    },
+    {
+     "word": "Venezuela's",
+     "norm": "venezuelas",
+     "a": 2.747749333333333,
+     "b": 3.5159993333333333
+    },
+    {
+     "word": "after",
+     "norm": "after",
+     "a": 3.7373333333333334,
+     "b": 3.997749333333333
+    },
+    {
+     "word": "sixty",
+     "norm": "sixty",
+     "a": 4.010749333333333,
+     "b": 4.427415333333333
+    },
+    {
+     "word": "years",
+     "norm": "years",
+     "a": 4.440458333333333,
+     "b": 4.687874333333333
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 4.700874333333333,
+     "b": 4.7920403333333335
+    },
+    {
+     "word": "oil",
+     "norm": "oil",
+     "a": 4.8050413333333335,
+     "b": 5.156624333333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 5219
+    }
+   ]
+  },
+  {
+   "id": "v6",
+   "text": "Both states own the oil. The difference is what they did with it.",
+   "dur": 3.1512,
+   "words": [
+    {
+     "word": "Both",
+     "norm": "both",
+     "a": 0.0,
+     "b": 0.1422708333333333
+    },
+    {
+     "word": "states",
+     "norm": "states",
+     "a": 0.1552708333333333,
+     "b": 0.48081183333333327
+    },
+    {
+     "word": "own",
+     "norm": "own",
+     "a": 0.4938118333333333,
+     "b": 0.5979778333333332
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.6110208333333333,
+     "b": 0.7021868333333332
+    },
+    {
+     "word": "oil",
+     "norm": "oil",
+     "a": 0.7151868333333333,
+     "b": 1.1058118333333333
+    },
+    {
+     "word": "The",
+     "norm": "the",
+     "a": 1.4854788333333333,
+     "b": 1.6808118333333333
+    },
+    {
+     "word": "difference",
+     "norm": "difference",
+     "a": 1.6938118333333334,
+     "b": 2.097477833333333
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 2.110478833333333,
+     "b": 2.2276868333333333
+    },
+    {
+     "word": "what",
+     "norm": "what",
+     "a": 2.240686833333333,
+     "b": 2.3708948333333333
+    },
+    {
+     "word": "they",
+     "norm": "they",
+     "a": 2.3839368333333333,
+     "b": 2.4620618333333333
+    },
+    {
+     "word": "did",
+     "norm": "did",
+     "a": 2.475061833333333,
+     "b": 2.7354778333333334
+    },
+    {
+     "word": "with",
+     "norm": "with",
+     "a": 2.748520833333333,
+     "b": 2.904770833333333
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 2.917770833333333,
+     "b": 3.074020833333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 2081
+    }
+   ]
+  },
+  {
+   "id": "v7",
+   "text": "Venezuela's government took a third of the economy in oil rents, year after year.",
+   "dur": 4.2224,
+   "words": [
+    {
+     "word": "Venezuela's",
+     "norm": "venezuelas",
+     "a": 0.0,
+     "b": 0.5770201666666666
+    },
+    {
+     "word": "government",
+     "norm": "government",
+     "a": 0.5900621666666666,
+     "b": 1.0067281666666668
+    },
+    {
+     "word": "took",
+     "norm": "took",
+     "a": 1.0197291666666668,
+     "b": 1.162979166666667
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 1.1759791666666668,
+     "b": 1.228062166666667
+    },
+    {
+     "word": "third",
+     "norm": "third",
+     "a": 1.2411041666666667,
+     "b": 1.5926871666666667
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 1.6056871666666668,
+     "b": 1.6708121666666669
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 1.6838121666666668,
+     "b": 1.7489371666666667
+    },
+    {
+     "word": "economy",
+     "norm": "economy",
+     "a": 1.7619371666666666,
+     "b": 2.3088121666666663
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 2.3218121666666667,
+     "b": 2.439020166666667
+    },
+    {
+     "word": "oil",
+     "norm": "oil",
+     "a": 2.4520201666666663,
+     "b": 2.7515201666666664
+    },
+    {
+     "word": "rents",
+     "norm": "rents",
+     "a": 2.7645201666666663,
+     "b": 3.1291031666666664
+    },
+    {
+     "word": "year",
+     "norm": "year",
+     "a": 3.3895201666666663,
+     "b": 3.5197281666666664
+    },
+    {
+     "word": "after",
+     "norm": "after",
+     "a": 3.5327701666666664,
+     "b": 3.8322701666666665
+    },
+    {
+     "word": "year",
+     "norm": "year",
+     "a": 3.8452701666666664,
+     "b": 4.1447701666666665
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1132
+    }
+   ]
+  },
+  {
+   "id": "v7b",
+   "text": "It spent the money in the year it arrived.",
+   "dur": 1.7941,
+   "words": [
+    {
+     "word": "It",
+     "norm": "it",
+     "a": 0.0,
+     "b": 0.022332666666666667
+    },
+    {
+     "word": "spent",
+     "norm": "spent",
+     "a": 0.035374666666666665,
+     "b": 0.2827906666666667
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.2957916666666666,
+     "b": 0.3609166666666666
+    },
+    {
+     "word": "money",
+     "norm": "money",
+     "a": 0.3739166666666666,
+     "b": 0.6864166666666667
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 0.6994166666666666,
+     "b": 0.7775416666666668
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.7905826666666667,
+     "b": 0.8557076666666668
+    },
+    {
+     "word": "year",
+     "norm": "year",
+     "a": 0.8687076666666667,
+     "b": 1.0900826666666668
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 1.1030826666666667,
+     "b": 1.1682076666666668
+    },
+    {
+     "word": "arrived",
+     "norm": "arrived",
+     "a": 1.1812076666666667,
+     "b": 1.7150826666666668
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 865
+    }
+   ]
+  },
+  {
+   "id": "v8",
+   "text": "Norway taxed the oil, saved it, and bought the world with the savings.",
+   "dur": 4.3183,
+   "words": [
+    {
+     "word": "Norway",
+     "norm": "norway",
+     "a": 0.0,
+     "b": 0.2867913333333333
+    },
+    {
+     "word": "taxed",
+     "norm": "taxed",
+     "a": 0.2998333333333333,
+     "b": 0.6774583333333333
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.6904583333333333,
+     "b": 0.7946243333333333
+    },
+    {
+     "word": "oil",
+     "norm": "oil",
+     "a": 0.8076243333333334,
+     "b": 1.3154573333333333
+    },
+    {
+     "word": "saved",
+     "norm": "saved",
+     "a": 1.6409583333333333,
+     "b": 2.0055413333333334
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 2.0185833333333334,
+     "b": 2.1097493333333333
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.4742913333333334,
+     "b": 2.5394163333333335
+    },
+    {
+     "word": "bought",
+     "norm": "bought",
+     "a": 2.5524163333333334,
+     "b": 2.8388743333333335
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.851916333333333,
+     "b": 2.943082333333333
+    },
+    {
+     "word": "world",
+     "norm": "world",
+     "a": 2.9560833333333334,
+     "b": 3.3857913333333336
+    },
+    {
+     "word": "with",
+     "norm": "with",
+     "a": 3.398791333333333,
+     "b": 3.5159993333333333
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 3.528999333333333,
+     "b": 3.5941243333333333
+    },
+    {
+     "word": "savings",
+     "norm": "savings",
+     "a": 3.607124333333333,
+     "b": 4.219124333333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 2108
+    }
+   ]
+  },
+  {
+   "id": "v9",
+   "text": "Its fund is now worth more than two trillion dollars.",
+   "dur": 2.8597,
+   "words": [
+    {
+     "word": "Its",
+     "norm": "its",
+     "a": 0.0,
+     "b": 0.07554166666666662
+    },
+    {
+     "word": "fund",
+     "norm": "fund",
+     "a": 0.08858266666666664,
+     "b": 0.36204066666666657
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.3750416666666666,
+     "b": 0.4792076666666666
+    },
+    {
+     "word": "now",
+     "norm": "now",
+     "a": 0.4922076666666666,
+     "b": 0.8047076666666665
+    },
+    {
+     "word": "worth",
+     "norm": "worth",
+     "a": 0.8177496666666667,
+     "b": 1.1302496666666668
+    },
+    {
+     "word": "more",
+     "norm": "more",
+     "a": 1.1432496666666667,
+     "b": 1.4167076666666665
+    },
+    {
+     "word": "than",
+     "norm": "than",
+     "a": 1.4297076666666668,
+     "b": 1.5859576666666668
+    },
+    {
+     "word": "two",
+     "norm": "two",
+     "a": 1.5989996666666668,
+     "b": 1.8333746666666668
+    },
+    {
+     "word": "trillion",
+     "norm": "trillion",
+     "a": 1.8463746666666667,
+     "b": 2.223999666666667
+    },
+    {
+     "word": "dollars",
+     "norm": "dollars",
+     "a": 2.2369996666666667,
+     "b": 2.757832666666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 724
+    }
+   ]
+  },
+  {
+   "id": "v10",
+   "text": "In nineteen eighty, Norway earned fifteen thousand dollars a person. Venezuela, thirty-eight hundred. Both had oil.",
+   "dur": 6.9558,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.039770499999999986
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 0.0527705,
+     "b": 0.5085205
+    },
+    {
+     "word": "eighty",
+     "norm": "eighty",
+     "a": 0.5215204999999999,
+     "b": 0.8340204999999999
+    },
+    {
+     "word": "Norway",
+     "norm": "norway",
+     "a": 0.9251874999999999,
+     "b": 1.4199785
+    },
+    {
+     "word": "earned",
+     "norm": "earned",
+     "a": 1.4329785,
+     "b": 1.6413115
+    },
+    {
+     "word": "fifteen",
+     "norm": "fifteen",
+     "a": 1.6543535,
+     "b": 2.1491445000000002
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 2.1621455000000003,
+     "b": 2.5788115000000005
+    },
+    {
+     "word": "dollars",
+     "norm": "dollars",
+     "a": 2.5918535,
+     "b": 2.9303945000000002
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 2.9433955000000003,
+     "b": 2.9954785000000004
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 3.0085205,
+     "b": 3.4382285
+    },
+    {
+     "word": "Venezuela",
+     "norm": "venezuela",
+     "a": 3.8178954999999997,
+     "b": 4.5340615
+    },
+    {
+     "word": "thirty-eight",
+     "norm": "thirtyeight",
+     "a": 4.8595625,
+     "b": 5.2632285
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 5.2762285,
+     "b": 5.6408115
+    },
+    {
+     "word": "Both",
+     "norm": "both",
+     "a": 6.0183955000000005,
+     "b": 6.3308955000000005
+    },
+    {
+     "word": "had",
+     "norm": "had",
+     "a": 6.3439375,
+     "b": 6.5262285
+    },
+    {
+     "word": "oil",
+     "norm": "oil",
+     "a": 6.5392285,
+     "b": 6.8647695
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 5474
+    }
+   ]
+  },
+  {
+   "id": "v11",
+   "text": "Forty-four years later, Venezuela earns almost exactly the same per person.",
+   "dur": 4.2037,
+   "words": [
+    {
+     "word": "Forty-four",
+     "norm": "fortyfour",
+     "a": 0.0,
+     "b": 0.3638743333333333
+    },
+    {
+     "word": "years",
+     "norm": "years",
+     "a": 0.3769163333333333,
+     "b": 0.6243323333333333
+    },
+    {
+     "word": "later",
+     "norm": "later",
+     "a": 0.6373333333333333,
+     "b": 1.0019163333333332
+    },
+    {
+     "word": "Venezuela",
+     "norm": "venezuela",
+     "a": 1.2623333333333333,
+     "b": 1.8482913333333333
+    },
+    {
+     "word": "earns",
+     "norm": "earns",
+     "a": 1.8612913333333332,
+     "b": 2.134749333333333
+    },
+    {
+     "word": "almost",
+     "norm": "almost",
+     "a": 2.147749333333333,
+     "b": 2.5644153333333333
+    },
+    {
+     "word": "exactly",
+     "norm": "exactly",
+     "a": 2.5774163333333333,
+     "b": 3.137332333333333
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 3.150333333333333,
+     "b": 3.228458333333333
+    },
+    {
+     "word": "same",
+     "norm": "same",
+     "a": 3.241499333333333,
+     "b": 3.527957333333333
+    },
+    {
+     "word": "per",
+     "norm": "per",
+     "a": 3.540958333333333,
+     "b": 3.6711663333333333
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 3.6842083333333333,
+     "b": 4.1008743333333335
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 4137
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 44ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v12",
+   "text": "Norway multiplied its income by six.",
+   "dur": 2.377,
+   "words": [
+    {
+     "word": "Norway",
+     "norm": "norway",
+     "a": 0.0,
+     "b": 0.3070833333333333
+    },
+    {
+     "word": "multiplied",
+     "norm": "multiplied",
+     "a": 0.3201243333333333,
+     "b": 0.9190823333333333
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 0.9320833333333334,
+     "b": 1.0622913333333335
+    },
+    {
+     "word": "income",
+     "norm": "income",
+     "a": 1.0753333333333333,
+     "b": 1.5180413333333331
+    },
+    {
+     "word": "by",
+     "norm": "by",
+     "a": 1.5310413333333333,
+     "b": 1.7133323333333332
+    },
+    {
+     "word": "six",
+     "norm": "six",
+     "a": 1.7263743333333332,
+     "b": 2.2992903333333334
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 4218
+    }
+   ]
+  },
+  {
+   "id": "v13",
+   "text": "Oil is not a curse. A state that spends it is.",
+   "dur": 3.1049,
+   "words": [
+    {
+     "word": "Oil",
+     "norm": "oil",
+     "a": 0.0,
+     "b": 0.25979099999999994
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.28583299999999995,
+     "b": 0.3769989999999999
+    },
+    {
+     "word": "not",
+     "norm": "not",
+     "a": 0.38999999999999996,
+     "b": 0.598333
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 0.611375,
+     "b": 0.6634579999999999
+    },
+    {
+     "word": "curse",
+     "norm": "curse",
+     "a": 0.676458,
+     "b": 1.2103329999999999
+    },
+    {
+     "word": "A",
+     "norm": "a",
+     "a": 1.59,
+     "b": 1.7462499999999999
+    },
+    {
+     "word": "state",
+     "norm": "state",
+     "a": 1.7592910000000002,
+     "b": 2.084832
+    },
+    {
+     "word": "that",
+     "norm": "that",
+     "a": 2.097833,
+     "b": 2.228041
+    },
+    {
+     "word": "spends",
+     "norm": "spends",
+     "a": 2.241041,
+     "b": 2.5795820000000003
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 2.592625,
+     "b": 2.683791
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 2.696791,
+     "b": 3.022332
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 2020
+    }
+   ]
+  },
+  {
+   "id": "v14",
+   "text": "Norway saved the rent. Venezuela spent it before it came.",
+   "dur": 3.5363,
+   "words": [
+    {
+     "word": "Norway",
+     "norm": "norway",
+     "a": 0.0,
+     "b": 0.3596871666666666
+    },
+    {
+     "word": "saved",
+     "norm": "saved",
+     "a": 0.3727291666666666,
+     "b": 0.6982701666666666
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.7112701666666665,
+     "b": 0.7763951666666666
+    },
+    {
+     "word": "rent",
+     "norm": "rent",
+     "a": 0.7893951666666665,
+     "b": 1.1409781666666665
+    },
+    {
+     "word": "Venezuela",
+     "norm": "venezuela",
+     "a": 1.5206451666666665,
+     "b": 2.2107701666666664
+    },
+    {
+     "word": "spent",
+     "norm": "spent",
+     "a": 2.2237701666666667,
+     "b": 2.510228166666667
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 2.5232291666666664,
+     "b": 2.6013541666666664
+    },
+    {
+     "word": "before",
+     "norm": "before",
+     "a": 2.6143951666666667,
+     "b": 2.9659781666666665
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 2.9789791666666665,
+     "b": 3.0701451666666664
+    },
+    {
+     "word": "came",
+     "norm": "came",
+     "a": 3.0831451666666667,
+     "b": 3.4347281666666665
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 5778
+    }
+   ]
+  },
+  {
+   "id": "v15",
+   "text": "Same oil. Different rule.",
+   "dur": 1.7385,
+   "words": [
+    {
+     "word": "Same",
+     "norm": "same",
+     "a": 0.0,
+     "b": 0.229375
+    },
+    {
+     "word": "oil",
+     "norm": "oil",
+     "a": 0.24241599999999996,
+     "b": 0.541916
+    },
+    {
+     "word": "Different",
+     "norm": "different",
+     "a": 0.921583,
+     "b": 1.3252490000000001
+    },
+    {
+     "word": "rule",
+     "norm": "rule",
+     "a": 1.33825,
+     "b": 1.65075
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 747
+    }
+   ]
+  }
+ ],
+ "voice": "en-US-AndrewNeural",
+ "rate": "-4%",
+ "measured_at": "2026-12-03"
+}

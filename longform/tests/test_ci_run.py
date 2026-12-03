@@ -195,3 +195,72 @@ def test_the_mix_report_wins_over_the_plan_and_keeps_its_word_clock(tmp_path):
     assert cue["start"] == pytest.approx(1.1, abs=1e-3)
     assert cue["end"] == pytest.approx(3.38, abs=1e-3)
     assert cue["text"] == "Same start. Different ground."
+
+
+def _thumb_run(monkeypatch, tmp_path, plan_doc=None):
+    """The build path with EB.run/PL.warm faked; the real plan is a file on disk, as a run leaves it."""
+    plan_path = tmp_path / "plan.json"
+    doc = plan_doc if plan_doc is not None else {
+        "episode": {"title": "T", "data": {"thumbnail_hook": "SAME OIL. ONE GOT RICH."}},
+        "cuts": [{"id": "C0", "t0": 1.1, "dur": 7.8}], "lines": []}
+
+    def warm(spec_path, force=False, quiet=False):
+        return dict(spec=str(spec_path), id=EP, built=0, missing=[], plates=[])
+
+    def run(spec_path, stage="all", deliver=None, seg=12.0, build=None, quiet=False):
+        plan_path.write_text(json.dumps(doc))
+        Path(deliver).write_bytes(b"\x00" * 4096)
+        return dict(plan=str(plan_path), audio=dict(mode="synth"), render={}, mux={},
+                    qc=dict(ok=True, checks={"1920x1080": True}, check_details=[],
+                            file=dict(seconds=90.0, mb=74.4), audio=dict(I=-14.0, TP=-2.2, LRA=2.9),
+                            cuts=[]))
+
+    monkeypatch.setattr(PL, "warm", warm)
+    monkeypatch.setattr(EB, "run", run)
+
+
+def test_the_opening_frame_becomes_the_1280x720_thumbnail(monkeypatch, tmp_path):
+    """Engine runs make <id>.thumbnail.png from the plan's first cut, and the sidecar names it."""
+    _thumb_run(monkeypatch, tmp_path)
+    seen = {}
+
+    def fake_build(mp4, plan, out):
+        seen.update(mp4=str(mp4), hook=plan["episode"]["data"]["thumbnail_hook"])
+        Path(out).write_bytes(b"png")
+        return dict(path=str(out), at=5.4, size=[1280, 720], hook=plan["episode"]["data"]["thumbnail_hook"])
+
+    monkeypatch.setattr(CI.TH, "build_for_run", fake_build)
+    rep = CI.build(SPEC, tmp_path, stage="all")
+    assert seen["hook"] == "SAME OIL. ONE GOT RICH."
+    assert rep["thumbnail"]["size"] == [1280, 720]
+    assert Path(rep["thumbnail"]["path"]).name == f"{EP}.thumbnail.png"
+    side = json.loads((tmp_path / f"{EP}.qa.json").read_text())
+    assert side["thumbnail"]["path"].endswith(f"{EP}.thumbnail.png")
+    assert side["pass"] is True
+
+
+def test_a_thumbnail_problem_is_recorded_and_never_fails_the_film(monkeypatch, tmp_path):
+    _thumb_run(monkeypatch, tmp_path)
+
+    def boom(*a, **k):
+        raise RuntimeError("no frame at 5.4s")
+
+    monkeypatch.setattr(CI.TH, "build_for_run", boom)
+    rep = CI.build(SPEC, tmp_path, stage="all")
+    assert rep["pass"] is True and rep["thumbnail"] is None
+    assert any("thumbnail: not written" in n and "no frame" in n for n in rep["notes"])
+
+
+def test_no_plan_means_no_thumbnail_and_a_note(monkeypatch, tmp_path):
+    _thumb_run(monkeypatch, tmp_path)
+
+    def run(spec_path, stage="all", deliver=None, seg=12.0, build=None, quiet=False):
+        Path(deliver).write_bytes(b"\x00" * 4096)
+        return dict(plan=None, audio={}, render={}, mux={},
+                    qc=dict(ok=True, checks={"1920x1080": True}, check_details=[],
+                            file=dict(seconds=90.0, mb=74.4), audio={}, cuts=[]))
+
+    monkeypatch.setattr(EB, "run", run)
+    rep = CI.build(SPEC, tmp_path, stage="all")
+    assert rep["pass"] is True and rep["thumbnail"] is None
+    assert any("no plan" in n for n in rep["notes"])

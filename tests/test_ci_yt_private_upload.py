@@ -31,7 +31,7 @@ class FakeYT:
     """channels.list / playlistItems.list / resumable insert / captions.list+insert, recorded."""
 
     def __init__(self, channel=CHANNEL, titles=(), upload_id="vidNEW", captions=None,
-                 caption_status=200, caption_error=None):
+                 caption_status=200, caption_error=None, thumb_status=200, thumb_body=None):
         self.channel, self.titles, self.upload_id = channel, list(titles), upload_id
         self.calls = []
         self.upload_body = None
@@ -44,6 +44,9 @@ class FakeYT:
         self.caption_status = caption_status
         self.caption_error = caption_error        # body returned when caption_status != 200
         self.caption_posts = []                   # (url, params, raw bytes)
+        self.thumb_status = thumb_status
+        self.thumb_body = thumb_body              # body returned when thumb_status != 200
+        self.thumb_posts = []                     # (url, params, headers, raw bytes)
 
     def __call__(self, method, url, params=None, body=None, headers=None, raw=None, timeout=60):
         self.calls.append((method, url, params))
@@ -62,6 +65,17 @@ class FakeYT:
             return 200, {"location": "https://upload.example/session"}, {}
         if url.startswith("https://upload.example/"):
             return 200, {}, {"id": self.upload_id}
+        if "/upload/youtube/v3/thumbnails/set" in url:
+            self.thumb_posts.append((url, params, headers, raw))
+            if self.thumb_status != 200:
+                return self.thumb_status, {}, (self.thumb_body or
+                                               {"error": {"code": 403, "errors": [{
+                                                   "reason": "forbidden",
+                                                   "message": "The authenticated user doesn't have "
+                                                              "permissions to upload and set custom "
+                                                              "video thumbnails."}]}})
+            return 200, {}, {"kind": "youtube#thumbnailSetResponse",
+                             "items": [{"default": {"url": "https://i.ytimg.com/vi/x/hqdefault.jpg"}}]}
         if "/upload/youtube/v3/captions" in url:
             self.caption_posts.append((url, params, raw))
             if self.caption_status != 200:
@@ -439,3 +453,149 @@ def test_protected_ids_never_reach_the_caption_endpoint(tmp_path, monkeypatch):
 
     res = U.run(str(out), ["hs_f5_quiz"], http_fn=never)
     assert res["blocked"] == ["hs_f5_quiz"] and res["caption_errors"] == []
+
+
+# --------------------------------------------------------------- thumbnail ---
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 512      # bytes only: the tool reads size and ships them
+
+
+def _with_thumb(tmp_path: Path, ep: str, name: str | None = None, blob: bytes = PNG, **kw) -> Path:
+    """The output dir engine/ci_run.py leaves: mp4 + QA sidecar + the 1280x720 still."""
+    out = _out(tmp_path, ep, **kw)
+    (out / (name or f"{ep}.thumbnail.png")).write_bytes(blob)
+    return out
+
+
+def test_the_still_of_the_new_upload_is_set_with_thumbnails_set(tmp_path, monkeypatch):
+    """A private film goes up, then its 1280x720 opening frame is attached to that video."""
+    _env(monkeypatch)
+    ep = "hs_x_demo"
+    out = _with_thumb(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(META))
+    fake = FakeYT()
+    monkeypatch.setattr(U, "HTTP", fake)
+    res = U.run(str(out), [ep], version="v2", http_fn=fake)
+    assert res["error"] is None and res["thumbnail_errors"] == [] and res["thumbnail_warnings"] == []
+    th = res["videos"][ep]["thumbnail"]
+    assert th["state"] == "set" and th["file"] == f"{ep}.thumbnail.png" and th["bytes"] == len(PNG)
+    url, params, headers, raw = fake.thumb_posts[0]
+    assert params == {"videoId": "vidNEW", "uploadType": "media"}
+    assert headers["content-type"] == "image/png" and raw == PNG
+    # the still is attached to the video this run made, and nothing else is edited
+    assert fake.upload_body["status"]["privacyStatus"] == "private"
+    assert U.main(["--dir", str(out), "--episodes", ep, "--version", "v2"]) == 0
+
+
+def test_a_jpeg_still_is_accepted_too_and_sent_as_image_jpeg(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    ep = "hs_x_demo"
+    out = _with_thumb(tmp_path, ep, name=f"{ep}.thumbnail.jpg", blob=b"\xff\xd8\xff" + b"\x00" * 64)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(META))
+    fake = FakeYT()
+    res = U.run(str(out), [ep], version="v2", http_fn=fake)
+    assert res["videos"][ep]["thumbnail"]["state"] == "set"
+    assert fake.thumb_posts[0][2]["content-type"] == "image/jpeg"
+
+
+def test_a_channel_without_thumbnail_permission_is_a_warning_and_the_run_is_green(tmp_path, monkeypatch):
+    """The owner's channel answers 403 on thumbnails.set: the private film is fine."""
+    _env(monkeypatch)
+    ep = "hs_x_demo"
+    out = _with_thumb(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(META))
+    fake = FakeYT(thumb_status=403)
+    monkeypatch.setattr(U, "HTTP", fake)
+    res = U.run(str(out), [ep], version="v2", http_fn=fake)
+    assert res["videos"][ep]["id"] == "vidNEW" and res["videos"][ep]["state"] == "uploaded PRIVATE"
+    assert res["thumbnail_errors"] == [] and len(res["thumbnail_warnings"]) == 1
+    th = res["videos"][ep]["thumbnail"]
+    assert th["warning"] is True and th["state"].startswith("skipped")
+    assert th["error"].startswith("ERROR")
+    assert U.main(["--dir", str(out), "--episodes", ep, "--version", "v2"]) == 0
+    doc = json.loads((out / "upload_results.json").read_text(encoding="utf-8"))
+    assert doc["thumbnail_errors"] == [] and doc["thumbnail_warnings"]
+
+
+def test_a_real_thumbnail_error_still_fails_the_run(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    ep = "hs_x_demo"
+    out = _with_thumb(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(META))
+    fake = FakeYT(thumb_status=500, thumb_body={"error": {"code": 500, "message": "Backend Error"}})
+    monkeypatch.setattr(U, "HTTP", fake)
+    res = U.run(str(out), [ep], version="v2", http_fn=fake)
+    assert res["videos"][ep]["thumbnail"]["state"].startswith("ERROR 5")
+    assert res["thumbnail_warnings"] == [] and res["thumbnail_errors"]
+    assert U.main(["--dir", str(out), "--episodes", ep, "--version", "v2"]) == 1
+
+
+def test_a_re_run_never_overwrites_the_still_of_a_video_already_on_the_channel(tmp_path, monkeypatch):
+    """The owner may have chosen a better still; the API cannot say if the current one is custom."""
+    _env(monkeypatch)
+    ep = "hs_x_demo"
+    out = _with_thumb(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(META))
+    fake = FakeYT(titles=[(U.titled(META, "v2"), "vidOLD")])
+    monkeypatch.setattr(U, "HTTP", fake)
+    res = U.run(str(out), [ep], version="v2", http_fn=fake)
+    assert ep in res["skipped"] and fake.thumb_posts == []
+    th = res["videos"][ep]["thumbnail"]
+    assert th["state"].startswith("not touched") and "thumbnail" not in th
+    assert res["thumbnail_errors"] == [] and res["thumbnail_warnings"] == []
+
+
+def test_no_still_means_no_thumbnails_call(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    ep = "hs_x_demo"
+    out = _out(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(META))
+    fake = FakeYT()
+    res = U.run(str(out), [ep], version="v2", http_fn=fake)
+    assert "thumbnail" not in res["videos"][ep] and fake.thumb_posts == []
+
+
+def test_a_still_over_two_megabytes_is_refused_before_the_call(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    ep = "hs_x_demo"
+    out = _with_thumb(tmp_path, ep, blob=PNG + b"\x00" * U.MAX_THUMB_BYTES)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(META))
+    fake = FakeYT()
+    res = U.run(str(out), [ep], version="v2", http_fn=fake)
+    assert fake.thumb_posts == []
+    assert res["videos"][ep]["thumbnail"]["state"].startswith("ERROR 0 too large")
+    assert res["thumbnail_errors"] and res["thumbnail_warnings"] == []
+
+
+def test_a_dry_run_says_which_still_would_be_set(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    ep = "hs_x_demo"
+    out = _with_thumb(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(META))
+    fake = FakeYT()
+    res = U.run(str(out), [ep], version="v2", dry_run=True, http_fn=fake)
+    th = res["videos"][ep]["thumbnail"]
+    assert th["state"].startswith("dry-run") and fake.thumb_posts == []
+
+
+@pytest.mark.parametrize("state", [
+    "ERROR 5 thumbnails.set failed: 403 {\"error\": {\"code\": 403, \"errors\": [{\"reason\": "
+    "\"forbidden\", \"message\": \"The authenticated user doesn't have permissions to upload and "
+    "set custom video thumbnails.\"}]}}",
+    "ERROR 5 thumbnails.set failed: 403 {\"error\": {\"errors\": [{\"reason\": "
+    "\"insufficientPermissions\"}]}}",
+    "ERROR 5 thumbnails.set failed: 403 ACCESS_TOKEN_SCOPE_INSUFFICIENT",
+    "ERROR 5 thumbnails.set failed: 403 forbidden",
+])
+def test_every_permission_403_wording_on_the_still_is_a_warning(state):
+    assert U.thumbnail_permission_error(state) is True
+
+
+@pytest.mark.parametrize("state", [
+    "ERROR 5 thumbnails.set failed: 500 Backend Error",
+    "ERROR 5 thumbnails.set failed: 400 Bad image (the file is not a JPEG or PNG)",
+    "ERROR 5 thumbnails.set failed: 403 quota dailyLimitExceeded",
+    "ERROR 0 too large for YouTube (2100000 bytes > 2000000); set it in Studio",
+    "set",
+])
+def test_any_other_still_result_is_not_a_permission_warning(state):
+    assert U.thumbnail_permission_error(state) is False

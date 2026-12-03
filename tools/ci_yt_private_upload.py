@@ -16,17 +16,27 @@ the track is then recorded as a warning in upload_results.json (`caption_warning
 run stays green, because the film itself is already uploaded and private. A caption error
 that is anything else is still a real error and still fails the run.
 
+Thumbnail: engine/ci_run.py also writes `ci_out/<id>.thumbnail.png` (a 1280x720 frame of the
+opening cut with the spec's hook). On the upload it just made, this tool attaches it with
+`thumbnails.set`. A channel that is not allowed custom thumbnails answers 403 ("doesn't have
+permissions to upload and set custom video thumbnails", or the missing scope): that is a
+warning in `thumbnail_warnings` and the run stays green - the private film is fine, the owner
+sets the still in Studio. Any other thumbnail error still fails the run. A re-run that skips
+the upload never touches the thumbnail of the video that is already there (the owner may have
+chosen a better one).
+
 Hard rules (the six shorts already scheduled 12/03-12/15 are untouchable):
   * hs_f1..hs_f6 (any id that starts with them) are refused here, before any network call.
   * status.privacyStatus is always "private"; status.publishAt is never sent.
   * videos.update is never called: an existing video is never edited or replaced (a caption
-    track is attached with captions.insert, which edits no video metadata).
+    track is attached with captions.insert and the still with thumbnails.set; neither edits
+    the video's snippet or status).
   * a title that already exists on the channel's uploads playlist (version tag included) is
     skipped, so a re-run cannot upload the same short twice.
 Writes OUT_DIR/upload_results.json for tools/ci_notify.py. Exit 0 when nothing went wrong
-(a caption track skipped for a missing OAuth scope is a warning, not a failure), 1 when the
-upload or a caption track reported a real error (the notify step runs with `if: always()`
-either way).
+(a caption track or the still skipped for a missing scope/permission is a warning, not a
+failure), 1 when the upload, a caption track or the still reported a real error (the notify
+step runs with `if: always()` either way).
 """
 from __future__ import annotations
 
@@ -305,10 +315,92 @@ def _caption_rows(res: dict, ep: str, rows: list[dict]) -> None:
             res["caption_errors"].append(f"{ep} {r['lang']}: {state}")
 
 
+# --------------------------------------------------------------- thumbnail ---
+# What engine/ci_run.py writes: a 1280x720 frame of the opening cut, hook drawn on it.
+THUMB_SUFFIXES = (".png", ".jpg", ".jpeg")
+MAX_THUMB_BYTES = 2_000_000        # YouTube refuses a custom thumbnail above 2 MB
+# A channel that is not verified / not allowed custom stills answers 403 with one of these
+# wordings. The film is uploaded and private either way, so this is a warning for the owner
+# (set the still in Studio), never a failed run. Any other thumbnail error still fails.
+THUMB_PERMISSION_RE = re.compile(
+    r"forbidden|insufficient|permission|unauthorized|not.*(verify|verif)", re.IGNORECASE)
+
+
+def thumbnail_file(out: str, ep: str) -> str | None:
+    """`OUT/<ep>.thumbnail.png|jpg` when the run wrote one (PNG first; the CI writes PNG)."""
+    for suf in THUMB_SUFFIXES:
+        p = Path(out) / f"{ep}.thumbnail{suf}"
+        if p.is_file():
+            return str(p)
+    return None
+
+
+def thumbnail_permission_error(state) -> bool:
+    """True when a still failed only because this channel may not set custom thumbnails."""
+    s = str(state or "")
+    return s.startswith("ERROR") and bool(THUMB_PERMISSION_RE.search(s))
+
+
+def set_still(token: str, video_id: str, out: str, ep: str, expected: str,
+              http_fn=None, dry_run: bool = False) -> dict | None:
+    """Attach `OUT/<ep>.thumbnail.*` to the video this run just uploaded.
+
+    One record: `{file, bytes, state|error}`. Never called for a video the run did not upload
+    today - the owner may have chosen a different still for it, and there is no API that says
+    whether the current one is custom or automatic.
+    """
+    path = thumbnail_file(out, ep)
+    if not path:
+        return None
+    row: dict = {"file": os.path.basename(path), "bytes": os.path.getsize(path)}
+    if dry_run:
+        row["state"] = f"dry-run: would set {os.path.basename(path)} on the new video"
+        print(f"{ep}: {row['state']}")
+        return row
+    if row["bytes"] > MAX_THUMB_BYTES:
+        row["state"] = (f"ERROR 0 too large for YouTube ({row['bytes']} bytes > "
+                        f"{MAX_THUMB_BYTES}); set it in Studio")
+        print(f"{ep}: thumbnail FAILED: {row['state']}")
+        return row
+    try:
+        yt.set_thumbnail(token, video_id, path, expected_channel_id=expected,
+                         http_fn=http_fn, bot_name="Hidden Systems CI", task=f"{ep}:thumbnail")
+        row["state"] = "set"
+        print(f"{ep}: thumbnail set on {video_id} ({row['file']}, {round(row['bytes'] / 1000)} KB)")
+    except Exception as ex:  # noqa: BLE001 - a still must never lose the film's record
+        got = f"ERROR {getattr(ex, 'code', type(ex).__name__)} {str(ex)[:200]}"
+        row["error"] = got
+        if thumbnail_permission_error(got):
+            # non-fatal: the film is uploaded and private; only the still is missing
+            row["warning"] = True
+            row["state"] = ("skipped - this channel cannot set custom thumbnails yet "
+                            "(403); set the still in Studio")
+            print(f"::warning::{ep}: thumbnail skipped on {video_id} - the channel may not set "
+                  "custom thumbnails; the private film is uploaded")
+        else:
+            row["state"] = got
+            print(f"{ep}: thumbnail FAILED on {video_id}: {got}")
+    return row
+
+
+def _thumbnail_row(res: dict, ep: str, row: dict | None) -> None:
+    """Keep the still's result with the episode; a permission 403 is a warning, not a failure."""
+    if not row:
+        return
+    res["videos"].setdefault(ep, {})["thumbnail"] = row
+    state = str(row.get("state", ""))
+    if row.get("warning") or thumbnail_permission_error(row.get("error")):
+        res["thumbnail_warnings"].append(
+            f"{ep}: this channel cannot set custom thumbnails (403) - film uploaded, set the still in Studio")
+    elif state.startswith("ERROR"):
+        res["thumbnail_errors"].append(f"{ep}: {state}")
+
+
 def run(out: str, eps: list[str], version: str = "", upload: bool = True, dry_run: bool = False,
         http_fn=None) -> dict:
     res = {"videos": {}, "blocked": [], "skipped": [], "error": None,
            "caption_errors": [], "caption_warnings": [],
+           "thumbnail_errors": [], "thumbnail_warnings": [],
            "dry_run": bool(dry_run), "version": version or None}
     todo = []
     for ep in eps:
@@ -344,6 +436,10 @@ def run(out: str, eps: list[str], version: str = "", upload: bool = True, dry_ru
             rows = [{"lang": lang, "file": os.path.basename(path), "state": state}
                     for lang, path in caption_files(out, ep)]
             _caption_rows(res, ep, rows)
+            still = thumbnail_file(out, ep)
+            if still:
+                _thumbnail_row(res, ep, {"file": os.path.basename(still),
+                                         "bytes": os.path.getsize(still), "state": state})
         return res
     if dry_run:
         for ep, mp4, meta in todo:
@@ -355,6 +451,10 @@ def run(out: str, eps: list[str], version: str = "", upload: bool = True, dry_ru
             if not rows:
                 print(f"{ep}: dry-run: no captions ({ep}.<lang>.srt not in {out})")
             _caption_rows(res, ep, rows)
+            still = set_still("", "the new video", out, ep, "", dry_run=True)
+            if not still:
+                print(f"{ep}: dry-run: no thumbnail ({ep}.thumbnail.png not in {out})")
+            _thumbnail_row(res, ep, still)
         return res
 
     expected = os.environ.get("EXPECTED_CHANNEL_ID", "").strip()
@@ -379,6 +479,14 @@ def run(out: str, eps: list[str], version: str = "", upload: bool = True, dry_ru
                 # the film is not uploaded twice - but a caption track it does not have yet
                 # can still be attached to the video that is already there.
                 _caption_rows(res, ep, attach_captions(token, vid, out, ep, expected, api) if vid else [])
+                # its still is NOT touched: the owner may have chosen a different one, and the
+                # API cannot say whether the current thumbnail is custom or automatic.
+                still = thumbnail_file(out, ep)
+                if still:
+                    _thumbnail_row(res, ep, {"file": os.path.basename(still),
+                                             "bytes": os.path.getsize(still),
+                                             "state": "not touched - the video was already on the "
+                                                      "channel; set this still in Studio if wanted"})
                 continue
             body = video_body(meta, version, credits_for(out, ep))
             doc = yt.resumable_insert(token, mp4, body, expected_channel_id=expected,
@@ -391,6 +499,7 @@ def run(out: str, eps: list[str], version: str = "", upload: bool = True, dry_ru
                                  "watch": f"https://youtu.be/{vid}"}
             print(f"{ep}: uploaded PRIVATE {vid}")
             _caption_rows(res, ep, attach_captions(token, vid, out, ep, expected, api))
+            _thumbnail_row(res, ep, set_still(token, vid, out, ep, expected, api))
     except Exception as ex:  # report once; never retry through another route
         res["error"] = str(ex)[:300]
         print("upload error:", res["error"])
@@ -416,7 +525,7 @@ def main(argv=None) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     print("results", path)
-    return 1 if (res["error"] or res.get("caption_errors")) else 0
+    return 1 if (res["error"] or res.get("caption_errors") or res.get("thumbnail_errors")) else 0
 
 
 if __name__ == "__main__":

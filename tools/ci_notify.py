@@ -67,6 +67,9 @@ def build_text(out: str, eps: list[str], env=os.environ) -> tuple[str, bool]:
             row += f"\n  {u.get('state')}" + (f": {u.get('studio')}" if u.get("studio") else "")
             for cap in u.get("captions") or []:
                 row += f"\n  caption {cap.get('lang')}: {cap.get('state')}"
+            th = u.get("thumbnail")
+            if th:
+                row += f"\n  thumbnail {th.get('file')}: {th.get('state')}"
         elif e in (up.get("blocked") or []):
             row += "\n  blocked: protected episode id (hs_f1-hs_f6 never auto-upload)"
         elif v["status"] == "FAIL":
@@ -80,8 +83,10 @@ def build_text(out: str, eps: list[str], env=os.environ) -> tuple[str, bool]:
     label = ("Hidden Systems longform (16:9)" if form == "longform"
              else "Hidden Systems nfmt re-render")
     head = f"✅ {label} done" if ok else f"❌ {label} failed"
-    if ok and up.get("caption_warnings"):
-        head += " (caption warning)"
+    misses = [w for w, k in (("caption", "caption_warnings"), ("thumbnail", "thumbnail_warnings"))
+              if ok and up.get(k)]
+    if misses:
+        head += " (" + " & ".join(f"{w} warning" for w in misses) + ")"
     nxt = ("next: check the private video in Studio and make it public yourself" if ok and up.get("videos")
            else "next: review the mp4s from the run artifacts" if ok
            else "next: check the failing items in the run and fix them")
@@ -93,6 +98,11 @@ def build_text(out: str, eps: list[str], env=os.environ) -> tuple[str, bool]:
     if up.get("caption_warnings"):
         # the run is green: only the caption track was skipped (token scope), the film is fine
         extra.append("caption warning (not fatal): " + "; ".join(up["caption_warnings"])[:600])
+    if up.get("thumbnail_errors"):
+        extra.append("thumbnail problem: " + "; ".join(up["thumbnail_errors"])[:600])
+    if up.get("thumbnail_warnings"):
+        # the run is green: only the still was skipped (channel permission), the film is fine
+        extra.append("thumbnail warning (not fatal): " + "; ".join(up["thumbnail_warnings"])[:600])
     if up.get("skipped"):
         extra.append("already on the channel (same title, not uploaded again): " + ", ".join(up["skipped"]))
     task = ("longform 16:9 pipeline" if form == "longform" else "Hidden Systems nfmt shorts CI")

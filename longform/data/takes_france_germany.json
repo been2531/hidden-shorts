@@ -1,0 +1,1618 @@
+{
+ "takes": [
+  {
+   "id": "v1",
+   "text": "In nineteen ninety, France and Germany were the same economy: twenty-one thousand dollars a person, either side of the Rhine.",
+   "dur": 6.9553,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.051645499999999955
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 0.06468750000000001,
+     "b": 0.5594785
+    },
+    {
+     "word": "ninety",
+     "norm": "ninety",
+     "a": 0.5724784999999999,
+     "b": 0.9891445000000001
+    },
+    {
+     "word": "France",
+     "norm": "france",
+     "a": 1.2105205,
+     "b": 1.5881455
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 1.6011455,
+     "b": 1.7053115
+    },
+    {
+     "word": "Germany",
+     "norm": "germany",
+     "a": 1.7183125000000001,
+     "b": 2.2651875
+    },
+    {
+     "word": "were",
+     "norm": "were",
+     "a": 2.2912285,
+     "b": 2.4084365
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.4214375,
+     "b": 2.4995625
+    },
+    {
+     "word": "same",
+     "norm": "same",
+     "a": 2.5126035,
+     "b": 2.8121035
+    },
+    {
+     "word": "economy",
+     "norm": "economy",
+     "a": 2.8251035,
+     "b": 3.3850195
+    },
+    {
+     "word": "twenty-one",
+     "norm": "twentyone",
+     "a": 3.6844785,
+     "b": 4.1011445
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 4.1141455,
+     "b": 4.5178115000000005
+    },
+    {
+     "word": "dollars",
+     "norm": "dollars",
+     "a": 4.5308125,
+     "b": 4.8433125
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 4.8693535,
+     "b": 4.9344785
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 4.9474785,
+     "b": 5.4292695
+    },
+    {
+     "word": "either",
+     "norm": "either",
+     "a": 5.7678125,
+     "b": 5.9631454999999995
+    },
+    {
+     "word": "side",
+     "norm": "side",
+     "a": 5.9761455,
+     "b": 6.2886455
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 6.3016455,
+     "b": 6.3667705
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 6.3797705,
+     "b": 6.4709365000000005
+    },
+    {
+     "word": "Rhine",
+     "norm": "rhine",
+     "a": 6.4839375,
+     "b": 6.848520499999999
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1571
+    }
+   ]
+  },
+  {
+   "id": "v2",
+   "text": "Twenty twenty-four. Germany, fifty-six thousand dollars a person. France, forty-six thousand one hundred. A gap that did not exist in nineteen ninety.",
+   "dur": 9.4743,
+   "words": [
+    {
+     "word": "Twenty",
+     "norm": "twenty",
+     "a": 0.0,
+     "b": 0.17902016666666665
+    },
+    {
+     "word": "twenty-four",
+     "norm": "twentyfour",
+     "a": 0.1920621666666667,
+     "b": 0.8691451666666666
+    },
+    {
+     "word": "Germany",
+     "norm": "germany",
+     "a": 1.2488121666666667,
+     "b": 1.8738121666666667
+    },
+    {
+     "word": "fifty-six",
+     "norm": "fiftysix",
+     "a": 2.004020166666667,
+     "b": 2.629020166666667
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 2.642062166666667,
+     "b": 2.9806031666666666
+    },
+    {
+     "word": "dollars",
+     "norm": "dollars",
+     "a": 2.9936041666666666,
+     "b": 3.332145166666667
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 3.345187166666667,
+     "b": 3.397270166666667
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 3.410270166666667,
+     "b": 3.8399781666666666
+    },
+    {
+     "word": "France",
+     "norm": "france",
+     "a": 4.217562166666667,
+     "b": 4.790478166666667
+    },
+    {
+     "word": "forty-six",
+     "norm": "fortysix",
+     "a": 4.881645166666667,
+     "b": 5.454561166666667
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 5.467562166666667,
+     "b": 5.8712281666666675
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 5.884229166666667,
+     "b": 6.014437166666666
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 6.027479166666667,
+     "b": 6.444145166666667
+    },
+    {
+     "word": "A",
+     "norm": "a",
+     "a": 6.821729166666667,
+     "b": 7.004020166666667
+    },
+    {
+     "word": "gap",
+     "norm": "gap",
+     "a": 7.017062166666666,
+     "b": 7.303520166666666
+    },
+    {
+     "word": "that",
+     "norm": "that",
+     "a": 7.316520166666667,
+     "b": 7.420686166666667
+    },
+    {
+     "word": "did",
+     "norm": "did",
+     "a": 7.433729166666667,
+     "b": 7.603020166666667
+    },
+    {
+     "word": "not",
+     "norm": "not",
+     "a": 7.616020166666667,
+     "b": 7.850395166666667
+    },
+    {
+     "word": "exist",
+     "norm": "exist",
+     "a": 7.863395166666667,
+     "b": 8.280061166666666
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 8.293104166666668,
+     "b": 8.384270166666667
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 8.397270166666667,
+     "b": 8.931145166666667
+    },
+    {
+     "word": "ninety",
+     "norm": "ninety",
+     "a": 8.944145166666667,
+     "b": 9.373853166666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 8766
+    }
+   ]
+  },
+  {
+   "id": "v3",
+   "text": "France bet its whole grid on one fuel: uranium, loaded into fifty-six reactors along its rivers and coasts.",
+   "dur": 6.5453,
+   "words": [
+    {
+     "word": "France",
+     "norm": "france",
+     "a": 0.0,
+     "b": 0.21181216666666663
+    },
+    {
+     "word": "bet",
+     "norm": "bet",
+     "a": 0.22485416666666663,
+     "b": 0.3550621666666666
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 0.36806216666666663,
+     "b": 0.4982701666666666
+    },
+    {
+     "word": "whole",
+     "norm": "whole",
+     "a": 0.5113121666666667,
+     "b": 0.7847701666666668
+    },
+    {
+     "word": "grid",
+     "norm": "grid",
+     "a": 0.7977701666666667,
+     "b": 1.0581861666666665
+    },
+    {
+     "word": "on",
+     "norm": "on",
+     "a": 1.0711871666666666,
+     "b": 1.2404781666666667
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 1.2534791666666667,
+     "b": 1.4227701666666668
+    },
+    {
+     "word": "fuel",
+     "norm": "fuel",
+     "a": 1.4357701666666667,
+     "b": 1.8654781666666667
+    },
+    {
+     "word": "uranium",
+     "norm": "uranium",
+     "a": 2.204020166666667,
+     "b": 2.7118531666666668
+    },
+    {
+     "word": "loaded",
+     "norm": "loaded",
+     "a": 3.076395166666667,
+     "b": 3.3628531666666666
+    },
+    {
+     "word": "into",
+     "norm": "into",
+     "a": 3.375895166666667,
+     "b": 3.532145166666667
+    },
+    {
+     "word": "fifty-six",
+     "norm": "fiftysix",
+     "a": 3.545145166666667,
+     "b": 4.222228166666667
+    },
+    {
+     "word": "reactors",
+     "norm": "reactors",
+     "a": 4.235270166666667,
+     "b": 4.808186166666667
+    },
+    {
+     "word": "along",
+     "norm": "along",
+     "a": 4.847229166666667,
+     "b": 5.185770166666667
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 5.198812166666667,
+     "b": 5.355062166666667
+    },
+    {
+     "word": "rivers",
+     "norm": "rivers",
+     "a": 5.368062166666667,
+     "b": 5.758687166666667
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 5.771729166666667,
+     "b": 5.862895166666667
+    },
+    {
+     "word": "coasts",
+     "norm": "coasts",
+     "a": 5.875895166666667,
+     "b": 6.461853166666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 3105
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 74ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v3b",
+   "text": "Paris lit itself with reactors, not with imported gas.",
+   "dur": 3.0655,
+   "words": [
+    {
+     "word": "Paris",
+     "norm": "paris",
+     "a": 0.0,
+     "b": 0.24722850000000007
+    },
+    {
+     "word": "lit",
+     "norm": "lit",
+     "a": 0.2602285,
+     "b": 0.42951949999999994
+    },
+    {
+     "word": "itself",
+     "norm": "itself",
+     "a": 0.4425205,
+     "b": 0.8071034999999999
+    },
+    {
+     "word": "with",
+     "norm": "with",
+     "a": 0.8201455000000001,
+     "b": 0.9503535
+    },
+    {
+     "word": "reactors",
+     "norm": "reactors",
+     "a": 0.9633535000000001,
+     "b": 1.6274365
+    },
+    {
+     "word": "not",
+     "norm": "not",
+     "a": 1.7706455,
+     "b": 1.9529365000000003
+    },
+    {
+     "word": "with",
+     "norm": "with",
+     "a": 1.9659784999999999,
+     "b": 2.0831865
+    },
+    {
+     "word": "imported",
+     "norm": "imported",
+     "a": 2.0961875,
+     "b": 2.4868125
+    },
+    {
+     "word": "gas",
+     "norm": "gas",
+     "a": 2.4998125,
+     "b": 2.9946034999999998
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 2922
+    }
+   ]
+  },
+  {
+   "id": "v4",
+   "text": "Germany bet on wind and sun instead, and wrote the bet into law with guaranteed prices for twenty years.",
+   "dur": 5.6904,
+   "words": [
+    {
+     "word": "Germany",
+     "norm": "germany",
+     "a": 0.0,
+     "b": 0.3638746666666666
+    },
+    {
+     "word": "bet",
+     "norm": "bet",
+     "a": 0.3769166666666666,
+     "b": 0.5852496666666667
+    },
+    {
+     "word": "on",
+     "norm": "on",
+     "a": 0.5982496666666666,
+     "b": 0.7675406666666666
+    },
+    {
+     "word": "wind",
+     "norm": "wind",
+     "a": 0.7805416666666667,
+     "b": 1.0669996666666668
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 1.0800416666666666,
+     "b": 1.1712076666666666
+    },
+    {
+     "word": "sun",
+     "norm": "sun",
+     "a": 1.1842076666666665,
+     "b": 1.4055826666666666
+    },
+    {
+     "word": "instead",
+     "norm": "instead",
+     "a": 1.4185826666666665,
+     "b": 1.9394156666666666
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.2909576666666664,
+     "b": 2.4732486666666667
+    },
+    {
+     "word": "wrote",
+     "norm": "wrote",
+     "a": 2.486291666666667,
+     "b": 2.681624666666667
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.6946246666666664,
+     "b": 2.7857906666666663
+    },
+    {
+     "word": "bet",
+     "norm": "bet",
+     "a": 2.798791666666667,
+     "b": 2.981082666666667
+    },
+    {
+     "word": "into",
+     "norm": "into",
+     "a": 2.9940826666666664,
+     "b": 3.1633736666666663
+    },
+    {
+     "word": "law",
+     "norm": "law",
+     "a": 3.176374666666667,
+     "b": 3.436790666666667
+    },
+    {
+     "word": "with",
+     "norm": "with",
+     "a": 3.4498326666666665,
+     "b": 3.6060826666666665
+    },
+    {
+     "word": "guaranteed",
+     "norm": "guaranteed",
+     "a": 3.6190826666666664,
+     "b": 4.2310826666666665
+    },
+    {
+     "word": "prices",
+     "norm": "prices",
+     "a": 4.2440826666666664,
+     "b": 4.6998326666666665
+    },
+    {
+     "word": "for",
+     "norm": "for",
+     "a": 4.7128326666666664,
+     "b": 4.8560826666666665
+    },
+    {
+     "word": "twenty",
+     "norm": "twenty",
+     "a": 4.8690826666666664,
+     "b": 5.129498666666667
+    },
+    {
+     "word": "years",
+     "norm": "years",
+     "a": 5.142541666666666,
+     "b": 5.585249666666666
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 2692
+    }
+   ]
+  },
+  {
+   "id": "v5",
+   "text": "In nineteen ninety, France made seventy-five percent of its electricity from nuclear, and exported the surplus.",
+   "dur": 6.4609,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.041312166666666705
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 0.05431216666666672,
+     "b": 0.5100621666666667
+    },
+    {
+     "word": "ninety",
+     "norm": "ninety",
+     "a": 0.5230621666666666,
+     "b": 1.0048531666666667
+    },
+    {
+     "word": "France",
+     "norm": "france",
+     "a": 1.1611041666666666,
+     "b": 1.4996451666666666
+    },
+    {
+     "word": "made",
+     "norm": "made",
+     "a": 1.5126451666666667,
+     "b": 1.7340201666666666
+    },
+    {
+     "word": "seventy-five",
+     "norm": "seventyfive",
+     "a": 1.7470201666666665,
+     "b": 2.6194361666666666
+    },
+    {
+     "word": "percent",
+     "norm": "percent",
+     "a": 2.632437166666667,
+     "b": 3.0491031666666673
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 3.062145166666667,
+     "b": 3.140270166666667
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 3.1532701666666667,
+     "b": 3.283478166666667
+    },
+    {
+     "word": "electricity",
+     "norm": "electricity",
+     "a": 3.296520166666667,
+     "b": 3.999645166666667
+    },
+    {
+     "word": "from",
+     "norm": "from",
+     "a": 4.012645166666666,
+     "b": 4.1949361666666665
+    },
+    {
+     "word": "nuclear",
+     "norm": "nuclear",
+     "a": 4.207979166666666,
+     "b": 4.7678951666666665
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 5.067354166666666,
+     "b": 5.132479166666666
+    },
+    {
+     "word": "exported",
+     "norm": "exported",
+     "a": 5.145479166666666,
+     "b": 5.6272701666666665
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 5.640270166666666,
+     "b": 5.7053951666666665
+    },
+    {
+     "word": "surplus",
+     "norm": "surplus",
+     "a": 5.718395166666666,
+     "b": 6.382478166666666
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 3377
+    }
+   ]
+  },
+  {
+   "id": "v6",
+   "text": "Germany made twenty-eight percent that year, and burned coal for the rest.",
+   "dur": 3.6454,
+   "words": [
+    {
+     "word": "Germany",
+     "norm": "germany",
+     "a": 0.0,
+     "b": 0.32416600000000007
+    },
+    {
+     "word": "made",
+     "norm": "made",
+     "a": 0.33716599999999997,
+     "b": 0.610624
+    },
+    {
+     "word": "twenty-eight",
+     "norm": "twentyeight",
+     "a": 0.623625,
+     "b": 1.079375
+    },
+    {
+     "word": "percent",
+     "norm": "percent",
+     "a": 1.092375,
+     "b": 1.483
+    },
+    {
+     "word": "that",
+     "norm": "that",
+     "a": 1.496041,
+     "b": 1.613249
+    },
+    {
+     "word": "year",
+     "norm": "year",
+     "a": 1.62625,
+     "b": 1.899708
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.199166,
+     "b": 2.264291
+    },
+    {
+     "word": "burned",
+     "norm": "burned",
+     "a": 2.277291,
+     "b": 2.602832
+    },
+    {
+     "word": "coal",
+     "norm": "coal",
+     "a": 2.615833,
+     "b": 2.889291
+    },
+    {
+     "word": "for",
+     "norm": "for",
+     "a": 2.902291,
+     "b": 3.032499
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 3.0455,
+     "b": 3.136666
+    },
+    {
+     "word": "rest",
+     "norm": "rest",
+     "a": 3.149666,
+     "b": 3.566332
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 3494
+    }
+   ]
+  },
+  {
+   "id": "v7",
+   "text": "Germany's renewables went from three percent of its electricity to forty.",
+   "dur": 3.7774,
+   "words": [
+    {
+     "word": "Germany's",
+     "norm": "germanys",
+     "a": 0.0,
+     "b": 0.44810416666666664
+    },
+    {
+     "word": "renewables",
+     "norm": "renewables",
+     "a": 0.46110416666666665,
+     "b": 1.0600621666666665
+    },
+    {
+     "word": "went",
+     "norm": "went",
+     "a": 1.0731041666666665,
+     "b": 1.2684371666666667
+    },
+    {
+     "word": "from",
+     "norm": "from",
+     "a": 1.2814371666666666,
+     "b": 1.4376871666666666
+    },
+    {
+     "word": "three",
+     "norm": "three",
+     "a": 1.4506871666666665,
+     "b": 1.7762281666666668
+    },
+    {
+     "word": "percent",
+     "norm": "percent",
+     "a": 1.7892291666666669,
+     "b": 2.218937166666667
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 2.231937166666667,
+     "b": 2.310062166666667
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 2.323104166666667,
+     "b": 2.466354166666667
+    },
+    {
+     "word": "electricity",
+     "norm": "electricity",
+     "a": 2.479354166666667,
+     "b": 3.117395166666667
+    },
+    {
+     "word": "to",
+     "norm": "to",
+     "a": 3.1303951666666667,
+     "b": 3.247603166666667
+    },
+    {
+     "word": "forty",
+     "norm": "forty",
+     "a": 3.260604166666667,
+     "b": 3.6772701666666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 796
+    }
+   ]
+  },
+  {
+   "id": "v7b",
+   "text": "France's went from thirteen to twenty-three.",
+   "dur": 2.0553,
+   "words": [
+    {
+     "word": "France's",
+     "norm": "frances",
+     "a": 0.0,
+     "b": 0.2868535
+    },
+    {
+     "word": "went",
+     "norm": "went",
+     "a": 0.2998955,
+     "b": 0.4561454999999999
+    },
+    {
+     "word": "from",
+     "norm": "from",
+     "a": 0.46914550000000005,
+     "b": 0.6253955
+    },
+    {
+     "word": "thirteen",
+     "norm": "thirteen",
+     "a": 0.6384375,
+     "b": 1.2243955
+    },
+    {
+     "word": "to",
+     "norm": "to",
+     "a": 1.2373955,
+     "b": 1.2894785000000002
+    },
+    {
+     "word": "twenty-three",
+     "norm": "twentythree",
+     "a": 1.3024785,
+     "b": 1.9535195
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 702
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 44ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v8",
+   "text": "France barely changed its grid for thirty years, and stopped building.",
+   "dur": 3.612,
+   "words": [
+    {
+     "word": "France",
+     "norm": "france",
+     "a": 0.0,
+     "b": 0.2347913333333333
+    },
+    {
+     "word": "barely",
+     "norm": "barely",
+     "a": 0.2478333333333333,
+     "b": 0.5733743333333333
+    },
+    {
+     "word": "changed",
+     "norm": "changed",
+     "a": 0.5863743333333332,
+     "b": 1.0030403333333333
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 1.0160413333333334,
+     "b": 1.146249333333333
+    },
+    {
+     "word": "grid",
+     "norm": "grid",
+     "a": 1.1592913333333335,
+     "b": 1.445749333333333
+    },
+    {
+     "word": "for",
+     "norm": "for",
+     "a": 1.4587493333333335,
+     "b": 1.6149993333333335
+    },
+    {
+     "word": "thirty",
+     "norm": "thirty",
+     "a": 1.6280413333333335,
+     "b": 1.9665823333333332
+    },
+    {
+     "word": "years",
+     "norm": "years",
+     "a": 1.9795833333333333,
+     "b": 2.461374333333333
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.643666333333333,
+     "b": 2.760874333333333
+    },
+    {
+     "word": "stopped",
+     "norm": "stopped",
+     "a": 2.773874333333333,
+     "b": 3.1124153333333333
+    },
+    {
+     "word": "building",
+     "norm": "building",
+     "a": 3.1254163333333334,
+     "b": 3.5160413333333334
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 802
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 44ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v9",
+   "text": "In twenty twenty-three, Germany closed its last three reactors, in the middle of an energy crisis.",
+   "dur": 5.2813,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.024249333333333345
+    },
+    {
+     "word": "twenty",
+     "norm": "twenty",
+     "a": 0.03729133333333334,
+     "b": 0.28470733333333337
+    },
+    {
+     "word": "twenty-three",
+     "norm": "twentythree",
+     "a": 0.2977083333333333,
+     "b": 0.9227083333333332
+    },
+    {
+     "word": "Germany",
+     "norm": "germany",
+     "a": 1.0789583333333332,
+     "b": 1.5086663333333332
+    },
+    {
+     "word": "closed",
+     "norm": "closed",
+     "a": 1.5216663333333333,
+     "b": 1.8992913333333332
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 1.9122913333333331,
+     "b": 2.0294993333333333
+    },
+    {
+     "word": "last",
+     "norm": "last",
+     "a": 2.0424993333333332,
+     "b": 2.4591653333333334
+    },
+    {
+     "word": "three",
+     "norm": "three",
+     "a": 2.4721663333333335,
+     "b": 2.6674993333333337
+    },
+    {
+     "word": "reactors",
+     "norm": "reactors",
+     "a": 2.680499333333333,
+     "b": 3.3575823333333332
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 3.5919583333333334,
+     "b": 3.6961243333333336
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 3.709166333333333,
+     "b": 3.7742913333333328
+    },
+    {
+     "word": "middle",
+     "norm": "middle",
+     "a": 3.7872913333333336,
+     "b": 4.034707333333334
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 4.0477083333333335,
+     "b": 4.112833333333334
+    },
+    {
+     "word": "an",
+     "norm": "an",
+     "a": 4.1258333333333335,
+     "b": 4.243041333333333
+    },
+    {
+     "word": "energy",
+     "norm": "energy",
+     "a": 4.256041333333334,
+     "b": 4.581582333333334
+    },
+    {
+     "word": "crisis",
+     "norm": "crisis",
+     "a": 4.5945833333333335,
+     "b": 5.206583333333334
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 6843
+    }
+   ]
+  },
+  {
+   "id": "v10",
+   "text": "In nineteen sixty, Germany earned one thousand one hundred and sixty dollars a person.",
+   "dur": 4.7019,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.039062166666666676
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 0.05206216666666669,
+     "b": 0.5078121666666667
+    },
+    {
+     "word": "sixty",
+     "norm": "sixty",
+     "a": 0.5208121666666666,
+     "b": 1.0546871666666666
+    },
+    {
+     "word": "Germany",
+     "norm": "germany",
+     "a": 1.1588541666666665,
+     "b": 1.6927291666666666
+    },
+    {
+     "word": "earned",
+     "norm": "earned",
+     "a": 1.7057291666666665,
+     "b": 1.9271041666666666
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 1.940104166666667,
+     "b": 2.148437166666667
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 2.161437166666667,
+     "b": 2.604145166666667
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 2.6171871666666666,
+     "b": 2.7734371666666666
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 2.786437166666667,
+     "b": 3.164062166666667
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 3.177062166666667,
+     "b": 3.268228166666667
+    },
+    {
+     "word": "sixty",
+     "norm": "sixty",
+     "a": 3.281229166666667,
+     "b": 3.723937166666667
+    },
+    {
+     "word": "dollars",
+     "norm": "dollars",
+     "a": 3.736979166666667,
+     "b": 4.101562166666667
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 4.1145621666666665,
+     "b": 4.153645166666666
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 4.166645166666666,
+     "b": 4.609353166666666
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 803
+    }
+   ]
+  },
+  {
+   "id": "v11",
+   "text": "France earned one thousand three hundred, and stayed ahead for decades.",
+   "dur": 3.4253,
+   "words": [
+    {
+     "word": "France",
+     "norm": "france",
+     "a": 0.0,
+     "b": 0.18399999999999997
+    },
+    {
+     "word": "earned",
+     "norm": "earned",
+     "a": 0.19699999999999998,
+     "b": 0.40533299999999994
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 0.41837499999999994,
+     "b": 0.5746249999999999
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 0.587625,
+     "b": 1.0042909999999998
+    },
+    {
+     "word": "three",
+     "norm": "three",
+     "a": 1.017333,
+     "b": 1.173583
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 1.186583,
+     "b": 1.5642079999999998
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 1.837625,
+     "b": 1.9548330000000003
+    },
+    {
+     "word": "stayed",
+     "norm": "stayed",
+     "a": 1.9678330000000004,
+     "b": 2.2803330000000006
+    },
+    {
+     "word": "ahead",
+     "norm": "ahead",
+     "a": 2.293375,
+     "b": 2.5537910000000004
+    },
+    {
+     "word": "for",
+     "norm": "for",
+     "a": 2.5667910000000003,
+     "b": 2.7100410000000004
+    },
+    {
+     "word": "decades",
+     "norm": "decades",
+     "a": 2.7230410000000003,
+     "b": 3.321999
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 867
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 34ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v12",
+   "text": "Today Germany is twenty-two percent ahead, and France has started building again.",
+   "dur": 4.3007,
+   "words": [
+    {
+     "word": "Today",
+     "norm": "today",
+     "a": 0.0,
+     "b": 0.25058266666666673
+    },
+    {
+     "word": "Germany",
+     "norm": "germany",
+     "a": 0.27662466666666663,
+     "b": 0.8104996666666666
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.8234996666666667,
+     "b": 0.9537076666666666
+    },
+    {
+     "word": "twenty-two",
+     "norm": "twentytwo",
+     "a": 0.9667076666666667,
+     "b": 1.3312906666666666
+    },
+    {
+     "word": "percent",
+     "norm": "percent",
+     "a": 1.3443326666666666,
+     "b": 1.6828736666666666
+    },
+    {
+     "word": "ahead",
+     "norm": "ahead",
+     "a": 1.6958746666666666,
+     "b": 2.0734996666666667
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.425041666666667,
+     "b": 2.529207666666667
+    },
+    {
+     "word": "France",
+     "norm": "france",
+     "a": 2.5422496666666667,
+     "b": 2.919874666666667
+    },
+    {
+     "word": "has",
+     "norm": "has",
+     "a": 2.9328746666666667,
+     "b": 3.0891246666666667
+    },
+    {
+     "word": "started",
+     "norm": "started",
+     "a": 3.1021246666666666,
+     "b": 3.4537076666666664
+    },
+    {
+     "word": "building",
+     "norm": "building",
+     "a": 3.4667076666666663,
+     "b": 3.818290666666666
+    },
+    {
+     "word": "again",
+     "norm": "again",
+     "a": 3.831291666666666,
+     "b": 4.169832666666666
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1796
+    }
+   ]
+  },
+  {
+   "id": "v13",
+   "text": "Nuclear is a bet on engineers. Renewables on weather.",
+   "dur": 3.4029,
+   "words": [
+    {
+     "word": "Nuclear",
+     "norm": "nuclear",
+     "a": 0.0,
+     "b": 0.4241871666666666
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.4371871666666666,
+     "b": 0.5934371666666667
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 0.6064791666666667,
+     "b": 0.6716041666666666
+    },
+    {
+     "word": "bet",
+     "norm": "bet",
+     "a": 0.6976041666666666,
+     "b": 0.9319791666666668
+    },
+    {
+     "word": "on",
+     "norm": "on",
+     "a": 0.9450201666666667,
+     "b": 1.1012701666666667
+    },
+    {
+     "word": "engineers",
+     "norm": "engineers",
+     "a": 1.1142701666666668,
+     "b": 1.7392701666666666
+    },
+    {
+     "word": "Renewables",
+     "norm": "renewables",
+     "a": 2.1189791666666666,
+     "b": 2.7960621666666667
+    },
+    {
+     "word": "on",
+     "norm": "on",
+     "a": 2.8090621666666666,
+     "b": 2.926270166666667
+    },
+    {
+     "word": "weather",
+     "norm": "weather",
+     "a": 2.9392701666666667,
+     "b": 3.3298951666666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 833
+    }
+   ]
+  },
+  {
+   "id": "v14",
+   "text": "France kept one fuel and lost its lead.",
+   "dur": 2.1768,
+   "words": [
+    {
+     "word": "France",
+     "norm": "france",
+     "a": 0.0,
+     "b": 0.1627083333333333
+    },
+    {
+     "word": "kept",
+     "norm": "kept",
+     "a": 0.17574933333333326,
+     "b": 0.47524933333333325
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 0.48824933333333326,
+     "b": 0.6575403333333332
+    },
+    {
+     "word": "fuel",
+     "norm": "fuel",
+     "a": 0.6705413333333332,
+     "b": 1.126291333333333
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 1.1392913333333334,
+     "b": 1.2434573333333332
+    },
+    {
+     "word": "lost",
+     "norm": "lost",
+     "a": 1.2564583333333332,
+     "b": 1.5559583333333333
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 1.5689583333333332,
+     "b": 1.7122083333333333
+    },
+    {
+     "word": "lead",
+     "norm": "lead",
+     "a": 1.7252083333333332,
+     "b": 2.0897913333333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 748
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 64ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v15",
+   "text": "Both bets are still running.",
+   "dur": 1.2781,
+   "words": [
+    {
+     "word": "Both",
+     "norm": "both",
+     "a": 0.0,
+     "b": 0.16881183333333338
+    },
+    {
+     "word": "bets",
+     "norm": "bets",
+     "a": 0.18181183333333334,
+     "b": 0.4161868333333334
+    },
+    {
+     "word": "are",
+     "norm": "are",
+     "a": 0.4292288333333333,
+     "b": 0.5203948333333333
+    },
+    {
+     "word": "still",
+     "norm": "still",
+     "a": 0.5333958333333333,
+     "b": 0.8328958333333332
+    },
+    {
+     "word": "running",
+     "norm": "running",
+     "a": 0.8458958333333333,
+     "b": 1.1583958333333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 646
+    }
+   ]
+  }
+ ],
+ "voice": "en-US-AndrewNeural",
+ "rate": "-4%",
+ "measured_at": "2026-12-03"
+}
