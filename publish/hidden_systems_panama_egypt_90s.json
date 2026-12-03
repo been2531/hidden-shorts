@@ -1,0 +1,28 @@
+{
+ "id": "hidden_systems_panama_egypt_90s",
+ "format": "longform",
+ "brand": "hidden_systems",
+ "status": "PRIVATE ONLY - the CI uploads this as private; the owner publishes it by hand in Studio",
+ "title": "Two Canals Through the Desert. Only One Needs Rain",
+ "description": "Two countries cut a canal through a desert and charge the world to pass through it. Panama earns 19,000 dollars a person; Egypt 3,300, with twenty-five times the people.\n\nThe Panama Canal lifts ships 85 feet on fresh water from Gatun Lake, on about 3,000 millimetres of rain a year. Suez is a ditch at sea level that needs none of it: 18 millimetres of rain, four times the cargo, and a fifth of the income per person. Panama built banks and a registry around its locks; Egypt built a city at each end. Same shortcut, different water.\n\nEvery figure on screen is a World Bank WDI value (NY.GDP.PCAP.CD 1960-2024, NE.TRD.GNFS.ZS, AG.LND.PRCP.MM; fetched 2026-12-03).\n\nIMAGERY: ESRI WORLD IMAGERY",
+ "tags": [
+  "panama canal",
+  "suez canal",
+  "trade",
+  "shipping",
+  "rainfall",
+  "world bank data",
+  "geography",
+  "hidden systems",
+  "long form documentary"
+ ],
+ "categoryId": "27",
+ "defaultLanguage": "en",
+ "defaultAudioLanguage": "en",
+ "notes": {
+  "privacy": "tools/ci_yt_private_upload.py always sends privacyStatus=private, never publishAt, and never calls videos.update.",
+  "credits": "The upload appends the plate credits recorded in <id>.qa.json to the description; the line here is the same one, kept in sync by hand.",
+  "thumbnail": "ci_out/<id>.thumbnail.png is a 1280x720 frame of the opening cut (engine/thumbnail.py); the uploader attaches it with thumbnails.set.",
+  "synthetic": "containsSyntheticMedia=true is sent (AI voice + satellite/globe plates)."
+ }
+}

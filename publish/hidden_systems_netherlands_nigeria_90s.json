@@ -1,0 +1,28 @@
+{
+ "id": "hidden_systems_netherlands_nigeria_90s",
+ "format": "longform",
+ "brand": "hidden_systems",
+ "status": "PRIVATE ONLY - the CI uploads this as private; the owner publishes it by hand in Studio",
+ "title": "The Netherlands Is 22 Times Smaller Than Nigeria. Its Farms Beat Nigeria's",
+ "description": "Nigeria is twenty-two times the size of the Netherlands and carries thirteen times the people. The Netherlands earns 67,000 dollars a person; Nigeria 1,084 - sixty-two times apart.\n\nThe Netherlands has 560 square metres of farmland per person, about one small garden, and still farms more from less: a Dutch hectare yields 6,800 kilos of cereal against 1,500 in Nigeria, where farmland per person fell 70 percent since 1960. Land is not the constraint. A hectare is a technology.\n\nEvery figure on screen is a World Bank WDI value (NY.GDP.PCAP.CD 1960-2024, AG.YLD.CREL.KG, AG.LND.ARBL.HA.PC; fetched 2026-12-03).\n\nIMAGERY: ESRI WORLD IMAGERY",
+ "tags": [
+  "netherlands",
+  "nigeria",
+  "agriculture",
+  "cereal yield",
+  "farmland",
+  "world bank data",
+  "geography",
+  "hidden systems",
+  "long form documentary"
+ ],
+ "categoryId": "27",
+ "defaultLanguage": "en",
+ "defaultAudioLanguage": "en",
+ "notes": {
+  "privacy": "tools/ci_yt_private_upload.py always sends privacyStatus=private, never publishAt, and never calls videos.update.",
+  "credits": "The upload appends the plate credits recorded in <id>.qa.json to the description; the line here is the same one, kept in sync by hand.",
+  "thumbnail": "ci_out/<id>.thumbnail.png is a 1280x720 frame of the opening cut (engine/thumbnail.py); the uploader attaches it with thumbnails.set.",
+  "synthetic": "containsSyntheticMedia=true is sent (AI voice + satellite/globe plates)."
+ }
+}

@@ -1,0 +1,1554 @@
+{
+ "takes": [
+  {
+   "id": "v1",
+   "text": "In nineteen sixty-five, Malaysia expelled Singapore from its federation, and Singapore had to survive on its own.",
+   "dur": 6.5273,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.05385383333333332
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 0.06689583333333338,
+     "b": 0.5356458333333334
+    },
+    {
+     "word": "sixty-five",
+     "norm": "sixtyfive",
+     "a": 0.5486458333333333,
+     "b": 1.3819788333333334
+    },
+    {
+     "word": "Malaysia",
+     "norm": "malaysia",
+     "a": 1.5773118333333334,
+     "b": 2.0460618333333334
+    },
+    {
+     "word": "expelled",
+     "norm": "expelled",
+     "a": 2.0590618333333333,
+     "b": 2.5017698333333334
+    },
+    {
+     "word": "Singapore",
+     "norm": "singapore",
+     "a": 2.5148118333333334,
+     "b": 3.100769833333333
+    },
+    {
+     "word": "from",
+     "norm": "from",
+     "a": 3.1137708333333336,
+     "b": 3.2570208333333337
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 3.2700208333333336,
+     "b": 3.387228833333334
+    },
+    {
+     "word": "federation",
+     "norm": "federation",
+     "a": 3.4002288333333333,
+     "b": 4.038269833333333
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 4.402811833333333,
+     "b": 4.467936833333333
+    },
+    {
+     "word": "Singapore",
+     "norm": "singapore",
+     "a": 4.480936833333333,
+     "b": 5.0798948333333325
+    },
+    {
+     "word": "had",
+     "norm": "had",
+     "a": 5.092936833333333,
+     "b": 5.249186833333333
+    },
+    {
+     "word": "to",
+     "norm": "to",
+     "a": 5.262186833333333,
+     "b": 5.3142698333333325
+    },
+    {
+     "word": "survive",
+     "norm": "survive",
+     "a": 5.327311833333333,
+     "b": 5.887227833333333
+    },
+    {
+     "word": "on",
+     "norm": "on",
+     "a": 5.900228833333333,
+     "b": 6.0043948333333335
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 6.017395833333333,
+     "b": 6.160645833333333
+    },
+    {
+     "word": "own",
+     "norm": "own",
+     "a": 6.173645833333333,
+     "b": 6.434061833333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1568
+    }
+   ]
+  },
+  {
+   "id": "v2",
+   "text": "Twenty twenty-four. Singapore, ninety-four thousand dollars a person. Malaysia, eleven thousand eight hundred.",
+   "dur": 6.7834,
+   "words": [
+    {
+     "word": "Twenty",
+     "norm": "twenty",
+     "a": 0.0,
+     "b": 0.17902016666666665
+    },
+    {
+     "word": "twenty-four",
+     "norm": "twentyfour",
+     "a": 0.1920621666666667,
+     "b": 0.8691451666666666
+    },
+    {
+     "word": "Singapore",
+     "norm": "singapore",
+     "a": 1.2488121666666667,
+     "b": 1.9389371666666668
+    },
+    {
+     "word": "ninety-four",
+     "norm": "ninetyfour",
+     "a": 2.303520166666667,
+     "b": 2.876436166666667
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 2.8894371666666667,
+     "b": 3.3061031666666665
+    },
+    {
+     "word": "dollars",
+     "norm": "dollars",
+     "a": 3.319145166666667,
+     "b": 3.6707281666666667
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 3.6837291666666667,
+     "b": 3.735812166666667
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 3.748812166666667,
+     "b": 4.165478166666667
+    },
+    {
+     "word": "Malaysia",
+     "norm": "malaysia",
+     "a": 4.543104166666667,
+     "b": 5.155104166666667
+    },
+    {
+     "word": "eleven",
+     "norm": "eleven",
+     "a": 5.441520166666667,
+     "b": 5.754020166666667
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 5.767062166666666,
+     "b": 6.196770166666666
+    },
+    {
+     "word": "eight",
+     "norm": "eight",
+     "a": 6.209770166666667,
+     "b": 6.313936166666667
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 6.326937166666667,
+     "b": 6.704562166666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 948
+    }
+   ]
+  },
+  {
+   "id": "v3",
+   "text": "Singapore is an island with no water of its own, no farmland, and no army worth the name.",
+   "dur": 5.2531,
+   "words": [
+    {
+     "word": "Singapore",
+     "norm": "singapore",
+     "a": 0.0,
+     "b": 0.46462499999999995
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.4776659999999999,
+     "b": 0.6078739999999999
+    },
+    {
+     "word": "an",
+     "norm": "an",
+     "a": 0.620875,
+     "b": 0.7120409999999999
+    },
+    {
+     "word": "island",
+     "norm": "island",
+     "a": 0.7250409999999999,
+     "b": 1.063582
+    },
+    {
+     "word": "with",
+     "norm": "with",
+     "a": 1.076625,
+     "b": 1.2068329999999998
+    },
+    {
+     "word": "no",
+     "norm": "no",
+     "a": 1.219833,
+     "b": 1.480249
+    },
+    {
+     "word": "water",
+     "norm": "water",
+     "a": 1.493291,
+     "b": 1.8188319999999998
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 1.8318329999999998,
+     "b": 1.9229989999999997
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 1.9360000000000002,
+     "b": 2.07925
+    },
+    {
+     "word": "own",
+     "norm": "own",
+     "a": 2.118291,
+     "b": 2.469874
+    },
+    {
+     "word": "no",
+     "norm": "no",
+     "a": 2.756291,
+     "b": 2.912541
+    },
+    {
+     "word": "farmland",
+     "norm": "farmland",
+     "a": 2.9255829999999996,
+     "b": 3.5375829999999997
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 3.811,
+     "b": 3.95425
+    },
+    {
+     "word": "no",
+     "norm": "no",
+     "a": 3.96725,
+     "b": 4.162583
+    },
+    {
+     "word": "army",
+     "norm": "army",
+     "a": 4.1755830000000005,
+     "b": 4.514124000000001
+    },
+    {
+     "word": "worth",
+     "norm": "worth",
+     "a": 4.527125,
+     "b": 4.800583
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 4.813583,
+     "b": 4.891708
+    },
+    {
+     "word": "name",
+     "norm": "name",
+     "a": 4.90475,
+     "b": 5.152166
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 951
+    }
+   ]
+  },
+  {
+   "id": "v3b",
+   "text": "It had one thing: a deep-water port at the mouth of the Malacca Strait.",
+   "dur": 3.729,
+   "words": [
+    {
+     "word": "It",
+     "norm": "it",
+     "a": 0.0,
+     "b": 0.014436833333333343
+    },
+    {
+     "word": "had",
+     "norm": "had",
+     "a": 0.027436833333333355,
+     "b": 0.18368683333333335
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 0.19672883333333335,
+     "b": 0.3920618333333334
+    },
+    {
+     "word": "thing",
+     "norm": "thing",
+     "a": 0.4050618333333333,
+     "b": 0.7826868333333334
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 1.1863118333333333,
+     "b": 1.2383948333333334
+    },
+    {
+     "word": "deep-water",
+     "norm": "deepwater",
+     "a": 1.2513958333333335,
+     "b": 1.7982708333333335
+    },
+    {
+     "word": "port",
+     "norm": "port",
+     "a": 1.8113118333333333,
+     "b": 2.058727833333333
+    },
+    {
+     "word": "at",
+     "norm": "at",
+     "a": 2.0717288333333332,
+     "b": 2.162894833333333
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.1758958333333336,
+     "b": 2.2540208333333336
+    },
+    {
+     "word": "mouth",
+     "norm": "mouth",
+     "a": 2.2670208333333335,
+     "b": 2.6186038333333337
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 2.6316038333333336,
+     "b": 2.6967288333333337
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.7097288333333336,
+     "b": 2.7748538333333337
+    },
+    {
+     "word": "Malacca",
+     "norm": "malacca",
+     "a": 2.7878538333333336,
+     "b": 3.2175618333333333
+    },
+    {
+     "word": "Strait",
+     "norm": "strait",
+     "a": 3.2305618333333332,
+     "b": 3.6472278333333334
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 835
+    }
+   ]
+  },
+  {
+   "id": "v4",
+   "text": "Malaysia had oil, tin, rubber, and twenty-two times the land to put them on.",
+   "dur": 4.8048,
+   "words": [
+    {
+     "word": "Malaysia",
+     "norm": "malaysia",
+     "a": 0.0,
+     "b": 0.37985416666666666
+    },
+    {
+     "word": "had",
+     "norm": "had",
+     "a": 0.39285416666666667,
+     "b": 0.5881871666666667
+    },
+    {
+     "word": "oil",
+     "norm": "oil",
+     "a": 0.6011871666666666,
+     "b": 0.9918121666666666
+    },
+    {
+     "word": "tin",
+     "norm": "tin",
+     "a": 1.2913121666666667,
+     "b": 1.6428951666666667
+    },
+    {
+     "word": "rubber",
+     "norm": "rubber",
+     "a": 2.007437166666667,
+     "b": 2.359020166666667
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.723604166666667,
+     "b": 2.788729166666667
+    },
+    {
+     "word": "twenty-two",
+     "norm": "twentytwo",
+     "a": 2.801729166666667,
+     "b": 3.205395166666667
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 3.218395166666667,
+     "b": 3.596020166666667
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 3.609020166666667,
+     "b": 3.687145166666667
+    },
+    {
+     "word": "land",
+     "norm": "land",
+     "a": 3.7001451666666667,
+     "b": 3.9736031666666665
+    },
+    {
+     "word": "to",
+     "norm": "to",
+     "a": 3.9866041666666665,
+     "b": 4.038687166666666
+    },
+    {
+     "word": "put",
+     "norm": "put",
+     "a": 4.051729166666666,
+     "b": 4.2210201666666665
+    },
+    {
+     "word": "them",
+     "norm": "them",
+     "a": 4.234020166666666,
+     "b": 4.364228166666666
+    },
+    {
+     "word": "on",
+     "norm": "on",
+     "a": 4.377229166666666,
+     "b": 4.689729166666666
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 806
+    }
+   ]
+  },
+  {
+   "id": "v5",
+   "text": "Factories are twenty-two percent of Malaysia's economy. Of Singapore's, sixteen.",
+   "dur": 4.5956,
+   "words": [
+    {
+     "word": "Factories",
+     "norm": "factories",
+     "a": 0.0,
+     "b": 0.36343716666666664
+    },
+    {
+     "word": "are",
+     "norm": "are",
+     "a": 0.37643716666666666,
+     "b": 0.5066451666666666
+    },
+    {
+     "word": "twenty-two",
+     "norm": "twentytwo",
+     "a": 0.5196871666666666,
+     "b": 0.9623951666666666
+    },
+    {
+     "word": "percent",
+     "norm": "percent",
+     "a": 0.9753951666666667,
+     "b": 1.3399781666666666
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 1.3530201666666666,
+     "b": 1.4311451666666666
+    },
+    {
+     "word": "Malaysia's",
+     "norm": "malaysias",
+     "a": 1.4441451666666667,
+     "b": 1.9128951666666665
+    },
+    {
+     "word": "economy",
+     "norm": "economy",
+     "a": 1.9259371666666665,
+     "b": 2.459812166666667
+    },
+    {
+     "word": "Of",
+     "norm": "of",
+     "a": 2.8394791666666666,
+     "b": 3.047812166666667
+    },
+    {
+     "word": "Singapore's",
+     "norm": "singapores",
+     "a": 3.060812166666667,
+     "b": 3.7378951666666667
+    },
+    {
+     "word": "sixteen",
+     "norm": "sixteen",
+     "a": 3.920187166666667,
+     "b": 4.493103166666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 813
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 54ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v6",
+   "text": "Singapore's people still earn eight times more, per person.",
+   "dur": 3.3565,
+   "words": [
+    {
+     "word": "Singapore's",
+     "norm": "singapores",
+     "a": 0.0,
+     "b": 0.5818538333333333
+    },
+    {
+     "word": "people",
+     "norm": "people",
+     "a": 0.5948538333333333,
+     "b": 0.9333948333333333
+    },
+    {
+     "word": "still",
+     "norm": "still",
+     "a": 0.9464368333333333,
+     "b": 1.2328948333333334
+    },
+    {
+     "word": "earn",
+     "norm": "earn",
+     "a": 1.2458958333333334,
+     "b": 1.4412288333333334
+    },
+    {
+     "word": "eight",
+     "norm": "eight",
+     "a": 1.4802708333333334,
+     "b": 1.6756038333333334
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 1.6886038333333333,
+     "b": 2.053186833333333
+    },
+    {
+     "word": "more",
+     "norm": "more",
+     "a": 2.066228833333333,
+     "b": 2.391769833333333
+    },
+    {
+     "word": "per",
+     "norm": "per",
+     "a": 2.678186833333333,
+     "b": 2.834436833333333
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 2.847478833333333,
+     "b": 3.264144833333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 784
+    }
+   ]
+  },
+  {
+   "id": "v7",
+   "text": "Singapore's trade is three times its entire economy, every single year.",
+   "dur": 4.2534,
+   "words": [
+    {
+     "word": "Singapore's",
+     "norm": "singapores",
+     "a": 0.0,
+     "b": 0.5604996666666666
+    },
+    {
+     "word": "trade",
+     "norm": "trade",
+     "a": 0.5734996666666666,
+     "b": 0.9511246666666665
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.9771666666666667,
+     "b": 1.1464576666666666
+    },
+    {
+     "word": "three",
+     "norm": "three",
+     "a": 1.1594576666666665,
+     "b": 1.4329156666666667
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 1.4459166666666667,
+     "b": 1.8104996666666664
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 1.8234996666666667,
+     "b": 1.940707666666667
+    },
+    {
+     "word": "entire",
+     "norm": "entire",
+     "a": 1.9537076666666664,
+     "b": 2.4745406666666665
+    },
+    {
+     "word": "economy",
+     "norm": "economy",
+     "a": 2.4875826666666665,
+     "b": 3.0735406666666663
+    },
+    {
+     "word": "every",
+     "norm": "every",
+     "a": 3.2427916666666667,
+     "b": 3.4902076666666666
+    },
+    {
+     "word": "single",
+     "norm": "single",
+     "a": 3.5032076666666665,
+     "b": 3.867790666666666
+    },
+    {
+     "word": "year",
+     "norm": "year",
+     "a": 3.880791666666666,
+     "b": 4.180291666666666
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 901
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 24ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v7b",
+   "text": "Malaysia's is one point four times.",
+   "dur": 1.9477,
+   "words": [
+    {
+     "word": "Malaysia's",
+     "norm": "malaysias",
+     "a": 0.0,
+     "b": 0.4373955
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.4634375,
+     "b": 0.5936455
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 0.6066875,
+     "b": 0.8020205
+    },
+    {
+     "word": "point",
+     "norm": "point",
+     "a": 0.8150205000000001,
+     "b": 1.0884785000000001
+    },
+    {
+     "word": "four",
+     "norm": "four",
+     "a": 1.1014785,
+     "b": 1.2837695
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 1.2967705,
+     "b": 1.8566865000000001
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 826
+    }
+   ]
+  },
+  {
+   "id": "v8",
+   "text": "Malaysia makes a bigger share of its GDP in factories than Singapore does now.",
+   "dur": 4.4157,
+   "words": [
+    {
+     "word": "Malaysia",
+     "norm": "malaysia",
+     "a": 0.0,
+     "b": 0.3810833333333333
+    },
+    {
+     "word": "makes",
+     "norm": "makes",
+     "a": 0.3940833333333333,
+     "b": 0.6544993333333333
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 0.6675413333333333,
+     "b": 0.7196243333333332
+    },
+    {
+     "word": "bigger",
+     "norm": "bigger",
+     "a": 0.7456663333333333,
+     "b": 1.0972493333333333
+    },
+    {
+     "word": "share",
+     "norm": "share",
+     "a": 1.1102493333333332,
+     "b": 1.3967073333333333
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 1.4097083333333333,
+     "b": 1.4878333333333333
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 1.5008743333333332,
+     "b": 1.6571243333333332
+    },
+    {
+     "word": "GDP",
+     "norm": "gdp",
+     "a": 1.6701243333333333,
+     "b": 2.3081653333333336
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 2.3211663333333337,
+     "b": 2.425332333333334
+    },
+    {
+     "word": "factories",
+     "norm": "factories",
+     "a": 2.4383743333333334,
+     "b": 3.0373323333333335
+    },
+    {
+     "word": "than",
+     "norm": "than",
+     "a": 3.0503333333333336,
+     "b": 3.2065833333333336
+    },
+    {
+     "word": "Singapore",
+     "norm": "singapore",
+     "a": 3.2196243333333334,
+     "b": 3.7795403333333337
+    },
+    {
+     "word": "does",
+     "norm": "does",
+     "a": 3.7925413333333338,
+     "b": 4.000874333333333
+    },
+    {
+     "word": "now",
+     "norm": "now",
+     "a": 4.013874333333333,
+     "b": 4.3003323333333325
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 844
+    }
+   ]
+  },
+  {
+   "id": "v9",
+   "text": "Singapore kept the part of the chain that sets the price.",
+   "dur": 2.8264,
+   "words": [
+    {
+     "word": "Singapore",
+     "norm": "singapore",
+     "a": 0.0,
+     "b": 0.5084166666666666
+    },
+    {
+     "word": "kept",
+     "norm": "kept",
+     "a": 0.5214166666666666,
+     "b": 0.7688326666666666
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.7818326666666667,
+     "b": 0.8599576666666667
+    },
+    {
+     "word": "part",
+     "norm": "part",
+     "a": 0.8729996666666667,
+     "b": 1.1334156666666666
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 1.1464166666666666,
+     "b": 1.2115416666666667
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 1.2245416666666666,
+     "b": 1.2896666666666667
+    },
+    {
+     "word": "chain",
+     "norm": "chain",
+     "a": 1.3026666666666666,
+     "b": 1.6542496666666668
+    },
+    {
+     "word": "that",
+     "norm": "that",
+     "a": 1.6672496666666667,
+     "b": 1.7844576666666665
+    },
+    {
+     "word": "sets",
+     "norm": "sets",
+     "a": 1.7974576666666664,
+     "b": 2.070915666666666
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.0839166666666666,
+     "b": 2.1750826666666665
+    },
+    {
+     "word": "price",
+     "norm": "price",
+     "a": 2.1880826666666664,
+     "b": 2.7479986666666663
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 793
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 24ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v10",
+   "text": "In nineteen sixty, Singapore earned four hundred dollars a person. Malaysia, two hundred and forty. Then they split.",
+   "dur": 7.2301,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.03872883333333332
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 0.051728833333333335,
+     "b": 0.5074788333333333
+    },
+    {
+     "word": "sixty",
+     "norm": "sixty",
+     "a": 0.5204788333333332,
+     "b": 1.0803948333333333
+    },
+    {
+     "word": "Singapore",
+     "norm": "singapore",
+     "a": 1.2106038333333333,
+     "b": 1.8095618333333332
+    },
+    {
+     "word": "earned",
+     "norm": "earned",
+     "a": 1.822561833333333,
+     "b": 2.069977833333333
+    },
+    {
+     "word": "four",
+     "norm": "four",
+     "a": 2.0829788333333337,
+     "b": 2.3954788333333337
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 2.4085208333333337,
+     "b": 2.6949788333333338
+    },
+    {
+     "word": "dollars",
+     "norm": "dollars",
+     "a": 2.7079788333333337,
+     "b": 3.0725618333333338
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 3.0856038333333333,
+     "b": 3.1246868333333335
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 3.1376868333333334,
+     "b": 3.5803948333333335
+    },
+    {
+     "word": "Malaysia",
+     "norm": "malaysia",
+     "a": 3.9600618333333335,
+     "b": 4.559019833333333
+    },
+    {
+     "word": "two",
+     "norm": "two",
+     "a": 4.871520833333333,
+     "b": 5.0538118333333335
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 5.066853833333333,
+     "b": 5.405394833333333
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 5.418395833333333,
+     "b": 5.5225618333333335
+    },
+    {
+     "word": "forty",
+     "norm": "forty",
+     "a": 5.535603833333333,
+     "b": 5.965311833333333
+    },
+    {
+     "word": "Then",
+     "norm": "then",
+     "a": 6.342895833333333,
+     "b": 6.577270833333333
+    },
+    {
+     "word": "they",
+     "norm": "they",
+     "a": 6.590270833333333,
+     "b": 6.668395833333333
+    },
+    {
+     "word": "split",
+     "norm": "split",
+     "a": 6.681436833333334,
+     "b": 7.150186833333334
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 881
+    }
+   ]
+  },
+  {
+   "id": "v11",
+   "text": "Today Singapore is the richest country in its region, by a wide margin.",
+   "dur": 4.0785,
+   "words": [
+    {
+     "word": "Today",
+     "norm": "today",
+     "a": 0.0,
+     "b": 0.25977016666666664
+    },
+    {
+     "word": "Singapore",
+     "norm": "singapore",
+     "a": 0.27281216666666663,
+     "b": 0.8457281666666667
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.8587291666666668,
+     "b": 0.9889371666666669
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 1.0019791666666666,
+     "b": 1.0931451666666667
+    },
+    {
+     "word": "richest",
+     "norm": "richest",
+     "a": 1.1061451666666666,
+     "b": 1.5358531666666666
+    },
+    {
+     "word": "country",
+     "norm": "country",
+     "a": 1.5488541666666666,
+     "b": 1.9525201666666667
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 1.9655201666666666,
+     "b": 2.043645166666667
+    },
+    {
+     "word": "its",
+     "norm": "its",
+     "a": 2.0566451666666667,
+     "b": 2.199895166666667
+    },
+    {
+     "word": "region",
+     "norm": "region",
+     "a": 2.2128951666666667,
+     "b": 2.629561166666667
+    },
+    {
+     "word": "by",
+     "norm": "by",
+     "a": 2.9290621666666663,
+     "b": 3.0853121666666663
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 3.098312166666667,
+     "b": 3.176437166666667
+    },
+    {
+     "word": "wide",
+     "norm": "wide",
+     "a": 3.1894791666666666,
+     "b": 3.5801041666666666
+    },
+    {
+     "word": "margin",
+     "norm": "margin",
+     "a": 3.5931041666666665,
+     "b": 3.9837291666666665
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 863
+    }
+   ]
+  },
+  {
+   "id": "v12",
+   "text": "Its income multiplied by two hundred and twenty, from a standing start, with no resources.",
+   "dur": 5.2847,
+   "words": [
+    {
+     "word": "Its",
+     "norm": "its",
+     "a": 0.0,
+     "b": 0.07758333333333334
+    },
+    {
+     "word": "income",
+     "norm": "income",
+     "a": 0.09062433333333336,
+     "b": 0.4422073333333333
+    },
+    {
+     "word": "multiplied",
+     "norm": "multiplied",
+     "a": 0.4552083333333333,
+     "b": 1.0932493333333335
+    },
+    {
+     "word": "by",
+     "norm": "by",
+     "a": 1.1062493333333334,
+     "b": 1.2624993333333334
+    },
+    {
+     "word": "two",
+     "norm": "two",
+     "a": 1.2754993333333333,
+     "b": 1.5359153333333335
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 1.5489583333333332,
+     "b": 1.8614583333333332
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 1.8744583333333336,
+     "b": 1.9656243333333334
+    },
+    {
+     "word": "twenty",
+     "norm": "twenty",
+     "a": 1.9786243333333333,
+     "b": 2.4734153333333335
+    },
+    {
+     "word": "from",
+     "norm": "from",
+     "a": 2.7729163333333333,
+     "b": 2.9031243333333334
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 2.9161243333333333,
+     "b": 2.9682073333333334
+    },
+    {
+     "word": "standing",
+     "norm": "standing",
+     "a": 2.9812493333333334,
+     "b": 3.410957333333333
+    },
+    {
+     "word": "start",
+     "norm": "start",
+     "a": 3.4239583333333337,
+     "b": 3.775541333333334
+    },
+    {
+     "word": "with",
+     "norm": "with",
+     "a": 4.114041333333334,
+     "b": 4.231249333333333
+    },
+    {
+     "word": "no",
+     "norm": "no",
+     "a": 4.244249333333333,
+     "b": 4.439582333333333
+    },
+    {
+     "word": "resources",
+     "norm": "resources",
+     "a": 4.452583333333333,
+     "b": 5.194791333333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 3251
+    }
+   ]
+  },
+  {
+   "id": "v13",
+   "text": "Land did not make Singapore rich. Its rules did.",
+   "dur": 3.2495,
+   "words": [
+    {
+     "word": "Land",
+     "norm": "land",
+     "a": 0.0,
+     "b": 0.22974999999999995
+    },
+    {
+     "word": "did",
+     "norm": "did",
+     "a": 0.24279099999999992,
+     "b": 0.3729989999999999
+    },
+    {
+     "word": "not",
+     "norm": "not",
+     "a": 0.38599999999999995,
+     "b": 0.6464159999999999
+    },
+    {
+     "word": "make",
+     "norm": "make",
+     "a": 0.6594579999999999,
+     "b": 0.8547910000000001
+    },
+    {
+     "word": "Singapore",
+     "norm": "singapore",
+     "a": 0.867791,
+     "b": 1.4277069999999998
+    },
+    {
+     "word": "rich",
+     "norm": "rich",
+     "a": 1.440708,
+     "b": 1.857374
+    },
+    {
+     "word": "Its",
+     "norm": "its",
+     "a": 2.237041,
+     "b": 2.471416
+    },
+    {
+     "word": "rules",
+     "norm": "rules",
+     "a": 2.484458,
+     "b": 2.796958
+    },
+    {
+     "word": "did",
+     "norm": "did",
+     "a": 2.809958,
+     "b": 3.161541
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 875
+    }
+   ]
+  },
+  {
+   "id": "v14",
+   "text": "A port is a product. So is the law that makes it worth using.",
+   "dur": 3.5046,
+   "words": [
+    {
+     "word": "A",
+     "norm": "a",
+     "a": 0.0,
+     "b": 0.025478500000000015
+    },
+    {
+     "word": "port",
+     "norm": "port",
+     "a": 0.03852050000000001,
+     "b": 0.36406150000000004
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.37706249999999997,
+     "b": 0.46822849999999994
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 0.48122849999999995,
+     "b": 0.5333114999999999
+    },
+    {
+     "word": "product",
+     "norm": "product",
+     "a": 0.5463125,
+     "b": 1.1062284999999998
+    },
+    {
+     "word": "So",
+     "norm": "so",
+     "a": 1.4858954999999998,
+     "b": 1.8114364999999997
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 1.8244374999999997,
+     "b": 1.9156034999999996
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 1.9286035,
+     "b": 2.0197694999999998
+    },
+    {
+     "word": "law",
+     "norm": "law",
+     "a": 2.0327705,
+     "b": 2.2801864999999997
+    },
+    {
+     "word": "that",
+     "norm": "that",
+     "a": 2.2931874999999997,
+     "b": 2.4364375
+    },
+    {
+     "word": "makes",
+     "norm": "makes",
+     "a": 2.4494374999999997,
+     "b": 2.6708125
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 2.6838124999999997,
+     "b": 2.7489375
+    },
+    {
+     "word": "worth",
+     "norm": "worth",
+     "a": 2.7619374999999997,
+     "b": 3.0223535
+    },
+    {
+     "word": "using",
+     "norm": "using",
+     "a": 3.0353955,
+     "b": 3.3999785
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 764
+    }
+   ]
+  },
+  {
+   "id": "v15",
+   "text": "Same region. Different rules.",
+   "dur": 1.9495,
+   "words": [
+    {
+     "word": "Same",
+     "norm": "same",
+     "a": 0.0,
+     "b": 0.21716666666666662
+    },
+    {
+     "word": "region",
+     "norm": "region",
+     "a": 0.23016666666666663,
+     "b": 0.6077916666666666
+    },
+    {
+     "word": "Different",
+     "norm": "different",
+     "a": 0.9874576666666667,
+     "b": 1.3650826666666669
+    },
+    {
+     "word": "rules",
+     "norm": "rules",
+     "a": 1.3780826666666668,
+     "b": 1.8598736666666666
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 716
+    }
+   ]
+  }
+ ],
+ "voice": "en-US-AndrewNeural",
+ "rate": "-4%",
+ "measured_at": "2026-12-03"
+}

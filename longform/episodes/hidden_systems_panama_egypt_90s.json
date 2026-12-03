@@ -1,0 +1,2057 @@
+{
+ "id": "hidden_systems_panama_egypt_90s",
+ "title": "Two Canals Through the Desert. Only One Needs Rain",
+ "duration": 85.88,
+ "fps": 30,
+ "timing": {
+  "pre": 1.2,
+  "lead": 0.1,
+  "breath": 0.55,
+  "chapter": 0.78,
+  "takes": "data/takes_panama_egypt.json",
+  "tail": 1.16
+ },
+ "audio": {
+  "mode": "synth",
+  "voice": {
+   "engine": "edge-tts",
+   "voice": "en-US-AndrewNeural",
+   "rate": "-4%",
+   "pitch": "+0Hz",
+   "timeout": 45,
+   "chain": [
+    "edge",
+    "cache"
+   ],
+   "cache_dir": "build/cache/voices/andrew-neural"
+  }
+ },
+ "encoder": {
+  "crf": 19,
+  "maxrate": "8M",
+  "bufsize": "16M",
+  "preset": "medium",
+  "keyint": 60,
+  "faststart": true,
+  "audio_bitrate": "192k"
+ },
+ "style": {
+  "grain": {
+   "sigma": 1.9,
+   "tiles": 8
+  },
+  "fades": {
+   "in": 1.0,
+   "out": 0.9
+  }
+ },
+ "voice": {
+  "engine": "edge-tts",
+  "voice": "en-US-AndrewNeural",
+  "rate": "-4%",
+  "pitch": "+0Hz",
+  "timeout": 45,
+  "chain": [
+   "edge",
+   "cache"
+  ],
+  "cache_dir": "build/cache/voices/andrew-neural"
+ },
+ "data": {
+  "source": "World Bank WDI · CSV bulk download · Last Updated 2026-11-11 · fetched 2026-12-03",
+  "thumbnail_hook": "TWO CANALS. ONE NEEDS RAIN.",
+  "rank_year": 2024,
+  "note": "The Panama Canal lifts ships 26 metres with fresh water. The Suez Canal is a ditch at sea level."
+ },
+ "notes": [
+  "plates are declared, not file paths: globe lon/lat/r (Esri z5 mosaic), satellite center/z (Esri World_Imagery), no un-locked download",
+  "globe plates are built at zoom 5: the 2-core render box cannot hold the z6 mosaic of a 3840x2160 plate, and the plate is blurred 5 px either way",
+  "one episode per spec: the engine knows no country, every figure comes from the WDI extract in data/",
+  "narration takes were measured with edge-tts (en-US-AndrewNeural, -4%) and the cuts are laid on those measured takes"
+ ],
+ "scenes": [
+  {
+   "scene": "open",
+   "template": "opening_footage",
+   "lines": [
+    "v1"
+   ],
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "panama_egypt_open",
+     "center": [
+      -79.6,
+      9.05
+     ],
+     "z": 12,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.56,
+      "floor": 0.02,
+      "vignette": 0.7,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.55
+    },
+    "camera": {
+     "z": [
+      1.05,
+      1.17
+     ],
+     "cx": [
+      0.5,
+      0.54
+     ],
+     "cy": [
+      0.6,
+      0.55
+     ]
+    },
+    "eyebrow": "PANAMA · 1914",
+    "display": "Panama",
+    "sub": "A canal that runs on rainwater.",
+    "credit": "© ESRI WORLD IMAGERY · © OPENSTREETMAP CONTRIBUTORS",
+    "scrim": {
+     "vignette_radius": 1250,
+     "vignette_strength": 0.28,
+     "bottom": [
+      520,
+      0.76,
+      1.35
+     ],
+     "boxes": [
+      [
+       [
+        0,
+        0,
+        1920,
+        470
+       ],
+       0.7,
+       140
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "scene": "rank",
+   "template": "globe_ranking",
+   "lines": [
+    "v2"
+   ],
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "panama_egypt_rank",
+     "center": [
+      -70.0,
+      8.0
+     ],
+     "z": 5,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.64,
+      "floor": 0.12,
+      "vignette": 0.25,
+      "edge": 0.0,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.02,
+      1.3
+     ],
+     "cx": [
+      0.5,
+      0.44
+     ],
+     "cy": [
+      0.5,
+      0.54
+     ]
+    },
+    "title": "2024 GDP per person (USD)",
+    "rows": [
+     {
+      "name": "Panama",
+      "value": 19161
+     },
+     {
+      "name": "Costa Rica",
+      "value": 18853
+     },
+     {
+      "name": "Peru",
+      "value": 8526
+     },
+     {
+      "name": "Colombia",
+      "value": 7951
+     },
+     {
+      "name": "Jordan",
+      "value": 5074
+     },
+     {
+      "name": "Morocco",
+      "value": 4153
+     },
+     {
+      "name": "Egypt",
+      "value": 3338
+     }
+    ],
+    "highlight": 0,
+    "note": "5.7× EGYPT",
+    "note_t": 3.3,
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · NE.TRD.GNFS.ZS · AG.LND.PRCP.MM",
+    "scrim": {
+     "vignette_radius": 1400,
+     "vignette_strength": 0.24,
+     "boxes": [
+      [
+       [
+        330,
+        120,
+        1920,
+        890
+       ],
+       0.54,
+       300
+      ],
+      [
+       [
+        0,
+        840,
+        1920,
+        1080
+       ],
+       0.66,
+       60
+      ]
+     ],
+     "bands": [
+      [
+       1360,
+       1920,
+       0.5,
+       100
+      ]
+     ]
+    },
+    "bracket": {
+     "a": 0,
+     "b": 1,
+     "t0": 4.0,
+     "dur": 1.8,
+     "label": "5.7×",
+     "x": 470
+    }
+   }
+  },
+  {
+   "scene": "region",
+   "template": "satellite_city",
+   "lines": [
+    "v3"
+   ],
+   "params": {
+    "variant": "region",
+    "background": {
+     "mode": "satellite",
+     "name": "panama_egypt_region",
+     "center": [
+      -79.55,
+      9.1
+     ],
+     "z": 8,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.56,
+      "floor": 0.02,
+      "vignette": 0.7,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.34,
+      1.04
+     ],
+     "cx": [
+      0.53,
+      0.5
+     ],
+     "cy": [
+      0.5,
+      0.53
+     ]
+    },
+    "labels": [
+     {
+      "text": "GATUN LAKE",
+      "lon": -79.72,
+      "lat": 9.25,
+      "size": 22,
+      "color": [
+       214,
+       226,
+       240
+      ],
+      "t": 0.3
+     },
+     {
+      "text": "PACIFIC",
+      "lon": -79.45,
+      "lat": 8.55,
+      "size": 22,
+      "color": [
+       214,
+       226,
+       240
+      ],
+      "t": 0.48
+     },
+     {
+      "text": "CARIBBEAN",
+      "lon": -79.75,
+      "lat": 9.55,
+      "size": 22,
+      "color": [
+       214,
+       226,
+       240
+      ],
+      "t": 0.6599999999999999
+     }
+    ],
+    "eyebrow": "EIGHTY-FIVE FEET UP",
+    "display": "Panama",
+    "sub": "Six lock chambers, gravity, and a lake.",
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · NE.TRD.GNFS.ZS · AG.LND.PRCP.MM",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.34,
+     "bottom": [
+      320,
+      0.56,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        40,
+        690,
+        900,
+        1000
+       ],
+       0.42,
+       110
+      ],
+      [
+       [
+        30,
+        60,
+        760,
+        300
+       ],
+       0.4,
+       110
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "scene": "city",
+   "template": "satellite_city",
+   "lines": [
+    "v3b"
+   ],
+   "params": {
+    "variant": "city",
+    "background": {
+     "mode": "satellite",
+     "name": "panama_egypt_city",
+     "center": [
+      -79.52,
+      8.98
+     ],
+     "z": 14,
+     "angle": 0,
+     "tone": {
+      "sat": 0.42,
+      "gamma": 1.1,
+      "gain": 0.86,
+      "floor": 0.06,
+      "vignette": 0.62,
+      "edge": 0.28,
+      "sharpen": 0.32,
+      "clahe": 0.6
+     },
+     "margin": 1.55
+    },
+    "camera": {
+     "z": [
+      1.08,
+      1.2
+     ],
+     "cx": [
+      0.5,
+      0.48
+     ],
+     "cy": [
+      0.52,
+      0.49
+     ]
+    },
+    "roads": {
+     "bbox": [
+      8.88,
+      -79.62,
+      9.08,
+      -79.42
+     ],
+     "classes": [
+      "motorway",
+      "trunk"
+     ],
+     "t0": 0.35,
+     "dur": 2.6,
+     "core": 5.0,
+     "glow": 2.6
+    },
+    "pins": [
+     {
+      "lon": -79.55,
+      "lat": 8.95,
+      "role": "gold"
+     },
+     {
+      "lon": -79.585,
+      "lat": 9.03,
+      "role": "gold"
+     },
+     {
+      "lon": -79.52,
+      "lat": 8.99,
+      "role": "gold"
+     },
+     {
+      "lon": -79.46,
+      "lat": 9.02,
+      "role": "dim"
+     },
+     {
+      "lon": -79.6,
+      "lat": 8.92,
+      "role": "dim"
+     },
+     {
+      "lon": -79.5,
+      "lat": 9.06,
+      "role": "gold"
+     },
+     {
+      "lon": -79.43,
+      "lat": 8.97,
+      "role": "gold"
+     }
+    ],
+    "pin_t0": 0.9,
+    "pin_stagger": 0.42,
+    "callout": {
+     "pin": 0,
+     "text": "MIRAFLORES LOCKS",
+     "dx": 56,
+     "dy": -46
+    },
+    "heads": [
+     {
+      "text": "PANAMA CITY",
+      "x": 96,
+      "y": 132,
+      "size": 27,
+      "color": [
+       226,
+       231,
+       238
+      ],
+      "tag": "eyebrow"
+     },
+     {
+      "text": "THE CANAL IS THE ECONOMY",
+      "x": 94,
+      "y": 214,
+      "size": 52,
+      "tag": "title"
+     }
+    ],
+    "display": "Panama City",
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · NE.TRD.GNFS.ZS · AG.LND.PRCP.MM",
+    "credit": "© ESRI WORLD IMAGERY · © OPENSTREETMAP CONTRIBUTORS",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.24,
+     "bottom": [
+      320,
+      0.58,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        60,
+        70,
+        800,
+        260
+       ],
+       0.45,
+       90
+      ]
+     ],
+     "radials": [
+      [
+       110,
+       40,
+       1050,
+       0.62
+      ]
+     ],
+     "bands": [
+      [
+       0,
+       240,
+       0.1,
+       140
+      ]
+     ]
+    },
+    "headplate": {
+     "box": [
+      56,
+      96,
+      800,
+      252
+     ],
+     "strength": 0.42,
+     "feather": 36
+    },
+    "sub": "Banks, ships, and the locks that feed both."
+   }
+  },
+  {
+   "scene": "region2",
+   "template": "satellite_city",
+   "lines": [
+    "v4"
+   ],
+   "params": {
+    "variant": "region",
+    "background": {
+     "mode": "satellite",
+     "name": "panama_egypt_region2",
+     "center": [
+      32.35,
+      30.2
+     ],
+     "z": 8,
+     "angle": 0,
+     "tone": {
+      "sat": 0.3,
+      "gamma": 1.12,
+      "gain": 0.72,
+      "floor": 0.02,
+      "vignette": 0.68,
+      "edge": 0.3,
+      "sharpen": 0.45,
+      "clahe": 1.4
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.2,
+      1.04
+     ],
+     "cx": [
+      0.5,
+      0.5
+     ],
+     "cy": [
+      0.48,
+      0.51
+     ]
+    },
+    "pins": [
+     {
+      "lon": 32.3,
+      "lat": 31.26,
+      "role": "gold"
+     },
+     {
+      "lon": 32.27,
+      "lat": 30.6,
+      "role": "dim"
+     },
+     {
+      "lon": 32.55,
+      "lat": 29.97,
+      "role": "gold"
+     }
+    ],
+    "pin_t0": 0.55,
+    "pin_stagger": 0.34,
+    "eyebrow": "SUEZ · 1869",
+    "heads": [
+     {
+      "text": "SEA LEVEL",
+      "x": 98,
+      "y": 250,
+      "size": 25,
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "tag": "label"
+     }
+    ],
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · NE.TRD.GNFS.ZS · AG.LND.PRCP.MM",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.28,
+     "bottom": [
+      340,
+      0.62,
+      1.2
+     ]
+    },
+    "headplate": {
+     "box": [
+      40,
+      80,
+      1000,
+      296
+     ],
+     "strength": 0.5,
+     "feather": 44
+    },
+    "display": "Suez",
+    "sub": "No locks. No lake. Just a cut."
+   }
+  },
+  {
+   "scene": "metric",
+   "template": "satellite_metric_card",
+   "lines": [
+    "v5",
+    "v6"
+   ],
+   "cues": {},
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "panama_egypt_metric",
+     "center": [
+      32.3,
+      30.3
+     ],
+     "z": 7,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.56,
+      "floor": 0.02,
+      "vignette": 0.7,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.0,
+      1.42
+     ],
+     "cx": [
+      0.5,
+      0.8
+     ],
+     "cy": [
+      0.35,
+      0.55
+     ]
+    },
+    "eyebrow": "RAINFALL · mm A YEAR",
+    "rows": [
+     {
+      "label": "EGYPT",
+      "value": 18,
+      "frac": 0.0061,
+      "color": "white",
+      "y": 306,
+      "t": 0.35,
+      "count": 1.2,
+      "fmt": "int"
+     },
+     {
+      "label": "PANAMA",
+      "value": 2928,
+      "frac": 1.0,
+      "color": "gold",
+      "y": 606,
+      "t": 1.4500000000000002,
+      "count": 1.6,
+      "fmt": "usd"
+     }
+    ],
+    "badge": {
+     "value": 163,
+     "count": true,
+     "note": "TIMES THE RAIN",
+     "y": 934,
+     "t": 4.6,
+     "dur": 1.2
+    },
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · NE.TRD.GNFS.ZS · AG.LND.PRCP.MM",
+    "scrim": {
+     "vignette_radius": 1200,
+     "vignette_strength": 0.3,
+     "bottom": [
+      350,
+      0.56,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        60,
+        100,
+        1880,
+        900
+       ],
+       0.74,
+       180
+      ],
+      [
+       [
+        0,
+        50,
+        1920,
+        250
+       ],
+       0.66,
+       70
+      ]
+     ]
+    },
+    "veil": {
+     "n": 260,
+     "len": 104,
+     "speed": 240,
+     "alpha": 0.16,
+     "drift": 32
+    },
+    "bar": {
+     "x0": 96,
+     "x1": 1430
+    }
+   }
+  },
+  {
+   "scene": "chart",
+   "template": "globe_dual_chart",
+   "lines": [
+    "v7",
+    "v7b",
+    "v8",
+    "v9"
+   ],
+   "cues": {
+    "lower": "v7",
+    "upper": "v8"
+   },
+   "params": {
+    "background": {
+     "mode": "globe",
+     "lon": -55.0,
+     "lat": 12.0,
+     "r": 2750.0,
+     "zoom": 5,
+     "blur": 5.0,
+     "grade": {
+      "gain": 0.76,
+      "gamma": 1.18,
+      "sat": 0.68
+     }
+    },
+    "camera": {
+     "z": [
+      1.03,
+      1.28
+     ],
+     "cx": [
+      0.46,
+      0.58
+     ],
+     "cy": [
+      0.52,
+      0.44
+     ]
+    },
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · NE.TRD.GNFS.ZS · AG.LND.PRCP.MM",
+    "panels": [
+     {
+      "cue": "v7",
+      "box": [
+       400,
+       660,
+       1330,
+       880
+      ],
+      "ticks": [
+       0,
+       60,
+       120,
+       180
+      ],
+      "vmax": 190,
+      "fmt": "percent",
+      "years": [
+       1970,
+       2024
+      ],
+      "title_xy": [
+       520,
+       560
+      ],
+      "grow": 8.8,
+      "title": [
+       {
+        "text": "Trade",
+        "color": "orange"
+       }
+      ],
+      "subtitle": "WORLD BANK · % OF GDP · PANAMA VS EGYPT",
+      "series": [
+       {
+        "name": "PAN",
+        "years": [
+         1970,
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         117.4,
+         115.0,
+         115.0,
+         113.8,
+         150.1,
+         149.8,
+         137.1,
+         137.0,
+         125.8,
+         131.9,
+         137.5,
+         133.7,
+         116.8,
+         93.1,
+         91.9,
+         94.1,
+         97.3,
+         98.6,
+         97.7,
+         109.6,
+         121.8,
+         140.2,
+         144.9,
+         139.7,
+         143.6,
+         146.9,
+         165.6,
+         174.7,
+         158.0,
+         131.6,
+         139.2,
+         135.6,
+         126.0,
+         117.3,
+         124.8,
+         139.2,
+         141.5,
+         148.7,
+         164.6,
+         137.0,
+         145.4,
+         158.2,
+         153.2,
+         133.1,
+         115.0,
+         96.6,
+         84.4,
+         84.0,
+         86.1,
+         80.4,
+         68.7,
+         80.1,
+         93.5,
+         88.3,
+         83.7
+        ],
+        "color": [
+         238,
+         128,
+         52
+        ],
+        "width": 9.0
+       },
+       {
+        "name": "EGY",
+        "years": [
+         1970,
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         30.7,
+         31.0,
+         30.1,
+         31.7,
+         51.7,
+         53.7,
+         45.1,
+         53.0,
+         53.8,
+         69.5,
+         73.4,
+         74.5,
+         64.2,
+         57.1,
+         52.5,
+         46.1,
+         36.1,
+         35.3,
+         52.6,
+         50.1,
+         52.9,
+         62.8,
+         59.3,
+         55.9,
+         50.6,
+         50.2,
+         46.9,
+         43.7,
+         41.9,
+         38.4,
+         39.0,
+         39.8,
+         41.0,
+         46.2,
+         57.8,
+         63.0,
+         61.5,
+         65.1,
+         71.7,
+         56.6,
+         47.9,
+         45.3,
+         40.7,
+         40.4,
+         36.9,
+         34.8,
+         30.2,
+         42.8,
+         45.9,
+         41.1,
+         32.1,
+         29.9,
+         37.0,
+         40.5,
+         39.6
+        ],
+        "color": [
+         150,
+         186,
+         216
+        ],
+        "width": 7.0
+       }
+      ],
+      "labels": [],
+      "notes": [],
+      "markers": [],
+      "walker": {
+       "years": [
+        1970,
+        2024
+       ],
+       "t0": 0.8,
+       "dur": 21.0
+      }
+     },
+     {
+      "cue": "v8",
+      "box": [
+       400,
+       236,
+       1330,
+       456
+      ],
+      "ticks": [
+       0,
+       8000,
+       16000,
+       24000
+      ],
+      "vmax": 25000,
+      "fmt": "usd_k",
+      "years": [
+       1960,
+       2024
+      ],
+      "title_xy": [
+       520,
+       136
+      ],
+      "grow": 6.2,
+      "title": [
+       {
+        "text": "Income",
+        "color": "gold"
+       }
+      ],
+      "subtitle": "WORLD BANK · CURRENT US$ · PANAMA VS EGYPT",
+      "series": [
+       {
+        "name": "PAN",
+        "years": [
+         1960,
+         1961,
+         1962,
+         1963,
+         1964,
+         1965,
+         1966,
+         1967,
+         1968,
+         1969,
+         1970,
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         477.0,
+         516.5,
+         545.6,
+         586.6,
+         611.1,
+         651.3,
+         688.8,
+         744.9,
+         778.5,
+         830.3,
+         892.9,
+         979.3,
+         1046,
+         1164,
+         1296,
+         1406,
+         1457,
+         1503,
+         1738,
+         1938,
+         2357,
+         2605,
+         2811,
+         2819,
+         2875,
+         2972,
+         3019,
+         2966,
+         2509,
+         2462,
+         2620,
+         2821,
+         3140,
+         3358,
+         3508,
+         3514,
+         3308,
+         3546,
+         3808,
+         3950,
+         3975,
+         3992,
+         4091,
+         4265,
+         4645,
+         5018,
+         5529,
+         6318,
+         7348,
+         7797,
+         8331,
+         9662,
+         11065,
+         12273,
+         13213,
+         14083,
+         14832,
+         15695,
+         16151,
+         16478,
+         13291,
+         15510,
+         17379,
+         18797,
+         19161
+        ],
+        "color": [
+         248,
+         192,
+         0
+        ],
+        "width": 10.0
+       },
+       {
+        "name": "EGY",
+        "years": [
+         1960,
+         1961,
+         1962,
+         1963,
+         1964,
+         1965,
+         1966,
+         1967,
+         1968,
+         1969,
+         1970,
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         156.4,
+         162.8,
+         142.4,
+         143.9,
+         157.7,
+         161.6,
+         168.1,
+         174.1,
+         179.8,
+         193.0,
+         232.3,
+         243.0,
+         256.5,
+         272.2,
+         243.1,
+         299.2,
+         334.6,
+         353.4,
+         354.7,
+         420.9,
+         493.1,
+         490.3,
+         595.9,
+         648.0,
+         689.8,
+         769.8,
+         790.2,
+         753.7,
+         633.8,
+         701.0,
+         736.0,
+         622.8,
+         680.8,
+         740.3,
+         807.3,
+         916.3,
+         1009,
+         1146,
+         1213,
+         1268,
+         1366,
+         1295,
+         1117,
+         1031,
+         991.3,
+         1106,
+         1299,
+         1548,
+         1896,
+         2162,
+         2455,
+         2591,
+         2996,
+         3026,
+         3133,
+         3307,
+         3271,
+         2395,
+         2485,
+         2963,
+         3511,
+         3827,
+         4233,
+         3457,
+         3338
+        ],
+        "color": [
+         230,
+         236,
+         244
+        ],
+        "width": 9.0
+       }
+      ],
+      "labels": [],
+      "notes": [],
+      "markers": [],
+      "walker": {
+       "years": [
+        1960,
+        2024
+       ],
+       "t0": 0.8,
+       "dur": 21.0
+      }
+     }
+    ],
+    "scrim": {
+     "vignette_radius": 1330,
+     "vignette_strength": 0.26,
+     "bands": [
+      [
+       1300,
+       1640,
+       0.72,
+       64
+      ],
+      [
+       250,
+       410,
+       0.55,
+       50
+      ]
+     ],
+     "boxes": [
+      [
+       [
+        270,
+        20,
+        1570,
+        1010
+       ],
+       0.82,
+       250
+      ]
+     ],
+     "bottom": [
+      300,
+      0.46,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "scene": "series",
+   "template": "fullbleed_timeseries",
+   "lines": [
+    "v10",
+    "v11",
+    "v12"
+   ],
+   "cues": {
+    "line": "v10",
+    "cue_end": "v11",
+    "end": "v12"
+   },
+   "params": {
+    "background": {
+     "mode": "field",
+     "grid": true,
+     "ground": {
+      "mode": "globe",
+      "lon": -62.0,
+      "lat": 10.0,
+      "r": 2600.0,
+      "zoom": 5,
+      "blur": 6.0,
+      "grade": {
+       "gain": 0.76,
+       "gamma": 1.18,
+       "sat": 0.68
+      }
+     }
+    },
+    "ground_blend": 0.22,
+    "blur": 0,
+    "camera": {
+     "z": [
+      1.0,
+      1.05
+     ],
+     "cx": [
+      0.52,
+      0.55
+     ],
+     "cy": [
+      0.5,
+      0.48
+     ]
+    },
+    "box": [
+     220,
+     214,
+     1700,
+     828
+    ],
+    "ticks": [
+     0,
+     8000,
+     16000,
+     24000
+    ],
+    "vmax": 25000,
+    "years": [
+     1960,
+     2024
+    ],
+    "series": [
+     {
+      "name": "PAN",
+      "years": [
+       1960,
+       1961,
+       1962,
+       1963,
+       1964,
+       1965,
+       1966,
+       1967,
+       1968,
+       1969,
+       1970,
+       1971,
+       1972,
+       1973,
+       1974,
+       1975,
+       1976,
+       1977,
+       1978,
+       1979,
+       1980,
+       1981,
+       1982,
+       1983,
+       1984,
+       1985,
+       1986,
+       1987,
+       1988,
+       1989,
+       1990,
+       1991,
+       1992,
+       1993,
+       1994,
+       1995,
+       1996,
+       1997,
+       1998,
+       1999,
+       2000,
+       2001,
+       2002,
+       2003,
+       2004,
+       2005,
+       2006,
+       2007,
+       2008,
+       2009,
+       2010,
+       2011,
+       2012,
+       2013,
+       2014,
+       2015,
+       2016,
+       2017,
+       2018,
+       2019,
+       2020,
+       2021,
+       2022,
+       2023,
+       2024
+      ],
+      "values": [
+       477.0,
+       516.5,
+       545.6,
+       586.6,
+       611.1,
+       651.3,
+       688.8,
+       744.9,
+       778.5,
+       830.3,
+       892.9,
+       979.3,
+       1046,
+       1164,
+       1296,
+       1406,
+       1457,
+       1503,
+       1738,
+       1938,
+       2357,
+       2605,
+       2811,
+       2819,
+       2875,
+       2972,
+       3019,
+       2966,
+       2509,
+       2462,
+       2620,
+       2821,
+       3140,
+       3358,
+       3508,
+       3514,
+       3308,
+       3546,
+       3808,
+       3950,
+       3975,
+       3992,
+       4091,
+       4265,
+       4645,
+       5018,
+       5529,
+       6318,
+       7348,
+       7797,
+       8331,
+       9662,
+       11065,
+       12273,
+       13213,
+       14083,
+       14832,
+       15695,
+       16151,
+       16478,
+       13291,
+       15510,
+       17379,
+       18797,
+       19161
+      ],
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "width": 7.0,
+      "glow": 0.14
+     },
+     {
+      "name": "EGY",
+      "years": [
+       1960,
+       1961,
+       1962,
+       1963,
+       1964,
+       1965,
+       1966,
+       1967,
+       1968,
+       1969,
+       1970,
+       1971,
+       1972,
+       1973,
+       1974,
+       1975,
+       1976,
+       1977,
+       1978,
+       1979,
+       1980,
+       1981,
+       1982,
+       1983,
+       1984,
+       1985,
+       1986,
+       1987,
+       1988,
+       1989,
+       1990,
+       1991,
+       1992,
+       1993,
+       1994,
+       1995,
+       1996,
+       1997,
+       1998,
+       1999,
+       2000,
+       2001,
+       2002,
+       2003,
+       2004,
+       2005,
+       2006,
+       2007,
+       2008,
+       2009,
+       2010,
+       2011,
+       2012,
+       2013,
+       2014,
+       2015,
+       2016,
+       2017,
+       2018,
+       2019,
+       2020,
+       2021,
+       2022,
+       2023,
+       2024
+      ],
+      "values": [
+       156.4,
+       162.8,
+       142.4,
+       143.9,
+       157.7,
+       161.6,
+       168.1,
+       174.1,
+       179.8,
+       193.0,
+       232.3,
+       243.0,
+       256.5,
+       272.2,
+       243.1,
+       299.2,
+       334.6,
+       353.4,
+       354.7,
+       420.9,
+       493.1,
+       490.3,
+       595.9,
+       648.0,
+       689.8,
+       769.8,
+       790.2,
+       753.7,
+       633.8,
+       701.0,
+       736.0,
+       622.8,
+       680.8,
+       740.3,
+       807.3,
+       916.3,
+       1009,
+       1146,
+       1213,
+       1268,
+       1366,
+       1295,
+       1117,
+       1031,
+       991.3,
+       1106,
+       1299,
+       1548,
+       1896,
+       2162,
+       2455,
+       2591,
+       2996,
+       3026,
+       3133,
+       3307,
+       3271,
+       2395,
+       2485,
+       2963,
+       3511,
+       3827,
+       4233,
+       3457,
+       3338
+      ],
+      "color": [
+       238,
+       242,
+       248
+      ],
+      "width": 5.4,
+      "glow": 0.0
+     }
+    ],
+    "legend": [
+     {
+      "name": "PANAMA",
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "end": "$19,161",
+      "gold": true
+     },
+     {
+      "name": "EGYPT",
+      "color": [
+       238,
+       242,
+       248
+      ],
+      "end": "$3,338",
+      "gold": false
+     }
+    ],
+    "unit": "USD A PERSON",
+    "footer": "INCOME PER PERSON · 1960–2024 · WORLD BANK WDI",
+    "source": "",
+    "scrim": {
+     "vignette_radius": 1250,
+     "vignette_strength": 0.2,
+     "bottom": [
+      260,
+      0.3,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "scene": "close",
+   "template": "closing_statement",
+   "lines": [
+    "v13",
+    "v14",
+    "v15"
+   ],
+   "cues": {
+    "b0": "v13",
+    "b1": "v14",
+    "b2": "v15"
+   },
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "panama_egypt_close",
+     "center": [
+      -78.0,
+      9.0
+     ],
+     "z": 5,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.58,
+      "floor": 0.12,
+      "vignette": 0.25,
+      "edge": 0.0,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.0,
+      1.26
+     ],
+     "cx": [
+      0.54,
+      0.41
+     ],
+     "cy": [
+      0.52,
+      0.43
+     ]
+    },
+    "scrim": {
+     "vignette_radius": 1000,
+     "vignette_strength": 0.26,
+     "bottom": [
+      300,
+      0.24,
+      1.1
+     ],
+     "boxes": [
+      [
+       [
+        200,
+        250,
+        1720,
+        830
+       ],
+       0.46,
+       240
+      ]
+     ]
+    },
+    "beats": [
+     {
+      "cue": "b0",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "Geography gave both a shortcut.",
+        "y": 506,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line1"
+       },
+       {
+        "text": "One country built a business.",
+        "y": 578,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line2"
+       }
+      ],
+      "in": 0.55
+     },
+     {
+      "cue": "b1",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "The other built a budget line",
+        "y": 506,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line1"
+       },
+       {
+        "text": "that the state cannot live without.",
+        "y": 578,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line2"
+       }
+      ],
+      "in": 0.55
+     },
+     {
+      "cue": "b2",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "Same shortcut.",
+        "y": 498,
+        "size": 96,
+        "color": [
+         255,
+         255,
+         255
+        ],
+        "weight": "800",
+        "tag": "display",
+        "shadow": [
+         [
+          2.0,
+          3.0,
+          0.3
+         ]
+        ],
+        "stroke": 0.8
+       },
+       {
+        "text": "Different water.",
+        "y": 660,
+        "size": 96,
+        "color": "gold",
+        "weight": "800",
+        "tag": "display",
+        "shadow": [
+         [
+          2.0,
+          3.0,
+          0.3
+         ]
+        ],
+        "stroke": 0.8
+       }
+      ],
+      "in": 0.55
+     }
+    ],
+    "footer": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · NE.TRD.GNFS.ZS · AG.LND.PRCP.MM",
+    "footer_t": 6.9
+   }
+  }
+ ]
+}

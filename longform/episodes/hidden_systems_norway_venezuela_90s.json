@@ -1,0 +1,2006 @@
+{
+ "id": "hidden_systems_norway_venezuela_90s",
+ "title": "Norway and Venezuela Both Found Oil. Only One Got Rich",
+ "duration": 86.16,
+ "fps": 30,
+ "timing": {
+  "pre": 1.2,
+  "lead": 0.1,
+  "breath": 0.55,
+  "chapter": 0.78,
+  "takes": "data/takes_norway_venezuela.json",
+  "tail": 1.16
+ },
+ "audio": {
+  "mode": "synth",
+  "voice": {
+   "engine": "edge-tts",
+   "voice": "en-US-AndrewNeural",
+   "rate": "-4%",
+   "pitch": "+0Hz",
+   "timeout": 45,
+   "chain": [
+    "edge",
+    "cache"
+   ],
+   "cache_dir": "build/cache/voices/andrew-neural"
+  }
+ },
+ "encoder": {
+  "crf": 19,
+  "maxrate": "8M",
+  "bufsize": "16M",
+  "preset": "medium",
+  "keyint": 60,
+  "faststart": true,
+  "audio_bitrate": "192k"
+ },
+ "style": {
+  "grain": {
+   "sigma": 1.9,
+   "tiles": 8
+  },
+  "fades": {
+   "in": 1.0,
+   "out": 0.9
+  }
+ },
+ "voice": {
+  "engine": "edge-tts",
+  "voice": "en-US-AndrewNeural",
+  "rate": "-4%",
+  "pitch": "+0Hz",
+  "timeout": 45,
+  "chain": [
+   "edge",
+   "cache"
+  ],
+  "cache_dir": "build/cache/voices/andrew-neural"
+ },
+ "data": {
+  "source": "World Bank WDI · CSV bulk download · Last Updated 2026-11-11 · fetched 2026-12-03",
+  "thumbnail_hook": "SAME OIL. ONE GOT RICH.",
+  "rank_year": 2024,
+  "note": "Two oil states, opposite ends: one saved the rent, one spent it."
+ },
+ "notes": [
+  "plates are declared, not file paths: globe lon/lat/r (Esri z5 mosaic), satellite center/z (Esri World_Imagery), no un-locked download",
+  "globe plates are built at zoom 5: the 2-core render box cannot hold the z6 mosaic of a 3840x2160 plate, and the plate is blurred 5 px either way",
+  "one episode per spec: the engine knows no country, every figure comes from the WDI extract in data/",
+  "narration takes were measured with edge-tts (en-US-AndrewNeural, -4%) and the cuts are laid on those measured takes"
+ ],
+ "scenes": [
+  {
+   "scene": "open",
+   "template": "opening_footage",
+   "lines": [
+    "v1"
+   ],
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "norway_venezuela_open",
+     "center": [
+      -66.9,
+      10.48
+     ],
+     "z": 13,
+     "angle": -18,
+     "tone": {
+      "sat": 0.42,
+      "gamma": 1.1,
+      "gain": 0.86,
+      "floor": 0.06,
+      "vignette": 0.62,
+      "edge": 0.28,
+      "sharpen": 0.32,
+      "clahe": 0.6
+     },
+     "margin": 1.55
+    },
+    "camera": {
+     "z": [
+      1.05,
+      1.17
+     ],
+     "cx": [
+      0.5,
+      0.54
+     ],
+     "cy": [
+      0.6,
+      0.55
+     ]
+    },
+    "eyebrow": "CARACAS · VENEZUELA",
+    "display": "Caracas",
+    "sub": "The largest oil reserves on Earth. $4,244 a person.",
+    "credit": "© ESRI WORLD IMAGERY · © OPENSTREETMAP CONTRIBUTORS",
+    "scrim": {
+     "vignette_radius": 1250,
+     "vignette_strength": 0.28,
+     "bottom": [
+      520,
+      0.76,
+      1.35
+     ],
+     "boxes": [
+      [
+       [
+        0,
+        0,
+        1920,
+        470
+       ],
+       0.7,
+       140
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "scene": "rank",
+   "template": "globe_ranking",
+   "lines": [
+    "v2"
+   ],
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "norway_venezuela_rank",
+     "center": [
+      -45.0,
+      18.0
+     ],
+     "z": 5,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.64,
+      "floor": 0.12,
+      "vignette": 0.25,
+      "edge": 0.0,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.02,
+      1.3
+     ],
+     "cx": [
+      0.5,
+      0.44
+     ],
+     "cy": [
+      0.5,
+      0.54
+     ]
+    },
+    "title": "2024 GDP per person (USD)",
+    "rows": [
+     {
+      "name": "Norway",
+      "value": 89889
+     },
+     {
+      "name": "Saudi Arabia",
+      "value": 35528
+     },
+     {
+      "name": "Kuwait",
+      "value": 32856
+     },
+     {
+      "name": "Iraq",
+      "value": 6074
+     },
+     {
+      "name": "Algeria",
+      "value": 5753
+     },
+     {
+      "name": "Venezuela",
+      "value": 4244
+     },
+     {
+      "name": "Angola",
+      "value": 2721
+     }
+    ],
+    "highlight": 0,
+    "note": "21× VENEZUELA",
+    "note_t": 3.3,
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · NY.GDP.PETR.RT.ZS",
+    "scrim": {
+     "vignette_radius": 1400,
+     "vignette_strength": 0.24,
+     "boxes": [
+      [
+       [
+        330,
+        120,
+        1920,
+        890
+       ],
+       0.54,
+       300
+      ],
+      [
+       [
+        0,
+        840,
+        1920,
+        1080
+       ],
+       0.66,
+       60
+      ]
+     ],
+     "bands": [
+      [
+       1360,
+       1920,
+       0.5,
+       100
+      ]
+     ]
+    },
+    "bracket": {
+     "a": 0,
+     "b": 5,
+     "t0": 4.0,
+     "dur": 1.8,
+     "label": "21×",
+     "x": 470
+    }
+   }
+  },
+  {
+   "scene": "region",
+   "template": "satellite_city",
+   "lines": [
+    "v3"
+   ],
+   "params": {
+    "variant": "region",
+    "background": {
+     "mode": "satellite",
+     "name": "norway_venezuela_region",
+     "center": [
+      -71.55,
+      9.75
+     ],
+     "z": 8,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.56,
+      "floor": 0.02,
+      "vignette": 0.7,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.34,
+      1.04
+     ],
+     "cx": [
+      0.53,
+      0.5
+     ],
+     "cy": [
+      0.5,
+      0.53
+     ]
+    },
+    "labels": [
+     {
+      "text": "LAKE MARACAIBO",
+      "lon": -71.4,
+      "lat": 9.4,
+      "size": 22,
+      "color": [
+       214,
+       226,
+       240
+      ],
+      "t": 0.3
+     },
+     {
+      "text": "ORINOCO",
+      "lon": -66.6,
+      "lat": 8.6,
+      "size": 22,
+      "color": [
+       214,
+       226,
+       240
+      ],
+      "t": 0.48
+     }
+    ],
+    "eyebrow": "THE OIL UNDER THE LAKE",
+    "display": "Maracaibo",
+    "sub": "Venezuela's crude sits under water and under jungle.",
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · NY.GDP.PETR.RT.ZS",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.34,
+     "bottom": [
+      320,
+      0.56,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        40,
+        690,
+        900,
+        1000
+       ],
+       0.42,
+       110
+      ],
+      [
+       [
+        30,
+        60,
+        760,
+        300
+       ],
+       0.4,
+       110
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "scene": "city",
+   "template": "satellite_city",
+   "lines": [
+    "v3b"
+   ],
+   "params": {
+    "variant": "city",
+    "background": {
+     "mode": "satellite",
+     "name": "norway_venezuela_city",
+     "center": [
+      -66.9036,
+      10.4806
+     ],
+     "z": 14,
+     "angle": -22,
+     "tone": {
+      "sat": 0.42,
+      "gamma": 1.1,
+      "gain": 0.86,
+      "floor": 0.06,
+      "vignette": 0.62,
+      "edge": 0.28,
+      "sharpen": 0.32,
+      "clahe": 0.6
+     },
+     "margin": 1.55
+    },
+    "camera": {
+     "z": [
+      1.08,
+      1.2
+     ],
+     "cx": [
+      0.5,
+      0.48
+     ],
+     "cy": [
+      0.52,
+      0.49
+     ]
+    },
+    "roads": {
+     "bbox": [
+      10.4,
+      -67.05,
+      10.55,
+      -66.75
+     ],
+     "classes": [
+      "motorway",
+      "trunk"
+     ],
+     "t0": 0.35,
+     "dur": 2.6,
+     "core": 5.0,
+     "glow": 2.6
+    },
+    "pins": [
+     {
+      "lon": -66.9015,
+      "lat": 10.5061,
+      "role": "gold"
+     },
+     {
+      "lon": -66.882,
+      "lat": 10.496,
+      "role": "gold"
+     },
+     {
+      "lon": -66.918,
+      "lat": 10.488,
+      "role": "gold"
+     },
+     {
+      "lon": -66.845,
+      "lat": 10.49,
+      "role": "dim"
+     },
+     {
+      "lon": -66.855,
+      "lat": 10.47,
+      "role": "gold"
+     },
+     {
+      "lon": -66.96,
+      "lat": 10.47,
+      "role": "dim"
+     },
+     {
+      "lon": -66.93,
+      "lat": 10.455,
+      "role": "gold"
+     }
+    ],
+    "pin_t0": 0.9,
+    "pin_stagger": 0.42,
+    "callout": {
+     "pin": 0,
+     "text": "PETARE",
+     "dx": 56,
+     "dy": -46
+    },
+    "heads": [
+     {
+      "text": "CARACAS · 1980",
+      "x": 96,
+      "y": 132,
+      "size": 27,
+      "color": [
+       226,
+       231,
+       238
+      ],
+      "tag": "eyebrow"
+     },
+     {
+      "text": "THE RICHEST CITY IN LATIN AMERICA",
+      "x": 94,
+      "y": 214,
+      "size": 52,
+      "tag": "title"
+     }
+    ],
+    "display": "Caracas",
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · NY.GDP.PETR.RT.ZS",
+    "credit": "© ESRI WORLD IMAGERY · © OPENSTREETMAP CONTRIBUTORS",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.24,
+     "bottom": [
+      320,
+      0.58,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        60,
+        70,
+        800,
+        260
+       ],
+       0.45,
+       90
+      ]
+     ],
+     "radials": [
+      [
+       110,
+       40,
+       1050,
+       0.62
+      ]
+     ],
+     "bands": [
+      [
+       0,
+       240,
+       0.1,
+       140
+      ]
+     ]
+    },
+    "headplate": {
+     "box": [
+      56,
+      96,
+      800,
+      252
+     ],
+     "strength": 0.42,
+     "feather": 36
+    },
+    "sub": "2.9 million people, and a currency that worked."
+   }
+  },
+  {
+   "scene": "region2",
+   "template": "satellite_city",
+   "lines": [
+    "v4"
+   ],
+   "params": {
+    "variant": "region",
+    "background": {
+     "mode": "satellite",
+     "name": "norway_venezuela_region2",
+     "center": [
+      5.55,
+      58.95
+     ],
+     "z": 8,
+     "angle": 0,
+     "tone": {
+      "sat": 0.4,
+      "gamma": 1.05,
+      "gain": 0.92,
+      "floor": 0.03,
+      "vignette": 0.66,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.5
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.2,
+      1.04
+     ],
+     "cx": [
+      0.5,
+      0.5
+     ],
+     "cy": [
+      0.48,
+      0.51
+     ]
+    },
+    "pins": [
+     {
+      "lon": 5.73,
+      "lat": 58.97,
+      "role": "gold"
+     },
+     {
+      "lon": 5.68,
+      "lat": 59.03,
+      "role": "gold"
+     },
+     {
+      "lon": 5.55,
+      "lat": 58.9,
+      "role": "dim"
+     },
+     {
+      "lon": 5.3,
+      "lat": 59.1,
+      "role": "dim"
+     }
+    ],
+    "pin_t0": 0.55,
+    "pin_stagger": 0.34,
+    "eyebrow": "THE NORTH SEA · 1969",
+    "heads": [
+     {
+      "text": "NORWAY'S OIL COAST",
+      "x": 98,
+      "y": 250,
+      "size": 25,
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "tag": "label"
+     }
+    ],
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · NY.GDP.PETR.RT.ZS",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.28,
+     "bottom": [
+      340,
+      0.62,
+      1.2
+     ]
+    },
+    "headplate": {
+     "box": [
+      40,
+      80,
+      1000,
+      296
+     ],
+     "strength": 0.5,
+     "feather": 44
+    },
+    "display": "Stavanger",
+    "sub": "Norway's first field was small, deep, and hostile."
+   }
+  },
+  {
+   "scene": "metric",
+   "template": "satellite_metric_card",
+   "lines": [
+    "v5",
+    "v6"
+   ],
+   "cues": {},
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "norway_venezuela_metric",
+     "center": [
+      -70.0,
+      9.0
+     ],
+     "z": 7,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.56,
+      "floor": 0.02,
+      "vignette": 0.7,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.0,
+      1.42
+     ],
+     "cx": [
+      0.5,
+      0.8
+     ],
+     "cy": [
+      0.35,
+      0.55
+     ]
+    },
+    "eyebrow": "INCOME PER PERSON · 2024",
+    "rows": [
+     {
+      "label": "VENEZUELA",
+      "value": 4244,
+      "frac": 0.0472,
+      "color": "white",
+      "y": 306,
+      "t": 0.35,
+      "count": 1.2,
+      "fmt": "usd"
+     },
+     {
+      "label": "NORWAY",
+      "value": 89889,
+      "frac": 1.0,
+      "color": "gold",
+      "y": 606,
+      "t": 1.4500000000000002,
+      "count": 1.6,
+      "fmt": "usd"
+     }
+    ],
+    "badge": {
+     "value": 21,
+     "count": true,
+     "note": "TIMES VENEZUELA",
+     "y": 934,
+     "t": 4.6,
+     "dur": 1.2
+    },
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · NY.GDP.PETR.RT.ZS",
+    "scrim": {
+     "vignette_radius": 1200,
+     "vignette_strength": 0.3,
+     "bottom": [
+      350,
+      0.56,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        60,
+        100,
+        1880,
+        900
+       ],
+       0.74,
+       180
+      ],
+      [
+       [
+        0,
+        50,
+        1920,
+        250
+       ],
+       0.66,
+       70
+      ]
+     ]
+    },
+    "veil": {
+     "n": 260,
+     "len": 104,
+     "speed": 240,
+     "alpha": 0.16,
+     "drift": 32
+    },
+    "bar": {
+     "x0": 96,
+     "x1": 1430
+    }
+   }
+  },
+  {
+   "scene": "chart",
+   "template": "globe_dual_chart",
+   "lines": [
+    "v7",
+    "v7b",
+    "v8",
+    "v9"
+   ],
+   "cues": {
+    "lower": "v7",
+    "upper": "v8"
+   },
+   "params": {
+    "background": {
+     "mode": "globe",
+     "lon": -30.0,
+     "lat": 15.0,
+     "r": 2750.0,
+     "zoom": 5,
+     "blur": 5.0,
+     "grade": {
+      "gain": 0.76,
+      "gamma": 1.18,
+      "sat": 0.68
+     }
+    },
+    "camera": {
+     "z": [
+      1.03,
+      1.28
+     ],
+     "cx": [
+      0.46,
+      0.58
+     ],
+     "cy": [
+      0.52,
+      0.44
+     ]
+    },
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · NY.GDP.PETR.RT.ZS",
+    "panels": [
+     {
+      "cue": "v7",
+      "box": [
+       400,
+       660,
+       1330,
+       880
+      ],
+      "ticks": [
+       0,
+       20,
+       40,
+       60
+      ],
+      "vmax": 70,
+      "fmt": "percent",
+      "years": [
+       1971,
+       2014
+      ],
+      "title_xy": [
+       520,
+       560
+      ],
+      "grow": 8.8,
+      "title": [
+       {
+        "text": "Oil rents",
+        "color": "orange"
+       }
+      ],
+      "subtitle": "WORLD BANK · % OF GDP · NORWAY VS VENEZUELA",
+      "series": [
+       {
+        "name": "NOR",
+        "years": [
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014
+        ],
+        "values": [
+         0.0,
+         0.0,
+         0.1,
+         0.3,
+         1.2,
+         1.8,
+         1.7,
+         1.9,
+         4.3,
+         5.7,
+         4.5,
+         3.0,
+         4.9,
+         5.8,
+         6.1,
+         2.2,
+         3.4,
+         2.7,
+         5.8,
+         7.4,
+         4.1,
+         4.7,
+         5.3,
+         5.0,
+         5.0,
+         7.4,
+         5.9,
+         1.8,
+         5.2,
+         11.6,
+         8.3,
+         7.5,
+         7.3,
+         8.4,
+         9.6,
+         9.2,
+         8.0,
+         9.9,
+         6.0,
+         5.6,
+         7.5,
+         6.5,
+         5.5,
+         5.5
+        ],
+        "color": [
+         238,
+         128,
+         52
+        ],
+        "width": 9.0
+       },
+       {
+        "name": "VEN",
+        "years": [
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014
+        ],
+        "values": [
+         6.8,
+         6.7,
+         10.3,
+         33.3,
+         24.0,
+         22.2,
+         15.7,
+         15.5,
+         35.9,
+         33.6,
+         24.2,
+         12.7,
+         16.5,
+         18.3,
+         15.6,
+         7.4,
+         15.2,
+         9.5,
+         20.0,
+         28.1,
+         15.6,
+         14.9,
+         15.0,
+         15.4,
+         14.6,
+         23.1,
+         17.5,
+         8.6,
+         12.8,
+         20.0,
+         14.8,
+         18.7,
+         21.2,
+         23.1,
+         28.1,
+         26.8,
+         21.6,
+         22.7,
+         10.0,
+         11.7,
+         23.1,
+         17.9,
+         16.8,
+         11.3
+        ],
+        "color": [
+         150,
+         186,
+         216
+        ],
+        "width": 7.0
+       }
+      ],
+      "labels": [],
+      "notes": [],
+      "markers": [],
+      "walker": {
+       "years": [
+        1971,
+        2014
+       ],
+       "t0": 0.8,
+       "dur": 21.0
+      }
+     },
+     {
+      "cue": "v8",
+      "box": [
+       400,
+       236,
+       1330,
+       456
+      ],
+      "ticks": [
+       0,
+       45000,
+       90000,
+       130000
+      ],
+      "vmax": 130000,
+      "fmt": "usd_k",
+      "years": [
+       1960,
+       2024
+      ],
+      "title_xy": [
+       520,
+       136
+      ],
+      "grow": 6.2,
+      "title": [
+       {
+        "text": "Income",
+        "color": "gold"
+       }
+      ],
+      "subtitle": "WORLD BANK · CURRENT US$ · NORWAY VS VENEZUELA",
+      "series": [
+       {
+        "name": "NOR",
+        "years": [
+         1960,
+         1961,
+         1962,
+         1963,
+         1964,
+         1965,
+         1966,
+         1967,
+         1968,
+         1969,
+         1970,
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         1444,
+         1563,
+         1670,
+         1779,
+         1941,
+         2168,
+         2321,
+         2519,
+         2667,
+         2881,
+         3291,
+         3721,
+         4395,
+         5664,
+         6783,
+         8171,
+         8896,
+         10230,
+         11421,
+         12998,
+         15708,
+         15463,
+         15178,
+         14877,
+         14943,
+         15704,
+         18822,
+         22430,
+         24112,
+         24185,
+         28137,
+         28427,
+         30328,
+         27793,
+         29130,
+         34659,
+         37073,
+         36324,
+         34516,
+         36151,
+         37992,
+         38458,
+         43048,
+         50208,
+         57855,
+         67358,
+         75048,
+         86600,
+         99002,
+         81940,
+         90020,
+         103545,
+         104628,
+         106333,
+         100410,
+         77221,
+         73222,
+         78771,
+         85579,
+         79329,
+         71058,
+         96443,
+         113122,
+         90984,
+         89889
+        ],
+        "color": [
+         248,
+         192,
+         0
+        ],
+        "width": 10.0
+       },
+       {
+        "name": "VEN",
+        "years": [
+         1960,
+         1961,
+         1962,
+         1963,
+         1964,
+         1965,
+         1966,
+         1967,
+         1968,
+         1969,
+         1970,
+         1971,
+         1972,
+         1973,
+         1974,
+         1975,
+         1976,
+         1977,
+         1978,
+         1979,
+         1980,
+         1981,
+         1982,
+         1983,
+         1984,
+         1985,
+         1986,
+         1987,
+         1988,
+         1989,
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021,
+         2022,
+         2023,
+         2024
+        ],
+        "values": [
+         939.2,
+         954.0,
+         1007,
+         1060,
+         873.6,
+         869.0,
+         876.0,
+         893.0,
+         938.0,
+         931.6,
+         1015,
+         1106,
+         1155,
+         1367,
+         2034,
+         2078,
+         2309,
+         2585,
+         2727,
+         3257,
+         3874,
+         4228,
+         4202,
+         4079,
+         3520,
+         3549,
+         3376,
+         2611,
+         3191,
+         2250,
+         2452,
+         2633,
+         2907,
+         2825,
+         2689,
+         3487,
+         3113,
+         3711,
+         3870,
+         4071,
+         4776,
+         4920,
+         3652,
+         3230,
+         4269,
+         5432,
+         6739,
+         8332,
+         11262,
+         11597,
+         13646,
+         10844,
+         12582,
+         8642,
+         7101,
+         4097,
+         3671,
+         3792,
+         3422,
+         2523,
+         1506,
+         2005,
+         3155,
+         3617,
+         4244
+        ],
+        "color": [
+         230,
+         236,
+         244
+        ],
+        "width": 9.0
+       }
+      ],
+      "labels": [],
+      "notes": [],
+      "markers": [],
+      "walker": {
+       "years": [
+        1960,
+        2024
+       ],
+       "t0": 0.8,
+       "dur": 21.0
+      }
+     }
+    ],
+    "scrim": {
+     "vignette_radius": 1330,
+     "vignette_strength": 0.26,
+     "bands": [
+      [
+       1300,
+       1640,
+       0.72,
+       64
+      ],
+      [
+       250,
+       410,
+       0.55,
+       50
+      ]
+     ],
+     "boxes": [
+      [
+       [
+        270,
+        20,
+        1570,
+        1010
+       ],
+       0.82,
+       250
+      ]
+     ],
+     "bottom": [
+      300,
+      0.46,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "scene": "series",
+   "template": "fullbleed_timeseries",
+   "lines": [
+    "v10",
+    "v11",
+    "v12"
+   ],
+   "cues": {
+    "line": "v10",
+    "cue_end": "v11",
+    "end": "v12"
+   },
+   "params": {
+    "background": {
+     "mode": "field",
+     "grid": true,
+     "ground": {
+      "mode": "globe",
+      "lon": -25.0,
+      "lat": 12.0,
+      "r": 2600.0,
+      "zoom": 5,
+      "blur": 6.0,
+      "grade": {
+       "gain": 0.76,
+       "gamma": 1.18,
+       "sat": 0.68
+      }
+     }
+    },
+    "ground_blend": 0.22,
+    "blur": 0,
+    "camera": {
+     "z": [
+      1.0,
+      1.05
+     ],
+     "cx": [
+      0.52,
+      0.55
+     ],
+     "cy": [
+      0.5,
+      0.48
+     ]
+    },
+    "box": [
+     220,
+     214,
+     1700,
+     828
+    ],
+    "ticks": [
+     0,
+     45000,
+     90000,
+     130000
+    ],
+    "vmax": 130000,
+    "years": [
+     1960,
+     2024
+    ],
+    "series": [
+     {
+      "name": "NOR",
+      "years": [
+       1960,
+       1961,
+       1962,
+       1963,
+       1964,
+       1965,
+       1966,
+       1967,
+       1968,
+       1969,
+       1970,
+       1971,
+       1972,
+       1973,
+       1974,
+       1975,
+       1976,
+       1977,
+       1978,
+       1979,
+       1980,
+       1981,
+       1982,
+       1983,
+       1984,
+       1985,
+       1986,
+       1987,
+       1988,
+       1989,
+       1990,
+       1991,
+       1992,
+       1993,
+       1994,
+       1995,
+       1996,
+       1997,
+       1998,
+       1999,
+       2000,
+       2001,
+       2002,
+       2003,
+       2004,
+       2005,
+       2006,
+       2007,
+       2008,
+       2009,
+       2010,
+       2011,
+       2012,
+       2013,
+       2014,
+       2015,
+       2016,
+       2017,
+       2018,
+       2019,
+       2020,
+       2021,
+       2022,
+       2023,
+       2024
+      ],
+      "values": [
+       1444,
+       1563,
+       1670,
+       1779,
+       1941,
+       2168,
+       2321,
+       2519,
+       2667,
+       2881,
+       3291,
+       3721,
+       4395,
+       5664,
+       6783,
+       8171,
+       8896,
+       10230,
+       11421,
+       12998,
+       15708,
+       15463,
+       15178,
+       14877,
+       14943,
+       15704,
+       18822,
+       22430,
+       24112,
+       24185,
+       28137,
+       28427,
+       30328,
+       27793,
+       29130,
+       34659,
+       37073,
+       36324,
+       34516,
+       36151,
+       37992,
+       38458,
+       43048,
+       50208,
+       57855,
+       67358,
+       75048,
+       86600,
+       99002,
+       81940,
+       90020,
+       103545,
+       104628,
+       106333,
+       100410,
+       77221,
+       73222,
+       78771,
+       85579,
+       79329,
+       71058,
+       96443,
+       113122,
+       90984,
+       89889
+      ],
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "width": 7.0,
+      "glow": 0.14
+     },
+     {
+      "name": "VEN",
+      "years": [
+       1960,
+       1961,
+       1962,
+       1963,
+       1964,
+       1965,
+       1966,
+       1967,
+       1968,
+       1969,
+       1970,
+       1971,
+       1972,
+       1973,
+       1974,
+       1975,
+       1976,
+       1977,
+       1978,
+       1979,
+       1980,
+       1981,
+       1982,
+       1983,
+       1984,
+       1985,
+       1986,
+       1987,
+       1988,
+       1989,
+       1990,
+       1991,
+       1992,
+       1993,
+       1994,
+       1995,
+       1996,
+       1997,
+       1998,
+       1999,
+       2000,
+       2001,
+       2002,
+       2003,
+       2004,
+       2005,
+       2006,
+       2007,
+       2008,
+       2009,
+       2010,
+       2011,
+       2012,
+       2013,
+       2014,
+       2015,
+       2016,
+       2017,
+       2018,
+       2019,
+       2020,
+       2021,
+       2022,
+       2023,
+       2024
+      ],
+      "values": [
+       939.2,
+       954.0,
+       1007,
+       1060,
+       873.6,
+       869.0,
+       876.0,
+       893.0,
+       938.0,
+       931.6,
+       1015,
+       1106,
+       1155,
+       1367,
+       2034,
+       2078,
+       2309,
+       2585,
+       2727,
+       3257,
+       3874,
+       4228,
+       4202,
+       4079,
+       3520,
+       3549,
+       3376,
+       2611,
+       3191,
+       2250,
+       2452,
+       2633,
+       2907,
+       2825,
+       2689,
+       3487,
+       3113,
+       3711,
+       3870,
+       4071,
+       4776,
+       4920,
+       3652,
+       3230,
+       4269,
+       5432,
+       6739,
+       8332,
+       11262,
+       11597,
+       13646,
+       10844,
+       12582,
+       8642,
+       7101,
+       4097,
+       3671,
+       3792,
+       3422,
+       2523,
+       1506,
+       2005,
+       3155,
+       3617,
+       4244
+      ],
+      "color": [
+       238,
+       242,
+       248
+      ],
+      "width": 5.4,
+      "glow": 0.0
+     }
+    ],
+    "legend": [
+     {
+      "name": "NOR",
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "end": "$89,889",
+      "gold": true
+     },
+     {
+      "name": "VEN",
+      "color": [
+       238,
+       242,
+       248
+      ],
+      "end": "$4,244",
+      "gold": false
+     }
+    ],
+    "unit": "USD A PERSON",
+    "footer": "INCOME PER PERSON · 1960–2024 · WORLD BANK WDI",
+    "source": "",
+    "scrim": {
+     "vignette_radius": 1250,
+     "vignette_strength": 0.2,
+     "bottom": [
+      260,
+      0.3,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "scene": "close",
+   "template": "closing_statement",
+   "lines": [
+    "v13",
+    "v14",
+    "v15"
+   ],
+   "cues": {
+    "b0": "v13",
+    "b1": "v14",
+    "b2": "v15"
+   },
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "norway_venezuela_close",
+     "center": [
+      -64.0,
+      6.0
+     ],
+     "z": 5,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.58,
+      "floor": 0.12,
+      "vignette": 0.25,
+      "edge": 0.0,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.0,
+      1.26
+     ],
+     "cx": [
+      0.54,
+      0.41
+     ],
+     "cy": [
+      0.52,
+      0.43
+     ]
+    },
+    "scrim": {
+     "vignette_radius": 1000,
+     "vignette_strength": 0.26,
+     "bottom": [
+      300,
+      0.24,
+      1.1
+     ],
+     "boxes": [
+      [
+       [
+        200,
+        250,
+        1720,
+        830
+       ],
+       0.46,
+       240
+      ]
+     ]
+    },
+    "beats": [
+     {
+      "cue": "b0",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "Equipment is not a curse.",
+        "y": 506,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line1"
+       },
+       {
+        "text": "A state that spends it is.",
+        "y": 578,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line2"
+       }
+      ],
+      "in": 0.55
+     },
+     {
+      "cue": "b1",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "Norway owns the oil through a fund.",
+        "y": 506,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line1"
+       },
+       {
+        "text": "Venezuela owned it through a budget.",
+        "y": 578,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line2"
+       }
+      ],
+      "in": 0.55
+     },
+     {
+      "cue": "b2",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "Same oil.",
+        "y": 498,
+        "size": 96,
+        "color": [
+         255,
+         255,
+         255
+        ],
+        "weight": "800",
+        "tag": "display",
+        "shadow": [
+         [
+          2.0,
+          3.0,
+          0.3
+         ]
+        ],
+        "stroke": 0.8
+       },
+       {
+        "text": "Different rule.",
+        "y": 660,
+        "size": 96,
+        "color": "gold",
+        "weight": "800",
+        "tag": "display",
+        "shadow": [
+         [
+          2.0,
+          3.0,
+          0.3
+         ]
+        ],
+        "stroke": 0.8
+       }
+      ],
+      "in": 0.55
+     }
+    ],
+    "footer": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · NY.GDP.PETR.RT.ZS",
+    "footer_t": 6.9
+   }
+  }
+ ]
+}

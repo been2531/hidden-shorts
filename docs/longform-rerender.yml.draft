@@ -18,6 +18,9 @@
 #   narration clock) is attached with captions.insert - to the video just uploaded, or to the
 #   video found by title on a re-run.  captions.insert needs the `youtube.force-ssl` scope on
 #   YT_REFRESH_TOKEN; without it the track is recorded as an error and the film is untouched.
+#   Thumbnail: ci_out/<id>.thumbnail.png (a 1280x720 frame of the opening cut) is attached to
+#   the video just uploaded with thumbnails.set; a channel not allowed custom stills answers
+#   403, recorded as a warning - the private film and the run are fine either way.
 #
 # Secrets the owner must add (Settings > Secrets and variables > Actions); the same five the
 # 9:16 pipeline uses:
@@ -218,6 +221,7 @@ jobs:
             ci_out/*.qa.json
             ci_out/*.srt
             ci_out/*.sheet.jpg
+            ci_out/*.thumbnail.png
             ci_out/*.plates.json
             ci_out/*.qc.json
           if-no-files-found: warn
@@ -281,6 +285,7 @@ jobs:
             ci_out/ci_sheet.jpg
             ci_out/*.qa.json
             ci_out/*.srt
+            ci_out/*.thumbnail.png
             ci_out/upload_results.json
           if-no-files-found: ignore
           retention-days: 14

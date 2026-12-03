@@ -1,0 +1,28 @@
+{
+ "id": "hidden_systems_ireland_greece_90s",
+ "format": "longform",
+ "brand": "hidden_systems",
+ "status": "PRIVATE ONLY - the CI uploads this as private; the owner publishes it by hand in Studio",
+ "title": "Both Went Bankrupt in 2010. Ireland's Income Is Now 4.6× Greece's",
+ "description": "In 2010 both countries needed a bailout from the rest of Europe. In 2024 Ireland earns 113,000 dollars a person and Greece 25,000 - four point six times apart, on the same continent, in the same currency.\n\nIreland's number needs a footnote: in 2015 its GDP grew 26 percent in one year while nothing happened in Ireland - aircraft leasing and patent moves did. Greek unemployment is still twice Ireland's, fourteen years after the bailout. One crash, two exits, and one of the numbers stopped describing the country it belongs to.\n\nEvery figure on screen is a World Bank WDI value (NY.GDP.PCAP.CD 1960-2024, SL.UEM.TOTL.ZS; fetched 2026-12-03).\n\nIMAGERY: ESRI WORLD IMAGERY",
+ "tags": [
+  "ireland",
+  "greece",
+  "euro crisis",
+  "bailout",
+  "gdp",
+  "unemployment",
+  "world bank data",
+  "hidden systems",
+  "long form documentary"
+ ],
+ "categoryId": "27",
+ "defaultLanguage": "en",
+ "defaultAudioLanguage": "en",
+ "notes": {
+  "privacy": "tools/ci_yt_private_upload.py always sends privacyStatus=private, never publishAt, and never calls videos.update.",
+  "credits": "The upload appends the plate credits recorded in <id>.qa.json to the description; the line here is the same one, kept in sync by hand.",
+  "thumbnail": "ci_out/<id>.thumbnail.png is a 1280x720 frame of the opening cut (engine/thumbnail.py); the uploader attaches it with thumbnails.set.",
+  "synthetic": "containsSyntheticMedia=true is sent (AI voice + satellite/globe plates)."
+ }
+}

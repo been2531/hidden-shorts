@@ -13,6 +13,7 @@ green over a failed film.  This module is the whole contract the workflow calls:
   out/<id>.en.srt         the English caption track, cut from the narration clock that was
                           already measured (engine.captions; no second transcription)
   out/<id>.sheet.jpg      9 cut stills in one 16:9 strip (what the eye checks)
+  out/<id>.thumbnail.png  the 1280x720 still taken from the opening cut (what YouTube shows)
   out/<id>.plates.json    every plate, its hash key and whether it was a cache hit
   exit 0 only when every gate passed and every declared plate was produced.
 
@@ -33,6 +34,7 @@ from engine import captions as CAP
 from engine import episode_builder as EB
 from engine import ffmpeg as FF
 from engine import plates as PL
+from engine import thumbnail as TH
 
 HERE = Path(__file__).resolve().parent.parent          # longform/
 SCHEMA = "longform.qa/1.0"
@@ -169,6 +171,22 @@ def build(spec_path: Path, out_dir: Path, *, stage: str = "all", force_plates: b
         return report
     sheet = cut_sheet(qc.get("cuts") or [], out_dir / f"{ep_id}.sheet.jpg", spec.get("title", ""))
     report["sheet"] = str(sheet) if sheet else None
+    # the 1280x720 still YouTube gets: a frame of the opening cut, never a separate design
+    try:
+        plan_doc = res.get("plan")
+        if isinstance(plan_doc, str) and Path(plan_doc).is_file():
+            plan_doc = json.loads(Path(plan_doc).read_text())
+        if deliver.is_file() and isinstance(plan_doc, dict):
+            th = TH.build_for_run(deliver, plan_doc, out_dir / f"{ep_id}.thumbnail.png")
+            report["thumbnail"] = th
+            if not quiet:
+                print(f"  thumbnail {Path(th['path']).name}  t={th['at']}s  {TH.TW}x{TH.TH}")
+        else:
+            report["thumbnail"] = None
+            report["notes"].append("thumbnail: not written (no plan to time the opening cut on)")
+    except Exception as e:  # a thumbnail must never turn a green film red
+        report["thumbnail"] = None
+        report["notes"].append(f"thumbnail: not written ({type(e).__name__}: {str(e)[:160]})")
     report["seconds"] = round(time.time() - t0, 1)
     (out_dir / f"{ep_id}.qa.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
     print(f"\n{ep_id}: {'PASS' if ok else 'FAIL'}  {report.get('duration_s')}s  "

@@ -58,3 +58,6 @@ assets/third_party/**
 runs/
 !assets/audio/cc0/kenney/*.ogg
 .local_bak/
+
+# CI run outputs (mp4/qa/srt/sheet/thumbnail are artifacts, not source)
+ci_out/

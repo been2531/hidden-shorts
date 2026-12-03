@@ -1,0 +1,1567 @@
+{
+ "takes": [
+  {
+   "id": "v1",
+   "text": "In nineteen sixty, Japan earned three times more per person than Korea, which was one of the poorest countries on Earth.",
+   "dur": 6.6905,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.0502913333333333
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 0.06333333333333335,
+     "b": 0.5581243333333332
+    },
+    {
+     "word": "sixty",
+     "norm": "sixty",
+     "a": 0.5711243333333333,
+     "b": 1.1179993333333331
+    },
+    {
+     "word": "Japan",
+     "norm": "japan",
+     "a": 1.2221663333333332,
+     "b": 1.6909163333333332
+    },
+    {
+     "word": "earned",
+     "norm": "earned",
+     "a": 1.7039583333333332,
+     "b": 1.938333333333333
+    },
+    {
+     "word": "three",
+     "norm": "three",
+     "a": 1.9513333333333334,
+     "b": 2.2247913333333336
+    },
+    {
+     "word": "times",
+     "norm": "times",
+     "a": 2.2377913333333335,
+     "b": 2.6544573333333337
+    },
+    {
+     "word": "more",
+     "norm": "more",
+     "a": 2.6674993333333332,
+     "b": 2.8888743333333333
+    },
+    {
+     "word": "per",
+     "norm": "per",
+     "a": 2.9018743333333332,
+     "b": 3.0581243333333332
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 3.071124333333333,
+     "b": 3.5138323333333332
+    },
+    {
+     "word": "than",
+     "norm": "than",
+     "a": 3.5268743333333332,
+     "b": 3.6701243333333333
+    },
+    {
+     "word": "Korea",
+     "norm": "korea",
+     "a": 3.6831243333333332,
+     "b": 4.138874333333334
+    },
+    {
+     "word": "which",
+     "norm": "which",
+     "a": 4.555499333333334,
+     "b": 4.711749333333334
+    },
+    {
+     "word": "was",
+     "norm": "was",
+     "a": 4.724791333333334,
+     "b": 4.854999333333334
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 4.867999333333334,
+     "b": 4.998207333333333
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 5.011249333333334,
+     "b": 5.076374333333334
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 5.089374333333334,
+     "b": 5.154499333333334
+    },
+    {
+     "word": "poorest",
+     "norm": "poorest",
+     "a": 5.167499333333334,
+     "b": 5.571165333333334
+    },
+    {
+     "word": "countries",
+     "norm": "countries",
+     "a": 5.584166333333334,
+     "b": 6.065957333333334
+    },
+    {
+     "word": "on",
+     "norm": "on",
+     "a": 6.0789583333333335,
+     "b": 6.222208333333334
+    },
+    {
+     "word": "Earth",
+     "norm": "earth",
+     "a": 6.2352083333333335,
+     "b": 6.612833333333334
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1539
+    }
+   ]
+  },
+  {
+   "id": "v2",
+   "text": "Twenty twenty-four. Korea, thirty-six thousand dollars a person. Japan, thirty-three thousand eight hundred.",
+   "dur": 6.7109,
+   "words": [
+    {
+     "word": "Twenty",
+     "norm": "twenty",
+     "a": 0.0,
+     "b": 0.17902016666666665
+    },
+    {
+     "word": "twenty-four",
+     "norm": "twentyfour",
+     "a": 0.1920621666666667,
+     "b": 0.8691451666666666
+    },
+    {
+     "word": "Korea",
+     "norm": "korea",
+     "a": 1.2488121666666667,
+     "b": 1.7306031666666666
+    },
+    {
+     "word": "thirty-six",
+     "norm": "thirtysix",
+     "a": 2.095187166666667,
+     "b": 2.6681031666666666
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 2.6811041666666666,
+     "b": 3.0326871666666664
+    },
+    {
+     "word": "dollars",
+     "norm": "dollars",
+     "a": 3.0456871666666667,
+     "b": 3.3581871666666667
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 3.3842291666666666,
+     "b": 3.4363121666666667
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 3.4493541666666667,
+     "b": 3.866020166666667
+    },
+    {
+     "word": "Japan",
+     "norm": "japan",
+     "a": 4.243604166666667,
+     "b": 4.829562166666666
+    },
+    {
+     "word": "thirty-three",
+     "norm": "thirtythree",
+     "a": 5.194145166666667,
+     "b": 5.675936166666667
+    },
+    {
+     "word": "thousand",
+     "norm": "thousand",
+     "a": 5.688937166666666,
+     "b": 6.118645166666666
+    },
+    {
+     "word": "eight",
+     "norm": "eight",
+     "a": 6.131645166666667,
+     "b": 6.235811166666667
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 6.248812166666667,
+     "b": 6.626437166666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 1095
+    }
+   ]
+  },
+  {
+   "id": "v3",
+   "text": "Korea spent sixty years copying Japan: ships, cars, steel, memory chips, then the machines that make chips.",
+   "dur": 7.6878,
+   "words": [
+    {
+     "word": "Korea",
+     "norm": "korea",
+     "a": 0.0,
+     "b": 0.2990833333333333
+    },
+    {
+     "word": "spent",
+     "norm": "spent",
+     "a": 0.3120833333333333,
+     "b": 0.6245833333333333
+    },
+    {
+     "word": "sixty",
+     "norm": "sixty",
+     "a": 0.6376243333333333,
+     "b": 1.0673323333333333
+    },
+    {
+     "word": "years",
+     "norm": "years",
+     "a": 1.0803333333333334,
+     "b": 1.3537913333333333
+    },
+    {
+     "word": "copying",
+     "norm": "copying",
+     "a": 1.3667913333333335,
+     "b": 1.8746243333333334
+    },
+    {
+     "word": "Japan",
+     "norm": "japan",
+     "a": 1.8876243333333333,
+     "b": 2.4084573333333332
+    },
+    {
+     "word": "ships",
+     "norm": "ships",
+     "a": 2.7990833333333334,
+     "b": 3.2678333333333334
+    },
+    {
+     "word": "cars",
+     "norm": "cars",
+     "a": 3.5152083333333333,
+     "b": 4.009999333333333
+    },
+    {
+     "word": "steel",
+     "norm": "steel",
+     "a": 4.348541333333333,
+     "b": 4.778249333333333
+    },
+    {
+     "word": "memory",
+     "norm": "memory",
+     "a": 5.090749333333333,
+     "b": 5.416290333333333
+    },
+    {
+     "word": "chips",
+     "norm": "chips",
+     "a": 5.4292913333333335,
+     "b": 5.871999333333333
+    },
+    {
+     "word": "then",
+     "norm": "then",
+     "a": 6.171458333333333,
+     "b": 6.288666333333333
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 6.301666333333333,
+     "b": 6.3667913333333335
+    },
+    {
+     "word": "machines",
+     "norm": "machines",
+     "a": 6.379791333333333,
+     "b": 6.796457333333334
+    },
+    {
+     "word": "that",
+     "norm": "that",
+     "a": 6.809499333333333,
+     "b": 6.913665333333333
+    },
+    {
+     "word": "make",
+     "norm": "make",
+     "a": 6.926666333333333,
+     "b": 7.095957333333334
+    },
+    {
+     "word": "chips",
+     "norm": "chips",
+     "a": 7.108958333333333,
+     "b": 7.603749333333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 926
+    }
+   ]
+  },
+  {
+   "id": "v3b",
+   "text": "Seoul rebuilt itself into one of the densest rich cities on Earth.",
+   "dur": 3.2804,
+   "words": [
+    {
+     "word": "Seoul",
+     "norm": "seoul",
+     "a": 0.0,
+     "b": 0.20629166666666662
+    },
+    {
+     "word": "rebuilt",
+     "norm": "rebuilt",
+     "a": 0.2193326666666666,
+     "b": 0.5969576666666665
+    },
+    {
+     "word": "itself",
+     "norm": "itself",
+     "a": 0.6099576666666666,
+     "b": 1.0396656666666666
+    },
+    {
+     "word": "into",
+     "norm": "into",
+     "a": 1.0526666666666666,
+     "b": 1.2349576666666666
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 1.2479576666666667,
+     "b": 1.3521236666666667
+    },
+    {
+     "word": "of",
+     "norm": "of",
+     "a": 1.3651666666666666,
+     "b": 1.4302916666666667
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 1.4432916666666666,
+     "b": 1.5474576666666666
+    },
+    {
+     "word": "densest",
+     "norm": "densest",
+     "a": 1.5604576666666667,
+     "b": 2.0422486666666666
+    },
+    {
+     "word": "rich",
+     "norm": "rich",
+     "a": 2.0682916666666666,
+     "b": 2.2766246666666667
+    },
+    {
+     "word": "cities",
+     "norm": "cities",
+     "a": 2.2896246666666666,
+     "b": 2.6542076666666667
+    },
+    {
+     "word": "on",
+     "norm": "on",
+     "a": 2.6672496666666663,
+     "b": 2.8234996666666663
+    },
+    {
+     "word": "Earth",
+     "norm": "earth",
+     "a": 2.8364996666666666,
+     "b": 3.2010826666666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 822
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 24ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v4",
+   "text": "Tokyo got there first, and it got old first, with time to pay for it.",
+   "dur": 3.9822,
+   "words": [
+    {
+     "word": "Tokyo",
+     "norm": "tokyo",
+     "a": 0.0,
+     "b": 0.3553538333333333
+    },
+    {
+     "word": "got",
+     "norm": "got",
+     "a": 0.3683538333333333,
+     "b": 0.5506448333333334
+    },
+    {
+     "word": "there",
+     "norm": "there",
+     "a": 0.5636868333333334,
+     "b": 0.7069368333333332
+    },
+    {
+     "word": "first",
+     "norm": "first",
+     "a": 0.7199368333333334,
+     "b": 1.2277698333333333
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 1.5011868333333334,
+     "b": 1.5663118333333335
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 1.5793118333333334,
+     "b": 1.6574368333333334
+    },
+    {
+     "word": "got",
+     "norm": "got",
+     "a": 1.6704368333333335,
+     "b": 1.8527278333333335
+    },
+    {
+     "word": "old",
+     "norm": "old",
+     "a": 1.8787708333333335,
+     "b": 2.0741038333333335
+    },
+    {
+     "word": "first",
+     "norm": "first",
+     "a": 2.0871038333333334,
+     "b": 2.6209788333333335
+    },
+    {
+     "word": "with",
+     "norm": "with",
+     "a": 2.8032708333333334,
+     "b": 2.9334788333333335
+    },
+    {
+     "word": "time",
+     "norm": "time",
+     "a": 2.9464788333333334,
+     "b": 3.1678538333333335
+    },
+    {
+     "word": "to",
+     "norm": "to",
+     "a": 3.1808538333333334,
+     "b": 3.2459788333333335
+    },
+    {
+     "word": "pay",
+     "norm": "pay",
+     "a": 3.2589788333333334,
+     "b": 3.5063948333333332
+    },
+    {
+     "word": "for",
+     "norm": "for",
+     "a": 3.5193958333333333,
+     "b": 3.753770833333333
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 3.766811833333333,
+     "b": 3.9100618333333332
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 856
+    }
+   ]
+  },
+  {
+   "id": "v5",
+   "text": "In twenty twenty-four, Korea finally passed Japan on income per person.",
+   "dur": 3.9764,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.023561833333333337
+    },
+    {
+     "word": "twenty",
+     "norm": "twenty",
+     "a": 0.036603833333333335,
+     "b": 0.28401983333333336
+    },
+    {
+     "word": "twenty-four",
+     "norm": "twentyfour",
+     "a": 0.2970208333333333,
+     "b": 0.9741038333333332
+    },
+    {
+     "word": "Korea",
+     "norm": "korea",
+     "a": 1.0912708333333334,
+     "b": 1.4818958333333334
+    },
+    {
+     "word": "finally",
+     "norm": "finally",
+     "a": 1.4949368333333333,
+     "b": 1.9506868333333334
+    },
+    {
+     "word": "passed",
+     "norm": "passed",
+     "a": 1.9636868333333333,
+     "b": 2.341311833333333
+    },
+    {
+     "word": "Japan",
+     "norm": "japan",
+     "a": 2.354311833333333,
+     "b": 2.7579778333333334
+    },
+    {
+     "word": "on",
+     "norm": "on",
+     "a": 2.7709788333333334,
+     "b": 2.9142288333333335
+    },
+    {
+     "word": "income",
+     "norm": "income",
+     "a": 2.9402288333333333,
+     "b": 3.291811833333333
+    },
+    {
+     "word": "per",
+     "norm": "per",
+     "a": 3.304811833333333,
+     "b": 3.448061833333333
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 3.461061833333333,
+     "b": 3.877727833333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 883
+    }
+   ]
+  },
+  {
+   "id": "v6",
+   "text": "It also has the lowest fertility rate ever recorded, for the second year running.",
+   "dur": 4.3604,
+   "words": [
+    {
+     "word": "It",
+     "norm": "it",
+     "a": 0.0,
+     "b": 0.038562166666666675
+    },
+    {
+     "word": "also",
+     "norm": "also",
+     "a": 0.05156216666666669,
+     "b": 0.3901031666666666
+    },
+    {
+     "word": "has",
+     "norm": "has",
+     "a": 0.4031451666666666,
+     "b": 0.6766031666666665
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.6896041666666666,
+     "b": 0.7807701666666667
+    },
+    {
+     "word": "lowest",
+     "norm": "lowest",
+     "a": 0.7937701666666666,
+     "b": 1.2495201666666667
+    },
+    {
+     "word": "fertility",
+     "norm": "fertility",
+     "a": 1.2625201666666666,
+     "b": 1.8093951666666666
+    },
+    {
+     "word": "rate",
+     "norm": "rate",
+     "a": 1.8223951666666665,
+     "b": 2.1218951666666666
+    },
+    {
+     "word": "ever",
+     "norm": "ever",
+     "a": 2.2130201666666665,
+     "b": 2.4083531666666667
+    },
+    {
+     "word": "recorded",
+     "norm": "recorded",
+     "a": 2.4213541666666667,
+     "b": 2.9031451666666666
+    },
+    {
+     "word": "for",
+     "norm": "for",
+     "a": 3.2286451666666665,
+     "b": 3.3198111666666663
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 3.332812166666667,
+     "b": 3.397937166666667
+    },
+    {
+     "word": "second",
+     "norm": "second",
+     "a": 3.410937166666667,
+     "b": 3.788562166666667
+    },
+    {
+     "word": "year",
+     "norm": "year",
+     "a": 3.801562166666667,
+     "b": 3.9187701666666666
+    },
+    {
+     "word": "running",
+     "norm": "running",
+     "a": 3.9317701666666665,
+     "b": 4.257311166666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 2744
+    }
+   ]
+  },
+  {
+   "id": "v7",
+   "text": "Japan took twenty-five years to go from nine percent over sixty-five to twenty.",
+   "dur": 4.3646,
+   "words": [
+    {
+     "word": "Japan",
+     "norm": "japan",
+     "a": 0.0,
+     "b": 0.3475621666666666
+    },
+    {
+     "word": "took",
+     "norm": "took",
+     "a": 0.36056216666666663,
+     "b": 0.5428531666666666
+    },
+    {
+     "word": "twenty-five",
+     "norm": "twentyfive",
+     "a": 0.5558951666666666,
+     "b": 1.1418531666666665
+    },
+    {
+     "word": "years",
+     "norm": "years",
+     "a": 1.1548541666666665,
+     "b": 1.4413121666666666
+    },
+    {
+     "word": "to",
+     "norm": "to",
+     "a": 1.4543121666666665,
+     "b": 1.5454781666666668
+    },
+    {
+     "word": "go",
+     "norm": "go",
+     "a": 1.5584791666666669,
+     "b": 1.8058951666666667
+    },
+    {
+     "word": "from",
+     "norm": "from",
+     "a": 1.8188951666666666,
+     "b": 1.9881861666666665
+    },
+    {
+     "word": "nine",
+     "norm": "nine",
+     "a": 2.001187166666667,
+     "b": 2.2746451666666667
+    },
+    {
+     "word": "percent",
+     "norm": "percent",
+     "a": 2.2876451666666666,
+     "b": 2.7433951666666667
+    },
+    {
+     "word": "over",
+     "norm": "over",
+     "a": 2.782437166666667,
+     "b": 3.003812166666667
+    },
+    {
+     "word": "sixty-five",
+     "norm": "sixtyfive",
+     "a": 3.016812166666667,
+     "b": 3.745978166666667
+    },
+    {
+     "word": "to",
+     "norm": "to",
+     "a": 3.7590201666666667,
+     "b": 3.8371451666666667
+    },
+    {
+     "word": "twenty",
+     "norm": "twenty",
+     "a": 3.8501451666666666,
+     "b": 4.266811166666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 833
+    }
+   ]
+  },
+  {
+   "id": "v7b",
+   "text": "Korea did the same in nineteen years.",
+   "dur": 2.0908,
+   "words": [
+    {
+     "word": "Korea",
+     "norm": "korea",
+     "a": 0.0,
+     "b": 0.2744576666666666
+    },
+    {
+     "word": "did",
+     "norm": "did",
+     "a": 0.2874996666666666,
+     "b": 0.4307496666666666
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.44374966666666654,
+     "b": 0.5218746666666665
+    },
+    {
+     "word": "same",
+     "norm": "same",
+     "a": 0.5348746666666666,
+     "b": 0.8473746666666666
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 0.8604166666666666,
+     "b": 0.9906246666666665
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 1.0036246666666666,
+     "b": 1.5374996666666665
+    },
+    {
+     "word": "years",
+     "norm": "years",
+     "a": 1.5504996666666666,
+     "b": 1.9932076666666663
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 712
+    },
+    {
+     "engine": "onset-align",
+     "ok": true,
+     "why": "shifted 64ms of breath out"
+    }
+   ]
+  },
+  {
+   "id": "v8",
+   "text": "Korea's fertility rate is zero point seven five. Japan's is one point one five.",
+   "dur": 5.2645,
+   "words": [
+    {
+     "word": "Korea's",
+     "norm": "koreas",
+     "a": 0.0,
+     "b": 0.31745766666666675
+    },
+    {
+     "word": "fertility",
+     "norm": "fertility",
+     "a": 0.33045766666666665,
+     "b": 0.9033736666666667
+    },
+    {
+     "word": "rate",
+     "norm": "rate",
+     "a": 0.9164166666666667,
+     "b": 1.2159166666666665
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 1.2679576666666668,
+     "b": 1.4242076666666668
+    },
+    {
+     "word": "zero",
+     "norm": "zero",
+     "a": 1.4372496666666668,
+     "b": 1.7757906666666667
+    },
+    {
+     "word": "point",
+     "norm": "point",
+     "a": 1.7887916666666668,
+     "b": 2.114332666666667
+    },
+    {
+     "word": "seven",
+     "norm": "seven",
+     "a": 2.1273326666666668,
+     "b": 2.4137906666666664
+    },
+    {
+     "word": "five",
+     "norm": "five",
+     "a": 2.426832666666667,
+     "b": 2.817457666666667
+    },
+    {
+     "word": "Japan's",
+     "norm": "japans",
+     "a": 3.1971246666666664,
+     "b": 3.783082666666667
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 3.8091246666666665,
+     "b": 3.9263326666666662
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 3.939332666666667,
+     "b": 4.173707666666667
+    },
+    {
+     "word": "point",
+     "norm": "point",
+     "a": 4.186707666666667,
+     "b": 4.499207666666667
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 4.5122496666666665,
+     "b": 4.681540666666667
+    },
+    {
+     "word": "five",
+     "norm": "five",
+     "a": 4.694541666666667,
+     "b": 5.163291666666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 919
+    }
+   ]
+  },
+  {
+   "id": "v9",
+   "text": "Korea is aging faster than any country has ever aged.",
+   "dur": 3.1203,
+   "words": [
+    {
+     "word": "Korea",
+     "norm": "korea",
+     "a": 0.0,
+     "b": 0.3641871666666666
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 0.3772291666666666,
+     "b": 0.5465201666666666
+    },
+    {
+     "word": "aging",
+     "norm": "aging",
+     "a": 0.5595201666666666,
+     "b": 0.9111031666666666
+    },
+    {
+     "word": "faster",
+     "norm": "faster",
+     "a": 0.9241041666666666,
+     "b": 1.3928541666666665
+    },
+    {
+     "word": "than",
+     "norm": "than",
+     "a": 1.4058541666666668,
+     "b": 1.5751451666666667
+    },
+    {
+     "word": "any",
+     "norm": "any",
+     "a": 1.5881451666666666,
+     "b": 1.7964781666666667
+    },
+    {
+     "word": "country",
+     "norm": "country",
+     "a": 1.8095201666666667,
+     "b": 2.187145166666667
+    },
+    {
+     "word": "has",
+     "norm": "has",
+     "a": 2.2001451666666667,
+     "b": 2.382436166666667
+    },
+    {
+     "word": "ever",
+     "norm": "ever",
+     "a": 2.395437166666667,
+     "b": 2.590770166666667
+    },
+    {
+     "word": "aged",
+     "norm": "aged",
+     "a": 2.6037701666666666,
+     "b": 3.0334781666666664
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 830
+    }
+   ]
+  },
+  {
+   "id": "v10",
+   "text": "In nineteen sixty, Korea earned one hundred and sixty dollars a person. Japan earned five hundred and twenty.",
+   "dur": 6.3533,
+   "words": [
+    {
+     "word": "In",
+     "norm": "in",
+     "a": 0.0,
+     "b": 0.03895799999999999
+    },
+    {
+     "word": "nineteen",
+     "norm": "nineteen",
+     "a": 0.051958000000000004,
+     "b": 0.49466600000000005
+    },
+    {
+     "word": "sixty",
+     "norm": "sixty",
+     "a": 0.5077079999999999,
+     "b": 1.028541
+    },
+    {
+     "word": "Korea",
+     "norm": "korea",
+     "a": 1.106666,
+     "b": 1.523332
+    },
+    {
+     "word": "earned",
+     "norm": "earned",
+     "a": 1.536333,
+     "b": 1.7707080000000002
+    },
+    {
+     "word": "one",
+     "norm": "one",
+     "a": 1.7837500000000002,
+     "b": 1.953041
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 1.966041,
+     "b": 2.343666
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.3566659999999997,
+     "b": 2.447832
+    },
+    {
+     "word": "sixty",
+     "norm": "sixty",
+     "a": 2.460833,
+     "b": 2.916583
+    },
+    {
+     "word": "dollars",
+     "norm": "dollars",
+     "a": 2.929583,
+     "b": 3.320208
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 3.333208,
+     "b": 3.3852910000000005
+    },
+    {
+     "word": "person",
+     "norm": "person",
+     "a": 3.398333,
+     "b": 3.8410409999999997
+    },
+    {
+     "word": "Japan",
+     "norm": "japan",
+     "a": 4.220708,
+     "b": 4.767583
+    },
+    {
+     "word": "earned",
+     "norm": "earned",
+     "a": 4.780625,
+     "b": 4.988957999999999
+    },
+    {
+     "word": "five",
+     "norm": "five",
+     "a": 5.001958,
+     "b": 5.327499
+    },
+    {
+     "word": "hundred",
+     "norm": "hundred",
+     "a": 5.3405,
+     "b": 5.653
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 5.679041,
+     "b": 5.7962489999999995
+    },
+    {
+     "word": "twenty",
+     "norm": "twenty",
+     "a": 5.80925,
+     "b": 6.251957999999999
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 995
+    }
+   ]
+  },
+  {
+   "id": "v11",
+   "text": "Japan had a thirty-year head start and the world's best export machine, and then it stalled.",
+   "dur": 5.0991,
+   "words": [
+    {
+     "word": "Japan",
+     "norm": "japan",
+     "a": 0.0,
+     "b": 0.3541871666666666
+    },
+    {
+     "word": "had",
+     "norm": "had",
+     "a": 0.3671871666666666,
+     "b": 0.4973951666666666
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 0.5104371666666666,
+     "b": 0.5755621666666666
+    },
+    {
+     "word": "thirty-year",
+     "norm": "thirtyyear",
+     "a": 0.5885621666666666,
+     "b": 1.1745201666666667
+    },
+    {
+     "word": "head",
+     "norm": "head",
+     "a": 1.1875201666666666,
+     "b": 1.3958531666666667
+    },
+    {
+     "word": "start",
+     "norm": "start",
+     "a": 1.4088541666666667,
+     "b": 1.760437166666667
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.0468951666666664,
+     "b": 2.1250201666666664
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 2.1510621666666667,
+     "b": 2.255228166666667
+    },
+    {
+     "word": "world's",
+     "norm": "worlds",
+     "a": 2.268229166666667,
+     "b": 2.7109371666666666
+    },
+    {
+     "word": "best",
+     "norm": "best",
+     "a": 2.723979166666667,
+     "b": 3.0104371666666667
+    },
+    {
+     "word": "export",
+     "norm": "export",
+     "a": 3.036479166666667,
+     "b": 3.4401451666666665
+    },
+    {
+     "word": "machine",
+     "norm": "machine",
+     "a": 3.4531451666666664,
+     "b": 3.8698111666666666
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 4.273437166666667,
+     "b": 4.338562166666667
+    },
+    {
+     "word": "then",
+     "norm": "then",
+     "a": 4.351562166666667,
+     "b": 4.468770166666666
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 4.481770166666666,
+     "b": 4.559895166666666
+    },
+    {
+     "word": "stalled",
+     "norm": "stalled",
+     "a": 4.572937166666667,
+     "b": 5.015645166666666
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 854
+    }
+   ]
+  },
+  {
+   "id": "v12",
+   "text": "Korea caught up in sixty-four years, and passed it.",
+   "dur": 2.8747,
+   "words": [
+    {
+     "word": "Korea",
+     "norm": "korea",
+     "a": 0.0,
+     "b": 0.2755413333333333
+    },
+    {
+     "word": "caught",
+     "norm": "caught",
+     "a": 0.2885413333333333,
+     "b": 0.5359573333333333
+    },
+    {
+     "word": "up",
+     "norm": "up",
+     "a": 0.5489583333333333,
+     "b": 0.6922083333333333
+    },
+    {
+     "word": "in",
+     "norm": "in",
+     "a": 0.7052083333333333,
+     "b": 0.7963743333333333
+    },
+    {
+     "word": "sixty-four",
+     "norm": "sixtyfour",
+     "a": 0.8093743333333334,
+     "b": 1.4734573333333334
+    },
+    {
+     "word": "years",
+     "norm": "years",
+     "a": 1.4864583333333334,
+     "b": 1.9422083333333335
+    },
+    {
+     "word": "and",
+     "norm": "and",
+     "a": 2.072416333333333,
+     "b": 2.1896243333333336
+    },
+    {
+     "word": "passed",
+     "norm": "passed",
+     "a": 2.2026243333333335,
+     "b": 2.6583743333333336
+    },
+    {
+     "word": "it",
+     "norm": "it",
+     "a": 2.6713743333333335,
+     "b": 2.801582333333333
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 830
+    }
+   ]
+  },
+  {
+   "id": "v13",
+   "text": "Catching up was easy. The hard part is next.",
+   "dur": 2.906,
+   "words": [
+    {
+     "word": "Catching",
+     "norm": "catching",
+     "a": 0.0,
+     "b": 0.33808266666666664
+    },
+    {
+     "word": "up",
+     "norm": "up",
+     "a": 0.35112466666666664,
+     "b": 0.49437466666666663
+    },
+    {
+     "word": "was",
+     "norm": "was",
+     "a": 0.5073746666666666,
+     "b": 0.6245826666666666
+    },
+    {
+     "word": "easy",
+     "norm": "easy",
+     "a": 0.6375826666666666,
+     "b": 1.0542486666666666
+    },
+    {
+     "word": "The",
+     "norm": "the",
+     "a": 1.4339166666666667,
+     "b": 1.6032076666666668
+    },
+    {
+     "word": "hard",
+     "norm": "hard",
+     "a": 1.6162076666666667,
+     "b": 1.9417486666666666
+    },
+    {
+     "word": "part",
+     "norm": "part",
+     "a": 1.9547496666666666,
+     "b": 2.2151656666666666
+    },
+    {
+     "word": "is",
+     "norm": "is",
+     "a": 2.228207666666667,
+     "b": 2.3323736666666672
+    },
+    {
+     "word": "next",
+     "norm": "next",
+     "a": 2.3453746666666664,
+     "b": 2.8271656666666667
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 792
+    }
+   ]
+  },
+  {
+   "id": "v14",
+   "text": "Korea skipped the stage where a country gets rich slowly.",
+   "dur": 3.0441,
+   "words": [
+    {
+     "word": "Korea",
+     "norm": "korea",
+     "a": 0.0,
+     "b": 0.2990833333333333
+    },
+    {
+     "word": "skipped",
+     "norm": "skipped",
+     "a": 0.3120833333333333,
+     "b": 0.6245833333333333
+    },
+    {
+     "word": "the",
+     "norm": "the",
+     "a": 0.6376243333333333,
+     "b": 0.7027493333333332
+    },
+    {
+     "word": "stage",
+     "norm": "stage",
+     "a": 0.7157493333333333,
+     "b": 1.2105403333333333
+    },
+    {
+     "word": "where",
+     "norm": "where",
+     "a": 1.2235413333333334,
+     "b": 1.3667913333333332
+    },
+    {
+     "word": "a",
+     "norm": "a",
+     "a": 1.3797913333333334,
+     "b": 1.4579163333333334
+    },
+    {
+     "word": "country",
+     "norm": "country",
+     "a": 1.4709583333333334,
+     "b": 1.8746243333333334
+    },
+    {
+     "word": "gets",
+     "norm": "gets",
+     "a": 1.8876243333333333,
+     "b": 2.1480403333333333
+    },
+    {
+     "word": "rich",
+     "norm": "rich",
+     "a": 2.1610413333333334,
+     "b": 2.3954163333333334
+    },
+    {
+     "word": "slowly",
+     "norm": "slowly",
+     "a": 2.4084583333333334,
+     "b": 2.9292913333333335
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 799
+    }
+   ]
+  },
+  {
+   "id": "v15",
+   "text": "Same race. Different finish.",
+   "dur": 2.0375,
+   "words": [
+    {
+     "word": "Same",
+     "norm": "same",
+     "a": 0.0,
+     "b": 0.22816666666666663
+    },
+    {
+     "word": "race",
+     "norm": "race",
+     "a": 0.2412076666666666,
+     "b": 0.6969576666666666
+    },
+    {
+     "word": "Different",
+     "norm": "different",
+     "a": 1.0766246666666666,
+     "b": 1.4542496666666667
+    },
+    {
+     "word": "finish",
+     "norm": "finish",
+     "a": 1.4672496666666666,
+     "b": 1.9620406666666663
+    }
+   ],
+   "words_source": "measured",
+   "engine": "edge-tts",
+   "attempts": [
+    {
+     "engine": "edge-tts",
+     "ok": true,
+     "ms": 877
+    }
+   ]
+  }
+ ],
+ "voice": "en-US-AndrewNeural",
+ "rate": "-4%",
+ "measured_at": "2026-12-03"
+}

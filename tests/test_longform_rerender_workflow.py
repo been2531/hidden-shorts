@@ -28,7 +28,7 @@ INSTALLED = REPO / ".github" / "workflows" / "longform-rerender.yml"
 # App token has no `workflows` permission, so a push to .github/workflows/ is refused (PR #16).
 # The owner installs the draft once (docs/longform-ci.md "설치"); until then, only these named
 # lines may differ.  Nothing else in the two copies is allowed to drift.
-PENDING_INSTALL = {"ci_out/*.srt"}
+PENDING_INSTALL = {"ci_out/*.srt", "ci_out/*.thumbnail.png"}
 
 
 def _doc(path: Path) -> dict:
@@ -142,6 +142,12 @@ def _without_pending(doc: dict) -> dict:
     up = next(s for s in steps if s.get("name") == "Upload artifacts")
     rows = [r for r in str(up["with"]["path"]).splitlines() if r.strip()]
     up["with"]["path"] = "\n".join(r for r in rows if r.strip() not in PENDING_INSTALL) + "\n"
+    # the publish job's summary artifact carries the same pending lines (the still must survive
+    # the collect step), so the installed copy is read without them too
+    summary = next(s for s in d["jobs"]["publish_and_notify"]["steps"]
+                   if s.get("name", "").startswith("Publish artifacts"))
+    srows = [r for r in str(summary["with"]["path"]).splitlines() if r.strip()]
+    summary["with"]["path"] = "\n".join(r for r in srows if r.strip() not in PENDING_INSTALL) + "\n"
     return d
 
 
@@ -161,3 +167,15 @@ def test_the_render_artifact_list_carries_the_caption_track():
     up = next(s for s in steps if s.get("name") == "Upload artifacts")
     paths = [r.strip() for r in str(up["with"]["path"]).splitlines() if r.strip()]
     assert "ci_out/*.srt" in paths, paths
+
+
+def test_the_render_artifact_list_carries_the_thumbnail_the_upload_sets():
+    """thumbnails.set runs in the publish job, which only has what the render job uploaded."""
+    steps = _draft()["jobs"]["render"]["steps"]
+    up = next(s for s in steps if s.get("name") == "Upload artifacts")
+    paths = [r.strip() for r in str(up["with"]["path"]).splitlines() if r.strip()]
+    assert "ci_out/*.thumbnail.png" in paths, paths
+    summary = next(s for s in _draft()["jobs"]["publish_and_notify"]["steps"]
+                   if s.get("name", "").startswith("Publish artifacts"))
+    kept = [r.strip() for r in str(summary["with"]["path"]).splitlines() if r.strip()]
+    assert "ci_out/*.thumbnail.png" in kept, kept

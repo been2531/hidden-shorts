@@ -432,8 +432,10 @@ def get_video(access_token, video_id, parts="status,snippet", *, http_fn=None):
 def set_thumbnail(access_token, video_id, image_path, *, expected_channel_id, http_fn=None, bot_name="ytupload", task=""):
     """thumbnails.set. Opt-in only — callers must not invoke this without owner approval.
 
-    Hidden Systems and GlobeFlip production uploaders do not auto-set thumbnails.
-    Routinizer's allowlist path is the only current exception, and it does not use this module.
+    The short-form uploaders do not auto-set thumbnails. One path does, by the owner's
+    decision (2026-12): tools/ci_yt_private_upload.py attaches the 1280x720 frame
+    engine/ci_run.py took of the opening cut, on the private video it just uploaded, and only
+    there - a re-run never overwrites the still of a video that already exists.
     """
     check_channel(access_token, expected_channel_id, http_fn=http_fn, bot_name=bot_name, task=task or image_path)
     do = http_fn or http

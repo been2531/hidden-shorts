@@ -1,0 +1,1825 @@
+{
+ "id": "hidden_systems_france_germany_90s",
+ "title": "France Chose Uranium. Germany Chose the Weather",
+ "duration": 88.85,
+ "fps": 30,
+ "timing": {
+  "pre": 1.2,
+  "lead": 0.1,
+  "breath": 0.55,
+  "chapter": 0.78,
+  "takes": "data/takes_france_germany.json",
+  "tail": 1.16
+ },
+ "audio": {
+  "mode": "synth",
+  "voice": {
+   "engine": "edge-tts",
+   "voice": "en-US-AndrewNeural",
+   "rate": "-4%",
+   "pitch": "+0Hz",
+   "timeout": 45,
+   "chain": [
+    "edge",
+    "cache"
+   ],
+   "cache_dir": "build/cache/voices/andrew-neural"
+  }
+ },
+ "encoder": {
+  "crf": 19,
+  "maxrate": "8M",
+  "bufsize": "16M",
+  "preset": "medium",
+  "keyint": 60,
+  "faststart": true,
+  "audio_bitrate": "192k"
+ },
+ "style": {
+  "grain": {
+   "sigma": 1.9,
+   "tiles": 8
+  },
+  "fades": {
+   "in": 1.0,
+   "out": 0.9
+  }
+ },
+ "voice": {
+  "engine": "edge-tts",
+  "voice": "en-US-AndrewNeural",
+  "rate": "-4%",
+  "pitch": "+0Hz",
+  "timeout": 45,
+  "chain": [
+   "edge",
+   "cache"
+  ],
+  "cache_dir": "build/cache/voices/andrew-neural"
+ },
+ "data": {
+  "source": "World Bank WDI · CSV bulk download · Last Updated 2026-11-11 · fetched 2026-12-03",
+  "thumbnail_hook": "URANIUM VS WEATHER.",
+  "rank_year": 2024,
+  "note": "Two neighbours, the same economy in 1990, opposite bets on where electricity comes from."
+ },
+ "notes": [
+  "plates are declared, not file paths: globe lon/lat/r (Esri z5 mosaic), satellite center/z (Esri World_Imagery), no un-locked download",
+  "globe plates are built at zoom 5: the 2-core render box cannot hold the z6 mosaic of a 3840x2160 plate, and the plate is blurred 5 px either way",
+  "one episode per spec: the engine knows no country, every figure comes from the WDI extract in data/",
+  "narration takes were measured with edge-tts (en-US-AndrewNeural, -4%) and the cuts are laid on those measured takes"
+ ],
+ "scenes": [
+  {
+   "scene": "open",
+   "template": "opening_footage",
+   "lines": [
+    "v1"
+   ],
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "france_germany_open",
+     "center": [
+      2.3522,
+      48.8566
+     ],
+     "z": 13,
+     "angle": -20,
+     "tone": {
+      "sat": 0.42,
+      "gamma": 1.1,
+      "gain": 0.86,
+      "floor": 0.06,
+      "vignette": 0.62,
+      "edge": 0.28,
+      "sharpen": 0.32,
+      "clahe": 0.6
+     },
+     "margin": 1.55
+    },
+    "camera": {
+     "z": [
+      1.05,
+      1.17
+     ],
+     "cx": [
+      0.5,
+      0.54
+     ],
+     "cy": [
+      0.6,
+      0.55
+     ]
+    },
+    "eyebrow": "PARIS · 2024",
+    "display": "Paris",
+    "sub": "70% of its electricity, from one fuel.",
+    "credit": "© ESRI WORLD IMAGERY · © OPENSTREETMAP CONTRIBUTORS",
+    "scrim": {
+     "vignette_radius": 1250,
+     "vignette_strength": 0.28,
+     "bottom": [
+      520,
+      0.76,
+      1.35
+     ],
+     "boxes": [
+      [
+       [
+        0,
+        0,
+        1920,
+        470
+       ],
+       0.7,
+       140
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "scene": "rank",
+   "template": "globe_ranking",
+   "lines": [
+    "v2"
+   ],
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "france_germany_rank",
+     "center": [
+      7.0,
+      48.0
+     ],
+     "z": 5,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.64,
+      "floor": 0.12,
+      "vignette": 0.25,
+      "edge": 0.0,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.02,
+      1.55
+     ],
+     "cx": [
+      0.5,
+      0.42
+     ],
+     "cy": [
+      0.5,
+      0.56
+     ]
+    },
+    "title": "2024 GDP per person (USD)",
+    "rows": [
+     {
+      "name": "Germany",
+      "value": 56104
+     },
+     {
+      "name": "Britain",
+      "value": 53341
+     },
+     {
+      "name": "France",
+      "value": 46103
+     },
+     {
+      "name": "Italy",
+      "value": 40430
+     },
+     {
+      "name": "Spain",
+      "value": 35327
+     },
+     {
+      "name": "Poland",
+      "value": 25104
+     },
+     {
+      "name": "Greece",
+      "value": 24626
+     }
+    ],
+    "highlight": 0,
+    "note": "GERMANY 1.2× FRANCE",
+    "note_t": 3.3,
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · EG.ELC.NUCL.ZS · EG.ELC.RNEW.ZS",
+    "scrim": {
+     "vignette_radius": 1400,
+     "vignette_strength": 0.24,
+     "boxes": [
+      [
+       [
+        330,
+        120,
+        1920,
+        890
+       ],
+       0.54,
+       300
+      ],
+      [
+       [
+        0,
+        840,
+        1920,
+        1080
+       ],
+       0.66,
+       60
+      ]
+     ],
+     "bands": [
+      [
+       1360,
+       1920,
+       0.5,
+       100
+      ]
+     ]
+    },
+    "bracket": {
+     "a": 0,
+     "b": 2,
+     "t0": 4.0,
+     "dur": 1.8,
+     "label": "1.2×",
+     "x": 470
+    }
+   }
+  },
+  {
+   "scene": "region",
+   "template": "satellite_city",
+   "lines": [
+    "v3"
+   ],
+   "params": {
+    "variant": "region",
+    "background": {
+     "mode": "satellite",
+     "name": "france_germany_region",
+     "center": [
+      2.4,
+      46.8
+     ],
+     "z": 6,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.56,
+      "floor": 0.02,
+      "vignette": 0.7,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.34,
+      1.04
+     ],
+     "cx": [
+      0.53,
+      0.5
+     ],
+     "cy": [
+      0.5,
+      0.53
+     ]
+    },
+    "labels": [
+     {
+      "text": "FRANCE",
+      "lon": 2.2,
+      "lat": 46.4,
+      "size": 24,
+      "color": [
+       214,
+       226,
+       240
+      ],
+      "t": 0.3
+     },
+     {
+      "text": "ATLANTIC",
+      "lon": -3.4,
+      "lat": 47.2,
+      "size": 22,
+      "color": [
+       214,
+       226,
+       240
+      ],
+      "t": 0.48
+     }
+    ],
+    "eyebrow": "FIFTY-SIX REACTORS",
+    "display": "France",
+    "sub": "One fuel, one grid, one engineering state.",
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · EG.ELC.NUCL.ZS · EG.ELC.RNEW.ZS",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.34,
+     "bottom": [
+      320,
+      0.56,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        40,
+        690,
+        900,
+        1000
+       ],
+       0.42,
+       110
+      ],
+      [
+       [
+        30,
+        60,
+        760,
+        300
+       ],
+       0.4,
+       110
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "scene": "city",
+   "template": "satellite_city",
+   "lines": [
+    "v3b"
+   ],
+   "params": {
+    "variant": "city",
+    "background": {
+     "mode": "satellite",
+     "name": "france_germany_city",
+     "center": [
+      2.3522,
+      48.8566
+     ],
+     "z": 14,
+     "angle": -22,
+     "tone": {
+      "sat": 0.42,
+      "gamma": 1.1,
+      "gain": 0.86,
+      "floor": 0.06,
+      "vignette": 0.62,
+      "edge": 0.28,
+      "sharpen": 0.32,
+      "clahe": 0.6
+     },
+     "margin": 1.55
+    },
+    "camera": {
+     "z": [
+      1.08,
+      1.2
+     ],
+     "cx": [
+      0.5,
+      0.48
+     ],
+     "cy": [
+      0.52,
+      0.49
+     ]
+    },
+    "roads": {
+     "bbox": [
+      48.8,
+      2.27,
+      48.91,
+      2.43
+     ],
+     "classes": [
+      "motorway",
+      "trunk"
+     ],
+     "t0": 0.35,
+     "dur": 2.6,
+     "core": 5.0,
+     "glow": 2.6
+    },
+    "pins": [
+     {
+      "lon": 2.3522,
+      "lat": 48.8566,
+      "role": "gold"
+     },
+     {
+      "lon": 2.2945,
+      "lat": 48.8584,
+      "role": "dim"
+     },
+     {
+      "lon": 2.3499,
+      "lat": 48.853,
+      "role": "gold"
+     },
+     {
+      "lon": 2.3333,
+      "lat": 48.8606,
+      "role": "gold"
+     },
+     {
+      "lon": 2.32,
+      "lat": 48.8656,
+      "role": "dim"
+     },
+     {
+      "lon": 2.37,
+      "lat": 48.845,
+      "role": "gold"
+     },
+     {
+      "lon": 2.305,
+      "lat": 48.873,
+      "role": "dim"
+     }
+    ],
+    "pin_t0": 0.9,
+    "pin_stagger": 0.42,
+    "callout": {
+     "pin": 0,
+     "text": "HÔTEL DE VILLE",
+     "dx": 56,
+     "dy": -46
+    },
+    "heads": [
+     {
+      "text": "PARIS",
+      "x": 96,
+      "y": 132,
+      "size": 27,
+      "color": [
+       226,
+       231,
+       238
+      ],
+      "tag": "eyebrow"
+     },
+     {
+      "text": "THE GRID UNDER THE CITY",
+      "x": 94,
+      "y": 214,
+      "size": 52,
+      "tag": "title"
+     }
+    ],
+    "display": "Paris",
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · EG.ELC.NUCL.ZS · EG.ELC.RNEW.ZS",
+    "credit": "© ESRI WORLD IMAGERY · © OPENSTREETMAP CONTRIBUTORS",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.24,
+     "bottom": [
+      320,
+      0.58,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        60,
+        70,
+        800,
+        260
+       ],
+       0.45,
+       90
+      ]
+     ],
+     "radials": [
+      [
+       110,
+       40,
+       1050,
+       0.62
+      ]
+     ],
+     "bands": [
+      [
+       0,
+       240,
+       0.1,
+       140
+      ]
+     ]
+    },
+    "headplate": {
+     "box": [
+      56,
+      96,
+      800,
+      252
+     ],
+     "strength": 0.42,
+     "feather": 36
+    },
+    "sub": "Nuclear heat, electric trains, electric heat."
+   }
+  },
+  {
+   "scene": "region2",
+   "template": "satellite_city",
+   "lines": [
+    "v4"
+   ],
+   "params": {
+    "variant": "region",
+    "background": {
+     "mode": "satellite",
+     "name": "france_germany_region2",
+     "center": [
+      9.4,
+      52.9
+     ],
+     "z": 6,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.56,
+      "floor": 0.02,
+      "vignette": 0.7,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.46,
+      1.03
+     ],
+     "cx": [
+      0.52,
+      0.48
+     ],
+     "cy": [
+      0.5,
+      0.52
+     ]
+    },
+    "pins": [
+     {
+      "lon": 7.0,
+      "lat": 53.6,
+      "role": "gold"
+     },
+     {
+      "lon": 8.9,
+      "lat": 54.4,
+      "role": "dim"
+     },
+     {
+      "lon": 6.1,
+      "lat": 53.4,
+      "role": "dim"
+     },
+     {
+      "lon": 10.0,
+      "lat": 53.9,
+      "role": "dim"
+     }
+    ],
+    "pin_t0": 0.55,
+    "pin_stagger": 0.34,
+    "eyebrow": "GERMANY · 2023",
+    "heads": [
+     {
+      "text": "ZERO REACTORS",
+      "x": 98,
+      "y": 250,
+      "size": 25,
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "tag": "label"
+     }
+    ],
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · EG.ELC.NUCL.ZS · EG.ELC.RNEW.ZS",
+    "scrim": {
+     "vignette_radius": 1300,
+     "vignette_strength": 0.28,
+     "bottom": [
+      340,
+      0.62,
+      1.2
+     ]
+    },
+    "headplate": {
+     "box": [
+      40,
+      80,
+      1000,
+      296
+     ],
+     "strength": 0.5,
+     "feather": 44
+    },
+    "display": "Lower Saxony",
+    "sub": "The last three went offline in April 2023."
+   }
+  },
+  {
+   "scene": "metric",
+   "template": "satellite_metric_card",
+   "lines": [
+    "v5",
+    "v6"
+   ],
+   "cues": {},
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "france_germany_metric",
+     "center": [
+      4.0,
+      47.5
+     ],
+     "z": 6,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.56,
+      "floor": 0.02,
+      "vignette": 0.7,
+      "edge": 0.3,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.0,
+      1.42
+     ],
+     "cx": [
+      0.5,
+      0.8
+     ],
+     "cy": [
+      0.35,
+      0.55
+     ]
+    },
+    "eyebrow": "NUCLEAR · % OF ELECTRICITY · 2021",
+    "rows": [
+     {
+      "label": "GERMANY",
+      "value": 12,
+      "frac": 0.1765,
+      "color": "white",
+      "y": 306,
+      "t": 0.35,
+      "count": 1.2,
+      "fmt": "int"
+     },
+     {
+      "label": "FRANCE",
+      "value": 68,
+      "frac": 1.0,
+      "color": "gold",
+      "y": 606,
+      "t": 1.4500000000000002,
+      "count": 1.6,
+      "fmt": "int"
+     }
+    ],
+    "badge": {
+     "value": 5.8,
+     "count": true,
+     "note": "FRANCE VS GERMANY",
+     "y": 934,
+     "t": 4.6,
+     "dur": 1.2
+    },
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · EG.ELC.NUCL.ZS · EG.ELC.RNEW.ZS",
+    "scrim": {
+     "vignette_radius": 1200,
+     "vignette_strength": 0.3,
+     "bottom": [
+      350,
+      0.56,
+      1.2
+     ],
+     "boxes": [
+      [
+       [
+        60,
+        100,
+        1880,
+        900
+       ],
+       0.74,
+       180
+      ],
+      [
+       [
+        0,
+        50,
+        1920,
+        250
+       ],
+       0.66,
+       70
+      ]
+     ]
+    },
+    "veil": {
+     "n": 260,
+     "len": 104,
+     "speed": 240,
+     "alpha": 0.16,
+     "drift": 32
+    },
+    "bar": {
+     "x0": 96,
+     "x1": 1430
+    }
+   }
+  },
+  {
+   "scene": "chart",
+   "template": "globe_dual_chart",
+   "lines": [
+    "v7",
+    "v7b",
+    "v8",
+    "v9"
+   ],
+   "cues": {
+    "lower": "v7",
+    "upper": "v8"
+   },
+   "params": {
+    "background": {
+     "mode": "globe",
+     "lon": 6.0,
+     "lat": 48.0,
+     "r": 2750.0,
+     "zoom": 5,
+     "blur": 5.0,
+     "grade": {
+      "gain": 0.76,
+      "gamma": 1.18,
+      "sat": 0.68
+     }
+    },
+    "camera": {
+     "z": [
+      1.03,
+      1.28
+     ],
+     "cx": [
+      0.46,
+      0.58
+     ],
+     "cy": [
+      0.52,
+      0.44
+     ]
+    },
+    "source": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · EG.ELC.NUCL.ZS · EG.ELC.RNEW.ZS",
+    "panels": [
+     {
+      "cue": "v7",
+      "box": [
+       400,
+       660,
+       1330,
+       880
+      ],
+      "ticks": [
+       0,
+       20,
+       40
+      ],
+      "vmax": 45,
+      "fmt": "percent",
+      "years": [
+       1990,
+       2021
+      ],
+      "title_xy": [
+       520,
+       560
+      ],
+      "grow": 8.8,
+      "title": [
+       {
+        "text": "Renewables",
+        "color": "orange"
+       }
+      ],
+      "subtitle": "WORLD BANK · % OF ELECTRICITY · GERMANY VS FRANCE",
+      "series": [
+       {
+        "name": "DEU",
+        "years": [
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021
+        ],
+        "values": [
+         3.5,
+         3.1,
+         3.7,
+         3.9,
+         4.4,
+         4.8,
+         4.8,
+         4.2,
+         4.5,
+         5.2,
+         6.9,
+         7.2,
+         8.4,
+         8.4,
+         10.3,
+         11.3,
+         12.4,
+         15.0,
+         15.6,
+         17.0,
+         17.6,
+         21.2,
+         23.7,
+         24.8,
+         26.8,
+         30.0,
+         30.0,
+         34.0,
+         35.6,
+         40.6,
+         44.8,
+         39.8
+        ],
+        "color": [
+         238,
+         128,
+         52
+        ],
+        "width": 9.0
+       },
+       {
+        "name": "FRA",
+        "years": [
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021
+        ],
+        "values": [
+         13.3,
+         13.1,
+         15.3,
+         14.1,
+         17.0,
+         15.3,
+         13.3,
+         13.2,
+         12.7,
+         14.3,
+         13.7,
+         14.9,
+         12.5,
+         12.1,
+         12.1,
+         10.6,
+         11.8,
+         12.6,
+         13.7,
+         13.9,
+         14.6,
+         12.4,
+         15.7,
+         17.9,
+         17.4,
+         16.7,
+         18.4,
+         17.4,
+         20.4,
+         20.6,
+         24.4,
+         22.8
+        ],
+        "color": [
+         150,
+         186,
+         216
+        ],
+        "width": 7.0
+       }
+      ],
+      "labels": [],
+      "notes": [],
+      "markers": [],
+      "walker": {
+       "years": [
+        1990,
+        2021
+       ],
+       "t0": 0.8,
+       "dur": 21.0
+      }
+     },
+     {
+      "cue": "v8",
+      "box": [
+       400,
+       236,
+       1330,
+       456
+      ],
+      "ticks": [
+       0,
+       25,
+       50,
+       75
+      ],
+      "vmax": 82,
+      "fmt": "percent",
+      "years": [
+       1990,
+       2021
+      ],
+      "title_xy": [
+       520,
+       136
+      ],
+      "grow": 6.2,
+      "title": [
+       {
+        "text": "Nuclear",
+        "color": "gold"
+       }
+      ],
+      "subtitle": "WORLD BANK · % OF ELECTRICITY · FRANCE VS GERMANY",
+      "series": [
+       {
+        "name": "FRA",
+        "years": [
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021
+        ],
+        "values": [
+         74.6,
+         72.7,
+         73.0,
+         77.9,
+         75.5,
+         76.3,
+         77.4,
+         78.3,
+         75.9,
+         75.0,
+         76.9,
+         76.6,
+         78.1,
+         77.8,
+         78.1,
+         78.4,
+         78.3,
+         77.2,
+         76.6,
+         76.5,
+         75.3,
+         77.1,
+         74.2,
+         72.7,
+         76.2,
+         75.4,
+         71.4,
+         70.9,
+         70.9,
+         69.8,
+         66.4,
+         68.3
+        ],
+        "color": [
+         248,
+         192,
+         0
+        ],
+        "width": 10.0
+       },
+       {
+        "name": "DEU",
+        "years": [
+         1990,
+         1991,
+         1992,
+         1993,
+         1994,
+         1995,
+         1996,
+         1997,
+         1998,
+         1999,
+         2000,
+         2001,
+         2002,
+         2003,
+         2004,
+         2005,
+         2006,
+         2007,
+         2008,
+         2009,
+         2010,
+         2011,
+         2012,
+         2013,
+         2014,
+         2015,
+         2016,
+         2017,
+         2018,
+         2019,
+         2020,
+         2021
+        ],
+        "values": [
+         27.7,
+         27.3,
+         29.5,
+         29.1,
+         28.5,
+         28.5,
+         28.8,
+         30.9,
+         29.1,
+         30.6,
+         29.4,
+         29.2,
+         28.1,
+         27.1,
+         27.0,
+         26.2,
+         26.1,
+         21.9,
+         23.2,
+         22.6,
+         22.2,
+         17.6,
+         15.8,
+         15.2,
+         15.5,
+         14.2,
+         13.0,
+         11.7,
+         11.9,
+         12.4,
+         11.2,
+         11.7
+        ],
+        "color": [
+         230,
+         236,
+         244
+        ],
+        "width": 9.0
+       }
+      ],
+      "labels": [],
+      "notes": [],
+      "markers": [],
+      "walker": {
+       "years": [
+        1990,
+        2021
+       ],
+       "t0": 0.8,
+       "dur": 21.0
+      }
+     }
+    ],
+    "scrim": {
+     "vignette_radius": 1330,
+     "vignette_strength": 0.26,
+     "bands": [
+      [
+       1300,
+       1640,
+       0.72,
+       64
+      ],
+      [
+       250,
+       410,
+       0.55,
+       50
+      ]
+     ],
+     "boxes": [
+      [
+       [
+        270,
+        20,
+        1570,
+        1010
+       ],
+       0.82,
+       250
+      ]
+     ],
+     "bottom": [
+      300,
+      0.46,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "scene": "series",
+   "template": "fullbleed_timeseries",
+   "lines": [
+    "v10",
+    "v11",
+    "v12"
+   ],
+   "cues": {
+    "line": "v10",
+    "cue_end": "v11",
+    "end": "v12"
+   },
+   "params": {
+    "background": {
+     "mode": "field",
+     "grid": true,
+     "ground": {
+      "mode": "globe",
+      "lon": 6.0,
+      "lat": 49.0,
+      "r": 2600.0,
+      "zoom": 5,
+      "blur": 6.0,
+      "grade": {
+       "gain": 0.76,
+       "gamma": 1.18,
+       "sat": 0.68
+      }
+     }
+    },
+    "ground_blend": 0.22,
+    "blur": 0,
+    "camera": {
+     "z": [
+      1.0,
+      1.05
+     ],
+     "cx": [
+      0.52,
+      0.55
+     ],
+     "cy": [
+      0.5,
+      0.48
+     ]
+    },
+    "box": [
+     220,
+     214,
+     1700,
+     828
+    ],
+    "ticks": [
+     0,
+     20000,
+     40000,
+     60000
+    ],
+    "vmax": 70000,
+    "years": [
+     1960,
+     2024
+    ],
+    "series": [
+     {
+      "name": "FRA",
+      "years": [
+       1960,
+       1961,
+       1962,
+       1963,
+       1964,
+       1965,
+       1966,
+       1967,
+       1968,
+       1969,
+       1970,
+       1971,
+       1972,
+       1973,
+       1974,
+       1975,
+       1976,
+       1977,
+       1978,
+       1979,
+       1980,
+       1981,
+       1982,
+       1983,
+       1984,
+       1985,
+       1986,
+       1987,
+       1988,
+       1989,
+       1990,
+       1991,
+       1992,
+       1993,
+       1994,
+       1995,
+       1996,
+       1997,
+       1998,
+       1999,
+       2000,
+       2001,
+       2002,
+       2003,
+       2004,
+       2005,
+       2006,
+       2007,
+       2008,
+       2009,
+       2010,
+       2011,
+       2012,
+       2013,
+       2014,
+       2015,
+       2016,
+       2017,
+       2018,
+       2019,
+       2020,
+       2021,
+       2022,
+       2023,
+       2024
+      ],
+      "values": [
+       1307,
+       1402,
+       1554,
+       1723,
+       1891,
+       2024,
+       2173,
+       2328,
+       2518,
+       2729,
+       2833,
+       3137,
+       3809,
+       4907,
+       5261,
+       6617,
+       6792,
+       7459,
+       9167,
+       11063,
+       12565,
+       10956,
+       10360,
+       9862,
+       9312,
+       9657,
+       13430,
+       16176,
+       17550,
+       17547,
+       21586,
+       21501,
+       23615,
+       22239,
+       23360,
+       26792,
+       26758,
+       24169,
+       24869,
+       24576,
+       22341,
+       22332,
+       24145,
+       29480,
+       33645,
+       34696,
+       36432,
+       41486,
+       45465,
+       41728,
+       40695,
+       43930,
+       40864,
+       42669,
+       43148,
+       36702,
+       37024,
+       38687,
+       41418,
+       40408,
+       39170,
+       43725,
+       40989,
+       44700,
+       46103
+      ],
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "width": 7.0,
+      "glow": 0.14
+     },
+     {
+      "name": "DEU",
+      "years": [
+       1960,
+       1961,
+       1962,
+       1963,
+       1964,
+       1965,
+       1966,
+       1967,
+       1968,
+       1969,
+       1970,
+       1971,
+       1972,
+       1973,
+       1974,
+       1975,
+       1976,
+       1977,
+       1978,
+       1979,
+       1980,
+       1981,
+       1982,
+       1983,
+       1984,
+       1985,
+       1986,
+       1987,
+       1988,
+       1989,
+       1990,
+       1991,
+       1992,
+       1993,
+       1994,
+       1995,
+       1996,
+       1997,
+       1998,
+       1999,
+       2000,
+       2001,
+       2002,
+       2003,
+       2004,
+       2005,
+       2006,
+       2007,
+       2008,
+       2009,
+       2010,
+       2011,
+       2012,
+       2013,
+       2014,
+       2015,
+       2016,
+       2017,
+       2018,
+       2019,
+       2020,
+       2021,
+       2022,
+       2023,
+       2024
+      ],
+      "values": [
+       1162,
+       1316,
+       1431,
+       1502,
+       1637,
+       1774,
+       1871,
+       1886,
+       2025,
+       2281,
+       2771,
+       3204,
+       3824,
+       5065,
+       5660,
+       6259,
+       6659,
+       7711,
+       9517,
+       11322,
+       12183,
+       10246,
+       9950,
+       9900,
+       9347,
+       9464,
+       13511,
+       16739,
+       17997,
+       17829,
+       22386,
+       23443,
+       26560,
+       25617,
+       27202,
+       31747,
+       30600,
+       27047,
+       27396,
+       26965,
+       23926,
+       23878,
+       25487,
+       30711,
+       34567,
+       35084,
+       36980,
+       42351,
+       46379,
+       42472,
+       42397,
+       47631,
+       44718,
+       47207,
+       48960,
+       41930,
+       42949,
+       45554,
+       48916,
+       47656,
+       47395,
+       52349,
+       50507,
+       54777,
+       56104
+      ],
+      "color": [
+       238,
+       242,
+       248
+      ],
+      "width": 5.4,
+      "glow": 0.0
+     }
+    ],
+    "legend": [
+     {
+      "name": "GERMANY",
+      "color": [
+       248,
+       192,
+       0
+      ],
+      "end": "$46,103",
+      "gold": true
+     },
+     {
+      "name": "FRANCE",
+      "color": [
+       238,
+       242,
+       248
+      ],
+      "end": "$56,104",
+      "gold": false
+     }
+    ],
+    "unit": "USD A PERSON",
+    "footer": "INCOME PER PERSON · 1960–2024 · WORLD BANK WDI",
+    "source": "",
+    "scrim": {
+     "vignette_radius": 1250,
+     "vignette_strength": 0.2,
+     "bottom": [
+      260,
+      0.3,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "scene": "close",
+   "template": "closing_statement",
+   "lines": [
+    "v13",
+    "v14",
+    "v15"
+   ],
+   "cues": {
+    "b0": "v13",
+    "b1": "v14",
+    "b2": "v15"
+   },
+   "params": {
+    "background": {
+     "mode": "satellite",
+     "name": "france_germany_close",
+     "center": [
+      6.0,
+      48.0
+     ],
+     "z": 5,
+     "angle": 0,
+     "tone": {
+      "sat": 0.34,
+      "gamma": 1.22,
+      "gain": 0.58,
+      "floor": 0.12,
+      "vignette": 0.25,
+      "edge": 0.0,
+      "sharpen": 0.5,
+      "clahe": 1.6
+     },
+     "margin": 1.45
+    },
+    "camera": {
+     "z": [
+      1.0,
+      1.26
+     ],
+     "cx": [
+      0.54,
+      0.41
+     ],
+     "cy": [
+      0.52,
+      0.43
+     ]
+    },
+    "scrim": {
+     "vignette_radius": 1000,
+     "vignette_strength": 0.26,
+     "bottom": [
+      300,
+      0.24,
+      1.1
+     ],
+     "boxes": [
+      [
+       [
+        200,
+        250,
+        1720,
+        830
+       ],
+       0.46,
+       240
+      ]
+     ]
+    },
+    "beats": [
+     {
+      "cue": "b0",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "Nuclear is a bet on engineers.",
+        "y": 506,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line1"
+       },
+       {
+        "text": "Renewables are a bet on the weather.",
+        "y": 578,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line2"
+       }
+      ],
+      "in": 0.55
+     },
+     {
+      "cue": "b1",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "France kept one fuel and lost its lead.",
+        "y": 506,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line1"
+       },
+       {
+        "text": "Germany built a new grid and kept its own.",
+        "y": 578,
+        "size": 52,
+        "color": [
+         238,
+         242,
+         248
+        ],
+        "weight": "700",
+        "tag": "line2"
+       }
+      ],
+      "in": 0.55
+     },
+     {
+      "cue": "b2",
+      "out": 0.38,
+      "lines": [
+       {
+        "text": "Both bets are still running.",
+        "y": 498,
+        "size": 96,
+        "color": [
+         255,
+         255,
+         255
+        ],
+        "weight": "800",
+        "tag": "display",
+        "shadow": [
+         [
+          2.0,
+          3.0,
+          0.3
+         ]
+        ],
+        "stroke": 0.8
+       },
+       {
+        "text": "Both countries are still rich.",
+        "y": 660,
+        "size": 96,
+        "color": "gold",
+        "weight": "800",
+        "tag": "display",
+        "shadow": [
+         [
+          2.0,
+          3.0,
+          0.3
+         ]
+        ],
+        "stroke": 0.8
+       }
+      ],
+      "in": 0.55
+     }
+    ],
+    "footer": "SOURCE: WORLD BANK WDI · NY.GDP.PCAP.CD · EG.ELC.NUCL.ZS · EG.ELC.RNEW.ZS",
+    "footer_t": 6.9
+   }
+  }
+ ]
+}

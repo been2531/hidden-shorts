@@ -16,6 +16,7 @@ python -m engine.ci_run --spec episodes/libya_vs_philippines.json --out ../ci_ou
 | `<id>.qa.json` | `longform.qa/1.0` — `checks{게이트: bool}`, `duration_s`, `size_mb`, `lufs`, `failed[]`, `credits[]` |
 | `<id>.en.srt` | 영어 자막 트랙 — 나레이션 음성 클럭에서 잘라낸 큐 (아래 「자막」) |
 | `<id>.sheet.jpg` | 9컷 스틸 시트 (눈으로 보는 검수) |
+| `<id>.thumbnail.png` | 유튜브 썸네일 1280×720 — 오프닝 컷의 한 프레임 + 스펙의 훅 (아래 「썸네일」) |
 | `<id>.plates.json` | 판 전수: 해시 키, 캐시 히트 여부, 실패 목록 |
 
 종료 코드가 곧 판정이다. 게이트 하나라도 false면 1. 임계값은 `engine/qc_longform.py`에만 있고
@@ -49,6 +50,33 @@ API 호출 0회, 비용 0원, 렌더 시간 증가 거의 없음(순수 JSON 계
 
 ```
 cd longform && python -m engine.captions --plan build/<id>/plan.json --out ../ci_out/<id>.en.srt --print
+```
+
+## 썸네일 (`.thumbnail.png`)
+
+따로 디자인하지 않는다. 오프닝 컷이 이미 판(plate) 위에 훅을 얹은 화면이므로, 썸네일은 그 컷의
+한 프레임을 16:9로 잘라 1280×720으로 올리고 스펙의 `data.thumbnail_hook`(2~4단어)을 필름의
+서체로 하단 밴드에 얹은 것이다.
+
+* **시점**: 첫 컷의 `t0 + max(1.35 s, 컷 길이 × 0.55)` — 오프닝 템플릿이 eyebrow(0.30 s)·
+  display(0.62 s)·sub(1.10 s)를 모두 올린 뒤고, 카메라는 이미 움직이는 중이다(페이드인 검은 화면 없음).
+* **훅 배치**: 한 줄 또는 두 줄 중 "가장 큰 활자를 넣는" 배치를 고른다(한 줄로는 320×180 피드에서
+  작아지는 훅이 두 줄로 커진다). 마지막 줄만 노랑, 나머지는 흰색.
+* **형식**: 기본 `.png`(무손실 — 유튜브 재압축 전에 한 번 덜 손상된다). 2 MB를 넘으면 같은 그림을
+  `.jpg`로 저장해 그 경로를 돌려준다(유튜브 커스텀 썸네일 상한이 2 MB).
+* **업로드**: `tools/ci_yt_private_upload.py`가 `ci_out/<id>.thumbnail.png|jpg`를 찾아, **이번 런이
+  올린 영상에만** `thumbnails.set`으로 붙인다. 이미 채널에 있는 영상(같은 제목으로 건너뛴 재실행)의
+  썸네일은 건드리지 않는다 — 오너가 스튜디오에서 고른 스틸일 수 있고, API로는 현재 썸네일이
+  커스텀인지 자동 생성인지 알 수 없다.
+* **권한**: 채널이 커스텀 썸네일을 못 쓰면 `thumbnails.set`이 403("doesn't have permissions to upload
+  and set custom video thumbnails")을 돌려준다. 이때는 영상은 정상 업로드된 상태이므로
+  `upload_results.json`의 `thumbnail_warnings[]`에 경고로만 남고 런은 초록(exit 0)이다. 스코프·기타
+  오류로 403이 아닌 진짜 오류(500 등)는 `thumbnail_errors[]`로 남고 exit 1이다.
+* **게이트 아님**: 썸네일은 QC 16/16 게이트에도 `longform.qa/1.0`의 `checks`에도 들어가지 않는다.
+  사이드카의 `thumbnail` 필드와 런 로그에 한 줄로 남는다.
+
+```
+cd longform && python -m engine.thumbnail --mp4 ../ci_out/<id>.mp4 --plan build/<id>/plan.json --out ../ci_out/<id>.thumbnail.png
 ```
 
 ## 판(plate)은 이제 스펙에 선언한다
