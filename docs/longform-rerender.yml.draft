@@ -184,12 +184,12 @@ jobs:
       - name: Workflow + CI script tests (no network, no render)
         run: |
           python -m pytest -q \
-            tests/test_ci_common.py \
+            tests/test_ci_qc_aggregate.py \
             tests/test_ci_sheet.py \
             tests/test_ci_notify.py \
             tests/test_ci_yt_private_upload.py \
             tests/test_ci_no_box_paths.py \
-            tests/test_ci_longform.py
+            tests/test_longform_ci_tools.py
           python -m pytest -q tests/test_longform_rerender_workflow.py
       - name: Plates (declared, content-hashed, locked downloads only)
         working-directory: longform

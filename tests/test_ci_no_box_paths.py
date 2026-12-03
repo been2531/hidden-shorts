@@ -86,7 +86,11 @@ def test_episode_specs_declare_no_absolute_paths():
 
 def test_takes_manifest_has_no_machine_paths():
     import json
-    doc = json.loads((REPO / "longform" / "data" / "takes.json").read_text(encoding="utf-8"))
+    takes = REPO / "longform" / "data" / "takes.json"
+    if not takes.is_file():
+        import pytest
+        pytest.skip("longform/ is not in this workflow's sparse checkout")
+    doc = json.loads(takes.read_text(encoding="utf-8"))
     for t in doc["takes"]:
         assert "wav" not in t, f"take {t['id']} still names a machine's wav: {t.get('wav')}"
     assert "voice" not in doc, "voice settings belong to the episode spec, not the takes file"
