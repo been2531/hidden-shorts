@@ -213,6 +213,7 @@ jobs:
             ci_out/*.mp4
             ci_out/*.qa.json
             ci_out/*.srt
+            ci_out/*.thumbnail.png
             ci_out/*.sheet.jpg
             ci_out/*.plates.json
             ci_out/*.qc.json
@@ -277,6 +278,7 @@ jobs:
             ci_out/ci_sheet.jpg
             ci_out/*.qa.json
             ci_out/*.srt
+            ci_out/*.thumbnail.png
             ci_out/upload_results.json
           if-no-files-found: ignore
           retention-days: 14
