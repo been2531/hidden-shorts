@@ -14,10 +14,12 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
+sys.path.insert(0, str(REPO / "longform"))
 
 import ci_common as C  # noqa: E402
 import ci_sheet as S  # noqa: E402
 import ci_yt_private_upload as U  # noqa: E402
+from engine import captions as CAP  # noqa: E402
 
 EP = "hidden_systems_polymatter_v3_90s"
 
@@ -110,3 +112,84 @@ def test_notify_message_says_longform_for_a_longform_sidecar(tmp_path):
     text, ok = N.build_text(str(tmp_path), [EP], env={"JOB_STATUS": "success", "RUN_EVENT": "workflow_dispatch"})
     assert ok and "longform" in text.lower()
     assert "nfmt" not in text.lower()
+
+
+# ---------------------------------------------------------- captions (SRT) ---
+NARRATION = [
+    dict(id="v1", cut="C0", start=1.2, text="In nineteen sixty, these two countries earned the "
+                                            "same money: two hundred and sixty-nine dollars a person.",
+         dur_hint=5.6648, sub=[1.1, 7.145],
+         words=[{"word": w, "a": i * 0.33, "b": i * 0.33 + 0.27}
+                for i, w in enumerate("In nineteen sixty, these two countries earned the same money: "
+                                      "two hundred and sixty-nine dollars a person.".split())]),
+    dict(id="v2", cut="C1", start=7.6, text="Same start. Different ground.", dur_hint=1.9,
+         sub=[7.5, 9.4],
+         words=[{"word": w, "a": i * 0.45, "b": i * 0.45 + 0.38}
+                for i, w in enumerate("Same start. Different ground.".split())]),
+]
+CUTS = [dict(id="C0", t0=1.1, t1=7.145), dict(id="C1", t0=7.5, t1=9.4)]
+
+
+def _srt(tmp_path: Path, ep: str = EP) -> Path:
+    """The caption file engine.ci_run writes: the narration clock, nothing else."""
+    cues = CAP.cues_for_lines(NARRATION, CUTS)
+    return CAP.write_srt(tmp_path / f"{ep}.en.srt", cues)
+
+
+def test_the_caption_file_is_the_narration_clock_cut_into_readable_cues(tmp_path):
+    p = _srt(tmp_path)
+    cues = CAP.parse_srt(p.read_text(encoding="utf-8"))
+    assert len(cues) == len(NARRATION) + 1            # the long line needs two cues
+    assert cues[0]["start"] == pytest.approx(1.1, abs=1e-3)
+    assert cues[-1]["end"] == pytest.approx(9.4, abs=1e-3)
+    assert " ".join(c["text"] for c in cues).split() == " ".join(n["text"] for n in NARRATION).split()
+    for c in cues:                                    # inside its shot, two lines at most
+        assert len(CAP.wrap(c["text"]).splitlines()) <= 2
+        assert len(c["text"]) <= CAP.MAX_CUE_CHARS
+
+
+def test_the_uploader_finds_the_caption_file_the_run_wrote(tmp_path):
+    _sidecar(tmp_path)
+    _srt(tmp_path)
+    assert U.caption_files(str(tmp_path), EP) == [("en", str(tmp_path / f"{EP}.en.srt"))]
+
+
+def test_a_dry_run_shows_the_caption_that_would_go_up(tmp_path, monkeypatch):
+    _sidecar(tmp_path)
+    _srt(tmp_path)
+    meta = dict(title="Libya", description="d", categoryId="27", tags=[])
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(meta))
+
+    def never(*a, **k):
+        raise AssertionError("dry-run must not touch the network")
+
+    res = U.run(str(tmp_path), [EP], version="v3", dry_run=True, http_fn=never)
+    cap = res["videos"][EP]["captions"][0]
+    assert cap["lang"] == "en" and cap["state"].startswith("dry-run: would upload")
+    assert f"{EP}.en.srt" in cap["state"]
+
+
+def test_the_notify_message_names_the_caption_track(tmp_path):
+    import ci_notify as N
+    _sidecar(tmp_path)
+    (tmp_path / "upload_results.json").write_text(json.dumps({
+        "videos": {EP: {"id": "vid1", "state": "uploaded PRIVATE",
+                        "captions": [{"lang": "en", "file": f"{EP}.en.srt", "id": "cap1",
+                                       "state": "uploaded (en)"}]}},
+        "blocked": [], "skipped": [], "error": None, "caption_errors": []}), encoding="utf-8")
+    text, _ok = N.build_text(str(tmp_path), [EP], env={"JOB_STATUS": "success"})
+    assert "caption en: uploaded (en)" in text
+
+
+def test_a_caption_failure_is_in_the_notify_message(tmp_path):
+    import ci_notify as N
+    _sidecar(tmp_path)
+    (tmp_path / "upload_results.json").write_text(json.dumps({
+        "videos": {EP: {"id": "vid1", "state": "uploaded PRIVATE",
+                        "captions": [{"lang": "en", "file": f"{EP}.en.srt",
+                                       "state": "ERROR 403 insufficientPermissions"}]}},
+        "blocked": [], "skipped": [], "error": None,
+        "caption_errors": [f"{EP} en: ERROR 403 insufficientPermissions"]}), encoding="utf-8")
+    text, _ok = N.build_text(str(tmp_path), [EP], env={"JOB_STATUS": "success"})
+    assert "caption problem:" in text and "force-ssl" not in text
+    assert "insufficientPermissions" in text

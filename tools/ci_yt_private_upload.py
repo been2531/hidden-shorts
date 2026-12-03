@@ -7,20 +7,29 @@
 Credentials come from env only: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN,
 EXPECTED_CHANNEL_ID. Nothing is read from disk and no credential is printed.
 
+Captions: engine/ci_run.py writes `ci_out/<id>.en.srt` (the narration clock the film was cut
+to), and this tool attaches every `ci_out/<id>.<lang>.srt` to the video it just uploaded -
+or to the video it found by title when the re-run skipped the upload. captions.insert needs
+the `youtube.force-ssl` scope on the refresh token; without it the track is recorded as an
+error in upload_results.json and the film itself is untouched.
+
 Hard rules (the six shorts already scheduled 12/03-12/15 are untouchable):
   * hs_f1..hs_f6 (any id that starts with them) are refused here, before any network call.
   * status.privacyStatus is always "private"; status.publishAt is never sent.
-  * videos.update is never called: an existing video is never edited or replaced.
+  * videos.update is never called: an existing video is never edited or replaced (a caption
+    track is attached with captions.insert, which edits no video metadata).
   * a title that already exists on the channel's uploads playlist (version tag included) is
     skipped, so a re-run cannot upload the same short twice.
 Writes OUT_DIR/upload_results.json for tools/ci_notify.py. Exit 0 when nothing went wrong,
-1 when the upload reported an error (the notify step runs with `if: always()` either way).
+1 when the upload (or a caption track) reported an error (the notify step runs with
+`if: always()` either way).
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.parse
 from pathlib import Path
@@ -35,6 +44,9 @@ from ytupload import core as yt  # noqa: E402
 Y = "https://www.googleapis.com/youtube/v3"
 PROTECTED_IDS = frozenset({"hs_f1", "hs_f2", "hs_f3", "hs_f4", "hs_f5", "hs_f6"})
 MAX_UPLOAD_PAGES = 10
+# `<id>.<lang>.srt`; a language is `en`, `ko`, `pt-BR` - never `final`, `v2` or `forced`
+LANG_RE = re.compile(r"^[a-z]{2,3}(-[A-Za-z]{2})?$")
+CAPTION_LANG_DEFAULT = "en"
 HTTP = yt.http          # tests replace this
 
 
@@ -120,8 +132,12 @@ def access_token(http_fn=None) -> str:
     return r["access_token"]
 
 
-def uploads_titles(token: str, http_fn=None) -> set[str]:
-    """Every title on the channel's uploads playlist (paged), so a re-run can see itself."""
+def uploads_index(token: str, http_fn=None) -> dict[str, str]:
+    """The channel's uploads playlist as `{title: video_id}` (paged).
+
+    The title is what the duplicate guard compares; the id is what lets a re-run attach a
+    caption track to the film it did not upload today.
+    """
     do = http_fn or HTTP
     hdr = {"authorization": "Bearer " + token}
     st, _, r = do("GET", f"{Y}/channels", {"part": "contentDetails", "mine": "true"}, headers=hdr)
@@ -133,7 +149,7 @@ def uploads_titles(token: str, http_fn=None) -> set[str]:
     playlist = ((items[0].get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads")
     if not playlist:
         raise RuntimeError("channel has no uploads playlist")
-    titles, page = set(), None
+    index, page = {}, None
     for _ in range(MAX_UPLOAD_PAGES):
         q = {"part": "snippet", "playlistId": playlist, "maxResults": 50}
         if page:
@@ -142,19 +158,107 @@ def uploads_titles(token: str, http_fn=None) -> set[str]:
         if st != 200:
             raise RuntimeError(f"playlistItems.list failed ({st})")
         for it in d.get("items") or []:
-            t = ((it.get("snippet") or {}).get("title") or "").strip()
-            if t:
-                titles.add(t)
+            sn = it.get("snippet") or {}
+            t = (sn.get("title") or "").strip()
+            vid = (sn.get("resourceId") or {}).get("videoId")
+            if t and vid and t not in index:
+                index[t] = vid
         page = d.get("nextPageToken")
         if not page:
             break
-    return titles
+    return index
+
+
+def uploads_titles(token: str, http_fn=None) -> set[str]:
+    """Every title on the channel's uploads playlist (paged), so a re-run can see itself."""
+    return set(uploads_index(token, http_fn).keys())
+
+
+# ------------------------------------------------------------------ captions ---
+def caption_files(out: str, ep: str) -> list[tuple[str, str]]:
+    """`[(lang, path)]` for `OUT/<ep>.<lang>.srt`, English first."""
+    files = []
+    try:
+        for p in sorted(Path(out).glob(f"{ep}.*.srt")):
+            if not p.is_file():
+                continue
+            lang = p.name[len(ep) + 1:-len(".srt")]
+            if LANG_RE.match(lang):
+                files.append((lang, str(p)))
+    except Exception:
+        return []
+    return sorted(files, key=lambda x: (x[0] != CAPTION_LANG_DEFAULT, x[0]))
+
+
+def caption_langs(token: str, video_id: str, http_fn=None) -> set[str] | None:
+    """The languages already on this video (captions.list), or None when unreadable."""
+    do = http_fn or HTTP
+    st, _, r = do("GET", f"{Y}/captions", {"part": "snippet", "videoId": video_id},
+                  headers={"authorization": "Bearer " + token})
+    if st != 200:
+        return None
+    out = set()
+    for it in r.get("items") or []:
+        lang = ((it.get("snippet") or {}).get("language") or "").strip()
+        if lang:
+            out.add(lang)
+    return out
+
+
+def attach_captions(token: str, video_id: str, out: str, ep: str, expected: str,
+                    http_fn=None, dry_run: bool = False) -> list[dict]:
+    """Upload every `<ep>.<lang>.srt` this video does not already carry.
+
+    One record per file: `{lang, file, id|state}`. A track that already exists is left alone
+    (a re-run cannot stack English on English); an error is recorded and does not touch the
+    film - the video is already private and correct without it.
+    """
+    rows: list[dict] = []
+    files = caption_files(out, ep)
+    have = None if (dry_run or not files) else caption_langs(token, video_id, http_fn)
+    for lang, path in files:
+        row = {"lang": lang, "file": os.path.basename(path)}
+        if dry_run:
+            row["state"] = f"dry-run: would upload {os.path.basename(path)} ({lang}) to {video_id}"
+            rows.append(row)
+            print(row["state"])
+            continue
+        if have is not None and lang in have:
+            row["state"] = f"already on the video ({lang})"
+            rows.append(row)
+            print(f"{ep}: caption {lang} already on {video_id}; not uploaded again")
+            continue
+        name = "English" if lang == CAPTION_LANG_DEFAULT else lang
+        try:
+            got = yt.upload_captions(token, video_id, path, lang, expected_channel_id=expected,
+                                     name=name, http_fn=http_fn, bot_name="Hidden Systems CI",
+                                     task=f"{ep}:{lang}")
+        except Exception as ex:  # noqa: BLE001 - a caption must never lose the film's record
+            got = f"ERROR {type(ex).__name__}: {str(ex)[:180]}"
+        if str(got).startswith("ERROR"):
+            row["state"] = str(got)
+            print(f"{ep}: caption {lang} FAILED on {video_id}: {got}")
+        else:
+            row["id"], row["state"] = got, f"uploaded ({lang})"
+            print(f"{ep}: caption {lang} uploaded to {video_id} ({got})")
+        rows.append(row)
+    return rows
+
+
+def _caption_rows(res: dict, ep: str, rows: list[dict]) -> None:
+    """Keep the caption result with the episode, and collect the failures for the exit code."""
+    if not rows:
+        return
+    res["videos"].setdefault(ep, {})["captions"] = rows
+    for r in rows:
+        if str(r.get("state", "")).startswith("ERROR"):
+            res["caption_errors"].append(f"{ep} {r['lang']}: {r['state']}")
 
 
 def run(out: str, eps: list[str], version: str = "", upload: bool = True, dry_run: bool = False,
         http_fn=None) -> dict:
     res = {"videos": {}, "blocked": [], "skipped": [], "error": None,
-           "dry_run": bool(dry_run), "version": version or None}
+           "caption_errors": [], "dry_run": bool(dry_run), "version": version or None}
     todo = []
     for ep in eps:
         if is_protected(ep):
@@ -184,13 +288,22 @@ def run(out: str, eps: list[str], version: str = "", upload: bool = True, dry_ru
         return res
     if not upload:
         for ep, _mp4, _meta in todo:
-            res["videos"][ep] = {"id": None, "state": "not uploaded (upload disabled for this run)",
-                                 "credits": credits_for(out, ep)}
+            state = "not uploaded (upload disabled for this run)"
+            res["videos"][ep] = {"id": None, "state": state, "credits": credits_for(out, ep)}
+            rows = [{"lang": lang, "file": os.path.basename(path), "state": state}
+                    for lang, path in caption_files(out, ep)]
+            _caption_rows(res, ep, rows)
         return res
     if dry_run:
         for ep, mp4, meta in todo:
-            res["videos"][ep] = {"id": None, "state": f"dry-run: would upload {titled(meta, version)!r} PRIVATE ({mp4})"}
+            res["videos"][ep] = {"id": None,
+                                 "state": f"dry-run: would upload {titled(meta, version)!r} PRIVATE ({mp4})"}
             print(res["videos"][ep]["state"])
+            # which .srt would go up, and to what: the plan a human reviews before dispatching
+            rows = attach_captions("", "the new video", out, ep, "", dry_run=True)
+            if not rows:
+                print(f"{ep}: dry-run: no captions ({ep}.<lang>.srt not in {out})")
+            _caption_rows(res, ep, rows)
         return res
 
     expected = os.environ.get("EXPECTED_CHANNEL_ID", "").strip()
@@ -203,13 +316,18 @@ def run(out: str, eps: list[str], version: str = "", upload: bool = True, dry_ru
         # notifier tries Telegram without depending on a box-only script.
         yt.check_channel(token, expected, http_fn=api, bot_name="Hidden Systems CI",
                          task="nfmt private upload")
-        existing = uploads_titles(token, api)
+        existing = uploads_index(token, api)
         for ep, mp4, meta in todo:
             title = titled(meta, version)
             if title in existing:
                 res["skipped"].append(ep)
-                res["videos"][ep] = {"id": None, "state": "already on the channel (same title), not uploaded again"}
+                vid = existing.get(title)
+                res["videos"][ep] = {"id": None,
+                                     "state": "already on the channel (same title), not uploaded again"}
                 print(f"{ep}: already on the channel as {title!r}; skipped")
+                # the film is not uploaded twice - but a caption track it does not have yet
+                # can still be attached to the video that is already there.
+                _caption_rows(res, ep, attach_captions(token, vid, out, ep, expected, api) if vid else [])
                 continue
             body = video_body(meta, version, credits_for(out, ep))
             doc = yt.resumable_insert(token, mp4, body, expected_channel_id=expected,
@@ -221,6 +339,7 @@ def run(out: str, eps: list[str], version: str = "", upload: bool = True, dry_ru
                                  "studio": f"https://studio.youtube.com/video/{vid}/edit",
                                  "watch": f"https://youtu.be/{vid}"}
             print(f"{ep}: uploaded PRIVATE {vid}")
+            _caption_rows(res, ep, attach_captions(token, vid, out, ep, expected, api))
     except Exception as ex:  # report once; never retry through another route
         res["error"] = str(ex)[:300]
         print("upload error:", res["error"])
@@ -246,7 +365,7 @@ def main(argv=None) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     print("results", path)
-    return 1 if res["error"] else 0
+    return 1 if (res["error"] or res.get("caption_errors")) else 0
 
 
 if __name__ == "__main__":

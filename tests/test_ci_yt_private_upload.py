@@ -28,12 +28,21 @@ def _py() -> list[str]:
 
 
 class FakeYT:
-    """channels.list / playlistItems.list / resumable insert, recorded."""
+    """channels.list / playlistItems.list / resumable insert / captions.list+insert, recorded."""
 
-    def __init__(self, channel=CHANNEL, titles=(), upload_id="vidNEW"):
+    def __init__(self, channel=CHANNEL, titles=(), upload_id="vidNEW", captions=None,
+                 caption_status=200):
         self.channel, self.titles, self.upload_id = channel, list(titles), upload_id
         self.calls = []
         self.upload_body = None
+        # an entry may be a bare title or (title, video_id) - as the uploads playlist gives both
+        self.videos = {}
+        for t in self.titles:
+            name, vid = (t, "vid" + str(abs(hash(t)) % 10000)) if isinstance(t, str) else t
+            self.videos[name] = vid
+        self.captions = dict(captions or {})      # video_id -> [language, ...]
+        self.caption_status = caption_status
+        self.caption_posts = []                   # (url, params, raw bytes)
 
     def __call__(self, method, url, params=None, body=None, headers=None, raw=None, timeout=60):
         self.calls.append((method, url, params))
@@ -43,12 +52,26 @@ class FakeYT:
             return 200, {}, {"items": [{"id": self.channel,
                                         "contentDetails": {"relatedPlaylists": {"uploads": "UU"}}}]}
         if url.endswith("/playlistItems"):
-            return 200, {}, {"items": [{"snippet": {"title": t}} for t in self.titles]}
+            return 200, {}, {"items": [{"snippet": {"title": t,
+                                                     "resourceId": {"kind": "youtube#video",
+                                                                    "videoId": v}}}
+                                       for t, v in self.videos.items()]}
         if "/upload/youtube/v3/videos" in url:
             self.upload_body = body
             return 200, {"location": "https://upload.example/session"}, {}
         if url.startswith("https://upload.example/"):
             return 200, {}, {"id": self.upload_id}
+        if "/upload/youtube/v3/captions" in url:
+            self.caption_posts.append((url, params, raw))
+            if self.caption_status != 200:
+                return self.caption_status, {}, {"error": {"errors": [{"reason": "insufficientPermissions"}],
+                                                          "message": "insufficientPermissions"}}
+            return 200, {}, {"id": f"cap{len(self.caption_posts)}"}
+        if url.endswith("/captions"):
+            if self.caption_status != 200:
+                return self.caption_status, {}, {"error": {"message": "insufficientPermissions"}}
+            langs = self.captions.get((params or {}).get("videoId"), [])
+            return 200, {}, {"items": [{"snippet": {"language": l}} for l in langs]}
         raise AssertionError(f"unexpected call {method} {url}")
 
 
@@ -223,3 +246,129 @@ def test_no_publish_at_literal_in_the_module():
     assert "videos.update(" not in src and "yt.update_video_status" not in src   # never edits a video
     assert "/videos\"" not in src               # no videos.* endpoint at all
     assert "/home/box" not in src
+
+
+# ---------------------------------------------------------------- captions ---
+SRT = ("1\n00:00:01,100 --> 00:00:04,216\n"
+       "In nineteen sixty, these two\ncountries earned the same money:\n\n"
+       "2\n00:00:04,356 --> 00:00:07,145\n"
+       "two hundred and sixty-nine\ndollars a person.\n")
+
+
+def _with_srt(tmp_path: Path, ep: str, lang: str = "en", body: str = SRT, **kw) -> Path:
+    out = _out(tmp_path, ep, **kw)
+    (out / f"{ep}.{lang}.srt").write_text(body, encoding="utf-8")
+    return out
+
+
+def test_an_uploaded_film_carries_its_english_caption_track(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    ep = "hs_x_demo"
+    out = _with_srt(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(META))
+    fake = FakeYT()
+    res = U.run(str(out), [ep], version="v2", http_fn=fake)
+    assert res["error"] is None and res["caption_errors"] == []
+    cap = res["videos"][ep]["captions"][0]
+    assert cap["lang"] == "en" and cap["id"] == "cap1" and cap["state"] == "uploaded (en)"
+    url, params, raw = fake.caption_posts[0]
+    assert params["uploadType"] == "multipart" and params["part"] == "snippet"
+    assert b'"videoId": "vidNEW"' in raw and b'"language": "en"' in raw
+    assert b'"name": "English"' in raw and b"application/x-subrip" in raw
+    assert SRT.encode() in raw
+    # the video itself is still a private insert; no metadata edit came with the captions
+    assert fake.upload_body["status"]["privacyStatus"] == "private"
+    assert "publishAt" not in fake.upload_body["status"]
+    assert not any(c[0] == "PUT" and "upload.example" not in c[1] for c in fake.calls)
+
+
+def test_dry_run_names_the_caption_file_it_would_upload(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    ep = "hs_x_demo"
+    out = _with_srt(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(META))
+
+    def never(*a, **k):
+        raise AssertionError("dry-run must not touch the network")
+
+    res = U.run(str(out), [ep], version="v2", dry_run=True, http_fn=never)
+    cap = res["videos"][ep]["captions"][0]
+    assert cap["file"] == f"{ep}.en.srt" and cap["state"].startswith("dry-run: would upload")
+    assert "en" in cap["state"]
+
+
+def test_every_language_srt_is_found_and_english_comes_first(tmp_path):
+    ep = "hs_x_demo"
+    out = _with_srt(tmp_path, ep, "ko")
+    (out / f"{ep}.en.srt").write_text(SRT, encoding="utf-8")
+    (out / f"{ep}.final.srt").write_text(SRT, encoding="utf-8")     # not a language code
+    (out / f"{ep}.en.forced.srt").write_text(SRT, encoding="utf-8")  # not the contract
+    got = [lang for lang, _p in U.caption_files(str(out), ep)]
+    assert got == ["en", "ko"], got
+
+
+def test_a_video_that_already_has_that_language_is_not_given_it_again(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    ep = "hs_x_demo"
+    out = _with_srt(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(META))
+    title = U.titled(META, "v2")
+    fake = FakeYT(titles=[(title, "vidOLD")], captions={"vidOLD": ["en"]})
+    res = U.run(str(out), [ep], version="v2", http_fn=fake)
+    assert res["videos"][ep]["captions"][0]["state"] == "already on the video (en)"
+    assert fake.caption_posts == []
+
+
+def test_a_re_run_attaches_the_track_to_the_video_it_found_by_title(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    ep = "hs_x_demo"
+    out = _with_srt(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(META))
+    title = U.titled(META, "v2")
+    fake = FakeYT(titles=[(title, "vidOLD")])
+    res = U.run(str(out), [ep], version="v2", http_fn=fake)
+    assert ep in res["skipped"] and res["videos"][ep]["id"] is None
+    assert res["videos"][ep]["captions"][0]["id"] == "cap1"
+    assert b'"videoId": "vidOLD"' in fake.caption_posts[0][2]
+
+
+def test_no_srt_means_no_caption_call(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    ep = "hs_x_demo"
+    out = _out(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(META))
+    fake = FakeYT()
+    res = U.run(str(out), [ep], version="v2", http_fn=fake)
+    assert res["videos"][ep]["id"] == "vidNEW"
+    assert "captions" not in res["videos"][ep]
+    assert fake.caption_posts == []
+
+
+def test_a_caption_error_is_recorded_and_the_film_stays_uploaded(tmp_path, monkeypatch):
+    """The refresh token can lack youtube.force-ssl: the film is fine, the track is not."""
+    _env(monkeypatch)
+    ep = "hs_x_demo"
+    out = _with_srt(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(META))
+    fake = FakeYT(caption_status=403)
+    monkeypatch.setattr(U, "HTTP", fake)
+    res = U.run(str(out), [ep], version="v2", http_fn=fake)
+    assert res["videos"][ep]["id"] == "vidNEW"
+    state = res["videos"][ep]["captions"][0]["state"]
+    assert state.startswith("ERROR 403") and "insufficientPermissions" in state
+    assert res["caption_errors"] and ep in res["caption_errors"][0]
+    # the run is not green: the missing track is reported through the exit code too
+    assert U.main(["--dir", str(out), "--episodes", ep, "--version", "v2"]) == 1
+    doc = json.loads((out / "upload_results.json").read_text(encoding="utf-8"))
+    assert doc["videos"][ep]["captions"][0]["state"].startswith("ERROR")
+
+
+def test_protected_ids_never_reach_the_caption_endpoint(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    out = _with_srt(tmp_path, "hs_f5_quiz")
+
+    def never(*a, **k):
+        raise AssertionError("a protected episode must not make any HTTP call")
+
+    res = U.run(str(out), ["hs_f5_quiz"], http_fn=never)
+    assert res["blocked"] == ["hs_f5_quiz"] and res["caption_errors"] == []

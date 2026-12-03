@@ -14,6 +14,10 @@
 #   hs_f1..hs_f6 are refused before any network call, a long-form episode may not take an hs_f*
 #   id, privacyStatus is always private, publishAt is never sent, videos.update is never called,
 #   and a title already on the channel (version tag included) is skipped.
+#   Captions: ci_out/<id>.<lang>.srt (engine/ci_run.py writes the English track from the
+#   narration clock) is attached with captions.insert - to the video just uploaded, or to the
+#   video found by title on a re-run.  captions.insert needs the `youtube.force-ssl` scope on
+#   YT_REFRESH_TOKEN; without it the track is recorded as an error and the film is untouched.
 #
 # Secrets the owner must add (Settings > Secrets and variables > Actions); the same five the
 # 9:16 pipeline uses:
@@ -212,6 +216,7 @@ jobs:
           path: |
             ci_out/*.mp4
             ci_out/*.qa.json
+            ci_out/*.srt
             ci_out/*.sheet.jpg
             ci_out/*.plates.json
             ci_out/*.qc.json

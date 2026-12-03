@@ -65,6 +65,8 @@ def build_text(out: str, eps: list[str], env=os.environ) -> tuple[str, bool]:
         u = (up.get("videos") or {}).get(e)
         if u:
             row += f"\n  {u.get('state')}" + (f": {u.get('studio')}" if u.get("studio") else "")
+            for cap in u.get("captions") or []:
+                row += f"\n  caption {cap.get('lang')}: {cap.get('state')}"
         elif e in (up.get("blocked") or []):
             row += "\n  blocked: protected episode id (hs_f1-hs_f6 never auto-upload)"
         elif v["status"] == "FAIL":
@@ -84,6 +86,8 @@ def build_text(out: str, eps: list[str], env=os.environ) -> tuple[str, bool]:
     extra = []
     if up.get("error"):
         extra.append(f"upload problem: {up['error']}")
+    if up.get("caption_errors"):
+        extra.append("caption problem: " + "; ".join(up["caption_errors"])[:600])
     if up.get("skipped"):
         extra.append("already on the channel (same title, not uploaded again): " + ", ".join(up["skipped"]))
     task = ("longform 16:9 pipeline" if form == "longform" else "Hidden Systems nfmt shorts CI")
