@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""The private-upload guard: hs_f1-hs_f6 blocked, private+no publishAt, no videos.update, no repeats.
+"""The private-upload guard: hs_f1-hs_f6 blocked, private (+ publish_at only when asked), no
+videos.update, no repeats.
 
 Every network call is a fake HTTP function, so nothing here touches YouTube.
 """
 from __future__ import annotations
 
+import datetime as dt
 import json
 import sys
 from pathlib import Path
@@ -599,3 +601,174 @@ def test_every_permission_403_wording_on_the_still_is_a_warning(state):
 ])
 def test_any_other_still_result_is_not_a_permission_warning(state):
     assert U.thumbnail_permission_error(state) is False
+
+
+# ------------------------------------------------- scheduled release (publish_at) ---
+# Empty is the old behaviour, byte for byte.  A value is long-form only, converted KST -> UTC,
+# and refused when it is past or closer than 15 minutes, all before any network call.
+LONGFORM_META = {"id": "libya_vs_philippines", "format": "longform",
+                 "title": "Libya vs Philippines: How Oil Rewrote Two Countries",
+                 "description": "d", "tags": ["t"], "categoryId": "27"}
+NOW = dt.datetime(2026, 12, 4, 7, 40, tzinfo=dt.timezone.utc)      # 2026-12-04 16:40 KST
+
+
+def _longform_out(tmp_path: Path, ep: str = "libya_vs_philippines") -> Path:
+    """One long-form output dir: mp4 + a longform.qa/1.0 sidecar (engine/ci_run.py's shape)."""
+    out = tmp_path / "ci_out"
+    out.mkdir(exist_ok=True)
+    (out / f"{ep}.mp4").write_bytes(b"\x00" * 64)
+    (out / f"{ep}.qa.json").write_text(json.dumps({
+        "schema": "longform.qa/1.0", "episode": ep, "mp4": str(out / f"{ep}.mp4"),
+        "duration_s": 90.0, "checks": {"size_70_95_mb": True}, "failed": [],
+    }), encoding="utf-8")
+    return out
+
+
+def test_empty_publish_at_is_unknown_and_sends_no_schedule():
+    for raw in ("", "   ", None):
+        assert U.publish_at_plan(raw, LONGFORM_META) == (None, None)
+        body = U.video_body(LONGFORM_META, "", publish_at_utc=None)
+        assert "publishAt" not in body["status"]
+        assert body["status"]["privacyStatus"] == "private"
+
+
+def test_publish_at_kst_is_converted_to_utc_z():
+    utc, kst = U.publish_at_plan("2026-12-06 10:00", LONGFORM_META, now=NOW)
+    assert utc == "2026-12-06T01:00:00Z" and kst == "2026-12-06 10:00 KST"
+    utc, kst = U.publish_at_plan("2026-12-06T10:00", LONGFORM_META, now=NOW)
+    assert utc == "2026-12-06T01:00:00Z" and kst == "2026-12-06 10:00 KST"
+
+
+@pytest.mark.parametrize("raw", ["2026-12-06T10:00:00+09:00", "2026-12-06T01:00:00Z",
+                                 "2026-12-06T01:00:00+00:00"])
+def test_publish_at_accepts_an_iso_string_with_an_offset(raw):
+    utc, kst = U.publish_at_plan(raw, LONGFORM_META, now=NOW)
+    assert utc == "2026-12-06T01:00:00Z" and kst == "2026-12-06 10:00 KST"
+
+
+def test_a_past_publish_at_is_refused():
+    with pytest.raises(ValueError) as e:
+        U.publish_at_plan("2026-12-03 10:00", LONGFORM_META, now=NOW)
+    assert "nothing uploaded" in str(e.value) and "not >=15 min" in str(e.value)
+
+
+def test_a_schedule_less_than_fifteen_minutes_ahead_is_refused():
+    with pytest.raises(ValueError):
+        U.publish_at_plan("2026-12-04 16:54", LONGFORM_META, now=NOW)      # 14 min (KST)
+    # exactly 15 minutes is the boundary that is allowed
+    utc, _ = U.publish_at_plan("2026-12-04 16:55", LONGFORM_META, now=NOW)
+    assert utc == "2026-12-04T07:55:00Z"
+
+
+def test_a_non_iso_publish_at_is_refused():
+    with pytest.raises(ValueError) as e:
+        U.publish_at_plan("tomorrow 10am", LONGFORM_META, now=NOW)
+    assert "not ISO" in str(e.value)
+
+
+def test_a_shorts_run_is_never_scheduled():
+    """The 9:16 pipeline's hard rule: publishAt is not sent for a short, whatever the argument."""
+    with pytest.raises(ValueError) as e:
+        U.publish_at_plan("2026-12-06 10:00", META, now=NOW)               # META has no format
+    assert "long-form only" in str(e.value)
+    with pytest.raises(ValueError):
+        U.publish_at_plan("2026-12-06 10:00", META, now=NOW, run_format="nfmt")
+    # an explicit long-form run_format is enough even when the meta does not say it
+    assert U.publish_at_plan("2026-12-06 10:00", dict(META), now=NOW, run_format="longform")[0] \
+        == "2026-12-06T01:00:00Z"
+
+
+def test_a_long_form_upload_carries_the_schedule_and_stays_private(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    ep = "libya_vs_philippines"
+    out = _longform_out(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(LONGFORM_META))
+    fake = FakeYT()
+    res = U.run(str(out), [ep], version="v2", http_fn=fake, publish_at="2030-06-01 10:00")
+    assert res["error"] is None
+    assert res["publish_at"] == {"utc": "2030-06-01T01:00:00Z", "kst": "2030-06-01 10:00 KST"}
+    status = fake.upload_body["status"]
+    assert status["privacyStatus"] == "private"
+    assert status["publishAt"] == "2030-06-01T01:00:00Z"
+    assert res["videos"][ep]["state"] == "uploaded PRIVATE, scheduled 2030-06-01 10:00 KST"
+    assert not any(c[0] == "PUT" and "upload.example" not in c[1] for c in fake.calls)
+
+
+def test_a_bad_schedule_uploads_nothing_and_touches_no_network(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    ep = "libya_vs_philippines"
+    out = _longform_out(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(LONGFORM_META))
+
+    def never(*a, **k):
+        raise AssertionError("a refused publish_at must not make any HTTP call")
+
+    res = U.run(str(out), [ep], http_fn=never, publish_at="2020-01-01 10:00")
+    assert res["error"] and "nothing uploaded" in res["error"]
+    assert res["videos"] == {}
+
+
+def test_a_shorts_upload_with_publish_at_uploads_nothing(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    ep = "hs_x_demo"
+    out = _out(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(META))
+    fake = FakeYT()
+    res = U.run(str(out), [ep], http_fn=fake, publish_at="2030-06-01 10:00")
+    assert res["error"] and "long-form only" in res["error"]
+    assert fake.calls == [] and res["videos"] == {}
+
+
+def test_a_dry_run_names_the_scheduled_time_it_would_set(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    ep = "libya_vs_philippines"
+    out = _longform_out(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(LONGFORM_META))
+
+    def never(*a, **k):
+        raise AssertionError("dry-run must not touch the network")
+
+    res = U.run(str(out), [ep], dry_run=True, http_fn=never, publish_at="2030-06-01 10:00")
+    assert "scheduled 2030-06-01 10:00 KST" in res["videos"][ep]["state"]
+    assert res["dry_run"] is True and res["publish_at"]["utc"] == "2030-06-01T01:00:00Z"
+
+
+def test_a_video_already_on_the_channel_keeps_its_schedule(tmp_path, monkeypatch):
+    """No videos.update: the schedule of a film that is already there is not edited."""
+    _env(monkeypatch)
+    ep = "libya_vs_philippines"
+    out = _longform_out(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(LONGFORM_META))
+    fake = FakeYT(titles=[(U.titled(LONGFORM_META, "v2"), "vidOLD")])
+    res = U.run(str(out), [ep], version="v2", http_fn=fake, publish_at="2030-06-01 10:00")
+    assert ep in res["skipped"] and fake.upload_body is None
+    assert "NOT changed" in res["videos"][ep]["state"]
+    assert res["publish_at"]["kst"] == "2030-06-01 10:00 KST"
+
+
+def test_the_cli_takes_publish_at_from_the_flag_or_the_environment(tmp_path, monkeypatch, capsys):
+    _env(monkeypatch)
+    ep = "libya_vs_philippines"
+    out = _longform_out(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(LONGFORM_META))
+    monkeypatch.setattr(U, "HTTP", FakeYT())
+    assert U.main(["--dir", str(out), "--episodes", ep, "--publish-at", "2030-06-01 10:00"]) == 0
+    doc = json.loads((out / "upload_results.json").read_text(encoding="utf-8"))
+    assert doc["publish_at"] == {"utc": "2030-06-01T01:00:00Z", "kst": "2030-06-01 10:00 KST"}
+
+    monkeypatch.setenv("PUBLISH_AT", "2031-01-02 10:00")
+    monkeypatch.setattr(U, "HTTP", FakeYT())
+    assert U.main(["--dir", str(out), "--episodes", ep]) == 0
+    doc = json.loads((out / "upload_results.json").read_text(encoding="utf-8"))
+    assert doc["publish_at"]["utc"] == "2031-01-02T01:00:00Z"
+
+
+def test_the_cli_exits_non_zero_and_writes_the_refusal(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    ep = "libya_vs_philippines"
+    out = _longform_out(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(LONGFORM_META))
+    monkeypatch.setattr(U, "HTTP", FakeYT())
+    assert U.main(["--dir", str(out), "--episodes", ep, "--publish-at", "2030-13-45 99:99"]) == 1
+    doc = json.loads((out / "upload_results.json").read_text(encoding="utf-8"))
+    assert "nothing uploaded" in doc["error"] and doc["publish_at"] is None

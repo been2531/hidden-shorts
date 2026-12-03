@@ -29,6 +29,11 @@ INSTALLED = REPO / ".github" / "workflows" / "longform-rerender.yml"
 # The owner installs the draft once (docs/longform-ci.md "설치"); until then, only these named
 # lines may differ.  Nothing else in the two copies is allowed to drift.
 PENDING_INSTALL = {"ci_out/*.srt", "ci_out/*.thumbnail.png"}
+# Same reason, named as structure instead of paths: the scheduled-release input and the env line
+# that hands it to the uploader.  They are popped from the draft before the two copies are
+# compared, so a real drift anywhere else still fails the test.
+PENDING_INPUT = "publish_at"
+PENDING_ENV = "PUBLISH_AT"
 
 
 def _doc(path: Path) -> dict:
@@ -136,8 +141,11 @@ def test_python_is_pinned_and_fonts_are_installed_for_the_sheets():
 
 
 def _without_pending(doc: dict) -> dict:
-    """A copy of a parsed workflow with the documented pending-install artifact lines removed."""
+    """A copy of a parsed workflow with the documented pending-install additions removed."""
     d = copy.deepcopy(doc)
+    on = d.get(True) or d.get("on") or {}
+    inputs = ((on.get("workflow_dispatch") or {}).get("inputs") or {})
+    inputs.pop(PENDING_INPUT, None)
     steps = d["jobs"]["render"]["steps"]
     up = next(s for s in steps if s.get("name") == "Upload artifacts")
     rows = [r for r in str(up["with"]["path"]).splitlines() if r.strip()]
@@ -148,6 +156,10 @@ def _without_pending(doc: dict) -> dict:
                    if s.get("name", "").startswith("Publish artifacts"))
     srows = [r for r in str(summary["with"]["path"]).splitlines() if r.strip()]
     summary["with"]["path"] = "\n".join(r for r in srows if r.strip() not in PENDING_INSTALL) + "\n"
+    # the upload step's env line is pending with the input it feeds
+    upload = next(s for s in d["jobs"]["publish_and_notify"]["steps"]
+                  if "ci_yt_private_upload.py" in str(s.get("run", "")))
+    (upload.get("env") or {}).pop(PENDING_ENV, None)
     return d
 
 
@@ -179,3 +191,32 @@ def test_the_render_artifact_list_carries_the_thumbnail_the_upload_sets():
                    if s.get("name", "").startswith("Publish artifacts"))
     kept = [r.strip() for r in str(summary["with"]["path"]).splitlines() if r.strip()]
     assert "ci_out/*.thumbnail.png" in kept, kept
+
+
+def _upload_step() -> dict:
+    return next(s for s in _draft()["jobs"]["publish_and_notify"]["steps"]
+               if "ci_yt_private_upload.py" in str(s.get("run", "")))
+
+
+def test_publish_at_is_an_optional_dispatch_input_defaulting_to_private():
+    """Empty (the default) must mean the old run: private, no schedule."""
+    inputs = (_draft().get(True) or _draft().get("on"))["workflow_dispatch"]["inputs"]
+    field = inputs["publish_at"]
+    assert field["default"] == "" and field["required"] is False
+    assert "private" in field["description"].lower()
+
+
+def test_publish_at_reaches_the_uploader_through_the_environment_not_the_shell():
+    """The dispatch input is data: it goes in env, so the shell never parses the owner's string."""
+    up = _upload_step()
+    assert up["env"]["PUBLISH_AT"] == "${{ github.event.inputs.publish_at }}"
+    assert "publish_at" not in up["run"], up["run"]
+    # the scheduling tool stays the one already tested for the private guarantees
+    assert "tools/ci_yt_private_upload.py" in up["run"]
+
+
+def test_a_schedule_is_still_dispatch_only():
+    """A pull_request run has no secrets and may not upload, so it may not schedule either."""
+    up = _upload_step()
+    assert "github.event_name == 'workflow_dispatch'" in up["if"]
+    assert "pull_request" not in up["if"]

@@ -218,20 +218,28 @@ def check_channel(access_token, expected_channel_id, *, http_fn=None, bot_name="
     return ids[0]
 
 
-def parse_publish_at(kst_str, errors):
-    """'2026-11-05T22:00' (KST, no offset) or any ISO with offset -> UTC 'YYYY-MM-DDTHH:MM:SSZ'."""
+def parse_publish_at(kst_str, errors, *, now=None, min_lead_minutes=30):
+    """'2026-11-05T22:00' (KST, no offset) or any ISO with offset -> UTC 'YYYY-MM-DDTHH:MM:SSZ'.
+
+    An empty value is (None, None): the caller sends no publishAt at all.  A naive time is read
+    as KST.  `now` (an aware datetime) and `min_lead_minutes` let a caller pin the clock in a
+    test and choose its own lead; the defaults are the real clock and the 30 minutes every
+    existing caller already had.
+    """
     if not kst_str:
         return None, None
     try:
-        t = dt.datetime.fromisoformat(kst_str.replace("Z", "+00:00"))
+        t = dt.datetime.fromisoformat(str(kst_str).strip().replace("Z", "+00:00"))
     except ValueError:
         errors.append(f"publish_at not ISO: {kst_str!r}")
         return None, None
     if t.tzinfo is None:
         t = t.replace(tzinfo=KST)
     utc = t.astimezone(dt.timezone.utc)
-    if utc < dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=30):
-        errors.append(f"publish_at {t.astimezone(KST):%Y-%m-%d %H:%M} KST is not >=30 min in the future")
+    ref = now.astimezone(dt.timezone.utc) if now else dt.datetime.now(dt.timezone.utc)
+    if utc < ref + dt.timedelta(minutes=min_lead_minutes):
+        errors.append(f"publish_at {t.astimezone(KST):%Y-%m-%d %H:%M} KST is not "
+                      f">={min_lead_minutes} min in the future")
     return utc.strftime("%Y-%m-%dT%H:%M:%SZ"), t.astimezone(KST).strftime("%Y-%m-%d %H:%M KST")
 
 

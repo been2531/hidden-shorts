@@ -3,6 +3,7 @@
 
     python3 tools/ci_yt_private_upload.py --dir ci_out --episodes "hs_f5_quiz" --version v2
     python3 tools/ci_yt_private_upload.py --dir ci_out --dry-run      # plan only, no network
+    python3 tools/ci_yt_private_upload.py --dir ci_out --publish-at "2026-12-06 10:00"   # long-form only
 
 Credentials come from env only: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN,
 EXPECTED_CHANNEL_ID. Nothing is read from disk and no credential is printed.
@@ -27,7 +28,10 @@ chosen a better one).
 
 Hard rules (the six shorts already scheduled 12/03-12/15 are untouchable):
   * hs_f1..hs_f6 (any id that starts with them) are refused here, before any network call.
-  * status.privacyStatus is always "private"; status.publishAt is never sent.
+  * status.privacyStatus is always "private".  status.publishAt is sent only when the run is
+    long-form AND --publish-at/PUBLISH_AT names a time at least 15 minutes ahead (see
+    `publish_at_plan`); with no value the request is byte for byte the private one it always
+    was.  A 9:16 shorts run is never scheduled, whatever the argument says.
   * videos.update is never called: an existing video is never edited or replaced (a caption
     track is attached with captions.insert and the still with thumbnails.set; neither edits
     the video's snippet or status).
@@ -58,6 +62,9 @@ from ytupload import core as yt  # noqa: E402
 Y = "https://www.googleapis.com/youtube/v3"
 PROTECTED_IDS = frozenset({"hs_f1", "hs_f2", "hs_f3", "hs_f4", "hs_f5", "hs_f6"})
 MAX_UPLOAD_PAGES = 10
+# A scheduled release closer than this to "now" is a typo (or a stale dispatch), not an intent:
+# it would flip the film public while the owner is still reading the Telegram message.
+MIN_PUBLISH_LEAD_MINUTES = 15
 # `<id>.<lang>.srt`; a language is `en`, `ko`, `pt-BR` - never `final`, `v2` or `forced`
 LANG_RE = re.compile(r"^[a-z]{2,3}(-[A-Za-z]{2})?$")
 CAPTION_LANG_DEFAULT = "en"
@@ -136,22 +143,51 @@ def load_meta(ep: str) -> dict:
     raise KeyError(f"no publish/*.json for episode {ep!r}")
 
 
+def publish_at_plan(raw: str, meta: dict, *, now=None, run_format=None) -> tuple[str | None, str | None]:
+    """`--publish-at` -> (UTC 'YYYY-MM-DDTHH:MM:SSZ', 'YYYY-MM-DD HH:MM KST'), or (None, None).
+
+    An empty value is the old behaviour: private, no schedule.  A value is turned down - before
+    any network call - when it is not ISO, when it is past or less than MIN_PUBLISH_LEAD_MINUTES
+    ahead (a film must not go public by surprise), or when this is not a long-form run: the 9:16
+    shorts stay private by hard rule, so scheduling is a long-form feature only.
+    """
+    raw = str(raw or "").strip()
+    if not raw:
+        return None, None
+    fmt = (os.environ.get("RUN_FORMAT", "") if run_format is None else run_format) or ""
+    if fmt.strip().lower() != "longform" and str(meta.get("format") or "").lower() != "longform":
+        raise ValueError("--publish-at is long-form only (this meta is not format=longform); "
+                         "nothing uploaded")
+    errors: list[str] = []
+    utc, kst = yt.parse_publish_at(raw, errors, now=now, min_lead_minutes=MIN_PUBLISH_LEAD_MINUTES)
+    if errors or not utc:
+        raise ValueError("; ".join(errors or ["publish_at did not parse"]) + "; nothing uploaded")
+    return utc, kst
+
+
 def titled(meta: dict, version: str) -> str:
     title = str(meta["title"]).strip()
     version = (version or "").strip()
     return f"{title} ({version})" if version else title
 
 
-def video_body(meta: dict, version: str, credits: list[str] | None = None) -> dict:
-    """videos.insert body: private, never scheduled, never public."""
-    body = yt.build_video_body(meta, None, include_publish_at=False)
+def video_body(meta: dict, version: str, credits: list[str] | None = None,
+               publish_at_utc: str | None = None) -> dict:
+    """videos.insert body: always private; publishAt only from an explicit, checked schedule.
+
+    A `publish_at_kst` sitting in the metadata never reaches the request: `include_publish_at`
+    is off, so only `publish_at_utc` (what `publish_at_plan` returned for this run) can add the
+    schedule.  With no value the body is the old private one, field for field.
+    """
+    body = yt.build_video_body(meta, publish_at_utc, include_publish_at=bool(publish_at_utc))
     body["snippet"]["title"] = titled(meta, version)
     if credits:
         body["snippet"]["description"] = with_credits(meta, credits)
     status = body["status"]
-    status.pop("publishAt", None)
+    if not publish_at_utc:
+        status.pop("publishAt", None)
     status["privacyStatus"] = "private"
-    assert status["privacyStatus"] == "private" and "publishAt" not in status
+    assert status["privacyStatus"] == "private" and ("publishAt" in status) == bool(publish_at_utc)
     return body
 
 
@@ -397,11 +433,11 @@ def _thumbnail_row(res: dict, ep: str, row: dict | None) -> None:
 
 
 def run(out: str, eps: list[str], version: str = "", upload: bool = True, dry_run: bool = False,
-        http_fn=None) -> dict:
+        http_fn=None, publish_at: str = "") -> dict:
     res = {"videos": {}, "blocked": [], "skipped": [], "error": None,
            "caption_errors": [], "caption_warnings": [],
            "thumbnail_errors": [], "thumbnail_warnings": [],
-           "dry_run": bool(dry_run), "version": version or None}
+           "publish_at": None, "dry_run": bool(dry_run), "version": version or None}
     todo = []
     for ep in eps:
         if is_protected(ep):
@@ -429,6 +465,19 @@ def run(out: str, eps: list[str], version: str = "", upload: bool = True, dry_ru
         todo.append((ep, mp4, meta))
     if not todo:
         return res
+    # The schedule is settled here, before any network call: a bad time uploads nothing at all,
+    # and every episode in the run must be long-form for a schedule to be allowed at all.
+    pub_utc = pub_kst = None
+    for _ep, _mp4, _meta in todo:
+        try:
+            pub_utc, pub_kst = publish_at_plan(publish_at, _meta)
+        except ValueError as e:
+            res["error"] = str(e)[:300]
+            print("upload error:", res["error"])
+            return res
+    if pub_utc:
+        res["publish_at"] = {"utc": pub_utc, "kst": pub_kst}
+        print(f"publishAt: {pub_utc} (= {pub_kst})")
     if not upload:
         for ep, _mp4, _meta in todo:
             state = "not uploaded (upload disabled for this run)"
@@ -443,8 +492,9 @@ def run(out: str, eps: list[str], version: str = "", upload: bool = True, dry_ru
         return res
     if dry_run:
         for ep, mp4, meta in todo:
+            plan = f"scheduled {pub_kst}" if pub_utc else "PRIVATE"
             res["videos"][ep] = {"id": None,
-                                 "state": f"dry-run: would upload {titled(meta, version)!r} PRIVATE ({mp4})"}
+                                 "state": f"dry-run: would upload {titled(meta, version)!r} {plan} ({mp4})"}
             print(res["videos"][ep]["state"])
             # which .srt would go up, and to what: the plan a human reviews before dispatching
             rows = attach_captions("", "the new video", out, ep, "", dry_run=True)
@@ -474,8 +524,11 @@ def run(out: str, eps: list[str], version: str = "", upload: bool = True, dry_ru
                 res["skipped"].append(ep)
                 vid = existing.get(title)
                 res["videos"][ep] = {"id": None,
-                                     "state": "already on the channel (same title), not uploaded again"}
-                print(f"{ep}: already on the channel as {title!r}; skipped")
+                                     "state": "already on the channel (same title), not uploaded again"
+                                     + (f" - its release schedule was NOT changed (asked: {pub_kst})"
+                                        if pub_utc else "")}
+                print(f"{ep}: already on the channel as {title!r}; skipped"
+                      + (f" (schedule not changed; asked {pub_kst})" if pub_utc else ""))
                 # the film is not uploaded twice - but a caption track it does not have yet
                 # can still be attached to the video that is already there.
                 _caption_rows(res, ep, attach_captions(token, vid, out, ep, expected, api) if vid else [])
@@ -488,16 +541,18 @@ def run(out: str, eps: list[str], version: str = "", upload: bool = True, dry_ru
                                              "state": "not touched - the video was already on the "
                                                       "channel; set this still in Studio if wanted"})
                 continue
-            body = video_body(meta, version, credits_for(out, ep))
+            body = video_body(meta, version, credits_for(out, ep), publish_at_utc=pub_utc)
             doc = yt.resumable_insert(token, mp4, body, expected_channel_id=expected,
                                       http_fn=api, bot_name="Hidden Systems CI", task=ep)
             vid = doc.get("id")
             if not vid:
                 raise RuntimeError(f"upload returned no video id for {ep}")
-            res["videos"][ep] = {"id": vid, "state": "uploaded PRIVATE",
+            res["videos"][ep] = {"id": vid,
+                                 "state": "uploaded PRIVATE" + (f", scheduled {pub_kst}" if pub_utc
+                                                                else ""),
                                  "studio": f"https://studio.youtube.com/video/{vid}/edit",
                                  "watch": f"https://youtu.be/{vid}"}
-            print(f"{ep}: uploaded PRIVATE {vid}")
+            print(f"{ep}: uploaded PRIVATE {vid}" + (f" (publishes {pub_kst})" if pub_utc else ""))
             _caption_rows(res, ep, attach_captions(token, vid, out, ep, expected, api))
             _thumbnail_row(res, ep, set_still(token, vid, out, ep, expected, api))
     except Exception as ex:  # report once; never retry through another route
@@ -514,13 +569,17 @@ def main(argv=None) -> int:
                     help="space separated episode ids (default: EPISODES env)")
     ap.add_argument("--version", default=os.environ.get("TITLE_VERSION") or "",
                     help="version tag appended to the title, e.g. v2")
+    ap.add_argument("--publish-at", default=os.environ.get("PUBLISH_AT") or "",
+                    help="long-form only: public release time, KST 'YYYY-MM-DD HH:MM' or ISO-8601 "
+                         "with an offset, at least 15 min ahead (empty = stays private)")
     ap.add_argument("--no-upload", action="store_true", help="record the plan, upload nothing")
     ap.add_argument("--dry-run", action="store_true", help="plan only; no network call")
     args = ap.parse_args(argv)
     eps = args.episodes.split()
     if not eps:
         eps = sorted({p.name[: -len(C.SIDECAR_SUFFIX)] for p in Path(args.dir).glob(f"*{C.SIDECAR_SUFFIX}")})
-    res = run(args.dir, eps, args.version, upload=not args.no_upload, dry_run=args.dry_run)
+    res = run(args.dir, eps, args.version, upload=not args.no_upload, dry_run=args.dry_run,
+              publish_at=args.publish_at)
     path = Path(args.dir) / "upload_results.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
