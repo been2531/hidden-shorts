@@ -31,7 +31,7 @@ class FakeYT:
     """channels.list / playlistItems.list / resumable insert / captions.list+insert, recorded."""
 
     def __init__(self, channel=CHANNEL, titles=(), upload_id="vidNEW", captions=None,
-                 caption_status=200):
+                 caption_status=200, caption_error=None):
         self.channel, self.titles, self.upload_id = channel, list(titles), upload_id
         self.calls = []
         self.upload_body = None
@@ -42,6 +42,7 @@ class FakeYT:
             self.videos[name] = vid
         self.captions = dict(captions or {})      # video_id -> [language, ...]
         self.caption_status = caption_status
+        self.caption_error = caption_error        # body returned when caption_status != 200
         self.caption_posts = []                   # (url, params, raw bytes)
 
     def __call__(self, method, url, params=None, body=None, headers=None, raw=None, timeout=60):
@@ -64,8 +65,9 @@ class FakeYT:
         if "/upload/youtube/v3/captions" in url:
             self.caption_posts.append((url, params, raw))
             if self.caption_status != 200:
-                return self.caption_status, {}, {"error": {"errors": [{"reason": "insufficientPermissions"}],
-                                                          "message": "insufficientPermissions"}}
+                return self.caption_status, {}, (self.caption_error or
+                                                 {"error": {"errors": [{"reason": "insufficientPermissions"}],
+                                                            "message": "insufficientPermissions"}})
             return 200, {}, {"id": f"cap{len(self.caption_posts)}"}
         if url.endswith("/captions"):
             if self.caption_status != 200:
@@ -344,8 +346,8 @@ def test_no_srt_means_no_caption_call(tmp_path, monkeypatch):
     assert fake.caption_posts == []
 
 
-def test_a_caption_error_is_recorded_and_the_film_stays_uploaded(tmp_path, monkeypatch):
-    """The refresh token can lack youtube.force-ssl: the film is fine, the track is not."""
+def test_a_403_scope_shortage_is_a_warning_and_the_run_stays_green(tmp_path, monkeypatch):
+    """The refresh token can lack youtube.force-ssl: the film is fine, the track is skipped."""
     _env(monkeypatch)
     ep = "hs_x_demo"
     out = _with_srt(tmp_path, ep)
@@ -353,14 +355,62 @@ def test_a_caption_error_is_recorded_and_the_film_stays_uploaded(tmp_path, monke
     fake = FakeYT(caption_status=403)
     monkeypatch.setattr(U, "HTTP", fake)
     res = U.run(str(out), [ep], version="v2", http_fn=fake)
+    # the film went up private and is untouched by the caption failure
     assert res["videos"][ep]["id"] == "vidNEW"
-    state = res["videos"][ep]["captions"][0]["state"]
-    assert state.startswith("ERROR 403") and "insufficientPermissions" in state
-    assert res["caption_errors"] and ep in res["caption_errors"][0]
-    # the run is not green: the missing track is reported through the exit code too
-    assert U.main(["--dir", str(out), "--episodes", ep, "--version", "v2"]) == 1
+    assert res["videos"][ep]["state"] == "uploaded PRIVATE"
+    # not an error: a warning, kept with its raw 403 for the log
+    assert res["caption_errors"] == []
+    assert len(res["caption_warnings"]) == 1 and ep in res["caption_warnings"][0]
+    assert "insufficientPermissions" in res["caption_warnings"][0]
+    cap = res["videos"][ep]["captions"][0]
+    assert cap["warning"] is True and cap["state"].startswith("skipped")
+    assert cap["error"].startswith("ERROR 403")
+    # exit 0: a caption-scope shortage never turns the upload job red
+    assert U.main(["--dir", str(out), "--episodes", ep, "--version", "v2"]) == 0
     doc = json.loads((out / "upload_results.json").read_text(encoding="utf-8"))
-    assert doc["videos"][ep]["captions"][0]["state"].startswith("ERROR")
+    assert doc["caption_errors"] == [] and doc["caption_warnings"]
+    assert doc["videos"][ep]["captions"][0]["warning"] is True
+
+
+@pytest.mark.parametrize("state", [
+    'ERROR 403 {"error": {"errors": [{"reason": "insufficientPermissions"}], '
+    '"message": "insufficientPermissions"}}',
+    'ERROR 403 {"error": {"code": 403, "errors": [{"reason": "insufficientPermissions", '
+    '"message": "Request had insufficient authentication scopes."}]}}',
+    "ERROR 403 ACCESS_TOKEN_SCOPE_INSUFFICIENT",
+    "ERROR 401 insufficient authentication scopes",
+])
+def test_a_missing_scope_is_recognised_in_every_403_wording(state):
+    assert U.caption_scope_error(state) is True
+
+
+@pytest.mark.parametrize("state", [
+    "ERROR 403 quota dailyLimitExceeded",
+    "ERROR 500 Backend Error",
+    'ERROR 400 {"error": {"message": "The video does not exist"}}',
+    "ERROR 403 forbidden (captions.insert is disabled for this channel)",
+    "uploaded (en)",
+    "already on the video (en)",
+    "skipped - the token lacks the youtube.force-ssl scope, add the track in Studio",
+])
+def test_any_other_caption_result_is_not_a_scope_warning(state):
+    assert U.caption_scope_error(state) is False
+
+
+def test_a_real_caption_error_still_fails_the_run(tmp_path, monkeypatch):
+    """Only the scope shortage is non-fatal; a 500 on captions.insert is a real error."""
+    _env(monkeypatch)
+    ep = "hs_x_demo"
+    out = _with_srt(tmp_path, ep)
+    monkeypatch.setattr(U, "load_meta", lambda e: dict(META))
+    fake = FakeYT(caption_status=500, caption_error={"error": {"message": "Backend Error"}})
+    monkeypatch.setattr(U, "HTTP", fake)
+    res = U.run(str(out), [ep], version="v2", http_fn=fake)
+    assert res["videos"][ep]["id"] == "vidNEW"
+    assert res["caption_warnings"] == []
+    assert res["caption_errors"] and ep in res["caption_errors"][0]
+    assert res["videos"][ep]["captions"][0]["state"].startswith("ERROR 500")
+    assert U.main(["--dir", str(out), "--episodes", ep, "--version", "v2"]) == 1
 
 
 def test_protected_ids_never_reach_the_caption_endpoint(tmp_path, monkeypatch):
