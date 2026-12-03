@@ -227,3 +227,26 @@ def test_caption_and_thumbnail_warnings_are_both_named_in_the_head(tmp_path):
         "thumbnail_errors": [], "thumbnail_warnings": ["hs_f1: cannot set custom thumbnails"]})
     text, ok = N.build_text(str(out), ["hs_f1"], env={"JOB_STATUS": "success"})
     assert ok is True and "done (caption warning & thumbnail warning)" in text
+
+
+def test_a_scheduled_release_is_reported_as_publishing_itself(tmp_path):
+    """With publishAt set the owner does not have to make it public: say when it happens."""
+    out = _out(tmp_path, upload={
+        "videos": {"hs_f1": {"id": "vid1", "state": "uploaded PRIVATE, scheduled 2026-12-06 10:00 KST"}},
+        "blocked": [], "skipped": [], "error": None, "caption_errors": [], "caption_warnings": [],
+        "thumbnail_errors": [], "thumbnail_warnings": [],
+        "publish_at": {"utc": "2026-12-06T01:00:00Z", "kst": "2026-12-06 10:00 KST"}})
+    text, ok = N.build_text(str(out), ["hs_f1"], env={"JOB_STATUS": "success"})
+    assert ok is True
+    assert "uploaded PRIVATE, scheduled 2026-12-06 10:00 KST" in text
+    assert "next: it publishes itself at 2026-12-06 10:00 KST" in text
+    assert "make it public yourself" not in text
+
+
+def test_a_private_upload_still_asks_the_owner_to_publish_it(tmp_path):
+    out = _out(tmp_path, upload={"videos": {"hs_f1": {"id": "vid1", "state": "uploaded PRIVATE"}},
+                                 "blocked": [], "skipped": [], "error": None, "caption_errors": [],
+                                 "caption_warnings": [], "thumbnail_errors": [], "thumbnail_warnings": [],
+                                 "publish_at": None})
+    text, _ = N.build_text(str(out), ["hs_f1"], env={"JOB_STATUS": "success"})
+    assert "make it public yourself" in text

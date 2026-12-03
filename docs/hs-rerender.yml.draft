@@ -17,8 +17,8 @@
 #
 # Hard guarantees kept by tools/ci_yt_private_upload.py (tested in tests/test_ci_yt_private_upload.py):
 #   hs_f1..hs_f6 are refused before any network call, privacyStatus is always private,
-#   publishAt is never sent, videos.update is never called, and a title already on the channel
-#   (version tag included) is skipped.
+#   publishAt is never sent for a short (scheduling is long-form only), videos.update is never
+#   called, and a title already on the channel (version tag included) is skipped.
 
 name: hs-rerender
 

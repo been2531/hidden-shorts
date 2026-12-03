@@ -2,6 +2,7 @@
 
   python3 tests/test_ytupload.py
 """
+import datetime as dt
 import io
 import json
 import os
@@ -9,6 +10,8 @@ import sys
 import tempfile
 from pathlib import Path
 from unittest import mock
+
+import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
@@ -47,15 +50,20 @@ def _hs016():
     return json.loads(HS016.read_text(encoding="utf-8"))
 
 
-def _pub(m):
+def _pub(m, now=None):
     errors = []
-    pub, kst = parse_publish_at(m.get("publish_at_kst"), errors)
+    pub, kst = parse_publish_at(m.get("publish_at_kst"), errors, now=now)
     return pub, kst, errors
+
+
+# hs_016's own publish time is 2026-11-13 22:00 KST.  Pin the clock a few days before it, or the
+# "get a token, then parse" test turns red by itself once that date passes.
+BEFORE_HS016 = dt.datetime(2026, 11, 10, 0, 0, tzinfo=dt.timezone.utc)
 
 
 def test_build_body_matches_old_hs016():
     m = _hs016()
-    pub, _, errors = _pub(m)
+    pub, _, errors = _pub(m, now=BEFORE_HS016)
     assert not errors and pub == "2026-11-13T13:00:00Z"
     old = old_build_body(m, pub)
     assert hidden.build_body(m, pub) == old
@@ -235,18 +243,24 @@ def test_channel_guard_helper_and_quota(monkeypatch):
         td.cleanup()
 
 
-def test_cli_dry_run_body_matches_old():
+def test_cli_dry_run_body_matches_old(tmp_path):
     """RZ_LEGACY_UPLOAD=1 --dry-run of hs_016: request body identical, no insert/update."""
     import subprocess
-    m = _hs016()
-    pub, _, errors = _pub(m)
+    if not (os.path.exists(HIDDEN_TOKEN) and os.path.exists(HIDDEN_CLIENT)):
+        pytest.skip("Hidden token not present: the dry run refreshes it, so this is box-only")
+    # hs_016's published date has passed; the same metadata with a future release time keeps this
+    # test about the request body instead of about today's clock
+    m = {**_hs016(), "publish_at_kst": "2099-01-01T22:00"}
+    meta_path = tmp_path / "hs_016_future.json"
+    meta_path.write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
+    pub, _, errors = _pub(m, now=BEFORE_HS016)
     assert not errors
     old = old_build_body(m, pub)
     env = os.environ.copy()
     env["RZ_LEGACY_UPLOAD"] = "1"
     # never inherit a confirm flag
     proc = subprocess.run(
-        [sys.executable, str(REPO / "tools" / "youtube_upload.py"), str(HS016), "--dry-run"],
+        [sys.executable, str(REPO / "tools" / "youtube_upload.py"), str(meta_path), "--dry-run"],
         cwd=str(REPO), env=env, capture_output=True, text=True,
     )
     out = proc.stdout + proc.stderr
@@ -468,8 +482,13 @@ def run():
     failed = 0
     for fn in tests:
         try:
-            fn()
+            if "tmp_path" in fn.__code__.co_varnames[:fn.__code__.co_argcount]:
+                fn(Path(tempfile.mkdtemp()))
+            else:
+                fn()
             print("OK", fn.__name__)
+        except pytest.skip.Exception as e:        # box-only: reported, not a failure
+            print("SKIP", fn.__name__, e)
         except Exception as e:
             failed += 1
             print("FAIL", fn.__name__, type(e).__name__, e)

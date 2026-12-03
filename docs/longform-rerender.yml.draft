@@ -8,12 +8,16 @@
 # What it does, in one run:
 #   plates -> render (audio inside) -> QC gates -> 16:9 cut sheet -> artifacts
 #   and, only when `upload` is true on a manual dispatch, a PRIVATE YouTube upload + one Telegram
-#   message.  There is one validation pass and no retry loop.
+#   message.  With `publish_at` set, that upload also carries status.publishAt (the public release
+#   time), so the film goes public on its own; empty means it stays private as before.
+#   There is one validation pass and no retry loop.
 #
 # Guarantees kept by tools/ci_yt_private_upload.py (tested in tests/test_ci_yt_private_upload.py):
 #   hs_f1..hs_f6 are refused before any network call, a long-form episode may not take an hs_f*
-#   id, privacyStatus is always private, publishAt is never sent, videos.update is never called,
-#   and a title already on the channel (version tag included) is skipped.
+#   id, privacyStatus is always private, publishAt is sent only for a long-form run whose
+#   publish_at is at least 15 minutes ahead (a past or missing time uploads nothing),
+#   videos.update is never called, and a title already on the channel (version tag included) is
+#   skipped (its schedule is never edited).
 #   Captions: ci_out/<id>.<lang>.srt (engine/ci_run.py writes the English track from the
 #   narration clock) is attached with captions.insert - to the video just uploaded, or to the
 #   video found by title on a re-run.  captions.insert needs the `youtube.force-ssl` scope on
@@ -45,6 +49,10 @@ on:
         default: false
       version:
         description: 'Version tag appended to the YouTube title, e.g. v3 (empty = none)'
+        default: ''
+        required: false
+      publish_at:
+        description: 'Public release time (long-form, upload only): KST "2026-12-06 10:00" or ISO-8601 with an offset; at least 15 min ahead; empty = stays private'
         default: ''
         required: false
       force_plates:
@@ -275,6 +283,8 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           TITLE_VERSION: ${{ github.event.inputs.version }}
+          # read by the tool from the environment, never pasted into the shell command line
+          PUBLISH_AT: ${{ github.event.inputs.publish_at }}
         run: python3 tools/ci_yt_private_upload.py --dir "$OUT_DIR" --episodes "$EPISODES"
       - name: Publish artifacts (sheet + upload results)
         if: always()

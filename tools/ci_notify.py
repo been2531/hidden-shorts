@@ -87,9 +87,15 @@ def build_text(out: str, eps: list[str], env=os.environ) -> tuple[str, bool]:
               if ok and up.get(k)]
     if misses:
         head += " (" + " & ".join(f"{w} warning" for w in misses) + ")"
-    nxt = ("next: check the private video in Studio and make it public yourself" if ok and up.get("videos")
-           else "next: review the mp4s from the run artifacts" if ok
-           else "next: check the failing items in the run and fix them")
+    if up.get("publish_at") and ok and up.get("videos"):
+        nxt = ("next: it publishes itself at " + str((up.get("publish_at") or {}).get("kst"))
+               + " - check the scheduled video in Studio")
+    elif ok and up.get("videos"):
+        nxt = "next: check the private video in Studio and make it public yourself"
+    elif ok:
+        nxt = "next: review the mp4s from the run artifacts"
+    else:
+        nxt = "next: check the failing items in the run and fix them"
     extra = []
     if up.get("error"):
         extra.append(f"upload problem: {up['error']}")

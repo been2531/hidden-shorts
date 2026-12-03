@@ -127,7 +127,7 @@ cd longform && python -m engine.thumbnail --plans episodes --out-dir ../ci_out/t
 
 `docs/longform-rerender.yml.draft` (설치는 소유자 1클릭, 아래 참고):
 
-* `workflow_dispatch`: `spec`, `upload`(기본 false), `version`, `force_plates`
+* `workflow_dispatch`: `spec`, `upload`(기본 false), `version`, `force_plates`, `publish_at`(기본 `''`, 예약 게시)
 * `pull_request`: `longform/**`, `tools/ci_*.py`, `ytupload/**`, `publish/**` 변경 시 1편 렌더+QC+시트+텔레그램
 * 포크 PR은 plan 단계에서 제외, 업로드는 dispatch에서만, 시크릿은 publish 잡에만
 * 판 캐시(`longform/cache/{plates,sat,roads,locked,stock}`)를 해시 키로 복원 — 같은 스펙 2회차는
@@ -145,6 +145,40 @@ git add .github/workflows/longform-rerender.yml && git commit -m "ci: install lo
 
 설치 후 `tests/test_longform_rerender_workflow.py::test_installed_copy_matches_the_draft`가 두 사본의
 일치를 계속 지킨다.
+
+## 예약 게시 (`publish_at`)
+
+업로드는 지금까지 **항상 private**였고, 공개는 오너가 스튜디오에서 손으로 했다. 롱폼은 이제 디스패치
+입력 하나로 공개 시각을 예약할 수 있다 — 영상은 private 상태로 올라가고 유튜브가 그 시각에 스스로
+공개한다(`status.publishAt`).
+
+* **입력**: `workflow_dispatch`의 `publish_at` (기본 `''`). KST `"2026-12-06 10:00"` 또는 오프셋이
+  있는 ISO-8601(`2026-12-06T10:00:00+09:00`, `2026-12-06T01:00:00Z`). 비어 있으면 예전과 **똑같다**:
+  `privacyStatus="private"`, `publishAt` 없음(요청 본문 필드 하나도 달라지지 않는다).
+* **전달**: 워크플로가 입력을 `env: PUBLISH_AT`로 넘기고 `tools/ci_yt_private_upload.py`가 환경변수로
+  읽는다. 셸 명령줄에 문자열을 붙이지 않는다(따옴표·공백·`$(...)`가 셸에 닿지 않게).
+* **KST → UTC**: `publishAt`은 항상 `YYYY-MM-DDTHH:MM:SSZ`(UTC). 변환은 `ytupload.core.parse_publish_at`
+  하나만 쓴다(오프셋 없는 값은 KST로 읽는다).
+* **차단(업로드 0건)**: 아래 경우는 네트워크에 닿기 전에 오류로 끝난다 — 영상은 올라가지 않는다.
+  * 과거 시각, 또는 **지금 + 15분 이내** (`MIN_PUBLISH_LEAD_MINUTES`). 15분은 경계값으로 허용.
+  * ISO로 읽히지 않는 문자열.
+  * **롱폼이 아닌 런**: 9:16 쇼츠는 하드 규칙대로 예약하지 않는다(`meta.format == longform` 또는
+    `RUN_FORMAT=longform`일 때만 허용).
+* **이미 채널에 있는 영상**(같은 제목으로 재실행): 업로드도, `videos.update`도 하지 않는다 — 그 영상의
+  예약 시각은 **바뀌지 않는다**. 결과에 `its release schedule was NOT changed`로 남는다.
+* **기록**: `upload_results.json`에 `publish_at: {utc, kst}`, 영상 state는
+  `uploaded PRIVATE, scheduled 2026-12-06 10:00 KST`. 텔레그램은 그 시각을 그대로 한 줄로 보여준다
+  (`next: it publishes itself at ...`).
+
+```
+gh workflow run longform-rerender -f spec=episodes/libya_vs_philippines.json \
+  -F upload=true -f publish_at="2026-12-06 10:00"
+python3 tools/ci_yt_private_upload.py --dir ci_out --publish-at "2026-12-06 10:00" --dry-run
+```
+
+> `publish_at`을 실제로 쓰려면 워크플로에 입력이 있어야 한다 — 위 「설치」대로
+> `docs/longform-rerender.yml.draft`를 한 번 복사해야 반영된다(툴·테스트는 이미 들어가 있으므로,
+> 워크플로를 아직 안 복사했다면 dispatch 화면에 이 입력이 보이지 않는다).
 
 ## 아직 확인하지 못한 것
 
