@@ -187,9 +187,30 @@ def test_a_caption_failure_is_in_the_notify_message(tmp_path):
     (tmp_path / "upload_results.json").write_text(json.dumps({
         "videos": {EP: {"id": "vid1", "state": "uploaded PRIVATE",
                         "captions": [{"lang": "en", "file": f"{EP}.en.srt",
-                                       "state": "ERROR 403 insufficientPermissions"}]}},
+                                       "state": "ERROR 500 Backend Error"}]}},
         "blocked": [], "skipped": [], "error": None,
-        "caption_errors": [f"{EP} en: ERROR 403 insufficientPermissions"]}), encoding="utf-8")
+        "caption_errors": [f"{EP} en: ERROR 500 Backend Error"]}), encoding="utf-8")
     text, _ok = N.build_text(str(tmp_path), [EP], env={"JOB_STATUS": "success"})
     assert "caption problem:" in text and "force-ssl" not in text
+    assert "Backend Error" in text
+
+
+def test_a_caption_scope_shortage_is_a_warning_in_the_notify_message(tmp_path):
+    """The run is green; the missing track is one readable warning line, not a failure."""
+    import ci_notify as N
+    _sidecar(tmp_path)
+    (tmp_path / "upload_results.json").write_text(json.dumps({
+        "videos": {EP: {"id": "vid1", "state": "uploaded PRIVATE",
+                        "captions": [{"lang": "en", "file": f"{EP}.en.srt", "warning": True,
+                                       "error": "ERROR 403 insufficientPermissions",
+                                       "state": "skipped - the token lacks the youtube.force-ssl "
+                                                "scope, add the track in Studio (ERROR 403)"}]}},
+        "blocked": [], "skipped": [], "error": None, "caption_errors": [],
+        "caption_warnings": [f"{EP} en: ERROR 403 insufficientPermissions"]}), encoding="utf-8")
+    text, ok = N.build_text(str(tmp_path), [EP], env={"JOB_STATUS": "success"})
+    assert ok is True
+    assert "done (caption warning)" in text   # green run, flagged
+    assert "caption warning (not fatal):" in text
     assert "insufficientPermissions" in text
+    assert "caption problem:" not in text
+    assert "caption en: skipped -" in text

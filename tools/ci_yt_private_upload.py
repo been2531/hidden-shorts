@@ -10,8 +10,11 @@ EXPECTED_CHANNEL_ID. Nothing is read from disk and no credential is printed.
 Captions: engine/ci_run.py writes `ci_out/<id>.en.srt` (the narration clock the film was cut
 to), and this tool attaches every `ci_out/<id>.<lang>.srt` to the video it just uploaded -
 or to the video it found by title when the re-run skipped the upload. captions.insert needs
-the `youtube.force-ssl` scope on the refresh token; without it the track is recorded as an
-error in upload_results.json and the film itself is untouched.
+the `youtube.force-ssl` scope on the refresh token. When that scope is the only thing
+missing YouTube answers 403 (insufficientPermissions / insufficient authentication scopes):
+the track is then recorded as a warning in upload_results.json (`caption_warnings`) and the
+run stays green, because the film itself is already uploaded and private. A caption error
+that is anything else is still a real error and still fails the run.
 
 Hard rules (the six shorts already scheduled 12/03-12/15 are untouchable):
   * hs_f1..hs_f6 (any id that starts with them) are refused here, before any network call.
@@ -20,9 +23,10 @@ Hard rules (the six shorts already scheduled 12/03-12/15 are untouchable):
     track is attached with captions.insert, which edits no video metadata).
   * a title that already exists on the channel's uploads playlist (version tag included) is
     skipped, so a re-run cannot upload the same short twice.
-Writes OUT_DIR/upload_results.json for tools/ci_notify.py. Exit 0 when nothing went wrong,
-1 when the upload (or a caption track) reported an error (the notify step runs with
-`if: always()` either way).
+Writes OUT_DIR/upload_results.json for tools/ci_notify.py. Exit 0 when nothing went wrong
+(a caption track skipped for a missing OAuth scope is a warning, not a failure), 1 when the
+upload or a caption track reported a real error (the notify step runs with `if: always()`
+either way).
 """
 from __future__ import annotations
 
@@ -47,7 +51,34 @@ MAX_UPLOAD_PAGES = 10
 # `<id>.<lang>.srt`; a language is `en`, `ko`, `pt-BR` - never `final`, `v2` or `forced`
 LANG_RE = re.compile(r"^[a-z]{2,3}(-[A-Za-z]{2})?$")
 CAPTION_LANG_DEFAULT = "en"
+# The refresh token can lack `youtube.force-ssl`; captions.insert then answers 403 with one
+# of these reasons. The film is uploaded and private either way, so this is a warning for the
+# owner (add the track in Studio), never a failed run. Any other caption error still fails.
+SCOPE_ERROR_RE = re.compile(
+    r"insufficientPermissions|insufficient authentication scopes|ACCESS_TOKEN_SCOPE_INSUFFICIENT",
+    re.IGNORECASE,
+)
 HTTP = yt.http          # tests replace this
+
+
+def caption_scope_error(state) -> bool:
+    """True when a caption result failed only because the token is missing a scope (403)."""
+    s = str(state or "")
+    return s.startswith("ERROR") and bool(SCOPE_ERROR_RE.search(s))
+
+
+def caption_scope_reason(state) -> str:
+    """'ERROR 403 {…insufficientPermissions…}' -> '403 insufficientPermissions' (short, logable)."""
+    s = str(state or "")
+    low = s.lower()
+    if "insufficient authentication scopes" in low:
+        why = "insufficient authentication scopes"
+    elif "access_token_scope_insufficient" in low:
+        why = "ACCESS_TOKEN_SCOPE_INSUFFICIENT"
+    else:
+        why = "insufficientPermissions"
+    m = re.match(r"ERROR\s+(\d{3})", s)
+    return f"{m.group(1) if m else '403'} {why}"
 
 
 def base_id(ep: str) -> str:
@@ -236,8 +267,18 @@ def attach_captions(token: str, video_id: str, out: str, ep: str, expected: str,
         except Exception as ex:  # noqa: BLE001 - a caption must never lose the film's record
             got = f"ERROR {type(ex).__name__}: {str(ex)[:180]}"
         if str(got).startswith("ERROR"):
-            row["state"] = str(got)
-            print(f"{ep}: caption {lang} FAILED on {video_id}: {got}")
+            row["error"] = str(got)
+            if caption_scope_error(got):
+                # non-fatal: the film is already uploaded; only the track is missing
+                reason = caption_scope_reason(got)
+                row["warning"] = True
+                row["state"] = (f"skipped - the token lacks the youtube.force-ssl scope ({reason}); "
+                                "add the track in Studio")
+                print(f"::warning::{ep}: caption {lang} skipped on {video_id} - token scope "
+                      f"({reason}); the private film is uploaded")
+            else:
+                row["state"] = str(got)
+                print(f"{ep}: caption {lang} FAILED on {video_id}: {got}")
         else:
             row["id"], row["state"] = got, f"uploaded ({lang})"
             print(f"{ep}: caption {lang} uploaded to {video_id} ({got})")
@@ -246,19 +287,29 @@ def attach_captions(token: str, video_id: str, out: str, ep: str, expected: str,
 
 
 def _caption_rows(res: dict, ep: str, rows: list[dict]) -> None:
-    """Keep the caption result with the episode, and collect the failures for the exit code."""
+    """Keep the caption result with the episode; only real failures reach the exit code.
+
+    A missing `youtube.force-ssl` scope (403 insufficientPermissions) is a warning: the film
+    is uploaded and private, the track is the only thing missing, so the run stays green.
+    """
     if not rows:
         return
     res["videos"].setdefault(ep, {})["captions"] = rows
     for r in rows:
-        if str(r.get("state", "")).startswith("ERROR"):
-            res["caption_errors"].append(f"{ep} {r['lang']}: {r['state']}")
+        state = str(r.get("state", ""))
+        if r.get("warning") or caption_scope_error(r.get("error")):
+            # short and actionable in the Telegram message; the raw 403 stays in row['error']
+            why = caption_scope_reason(r.get("error") or state)
+            res["caption_warnings"].append(f"{ep} {r['lang']}: {why} - caption skipped, film uploaded")
+        elif state.startswith("ERROR"):
+            res["caption_errors"].append(f"{ep} {r['lang']}: {state}")
 
 
 def run(out: str, eps: list[str], version: str = "", upload: bool = True, dry_run: bool = False,
         http_fn=None) -> dict:
     res = {"videos": {}, "blocked": [], "skipped": [], "error": None,
-           "caption_errors": [], "dry_run": bool(dry_run), "version": version or None}
+           "caption_errors": [], "caption_warnings": [],
+           "dry_run": bool(dry_run), "version": version or None}
     todo = []
     for ep in eps:
         if is_protected(ep):
