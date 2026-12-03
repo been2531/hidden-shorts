@@ -1,22 +1,8 @@
 {
- "voice": {
-  "engine": "edge-tts",
-  "voice": "en-US-AndrewNeural",
-  "rate": "-4%",
-  "pitch": "+0Hz",
-  "timeout": 45,
-  "cache_dir": "/workspace/work/geo_data_card/v3/split/longform/build/ae_cache_lf",
-  "chain": [
-   "edge",
-   "cache",
-   "local"
-  ]
- },
  "takes": [
   {
    "id": "v1",
    "text": "In nineteen sixty, these two countries earned the same money: two hundred and sixty-nine dollars a person.",
-   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v1.trim.wav",
    "dur": 5.6648,
    "words": [
     {
@@ -135,7 +121,6 @@
   {
    "id": "v2",
    "text": "Sixty years later, one of them is one point six times richer. And it is not the one with the rain.",
-   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v2.trim.wav",
    "dur": 5.4881,
    "words": [
     {
@@ -278,7 +263,6 @@
   {
    "id": "v3",
    "text": "Libya is the Sahara with a coastline attached: sand and heat, all the way to the sea.",
-   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v3.trim.wav",
    "dur": 4.9991,
    "words": [
     {
@@ -397,7 +381,6 @@
   {
    "id": "v3b",
    "text": "Almost everyone lives on that coast. Inland there is almost nothing to live on.",
-   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v3b.trim.wav",
    "dur": 4.3787,
    "words": [
     {
@@ -498,7 +481,6 @@
   {
    "id": "v4",
    "text": "The Philippines is seven thousand six hundred and forty-one islands, with fresh water on almost every one.",
-   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v4.trim.wav",
    "dur": 5.8729,
    "words": [
     {
@@ -617,7 +599,6 @@
   {
    "id": "v5",
    "text": "Libya gets 56 millimetres of rain a year. The Philippines gets 2,348.",
-   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v5.trim.wav",
    "dur": 6.1586,
    "words": [
     {
@@ -706,7 +687,6 @@
   {
    "id": "v6",
    "text": "That is not a difference of degree. That is a different planet.",
-   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v6.trim.wav",
    "dur": 3.1116,
    "words": [
     {
@@ -795,7 +775,6 @@
   {
    "id": "v7",
    "text": "In nineteen fifty-nine, Libya found oil. And rent replaced work.",
-   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v7.trim.wav",
    "dur": 4.0447,
    "words": [
     {
@@ -872,7 +851,6 @@
   {
    "id": "v7b",
    "text": "Nothing had to be built for it. The money arrived by pipeline.",
-   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v7b.trim.wav",
    "dur": 3.6528,
    "words": [
     {
@@ -961,7 +939,6 @@
   {
    "id": "v8",
    "text": "By nineteen eighty, Libya earned 15.6× what the Philippines did: 11,960 dollars a person.",
-   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v8.trim.wav",
    "dur": 7.5365,
    "words": [
     {
@@ -1074,7 +1051,6 @@
   {
    "id": "v9",
    "text": "In twenty eleven, the state that handed out that rent was fought over. And it broke.",
-   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v9.trim.wav",
    "dur": 4.5364,
    "words": [
     {
@@ -1187,7 +1163,6 @@
   {
    "id": "v10",
    "text": "Here is the whole story in one line. Both start at the same point.",
-   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v10.trim.wav",
    "dur": 3.4696,
    "words": [
     {
@@ -1288,7 +1263,6 @@
   {
    "id": "v11",
    "text": "The oil line leaves the ground, peaks, and falls for forty years.",
-   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v11.trim.wav",
    "dur": 3.8382,
    "words": [
     {
@@ -1377,7 +1351,6 @@
   {
    "id": "v12",
    "text": "The other line climbs slowly, and never stops. By 2024, the gap is 1.6×.",
-   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v12.trim.wav",
    "dur": 6.4031,
    "words": [
     {
@@ -1490,7 +1463,6 @@
   {
    "id": "v13",
    "text": "Geography set the starting line. Oil set the gap.",
-   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v13.trim.wav",
    "dur": 3.1701,
    "words": [
     {
@@ -1561,7 +1533,6 @@
   {
    "id": "v14",
    "text": "And the state built to share the oil is what closed it again.",
-   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v14.trim.wav",
    "dur": 2.7983,
    "words": [
     {
@@ -1656,7 +1627,6 @@
   {
    "id": "v15",
    "text": "Same start. Different ground.",
-   "wav": "/workspace/work/geo_data_card/v3/split/longform/build/ae_take_lf/v15.trim.wav",
    "dur": 1.8789,
    "words": [
     {

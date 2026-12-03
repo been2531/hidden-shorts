@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Static checks for docs/longform-rerender.yml.draft (and the installed copy when present).
+
+The draft is the pipeline; these tests keep the safety properties the request fixed:
+
+  * it may not run for a fork PR (no secrets, no upload) and may not use pull_request_target
+  * upload is reachable only from workflow_dispatch, never from pull_request
+  * the five secrets appear only in the publish job
+  * it never redefines a gate threshold (qc_longform owns them)
+  * it warms plates before the engine tests, and caches the plate cache
+  * it carries no box-only path
+  * the two copies (docs/ and .github/workflows/) stay identical when both exist
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+yaml = pytest.importorskip("yaml")
+
+REPO = Path(__file__).resolve().parents[1]
+DRAFT = REPO / "docs" / "longform-rerender.yml.draft"
+INSTALLED = REPO / ".github" / "workflows" / "longform-rerender.yml"
+
+
+def _doc(path: Path) -> dict:
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def _draft() -> dict:
+    assert DRAFT.is_file(), "docs/longform-rerender.yml.draft must exist"
+    return _doc(DRAFT)
+
+
+def _text() -> str:
+    return DRAFT.read_text(encoding="utf-8")
+
+
+def test_is_a_separate_workflow_and_never_touches_hs_rerender():
+    d = _draft()
+    assert d["name"] == "longform-rerender"
+    assert d["permissions"] == {"contents": "read"}
+    text = _text()
+    assert "hs-rerender.yml" not in [p for p in text.split() if p.endswith(".yml")]
+
+
+def test_triggers_are_dispatch_and_pull_request_only():
+    d = _draft()
+    on = d.get(True) or d.get("on")
+    assert set(on) == {"workflow_dispatch", "pull_request"}
+    inputs = on["workflow_dispatch"]["inputs"]
+    assert inputs["upload"]["type"] == "boolean" and inputs["upload"]["default"] is False
+    assert inputs["spec"]["default"].startswith("episodes/")
+    paths = on["pull_request"]["paths"]
+    assert "longform/**" in paths and "tools/ci_*.py" in paths and "ytupload/**" in paths
+
+
+def test_no_pull_request_target_anywhere():
+    assert "pull_request_target" not in _text()
+
+
+def test_fork_prs_are_excluded_by_the_plan_and_publish_guards():
+    d = _draft()
+    plan = d["jobs"]["plan"]
+    assert "github.event.pull_request.head.repo.full_name == github.repository" in plan["if"]
+    pub = d["jobs"]["publish_and_notify"]
+    assert "always()" in pub["if"]
+    assert "head.repo.full_name == github.repository" in pub["if"]
+
+
+def test_upload_is_dispatch_only_and_never_on_a_pull_request():
+    d = _draft()
+    steps = d["jobs"]["publish_and_notify"]["steps"]
+    up = [s for s in steps if "ci_yt_private_upload.py" in str(s.get("run", ""))]
+    assert len(up) == 1
+    cond = up[0]["if"]
+    assert "github.event_name == 'workflow_dispatch'" in cond
+    assert "needs.plan.outputs.upload == 'true'" in cond
+    assert "pull_request" not in cond
+
+
+def test_secrets_appear_only_in_the_publish_job():
+    d = _draft()
+    for name, job in d["jobs"].items():
+        body = yaml.safe_dump(job)
+        if name == "publish_and_notify":
+            assert "secrets.YT_REFRESH_TOKEN" in body and "secrets.TELEGRAM_BOT_TOKEN" in body
+        else:
+            assert "secrets." not in body, f"{name} must not read secrets"
+
+
+def test_plan_job_rejects_paths_outside_the_episodes_dir():
+    run = yaml.safe_dump(_draft()["jobs"]["plan"])
+    assert "episodes/" in run and "spec must be a path under" in run
+    assert "spec must be a path under longform/episodes/" in run
+
+
+def test_gate_thresholds_are_not_restated_in_the_workflow():
+    # the header may *name* them (it says where they live); no line of YAML may set one
+    code = [ln for ln in _text().splitlines() if not ln.lstrip().startswith("#")]
+    for token in ("SIZE_BAND", "BG_DETAIL_MIN", "STATIC_MAX_S", "MOVED_MIN", "MARGIN"):
+        assert all(token not in ln for ln in code), (
+            f"{token} belongs to engine/qc_longform.py, not the workflow")
+    assert "longform.qa/1.0" in _text()
+
+
+def test_plates_are_warmed_before_the_engine_tests_and_cached():
+    steps = _draft()["jobs"]["render"]["steps"]
+    names = [s.get("name", "") for s in steps]
+    warm = next(i for i, n in enumerate(names) if n.startswith("Plates"))
+    tests = next(i for i, n in enumerate(names) if n.startswith("Engine tests"))
+    assert warm < tests
+    caches = [s for s in steps if str(s.get("uses", "")).startswith("actions/cache@")]
+    assert caches, "the plate cache step is what makes a second run network-free"
+    assert any("longform/cache/plates" in yaml.safe_dump(c) for c in caches)
+
+
+def test_no_box_paths_in_the_workflow():
+    assert "/home/box" not in _text()
+    assert "/workspace" not in _text()
+
+
+def test_python_is_pinned_and_fonts_are_installed_for_the_sheets():
+    text = _text()
+    assert 'python-version: "3.12"' in text
+    assert "fonts-noto-cjk" in text and "fonts-dejavu-core" in text
+    assert "longform/requirements.txt" in text
+
+
+@pytest.mark.skipif(not INSTALLED.is_file(), reason="workflow not installed yet (needs workflows permission)")
+def test_installed_copy_matches_the_draft():
+    assert INSTALLED.read_text(encoding="utf-8") == _text(), (
+        "docs/longform-rerender.yml.draft and .github/workflows/longform-rerender.yml drifted")

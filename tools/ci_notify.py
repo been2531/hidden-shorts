@@ -39,6 +39,15 @@ def _load(path) -> dict:
         return {}
 
 
+def _is_longform(out: str, eps: list[str]) -> bool:
+    """True when the sidecars this message describes are longform.qa/1.0."""
+    for e in eps:
+        doc = _load(os.path.join(out, f"{e}{C.SIDECAR_SUFFIX}"))
+        if str(doc.get("schema") or "").startswith(C.LONGFORM_SCHEMA_PREFIX):
+            return True
+    return False
+
+
 def build_text(out: str, eps: list[str], env=os.environ) -> tuple[str, bool]:
     """(message, ok). ok is False when the job, the QC or the upload is not clean."""
     up = _load(os.path.join(out, "upload_results.json"))
@@ -65,7 +74,10 @@ def build_text(out: str, eps: list[str], env=os.environ) -> tuple[str, bool]:
                                            else "upload off") + ")"
         lines.append(row)
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M KST")
-    head = "✅ Hidden Systems nfmt re-render done" if ok else "❌ Hidden Systems nfmt re-render failed"
+    form = "longform" if (env.get("RUN_FORMAT") == "longform" or _is_longform(out, eps)) else "nfmt"
+    label = ("Hidden Systems longform (16:9)" if form == "longform"
+             else "Hidden Systems nfmt re-render")
+    head = f"✅ {label} done" if ok else f"❌ {label} failed"
     nxt = ("next: check the private video in Studio and make it public yourself" if ok and up.get("videos")
            else "next: review the mp4s from the run artifacts" if ok
            else "next: check the failing items in the run and fix them")
@@ -74,7 +86,8 @@ def build_text(out: str, eps: list[str], env=os.environ) -> tuple[str, bool]:
         extra.append(f"upload problem: {up['error']}")
     if up.get("skipped"):
         extra.append("already on the channel (same title, not uploaded again): " + ", ".join(up["skipped"]))
-    text = "\n".join([head, "bot: @jh_bots_alert_bot", "task: Hidden Systems nfmt shorts CI",
+    task = ("longform 16:9 pipeline" if form == "longform" else "Hidden Systems nfmt shorts CI")
+    text = "\n".join([head, "bot: @jh_bots_alert_bot", f"task: {task}",
                       f"time: {now}", *lines, *extra, nxt,
                       "mp4s: downloadable from the run page", env.get("RUN_URL", "")]).strip()
     return text, ok

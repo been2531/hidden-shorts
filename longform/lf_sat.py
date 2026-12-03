@@ -26,8 +26,8 @@ import hashlib
 import io
 import json
 import math
+import os
 import urllib.parse
-import urllib.request
 from pathlib import Path
 
 import cv2
@@ -37,8 +37,9 @@ from PIL import Image, ImageDraw, ImageFilter
 import lf_tokens as LT
 
 HERE = Path(__file__).resolve().parent
-CACHE = HERE / "cache" / "sat"
-RCACHE = HERE / "cache" / "roads"
+_CACHE_ROOT = Path(os.environ.get("LONGFORM_CACHE") or (HERE / "cache"))
+CACHE = _CACHE_ROOT / "sat"
+RCACHE = _CACHE_ROOT / "roads"
 TILE = ("https://services.arcgisonline.com/ArcGIS/rest/services/"
         "World_Imagery/MapServer/tile/{z}/{y}/{x}")
 UA = "HiddenSystemsX-longform/2.0 (render)"
@@ -55,13 +56,22 @@ def _merc(lat):
 
 
 def _tile(z: int, x: int, y: int) -> Image.Image:
+    """One tile, cached; the download goes through engine.net (retry + timeout)."""
     CACHE.mkdir(parents=True, exist_ok=True)
     p = CACHE / f"z{z}_{x}_{y}.jpg"
-    if not p.is_file() or p.stat().st_size < 2000:
+
+    def _usable(blob: bytes) -> bool:
+        # Esri serves a real 1x1/blank tile (a few hundred bytes) over the sea and
+        # outside coverage: small is not an error.  Not-a-JPEG is.
+        return len(blob) > 300 and blob[:2] == b"\xff\xd8"
+
+    if not p.is_file() or not _usable(p.read_bytes()):
+        from engine import net
         url = TILE.format(z=z, x=x, y=y)
-        req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            p.write_bytes(r.read())
+        blob = net.get_bytes(url, timeout=60)
+        if not _usable(blob):
+            raise RuntimeError(f"tile {z}/{x}/{y} is not an image ({len(blob)} bytes from {url})")
+        p.write_bytes(blob)
     return Image.open(io.BytesIO(p.read_bytes())).convert("RGB")
 
 
@@ -133,13 +143,12 @@ def roads(bbox, classes=("motorway", "trunk", "primary", "secondary"), timeout=1
          f'way["highway"~"^({"|".join(classes)})$"]({lat0},{lon0},{lat1},{lon1});out geom;')
     data = urllib.parse.urlencode({"data": q}).encode()
     last = None
+    from engine import net
     for base in ("https://overpass.kumi.systems/api/interpreter",
                  "https://overpass-api.de/api/interpreter"):
         try:
-            req = urllib.request.Request(base, data=data,
-                                         headers={"User-Agent": UA, "Accept": "*/*"})
-            with urllib.request.urlopen(req, timeout=timeout + 40) as r:
-                j = json.loads(r.read())
+            j = json.loads(net.post(base, data, timeout=timeout + 40,
+                                    headers={"Accept": "*/*"})[1])
             out = []
             for el in j.get("elements", []):
                 geom = el.get("geometry") or []

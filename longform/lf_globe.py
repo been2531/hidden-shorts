@@ -43,12 +43,16 @@ def _merc(lat):
     return 0.5 - np.log((1 + s) / (1 - s)) / (4 * np.pi)
 
 
-def _nasa(size=(4096, 2048)) -> np.ndarray:
-    im = Image.open(TEX).convert("RGB").resize(size, Image.LANCZOS)
+def _nasa(size=(4096, 2048), tex=None) -> np.ndarray:
+    path = Path(tex) if tex else TEX
+    if not path.is_file():
+        raise FileNotFoundError(f"Blue Marble texture missing: {path} "
+                                f"(lock it in assets.lock.json as 'bluemarble_equirect')")
+    im = Image.open(path).convert("RGB").resize(size, Image.LANCZOS)
     return np.asarray(im, np.float32) / 255.0
 
 
-_NASA = None
+_NASA = {}
 
 
 def _lens(lon0, lat0, r, tw, th, cx, cy, roll):
@@ -71,7 +75,7 @@ def _lens(lon0, lat0, r, tw, th, cx, cy, roll):
 def render(lon0: float, lat0: float, r: float, *, roll=0.0, size=(PW, PH),
            cx=None, cy=None, source="esri", zoom=5, cloud=0.0,
            grade=dict(gain=0.92, gamma=1.05, sat=0.72), shade=0.35,
-           rim=True) -> Image.Image:
+           rim=True, tex=None) -> Image.Image:
     """Orthographic Earth. r/cx/cy are in plate pixels (2x page)."""
     tw, th = size
     cx = tw / 2 if cx is None else cx
@@ -80,12 +84,14 @@ def render(lon0: float, lat0: float, r: float, *, roll=0.0, size=(PW, PH),
     inside = d2 <= 1.0
     if source == "nasa":
         global _NASA
-        _NASA = _nasa() if _NASA is None else _NASA
-        tex = _NASA
-        th_, tw_ = tex.shape[:2]
+        tkey = str(tex or TEX)
+        if tkey not in _NASA:
+            _NASA[tkey] = _nasa(tex=tex)
+        texarr = _NASA[tkey]
+        th_, tw_ = texarr.shape[:2]
         mx = ((lon / (2 * math.pi) + 0.5) % 1.0).astype(np.float32) * (tw_ - 1)
         my = (0.5 - lat / math.pi).astype(np.float32) * (th_ - 1)
-        earth = cv2.remap(tex, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
+        earth = cv2.remap(texarr, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
     else:
         import lf_sat
 

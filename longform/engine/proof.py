@@ -25,28 +25,26 @@ import os
 import sys
 from pathlib import Path
 
-import imageio_ffmpeg
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 import engine  # noqa: F401
+from engine import ffmpeg as _ff
+from engine import fonts
 from engine import qc_longform as QC
 
-FF = imageio_ffmpeg.get_ffmpeg_exe()
+FF = _ff.ffmpeg_exe()
 HERE = Path(__file__).resolve().parent.parent          # longform/
 METHOD = "gates-v3"                                    # both films measured by qc_longform's gates
 PROOF_DIR = HERE / "build" / "v3" / "proof"            # frame cache for the sheet
-DL = Path(os.environ.get("LONGFORM_DOWNLOADS", "/workspace/downloads"))   # where the films live
-KR = "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.otf"
+DL = Path(os.environ.get("LONGFORM_DOWNLOADS") or (HERE / "build" / "downloads"))  # where the films live
 TW, TH = 620, 349
 PAD, GAP, HEAD, LABEL = 26, 14, 76, 44
 
 
 def font(size):
-    try:
-        return ImageFont.truetype(KR, size)
-    except Exception:
-        return ImageFont.load_default()
+    """Sheet labels are English; the Korean face is only needed when one is not."""
+    return fonts.load(size, "600")
 
 
 def grab(mp4: Path, t: float) -> Image.Image:

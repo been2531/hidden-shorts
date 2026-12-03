@@ -17,6 +17,7 @@ from pathlib import Path
 
 SIDECAR_SUFFIX = ".qa.json"
 FAIL, WARN, PASS = "FAIL", "WARN", "PASS"
+LONGFORM_SCHEMA_PREFIX = "longform.qa/"
 
 
 def load(path) -> dict | None:
@@ -83,6 +84,33 @@ def _style(doc: dict) -> tuple[str, str]:
     return "N/A", ""
 
 
+def _longform_verdict(out: str, ep: str, doc: dict) -> dict:
+    """verdict() for the 16:9 engine's own sidecar (longform.qa/1.0).
+
+    Same contract as the shorts: one PASS/WARN/FAIL per episode, decided by the
+    sidecar's own checks - never by whether the mp4 merely exists.
+    """
+    res = {"episode": ep, "status": FAIL, "fails": [], "qa": None, "qa_pass": None,
+           "qa_total": None, "style": "N/A", "duration": doc.get("duration_s"),
+           "mp4": None, "sidecar": None, "format": "longform",
+           "size_mb": doc.get("size_mb"), "lufs": doc.get("lufs")}
+    res["sidecar"] = find_sidecar(out, ep)
+    res["mp4"] = find_mp4(out, ep) or doc.get("mp4")
+    if not res["mp4"] or not os.path.isfile(res["mp4"]):
+        res["fails"].append("mp4 missing next to the QA JSON")
+    checks = doc.get("checks") or {}
+    failed = list(doc.get("failed") or [k for k, v in checks.items() if v is False])
+    res["qa_pass"] = sum(1 for v in checks.values() if v is True)
+    res["qa_total"] = len(checks) or None
+    res["qa"] = doc.get("pass")
+    if not checks:
+        res["fails"].append("QA checks missing from the sidecar")
+    elif doc.get("pass") is False or failed:
+        res["fails"].append("QA fail: " + ", ".join(failed[:4]))
+    res["status"] = FAIL if res["fails"] else PASS
+    return res
+
+
 def verdict(out: str, ep: str) -> dict:
     """PASS | WARN | FAIL plus the reasons, the QA tally and the numbers the sheet prints."""
     res = {"episode": ep, "status": FAIL, "fails": [], "qa": None, "qa_pass": None, "qa_total": None,
@@ -95,6 +123,8 @@ def verdict(out: str, ep: str) -> dict:
     if doc is None:
         res["fails"].append("QA JSON unreadable")
         return res
+    if str(doc.get("schema") or "").startswith(LONGFORM_SCHEMA_PREFIX):
+        return _longform_verdict(out, ep, doc)
     res["sidecar"] = side
     # the publish job downloads the artifacts, so the absolute path recorded on the render
     # runner does not exist there: the local copy next to the sidecar wins.

@@ -1,0 +1,17 @@
+{
+ "id": "hidden_systems_polymatter_v3_90s",
+ "format": "longform",
+ "brand": "hidden_systems",
+ "status": "PRIVATE ONLY - the CI uploads this as private; the owner publishes it by hand in Studio",
+ "title": "Libya and the Philippines Started With the Same Money",
+ "description": "In 1960 two countries earned the same income per person: 269 dollars a year. Sixty years later one of them is 1.6 times richer, and it is not the one with the rain. The difference was never geography alone - it was what the ground underneath the ground was worth.\n\nEvery figure on screen is a World Bank WDI value (NY.GDP.PCAP.CD 1960-2024, NY.GDP.PETR.RT.ZS 1990-2021, fetched 2026-12-01).\n\nIMAGERY: ESRI WORLD IMAGERY\nPHOTO: MOOMKENB3 · WIKIMEDIA COMMONS · CC BY-SA 4.0\nROADS: OPENSTREETMAP CONTRIBUTORS (ODbL)",
+ "tags": ["libya", "philippines", "oil economy", "GDP per capita", "world bank data", "geography", "hidden systems", "long form documentary"],
+ "categoryId": "27",
+ "defaultLanguage": "en",
+ "defaultAudioLanguage": "en",
+ "notes": {
+  "privacy": "tools/ci_yt_private_upload.py always sends privacyStatus=private, never publishAt, and never calls videos.update.",
+  "credits": "The upload appends the plate credits recorded in <id>.qa.json to the description; the lines here are the same ones, kept in sync by hand.",
+  "synthetic": "containsSyntheticMedia=true is sent (AI voice + satellite/globe plates)."
+ }
+}

@@ -48,6 +48,28 @@ def is_protected(ep: str) -> bool:
     return str(ep) in PROTECTED_IDS or base_id(ep) in PROTECTED_IDS
 
 
+def longform_conflict(ep: str, meta: dict) -> bool:
+    """A long-form episode is never allowed to take an hs_f* id.
+
+    The six scheduled shorts own that namespace; a 16:9 film wearing one of those
+    names would land beside them and make the channel's review list ambiguous.
+    """
+    return str(meta.get("format") or "") == "longform" and str(ep).startswith("hs_f")
+
+
+def credits_for(out: str, ep: str) -> list[str]:
+    """The plate credits the long-form run recorded (imagery + licensed photo)."""
+    doc = C.load(os.path.join(out, f"{ep}{C.SIDECAR_SUFFIX}")) or {}
+    return [str(c) for c in (doc.get("credits") or []) if c]
+
+
+def with_credits(meta: dict, credits: list[str]) -> str:
+    """The description with every credit the film owes, once, at the end."""
+    desc = str(meta.get("description") or "")
+    need = [c for c in credits if c and c not in desc]
+    return (desc.rstrip() + "\n" + "\n".join(need)).strip() if need else desc
+
+
 def load_meta(ep: str) -> dict:
     """publish/<ep>.json for the episode; KeyError with a clear message when there is none."""
     pub = REPO / "publish"
@@ -67,10 +89,12 @@ def titled(meta: dict, version: str) -> str:
     return f"{title} ({version})" if version else title
 
 
-def video_body(meta: dict, version: str) -> dict:
+def video_body(meta: dict, version: str, credits: list[str] | None = None) -> dict:
     """videos.insert body: private, never scheduled, never public."""
     body = yt.build_video_body(meta, None, include_publish_at=False)
     body["snippet"]["title"] = titled(meta, version)
+    if credits:
+        body["snippet"]["description"] = with_credits(meta, credits)
     status = body["status"]
     status.pop("publishAt", None)
     status["privacyStatus"] = "private"
@@ -151,12 +175,17 @@ def run(out: str, eps: list[str], version: str = "", upload: bool = True, dry_ru
             res["error"] = str(e)[:200]
             print("upload error:", res["error"])
             return res
+        if longform_conflict(ep, meta):
+            res["blocked"].append(ep)
+            print(f"{ep}: BLOCKED - a long-form episode may not use the hs_f* id namespace")
+            continue
         todo.append((ep, mp4, meta))
     if not todo:
         return res
     if not upload:
         for ep, _mp4, _meta in todo:
-            res["videos"][ep] = {"id": None, "state": "not uploaded (upload disabled for this run)"}
+            res["videos"][ep] = {"id": None, "state": "not uploaded (upload disabled for this run)",
+                                 "credits": credits_for(out, ep)}
         return res
     if dry_run:
         for ep, mp4, meta in todo:
@@ -182,7 +211,7 @@ def run(out: str, eps: list[str], version: str = "", upload: bool = True, dry_ru
                 res["videos"][ep] = {"id": None, "state": "already on the channel (same title), not uploaded again"}
                 print(f"{ep}: already on the channel as {title!r}; skipped")
                 continue
-            body = video_body(meta, version)
+            body = video_body(meta, version, credits_for(out, ep))
             doc = yt.resumable_insert(token, mp4, body, expected_channel_id=expected,
                                       http_fn=api, bot_name="Hidden Systems CI", task=ep)
             vid = doc.get("id")

@@ -1,0 +1,24 @@
+{
+ "version": 1,
+ "_doc": [
+  "Every file this engine downloads for a plate is pinned here: URL, SHA-256, licence, credit.",
+  "engine/plates.py refuses an un-locked download, and refuses a locked file whose bytes",
+  "do not hash to the value below - a changed photo is a decision, not a silent upgrade.",
+  "To add one: put the exact URL, the sha256 of the bytes it serves today, the licence and",
+  "the credit line the film must draw, then reference it from a spec as `asset: <id>`."
+ ],
+ "assets": {
+  "tripoli_aerial": {
+   "kind": "photo",
+   "title": "File:Tripoli aerial view.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Tripoli_aerial_view.jpg/3840px-Tripoli_aerial_view.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Tripoli_aerial_view.jpg",
+   "sha256": "2e6a0e107544a5aea483f52f62b3c2689ccceed525dee4d05ae39c784b444cad",
+   "bytes": 2183710,
+   "license": "CC BY-SA 4.0",
+   "author": "Moomkenb3",
+   "credit": "PHOTO: MOOMKENB3 \u00b7 WIKIMEDIA COMMONS \u00b7 CC BY-SA 4.0",
+   "file": "tripoli_aerial.jpg"
+  }
+ }
+}
