@@ -212,6 +212,7 @@ jobs:
           path: |
             ci_out/*.mp4
             ci_out/*.qa.json
+            ci_out/*.srt
             ci_out/*.sheet.jpg
             ci_out/*.plates.json
             ci_out/*.qc.json
