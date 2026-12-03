@@ -29,12 +29,12 @@ import sys
 import time
 from pathlib import Path
 
-import imageio_ffmpeg
 import numpy as np
 from PIL import Image
 
 import engine  # noqa: F401
 import lf_tokens as LT
+from engine import ffmpeg as _ffmpeg
 from engine import scene_templates as ST
 
 HERE = Path(__file__).resolve().parent.parent
@@ -43,7 +43,7 @@ DIS = 0.04
 
 
 def ffmpeg_exe() -> str:
-    return imageio_ffmpeg.get_ffmpeg_exe()
+    return _ffmpeg.ffmpeg_exe()
 
 
 class Film:
@@ -181,7 +181,15 @@ class Film:
             part = work / f"s_{int(t0 * 1000):06d}.mp4"
             tp = (traces_dir or work) / f"tr_{int(t0 * 1000):06d}.json"
             if not part.is_file() or part.stat().st_size < 1000:
-                r = self.render(part, from_t=t0, to_t=t1, trace_path=tp, quiet=quiet)
+                # write under a scratch name and rename when the encoder exits 0: a run
+                # killed mid-segment (timeout, cancelled job) must not leave a file the
+                # next run mistakes for a finished segment
+                tmp_part = part.with_name(part.stem + ".partial.mp4")
+                tmp_tr = tp.with_name(tp.stem + ".partial.json")
+                r = self.render(tmp_part, from_t=t0, to_t=t1, trace_path=tmp_tr, quiet=quiet)
+                tmp_part.replace(part)
+                if tmp_tr.is_file():
+                    tmp_tr.replace(tp)
                 total += int(r["seconds"])
             parts.append(part)
             trace_files.append(tp)

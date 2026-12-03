@@ -23,8 +23,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import imageio_ffmpeg
-
 import engine  # noqa: F401
 from engine.render import ffmpeg_exe
 
@@ -71,8 +69,13 @@ def ensure_mix(plan: dict, base: Path = HERE, out: Path | None = None) -> dict:
     if mode == "synth":
         import audio_engine as AE
 
-        voice = a.get("voice") or (plan.get("voice") or {})
-        take_dir = base / (a.get("take_dir") or "build/v3/ae_take")
+        voice = dict(a.get("voice") or (plan.get("voice") or {}))
+        # a voice cache is a build artifact: keep it next to this episode's build,
+        # never at a path that only exists on one machine
+        if voice.get("cache_dir"):
+            cd = Path(voice["cache_dir"])
+            voice["cache_dir"] = str(cd if cd.is_absolute() else base / cd)
+        take_dir = Path(a.get("take_dir") or (out.parent / "ae_take"))
         take_dir.mkdir(parents=True, exist_ok=True)
         takes = {}
         for ln in plan["lines"]:

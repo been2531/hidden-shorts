@@ -5,7 +5,7 @@ The v2 film was five scripts with one episode's numbers spread through them.
 This is the whole pipeline behind one file, and the episode is data:
 
     python -m engine.episode_builder --spec episodes/libya_vs_philippines.json \
-        --stage all --deliver /workspace/downloads/hidden_systems_polymatter_v3_90s.mp4
+        --stage all --deliver build/<spec id>/film.mp4
 
     --stage plan     validate the spec, lay the cuts on the measured takes
     --stage audio    produce (or reuse) the mix those cuts were derived from
@@ -28,11 +28,22 @@ from pathlib import Path
 
 import engine  # noqa: F401
 from engine import audio as EA
+from engine import fonts
 from engine import render as ER
 from engine import scene_templates as ST
 
 HERE = Path(__file__).resolve().parent.parent
-BUILD = HERE / "build" / "v3"
+BUILD = HERE / "build" / "v3"          # the v3 film's original working dir (kept for old scripts)
+
+
+def build_dir(spec_id: str | None = None) -> Path:
+    """One working directory per episode: `build/<spec id>/`.
+
+    Before this, every episode wrote build/v3 - a second spec overwrote the first
+    one's plan, mix and traces, and a CI run could not tell which film the sheet
+    was describing.  `spec_id` empty keeps the old `build/v3` name.
+    """
+    return HERE / "build" / (spec_id or "v3")
 TEMPLATES = set(ST.TEMPLATES)
 REQUIRED_SPEC = ("id", "duration", "fps", "timing", "scenes")
 
@@ -150,7 +161,7 @@ def build_plan(spec_path: Path, out: Path | None = None) -> tuple[dict, Path]:
         story=dict(pre=pre, tail=tail, cues=cues_by_scene,
                    scenes=[s["scene"] for s in spec["scenes"]]),
     )
-    out = Path(out or (BUILD / "plan.json"))
+    out = Path(out or (build_dir(plan["id"]) / "plan.json"))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(plan, indent=1, ensure_ascii=False) + "\n")
     print(f"  plan {out}  {target:.2f}s  {len(cuts)} cuts  tail {tail:.2f}s")
@@ -164,7 +175,7 @@ def build_plan(spec_path: Path, out: Path | None = None) -> tuple[dict, Path]:
 
 # ------------------------------------------------------------------- frames ---
 def frames_stage(plan: dict, out_dir: Path | None = None) -> Path:
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageDraw
     film = ER.Film(plan)
     film.prepare()
     out_dir = Path(out_dir or (BUILD / "frames"))
@@ -179,10 +190,7 @@ def frames_stage(plan: dict, out_dir: Path | None = None) -> Path:
     tw, th = 640, 360
     sheet = Image.new("RGB", (tw, th * len(tiles) + 26), (10, 12, 16))
     d = ImageDraw.Draw(sheet)
-    try:
-        f = ImageFont.truetype("/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.otf", 16)
-    except Exception:
-        f = ImageFont.load_default()
+    f = fonts.load(16, "600")          # the only face this sheet draws with
     for i, (c, p) in enumerate(tiles):
         im = Image.open(p).convert("RGB").resize((tw, th), Image.LANCZOS)
         sheet.paste(im, (0, i * th + 26))
@@ -196,30 +204,36 @@ def frames_stage(plan: dict, out_dir: Path | None = None) -> Path:
 
 # ----------------------------------------------------------------------- run ---
 def run(spec_path: Path, stage="all", deliver: Path | None = None,
-        strip: Path | None = None, proof: Path | None = None, seg: float = 12.0) -> dict:
+        strip: Path | None = None, proof: Path | None = None, seg: float = 12.0,
+        build: Path | None = None, quiet: bool = False) -> dict:
     plan, plan_path = build_plan(spec_path)
-    res: dict = dict(plan=str(plan_path))
+    bd = Path(build) if build else build_dir(plan["id"])
+    bd.mkdir(parents=True, exist_ok=True)
+    res: dict = dict(id=plan["id"], plan=str(plan_path), build=str(bd))
     if stage in ("audio", "render", "qc", "all"):
-        res["audio"] = EA.ensure_mix(plan, out=BUILD / "mix.wav")
+        res["audio"] = EA.ensure_mix(plan, out=bd / "mix.wav")
     if stage in ("frames", "all"):
-        res["frames"] = str(frames_stage(plan))
+        res["frames"] = str(frames_stage(plan, out_dir=bd / "frames"))
     if stage in ("render", "qc", "all"):
         film = ER.Film(plan)
-        silent = BUILD / "film_silent.mp4"
-        r = film.render_segments(silent, seg=seg)
+        silent = bd / "film_silent.mp4"
+        r = film.render_segments(silent, seg=seg, quiet=quiet)
         res["render"] = r
-        mix = BUILD / "mix.wav"
-        out = Path(deliver or (BUILD / "film.mp4"))
+        mix = bd / "mix.wav"
+        out = Path(deliver or (bd / "film.mp4"))
         out.parent.mkdir(parents=True, exist_ok=True)
         res["mux"] = ER.mux(silent, mix, out,
                             bitrate=str((plan.get("encoder") or {}).get("audio_bitrate", "192k")))
         print(f"  deliver {out}  {res['mux']['mb']} MB")
     if stage in ("qc", "all"):
         from engine import qc_longform as QC
-        out = Path(deliver or (BUILD / "film.mp4"))
-        res["qc"] = QC.run(out, plan=plan, traces=BUILD / "film_seg" / "traces_all.json",
-                           strip=strip, proof=proof,
-                           report=BUILD / "qc.json")
+        out = Path(deliver or (bd / "film.mp4"))
+        # the traces are written where the renderer put them (`<silent>_seg/`), not at a
+        # guessed path: a missing traces file silently skipped the page/contrast gates
+        traces = (res.get("render") or {}).get("traces") or (bd / "film_silent_seg" / "traces_all.json")
+        res["qc"] = QC.run(out, plan=plan, traces=Path(traces),
+                           strip_path=strip, proof=proof, work=bd,
+                           report=bd / "qc.json")
     return res
 
 
@@ -236,7 +250,9 @@ def main(argv=None) -> int:
     res = run(Path(a.spec), a.stage, a.deliver and Path(a.deliver),
               a.strip and Path(a.strip), a.proof and Path(a.proof), seg=a.segment)
     print(json.dumps(res, indent=1, ensure_ascii=False)[-4000:])
-    return 0
+    # P0-C: the process must fail when a gate fails - the old `return 0` made a
+    # red film look green to every caller, including Actions.
+    return 0 if (res.get("qc") or {}).get("ok", True) else 1
 
 
 if __name__ == "__main__":

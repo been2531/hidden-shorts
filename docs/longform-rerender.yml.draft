@@ -1,0 +1,289 @@
+# longform-rerender - draft workflow for the 16:9 long-form engine
+#
+# HOW TO INSTALL (bot/owner): copy this file to .github/workflows/longform-rerender.yml unchanged.
+# It lives in docs/ on purpose: the GitHub App token this repository is written with has no
+# `workflows` permission, so a push to .github/workflows/ is refused (same as PR #16).  Until the
+# owner adds it, a `pull_request` touching longform/** does not start this pipeline.
+#
+# What it does, in one run:
+#   plates -> render (audio inside) -> QC gates -> 16:9 cut sheet -> artifacts
+#   and, only when `upload` is true on a manual dispatch, a PRIVATE YouTube upload + one Telegram
+#   message.  There is one validation pass and no retry loop.
+#
+# Guarantees kept by tools/ci_yt_private_upload.py (tested in tests/test_ci_yt_private_upload.py):
+#   hs_f1..hs_f6 are refused before any network call, a long-form episode may not take an hs_f*
+#   id, privacyStatus is always private, publishAt is never sent, videos.update is never called,
+#   and a title already on the channel (version tag included) is skipped.
+#
+# Secrets the owner must add (Settings > Secrets and variables > Actions); the same five the
+# 9:16 pipeline uses:
+#   YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+#
+# Gates are not configured here.  engine/qc_longform.py owns the thresholds (SIZE_BAND 70-95 MB,
+# MARGIN 96, contrast 4.5/3.0, STATIC_MAX_S 3.0, MOVED_MIN, BG_DETAIL_MIN) and this workflow only
+# reads the verdict that engine/ci_run.py writes to <id>.qa.json (schema longform.qa/1.0).
+
+name: longform-rerender
+
+on:
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: 'Episode spec path under longform/episodes/ (JSON or YAML)'
+        default: 'episodes/libya_vs_philippines.json'
+        required: false
+      upload:
+        description: 'Upload the film PRIVATE when every gate passes (hs_f* ids are refused)'
+        type: boolean
+        default: false
+      version:
+        description: 'Version tag appended to the YouTube title, e.g. v3 (empty = none)'
+        default: ''
+        required: false
+      force_plates:
+        description: 'Rebuild every plate, ignoring the content-hash cache'
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - 'longform/**'
+      - 'tools/ci_*.py'
+      - 'ytupload/**'
+      - 'publish/**'
+      - 'requirements-ci.txt'
+      - '.github/workflows/longform-rerender.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: longform-rerender-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TZ: Asia/Seoul
+  PYTHONUNBUFFERED: "1"
+  LONGFORM_CACHE: ${{ github.workspace }}/longform/cache
+  LONGFORM_NET_TRIES: "5"
+
+jobs:
+  plan:
+    # Fork PRs get no secrets and must never reach upload/notify: they do not run at all.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      spec: ${{ steps.p.outputs.spec }}
+      id: ${{ steps.p.outputs.id }}
+      upload: ${{ steps.p.outputs.upload }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            longform/episodes
+            longform/engine
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: p
+        env:
+          INPUT_SPEC: ${{ github.event.inputs.spec }}
+          INPUT_UPLOAD: ${{ github.event.inputs.upload }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys
+          from pathlib import Path
+          spec = (os.environ.get("INPUT_SPEC") or "").strip() or "episodes/libya_vs_philippines.json"
+          if os.environ.get("EVENT") != "workflow_dispatch":
+              # pull_request runs one sample episode and can never upload
+              spec = "episodes/libya_vs_philippines.json"
+          # only episodes inside the repo, never an absolute path or a walk upwards
+          if re.search(r"(^/|\.\.)", spec) or not spec.startswith("episodes/"):
+              sys.exit(f"spec must be a path under longform/episodes/, got {spec!r}")
+          p = Path("longform") / spec
+          if not p.is_file():
+              sys.exit(f"spec not found: {p}")
+          text = p.read_text(encoding="utf-8")
+          if p.suffix.lower() in (".yaml", ".yml"):
+              import yaml
+              doc = yaml.safe_load(text)
+          else:
+              doc = json.loads(text)
+          ep = str(doc.get("id") or "")
+          if not re.fullmatch(r"[a-z0-9_]+", ep):
+              sys.exit(f"spec id must be [a-z0-9_]+, got {ep!r}")
+          # one film per dispatch; a second spec in the same run is a separate run
+          upload = "true" if (os.environ.get("EVENT") == "workflow_dispatch"
+                              and str(os.environ.get("INPUT_UPLOAD", "")).lower() == "true") else "false"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"spec={spec}\n")
+              f.write(f"id={ep}\n")
+              f.write(f"upload={upload}\n")
+          print("spec:", spec, "id:", ep, "upload:", upload)
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      SPEC: ${{ needs.plan.outputs.spec }}
+      EP: ${{ needs.plan.outputs.id }}
+      OUT: ${{ github.workspace }}/ci_out
+      FORCE_PLATES: ${{ github.event.inputs.force_plates }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            docs
+            longform
+            nfmt/assets/fonts
+            publish
+            tools
+            tests
+            ytupload
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: longform/requirements.txt
+      - name: Install deps (ffmpeg, fonts, pinned Python packages)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-noto-cjk
+          python -m pip install --upgrade pip
+          python -m pip install -r longform/requirements.txt
+          ffmpeg -version | head -1
+          ffprobe -version | head -1
+          python -c "import numpy, cv2, PIL, imageio_ffmpeg, edge_tts; print('numpy', numpy.__version__, 'cv2', cv2.__version__, 'PIL', PIL.__version__, 'imageio-ffmpeg', imageio_ffmpeg.__version__)"
+      # The plate cache is the expensive part of a run: key it by the engine, the lock and the
+      # specs that declare plates.  A second run of the same spec must make zero tile calls.
+      - name: Restore plate cache
+        id: plates_cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            longform/cache/plates
+            longform/cache/sat
+            longform/cache/roads
+            longform/cache/locked
+            longform/cache/stock
+          key: longform-plates-${{ hashFiles('longform/assets.lock.json', 'longform/engine/plates.py', 'longform/episodes/*.json', 'longform/episodes/*.yaml') }}
+          restore-keys: |
+            longform-plates-
+      - name: Restore voice cache (edge-tts takes are deterministic; the network is not)
+        uses: actions/cache@v4
+        with:
+          path: longform/build/cache/voices
+          key: longform-voices-${{ hashFiles('longform/episodes/*.json', 'longform/data/takes.json') }}
+          restore-keys: |
+            longform-voices-
+      - name: Workflow + CI script tests (no network, no render)
+        run: |
+          python -m pytest -q \
+            tests/test_ci_qc_aggregate.py \
+            tests/test_ci_sheet.py \
+            tests/test_ci_notify.py \
+            tests/test_ci_yt_private_upload.py \
+            tests/test_ci_no_box_paths.py \
+            tests/test_longform_ci_tools.py
+          python -m pytest -q tests/test_longform_rerender_workflow.py
+      - name: Plates (declared, content-hashed, locked downloads only)
+        working-directory: longform
+        run: |
+          if [ "$FORCE_PLATES" = "true" ]; then extra="--force"; else extra=""; fi
+          python -m engine.plates --spec "$SPEC" --warm --list $extra
+      - name: Engine tests (scene/decode/QC gates, no network once plates are warm)
+        working-directory: longform
+        run: python -m pytest -q tests
+      - name: Render + audio + QC (exit code is the verdict)
+        working-directory: longform
+        run: |
+          mkdir -p "$OUT"
+          python -m engine.ci_run --spec "$SPEC" --out "$OUT"
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: longform-${{ needs.plan.outputs.id }}
+          path: |
+            ci_out/*.mp4
+            ci_out/*.qa.json
+            ci_out/*.sheet.jpg
+            ci_out/*.plates.json
+            ci_out/*.qc.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  publish_and_notify:
+    needs: [plan, render]
+    # always(): one message after a failed or cancelled render too; the fork guard is repeated
+    # because always() replaces the implicit success() check.
+    if: always() && needs.plan.result == 'success' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OUT_DIR: ${{ github.workspace }}/ci_out
+      EPISODES: ${{ needs.plan.outputs.id }}
+      EXPECTED_CHANNEL_ID: UCVmFq5azypW651i7pZJdcUg
+      RUN_FORMAT: longform
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            longform/fonts
+            nfmt/assets/fonts
+            publish
+            tools
+            ytupload
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install --upgrade pip
+          python -m pip install Pillow==13.0.0 PyYAML==6.0.3
+      - name: Collect artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: longform-*
+          path: ci_out
+          merge-multiple: true
+      - name: Comparison sheet (16:9 tiles detected from the file; always exit 0)
+        run: python3 tools/ci_sheet.py
+      - name: Private YouTube upload (workflow_dispatch only, QC PASS only, hs_f* refused)
+        if: github.event_name == 'workflow_dispatch' && needs.plan.outputs.upload == 'true'
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          TITLE_VERSION: ${{ github.event.inputs.version }}
+        run: python3 tools/ci_yt_private_upload.py --dir "$OUT_DIR" --episodes "$EPISODES"
+      - name: Publish artifacts (sheet + upload results)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: longform-summary
+          path: |
+            ci_out/ci_sheet.jpg
+            ci_out/*.qa.json
+            ci_out/upload_results.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Telegram (one message per run, sheet attached)
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          JOB_STATUS: ${{ needs.render.result }}
+          RUN_EVENT: ${{ github.event_name }}
+          UPLOAD_ENABLED: ${{ needs.plan.outputs.upload }}
+        run: python3 tools/ci_notify.py

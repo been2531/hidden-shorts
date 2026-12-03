@@ -110,13 +110,18 @@ TRIM_DB = -45.0
 
 # --------------------------------------------------------------------- io -----
 def ffmpeg() -> str:
-    env = os.environ.get("AUDIO_ENGINE_FF")
-    if env and Path(env).is_file():
+    """One resolution for the audio side too: env, then the engine's own module."""
+    env = os.environ.get("AUDIO_ENGINE_FF") or os.environ.get("LONGFORM_FFMPEG")
+    if env:
+        if not Path(env).is_file():
+            raise FileNotFoundError(f"AUDIO_ENGINE_FF points at a missing file: {env}")
         return env
-    for c in ("/workspace/bin/ffmpeg", "/usr/bin/ffmpeg", "/usr/local/bin/ffmpeg"):
-        if Path(c).is_file():
-            return c
-    return "ffmpeg"
+    try:
+        from engine.ffmpeg import ffmpeg_exe
+        return ffmpeg_exe()
+    except Exception:
+        import shutil
+        return shutil.which("ffmpeg") or "ffmpeg"
 
 
 FF = ffmpeg()
@@ -162,14 +167,43 @@ def to_wav(src, dst) -> str:
     return str(dst)
 
 
-def duration_of(path) -> float:
-    r = subprocess.run([FF.replace("ffmpeg", "ffprobe"), "-v", "error", "-show_entries",
-                        "format=duration", "-of", "csv=p=0", str(path)],
-                       capture_output=True, text=True, check=False)
+def _probe() -> str | None:
+    """ffprobe if this machine has one; imageio-ffmpeg ships only ffmpeg."""
+    env = os.environ.get("LONGFORM_FFPROBE")
+    if env and Path(env).is_file():
+        return env
     try:
-        return float(r.stdout.strip())
-    except ValueError:
+        from engine.ffmpeg import ffprobe_exe
+        if ffprobe_exe():
+            return ffprobe_exe()
+    except Exception:
+        pass
+    import shutil
+    return shutil.which("ffprobe")
+
+
+def duration_of(path) -> float:
+    probe = _probe()
+    if probe:
+        r = subprocess.run([probe, "-v", "error", "-show_entries", "format=duration",
+                            "-of", "csv=p=0", str(path)],
+                           capture_output=True, text=True, check=False)
+        try:
+            return float(r.stdout.strip())
+        except ValueError:
+            pass
+    try:                                  # no ffprobe: read the banner, then the samples
+        r = subprocess.run([FF, "-hide_banner", "-i", str(path)], capture_output=True, text=True)
+        import re
+        m = re.search(r"Duration: (\d+):(\d+):(\d+\.\d+)", r.stderr or "")
+        if m:
+            return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+    except Exception:
+        pass
+    try:
         return len(read_wav(path)) / SR
+    except Exception:
+        return 0.0
 
 
 def db(x):
@@ -334,7 +368,8 @@ class Unavailable(RuntimeError):
     """This engine cannot run here (missing binary, no network, no key)."""
 
 
-ST_BIN = os.environ.get("SUPERTONIC_PY", "/workspace/venv-supertonic/bin/python")
+# No box default: the local TTS is an explicitly configured fallback, never an assumed path.
+ST_BIN = os.environ.get("SUPERTONIC_PY", "")
 EDGE_VOICE = "en-US-AndrewNeural"
 EDGE_RATE = "-4%"
 
@@ -389,7 +424,7 @@ def _edge_once(text, voice, rate, pitch, out_wav, timeout, boundary=True):
 def _supertonic_once(text, out_wav, voice="M1", speed=1.10, steps=12, timeout=240):
     """Local Supertonic 3 (offline). Returns (wav, []) - no word boundaries."""
     st_bin = os.environ.get("SUPERTONIC_PY", ST_BIN)
-    if not Path(st_bin).is_file():
+    if not st_bin or not Path(st_bin).is_file():
         raise Unavailable(f"supertonic venv absent ({st_bin})")
     raw = str(Path(out_wav).with_suffix(".raw.wav"))
     code = (

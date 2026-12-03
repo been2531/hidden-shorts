@@ -11,8 +11,7 @@
   "takes": "data/takes.json"
  },
  "audio": {
-  "mode": "reuse",
-  "path": "build/v2_mix.wav"
+  "mode": "synth"
  },
  "encoder": {
   "crf": 19,
@@ -39,12 +38,11 @@
   "rate": "-4%",
   "pitch": "+0Hz",
   "timeout": 45,
-  "cache_dir": "/workspace/work/geo_data_card/v3/split/longform/build/ae_cache_lf",
   "chain": [
    "edge",
-   "cache",
-   "local"
-  ]
+   "cache"
+  ],
+  "cache_dir": "build/cache/voices/andrew-neural"
  },
  "data": {
   "source": "World Bank WDI · NY.GDP.PCAP.CD · NY.GDP.PETR.RT.ZS · fetched 2026-12-01",
@@ -60,7 +58,9 @@
   "satellite_city draws its OSM network along arc length and pops its pins in sequence",
   "metric cards count their figures up and land exactly on the printed value",
   "closing is cut to the three narration beats (~3.4 s each), not 6.5 s of one static card",
-  "encoder CRF 19 + 8M ceiling + faststart: 90 s 1080p inside YouTube's 70-95 MB band"
+  "encoder CRF 19 + 8M ceiling + faststart: 90 s 1080p inside YouTube's 70-95 MB band",
+  "plates are declared, not file paths: globe lon/lat/r (Esri) and one locked Commons photo; params chosen to match the v3 plates (see PR sheet)",
+  "globe grade gain 0.76 / gamma 1.18: fitted so the plate tone matches the v3 delivery (p50/p90 luminance within ~2 of the old file plates)"
  ],
  "scenes": [
   {
@@ -72,7 +72,11 @@
    "params": {
     "background": {
      "mode": "photo",
-     "file": "cache/v2f/open_plate.jpg"
+     "asset": "tripoli_aerial",
+     "zoom": 1.0,
+     "cx": 0.5,
+     "cy": 0.6,
+     "grade": "night"
     },
     "camera": {
      "z": [
@@ -124,7 +128,16 @@
    "params": {
     "background": {
      "mode": "globe",
-     "file": "cache/v3/globe_rank_me.png"
+     "lon": 45.0,
+     "lat": 29.0,
+     "r": 2520.0,
+     "zoom": 6,
+     "blur": 5.0,
+     "grade": {
+      "gain": 0.76,
+      "gamma": 1.18,
+      "sat": 0.68
+     }
     },
     "camera": {
      "z": [
@@ -729,7 +742,16 @@
    "params": {
     "background": {
      "mode": "globe",
-     "file": "cache/v3/globe_chart_naf.png"
+     "lon": 8.0,
+     "lat": 22.0,
+     "r": 2300.0,
+     "zoom": 6,
+     "blur": 5.0,
+     "grade": {
+      "gain": 0.76,
+      "gamma": 1.18,
+      "sat": 0.68
+     }
     },
     "camera": {
      "z": [
@@ -1428,7 +1450,17 @@
      "mode": "field",
      "grid": true,
      "ground": {
-      "file": "cache/v2f/globe_rank.png"
+      "mode": "globe",
+      "lon": 30.0,
+      "lat": 25.0,
+      "r": 2600.0,
+      "zoom": 6,
+      "blur": 6.0,
+      "grade": {
+       "gain": 0.76,
+       "gamma": 1.18,
+       "sat": 0.68
+      }
      }
     },
     "ground_blend": 0.22,
@@ -1799,7 +1831,16 @@
    "params": {
     "background": {
      "mode": "globe",
-     "file": "cache/v3/globe_close.png"
+     "lon": 16.0,
+     "lat": 29.0,
+     "r": 2300.0,
+     "zoom": 6,
+     "blur": 5.0,
+     "grade": {
+      "gain": 0.76,
+      "gamma": 1.18,
+      "sat": 0.68
+     }
     },
     "camera": {
      "z": [

@@ -21,6 +21,7 @@ import hashlib
 import json
 import re
 import sys
+import os
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -29,7 +30,7 @@ import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
 
 HERE = Path(__file__).resolve().parent
-CACHE = HERE / "cache" / "stock"
+CACHE = Path(os.environ.get("LONGFORM_CACHE") or (HERE / "cache")) / "stock"
 INDEX = CACHE / "index.json"
 API = "https://commons.wikimedia.org/w/api.php"
 UA = "HiddenSystemsX-longform/2.0 (research render; contact: editor@hiddensystems.example)"
@@ -128,9 +129,8 @@ def fetch(hit: dict) -> Path:
     stem = re.sub(r"[^a-z0-9]+", "-", hit["title"].lower().replace("file:", ""))[:60]
     p = CACHE / (hashlib.sha1(hit["url"].encode()).hexdigest()[:8] + "_" + stem + ".jpg")
     if not p.is_file() or p.stat().st_size < 20000:
-        req = urllib.request.Request(hit["url"], headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=180) as r:
-            p.write_bytes(r.read())
+        from engine import net
+        p.write_bytes(net.get_bytes(hit["url"], timeout=180))
     return p
 
 

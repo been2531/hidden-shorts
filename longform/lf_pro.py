@@ -32,9 +32,7 @@ import lf_tokens as LT
 
 HERE = Path(__file__).resolve().parent
 FB = LT.T.GEO / "fonts"
-KR = Path("/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.otf")
 FONT = {
-    "kr": KR,
     "400": FB / "Inter-400.ttf",
     "500": FB / "Inter-500.ttf",
     "600": FB / "Inter-600.ttf",
@@ -64,7 +62,11 @@ def _has_hangul(s: str) -> bool:
 
 
 def _font_for(s: str, weight: str) -> Path:
-    return FONT["kr"] if _has_hangul(s) and KR.is_file() else FONT.get(weight, FONT["400"])
+    """Korean text gets a Korean face or an error - never Latin boxes."""
+    if _has_hangul(s):
+        from engine import fonts
+        return fonts.hangul()
+    return FONT.get(weight, FONT["400"])
 
 
 def _font(path: Path, size: int) -> ImageFont.FreeTypeFont:

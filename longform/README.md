@@ -5,6 +5,22 @@
 이 파일은 **`hidden-shorts` 저장소로 옮긴 판**이다. 아래 원 설계 기록은 그대로 두고, 옮길 때
 달라진 것만 여기 적는다.
 
+## CI에서 한 번에 (2026-12-03)
+
+```
+cd longform
+python -m engine.plates --spec episodes/libya_vs_philippines.json --warm
+python -m engine.ci_run   --spec episodes/libya_vs_philippines.json --out ../ci_out
+```
+
+판(plate) 생성/캐시 → 오디오(edge-tts) → 렌더 → 게이트 → 16:9 컷 시트까지, 종료 코드가 판정이다.
+판은 스펙에 선언하고(해시 키·`assets.lock.json`), 박스 경로는 코드에서 사라졌다. 자세한 것은
+[`docs/longform-ci.md`](../docs/longform-ci.md), 워크플로 초안은
+[`docs/longform-rerender.yml.draft`](../docs/longform-rerender.yml.draft).
+
+실측 (2026-12-03, 이 저장소 클린 트리 + 타일 캐시):
+`90.00 s · 73.8 MB · -14.0 LUFS · 16/16 게이트 통과 · 판 9/9 캐시 히트(2회차 네트워크 0건)`.
+
 ## 이 저장소로의 이식 (2026-12-02)
 
 `work/geo_data_card/v3/split/longform/`에서 **v3 공용 엔진과 그 직접 의존 모듈만** 옮겼다.

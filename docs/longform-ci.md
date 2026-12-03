@@ -1,0 +1,88 @@
+# longform CI — 하나의 스펙에서 mp4·QA 사이드카·16:9 시트까지
+
+`@HiddenSystemsX` 16:9 엔진은 이제 CI 명령 하나로 끝난다.
+
+```
+cd longform
+python -m engine.plates --spec episodes/libya_vs_philippines.json --warm   # 판(plate) 생성/캐시
+python -m engine.ci_run --spec episodes/libya_vs_philippines.json --out ../ci_out
+```
+
+`engine.ci_run`이 만드는 것 (모두 `ci_out/`):
+
+| 파일 | 내용 |
+|---|---|
+| `<id>.mp4` | 납품 영상 (1920×1080 · 30 fps · h264/aac) |
+| `<id>.qa.json` | `longform.qa/1.0` — `checks{게이트: bool}`, `duration_s`, `size_mb`, `lufs`, `failed[]`, `credits[]` |
+| `<id>.sheet.jpg` | 9컷 스틸 시트 (눈으로 보는 검수) |
+| `<id>.plates.json` | 판 전수: 해시 키, 캐시 히트 여부, 실패 목록 |
+
+종료 코드가 곧 판정이다. 게이트 하나라도 false면 1. 임계값은 `engine/qc_longform.py`에만 있고
+워크플로·CI 코드는 그 값을 **읽기만** 한다 (`SIZE_BAND 70–95MB`, `MARGIN 96`, 대비 4.5/3.0,
+`STATIC_MAX_S 3.0`, `MOVED_MIN`, `BG_DETAIL_MIN` — 값 diff 0).
+
+## 판(plate)은 이제 스펙에 선언한다
+
+예전 스펙은 렌더 박스에만 있던 파일 5개(`cache/v2f/open_plate.jpg`, `cache/v3/globe_rank_me.png`,
+`globe_chart_naf.png`, `globe_close.png`, `cache/v2f/globe_rank.png`)를 `file:`로 가리켰다.
+클린 체크아웃에서는 그 장면이 아예 렌더되지 않았다. 이제:
+
+```json
+"background": {"mode": "globe", "lon": 45, "lat": 29, "r": 2520, "blur": 5,
+               "grade": {"gain": 0.76, "gamma": 1.18, "sat": 0.68}}
+"background": {"mode": "satellite", "center": [17.4, 30.6], "z": 8, "tone": {...}, "margin": 1.45}
+"background": {"mode": "photo", "asset": "tripoli_aerial", "cx": 0.5, "cy": 0.6, "grade": "night"}
+```
+
+* **해시 키**: 판 캐시 이름은 `(kind, 정규화 파라미터, PLATE_ENGINE, 엔진 버전, 락 자산 다이제스트)`의
+  SHA-256이다. 파라미터를 바꾸면 다른 파일이 된다 (`load_globe(key)`식 키 전용 캐시는 제거).
+* **락**: 다운로드는 `longform/assets.lock.json`에 URL·SHA-256·라이선스·크레딧이 고정된 자산만.
+  바이트가 락과 다르면 그 자리에서 실패한다. 검색이 사진을 고르는 경로는 판 파이프라인에서 없앴다.
+* **조용한 폴백 없음**: `--warm`은 실패한 판 목록을 찍고 exit 2. `ci_run`은 렌더를 시작하지 않는다.
+* **네트워크**: 모든 다운로드는 `engine/net.py` 하나를 지난다 — 4회 재시도·지수 백오프·타임아웃,
+  404/4xx는 즉시 실패. 타일이 작다고(해상도 밖 빈 타일) 오류로 보지 않고, 이미지가 아니면 오류다.
+
+## 오디오
+
+`audio.mode` 기본은 `synth`다. edge-tts 같은 음성·속도면 문장별 실측 길이가 v3 납품과 같게 나온다
+(90.00s · 컷 오차 0.0 ms로 확인). 음성 캐시는 `longform/build/cache/voices/`에 있고 Actions 캐시로
+넘긴다. `reuse`는 명시 경로가 있을 때만, `silent`는 테스트·픽처 패스용.
+
+## 빌드 디렉터리
+
+`build/<spec id>/` — 한 에피소드가 다른 에피소드의 plan/mix/traces를 덮어쓰지 않는다.
+세그먼트는 `.partial.mp4`로 쓰고 성공했을 때만 이름을 바꾼다. 중간에 죽은 런이 잘린 mp4를
+"완료된 세그먼트"로 남기지 않는다.
+
+## 워크플로
+
+`docs/longform-rerender.yml.draft` (설치는 소유자 1클릭, 아래 참고):
+
+* `workflow_dispatch`: `spec`, `upload`(기본 false), `version`, `force_plates`
+* `pull_request`: `longform/**`, `tools/ci_*.py`, `ytupload/**`, `publish/**` 변경 시 1편 렌더+QC+시트+텔레그램
+* 포크 PR은 plan 단계에서 제외, 업로드는 dispatch에서만, 시크릿은 publish 잡에만
+* 판 캐시(`longform/cache/{plates,sat,roads,locked,stock}`)를 해시 키로 복원 — 같은 스펙 2회차는
+  타일 호출 0건 (로컬 실측: 3.6s, 네트워크 호출 0)
+
+### 설치 (소유자)
+
+이 저장소에 쓰는 GitHub App 토큰에는 `workflows` 권한이 없어 `.github/workflows/`로의 푸시가
+거부된다(PR #16과 같은 이유). 아래 한 줄이면 된다:
+
+```
+cp docs/longform-rerender.yml.draft .github/workflows/longform-rerender.yml
+git add .github/workflows/longform-rerender.yml && git commit -m "ci: install longform-rerender workflow" && git push
+```
+
+설치 후 `tests/test_longform_rerender_workflow.py::test_installed_copy_matches_the_draft`가 두 사본의
+일치를 계속 지킨다.
+
+## 아직 확인하지 못한 것
+
+* **실제 Actions 런**: 워크플로 파일을 이 PR에서 설치할 수 없어(권한) GitHub 러너에서의 첫 런은
+  설치 후에 나온다. 로컬에서는 같은 순서(plates → audio → render → QC → sheet)로 90.00s ·
+  73.8MB · 16/16 게이트 통과까지 확인했다.
+* **판 파라미터의 픽셀 동일성**: 옛 판은 파라미터가 기록되지 않은 채 만들어졌다. 새 판은 같은
+  지역·같은 톤(p50/p90 휘도 차 ≤ 2)으로 맞췄지만 픽셀 단위 동일은 아니다(비교 시트:
+  `plate_before_after.jpg`, PR 본문 첨부). 사진 판은 옛 파일과 동일(MAD 0.2).
+* **텔레그램 실발송**: 로컬에는 시크릿이 없어 메시지 문구만 검증했다(nfmt/롱폼 라벨 분기 테스트).

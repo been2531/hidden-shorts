@@ -178,8 +178,8 @@ class Clip:
                     self.dir / f"f_{i:05d}.jpg", quality=90)
             self._frames = sorted(self.dir.glob("f_*.jpg"))
             return
-        import imageio_ffmpeg
-        ff = imageio_ffmpeg.get_ffmpeg_exe()
+        from engine import ffmpeg as _ff
+        ff = _ff.ffmpeg_exe()
         # one pass: seek once, decode the window, scale once
         subprocess.run([ff, "-y", "-hide_banner", "-loglevel", "error",
                         "-ss", f"{self.start:.3f}", "-t", f"{self.seconds:.3f}",

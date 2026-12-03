@@ -34,18 +34,19 @@ import sys
 from pathlib import Path
 
 import cv2
-import imageio_ffmpeg
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 import engine  # noqa: F401
+from engine import ffmpeg as _ff
+from engine import fonts
 
 HERE = Path(__file__).resolve().parent.parent
 DL = Path(os.environ.get("LONGFORM_DOWNLOADS") or (HERE / "build" / "v3" / "cuts"))  # cut stills go here
 W, H = 1920, 1080
 MARGIN = 96
 LUFS_TARGET, TP_CEIL, LRA_MAX = -14.0, -1.0, 10.0
-FF = imageio_ffmpeg.get_ffmpeg_exe()
+FF = _ff.ffmpeg_exe()
 
 BG_DETAIL_MIN = 2.0
 BG_CELLS = (8, 5)                  # 8 x 5 cells over a 480 x 270 frame
@@ -54,8 +55,13 @@ MOVED_MIN = 0.25                   # % of pixels that must change per 0.1 s
 SIZE_BAND = (70.0, 95.0)           # MB for a 90 s 1080p30 upload
 
 
+_CHECKS: list | None = None          # set by run(): the gate ledger for the QA sidecar
+
+
 def _ok(name, cond, detail="") -> bool:
     print(f"  {'PASS' if cond else 'FAIL'}  {name:44s} {detail}")
+    if _CHECKS is not None:
+        _CHECKS.append(dict(gate=name, passed=bool(cond), detail=str(detail)))
     return bool(cond)
 
 
@@ -280,8 +286,9 @@ def void_gate(frames: np.ndarray, fps: float, times, edge=70, dark=10.0) -> tupl
 
 
 # ------------------------------------------------------------------- sheets ---
-def strip(mp4: Path, out: Path, step=0.5, cols=12, thumb=(480, 270)) -> Path:
-    tmp = HERE / "build" / "v3" / "stripframes"
+def strip(mp4: Path, out: Path, step=0.5, cols=12, thumb=(480, 270),
+          work: Path | None = None) -> Path:
+    tmp = Path(work or (HERE / "build" / "v3")) / "stripframes"
     tmp.mkdir(parents=True, exist_ok=True)
     for p in tmp.glob("*.png"):
         p.unlink()
@@ -295,10 +302,7 @@ def strip(mp4: Path, out: Path, step=0.5, cols=12, thumb=(480, 270)) -> Path:
     sheet = Image.new("RGB", (cols * (tw + gap) + gap, rows * (th + gap + label_h) + gap),
                       (10, 12, 16))
     d = ImageDraw.Draw(sheet)
-    try:
-        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 13)
-    except Exception:
-        font = ImageFont.load_default()
+    font = fonts.mono(13)
     for i, f in enumerate(files):
         im = Image.open(f).convert("RGB")
         cx = gap + (i % cols) * (tw + gap)
@@ -310,13 +314,15 @@ def strip(mp4: Path, out: Path, step=0.5, cols=12, thumb=(480, 270)) -> Path:
     return out
 
 
-def cut_stills(mp4: Path, plan: dict, prefix: str = "hidden_systems_v3_cut") -> list:
+def cut_stills(mp4: Path, plan: dict, prefix: str = "hidden_systems_v3_cut",
+               work: Path | None = None) -> list:
     out_paths = []
-    d = DL
+    stills = Path(work or (HERE / "build" / "v3")) / "qc"
+    d = DL if work is None else (Path(work) / "cuts")
     d.mkdir(parents=True, exist_ok=True)
     for i, c in enumerate(plan["cuts"]):
         t = c["t0"] + c["dur"] * 0.62
-        img = grab(mp4, t, HERE / "build" / "v3" / "qc" / f"cut_{i:02d}.png")
+        img = grab(mp4, t, stills / f"cut_{i:02d}.png")
         p = d / f"{prefix}_{i + 1:02d}_{c['scene']}.png"
         img.save(p)
         out_paths.append(str(p))
@@ -325,7 +331,9 @@ def cut_stills(mp4: Path, plan: dict, prefix: str = "hidden_systems_v3_cut") -> 
 
 # ---------------------------------------------------------------------- run ---
 def run(mp4: Path, plan: dict, traces: Path | None = None, strip_path: Path | None = None,
-        proof: Path | None = None, report: Path | None = None) -> dict:
+        proof: Path | None = None, report: Path | None = None, work: Path | None = None) -> dict:
+    global _CHECKS
+    _CHECKS = []
     mp4 = Path(mp4)
     rep: dict = {}
     ok_all = True
@@ -380,15 +388,18 @@ def run(mp4: Path, plan: dict, traces: Path | None = None, strip_path: Path | No
     rep["void"] = r
 
     print("\n[cuts]")
-    rep["cuts"] = cut_stills(mp4, plan)
+    rep["cuts"] = cut_stills(mp4, plan, work=work)
 
     if strip_path:
         print("\n[strip]")
-        out = strip(mp4, Path(strip_path))
+        out = strip(mp4, Path(strip_path), work=work)
         rep["strip"] = str(out)
         print(f"  {out}  {Image.open(out).size}")
 
     rep["ok"] = ok_all
+    rep["checks"] = {g["gate"]: g["passed"] for g in _CHECKS}
+    rep["check_details"] = _CHECKS
+    _CHECKS = None
     if report:
         Path(report).parent.mkdir(parents=True, exist_ok=True)
         Path(report).write_text(json.dumps(rep, indent=1))

@@ -1,12 +1,21 @@
-# longform engine — pinned to what the v3 reference film was measured on.
+# longform engine - pinned to what the v3 reference film was measured on.
 # Python 3.12.  Install: python -m pip install -r requirements.txt
-numpy>=2.0,<3
-opencv-python-headless>=4.9        # cv2: plates, masks, rotation
-pillow>=10                         # frames, type bake
-imageio-ffmpeg>=0.4                # bundled ffmpeg binary (render/mux/probe)
-pytest>=8                          # tests/
-PyYAML>=6                          # optional: episode specs may be .yaml
+#
+# Exact pins, not ranges: the 90 s reference film's gates (size band, bg_detail,
+# motion_delta, contrast) are only reproducible when the renderer, the decoder and
+# the encoder are the same builds.  `imageio-ffmpeg` carries the encoder itself, so
+# the ffmpeg version is pinned by this file too.
+numpy==2.5.4
+opencv-python-headless==5.0.0.93
+pillow==13.0.0
+imageio-ffmpeg==0.8.0
+PyYAML==6.0.3
+pytest==9.2.0
 
-# audio.mode=synth only (edge-tts narration + bed/sfx mix)
-scipy>=1.11
-edge-tts>=6.1
+# audio.mode=synth only (edge-tts narration + bed/sfx mix); edge-tts 7.x is the
+# version whose WordBoundary stream the measured takes were cut to.
+scipy==1.18.1
+edge-tts==7.3.1
+
+# Not pinned here on purpose: ffmpeg/ffprobe for the comparison sheet come from
+# apt (`fonts-noto-cjk fonts-dejavu-core ffmpeg`), installed by the workflow.

@@ -38,6 +38,7 @@ import lf_sat as SAT
 import lf_tokens as LT
 import stock_media as SM
 from engine import motion_layers as ML
+from engine import plates as PL
 from engine import typography as vt
 
 HERE = Path(__file__).resolve().parent.parent
@@ -94,34 +95,19 @@ def field_bake(grid=True) -> Image.Image:
     return _FIELDS[key]
 
 
-def load_globe(key: str, *, lon, lat, r, zoom=6, grade=None, blur=6.0) -> Image.Image:
-    """A cached Earth plate at 2x page size (no network on a re-render)."""
-    CACHE.mkdir(parents=True, exist_ok=True)
-    p = CACHE / f"globe_{key}.png"
-    if not p.is_file():
-        g = G.render(lon, lat, r, zoom=zoom, size=(W * 2, H * 2),
-                     grade=grade or dict(gain=0.94, gamma=1.02, sat=0.68), shade=0.38)
-        if blur:
-            g = g.filter(ImageFilter.GaussianBlur(blur))
-        g.save(p)
-    return Image.open(p).convert("RGB")
-
-
-def sat_plate(name, center, z, *, angle=0.0, tone=None, margin=1.55, blur=0.0):
-    sp = SAT.SatPlate(name, center, z, angle=angle, tone_kw=tone or {}, margin=margin)
-    img = sp.build()
-    if blur:
-        CACHE.mkdir(parents=True, exist_ok=True)
-        p = CACHE / f"sat_{name}_b{blur:g}.png"
-        if not p.is_file():
-            img.filter(ImageFilter.GaussianBlur(blur)).save(p)
-        img = Image.open(p).convert("RGB")
-    return sp, img
+def sat_plate(b: dict):
+    """A satellite window declared in the spec (engine.plates owns the hash key)."""
+    return PL.satellite(b)
 
 
 def photo_plate(params: dict) -> tuple[Image.Image, str]:
-    """A licensed still: an explicit cache file, or a Commons query (cached)."""
-    if params.get("file"):
+    """A licensed still: a declared, locked asset (engine.plates) or a cache file.
+
+    The live Commons search that used to stand here is gone from the plate path:
+    which photograph ships is an editorial decision, pinned by URL and SHA-256 in
+    `assets.lock.json`, not whatever the search ranked that morning.
+    """
+    if params.get("file"):                     # explicit override, kept for old specs
         p = Path(params["file"])
         if not p.is_absolute():
             p = HERE / p
@@ -130,12 +116,7 @@ def photo_plate(params: dict) -> tuple[Image.Image, str]:
         if c.is_file():
             credit = c.read_text().strip()
         return Image.open(p).convert("RGB"), credit
-    hit = SM.try_pick(params["query"], prefer=params.get("prefer", ""))
-    if hit is None:
-        raise RuntimeError(f"no licensable still for {params['query']!r}")
-    return SM.plate(SM.fetch(hit), zoom=params.get("zoom", 1.0),
-                    cx=params.get("cx", 0.5), cy=params.get("cy", 0.5),
-                    grade=params.get("grade", "night")), SM.credit(hit)
+    return PL.photo(params)
 
 
 # ------------------------------------------------------------------- base ---
@@ -170,19 +151,13 @@ class Scene:
         b = self.p.get("background") or {"mode": "field"}
         mode = b.get("mode", "field")
         if mode == "globe":
-            if b.get("file"):
+            if b.get("file"):                  # explicit override, kept for old specs
                 fp = Path(b["file"])
                 self.bg = Image.open(fp if fp.is_absolute() else HERE / fp).convert("RGB")
             else:
-                self.bg = load_globe(b.get("key", "main"), lon=b.get("lon", -27.0),
-                                     lat=b.get("lat", 6.0), r=b.get("r", 2600),
-                                     zoom=b.get("zoom", 6), grade=b.get("grade"),
-                                     blur=b.get("blur", 5.0))
+                self.bg = PL.globe(b)
         elif mode == "satellite":
-            self.sp, self.bg = sat_plate(b["name"], tuple(b["center"]), b["z"],
-                                         angle=b.get("angle", 0.0),
-                                         tone=b.get("tone"), margin=b.get("margin", 1.55),
-                                         blur=b.get("blur", 0.0))
+            self.sp, self.bg = sat_plate(b)
         elif mode == "photo":
             self.bg, self.credit_line = photo_plate(b)
         elif mode == "field":
@@ -890,16 +865,18 @@ class FullbleedTimeseries(Scene):
         if b.get("ground"):
             try:
                 gspec = b["ground"]
+                bl = float(b.get("blur", self.p.get("blur", 0.0)))
                 if gspec.get("file"):
                     fp = Path(gspec["file"])
                     img = Image.open(fp if fp.is_absolute() else HERE / fp).convert("RGB")
-                    bl = float(b.get("blur", self.p.get("blur", 0.0)))
                     self.ground_plate = img.filter(ImageFilter.GaussianBlur(bl)) if bl else img
+                elif gspec.get("mode") == "globe":
+                    self.ground_plate = PL.globe(dict(gspec, blur=bl))
                 else:
-                    _, self.ground_plate = sat_plate(gspec["name"], tuple(gspec["center"]),
-                                                     gspec["z"], tone=gspec.get("tone"),
-                                                     margin=b.get("margin", 1.55),
-                                                     blur=float(b.get("blur", self.p.get("blur", 6.0))))
+                    gs = dict(gspec, mode="satellite")
+                    gs.setdefault("margin", b.get("margin", 1.55))
+                    gs.setdefault("blur", bl or 6.0)
+                    _, self.ground_plate = sat_plate(gs)
             except Exception as e:
                 print(f"  ! ground plate unavailable: {e}")
         self.mult = self.static_mult()
