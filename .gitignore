@@ -4,6 +4,8 @@
 *.mp3
 *.jpg
 *.png
+# flags are spec inputs, not renders: 12 locked PNGs the thumbnails fill shapes with
+!longform/data/flags/*.png
 out/
 node_modules/
 __pycache__/

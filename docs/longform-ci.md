@@ -54,14 +54,24 @@ cd longform && python -m engine.captions --plan build/<id>/plan.json --out ../ci
 
 ## 썸네일 (`.thumbnail.png`)
 
-따로 디자인하지 않는다. 오프닝 컷이 이미 판(plate) 위에 훅을 얹은 화면이므로, 썸네일은 그 컷의
-한 프레임을 16:9로 잘라 1280×720으로 올리고 스펙의 `data.thumbnail_hook`(2~4단어)을 필름의
-서체로 하단 밴드에 얹은 것이다.
+스펙이 `data.thumbnail_style`을 들고 있으면 **그 도안을 그린다**: 영상 프레임이 아니라 주피사체 하나와
+제목 한 덩어리로 된 1280×720 짜리 포스트다.
 
-* **시점**: 첫 컷의 `t0 + max(1.35 s, 컷 길이 × 0.55)` — 오프닝 템플릿이 eyebrow(0.30 s)·
-  display(0.62 s)·sub(1.10 s)를 모두 올린 뒤고, 카메라는 이미 움직이는 중이다(페이드인 검은 화면 없음).
-* **훅 배치**: 한 줄 또는 두 줄 중 "가장 큰 활자를 넣는" 배치를 고른다(한 줄로는 320×180 피드에서
-  작아지는 훅이 두 줄로 커진다). 마지막 줄만 노랑, 나머지는 흰색.
+* **네 가지 구성**: `split_vs`(국기로 채운 두 나라 실루엣, `true_scale`이면 한 축척·한 바닥),
+  `cliff_chart`(영상이 그리는 시계열 그대로의 굵은 하강선 + 마지막 값), `hero_icon`(냉각탑 대 풍력
+  터빈, 꽉 찬 오일 대 빈 오일), `map_spotlight`(운하·국경만 형광으로 그은 해안 창).
+* **한 장의 구성**: 주피사체 + 제목 한 덩어리. 워드마크·값 꼬리표(`85 FT`)·단위 캡션·축 라벨·`VS`
+  배지·`TO SCALE` 판은 넣지 않는다 — 320×180 피드에서 24 px 라벨은 6 px 회색 얼룩이다.
+* **제목**: 88 px(피드 22 px) 아래로 내려가지 않고, 한 크기로 조판하며, 배경에서 잰 대비가 4.5:1에
+  못 미치는 줄은 잉크색으로 떨어진다. 잰 값(`text_contrast`)을 결과에 돌려준다.
+* **입력은 잠긴 자산만**: 국기는 `data/flags/*.png`, 나라는 Natural Earth 50m(`data/geo`), 둘 다
+  `assets.lock.json`의 sha256으로 고정 — 바뀐 파일은 조용히 대체되지 않고 오류다.
+
+`thumbnail_style`이 없는 스펙은 예전 그대로다. 오프닝 컷의 한 프레임을 16:9로 잘라 1280×720으로
+올리고 스펙의 `data.thumbnail_hook`(2~4단어)을 하단 밴드에 얹는다. 시점은 첫 컷의
+`t0 + max(1.35 s, 컷 길이 × 0.55)` — 오프닝 템플릿이 eyebrow(0.30 s)·display(0.62 s)·sub(1.10 s)를
+모두 올린 뒤고, 카메라는 이미 움직이는 중이다(페이드인 검은 화면 없음).
+
 * **형식**: 기본 `.png`(무손실 — 유튜브 재압축 전에 한 번 덜 손상된다). 2 MB를 넘으면 같은 그림을
   `.jpg`로 저장해 그 경로를 돌려준다(유튜브 커스텀 썸네일 상한이 2 MB).
 * **업로드**: `tools/ci_yt_private_upload.py`가 `ci_out/<id>.thumbnail.png|jpg`를 찾아, **이번 런이
@@ -77,6 +87,7 @@ cd longform && python -m engine.captions --plan build/<id>/plan.json --out ../ci
 
 ```
 cd longform && python -m engine.thumbnail --mp4 ../ci_out/<id>.mp4 --plan build/<id>/plan.json --out ../ci_out/<id>.thumbnail.png
+cd longform && python -m engine.thumbnail --plans episodes --out-dir ../ci_out/thumbs --sheet ../downloads/week.png --size 320
 ```
 
 ## 판(plate)은 이제 스펙에 선언한다

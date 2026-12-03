@@ -61,7 +61,27 @@
   "source": "World Bank WDI · CSV bulk download · Last Updated 2026-11-11 · fetched 2026-12-03",
   "thumbnail_hook": "URANIUM VS WEATHER.",
   "rank_year": 2024,
-  "note": "Two neighbours, the same economy in 1990, opposite bets on where electricity comes from."
+  "note": "Two neighbours, the same economy in 1990, opposite bets on where electricity comes from.",
+  "thumbnail_style": {
+   "layout": "hero_icon",
+   "hero": "reactor_vs_turbine",
+   "accent": "#FFC53D",
+   "accent2": "#9FD3F0",
+   "left_top": "#3A2A13",
+   "left_bot": "#0B0906",
+   "right_top": "#17303F",
+   "right_bot": "#04080D",
+   "lines": [
+    "URANIUM",
+    {
+     "t": "VS WEATHER.",
+     "c": "accent2"
+    }
+   ],
+   "baseline": 0.66,
+   "type_size": 132,
+   "note": "tower vs turbine: France 56 reactors ~65% of power; Germany 0 after April 2023. No NUCLEAR/WIND labels - the two objects and the claim carry it."
+  }
  },
  "notes": [
   "plates are declared, not file paths: globe lon/lat/r (Esri z5 mosaic), satellite center/z (Esri World_Imagery), no un-locked download",

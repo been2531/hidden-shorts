@@ -61,7 +61,28 @@
   "source": "World Bank WDI · CSV bulk download · Last Updated 2026-11-11 · fetched 2026-12-03",
   "thumbnail_hook": "SAME OIL. ONE GOT RICH.",
   "rank_year": 2024,
-  "note": "Two oil states, opposite ends: one saved the rent, one spent it."
+  "note": "Two oil states, opposite ends: one saved the rent, one spent it.",
+  "thumbnail_style": {
+   "layout": "hero_icon",
+   "hero": "oil_split",
+   "accent": "#FFC53D",
+   "accent2": "#EFB39A",
+   "left_top": "#332611",
+   "left_bot": "#0B0906",
+   "right_top": "#261B17",
+   "right_bot": "#0A0808",
+   "lines": [
+    "SAME OIL.",
+    "ONE GOT RICH."
+   ],
+   "accent_line": 1,
+   "stat_left": "$2T",
+   "stat_right": "$4K",
+   "stat_size": 96,
+   "baseline": 0.655,
+   "type_size": 128,
+   "note": "$2T = GPFG 'more than two trillion' (film v9); $4,244 a person (WDI 2024). The right drop is drawn empty; no '· FUND' caption."
+  }
  },
  "notes": [
   "plates are declared, not file paths: globe lon/lat/r (Esri z5 mosaic), satellite center/z (Esri World_Imagery), no un-locked download",

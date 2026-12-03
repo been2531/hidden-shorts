@@ -61,7 +61,62 @@
   "source": "World Bank WDI · CSV bulk download · Last Updated 2026-11-11 · fetched 2026-12-03",
   "thumbnail_hook": "MALAYSIA THREW SINGAPORE OUT.",
   "rank_year": 2024,
-  "note": "A 700-square-kilometre island with no water, no land and no army, against the country that threw it out."
+  "note": "A 700-square-kilometre island with no water, no land and no army, against the country that threw it out.",
+  "thumbnail_style": {
+   "layout": "map_spotlight",
+   "ground": "night",
+   "accent": "#FFC53D",
+   "sea": "#062430",
+   "land": "#E2D5BA",
+   "other_land": {
+    "IDN": "#7C8C86",
+    "BRN": "#7C8C86"
+   },
+   "map_box": [
+    0,
+    0,
+    1280,
+    470
+   ],
+   "panels": [
+    {
+     "window": [
+      99.5,
+      -2.5,
+      120.5,
+      8.0
+     ],
+     "codes": [
+      "MYS"
+     ],
+     "markers": [
+      {
+       "lon": 103.82,
+       "lat": 1.35,
+       "col": "#FF5A4A",
+       "ring": true,
+       "r": 9
+      }
+     ]
+    }
+   ],
+   "stat": {
+    "big": "8×",
+    "xy": [
+     770,
+     22
+    ],
+    "size": 132,
+    "col": "#FFC53D"
+   },
+   "lines": [
+    "MALAYSIA THREW",
+    "SINGAPORE OUT."
+   ],
+   "accent_line": 1,
+   "type_size": 122,
+   "note": "expelled 9 Aug 1965; Singapore $94,897 vs Malaysia ~$11,900 a person (WDI 2024) = 8x. The marker is the single light point; no 'SINGAPORE · 1965' plate, no 'THE INCOME' caption."
+  }
  },
  "notes": [
   "plates are declared, not file paths: globe lon/lat/r (Esri z5 mosaic), satellite center/z (Esri World_Imagery), no un-locked download",
