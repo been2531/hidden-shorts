@@ -63,16 +63,42 @@
   "rank_year": 2024,
   "note": "One crash, two exits — and a GDP number that stopped describing the country it belongs to.",
   "thumbnail_style": {
-   "layout": "number",
-   "ground": "dark",
-   "accent": "#D97757",
-   "title": [
+   "layout": "split_vs",
+   "ground": "paper",
+   "accent": "#AE2B22",
+   "sides": [
+    {
+     "code": "IRL",
+     "flag": "ie"
+    },
+    {
+     "code": "GRC",
+     "flag": "gr",
+     "hard_min": 0.02,
+     "flag_fit": "cover"
+    }
+   ],
+   "boxes": [
+    [
+     36,
+     60,
+     600,
+     470
+    ],
+    [
+     680,
+     60,
+     1244,
+     470
+    ]
+   ],
+   "lines": [
     "SAME CRASH.",
-    "ONE GOT RICHER."
+    "4.6× RICHER."
    ],
    "accent_line": 1,
-   "value": "4.6×",
-   "note": "4.6x = Ireland $112,895 / Greece $24,626 (WDI NY.GDP.PCAP.CD, 2024)"
+   "type_size": 132,
+   "note": "4.6x = Ireland $112,895 / Greece $24,626 (WDI NY.GDP.PCAP.CD, 2024). Greece keeps Crete and Euboea; islets under 0.4% of the mainland are dropped as specks."
   }
  },
  "notes": [

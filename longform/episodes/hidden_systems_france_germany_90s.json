@@ -63,26 +63,24 @@
   "rank_year": 2024,
   "note": "Two neighbours, the same economy in 1990, opposite bets on where electricity comes from.",
   "thumbnail_style": {
-   "layout": "bars",
-   "ground": "paper",
-   "accent": "#F5C542",
-   "title": [
+   "layout": "hero_icon",
+   "hero": "reactor_vs_turbine",
+   "accent": "#FFC53D",
+   "accent2": "#9FD3F0",
+   "left_top": "#3A2A13",
+   "left_bot": "#0B0906",
+   "right_top": "#17303F",
+   "right_bot": "#04080D",
+   "lines": [
     "URANIUM",
-    "VS WEATHER."
-   ],
-   "accent_line": 1,
-   "bars": [
     {
-     "v": 70,
-     "label": "70%"
-    },
-    {
-     "v": 0,
-     "label": "0%"
+     "t": "VS WEATHER.",
+     "c": "accent2"
     }
    ],
-   "accent_bar": 0,
-   "note": "bars = share of electricity from nuclear: France 70% (film: '70% of its electricity, from one fuel'), Germany 0% since the last three reactors closed in April 2023"
+   "baseline": 0.66,
+   "type_size": 132,
+   "note": "tower vs turbine: France 56 reactors ~65% of power; Germany 0 after April 2023. No NUCLEAR/WIND labels - the two objects and the claim carry it."
   }
  },
  "notes": [

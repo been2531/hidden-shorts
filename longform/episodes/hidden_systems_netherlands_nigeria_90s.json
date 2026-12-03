@@ -63,16 +63,40 @@
   "rank_year": 2024,
   "note": "560 square metres of Dutch farmland per person against 1,600 in Nigeria, and twice the grain per hectare.",
   "thumbnail_style": {
-   "layout": "areas",
-   "ground": "dark",
-   "accent": "#1F7A5A",
-   "title": [
+   "layout": "split_vs",
+   "ground": "night",
+   "accent": "#FFC53D",
+   "true_scale": true,
+   "sides": [
+    {
+     "code": "NGA",
+     "flag": "ng"
+    },
+    {
+     "code": "NLD",
+     "flag": "nl",
+     "flag_fit": "cover"
+    }
+   ],
+   "main_box": [
+    430,
+    50,
+    1240,
+    440
+   ],
+   "small_box": [
+    70,
+    220,
+    390,
+    440
+   ],
+   "lines": [
     "22× SMALLER.",
     "4× THE CROP."
    ],
    "accent_line": 0,
-   "ratio": 22,
-   "note": "squares are areas at 1:22 - the Netherlands 41,850 km2 against Nigeria 923,768 km2"
+   "type_size": 124,
+   "note": "Nigeria 923,768 km2 vs Netherlands 41,543 km2 (22x); cereal yield 4x (WDI). One scale, one floor: no inset frame, no TO SCALE plate, no VS badge."
   }
  },
  "notes": [

@@ -63,25 +63,39 @@
   "rank_year": 2024,
   "note": "Sixty years of catching up, won in the year Korea's fertility rate hit the floor.",
   "thumbnail_style": {
-   "layout": "line",
-   "ground": "paper",
-   "accent": "#5E6AD2",
-   "title": [
-    "KOREA",
-    "PASSED JAPAN."
+   "layout": "cliff_chart",
+   "ground": "night",
+   "accent": "#FF4B3E",
+   "series": [
+    "KOR"
+   ],
+   "series_scene": "chart",
+   "series_match": "fertility",
+   "lines": [
+    "KOREA PASSED JAPAN.",
+    "THEN WHAT?"
    ],
    "accent_line": 1,
-   "series": {
-    "name": "KOR",
-    "match": "FERTILITY",
-    "years": [
-     1990,
-     2024
-    ]
-   },
-   "end": "0.75",
-   "note": "the line is the film's own WDI fertility series for Korea (SP.DYN.TFRT.IN), 1990-2024; the end value is the film's stated 0.75 births per woman (the series rounds to 0.7)",
-   "vmax": 1.9
+   "type_size": 118,
+   "chart_box": [
+    560,
+    110,
+    1188,
+    440
+   ],
+   "value_xy": [
+    54,
+    104
+   ],
+   "value_size": 200,
+   "end_value": "0.75",
+   "years": [
+    1990,
+    2024
+   ],
+   "vmax": 1.9,
+   "width": 17,
+   "note": "Korea TFR 0.75 (WDI SP.DYN.TFRT.IN), plotted from the film's own series scene; no axis numbers, no unit caption."
   }
  },
  "notes": [

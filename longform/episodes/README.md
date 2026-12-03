@@ -48,32 +48,30 @@ python -m engine.episode_builder --spec episodes/libya_vs_philippines.json --sta
 
 ### thumbnail_style (선택, `engine/thumbnail.py`)
 
-썸네일은 영상 프레임이 아니라 **스펙 숫자만으로 그리는 1280×720 도안**이다. 이미지·국기·지형 파일을
-받아오지 않으므로 새 에피소드는 이 블록만 쓰면 100% 무인으로 생성된다.
+썸네일은 영상 프레임이 아니라 **스펙만으로 그리는 1280×720 도안**이다. 주피사체는 국기
+(`data/flags`, 잠금)와 나라 실루엣(Natural Earth 50m, `data/geo`, 잠금), 숫자는 영상이 이미 그리는
+시계열에서 가져오므로 새 에피소드는 이 블록만 쓰면 100% 무인으로 생성된다.
 
 ```json
 "thumbnail_style": {
-  "layout": "pair",              // bars | number | pair | areas | line | canal
-  "ground": "paper",             // paper(#FAF9F5) | dark(#0A0B0D)
-  "accent": "#D97757",           // terracotta · indigo · amber · sage
-  "title": ["SAME OIL.", "ONE SAVED IT."],   // 최대 2줄, 한 덩어리로 조판
-  "accent_line": 1,              // 강조할 줄 (4.5:1 미달이면 자동으로 잉크색)
-  "big": "$2T", "small": "$4K"   // layout별 숫자 키
+  "layout": "hero_icon",          // split_vs | cliff_chart | hero_icon | map_spotlight
+  "ground": "night",              // paper | night (안 쓰면 구성별 기본값)
+  "accent": "#FFC53D",            // 한 장에 하나
+  "lines": ["URANIUM", {"t": "VS WEATHER.", "c": "accent2"}],  // 최대 2줄, 한 덩어리로 조판
+  "accent_line": 1                // (문자열만 쓸 때) 강조할 줄 — 4.5:1 미달이면 잉크색으로
 }
 ```
 
-| layout | 숫자 키 | 그림 |
+| layout | 키 | 그림 |
 |---|---|---|
-| `bars` | `bars: [{v, label}]` | 한 바닥에서 시작하는 수평 막대, 0은 아무것도 그리지 않는다 |
-| `number` | `value: "4.6×"` | 화면이 허락하는 만큼 큰 숫자 하나 |
-| `pair` | `big`, `small` | 한 베이스라인 위 큰 값·작은 값 |
-| `areas` | `ratio: 22` | 넓이 1:22인 두 정사각형 |
-| `line` | `series: {name, match?, years?}`, `end` | 영상이 실제로 그리는 시계열 한 줄 + 마지막 값 |
-| `canal` | `lift: "26 m"` | 계단 단면(좌)과 수평 단면(우) |
+| `split_vs` | `sides: [{code, flag, keep_min?, hard_min?, flag_fit?}]`, `boxes`, `true_scale`, `main_box`, `small_box` | 국기로 채운 두 나라 실루엣. `true_scale`이면 한 축척·한 바닥에 세워 크기 차이가 곧 주장 |
+| `cliff_chart` | `series: [name]`, `series_scene?`, `series_match?`, `years`, `vmax`, `end_value`, `value_size`, `width` | 영상이 그리는 시계열 그대로의 굵은 하강선 + 마지막 값 (축·눈금 없음) |
+| `hero_icon` | `hero: reactor_vs_turbine\|oil_split`, `stat_left`, `stat_right`, `baseline` | 한쪽에 하나씩 주피사체(냉각탑 대 풍력 터빈, 꽉 찬 오일 대 빈 오일) + 값 하나 |
+| `map_spotlight` | `panels: [{window, codes, route?, markers?, label?}]`, `sea`, `land`, `other_land`, `stat` | 해안 창과 운하·국경만 형광으로 그은 지도. 2패널이면 나란히 |
 
-한 장에 들어가는 것은 **① 큰 숫자/도형 하나 + ② 제목 한 덩어리**뿐이다. 작은 꼬리표·배지·로고·
-축 라벨·출처 캡션은 넣지 않는다. 제목은 88 px(피드 22 px) 아래로 내려가지 않고, 글자 대비는 실제
-배경에서 측정해 결과(`text_contrast`)로 돌려준다.
+한 장에 들어가는 것은 **① 주피사체 + ② 제목 한 덩어리**뿐이다. 워드마크·값 꼬리표·단위 캡션·
+축 라벨·축 범례·`VS` 배지·`TO SCALE` 판은 넣지 않는다. 제목은 88 px(피드 22 px) 아래로 내려가지
+않고, 글자 대비는 실제 배경에서 측정해 결과(`text_contrast`)로 돌려준다.
 
 ### scene
 
