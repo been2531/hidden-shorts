@@ -379,8 +379,11 @@ def main():
             print(f"\nepisodes (publish/*.json): {' '.join(eps) or '-'}")
         return
     name, episode, _meta = resolve_target(a.format)
+    # An episode file that carries a `spec` block is data-driven (H2 rank_reveal); the six fixed
+    # formats have no table to hand over, and their `spec` stays None.
     build(name, a.voice, a.rate, a.tag, a.out, a.lufs, not a.no_caption_cuts,
-          episode=episode, qa_json=a.qa_json, spec=_meta)
+          episode=episode, qa_json=a.qa_json,
+          spec=(_meta if (_meta or {}).get("spec") else None))
 
 
 if __name__ == "__main__":

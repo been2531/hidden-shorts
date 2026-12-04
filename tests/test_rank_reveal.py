@@ -34,6 +34,17 @@ def test_the_format_is_registered():
     assert m["spec"]["rows"], "the episode file must carry its table"
 
 
+def test_a_fixed_format_episode_is_not_handed_a_spec():
+    """The six fixed-format shorts carry their story in the class. `nfmt.build` used to pass every
+    episode's meta through, so `hs_f1_paper_diagram` died on "this format does not take a spec" —
+    the PR's own sample-episode job caught it, this test keeps it caught."""
+    for ep in ("hs_f1_paper_diagram", "hs_f3_minimal_icon"):
+        name, episode, m = B.resolve_target(ep)
+        spec = m if (m or {}).get("spec") else None
+        assert spec is None
+        assert B.make(name, spec) is not None
+
+
 def test_a_plain_format_name_still_builds_the_default_episode():
     fmt = B.make("rank_reveal")
     assert fmt.episode_id == R.DEFAULT_EPISODE
