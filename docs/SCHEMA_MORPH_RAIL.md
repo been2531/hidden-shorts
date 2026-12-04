@@ -4,9 +4,12 @@ One JSON file becomes one 35-45 s Short. The Grok bot writes the JSON and nothin
 edit, no cue times, no frame numbers. `nfmt/morph_rail.py` lays out every frame, times it to the
 voice, mixes the audio and runs the gates.
 
-Twelve devices now: the five of the pilot, `arc_gauge` (a half-circle scale) and `trend_line` (a
-time axis), and five drawing devices (`xray_slice`, `loupe_zoom`, `block_stack`, `branch_ripple`,
-`tilt_balance`) whose parameter contract is the beat's `dev` block. Any `country_silhouette` can
+Fourteen devices now: the five of the pilot, `arc_gauge` (a half-circle scale), `trend_line` (a
+time axis) and `year_span` (a year ruler that compares two or three periods by their real length),
+five drawing devices (`xray_slice`, `loupe_zoom`, `block_stack`, `branch_ripple`, `tilt_balance`)
+whose parameter contract is the beat's `dev` block, and `sketch_prop` — the story's own subject
+drawn by the pen from flat primitives, with three staged presets
+(`map_to_subject`, `blueprint_assemble`, `scale_metaphor`). Any `country_silhouette` can
 carry a red dashed flow to a second country (`link_to`). The first beat is a poster from 0.00 s
 (`opening: {"hook": true}`).
 
@@ -17,7 +20,7 @@ python3 -m nfmt.morph_rail --check episodes/hs_mr_default.json     # validate on
 
 ---
 
-## 0. The world and the twelve devices
+## 0. The world and the fourteen devices
 
 Every episode is **one continuous left-to-right world** on cream drafting paper. A micro grid
 (25 px minor, 100 px major cell) is drawn in world coordinates, so it flows with the camera; one
@@ -35,11 +38,13 @@ A beat says what it means and names the device that shows it:
 | `bubble_pack` | area-proportional circles (radius = R·√share) | a small number against a large one |
 | `arc_gauge` | a half circle of ticks on a range, the previous reading kept as a matte arc, a needle that rides the count and stops on one red point | a value with a range: temperature, litres per kilo, efficiency |
 | `trend_line` | a time axis with year ticks and a polyline drawn along it to one red end point | how a number moved over the years |
+| `year_span` | a year ruler; the ticks are stamped left to right, and two or three periods are laid on it at their real length | how long something takes, against how long something else takes |
 | `xray_slice` | a disc drawn by the pen, a red dashed kerf on the chord, the `part` cap lifted out | a share of a whole that is visibly cut out of it |
 | `loupe_zoom` | a field of `field_n` items, a compass ring that finds one, a lens that clears the paper and draws the magnified detail | one in a hundred, the single case, the defect in a batch |
 | `block_stack` | a reference block beside a tower that lands floor by floor | a multiple: this many times that |
 | `branch_ripple` | one red point, dotted branches to `branch^levels` nodes, ripple rings at the leaves | something that spreads: a referral chain, a network, a flow that fans out |
 | `tilt_balance` | a beam on a stand, a pan under each end, tilting to the heavier side | this weighs more than that |
+| `sketch_prop` | the subject itself, drawn by the pen from a list of strokes (`dev.prims`), or from one of three staged presets | the pylon, the hall, the block — the thing the film is about |
 
 `device` is the only new field a beat needs; `mode: "morph"` / `"rail"` from older stories still
 builds (`grid_100` / `hbar_compare`) so nothing already written breaks.
@@ -76,7 +81,7 @@ The badge is drawn from vectors — never an image, never an emoji — in the sh
 (black/navy/blue → ink, green/gold/orange → the mid grey, red → the one red, white → paper). The
 disc is clipped to a circle with a hair of paper and a 1.2 px ink rim. `FLAG_BANDS` holds the band
 flags, `FLAG_NORDIC` the crosses, and these have a recipe: `DE IN NL PL ES RU HU BG ID FR IT BE NG
-PE DK SE FI NO IS CH JP KR CN TR GB US CA`. (`IN` is the band recipe saffron/white/green in the
+PE DK SE FI NO IS CH JP KR CN TR GB US CA IE`. (`IN` is the band recipe saffron/white/green in the
 sheet's tones, plus one ink chakra ring — the mark the tones cannot carry.) A code with no recipe
 draws a neutral globe and the build log notes it — **a canvas never shows a country's wrong flag.**
 
@@ -151,7 +156,34 @@ years carry the rise) with `knots` knots (2-6). `min` / `max` set the vertical s
 1.08 × the top value). The label's number must be the end value — the point and the number are one
 value, and the build refuses a story where they disagree.
 
-### The five drawing devices (`dev`)
+### The six drawing devices (`dev`)
+
+A period is not a dial. `arc_gauge` can point at 15 years, but a half circle cannot show that 15
+years is five times 3 years; `year_span` can, because every interval sits on one ruler.
+
+```jsonc
+{"say": "But a new line still takes five years at best, fifteen at worst.",
+ "device": "year_span", "num_label": "15 YRS", "sub_label": "TO BUILD",
+ "span": {"min": 0, "max": 15, "major": 5, "minor": 1,
+          "rows": [{"label": "GRID LINE",   "from": 5, "to": 15},
+                   {"label": "DATA CENTRE", "from": 1, "to": 3}]}}
+```
+
+A horizontal ruler: the axis, a tick every `minor` years, a year print under every `major`, and
+`rows` of periods drawn above it — each row a bar from its `from` to its `to` on the same scale, so
+lengths compare by themselves. The row whose `to` is the number the label names is **this beat's
+own** (ink, one red cap at its end); the others are the comparison (matte, `MID` outline). The key
+row arrives first as a hollow guide — the reader sees how long the worst case is before the voice
+says it — and its ink fills from `from` to the value the count has reached, landing on the word
+that says the number. The number counts from the key row's `from` (5) to the label's value (15),
+and it is drawn from arrival (a period has a known start, so nothing has to wait for a zero).
+
+Rules the build refuses a story for: no `span` block, `max <= min`, 1 row or 4 (a ruler compares
+2-3), a row that ends before it starts, a row outside the ruler, a row label over 2 words / 22
+characters, more than 20 ticks or 2-8 year prints on one ruler, and **no row ending on the number
+the canvas names** — the number and the interval are one value.
+
+### The six drawing devices (`dev`)
 
 These five come from the demo the owner approved on 2026-11-19 (`work/hs_mr_5ideas/`). Each one is
 a pure function of `u` = 0 -> 1 across **its own spoken sentence** (first word to last word plus a
@@ -203,6 +235,67 @@ Stage times, as fractions of the sentence (nothing is authored in the JSON):
 landed, so the tower and the number can never disagree. Say its number late in the line (60 % or
 later) so the count and the voice arrive together.
 
+### `sketch_prop` — the subject itself (`dev`)
+
+The six previous drawing devices each draw *one kind of argument*. `sketch_prop` draws the **thing
+the sentence is about**, and it draws it from a list of strokes rather than from a new Python
+function, so a subject nobody anticipated is still one JSON object.
+
+```jsonc
+// A: the hall, assembled — outline -> racks + cooling -> red feed -> dimensions
+{"say": "Inside it is a hall: twenty seven metres of racks, twelve metres to the roof, one red feed.",
+ "device": "sketch_prop", "n": 27, "num_label": "27 M", "sub_label": "AI HALL",
+ "dev": {"preset": "blueprint_assemble", "w_m": 27, "h_m": 12}}
+
+// B: the map introduces the subject — silhouette + pin, dashed wire, then the pylon
+{"device": "sketch_prop", "flag": "US", "num_label": "345 KV", "sub_label": "ONE WIRE",
+ "dev": {"preset": "map_to_subject", "flag": "US"}}
+
+// D: one ground, one scale — person, block, pylon, hall, in that order
+{"device": "sketch_prop", "n": 42, "num_label": "42 M", "sub_label": "ONE SCALE",
+ "dev": {"preset": "scale_metaphor", "items": [
+   {"kind": "person", "m": 2, "label": "2 M"}, {"kind": "box", "m": 36, "w_m": 13, "label": "APT"},
+   {"kind": "tower", "m": 42, "w_m": 9, "label": "GRID"}, {"kind": "hall", "m": 12, "w_m": 31, "label": "CAMPUS"}]}}
+```
+
+| preset | `dev` block | rule |
+|---|---|---|
+| `blueprint_assemble` | `{w_m, h_m, w_label?, h_label?}` | `w_m` 18-36 m, `h_m` 5-18 m; every part is a fraction of the hall box, so the drawn proportion and the two dimension labels are one measurement. Stages: envelope → racks and cooling plant → the one red feed → wall hatch and dimensions |
+| `map_to_subject` | `{flag, pin?}` | an ISO 3166 flag with a silhouette in `nfmt/assets/country_shapes.json`; the map is `country_art` — the same asset `country_silhouette` draws — fitted left of the subject, the pin is red, the dashed wire runs pin → the pylon's top insulator. Stages: map + pin → wire → pylon → conductors |
+| `scale_metaphor` | `{items:[{kind, m, w_m?, label?}], gap_m?}` | 2-5 items, `kind` in `person`/`box`/`tower`/`hall`, `m` 1-60 m; one scale is solved for both the band's height and its width, and every item stands on the same ground. `num_label` must be one of the heights. Stages: person + block → pylon → hall → labels and the guide line |
+
+A subject no preset knows is written as primitives directly — the renderer only ever sees these
+eight kinds, and `dash`/`hatch` are expanded into them at build time:
+
+| `k` | fields | meaning |
+|---|---|---|
+| `line` | `a`, `b`, `w`, `c`, `t0`, `t1`, `hd` | one stroke |
+| `poly` | `pts`, `close`, `fill`, `w`, `c`, `t0`, `t1`, `hd` | polyline / closed outline |
+| `rect` | `a`, `b`, `fill`, `w`, `c`, `t0`, `t1`, `hd` | box, optional matte fill |
+| `circ` | `c0`, `r`, `fill`, `w`, `c`, `t0`, `t1` | ring or disc |
+| `arc` | `c0`, `r`, `a0`, `a1`, `w`, `c`, `t0`, `t1` | a circular arc in degrees |
+| `dot` | `c0`, `r`, `c`, `t0`, `t1` | filled disc (pins, insulator tips) |
+| `text` | `at`, `s`, `size`, `font`, `anchor`, `track`, `c`, `t0`, `t1` | 1-3 word label |
+| `scan` | `x0`, `x1`, `y0`, `y1`, `w`, `t0`, `t1` | a travelling section hairline |
+
+`t0..t1` is the stroke's window on the beat's own 0-1 clock (`dev_u`, i.e. the sentence's first
+word to its last word plus a breath): at stage `u` the pen has laid down `ease((u-t0)/(t1-t0))` of
+that stroke's own length, so a stage is literally "the pen has got this far". A block's fill
+arrives in the last third of its outline; `hd=1` adds the hand pass (0.9 px wander, 1.4-3.6 px
+overshoot) and is a brush parameter, not geometry.
+
+What the engine refuses before a frame is drawn: a kind outside the eight, a window outside
+`0 <= t0 < t1 <= 1`, a label longer than 3 words / 30 characters or a size outside 18-44 px, a
+stroke outside the art band (`|x| <= 520`, y 812-1360), a label outside the safe box, two labels
+that overlap, and any label closer than 3 px to a stroke. At draw time the frame budget also
+refuses a label that lands on another string or on the name row, so `text_qc` on the delivered
+file has 0 overlaps by construction.
+
+The preset primitives are in the station's own frame (x from the station centre); the engine
+shifts them by the station's x, which is why the same drawing can be laid out at any station.
+
+-----------------------------------------------------------------------------------------------
+
 ---
 
 ## 2. Top-level fields
@@ -210,6 +303,7 @@ later) so the count and the voice arrive together.
 ```jsonc
 {
   "version": 1,
+  "kind": "device_demo",                       // optional: 2-4 stations, 10-30 s (see below)
   "id": "default_effect",                     // run folder: runs/nfmt/morph_rail_<id>
   "out_name": "hs_morph_rail_v2_pilot.mp4",
   "voice": "en-US-AndrewMultilingualNeural",  // optional (default)
@@ -236,8 +330,27 @@ outline waiting for a number or a number waiting for an outline. The `by` window
 `hook_gate` measures the delivered file inside it (number and art both present at 0.02, 0.10 and
 0.20 s). `{"hook": false}` restores the old arrival, where the count lands on the first line's word.
 
+`opening: {"hook": "sketch", "by": 0.20}` (owner, 2026-11-19) is for a first beat long enough — five
+seconds or more — that a finished poster would sit still: the **number** is still the poster (the
+line's value, complete at 0.00 s, with the name row, the rail and the grid), but the **art is drawn
+across the opening line** instead of arriving finished. A `country_silhouette` lays its outline at
+one pen speed, the matte wash comes in behind the pen and the pin blooms as the ring closes; a
+`link_to` beat stages source outline → destination → dashed flow; a drawing device runs its own `u`
+on the same line. Nothing is authored: the drawing's span is `beat.b - 0.60`, i.e. the line minus a
+breath. `sketch_gate` measures the delivered file: the number carries ink at 0.02 / 0.10 / `by`, and
+the ink inside the art box keeps growing from the first stroke to the middle of the line and is at
+least 3 % before the line ends (a finished poster fails that growth test).
+
 `research_sources[]`: `{id, publisher, date, url, fact}` with an `http` url and a `fact` that is the
 sentence the beat is built from. A story without two of them is refused before the first TTS call.
+
+### `kind: "device_demo"`
+
+A new device has to be shown before a 35-45 s episode carries it. With `"kind": "device_demo"`
+the story is held to 2-4 beats and `dur_range` must sit inside 10-30 s; every other rule — the
+two sources, the beat fields, the layout gate, the style gate, `amp.qa` — is unchanged, because a
+demo renders through the same `build()` and the same gates. `episodes/hs_mr_sketch_prop_demo.json`
+is one: B → A → D in 18.7 s, opened as a sketch, QA 14/14.
 
 ---
 
@@ -253,7 +366,7 @@ sentence the beat is built from. A story without two of them is refused before t
 | field | meaning |
 |---|---|
 | `say` | the spoken line. It becomes the voice **and** the caption; write it the way it should be read |
-| `device` | `grid_100` · `country_silhouette` · `hbar_compare` · `scale_balance` · `bubble_pack` · `arc_gauge` · `trend_line` |
+| `device` | `grid_100` · `country_silhouette` · `hbar_compare` · `scale_balance` · `bubble_pack` · `arc_gauge` · `trend_line` · `year_span` · `xray_slice` · `loupe_zoom` · `block_stack` · `branch_ripple` · `tilt_balance` · `sketch_prop` |
 | `shape` | `"person"` (default) or `"dot"` (grid_100 only) |
 | `n` | how many the beat is about, 1-100. On the grid it is the field size; everywhere else it is this beat's own share |
 | `highlight` | grid_100 only: how many of the field the beat counts (0..`n`) |
@@ -267,6 +380,7 @@ sentence the beat is built from. A story without two of them is refused before t
 | `rows` | `bubble_pack`: the other bubbles `[{label, val, flag}]` (own bubble = this beat, the key) |
 | `gauge` | `arc_gauge`: `{min, max, prev, value?, major?, minor?}` — the scale, the previous reading, and where the needle lands (`value` defaults to the label's number) |
 | `trend` | `trend_line`: `{start_year, end_year, start, end, points?, knots?, ease?, min?, max?, years?}` — the series, its vertical scale and the years that get a tick |
+| `span` | `year_span`: `{min, max, major?, minor?, rows: [{label, from, to}]}` — the ruler and the 2-3 periods on it; exactly one row ends on the label's number (that one is this beat's own) |
 | `link_to` | `country_silhouette` only: `{flag, label?, pin?, curve?, gap?}` — a second silhouette and the dashed flow to it (alias: `geo_flow`) |
 
 If a comparison device carries no `rows` / `versus`, the engine uses the **station before it** —
@@ -307,6 +421,12 @@ the word that says it.
     number, never the year in "since 2001".
 11. **The `link_to` label is not the caption.** It is the destination's name (`UNITED STATES`),
     never a repeat of the line — same rule as `sub_label`.
+12. **A period is compared on `year_span`, not on a dial.** Two or three `rows`, each `from < to`,
+    and exactly one of them ends on the number the canvas names — that row is this beat's own and
+    is drawn in ink with the one red cap. Say the number (`fifteen`) in the line; the other row is
+    the comparison the argument needs (`DATA CENTRE 1-3` against `GRID LINE 5-15`), and it may be
+    a fact from the same source that the line does not spell out — the same licence a `hbar_compare`
+    comparison row has.
 
 ---
 
@@ -321,7 +441,10 @@ the word that says it.
 | camera | one pan per beat boundary, 0.32-0.55 s, arriving as the line starts; holds and creeps 3.5 % inside a beat; 1.00 → 1.05 over the episode with a micro drift, so the frame is never dead |
 | the grid | 25 px / 100 px cells in world coordinates, drawn under the camera — the pan itself reads as travel |
 | the rail | one 2.4 px ink line across the sheet at y=1430, a node at every station; the current one grows a ring |
-| station fade | a station is lit by camera distance: full when the camera is on it, gone by 780 px. During a pan the incoming station is already laid out, so no frame between two stations is ever empty |
+| station fade | a station is lit by camera distance: full when the camera is on it, gone by 780 px. During a pan the incoming station is already drawing |
+| the drawing clock (`dev` beats) | the pen starts `ENTRY_LEAD` (0.32 s) before the camera lands and a head start of the sentence's drawing (up to `ENTRY_SHARE` 12 %) is on paper at t_rel = 0, so a station never opens on bare paper; the clock reaches 1.0 `HOLD_TAIL` (0.85 s) before the beat ends, so the finished drawing is read still for ~0.25 s and then travels out of frame instead of being cut mid-stroke. Both are the clock's own rules, so every drawing device inherits them (`Beat.dev_u`, `Beat.entry_u`) |
+| a station's frame (gauge, trend, ruler, rings, beam, silhouette) | arrives during the pan (`Beat.arrive_u`: from the middle of the 0.55 s move), so the scale, the axis and the rings are on the sheet when the camera lands |
+| how long a number is readable | the build measures every beat's `b - num_end` and gives a line the air it needs (up to `READ_HOLD` 0.50 s) before re-planning: only the pads change, the voice is cached, so the extension moves the beat's end and not its words |
 | the settle wave | 0.22 s after the count lands, a grid field takes one 7 px wave, left to right |
 | grid_100 | the counted faces fill in the seeded order; over 14 of them fill solid ink so the red stays under the paper gate |
 | country_silhouette | the outline is drawn by the pen in 0.55 s from arrival, the matte fill comes with it, the red pin blooms as the pen closes |
@@ -331,6 +454,7 @@ the word that says it.
 | country_silhouette + link | source outline drawn by the pen, destination outline in the mid grey one stagger later, the dashed stroke laid down by the pen to the landing point, the head at completion; the source pin blooms as the pen closes |
 | arc_gauge | the scale and its ticks arrive with the station, the matte arc holds the previous reading, the needle rides the count (spring) onto the value, the red point blooms as it lands |
 | trend_line | the axis and year ticks arrive with the station, the chart arrives as a matte guide, the ink polyline draws along it in one move ending on the word, then the red end point |
+| year_span | the ruler arrives with the station, a tick is stamped and a year print written every step left to right, the comparison period goes down in matte, this beat's own period arrives as a hollow guide and fills to the count, and its end carries the one red cap at the word that says the number |
 | SFX | pan whoosh, node tick, icon taps, count ping, closing bell (`nfmt.snd`) |
 
 **Motion rules** (owner, 2026-11-19): nothing on screen is ever stretched, squashed or morphed into
@@ -350,10 +474,11 @@ breath between moves.
 | `text_qc` | every drawn string: ≤ 12 items per frame, ≤ 4 words, ≤ 30 chars, **no two labels overlap**, nothing outside the safe box, and **no string on a drawn object** (badge disc, bar, bubble, silhouette, crowd, pan — 2500+ obstacles per film; a number inside its own bubble or bar is declared and allowed) |
 | `layout_qc` | pure geometry on the beat plan, before a frame is drawn: number and name row inside the safe box, the device's art inside its band, bars inside the sheet, bubbles inside the frame, the balance clear of the rail |
 | `opening_gate` | the first frame is a poster: ≥ 1.2 % of it is drawn at 0.00 s |
-| `hook_gate` | the 0.2 s hook on the delivered file: the opening beat's number and its art both carry ink at 0.02, 0.10 and 0.20 s (skipped when `opening.hook` is off) |
+| `hook_gate` | the 0.2 s hook on the delivered file: the opening beat's number and its art both carry ink at 0.02, 0.10 and 0.20 s (skipped when `opening.hook` is off, and when it is `"sketch"` — that opening is measured by `sketch_gate`) |
+| `sketch_gate` | `opening.hook: "sketch"` only: the number carries ink at 0.02 / 0.10 / `by`, the art ink grows at least 1.6× between `by` and the middle of the line and is ≥ 1 % there, and reaches ≥ 3 % before the line ends — the poster number, with the drawing alive |
 | `motion_qc` | frame-diff every 0.2 s: no still stretch longer than 2.2 s, the whole diff series logged |
 | strips | `tools/morph_rail_sheet.py` → 12 cuts + 2 s full strip + opening strip, opened by eye |
-| `geometry` + `tools/morph_rail_verify.py` | the build log declares the screen box of every element at two times per station; the tool decodes the delivered mp4 and measures those exact places: badge is a round disc of the right size whose coloured pixels are all on the one red hue, the name's glyph height is 0.72 × its font size and spans its box, the number is where it says, the art carries ink, a bar's drawn length is its declared share, a bubble's ring is at its declared radius, the pin is red, the beam runs between its declared ends, the gauge's needle runs from its hub to its tip and its red point is red, the trend line is drawn along its declared polyline with a red end point, the dashed flow is red along its declared curve, and `n90 / sat_hi / bg` hold on a 0.5 s grid |
+| `geometry` + `tools/morph_rail_verify.py` | the build log declares the screen box of every element at two times per station; the tool decodes the delivered mp4 and measures those exact places: badge is a round disc of the right size whose coloured pixels are all on the one red hue, the name's glyph height is 0.72 × its font size and spans its box, the number is where it says, the art carries ink, a bar's drawn length is its declared share, a bubble's ring is at its declared radius, the pin is red, the beam runs between its declared ends, the gauge's needle runs from its hub to its tip and its red point is red, the trend line is drawn along its declared polyline with a red end point, the ruler's key span is drawn to the width the count has reached and its red cap sits at the end, the dashed flow is red along its declared curve, and `n90 / sat_hi / bg` hold on a 0.5 s grid |
 
 `log["pass"]` is true only when all of them pass.
 
@@ -429,3 +554,113 @@ beam along its declared (tilting) line 5/5, and `n90 / sat_hi / bg` held on an 8
 Note for whoever writes the next story: `block_stack`'s number is the floors it has landed, so say
 its number late (60 % of the line or later) and the voice and the count arrive together. A
 `branch_ripple` number is its node count, and a `xray_slice` percent is the cap's share.
+
+### The second production episode — the sketch opening, three devices
+
+`episodes/hs_mr_ep02_ai_power.json` — **The Grid Behind the Answer** (AI's electricity bill: CSO,
+IEA, LBNL, PJM, NYSERDA), 37.4 s, 6 beats, the three devices the episode needs and nothing else:
+`country_silhouette` (three times, once with `link_to`), `tilt_balance`, `block_stack`.
+
+| # | device | canvas | what moves |
+|---|---|---|---|
+| 0 | `country_silhouette` IE | `23%` DATA CENTRES | the **sketch opening**: `23%`, the name row, the rail and the grid at 0.00 s, then the pen draws Ireland across the line, the wash follows it and the pin blooms as the ring closes |
+| 1 | `country_silhouette` US | `12%` BY 2028 | 4 % is on screen at arrival (today's share), counts to 12 on "twelve", the outline drawn with it |
+| 2 | `tilt_balance` | `65x` BY 2027, ONE HOME / ONE RACK | stand, beam and pans arrive with the station, the home weight drops, the rack drops, the beam answers to ~11°, one red dot on the heavy end |
+| 3 | `block_stack` | `11x` RACK POWER | ground and reference block arrive with the station, eleven floors land one at a time, the number counts them |
+| 4 | `country_silhouette` CA + `link_to: US` | `20%` NEW YORK POWER, NEW YORK CITY | Canada's outline, the pin, the US outline and the red dashed flow from Quebec to the city |
+| 5 | `block_stack` | `9x` GRID PRICE | the same tower, nine floors: the PJM capacity price from $28.92 to $269.92 |
+
+Measured on the delivered file: 1080×1920 · 30 fps · 37.38 s · −14.5 LUFS · QA 14/14 · style
+n90 2 / sat_hi 0.003 / bg 0.812 (build gate, 15 frames; the verifier's 75-frame grid: sat_hi 0.004,
+bg 0.808) · text_qc 0 overlaps / 0 on graphics / 0 outside · layout_qc pass ·
+motion_qc longest still 0.0 s · `sketch_gate` number ink 0.51 at 0.02 s, art ink 0.4 % → 4 % →
+56 % across the line · `tools/morph_rail_verify.py` PASS on all 12 declared samples (the dashed
+flow red 26/26 along its curve).
+
+### The third production episode — the subject itself, drawn from primitives
+
+`episodes/hs_mr_ep03.json` — **The Box That Blocks the Grid** (what decides when a new line and
+the hall behind it arrive: IEA *Building the Future Transmission Grid* 2025 and *Electricity 2026*,
+US DOE *Large Power Transformers and the U.S. Electric Grid*, AEP on 765 kV), 40.58 s, 7 beats.
+
+| # | device | canvas | what moves |
+|---|---|---|---|
+| 0 | `sketch_prop` B `map_to_subject` US | `765 KV` ONE LINE | the **sketch opening**: the number, the name row, the rail and the grid at 0.00 s, then the US outline is drawn across the line, the wash follows it, the pin blooms and the dashed wire runs to the pylon |
+| 1 | `block_stack` `{floors: 6}` | `6x` PER CIRCUIT | the reference block stands, six floors land one at a time, the red measure marks one floor |
+| 2 | `sketch_prop` D `scale_metaphor` | `42 M` ONE SCALE | person 2 m, block 36 m, pylon 42 m on one ground, then the labels and the guide line: nothing on the sheet is tall |
+| 3 | `year_span` `{0-15, GRID LINE 5-15, DATA CENTRE 1-3}` | `15 YRS` TO BUILD | the ruler's ticks are stamped 0 → 15, the data centre's 1-3 goes down in matte, the grid line's 5-15 arrives as a hollow guide and fills as the count runs from 5 to 15, and the one red cap lands on the 15 tick |
+| 4 | `sketch_prop` **custom** (`dev.prims`, 47 strokes) | `400 T` TRANSFORMER | ground and plinth, the tank with its lid band, six-plate fin banks each side, three bushings with their sheds, the conservator and its pipe, the one red feed, then the tap changer |
+| 5 | `trend_line` `{2019 → 2024, 0 → 75}` | `75%` SINCE 2019 | the axis and the matte guide arrive, the ink line draws to +75 % and ends on one red point |
+| 6 | `sketch_prop` A `blueprint_assemble` 27 × 12 m | `27 M` DATA CENTRE | ground, envelope, seven racks, the cooling plant, the red feed, the wall hatch and both dimensions |
+
+Measured on the delivered file (`/workspace/downloads/hs_mr_ep03.mp4`): 1080×1920 · 30 fps ·
+40.58 s · −14.5 LUFS · **amp.qa 14/14** · style n90 2 / sat_hi 0.003 / bg 0.854 · text_qc
+0 overlaps / 0 on graphics / 0 outside (11 strings in the busiest frame) · layout_qc pass ·
+motion_qc longest still 0.0 s · `sketch_gate` number ink 0.487 at 0.02 s, art ink 0.7 % → 0.9 % →
+1.3 % → 14.4 % across the opening line · render 61.5 s. `tools/morph_rail_verify.py` PASS on all 14
+declared samples (badge round and on the one red hue, the ruler's red cap at the landing, the
+trend 12/12, smallest frame diff 5.248).
+
+Three things this episode fixed in the engine:
+
+- **A value named late is measured after it lands.** A gauge's red point and a trend's ink line
+exist only after the word that says the number. The build sampled every non-drawing station at
+`arrive + 0.35 × line`, which for a line that names its number in its last third measured a state
+the device never claims to have reached (the gauge reported a 0 px red point, the trend 1.1 % ink).
+`geo_sample_times()` now takes the early sample at `num_end + 0.20` for those two devices, and
+`tests/test_morph_rail.py` locks it (`test_a_value_named_late_is_measured_after_it_lands`).
+- **The opening poster is the number with its name row.** `_draw_sketch()` faded the name row in
+with the first strokes (`u` 0.02-0.12), so a sketch opening's first frames carried the number
+alone even though the schema calls the poster "the number ... with the name row, the rail and the
+grid". A sketch beat now draws its name row at 1.0 from 0.00 s; every other sketch keeps the fade.
+- **A subject no preset knows is still one JSON object.** The transformer is 47 primitives; the
+only rule it had to respect was the page contract (`|x| <= 520`, y 832-1352, labels off strokes),
+which `_validate_sketch()` measured before a frame was drawn. Nothing about the door to a new
+subject is a new Python function.
+
+Then, after an eyeball review of the delivered file (owner, 2026-11-20: the sketch stations opened
+on 0.5-1.2 s of bare paper, and a period was being read on a half-circle dial), three more became
+rules of the clock and of the sheet:
+
+- **The pen is already on the sheet when the camera lands.** The drawing clock started at the
+landing and its first stroke grew from zero, so the art band carried 0.24-0.54 % ink at t_rel = 0
+and only reached its finished state about a second later. `Beat.dev_u` now starts `ENTRY_LEAD`
+(0.32 s) before the landing and takes a capped head start (`Beat.entry_u`, up to 12 % of the
+sentence) from the middle of the pan; measured on the delivered file the same band now carries
+1.4 % / 3.1 % / 2.0 % at the landings of beats 2 / 4 / 6. The gauge, trend, ruler, rings, beam
+and silhouettes got the same treatment (`Beat.arrive_u`).
+- **A drawing is finished, then read.** The clock filled to 1.0 exactly at the beat's end, so the
+last stroke landed as the next pan began. It now reaches 1.0 `HOLD_TAIL` (0.85 s) before the beat
+ends — the camera starts its 0.55 s pan at b−0.60, so the finished drawing is still for ~0.25 s and
+then travels out of frame. A number that lands late also gets the air it needs: the build measures
+`b - num_end` for every beat and re-plans with that beat's pad longer (`READ_HOLD` 0.50 s; this
+delivered file needed +0.23 s on beat 2 and grew from 40.35 s to 40.58 s).
+- **A period is a length, not a dial.** `arc_gauge` pointed at 15 years while the film's argument
+was that 15 years is five times the 3 years a data hall needs. `year_span` puts both on one ruler,
+so the comparison is made by the page rather than by the label; the ep03 gauge was replaced by it
+and `tests/test_morph_rail.py` locks the 5:1 ratio, the 16 ticks and the 5 → 15 count.
+
+Writing note for the next story: put a non-drawing device between two `sketch_prop` beats. Four
+sketch beats in a row is one drawing after another with no comparison to break it, and the film
+reads as a slow catalogue even though every station passes its gates.
+
+### The sketch_prop demo — B → A → D in one 18.7 s film
+
+`episodes/hs_mr_sketch_prop_demo.json` (`kind: "device_demo"`, opened as a sketch).
+
+| beat | preset | number | name row | what the pen does |
+|---|---|---|---|---|
+| 0 | `map_to_subject` US | `345 KV` | ONE WIRE | the US outline and its red pin while the line starts, the dashed wire off the pin, then the pylon and its three conductors |
+| 1 | `blueprint_assemble` 27 × 12 m | `27 M` | AI HALL | ground, envelope, the roof step, seven racks, the cooling plant, the red feed, the wall hatch and both dimensions |
+| 2 | `scale_metaphor` | `42 M` | ONE SCALE | person (2 m, filled red) + block (36 m), pylon (42 m), hall (12 m), then the labels and the 42 m guide |
+
+Measured on the delivered file (`/workspace/downloads/hs_sketch_prop_demo.mp4`): 1080×1920 ·
+30 fps · 18.70 s · −14.5 LUFS · **amp.qa 14/14** · style n90 2 / sat_hi 0.004 / bg 0.859 ·
+text_qc 0 overlaps / 0 on graphics / 0 outside (9 strings per frame) · layout_qc pass ·
+motion_qc longest still 0.0 s · `sketch_gate` number ink 0.485 at 0.02 s, art ink 0.8 % → 9.5 %
+→ 15.8 % across the line.
+
+The strip (`/workspace/downloads/hs_sketch_prop_demo_strip.png`, `tools/sketch_prop_strip.py`)
+is decoded from that mp4: each stage u is found by inverting `dev_u`, so a cell is the frame the
+film shows when the pen has got that far. Its own page QC (label boxes, paper gate, ink growth
+per row) passes.

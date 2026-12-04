@@ -1,0 +1,45 @@
+{
+ "version": 1,
+ "kind": "device_demo",
+ "id": "hs_sketch_prop_demo",
+ "out_name": "hs_sketch_prop_demo.mp4",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "rate": "+8%",
+ "dur_range": [18.0, 22.0],
+ "pads": {"lead": 0.34, "gap": 0.46, "tail": 1.0},
+ "encode": {"crf": 18, "preset": "medium", "noise": 0.85},
+ "title": ["The Grid Behind", "the Answer"],
+ "cite": "DOE, IEA",
+ "research_checked": "2026-11-19",
+ "opening": {"hook": "sketch", "by": 0.2},
+ "research_sources": [
+  {"id": "doe-grid-backgrounder",
+   "publisher": "U.S. Department of Energy / CESER, 'How It Works: Electric Transmission & Distribution and Protective Measures'",
+   "date": "2023-11",
+   "url": "https://www.energy.gov/sites/default/files/2023-11/FINAL_CESER%20Electricity%20Grid%20Backgrounder_508.pdf",
+   "fact": "Typical transmission voltages in the United States are 115, 138, 230, 345, 500 and 765 kV, so 345 kV is one of the standard lines that carries power from a plant to a city."},
+  {"id": "iea-energy-and-ai",
+   "publisher": "International Energy Agency, 'Energy and AI' (executive summary)",
+   "date": "2025-04",
+   "url": "https://www.iea.org/reports/energy-and-ai/executive-summary",
+   "fact": "A typical AI-focused data centre consumes as much electricity as 100 000 households; data centres were about 1.5% of world electricity in 2024 (415 TWh)."}
+ ],
+ "angles": ["the line that introduces the subject on a map", "the hall drawn as a blueprint, part by part",
+            "the hall measured against a person, a block and a pylon"],
+ "source_note": "Device demo: the three lines only describe what the pen is drawing. 345 kV is the DOE's own listed transmission voltage; the 100 000-household scale is the IEA's. The 27 m x 12 m hall, the 42 m pylon and the 36 m block are drawing dimensions for the three presets, not measurements of a named building.",
+ "beats": [
+  {"say": "A campus starts as one wire on a map: three hundred forty five kilovolts, landing at the edge of town.",
+   "device": "sketch_prop", "flag": "US", "n": 45, "num_label": "345 KV", "sub_label": "ONE WIRE",
+   "dev": {"preset": "map_to_subject", "flag": "US"}},
+  {"say": "Inside it is a hall: twenty seven metres of racks, twelve metres to the roof, one red feed.",
+   "device": "sketch_prop", "n": 27, "num_label": "27 M", "sub_label": "AI HALL",
+   "dev": {"preset": "blueprint_assemble", "w_m": 27, "h_m": 12}},
+  {"say": "Put it beside a pylon: forty two metres of steel above a twelve metre hall.",
+   "device": "sketch_prop", "n": 42, "num_label": "42 M", "sub_label": "ONE SCALE",
+   "dev": {"preset": "scale_metaphor", "items": [
+     {"kind": "person", "m": 2, "w_m": 0.6, "label": "2 M"},
+     {"kind": "box", "m": 36, "w_m": 13, "label": "APT"},
+     {"kind": "tower", "m": 42, "w_m": 9, "label": "GRID"},
+     {"kind": "hall", "m": 12, "w_m": 31, "label": "CAMPUS"}]}}
+ ]
+}
