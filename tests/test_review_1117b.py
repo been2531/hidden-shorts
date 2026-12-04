@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from flat2d import formula  # noqa: E402
+from overlay_qc.ff import ffmpeg as _ffmpeg  # noqa: E402
 from flat2d.real_open import _EASES  # noqa: E402
 from overlay_qc import foley, richness  # noqa: E402
 
@@ -75,7 +76,7 @@ def test_trapezoid_ease():
 def _wav(x, path, sr=32000):
     st = np.stack([x, x], 1)
     pcm = (np.clip(st, -1, 1) * 32767).astype("<i2").tobytes()
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(sr), "-ac", "2", "-i", "-", path],
+    subprocess.run([_ffmpeg(), "-v", "error", "-y", "-f", "s16le", "-ar", str(sr), "-ac", "2", "-i", "-", path],
                    input=pcm, check=True)
 
 

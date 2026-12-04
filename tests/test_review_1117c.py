@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 
 from flat2d import formula  # noqa: E402
 from overlay_qc import richness  # noqa: E402
+from overlay_qc.ff import ffmpeg as _ffmpeg  # noqa: E402
 
 F = formula.load_formula()
 SP = ROOT / "stories/hs_103_exam_ai_cheat.json"
@@ -81,7 +82,7 @@ def test_hull_and_inflection_metrics():
 def _wav(x, path, sr=32000):
     x = np.clip(x, -1, 1)
     raw = (x * 32767).astype("<i2").tobytes()
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(sr), "-ac", "1", "-i", "-", path],
+    subprocess.run([_ffmpeg(), "-v", "error", "-y", "-f", "s16le", "-ar", str(sr), "-ac", "1", "-i", "-", path],
                    input=raw, check=True)
 
 
