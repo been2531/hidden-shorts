@@ -142,3 +142,16 @@ is data (9 cuts, 7 templates, 90.00 s); `data/takes.json` is the measured narrat
 | `longform/engine/proof.py` | CLI `python -m engine.proof` | v2 vs v3 stills → measured before/after sheet | `engine.qc_longform` | — |
 | `longform/engine/stock_media.py` | `Clip(path, start, seconds, fps).plate_frame(t)`, `fetch_video()`, `try_pick_video()`, `clip_credit()` | licensed Wikimedia video → decoded 2× plate frames (disk-cached) | ffmpeg | unit (skips without clip) |
 | `longform/lf_sat.py` `longform/lf_globe.py` `longform/lf_pro.py` `longform/lf_tokens.py` `longform/stock_media.py` | plates / Earth / type / tone / stills — see `longform/README.md` | — | `cache/sat` tiles (network), `cache/stock` texture | via engine tests |
+
+## 2026-12-04 H2 number ranking reveal (`nfmt/formats/rank_reveal.py`, 9:16 · 25-40 s)
+The @histriphy structure (one rank per screen, counted down 10 → 1, the whole table at the end)
+without its satellite map: a data-driven seventh format, so a new ranking is one JSON file.
+`nfmt.build` passes the episode's `spec` block to `fmt.load_spec()` (data-driven formats only).
+
+| Module | Interface | Input → Output | Deps | Test |
+|---|---|---|---|---|
+| `nfmt/formats/rank_reveal.py` | `python3 -m nfmt.build hs_h2_gdp2075`; `RankReveal().load_spec(meta)`; `validate_spec(spec) -> spec`; `Renderer.frame(t)`, `.layout_report()`; `RankReveal.still(t)`; `clock(windows,total,words) -> {stack,t_recap}`; `value_str(row,u)`, `annotation()` | `publish/<id>.json` (masthead/poster/unit/rows) → 25-40 s 1080×1920 mp4 + `build_log.json`: poster, ten entries (rank / name / 250 px tabular value with count-up / proportional bar), recap table + computed top-three annotation; captions grey-ink at 1560 | `nfmt.engine` (edge-tts WordBoundary), `nfmt.palette`, `nfmt.draw`, `nfmt.snd`, `amp.audio`, `amp.sfx`, `amp.qa`, `nfmt.style_qc` | `tests/test_rank_reveal.py` |
+| `nfmt/palette.py` | `PAPER`, `INK`, `MATTE`, `MID`, `RED`, `TRACK` | the house colour law in one leaf module (morph_rail imports it, rank_reveal imports it — no cycle) | — | through every paper format |
+| `nfmt/build.py` `make(name, spec=None)` | — | an episode's `spec` reaches a data-driven format; the six fixed-format shorts are unchanged | — | `tests/test_nfmt_build_episode.py` |
+| `tools/rank_stills.py` | `python3 tools/rank_stills.py <mp4> --times a,b` / `--from F --to T --step S` / `--n N` [--cols --out] | mp4 → contact sheet (270×480 tiles + timecodes); seeks after `-i` so a still is the frame it names | Pillow, ffmpeg | used in the H2 review |
+| `publish/hs_h2_*.json` | `spec` block + upload metadata | the three pilot tables (2075 GDP / 2050 population / 2024 military spending) with their sources in `description` | — | `tests/test_rank_reveal.py` |

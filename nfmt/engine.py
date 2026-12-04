@@ -57,8 +57,11 @@ async def _stream(text, voice, rate):
     return b"".join(audio), bd
 
 
-def _stream_retry(text, voice, rate, tries=4):
-    """The service sometimes answers a request with no audio at all; retry that."""
+def _stream_retry(text, voice, rate, tries=6):
+    """The service sometimes answers a request with no audio at all, and during a busy window it
+    does so for most requests; measured 2026-12-04 at ~50 % empty replies, with the successful ones
+    taking up to 19 s. Retry with a widening backoff instead of hammering it (6 tries, ~18 s of
+    sleep at worst), so one busy window costs a slow build, not a failed one."""
     last = None
     for k in range(tries):
         try:
@@ -67,7 +70,7 @@ def _stream_retry(text, voice, rate, tries=4):
                 return data, bd
         except Exception as e:                      # noqa: BLE001 — any transport error is worth a retry
             last = e
-        time.sleep(0.8 + 0.6 * k)
+        time.sleep(min(6.0, 1.2 * 1.7 ** k))
     raise RuntimeError(f"edge-tts gave no audio for {text!r}" + (f": {last}" if last else ""))
 
 
@@ -76,13 +79,18 @@ def _to_wav(mp3, wav):
                     "-c:a", "pcm_s16le", str(wav)], check=True)
 
 
-def synthesize(items, voice=DEFAULT_VOICE, rate=DEFAULT_RATE, workdir=None):
-    """items: [{"text":..., "out": wav_path}]. Fills `it["wav"]` (48 kHz mono) and `it["bd"]`."""
+def synthesize(items, voice=DEFAULT_VOICE, rate=DEFAULT_RATE, workdir=None, throttle=0.6):
+    """items: [{"text":..., "out": wav_path}]. Fills `it["wav"]` (48 kHz mono) and `it["bd"]`.
+
+    A new line waits `throttle` seconds before its first request: twelve lines fired back to back
+    is what pushes the service into the empty-reply window (`_stream_retry`)."""
     CACHE.mkdir(parents=True, exist_ok=True)
-    for it in items:
+    for i, it in enumerate(items):
         k = _key(it["text"], voice, rate)
         mp3, js = CACHE / f"{k}.mp3", CACHE / f"{k}.json"
         if not (mp3.exists() and js.exists()):
+            if i and throttle:
+                time.sleep(throttle)
             data, bd = _stream_retry(it["text"], voice, rate)
             mp3.write_bytes(data)
             js.write_text(json.dumps({"voice": voice, "rate": rate, "text": it["text"],

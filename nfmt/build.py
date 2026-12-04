@@ -75,11 +75,19 @@ def registry():
     return FORMATS
 
 
-def make(name):
+def make(name, spec=None):
     reg = registry()
     if name not in reg:
         raise SystemExit(f"unknown format {name!r}; --list shows {sorted(reg)}")
-    return reg[name]()
+    fmt = reg[name]()
+    if spec is not None:
+        # data-driven formats (H2 rank_reveal) take their table from the episode file (its
+        # `spec` block, with the title and citation around it); the fixed-format shorts carry
+        # their story in the class and have no load_spec.
+        if not hasattr(fmt, "load_spec"):
+            raise SystemExit(f"format {name!r} does not take an episode spec")
+        fmt.load_spec(spec)
+    return fmt
 
 
 # ------------------------------------------------------------------ style gate
@@ -179,8 +187,8 @@ def write_qa_json(log: dict, mp4, path, style=None, episode=None) -> Path:
 
 # ------------------------------------------------------------------ the chain
 def build(name, voice=None, rate=None, tag=None, out_dir=None, lufs_target=-14.5, caption_cuts=True,
-          episode=None, qa_json=None):
-    fmt = make(name)
+          episode=None, qa_json=None, spec=None):
+    fmt = make(name, spec)
     key = getattr(fmt, "key", None) or getattr(fmt, "name", None) or getattr(fmt, "id", name)
     voice = voice or getattr(fmt, "voice", None) or engine.DEFAULT_VOICE
     rate = rate or getattr(fmt, "rate", None) or engine.DEFAULT_RATE
@@ -371,8 +379,11 @@ def main():
             print(f"\nepisodes (publish/*.json): {' '.join(eps) or '-'}")
         return
     name, episode, _meta = resolve_target(a.format)
+    # An episode file that carries a `spec` block is data-driven (H2 rank_reveal); the six fixed
+    # formats have no table to hand over, and their `spec` stays None.
     build(name, a.voice, a.rate, a.tag, a.out, a.lufs, not a.no_caption_cuts,
-          episode=episode, qa_json=a.qa_json)
+          episode=episode, qa_json=a.qa_json,
+          spec=(_meta if (_meta or {}).get("spec") else None))
 
 
 if __name__ == "__main__":

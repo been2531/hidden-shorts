@@ -102,13 +102,9 @@ from amp.sfx import master as amp_master     # noqa: E402
 
 W, H, FPS = config.W, config.H, config.FPS
 
-# --- the sheet and its five tones (see the colour law in the docstring) ----------------------
-PAPER = (246, 243, 235)   # #F6F3EB  cream drafting paper
-INK = (20, 20, 20)        # #141414  the sentence's own element
-MATTE = (222, 222, 214)   # #DEDED6  the comparison / the flat silhouette
-MID = (138, 138, 134)     # #8A8A86  a comparison's line and its label
-RED = (230, 57, 70)       # #E63946  one point per screen
-TRACK = (240, 237, 230)   # the empty part of a comparison bar — the sheet, one shade down
+# --- the sheet and its five tones (the colour law, shared with the other paper formats) ------
+from .palette import INK, MATTE, MID, PAPER, RED, TRACK  # noqa: E402
+
 BG = PAPER                # back-compat name (badges, gates, sheets import it)
 GRAY = MID                # back-compat name
 
