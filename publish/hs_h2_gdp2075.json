@@ -1,0 +1,100 @@
+{
+ "id": "hs_h2_gdp2075",
+ "brand": "hidden_systems",
+ "status": "draft (H2 ranking pilot) - upload only after the owner approves; not scheduled",
+ "style": "H2",
+ "format": "rank_reveal",
+ "format_doc": "docs/H2_RANKING_REVEAL.md",
+ "title": "2075 GDP: The 10 Biggest Economies",
+ "title_kind": "data",
+ "title_keywords": [
+  "2075 GDP"
+ ],
+ "cite": "GOLDMAN SACHS, 2022",
+ "description": "Goldman Sachs' long-run projection puts China, India and the United States within six trillion dollars of each other in 2075 — and everything after them less than a third as large. Counted down from ten to one, in real 2021 dollars.\n\nThis is a projection, not a forecast anyone can check: Goldman's own report calls the horizon highly uncertain and says the results depend on policies and institutions holding. The UK and Mexico both round to $7.6tn; Goldman's ranking places the UK tenth and Mexico eleventh.\n\n#shorts #economy #gdp #geography #data\n\nSources: Goldman Sachs Global Investment Research, 'The Path to 2075 — Slower Global Growth, But Convergence Remains Intact' (Kevin Daly, Tadas Gedminas), 6 December 2022, Exhibit 17 (real GDP, 2021 USD, 2075), Table of Contents and Exhibit 4 ranking.\nNarration: AI voice. Every frame is drawn in code.",
+ "spec": {
+  "unit": "TRILLION USD · 2021 PRICES",
+  "suffix": "T",
+  "intro": "The ten biggest economies of 2075.",
+  "outro": "China stays first. India passes the United States.",
+  "rows": [
+   {
+    "rank": 1,
+    "name": "CHINA",
+    "value": 57.0,
+    "display": "57.0",
+    "say": "One, China, 57.0."
+   },
+   {
+    "rank": 2,
+    "name": "INDIA",
+    "value": 52.5,
+    "display": "52.5",
+    "say": "Two, India, 52.5."
+   },
+   {
+    "rank": 3,
+    "name": "UNITED STATES",
+    "value": 51.5,
+    "display": "51.5",
+    "say": "Three, United States, 51.5."
+   },
+   {
+    "rank": 4,
+    "name": "INDONESIA",
+    "value": 13.7,
+    "display": "13.7",
+    "say": "Four, Indonesia, 13.7."
+   },
+   {
+    "rank": 5,
+    "name": "NIGERIA",
+    "value": 13.1,
+    "display": "13.1",
+    "say": "Five, Nigeria, 13.1."
+   },
+   {
+    "rank": 6,
+    "name": "PAKISTAN",
+    "value": 12.3,
+    "display": "12.3",
+    "say": "Six, Pakistan, 12.3."
+   },
+   {
+    "rank": 7,
+    "name": "EGYPT",
+    "value": 10.4,
+    "display": "10.4",
+    "say": "Seven, Egypt, 10.4."
+   },
+   {
+    "rank": 8,
+    "name": "BRAZIL",
+    "value": 8.7,
+    "display": "8.7",
+    "say": "Eight, Brazil, 8.7."
+   },
+   {
+    "rank": 9,
+    "name": "GERMANY",
+    "value": 8.1,
+    "display": "8.1",
+    "say": "Nine, Germany, 8.1."
+   },
+   {
+    "rank": 10,
+    "name": "UNITED KINGDOM",
+    "value": 7.6,
+    "display": "7.6",
+    "say": "Ten, United Kingdom, 7.6."
+   }
+  ],
+  "masthead": [
+   "THE TEN BIGGEST",
+   "ECONOMIES · 2075"
+  ],
+  "kicker": "TOP 10",
+  "poster_name": "WORLD GDP",
+  "poster_value": "2075"
+ }
+}

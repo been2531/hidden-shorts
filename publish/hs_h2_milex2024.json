@@ -1,0 +1,100 @@
+{
+ "id": "hs_h2_milex2024",
+ "brand": "hidden_systems",
+ "status": "draft (H2 ranking pilot) - upload only after the owner approves; not scheduled",
+ "style": "H2",
+ "format": "rank_reveal",
+ "format_doc": "docs/H2_RANKING_REVEAL.md",
+ "title": "Military Spending 2024: Top 10 Countries",
+ "title_kind": "data",
+ "title_keywords": [
+  "Military Spending 2024"
+ ],
+ "cite": "SIPRI, APRIL 2025",
+ "description": "The world spent $2,718 billion on its militaries in 2024 — the highest total SIPRI has ever recorded, and the tenth year in a row it rose. These ten countries account for 73 per cent of it.\n\nThe United States alone spends more than the next four combined. Ukraine, at war, spends 34 per cent of its economy on defence. China, Russia and Saudi Arabia are SIPRI estimates rather than published budgets.\n\n#shorts #military #defence #geopolitics #data\n\nSources: SIPRI Military Expenditure Database, April 2025; SIPRI Fact Sheet 'Trends in World Military Expenditure, 2024' (Liang, Tian, Lopes da Silva, Scarazzato, Karim and Guiberteau Ricard), Table 1: United States 997; China [314]; Russia [149]; Germany 88.5; India 86.1; United Kingdom 81.8; Saudi Arabia [80.3]; Ukraine 64.7; France 64.7; Japan 55.3 (US$ billion, current prices). Top ten = $1,981 bn = 73 per cent of world spending. [ ] = estimated.\nNarration: AI voice. Every frame is drawn in code.",
+ "spec": {
+  "unit": "BILLION USD · 2024",
+  "suffix": "B",
+  "intro": "The ten biggest military budgets of 2024.",
+  "outro": "America spends more than the next four combined.",
+  "rows": [
+   {
+    "rank": 1,
+    "name": "UNITED STATES",
+    "value": 997.0,
+    "display": "997",
+    "say": "One, United States, 997."
+   },
+   {
+    "rank": 2,
+    "name": "CHINA",
+    "value": 314.0,
+    "display": "314",
+    "say": "Two, China, 314."
+   },
+   {
+    "rank": 3,
+    "name": "RUSSIA",
+    "value": 149.0,
+    "display": "149",
+    "say": "Three, Russia, 149."
+   },
+   {
+    "rank": 4,
+    "name": "GERMANY",
+    "value": 88.5,
+    "display": "88.5",
+    "say": "Four, Germany, 88.5."
+   },
+   {
+    "rank": 5,
+    "name": "INDIA",
+    "value": 86.1,
+    "display": "86.1",
+    "say": "Five, India, 86.1."
+   },
+   {
+    "rank": 6,
+    "name": "UNITED KINGDOM",
+    "value": 81.8,
+    "display": "81.8",
+    "say": "Six, United Kingdom, 81.8."
+   },
+   {
+    "rank": 7,
+    "name": "SAUDI ARABIA",
+    "value": 80.3,
+    "display": "80.3",
+    "say": "Seven, Saudi Arabia, 80.3."
+   },
+   {
+    "rank": 8,
+    "name": "UKRAINE",
+    "value": 64.7,
+    "display": "64.7",
+    "say": "Eight, Ukraine, 64.7."
+   },
+   {
+    "rank": 9,
+    "name": "FRANCE",
+    "value": 64.7,
+    "display": "64.7",
+    "say": "Nine, France, 64.7."
+   },
+   {
+    "rank": 10,
+    "name": "JAPAN",
+    "value": 55.3,
+    "display": "55.3",
+    "say": "Ten, Japan, 55.3."
+   }
+  ],
+  "masthead": [
+   "THE TEN BIGGEST",
+   "MILITARY BUDGETS · 2024"
+  ],
+  "kicker": "TOP 10",
+  "poster_name": "MILITARY SPENDING",
+  "poster_value": "2024"
+ }
+}

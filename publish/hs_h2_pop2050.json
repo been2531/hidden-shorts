@@ -1,0 +1,100 @@
+{
+ "id": "hs_h2_pop2050",
+ "brand": "hidden_systems",
+ "status": "draft (H2 ranking pilot) - upload only after the owner approves; not scheduled",
+ "style": "H2",
+ "format": "rank_reveal",
+ "format_doc": "docs/H2_RANKING_REVEAL.md",
+ "title": "2050 Population: The 10 Biggest Countries",
+ "title_kind": "data",
+ "title_keywords": [
+  "2050 population"
+ ],
+ "cite": "UN WPP 2024, MEDIUM",
+ "description": "The UN's medium projection for 2050: India stays first and China second, but China is the only one of the top ten that shrinks. Pakistan and Nigeria both climb past Indonesia, and three of the ten are African.\n\nMedium variant, World Population Prospects 2024 — the middle of the UN's five fertility scenarios, not a prediction. Figures are rounded to the nearest million from the 2050 projection.\n\n#shorts #population #demographics #geography #data\n\nSources: United Nations, Department of Economic and Social Affairs, Population Division, World Population Prospects 2024, medium variant, total population at mid-year 2050 (India 1,679.6 m; China 1,260.3 m; United States 380.8 m; Pakistan 371.9 m; Nigeria 359.2 m; Indonesia 320.7 m; Ethiopia 225.0 m; DR Congo 218.2 m; Brazil 217.5 m; Bangladesh 214.7 m).\nNarration: AI voice. Every frame is drawn in code.",
+ "spec": {
+  "unit": "MILLION PEOPLE · 2050",
+  "thousands": true,
+  "intro": "The ten biggest populations of 2050.",
+  "outro": "India stays first. China is the only one that shrinks.",
+  "rows": [
+   {
+    "rank": 1,
+    "name": "INDIA",
+    "value": 1679.589259,
+    "display": "1,680",
+    "say": "One, India, 1,680."
+   },
+   {
+    "rank": 2,
+    "name": "CHINA",
+    "value": 1260.289093,
+    "display": "1,260",
+    "say": "Two, China, 1,260."
+   },
+   {
+    "rank": 3,
+    "name": "UNITED STATES",
+    "value": 380.84691,
+    "display": "381",
+    "say": "Three, United States, 381."
+   },
+   {
+    "rank": 4,
+    "name": "PAKISTAN",
+    "value": 371.863793,
+    "display": "372",
+    "say": "Four, Pakistan, 372."
+   },
+   {
+    "rank": 5,
+    "name": "NIGERIA",
+    "value": 359.185556,
+    "display": "359",
+    "say": "Five, Nigeria, 359."
+   },
+   {
+    "rank": 6,
+    "name": "INDONESIA",
+    "value": 320.712949,
+    "display": "321",
+    "say": "Six, Indonesia, 321."
+   },
+   {
+    "rank": 7,
+    "name": "ETHIOPIA",
+    "value": 225.021874,
+    "display": "225",
+    "say": "Seven, Ethiopia, 225."
+   },
+   {
+    "rank": 8,
+    "name": "DR CONGO",
+    "value": 218.246072,
+    "display": "218",
+    "say": "Eight, DR Congo, 218."
+   },
+   {
+    "rank": 9,
+    "name": "BRAZIL",
+    "value": 217.4893,
+    "display": "217",
+    "say": "Nine, Brazil, 217."
+   },
+   {
+    "rank": 10,
+    "name": "BANGLADESH",
+    "value": 214.709097,
+    "display": "215",
+    "say": "Ten, Bangladesh, 215."
+   }
+  ],
+  "masthead": [
+   "THE TEN BIGGEST",
+   "POPULATIONS · 2050"
+  ],
+  "kicker": "TOP 10",
+  "poster_name": "WORLD POPULATION",
+  "poster_value": "2050"
+ }
+}

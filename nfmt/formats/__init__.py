@@ -1,4 +1,4 @@
-"""The six @HiddenSystemsX formats, keyed by the id used on the command line.
+"""The @HiddenSystemsX formats, keyed by the id used on the command line.
 
     1  paper_diagram   MinutePhysics family — one page, one mechanism, pen and ink
     2  spot_ink        ink character (concept A) on cream paper, one job per episode
@@ -6,6 +6,7 @@
     4  doodle_story    Ice Cream Sandwich/Domics family — white page, thick-pen dog
     5  quiz_pe         Practical Engineering quiz family — real photo + 3 choices
     6  kurzgesagt      pastel flat vector family — rounded shapes, pillow labels
+    H2 rank_reveal    the data ranking: ten entries counted down, one table at the end
 
 Every format exposes the same duck-typed surface that `nfmt.build` drives:
 
@@ -23,6 +24,7 @@ from .minimal_icon import MinimalIcon
 from .doodle_story import DoodleStory
 from .kurzgesagt import Kurzgesagt
 from .spot_ink import SpotInkFormat
+from .rank_reveal import RankReveal
 
 try:
     from q5.format_quiz import Quiz
@@ -36,6 +38,7 @@ FORMATS = {
     "minimal_icon": MinimalIcon,
     "doodle_story": DoodleStory,
     "kurzgesagt": Kurzgesagt,
+    "rank_reveal": RankReveal,
 }
 if Quiz is not None:
     FORMATS["quiz_pe"] = Quiz
