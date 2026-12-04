@@ -289,9 +289,13 @@ class RailCaptions:
         return None
 
     def chunk_at(self, t):
+        """The chunk being said. It ends 0.45 s after its last word, not at the next chunk: the
+        countdown cuts to the next country on the line boundary, and a chunk held across the gap
+        would still read "7.6." while the screen already says GERMANY."""
         for i, ch in enumerate(self.chunks):
             a = ch[0]["s"]
-            b = self.chunks[i + 1][0]["s"] if i + 1 < len(self.chunks) else self.total
+            nxt = self.chunks[i + 1][0]["s"] if i + 1 < len(self.chunks) else self.total
+            b = min(nxt, ch[-1]["e"] + 0.45)
             if a - 0.02 <= t < b:
                 return i, ch
         return None, None
