@@ -307,8 +307,8 @@ def draw_hook(img, d, t, b):
         paste(img, sp, (LANE_X + slide, y - 8), "lb", a)
         halo_text(img, (M, y - 46), SPEEDS[i][0], "mono", 17, A((206, 222, 234), 235 * a), tracking=3)
         cnt = ease(ramp(t, 0.40 + 0.10 * i, 0.95 + 0.10 * i), 2.2)
-        tv = SPEEDS[i][2] * cnt
-        txt = (f"{tv:,.1f} mm/s" if i == 0 else f"{tv:,.0f} m/s")
+        txt = (f"{SPEEDS[0][2] * 1000 * cnt:,.1f} mm/s" if i == 0
+               else f"{SPEEDS[i][2] * cnt:,.0f} m/s")
         halo_text(img, (W - M, y - 22), txt, "mono", 17, A(HEAT2, 240 * a), anchor="rs", tracking=1)
     # one start line: a short tick at the head of every lane, drawn top to bottom
     for i, y in enumerate(ys):
