@@ -1,0 +1,36 @@
+{
+  "id": "hs_speed_race_9x16",
+  "title": "SPEED — snail vs cheetah vs F-22 vs Saturn V (560,000x)",
+  "voice": "M1",
+  "lang": "en",
+  "speed": 1.1,
+  "lead": 0.45,
+  "gap": 0.3,
+  "tail": 1.55,
+  "out_name": "hs_speed_race.mp4",
+  "lines": [
+    {
+      "say": "Four racers. One start line. One second.",
+      "gap": 0.55
+    },
+    {
+      "say": "In that second, the snail moves one point two millimetres.",
+      "gap": 0.24
+    },
+    {
+      "say": "The rocket moves two point four kilometres.",
+      "gap": 0.62
+    },
+    {
+      "say": "That is twenty two times its own length. Every second.",
+      "gap": 0.66
+    },
+    {
+      "say": "A hundred metre drag? The snail needs twenty three hours.",
+      "gap": 0.62
+    },
+    {
+      "say": "The jet is five hundred and sixty thousand times faster."
+    }
+  ]
+}
